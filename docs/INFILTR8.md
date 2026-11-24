@@ -582,6 +582,19 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   - **YOUR KIT:** tap your kit's name in the HUD: your passives and gear, to read.
 - **Decided (Greg, 2026-11-24):** you walk over a LOOT CACHE, a RE-UP, a BAG SWAP and a CHIP RACK, and USE them on
   them or beside them. The machines (VENDING, COFFEE) and the TERMINAL in its wall still stop you.
+- **Unseen, built 2026-11-24** (Greg): one place decides if a watcher that has you in view sees you (`spotted()`):
+  - **FADE** (passive, epic): the moment a CAM or a patrol would see you, you fade instead: unseen 10 turns, then 75
+    to charge again (Greg: 50 to 100).
+  - **STILL** (passive): wait 2 turns in a row somewhere dark and nothing sees you, till you move.
+  - **SHADOW** (passive): in the dark, only something right next to you sees you.
+  - **GLITCH** (passive): CAMs never see you.
+  - **CLOAK** (gear, 1): unseen 5 turns; a takedown or using a station breaks it.
+  - Unseen, the @ goes grey. Contact still counts: a patrol walking into you, the SCANNER's beam.
+- **TAGGED, reworked (Greg, 2026-11-24):** marks stay on the unit. Tap a patrol, guard or drone you can see, then TAG
+  (the info card). From then on you see it live, through walls, with an arrow the way it faces (a blue wash on it).
+  3 at once; a 4th drops the oldest. CAMs you've seen stay marked, as before.
+- **To retune later (Greg, 2026-11-24):** GUARDs came on top of the patrols, and THE VAULT feels dense with units now.
+  Keep it for now; look at the counts again once more is in.
 - **Decided (Greg, 2026-11-24):** a LOOT CACHE you take from is gone (its cell is floor again). With BACKDOOR, every
   terminal you've seen and can still hack stays lit on the map, out of sight too; a spent one dims as before.
 - **Ten more passives, built 2026-11-24** (IP5-IPE; see `INF_CHIPS`): LOW PROFILE (seen at 60% range), NIGHT EYES
