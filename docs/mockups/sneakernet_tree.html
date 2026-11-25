@@ -437,6 +437,13 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   let drag = null;
   const group = new Set();
   const markGroup = () => { for (const n of N) els[n.id].classList.toggle('grouped', group.has(n.id)); };
+  // a click on the empty board lets go of everything: the group, the picked node, the picked wire (Greg)
+  board.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.node') || (ev.target.classList && ev.target.classList.contains('wire-hit'))) return;
+    if (!group.size && !sel && selWire == null) return;
+    group.clear(); markGroup(); sel = null; selWire = null; place();
+    $('detail').innerHTML = '<h3>DETAILS</h3><p class="d-from">hover or tap a node.</p>';
+  });
   function startDrag(ev, n) {
     if (ev.button !== 0) return;
     const e = els[n.id], r = board.getBoundingClientRect();
