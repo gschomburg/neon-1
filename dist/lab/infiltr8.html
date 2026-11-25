@@ -78,6 +78,9 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
 /* every other popup too (Greg, 2026-11-24): stations, ACTIONS, the help. Dev forms, not the grid, while what's in
    them settles; the game's own UI later. Same look as the LOADOUT form. */
 .devpop { position: fixed; inset: 0; z-index: 2; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; padding: 12px; font: 15px/1.4 "JetBrains Mono", Consolas, monospace; color: var(--text); }
+/* a blocked tap or key (deny): the popup's box shakes, as the screen does */
+@keyframes deny-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.devpop .kit-box.denied { animation: deny-shake 0.3s; }
 .devpop .kit-box { background: var(--bg); border: 1px solid var(--dim); max-width: 560px; width: 100%; max-height: 100%; overflow: auto; padding: 14px; }
 .devpop h2 { margin: 0 0 2px; font-size: 16px; color: var(--bright); }
 .devpop .kit-note { color: var(--mid); margin: 0 0 12px; }
@@ -457,7 +460,7 @@ const TRAIN_KITS = [['IK1', 'GHOST', 'the one for sneaking. it\'s yours.'], ['IK
 function trainKitPopup(line) {
   S.popup = { title: 'PICK A KIT', line, plain: true, opts: TRAIN_KITS.map(([k, name]) => { const c = INF_CHIPS[k], p = INF_CHIPS[c[7].passive];
     return [name, p[0] + ' (passive): ' + p[4], () => {
-      if (k !== 'IK1') return trainKitPopup('DIALUP: "not that one. you\'re not a brute. the other one."');
+      if (k !== 'IK1') { trainKitPopup('DIALUP: "not that one. you\'re not a brute. the other one."'); return deny('not that kit.'); }   // (deny after: it draws the new line)
       S.kit = k; S.kitPicked = true; S.passives = [c[7].passive]; setPassives();   // (the passive only: no gear yet)
       say('GHOST: ' + p[0] + '. the gear comes later.', C.rep); tutCheck(); draw(); }]; }) };
 }
@@ -537,9 +540,13 @@ function syncTask() {
 }
 // the boxes (Greg, 2026-11-25: a border round the thing, not an arrow): the beat in hand's cells you've seen, a screen
 // rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in hits, so draw() calls this after the tray)
+// (Greg, 2026-11-25: they breathe, as the game's trainings pulse what they point at: the box grows a little and fades
+// up and down, about every 1.6s. tutPulse keeps draw() going while one's up)
+const tutPulse = () => !!(S && S.tut && !S.over && S.tut.said && tutBeat() && tutBeat().hl && !S.popup);
 function tutBoxes(f) {
   const b = tutBeat(); if (!b || !S.tut.said || !b.hl || (b.floor != null && b.floor !== S.fi)) return;
-  const box1 = (x, y, w, h) => { g.strokeStyle = C.money; g.lineWidth = 2; g.strokeRect(L.ox + x * L.cw + 1, L.oy + y * L.ch + 1, w * L.cw - 2, h * L.ch - 2); };
+  const k = (Math.sin(performance.now() / 260) + 1) / 2, pad = 1 + k * L.cw * 0.35;   // (0..1: out and bright, in and faint)
+  const box1 = (x, y, w, h) => { g.strokeStyle = rgba(C.money, 0.35 + 0.65 * k); g.lineWidth = 2; g.strokeRect(L.ox + x * L.cw + 1 - pad, L.oy + y * L.ch + 1 - pad, w * L.cw - 2 + pad * 2, h * L.ch - 2 + pad * 2); };
   for (const t of b.hl(f)) {
     if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) box1(x, MAP_Y + y, 1, 1); }
     else if (t.hit) { const h = hits.find(h => h.id === t.hit); if (h) box1(h.x, h.y, h.w, h.h); }
@@ -2158,6 +2165,16 @@ function hurt(text) {
   if (S.int <= 0) S.over = { win: false, head: 'T R A C E D', lines: ['they found you. the job is off.', 'turns: ' + S.turn] };
 }
 let flashT = -1e9;   // (the last hit: long ago)
+// DENY (Greg, 2026-11-25, the training): something you tried isn't allowed. The screen (or a popup's box) shakes, the
+// message line flashes red, and it says why. For the demo's training; the game will use its error lines its own way.
+const SHAKE_MS = 300;
+let shakeT = -1e9;
+function deny(text) {
+  shakeT = flashT = performance.now(); if (text) say(text, C.danger);
+  const pop = $('pop'), box = pop && pop.firstElementChild;
+  if (box && box.classList && !pop.hidden) { box.classList.remove('denied'); void box.offsetWidth; box.classList.add('denied'); }
+  draw();
+}
 
 // what you see: line of sight, about 14 across, 7 down (a FLARE: all of it)
 function look() {
@@ -2208,7 +2225,7 @@ function act(dx, dy) {
     else if (c === 'o') { S.x = nx; S.y = ny; S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
     else if (pass('IPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : true));   // (SABOTEUR: step into it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
-    else if (c === '+' && tutLocked(f, nx, ny)) { say('locked. DIALUP: "not yet."', C.danger); return draw(); }   // (a training lock: TUT_LOCKS)
+    else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
     else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); return draw(); }   // (no turn: you just found it's locked)
     else if (c === '+' && !doorOpen(f, nx, ny)) { (f.open = f.open || new Set()).add(nx + ',' + ny); say('you open the door.', C.text); tick(); look(); return draw(); }   // (opening it is your turn)
     // TAKEDOWN (Greg, 2026-11-24): step into a patrol from behind or the side (the way it's facing: fx, fy) and it's out,
@@ -2396,7 +2413,7 @@ function use() {
     if (!(S.hover > 0)) return callHover(f);
     say('the hover\'s coming: ' + S.hover + ' turns. hold out.', C.money); return draw();
   }
-  if (c === '>' && S.tut && !tutDone('chips')) { say('DIALUP: "the chip first."', C.money); return draw(); }   // (the training: the stairs wait for the CHIP RACK)
+  if (c === '>' && S.tut && !tutDone('chips')) return deny('DIALUP: "the chip first."');   // (the training: the stairs wait for the CHIP RACK)
   if (c === '>') { S.fi++; S.floorT = performance.now(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === '<') { S.fi--; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'E') return leave(S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
@@ -2587,6 +2604,9 @@ function draw() {
   const now = performance.now();
   hits = [];
   g.fillStyle = C.bg; g.fillRect(0, 0, innerWidth, innerHeight);
+  // (DENY: the whole screen shakes side to side, dying away over SHAKE_MS)
+  const shk = now - shakeT < SHAKE_MS ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * 0.6 : 0;
+  g.save(); g.translate(shk, 0);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const f = F();
   // header and HUD (rows 0-4)
@@ -2767,8 +2787,9 @@ function draw() {
       g.fillStyle = rgba(C.accent, 0.45); g.beginPath(); g.arc(G.cx, G.cy, L.cw * 0.9, 0, Math.PI * 2); g.fill();
     }
   }
+  g.restore();   // (the shake)
   syncPopup(); syncHelp(); syncTask();   // (HTML popups over the canvas)
-  if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < 500) || now - S.msgT < 1200 || now - flashT < 300) requestAnimationFrame(draw);
+  if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < 500) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2928,7 +2949,7 @@ cv.addEventListener('pointerdown', ev => {
   const c = cellAt(ev);
   const h = hits.find(h => h.fn && c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w);
   if (h) { if (ev.pointerType !== 'mouse') ev.preventDefault(); return h.fn(ev); }
-  if (hits.some(h => c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w)) return;   // (a dimmed button: nothing, not a step)
+  if (hits.some(h => c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w)) return S.tut ? deny('not now.') : undefined;   // (a dimmed button: nothing, not a step. The training says so)
   if (helpOpen) return toggleHelp();
   if (S.popup) return;   // (a tap off its buttons: nothing)
   if (S.over || G) return;
@@ -3001,7 +3022,7 @@ addEventListener('keydown', ev => {
   if (k === '?' || k === '/') return toggleHelp();
   if (S.form) { if (k === 'escape') closeLoadouts(); else if (kitTabNow === 'pre' && ev.target.tagName !== 'SELECT' && /^[1-9]$/.test(k) && KITS[+k - 1]) closeLoadouts(KITS[+k - 1]); return; }   // (the loadout form: its own keys)
   if (helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
-  if (S.popup) { if (k === 'escape') { S.popup = null; draw(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } return; }   // (one choice, as DIALUP's OK: Enter or space too)
+  if (S.popup) { if (k === 'escape') { S.popup = null; draw(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) deny('DIALUP: "read it first."'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
   const mv = { arrowup: [0, -1], w: [0, -1], k: [0, -1], arrowdown: [0, 1], s: [0, 1], j: [0, 1], arrowleft: [-1, 0], a: [-1, 0], h: [-1, 0], arrowright: [1, 0], d: [1, 0], l: [1, 0] }[k];
   if (mv) { ev.preventDefault(); return act(mv[0], mv[1]); }
   if (k === ' ' || k === '.') { ev.preventDefault(); return act(0, 0); }
@@ -3058,6 +3079,7 @@ $('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[da
 $('kit-close').addEventListener('click', () => closeLoadouts());
 $('pop-opts').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b) chooseStation(+b.dataset.i); });
 $('pop-close').addEventListener('click', () => { S.popup = null; draw(); });
+$('pop').addEventListener('pointerdown', ev => { if (ev.target === $('pop') && S.tut) deny('DIALUP: "read it first."'); });   // (the training: a tap off the popup, said so)
 $('help-close').addEventListener('click', () => toggleHelp());
 $('help-pop').addEventListener('click', ev => { if (ev.target === $('help-pop')) toggleHelp(); });   // (a tap outside the box closes it, as before)
 for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));

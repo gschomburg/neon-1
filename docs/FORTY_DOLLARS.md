@@ -10,6 +10,12 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     line over the map that blocks nothing and stays till you've done the task, with a gold box round what it's
     about.
   - Some doors are locked (red) till the task before them is done. The stairs wait for the chip rack.
+  - **Blocked** (Greg, 2026-11-25): trying something the training doesn't allow (a locked door, the wrong kit, a key or
+    a tap while DIALUP's popup is up, a dimmed button) shakes the screen (or the popup), flashes the message line red
+    and says why there ("locked. DIALUP: "not yet.""). The game will use its error lines its own way; plan the error
+    text here.
+  - **The boxes breathe:** they grow a little and fade up and down (about every 1.6s), as the game's trainings pulse
+    what they point at.
   - Caught: back to where the beat started.
 - **THE BBS:** the dev panel's button, or `?seed=BBS`. It plays THE MALL and THE BACK OFFICE with SYSOP, the envelope
   and the three endings.
