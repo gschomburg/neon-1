@@ -348,9 +348,18 @@ Names like the quests.js keys. Lines are drafts.
 **DIALUP:** ...fair.
 
 ## Open for Greg
-- **The world's name:** BOARDWALK is a placeholder. Others: WORLDSPACE, OFFICE 3D.
-- **The trigger:** the SYSOP counter (3 corps), or DIALUP's crew post plus 3 runs?
+- **The world's name:** BOARDWALK is a placeholder. **Greg (2026-11-25): likes OFFICE 3D**; also 2ND OFFICE,
+  OFFICEVERSE; more office ideas wanted (Claude's: OFFICE.WRL, after the 90s' 3D web files; DESKTOP 3D; CUBICLE 95;
+  TELEOFFICE). Not renamed yet.
+- **The trigger: Decided (Greg, 2026-11-25): DIALUP on your crew, then 3 runs.** Needing a rival and a crew member in
+  the same corp was too hard to pull off, and you'd never know it set anything off. Claude's take on when: DIALUP
+  calls at the end of your 3rd run with him on your crew (the run-end screen), so the quest is waiting when you next
+  start. (The SYSOP counter is dropped.)
 - **EPISODE 1 from the QUESTS tab, outside a run:** that's new, since the tab has no buttons that play things yet.
-  Or it could be at a safehouse, mid-run.
-- **Seen by SYSOP after the drop:** fail the step (Claude's take), or let it count as a third, sour ending?
-- **The MEDIX basement scene** (BACKLOG) could foreshadow this: a panel of sneaking past a camera, in rooms.
+  Or it could be at a safehouse, mid-run. (It's playable any time now: docs/SNEAKERNET.md, "The training, any
+  time".)
+- **Seen by SYSOP after the drop: Decided (Greg, 2026-11-25): it's a fail.**
+- **The stand-in: Decided (Greg, 2026-11-25): SOCK PUPPET** is the angle and the name (NEW_USER, BANNED).
+- **The MEDIX basement scene: Decided (Greg, 2026-11-25), for after the merge.** Not interactive: an animation. Your
+  `@` and POPS (a yellow chip `P`) walk through a couple of rooms and down into the server room, where d0g is (a red,
+  glitchy chip `d`), drawn as SNEAKERNET is: the fog, what you can see, the cones.

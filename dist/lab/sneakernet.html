@@ -1271,7 +1271,7 @@ const SNK_ITEMS = {
 // faces are first guesses. Where each passive works (search for its key): pass('NP1') LOOP, tick; NP2 ROOT,
 // chooseStation; NP3 HEAVY HANDS, act; NP4 SPRINTER, act; NP5 LOW PROFILE, tick (seenRange); NP6 NIGHT EYES, look
 // (youDark); NP7 TURNCOAT, act; NP8 KNEE PADS, act; NP9 EARS, draw; NPA DODGE, dodged(); NPB COOL HEAD, setPassives;
-// NPC TAGGED, tagUnit, look and draw; NPD BACKDOOR, draw (the info card's HACK); NPE SABOTEUR, actions and act (wreck);
+// NPC TAGGED, tagUnit, look and draw; NPD REMOTE, draw (the info card's HACK); NPE SABOTEUR, actions and act (wreck);
 // NPF ROOTKIT, stationMenu; NPG LONG ARM, draw (the info card's GRAB).
 const SNK_CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],
@@ -1287,7 +1287,7 @@ const SNK_CHIPS = {
   NPA: ['DODGE', 'snkp', 'rare', 1, 'half the time a patrol\'s grab or the SCANNER\'s beam misses you (a missed grab: the patrol stumbles a turn).', ['[~]', 'DDG'], '50%: a catch misses.', { chance: 0.5 }],
   NPB: ['COOL HEAD', 'snkp', 'rare', 1, 'the ALERT meter holds 5, not 3, before the alarm trips.', ['[■]', 'CLH'], 'ALERT meter 5.', { meter: 5 }],
   NPC: ['TAGGED', 'snkp', 'rare', 1, 'tap a patrol, guard or drone you can see, then TAG: you see where it is from then on, through walls, and the way it faces (3 at once). CAMs you\'ve seen stay marked.', ['[¢]', 'TAG'], 'tag units: see them live.', { max: 3 }],
-  NPD: ['BACKDOOR', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'BKD'], 'hack seen terminals.', {}],
+  NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
   NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS).', ['[x]', 'SAB'], 'wreck CAMs, the SCANNER.', {}],
   NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers all its commands, not just a few. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: every command.', {}],
   NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
@@ -2409,7 +2409,9 @@ function tick() {
     } else c.seen = 0;
   }
   // patrols
-  const steps = S.alarm > 0 || S.have ? 2 : 1;
+  // (one step a turn at most, Greg 2026-11-25: with the alarm up or the payload in your bag it was 2, and you couldn't
+  // outrun them. Now they just stop resting: a step every turn)
+  const steps = 1, hurry = S.alarm > 0 || S.have;
   for (const p of f.pats) {
     if (p.dead) continue;
     if (p.ko > 0) { if (!--p.ko) { p.chase = 0; if (S.vis[p.y][p.x]) say('a PATROL comes to.', C.money); } continue; }   // (knocked out: nothing; then back to its round)
@@ -2434,7 +2436,7 @@ function tick() {
     // (on its round a patrol steps every PAT_PACE turns, so you can close in; it still looks every turn.
     // Chasing, or with the alarm up or the payload in your bag, it moves every turn. The ? warning reads p.beat too.)
     if (p.beat == null) p.beat = f.pats.indexOf(p);   // (staggered, so they don't all pause together)
-    const rests = steps === 1 && !(p.chase > 0) && ++p.beat % PAT_PACE !== 0;
+    const rests = !hurry && !(p.chase > 0) && ++p.beat % PAT_PACE !== 0;
     for (let s = 0; s < steps; s++) {
       // (in a UNIFORM a patrol walks past you: only right next to you does it look twice)
       const sees = !S.inDuct && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, seenRange(PAT_RANGE), S.x, S.y) && !(S.uniform > 0 && Math.abs(p.x - S.x) + Math.abs(p.y - S.y) > 1) && spotted(f, p, 'pat');
@@ -2718,7 +2720,7 @@ function draw() {
   // the info card (rows 5 and 7) round the message line (row 6)
   const inf = S.info;
   if (inf) { put(0, 5, inf.glyph, C.bg, false, C.accent); put(2, 5, inf.name, C.bright, true); put(0, 7, inf.text.slice(0, SW), C.mid);
-    // BACKDOOR: a TERMINAL you've seen, anywhere on the floor: HACK it from here
+    // REMOTE (was BACKDOOR): a TERMINAL you've seen, anywhere on the floor: HACK it from here
     const k = inf.x + ',' + inf.y, st = f.stations && f.stations.get(k);
     if (pass('NPD') && st && st.kind === 'T' && !st.used && f.seen[inf.y][inf.x] && !S.inDuct && !S.over) btn(SW - 10, 5, '[  HACK  ]', 'hack', () => { S.info = null; openStation(f, k, st); }, C.accent);
     // TAGGED: a unit you tapped (seen): TAG it, or UNTAG it
@@ -2747,7 +2749,7 @@ function draw() {
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
     let col = T[c].station && f.stations && f.stations.get(x + ',' + y) && f.stations.get(x + ',' + y).used ? C.dim : c === 'b' && ch === 'X' ? C.danger : c === 'x' ? C.bg : C[TCOL[c]] || C.text, bg = c === 'x' && vis ? C.leg : null;   // (the press: red. a crate: a chip, its letter on the crate color)
     if (!vis) { col = c === '.' ? C.seen : C.dim;
-      if (c === 'T' && pass('NPD') && f.stations.get(k0) && !f.stations.get(k0).used) col = C[TCOL.T]; }   // (BACKDOOR: a terminal you can still hack stays lit, out of sight too: Greg, 2026-11-24)
+      if (c === 'T' && pass('NPD') && f.stations.get(k0) && !f.stations.get(k0).used) col = C[TCOL.T]; }   // (REMOTE: a terminal you can still hack stays lit, out of sight too: Greg, 2026-11-24)
     else {
       const k = x + ',' + y;
       if (litAt(f, x, y) && !f.litAll && c !== 'x') bg = rgba(C.money, 0.05);   // (lit: a faint warm wash)

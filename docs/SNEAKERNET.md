@@ -838,12 +838,12 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   the line is enough.
 - **To retune later (Greg, 2026-11-24):** GUARDs came on top of the patrols, and THE VAULT feels dense with units now.
   Keep it for now; look at the counts again once more is in.
-- **Decided (Greg, 2026-11-24):** a LOOT CACHE you take from is gone (its cell is floor again). With BACKDOOR, every
+- **Decided (Greg, 2026-11-24):** a LOOT CACHE you take from is gone (its cell is floor again). With REMOTE (was BACKDOOR), every
   terminal you've seen and can still hack stays lit on the map, out of sight too; a spent one dims as before.
 - **Ten more passives, built 2026-11-24** (NP5-NPE; see `SNK_CHIPS`): LOW PROFILE (seen at 60% range), NIGHT EYES
   (dark sight 7 → 9 → 11 the longer you're in the dark), TURNCOAT (a takedown gives +1 UNIFORM), KNEE PADS (duct steps
   1 turn), EARS (patrols within 6 show through walls), DODGE (50%: a grab or the SCANNER misses), COOL HEAD (ALERT
-  meter 5), TAGGED (watchers you've seen stay marked, dimmed, a patrol with the way it faced), BACKDOOR (tap any
+  meter 5), TAGGED (watchers you've seen stay marked, dimmed, a patrol with the way it faced), REMOTE, was BACKDOOR (tap any
   TERMINAL you've seen, anywhere on the floor: HACK), SABOTEUR (wreck a CAM or the SCANNER: step into it, or WRECK from
   beside it). And SPRINTER now also makes every second step in a row free (nothing else moves); anything else costs a
   full turn and starts the count again, so moving never locks you out of an action.
@@ -948,11 +948,22 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   - **FLEA** (gear): a tiny CAM bot you let go. It moves 3 cells a turn and scouts ahead for you; nothing sees it. It
     stops to watch a patrol or a CAM when it finds one. Let go, it heads the way you were going; it goes under doors,
     keeps out of ducts, and otherwise wanders a little at random.
-- (The passive ideas from round 2 are all built: TAGGED, BACKDOOR, LOW PROFILE, NIGHT EYES, SPRINTER's free step,
+- (The passive ideas from round 2 are all built: TAGGED, REMOTE (was BACKDOOR), LOW PROFILE, NIGHT EYES, SPRINTER's free step,
   TURNCOAT, KNEE PADS, EARS, DODGE, SABOTEUR. So are both terminal ideas, REVERSE BELTS and FRIENDLY CAMS, and the
   contextual PEEK. Still open from them: PEEK from inside a plant.)
 - **Loadouts (later, just ideas):** a mix of passives plus 1 or 2 gear items. Unlocked by playing SNEAKERNET, or in the
   main game. Could need its own deck-style screen, or sit at the bottom of the deck as chips.
+
+### Open questions answered (Greg, 2026-11-25)
+- **Patrols after the payload: one cell a turn** (built 2026-11-25). They were 2, so you couldn't outrun them; now
+  they just stop resting (a step every turn, not every other). Greg: the hard part is really the way-out timer, but it's
+  had its changes already; leave it here.
+- **HONEYPOT, for later:** it opens when you try to use it or step on it. With jump-scare effects when it goes off.
+  Maybe a FLEA sets one off too, or other things.
+- **Guard and patrol counts:** still fine; tune once SNEAKERNET is in the game.
+- **The terminal popup on a phone, and the like:** adjust once it's in the game, with the real UI.
+- **The deck band:** it ties into the skill tree; worked through with it (`docs/SNEAKERNET_KIT.md` is the list of
+  every passive and gear, to make notes on).
 
 ### From the meat notes, 2026-11-25 (Greg): the batches
 Filed from `docs/meat_notes.md`. The actionable ones are in batches; Claude builds a batch when Greg says, one commit
@@ -1024,6 +1035,10 @@ or how far. The training counts only for its own feat, as the game's practice ru
     how you get round (whether every layer turns into a floor, so you can go back up) get decided when SNEAKERNET goes
     into the game. Claude's take on going back up: each layer below the one you dropped into is a floor, and you
     can climb back up as far as the floor you came in on, not past it (those layers are behind you).
+  - **Its name** (Greg, 2026-11-25): BACKDOOR, if it weren't taken. SNEAKERNET's BACKDOOR passive is renamed REMOTE
+    (or TELECOM, EXTENSION; done in the demo), but **BACKDOOR is also a post on THE BOARD** (SYSOP tier, v15.41: the
+    dev.start one), so the mod needs another name, or that post a new one. Claude's: SIDE DOOR, SERVICE DOOR, STAFF
+    ENTRANCE, TRAPDOOR, CRAWLSPACE.
   - ~~The mod drops only after the training.~~ **Changed (Greg, 2026-11-25): it can drop any time,** before the
     training too: finding a marked ICE and tapping it to see is a good way to discover SNEAKERNET. To be worked
     through; not built:
@@ -1031,14 +1046,18 @@ or how far. The training counts only for its own feat, as the game's practice ru
       few popups before the floor, then a normal floor (no tasks, no locks): what this is (the corp's old BOARDWALK,
       turn based), moving, WAIT and tapping, red means seen and the ALERT meter, the way out and what getting caught
       costs. Once only, and skippable. Maybe a task line or two in that first floor ("get to the stairs").
-    - **Who says it** (Claude's take): BOARDWALK itself, a dry 1994 help screen ("WELCOME TO BOARDWALK. PRESS ANY
-      KEY."), since you may not have DIALUP yet. Or POPS, who runs the other trainings.
+    - **Who says it: Decided (Greg, 2026-11-25): DIALUP.** If you don't know him yet (he's not on your crew), he
+      introduces himself first: "i'll be your operator today." (The same goes for the training.) Dropped: a 1994
+      help screen, POPS.
     - **After the run, it points you at the training.**
     - **READ THE RULES, a quest of its own** (Greg: separate from DIALUP's; the shape is Claude's take):
       - It starts the first time you meet SNEAKERNET (the briefing, or the mod dropping): one step, play EPISODE 1.
       - It's from BOARDWALK's own system ("NEW USER DETECTED. PLEASE READ THE RULES."), so no crew is needed.
       - Reward: the READ THE RULES feat and the NEW_USER title (built in the demo), maybe a first kit for the deck's
-        kit socket.
+        kit socket. **Greg (2026-11-25):** you should get something for SNEAKERNET: maybe it unlocks a legendary chip,
+        a kit or the like, as well as the feat and title.
+    - **A CRASH chip for it** (Greg, 2026-11-25, as talked through before): when you'd die in a corp, it shunts you
+      into that corp's SNEAKERNET to try to keep going. Fail there and you're dead.
       - DIALUP's quest: its EPISODE 1 step ticks itself if READ THE RULES is done, and starts it if it isn't. Either
         way, the training is done once.
 - **DIALUP or your crew in the game as a cursor,** moving round the floor: a player 2. Gear or a passive.
@@ -1056,7 +1075,7 @@ or how far. The training counts only for its own feat, as the game's practice ru
   excuse to put a skill tree in the game somewhere.
   - **Claude's take (2026-11-25), to choose between** (Greg asked which was meant):
     - **One tree** (Claude's): on THE BOARD, three branches (EYES: TAGGED, EARS, ECHO, MAGPIE; GHOST: SHADOW, STILL,
-      FADE, GLITCH; HANDS: HEAVY HANDS, ROOT, SABOTEUR, BACKDOOR). A node bought with REP unlocks that passive for
+      FADE, GLITCH; HANDS: HEAVY HANDS, ROOT, SABOTEUR, REMOTE). A node bought with REP unlocks that passive for
       good. Your kit (the deck's kit socket) picks 1 or 2 of what you've unlocked, plus gear. Chip racks in a run lend
       you ones you haven't unlocked.
     - **A tree per chip:** each passive levels up (TAGGED I: 3 marks; II: 5; III: their cones show too). You slot the
