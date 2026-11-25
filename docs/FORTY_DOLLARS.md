@@ -132,9 +132,11 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
    - It teaches the CAM: its cone, the ALERT meter (`ALERT ■□□`), and getting out of sight before the second look.
      Use the hiding places from room 2.
    - DIALUP: "lurk anyway. just lurk where it isn't looking."
-4. **The hall loop: RESPECT THE MODERATORS.**
-   - It teaches the patrol: its view, its loop, and the takedown from behind. A door `+` opens onto the loop.
-   - DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
+4. **The guard post: RESPECT THE MODERATORS.**
+   - It teaches the takedown, on a GUARD that's easy to get (Greg, 2026-11-25). This one is a dumb guard: it never
+     looks about, and always has its back to the door you come in by. Walk up behind it and step into it.
+   - A door `+` opens into the room. A takedown clears the ALERT meter, so it also shows the way out of a bad spot.
+   - DIALUP: "that one's been staring at the same wall since '99. go on."
 5. **The stairwell: GOING DOWN?**
    - It teaches the stairs `▼` (ACTIONS: DOWN). The floor list in the header shows where you are.
    - DIALUP: "files are downstairs. they always are."
@@ -145,10 +147,11 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
    - A CAM watches the way on, and there's no getting past it. Teaches a TERMINAL (CAMS OFF, through ACTIONS), and a
      vent `▫` round it as the other way (the duct: a step costs 2 turns, and nothing sees you).
    - DIALUP: "rule five's my favorite." (No rule five is on the wall. The signs skip from 4 to 6.)
-7. **The guard post: STAY ON TOPIC.**
-   - It teaches the GUARD, which looks about from its post, and your gear (UNIFORM to walk past, SMOKE to cut its
-     view). A LOOT CACHE `L` sits off to the side: optional, and it shows that loot is just CR.
-   - DIALUP: "that one doesn't walk. it watches. different problem."
+7. **The hall loop: STAY ON TOPIC.**
+   - It teaches the PATROL (Greg, 2026-11-25): its view, its loop. Wait for it to pass, or take it out from behind
+     (as with the guard upstairs). It also teaches your gear (UNIFORM to walk past it, SMOKE to cut its view).
+   - A LOOT CACHE `L` sits off the loop: optional, and it shows that loot is just CR.
+   - DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
 8. **The vault: NO LEECHING.**
    - It teaches the payload `$` (a sample file). Take it, and the way-out ALARM starts and your trail lights up.
    - The FIRE EXIT `◘` is here too, as the quick way out.
@@ -175,8 +178,8 @@ From the demo's legend and rules (2026-11-25). **T1/T2** = a training floor; **B
 | | things that block sight: a pillar, racks, a crate | T1 (a pillar) |
 | | the vent `▫` and its duct | T2 |
 | Watchers | CAM `¢` (its cone, the second look) | T1 |
-| | PATROL `P` (its loop, its view, the chase) | T1 |
-| | GUARD `G` (a post, looking about) | T2 |
+| | PATROL `P` (its loop, its view, the chase) | T2 |
+| | GUARD `G` (a post; in training, a dumb one with its back to you) | T1 |
 | | SCANNER (a beam that burns: time it) | run (THE RING) |
 | | PRESSURE tile `¤` (seen close up) | BBS, one in a hall |
 | | DRONE `D` | run (the roof) |
@@ -184,7 +187,7 @@ From the demo's legend and rules (2026-11-25). **T1/T2** = a training floor; **B
 | | the backup patrol (in by the stairs once the ALERT trips) | run (DIALUP explains it the first time) |
 | Being seen | the ALERT meter, and it fading | T1 |
 | | the alarm tripping, and the backup clock | run |
-| | contact (-1 INT: caught, the beam) | T1 (the patrol, if it gets you) |
+| | contact (-1 INT: caught, the beam) | T2 (the patrol, if it gets you) |
 | | the takedown | T1 |
 | Using things | TERMINAL `T` (its commands) | T2 |
 | | LOOT CACHE `L` | T2 |
