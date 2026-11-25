@@ -61,6 +61,8 @@ h1 b { color: var(--accent); }
 .node.dragging { cursor: grabbing; z-index: 5; opacity: 0.85; }
 .node.has-note .n-foot::before { content: '✎'; color: var(--money); margin-right: 4px; }
 .node.faded { opacity: 0.12; }
+.node.off { border: 1px dashed #5a4e2c; background: transparent; }
+.node.off .n-name { color: var(--mid); }
 .side { width: 320px; flex: none; display: flex; flex-direction: column; gap: 12px; }
 .box { border: 1px solid var(--dim); background: var(--bg); padding: 12px; }
 .box h2 { margin: 0 0 2px; font-size: 15px; color: var(--bright); }
@@ -91,6 +93,7 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   <label><input type="checkbox" data-kind="aug" checked> AUGMENTS</label>
   <label><input type="checkbox" data-kind="term" checked> TERM PACKS</label>
   <label><input type="checkbox" data-kind="gear" checked> GEAR LVL 2</label>
+  <label title="augments as buys on the tree, with their lines"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
   <button type="button" id="b-copy" title="layout, notes and buys, as text to paste back">COPY</button>
   <button type="button" id="b-refund" title="buy nothing">REFUND ALL</button>
   <button type="button" id="b-reset" title="the layout as Claude drew it (keeps your notes)">RESET LAYOUT</button>
@@ -112,7 +115,7 @@ browser till then. The column a node sits in is its branch; the row is its tier.
       <h3>KEY</h3>
       <div class="key">
         <span class="sw" style="border-color:var(--accent)"></span><span><b style="color:var(--accent)">SKILL</b>: unlocked for good; always on.</span>
-        <span class="sw" style="border:2px double var(--money)"></span><span><b style="color:var(--money)">AUGMENT</b>: unlocked here, slotted in a loadout (2 custom, 1 preset).</span>
+        <span class="sw" style="border:2px double var(--money)"></span><span><b style="color:var(--money)">AUGMENT</b>: slotted in a loadout (2 custom, 1 preset). off the tree for now (dashed): where they come from is open.</span>
         <span class="sw" style="border:1px dashed var(--rare)"></span><span><b style="color:var(--rare)">TERM PACK</b>: TERMINAL commands, a few a buy.</span>
         <span class="sw" style="border-color:var(--green)"></span><span><b style="color:var(--green)">GEAR LVL 2</b>: one buy levels a set of gear.</span>
         <span class="sw" style="border-color:var(--rep);border-style:dotted"></span><span>dotted line: a combo, not a need.</span>
@@ -226,15 +229,21 @@ browser till then. The column a node sits in is its branch; the row is its tier.
     board.appendChild(e); els[n.id] = e;
   }
   // ---------- drawing ----------
-  const canBuy = (n) => (n.needs || []).every(id => bought.has(id));
-  const spent = () => [...bought].reduce((s, id) => s + (byId[id] ? byId[id].cost : 0), 0);
+  // AUGMENTS OFF THE TREE (Greg, 2026-11-25: not sure they show up on it): their nodes stay, to draw round, but no
+  // lines to or from them, no lock, no buy. The AUGMENTS ON THE TREE box puts them back.
+  const offTree = (n) => n.kind === 'aug' && !S.augTree;
+  const needsOf = (n) => offTree(n) ? [] : (n.needs || []).filter(id => !offTree(byId[id]));
+  const canBuy = (n) => needsOf(n).every(id => bought.has(id));
+  const spent = () => [...bought].reduce((s, id) => s + (byId[id] && !offTree(byId[id]) ? byId[id].cost : 0), 0);
   function place() {
     const shown = new Set([...document.querySelectorAll('.bar input[data-kind]')].filter(i => i.checked).map(i => i.dataset.kind));
     for (const n of N) {
       const e = els[n.id], [x, y] = cellXY(pos(n));
       if (!e.classList.contains('dragging')) { e.style.left = x + 'px'; e.style.top = y + 'px'; }
-      e.classList.toggle('bought', bought.has(n.id));
-      e.classList.toggle('locked', !bought.has(n.id) && !canBuy(n));
+      e.classList.toggle('bought', bought.has(n.id) && !offTree(n));
+      e.classList.toggle('off', offTree(n));
+      e.classList.toggle('locked', !offTree(n) && !bought.has(n.id) && !canBuy(n));
+      e.querySelector('.n-cost').textContent = offTree(n) ? '' : n.cost ? n.cost + ' REP' : 'FREE';
       e.classList.toggle('sel', sel === n);
       e.classList.toggle('lit', lit.has(n.id));
       e.classList.toggle('has-note', !!S.notes[n.id]);
@@ -251,7 +260,7 @@ browser till then. The column a node sits in is its branch; the row is its tier.
     const seen = new Set();
     for (const n of N) {
       const [cx, cy] = at(n.id);
-      for (const id of n.needs || []) {
+      for (const id of needsOf(n)) {
         const [px, py] = at(id);
         const x1 = px + NW / 2, y1 = py + NH, x2 = cx + NW / 2, y2 = cy, my = (y1 + y2) / 2;
         const d = y2 > y1 ? 'M' + x1 + ',' + y1 + ' V' + my + ' H' + x2 + ' V' + y2 : 'M' + (px + NW) + ',' + (py + NH / 2) + ' H' + (cx) ;
@@ -270,29 +279,29 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function show(n) {
     const d = $('detail'), b = BRANCHES[Math.floor(pos(n)[0] / 2)], t = pos(n)[1] + 1;
-    const need = (n.needs || []).map(id => byId[id].name).join(', ');
+    const need = needsOf(n).map(id => byId[id].name).join(', ');
     const combo = (n.combo || []).map(id => byId[id].name).join(', ');
     const has = bought.has(n.id), ok = canBuy(n);
     d.innerHTML = '<h3>DETAILS</h3><h2>' + esc(n.name) + (n.isNew ? ' <span style="color:var(--leg)">*</span>' : '') + '</h2>'
-      + '<div class="d-kind">' + KIND[n.kind] + ' · ' + b + ' T' + t + ' · ' + (n.cost ? n.cost + ' REP' : 'FREE') + '</div>'
+      + '<div class="d-kind">' + KIND[n.kind] + ' · ' + b + ' T' + t + ' · ' + (offTree(n) ? 'off the tree for now' : n.cost ? n.cost + ' REP' : 'FREE') + '</div>'
       + '<p>' + esc(n.text) + '</p>'
       + (n.cmds ? '<p>commands: <b style="color:var(--rare)">' + n.cmds.map(esc).join(', ') + '</b></p>' : '')
       + (need ? '<p class="d-from">needs: ' + esc(need) + '</p>' : '')
       + (combo ? '<p class="d-from">combo with: ' + esc(combo) + '</p>' : '')
       + (n.q ? '<p class="d-q">? ' + esc(n.q) + '</p>' : '')
       + '<p class="d-from">' + esc(n.from) + '</p>'
-      + (sel === n ? '<p><button type="button" id="d-buy">' + (has ? 'REFUND' : ok ? 'BUY ' + n.cost + ' REP' : 'BUY ANYWAY (needs ' + esc(need) + ')') + '</button></p>'
+      + (sel === n ? (offTree(n) ? '<p class="d-from">not bought on the tree (for now).</p>' : '<p><button type="button" id="d-buy">' + (has ? 'REFUND' : ok ? 'BUY ' + n.cost + ' REP' : 'BUY ANYWAY (needs ' + esc(need) + ')') + '</button></p>')
         + '<label class="d-from" for="d-note">your note</label><textarea id="d-note" placeholder="anything: move it, cut it, rename it..."></textarea>'
         : '<p class="d-from">tap or click it to buy or write a note.</p>');
     if (sel === n) {
-      $('d-buy').onclick = () => { if (has) unbuy(n.id); else buy(n.id); commit(); show(n); };
+      if ($('d-buy')) $('d-buy').onclick = () => { if (has) unbuy(n.id); else buy(n.id); commit(); show(n); };
       const ta = $('d-note'); ta.value = S.notes[n.id] || '';
       ta.oninput = () => { if (ta.value.trim()) S.notes[n.id] = ta.value; else delete S.notes[n.id]; save(); els[n.id].classList.toggle('has-note', !!S.notes[n.id]); };
     }
   }
   // buying one buys what it needs too (BUY ANYWAY); refunding one refunds what hangs off it
-  function buy(id) { bought.add(id); for (const need of byId[id].needs || []) if (!bought.has(need)) buy(need); }
-  function unbuy(id) { bought.delete(id); for (const n of N) if (bought.has(n.id) && (n.needs || []).includes(id)) unbuy(n.id); }
+  function buy(id) { bought.add(id); for (const need of needsOf(byId[id])) if (!bought.has(need)) buy(need); }
+  function unbuy(id) { bought.delete(id); for (const n of N) if (bought.has(n.id) && needsOf(n).includes(id)) unbuy(n.id); }
   function commit() { S.bought = [...bought]; save(); place(); }
   function pick(n) { sel = sel === n ? null : n; place(); show(n); }
   // ---------- dragging ----------
@@ -326,6 +335,8 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   let flashT = 0;
   function flash(t) { $('status').textContent = t; clearTimeout(flashT); flashT = setTimeout(() => { $('status').textContent = ''; }, 4000); }
   document.querySelectorAll('.bar input[data-kind]').forEach(i => i.addEventListener('change', place));
+  $('aug-tree').checked = !!S.augTree;
+  $('aug-tree').onchange = () => { S.augTree = $('aug-tree').checked; save(); place(); if (sel) show(sel); };
   $('b-refund').onclick = () => { bought.clear(); commit(); if (sel) show(sel); flash('refunded everything.'); };
   $('b-reset').onclick = () => { S.at = {}; save(); place(); flash('back to the first layout. your notes are kept.'); };
   $('b-copy').onclick = async () => {
