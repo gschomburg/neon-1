@@ -14,6 +14,12 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     a tap while DIALUP's popup is up, a dimmed button) shakes the screen (or the popup), flashes the message line red
     and says why there ("locked. DIALUP: "not yet.""). The game will use its error lines its own way; plan the error
     text here.
+  - **DIALUP's copy, pass 2** (Greg, 2026-11-25: explain more, keep his voice). It's done the way POPS's trainings do
+    it (data/tutorial.js): one idea a popup, NEXT between them, then the task. It opens on what BOARDWALK and
+    INFILTR8 are, says this is the free demo (EPISODE 1, nothing real, caught just sends you back a room) and that it's
+    turn based. Then the kit: you pick one each time you go in, and you build better ones from chips in your deck.
+    You're NEW_USER, a fresh account: get caught and they ban the account, not you. The words live in the demo's
+    `TUT` (`lines`). The quotes in the room list below are the first pass.
   - **Always a next step** (Greg, 2026-11-25): where the next thing can't be seen yet, a walking task fills the gap
     ("go through the door (+) to the next room"), its box on the door to head for. A playthrough has no step without a
     popup or a task line.
