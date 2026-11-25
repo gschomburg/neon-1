@@ -9,86 +9,121 @@ Write notes under any item, on its **Notes:** line.
 - **Idea:** not built.
 - **Term:** it's a TERMINAL command now. It could become a passive or gear as well.
 
+>> having a knock action might be a good additon. you need to be next to a wall so similar to peek? it lures guards and patrols maybe there's an addtional stealth passvie or gear that allows a knock a distance away from you, maybe skills that increase the range of the knock sound to get more patrols?
+
 ## Passives
 
 ### STEALTH: not being seen
 - **LOOP** (NP1, rare, built): a CAM needs 3 turns on you for a good look, not 2. GHOST kit's passive.
   Notes:
+  >> skill
 - **LOW PROFILE** (NP5, rare, built): CAMs and patrols only see you at 60% of their range.
   Notes:
+  >> skill
 - **COOL HEAD** (NPB, rare, built): the ALERT meter holds 5, not 3, before the alarm trips.
   Notes:
+  >> skill
 - **FADE** (NPH, epic, built): the moment a CAM or patrol would see you, you fade instead: unseen 10 turns, then 75 to
   charge.
   Notes:
+  >> kit
 - **STILL** (NPI, rare, built): wait 2 turns in a row somewhere dark and nothing sees you, till you move.
   Notes:
+  >> kit : this might be better if it's not for the dark, maybe you gotta wait 1 more turn
 - **SHADOW** (NPJ, rare, built): in the dark, nothing sees you unless it's right next to you.
   Notes:
+  >> kit
 - **GLITCH** (NPK, rare, built): CAMs never see you. Patrols still do.
   Notes:
+  >> kit pretty powerful
 - **SHADOW SUIT** (idea): in a cell no light falls on, CAMs past 4 cells don't see you. (Close to SHADOW now.)
   Notes:
+  >> yea shadow trump this we can drop it
 - **SOFT SHOES** (idea): your steps make no noise. (Waits on noise, which isn't in.)
   Notes:
+  >> yeah i think we have a pretty good set of stuff without dealing with noise as a step mechanic. i think noise can be a thing with explosions, but that's more of a lure mechanic and only is for drawing things attention. we can drop this
 
 ### EYES: seeing and knowing
 - **NIGHT EYES** (NP6, rare, built): the longer you're in the dark, the farther you see in it (7, then 9, then 11).
   Notes:
+  >> skill
 - **EARS** (NP9, rare, built): patrols within 6 cells show through walls, dimmed.
   Notes:
+  >> skill or maybe we make it a little more powerful and make it kit increase range
 - **TAGGED** (NPC, rare, built): tap a unit you can see, then TAG: you see it live, through walls, with the way it
   faces (3 at once). CAMs you've seen stay marked.
   Notes:
+  >> kit with no limits
 - **MAGPIE** (NPL, rare, built): every LOOT CACHE on the floor shows when you arrive, and stays lit. Not HONEYPOTs.
   Notes:
+  >> skill
 - **ECHO** (NPM, rare, built): the unseen floor's outlines (walls, doors, halls) show as scrambled letters.
   Notes:
+  >> skill
 - **HEARTBEAT** (idea): before you take the stairs, see where the next floor's patrols are.
   Notes:
+  >> not super interesting we can drop
+
+>> maybe a kit option that give you a very brief view of the floor when you arrive like a flare but not even for a turn just like a transiiton that wipes over the floor when it comes in. that would be a kit level
 
 ### HACK: terminals and machines
 - **ROOT** (NP2, rare, built): each TERMINAL gives you 2 picks, not 1. HACKER kit's passive.
   Notes:
+  >> skill probably
 - **ROOTKIT** (NPF, rare, built): every TERMINAL offers all its commands, not a few.
   Notes:
+  >> maybe break up the terminal commands into skills and then this one becomes a skill
 - **REMOTE** (NPD, epic, built; was BACKDOOR, renamed 2026-11-25, or TELECOM / EXTENSION): hack any TERMINAL you've
   seen, from anywhere on the floor: tap it, then HACK.
   Notes:
+  >> kit
 - **SABOTEUR** (NPE, rare, built): wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it.
   Notes:
+  >> kit probably, but maybe make it a little more powerful like you can do it from more of a distance or maybe the idea is just to pair it with remote or that long arm one to do it? yea that's probably the way to go.
 
 ### MUSCLE: takedowns and taking hits
 - **HEAVY HANDS** (NP3, rare, built): takedowns last 60 turns, not 30, and work from the front if the patrol hasn't
   seen you. BRUTE kit's passive.
   Notes:
+>> skill it could have 2 steps
 - **TURNCOAT** (NP7, rare, built): a patrol you take down by hand gives you its UNIFORM (+1).
   Notes:
+  >> kit
 - **DODGE** (NPA, rare, built): half the time, a patrol's grab or the SCANNER's beam misses you.
   Notes:
+  >> kit or skill
+
+>> there's probably a few other miscle ones we could come up with here or maybe the move ones fit here
 
 ### MOVE: getting round, and getting out
 - **SPRINTER** (NP4, rare, built): the way-out ALARM runs 50% longer, and every second step in a row is free. RUNNER
   kit's passive.
   Notes:
+  >> this is maybe 2 different skills or a skill and a kit
 - **KNEE PADS** (NP8, common, built): a step in a duct costs 1 turn, not 2.
   Notes:
+  >> skill
 - **LONG ARM** (NPG, epic, built): take loot you can see from any distance (a LOOT CACHE, or the payload itself).
   Notes:
+  >> kit and we make it do more than just loot, like if you have sabotuer it maybe works too and through cameras!
 - **DECOY LOOT** (idea, Greg 2026-11-24: a passive, not gear): when you take the payload, the ALARM waits a few turns
   before it starts.
   Notes:
+  >> skill probably
 
 ### Not passives, but kit-ish (decided or open)
 - **The getaway pick** (decided, Greg 2026-11-25; not built): taking the payload offers a pick of 2 helps for the way
   out (more time on the clock, run faster...).
   Notes:
+  >> probably won't need
 - **The crash chip** (Greg, 2026-11-25): a CRASH chip that, when you'd die in a corp, shunts you into its SNEAKERNET
   to try to keep going; fail there and you're dead.
   Notes:
+  >> still good
 - **BACKDOOR, the exotic mod** (decided, Greg 2026-11-25): a SNEAK node on one layer of every corp. (THE BOARD's old
   BACKDOOR post is DEVELOPER now.)
   Notes:
+  >> still good
 
 ## Kits (the presets now)
 - **GHOST** (NK1, built): LOOP; UNIFORM x2, SMOKE x2.
@@ -99,84 +134,119 @@ Write notes under any item, on its **Notes:** line.
 
 ## Gear
 
+>> long note on gear. i think gear could also have upgrades in the skill tree, flares seeing more. fleas being more powerful. maybe it would just be a single buy to upgrade gear to lvl 2 gear?
+
 ### SEEING
 - **FLARE** (common, built): the whole floor lit for 6 turns: you see everything on it.
   Notes:
 - **FLEA** (rare, built): a tiny CAM bot that scouts ahead (3 cells a turn, under doors); nothing sees it. It stops
   to watch a patrol or CAM. It disarms a PRESSURE TILE it crosses.
   Notes:
+  >> the disarm pressure plate could be the lvl 2 gear
 - **GLOWSTICK** (idea): drop it: 5 cells round it lit, for the rest of the floor.
   Notes:
+  >> i think this is good but lets make it function like a remote camera you see all the stuff around it live: gear that functions like a dropped camera, like a duplicate you it has full 360 vision
 - **NIGHT VISION** (idea): you see twice as far, 10 turns.
   Notes:
+  >> nah
 - **SONAR** (idea): everything that moves, through walls, for a turn. A little noise.
   Notes:
+  >> nah already have skills
 - **BLUEPRINT** (idea; Term: MAP): the floor's walls and doors, not what's in the rooms.
   Notes:
+  >> maybe it's a kit or there's already kind of skills and kits that do this.. i also think there's a terminal command that's like a flare. maybe it is more limited like this describes
 - **KEYHOLE** (idea): stand at a door and see the room behind it. (PEEK at a door does this now.)
+>> this is a skill level thing i like it
   Notes:
 - **PERISCOPE** (idea): see round a corner from a cell next to you. (PEEK does this now.)
   Notes:
+  >> peek replaced this
 - **BUG** (idea): stick it on a wall: you see its room from anywhere on the floor.
   Notes:
+  >> that's the cam idea i threw into glowstick. bug is a better name for it
 - **CAM TAP** (idea; Term: FRIENDLY CAMS): put it on a CAM: you see what it sees.
   Notes:
+  >> friendly cam already does
 - **EXIT MAP** (idea): every way out on this floor.
   Notes:
+  >> nah
 
 ### NOT BEING SEEN
 - **UNIFORM** (rare, built): patrols take you for staff for 15 turns, unless they're right next to you.
   Notes:
+  >> it's good, maybe lvl 2 increases duration, maybe ltos of the gear upgrades are just duration
 - **SMOKE** (common, built): a 3x3 cloud for 6 turns; nothing sees through it, you included.
   Notes:
+  >> i've never used but seems fine
 - **CLOAK** (epic, built): nothing sees you for 5 turns; a takedown or a station breaks it.
   Notes:
+  >> prolly good
 - **JAMMER** (rare, built): the nearest CAM you can see goes dead 10 turns, and the PRESSURE TILES you've found in its
   range die for good.
   Notes:
+  >> sure
 - **LOOP TAPE** (idea): a CAM plays an old loop and doesn't see you for 12 turns.
   Notes:
+  >> nah jammer basically does it
 - **SPRAY CAN** (idea): blinds a CAM for good, but a patrol that walks by sees the paint and comes looking.
   Notes:
+  >> nah
 - **CARDBOARD BOX** (idea, Greg's pick for later): hide in it; standing still you're a box; moving while seen, caught.
   Rides the belts as a box. (A feat waits on it.)
   Notes:
+  >> i'm kind of thinking the box should be something on the map that you use. maybe there's a stealth skill unlock to allow you to hide in them and walk.. maybe you can normally hide in them like plants but you need the upgrade to walk
 - **SPOOF BADGE** (idea): a CAM reads you as staff, once per CAM.
   Notes:
+  >> nah
 - **HOLO DECOY** (idea): a copy of you appears; CAMs and patrols go after it.
   Notes:
+  >> yeah i think this one is good it makes noise and draw the patrols to it, it also raises the alarm once they see it
 
 ### DISTRACTIONS
 - **NOISE** (common, built): throw it up to 6 cells; patrols near where it lands go to look.
   Notes:
+  >> sure
 - **COIN** (idea): flick it 3 cells. A small noise, but you have 5.
   Notes:
+  >> nah
 - **RC CAR** (idea): drive it a few turns instead of yourself; patrols chase it.
   Notes:
+  >> nah this is kind of the flea idea
 - **DRONE** (idea): fly it over walls; it sees for you; loud if it crashes.
   Notes:
+  >> nah we already have seeing stuff. maybe if the drone actually shot at patrols or something with darts so you can drop it as you're running away?
 - **GLITTER** (idea): CAM cones in the room jump about at random, 6 turns.
   Notes:
+  >> nah
 - **PHONE RING** (Term, built): ring a phone in a room you've seen; the nearest patrol goes to answer it.
   Notes:
+  >> this is kinda like the knock but i like it
 - **FIRE DRILL** (Term, built): every patrol heads for the nearest way out, 10 turns.
   Notes:
+  >> yep
 - **LIGHTS OUT** (Term, built; FUSE PULL as gear): the power's off 25 turns: every room dark, the belts stop.
   Notes:
+  >> is there gear to do the same thing?
 
 ### TAKING THEM DOWN
 - **DARTS** (rare, built): the nearest patrol you can see (within 10) is out 15 turns. Quiet.
   Notes:
+  >> yep
 - **BLINDER** (rare, built): the nearest patrol or guard you can see is blind 10 turns; take it from any side.
   Notes:
+  >> yep
 - **TASER** (idea): a patrol next to you is out 6 turns.
   Notes:
+  >> nah kinda just the same as darts though right?
 - **SNARE** (idea): lay it down; a patrol that steps in it is stuck 8 turns.
   Notes:
+  >> this one is alright, maybe its actually a knock out or if it's a snare it catches anything for those 6 rounds so if there's multiple it catches all of them
 - **CALTROPS** (idea): a 3x3 patrols cross at half speed.
   Notes:
+  >> snare above kinda covers it
 - **EMP** (idea): every CAM and SCANNER within 6 dead 12 turns; patrols stunned 2.
   Notes:
+  >> powerful maybe a little more range.. maybe that's lvl 2
 - **LOCKDOWN** (Term, built): every patrol and guard frozen 15 turns.
   Notes:
 - **RECALL** (Term, built): the patrol nearest you walks off the floor.
@@ -185,41 +255,80 @@ Write notes under any item, on its **Notes:** line.
 ### BREAKING THINGS
 - **FRAG** (common, built; no kit carries it, explosions don't break things yet): blows the 3x3 round you. LOUD.
   Notes:
+  >> fine as a weapon, i think you renamed this or it's on a list. i guess it can destroy stuff, it's pretty weird it's a radius around you and you don't get hurt, but i guess it's a game so it's fine
 - **THERMITE** (idea): burns through one wall cell, quietly, over 3 turns.
   Notes:
+  >> maybe just use breach below
 - **BREACH** (idea): a line of 5 through walls, the way you face. (BREACH is the corp button's name too.)
   Notes:
+  >> this seems good. maybe we call it drill instead since breach is a thing
 - **TILES OFF** (Term, built): this floor's PRESSURE TILES dead for good, and shown.
   Notes:
+  >> i like something built just to address pressure tiles so this one seems good
 - **CAMS OFF** (Term, built): every CAM on the floor dead for good.
   Notes:
+  >> keep as terminal
 
 ### MOVING
 - **GRAPPLE** (idea): zip to any cell in a straight line, up to 6 away.
   Notes:
+  >> interesting. maybe level 2 allow you grapple up a chute?
 - **VENT KEY** (idea): make a vent in the wall next to you; if there's a duct behind it, you're in.
   Notes:
+  >> nah
 - **LOCKPICK** (idea): opens a locked door, 3 turns. (Waits on locked doors past the CAPTCHA.)
   Notes:
+  >> maybe if we have locked doors, but locked doors create tricky things, we gotta make sure you can get through them. i would say lockpick becomes a skill and it takes time like you say here
 - **ADRENALINE** (idea): 2 steps a turn, 5 turns. (A getaway pick, maybe.)
   Notes:
+  >> maybe there's already the runner skill or kit but i like a temp version so you're not wasting a kit for it
 - **ROPE** (idea): down a floor from where you stand.
   Notes:
+  >> maybe a destructive version it makes a hole down to the next floor and we pick a spot on the next floor.. maybe it isn't random maybe it does try to put it close to the lower floor, but if there's actually nothing below the spot it bumps you to the nearest cvalid spot.. also wouldn't work on the lowest level? or maybe it busts you down to a hidden sewer floor?
 - **BLINK** (idea): swap places with a thing you can see.
   Notes:
+  >> i like a teleport idea but something like you drop a beacon and then can teleport to that beacon. it's more of an escape plan, but maybe too powerful
 
 ### TIME, HEALTH, THE JOB
 - **MED KIT** (common, built): +1 INT. Works in a duct.
   Notes:
+  >> sure
 - **COFFEE** (idea; a COFFEE machine is built: +1 INT, +1 ALERT): +20 turns on a clock.
   Notes:
+  >> i think this is built from the coffee machine
 - **SCRAMBLER** (idea; Term: ALARM DELAY): +15 turns on the alarm.
   Notes:
+  >> good on term maybe it should be more
 - **FAKE PAYLOAD** (idea; see DECOY LOOT above): leave it where the real one was; the alarm waits 10 turns.
   Notes:
+  >> nah already have decoy above
 - **SECOND BAG** (idea): carry a second payload out.
   Notes:
+  >> interesting.. yeah as a gear i could see it maybe. it just reopens the load out pick screen? you wouldn't allow the player to pick a loadout that also has this gear tho so its kinda weird.. unless it didn't open the screen it just let you choose one of the predefined loadouts/kits?
 - **LOOKOUT** (idea): a crew member at your door calls out patrols near the exit. (The crew cursors may cover this.)
   Notes:
+  >> yea this is a crew idea. i'm not sure how the crews work either as a skill or a gear.. i think it works as a gear you can bring in.. maybe also a action you can make on a terminal or a phone if you unlock a skill? it's not specific to a crew member this can be once we merge
 - **GETAWAY VAN** (idea): one way out (the fire exit, the chute) counts as clean, once.
   Notes:
+  >> chute isn't a way out anymore. i think we're moving away from there being a bad exit or at least from the main propper exit is the one you came in. because there's still not enoguh time without special skills to get all the way back to the entry way.
+
+## Decided from the notes pass (Greg, 2026-11-25)
+The `>>` notes above are Greg's sort. What came of talking them through:
+- **Gear upgrades:** not a buy for each piece. One skill-tree buy levels up a set of gear, or two buys, each for a
+  set. Level 2s from the notes: FLEA disarms PRESSURE TILES (its level 2, not its base); UNIFORM lasts longer; EMP
+  reaches farther; GRAPPLE goes up a chute; most of the rest last longer.
+- **KNOCK:** an action beside a wall, like PEEK. It lures patrols and guards. A skill grows its range. LONG ARM lets
+  you knock from a distance too.
+- **The way out:** try to get all the way back out, or to a farther exit, but there has to be a reasonable way to do
+  it.
+  - Don't cut the pay for the only exit that works now, the fire door. If you're already hurting, it's the sensible
+    way out. (So the FIRE EXIT's -30% goes.)
+  - The real problem: the ALARM running out and killing you isn't satisfying. **Idea (Greg):** the clock stays, but
+    what it does is bring in more security: a new guard or patrol on your floor every 10 turns. Maybe a new unit
+    type that spawns and heads for the vault.
+- **More than one payload:** some maps have two `$`, and nothing stops you taking both. Either one starts the ALARM,
+  and it carries on as normal. For example, an easy `$` on F2, and a better one at the bottom; you can still snatch
+  the F2 one on your way back. SECOND BAG isn't needed for that.
+- **COFFEE (gear):** dropped. The COFFEE machine stays.
+- **Still to talk through:** the preset kits' passives (LOOP, ROOT, HEAVY HANDS and SPRINTER are all marked skill
+  now) and TERMINAL commands as their own category, unlocked as skills.
