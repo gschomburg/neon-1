@@ -68,12 +68,12 @@ comes after the corp.
 ### Step 3: EPISODE 1 (the training sim)
 - It opens from the quest card ([ DIAL IN ]), outside a run. It costs nothing, nothing is lost, and you can leave any
   time.
-- It's SYSOP's demo world: **one floor**, clean and small (Greg, 2026-11-25). THE BOARD'S RULES are signs on its
+- It's SYSOP's demo world: **two floors**, clean and small (Greg, 2026-11-25). THE BOARD'S RULES are signs on its
   walls, and DIALUP types a tip the first time you meet each thing.
 - After the quest, it stays on the QUESTS tab (or in help) as **EPISODE 1**, to replay any time.
 - The loadout is set: the GHOST loadout (the sneaky preset: LOOP, UNIFORM x2, SMOKE x2), so there's nothing to pick
   yet. Picking a kit comes after, at the deck.
-- The rough layout is in "The training floor" below.
+- The rough layout is in "The training floors" below.
 
 ### Step 4: REGISTER (the real heist)
 - **Where:** in your next run, a quest node, **THE BBS** (`[▼]`, in the quest color), sits beside one of sector 1's
@@ -109,33 +109,106 @@ The cutscene `registered`, then the rewards:
 - **SYSOP's post on THE BOARD** (from the first take): THE OLD BOARD, a REP unlock: read the rules of any corp before
   you go in (its codex entry, on the map).
 
-## The training floor (rough pass)
-**Decided (Greg, 2026-11-25):** one floor, not six, and the rules are subtle.
+## The training floors (rough pass)
+**Decided (Greg, 2026-11-25):** one floor, not six, and the rules are subtle. **Then (Greg, 2026-11-25):** a second
+floor, so you see how the stairs work; a few rooms each, every room bringing in one more thing.
 - It's a path through a few rooms, one new thing per room. That order teaches without telling you: each room shows a
   thing with nothing else going on, and the next room adds to it.
 - The rules are **signs on the walls** (`n`, like a STICKY NOTE). Tap one and it reads. You never have to read them.
 - DIALUP's tip types out **the first time you meet the thing**, not before. It's one line, and it bends the rule.
 - If you're seen or caught, you start over from the last room's door. Nothing is lost.
 
-The rooms, in order (each a real BBS rule):
-1. **The door, READ THE RULES:** moving (the stick or the arrow keys), tapping a thing to read it, WAIT. There's
-   nothing here to be afraid of.
-   DIALUP: "tap things. everything here has a label. 1994 was very proud of its labels."
-2. **NO LURKING:** a CAM turning over the room, with desks to crouch behind and a dark corner. It teaches the cone,
-   the ALERT meter (`ALERT ■□□`), and getting out of sight before the second look.
-   DIALUP: "lurk anyway. just lurk where it isn't looking."
-3. **RESPECT THE MODERATORS:** a loop of hall with one patrol, then a GUARD at its post. It teaches their view, their
-   loop, and the takedown from behind.
-   DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
-4. **NO HACKING:** a CAM you can't get past, a TERMINAL to turn it off, and a vent round it as the other way. It
-   teaches ACTIONS and your gear (UNIFORM, SMOKE).
-   DIALUP: "rule five's my favorite." (There is no rule five on the wall. The signs skip from 4 to 6.)
-5. **NO LEECHING:** a sample file at the end. Take it and the way-out ALARM starts, and your trail shows the way back.
-   Out by the door you came in.
-   DIALUP: "take it and go. he's got backups. he's got backups of his backups."
+**F1, THE LOBBY (the rooms in order; each sign a real BBS rule):**
+1. **Your door: READ THE RULES.**
+   - It teaches moving (the stick or the arrow keys), tapping a thing to read it, and WAIT. Your door `⌂` is behind
+     you.
+   - Nothing here can hurt you.
+   - DIALUP: "tap things. everything here has a label. 1994 was very proud of its labels."
+2. **The dark room: NO LURKING (1).**
+   - It teaches dark and lit rooms, and cover: a desk you crouch behind, a plant you hide in, a pillar that blocks
+     sight.
+   - Nothing is watching yet. You learn the hiding places first.
+3. **The CAM room: NO LURKING (2).**
+   - It teaches the CAM: its cone, the ALERT meter (`ALERT ■□□`), and getting out of sight before the second look.
+     Use the hiding places from room 2.
+   - DIALUP: "lurk anyway. just lurk where it isn't looking."
+4. **The hall loop: RESPECT THE MODERATORS.**
+   - It teaches the patrol: its view, its loop, and the takedown from behind. A door `+` opens onto the loop.
+   - DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
+5. **The stairwell: GOING DOWN?**
+   - It teaches the stairs `▼` (ACTIONS: DOWN). The floor list in the header shows where you are.
+   - DIALUP: "files are downstairs. they always are."
 
-The SCANNER (NO FLOODING) is cut from training: it can be met for the first time in a run. Or a short beam could cross
-the hall between two rooms.
+**F2, THE FILE AREAS:**
+
+6. **The landing: NO HACKING.**
+   - A CAM watches the way on, and there's no getting past it. Teaches a TERMINAL (CAMS OFF, through ACTIONS), and a
+     vent `▫` round it as the other way (the duct: a step costs 2 turns, and nothing sees you).
+   - DIALUP: "rule five's my favorite." (No rule five is on the wall. The signs skip from 4 to 6.)
+7. **The guard post: STAY ON TOPIC.**
+   - It teaches the GUARD, which looks about from its post, and your gear (UNIFORM to walk past, SMOKE to cut its
+     view). A LOOT CACHE `L` sits off to the side: optional, and it shows that loot is just CR.
+   - DIALUP: "that one doesn't walk. it watches. different problem."
+8. **The vault: NO LEECHING.**
+   - It teaches the payload `$` (a sample file). Take it, and the way-out ALARM starts and your trail lights up.
+   - The FIRE EXIT `◘` is here too, as the quick way out.
+   - DIALUP: "take it and go. he's got backups. he's got backups of his backups."
+
+**Getting out:** you can take the FIRE EXIT right there, or follow your trail back up the stairs `▲` and out by your
+door `⌂`. Either one finishes it. So the stairs are taught both ways, and so is having more than one way out.
+
+### Everything in INFILTR8, and where you first meet it
+From the demo's legend and rules (2026-11-25). **T1/T2** = a training floor; **BBS** = the real heist (step 4);
+**run** = first met in a run, and the info card is enough to explain it.
+
+| Group | Thing | Where |
+|---|---|---|
+| Moving | moving (the stick, keys), WAIT, tap for info | T1 |
+| | ACTIONS (the one button for what's beside you) | T1 (DOWN), T2 (HACK, the vent) |
+| | doors `+` `/` | T1 |
+| | PEEK (lean round a corner or into a door) | BBS |
+| | YOUR KIT (tap your kit in the HUD) | T2, as DIALUP's tip once you have gear |
+| Seeing | fog (seen, and remembered dim) | T1 |
+| | lit and dark rooms | T1 |
+| Hiding | cover you hide behind `*`: a desk, a bench, junk, solar panels | T1 (a desk) |
+| | cover you hide in `**`: a plant, the beds | T1 (a plant) |
+| | things that block sight: a pillar, racks, a crate | T1 (a pillar) |
+| | the vent `▫` and its duct | T2 |
+| Watchers | CAM `¢` (its cone, the second look) | T1 |
+| | PATROL `P` (its loop, its view, the chase) | T1 |
+| | GUARD `G` (a post, looking about) | T2 |
+| | SCANNER (a beam that burns: time it) | run (THE RING) |
+| | PRESSURE tile `¤` (seen close up) | BBS, one in a hall |
+| | DRONE `D` | run (the roof) |
+| | HONEYPOT `M` (a loot cache that bites) | run |
+| | the backup patrol (in by the stairs once the ALERT trips) | run (DIALUP explains it the first time) |
+| Being seen | the ALERT meter, and it fading | T1 |
+| | the alarm tripping, and the backup clock | run |
+| | contact (-1 INT: caught, the beam) | T1 (the patrol, if it gets you) |
+| | the takedown | T1 |
+| Using things | TERMINAL `T` (its commands) | T2 |
+| | LOOT CACHE `L` | T2 |
+| | STICKY NOTE `n` and CAPTCHA DOOR `?` | BBS (SYSOP's password on a sticky note) |
+| | RE-UP `R`, BAG SWAP `B`, CHIP RACK `◊` | run |
+| | VENDING `V`, COFFEE `c` (THE BREAK ROOM) | run |
+| | gear (from your kit) | T2 |
+| | passives (your kit, the chip racks) | run |
+| The job | the payload `$` | T2 |
+| | the way-out ALARM, and your trail | T2 |
+| | your door `⌂` | T1, and the way out |
+| | the stairs `▼` `▲` | T1, T2 |
+| | the FIRE EXIT `◘` | T2 |
+| | the CHUTE `▾` to THE TRASH | run |
+| Special floors | THE ROOF: the hoverpad `H`, the edge `▁` (you fall), the parapet | run |
+| | THE WAREHOUSE: belts `>`, the press `X`, crates | run |
+| | THE LAYER, THE DATA MINE | run |
+
+What's left out of training on purpose:
+- **The SCANNER:** it's THE RING's thing. You meet it there first, and its info card explains it.
+- **The backup clock:** it only matters once a run has gone wrong.
+- **The special floors:** each explains itself on its first visit.
+
+The BBS heist adds PEEK, a PRESSURE tile, and the sticky note and CAPTCHA door.
 
 The end of EPISODE 1 is the shareware screen: **"thank you for playing EPISODE 1 of BOARDWALK. EPISODES 2 and 3,
 and dialing into other BOARDWALK hosts, are for registered users only. send $40 to:"** (SYSOP's address). DIALUP:
