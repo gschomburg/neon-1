@@ -55,7 +55,8 @@ h1 b { color: var(--accent); }
 .node.locked .n-name { color: var(--mid); }
 .node.locked.k-aug { border: 2px double #5a4e2c; }
 .node.bought { background: #10221f; box-shadow: inset 0 0 0 1px var(--accent); }
-.node.starter { background: #0f2216; box-shadow: inset 4px 0 0 var(--green); }   /* (a STARTER: a green bar down its left) */
+.node.starter { background: #10281a; border: 2px solid var(--green) !important; box-shadow: inset 4px 0 0 var(--green); }   /* (a STARTER: a thick green border, a green tint, a bar down its left) */
+.node.starter .n-name { color: var(--bright); }
 .node.starter .n-cost { color: var(--green); }
 .start-box { color: var(--green); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .start-box input { accent-color: var(--green); margin: 0; }
