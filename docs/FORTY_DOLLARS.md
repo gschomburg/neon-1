@@ -102,6 +102,9 @@ comes after the corp.
 ### Step 3: EPISODE 1 (the training sim)
 - It opens from the quest card ([ DIAL IN ]), outside a run. It costs nothing, nothing is lost, and you can leave any
   time.
+- **Any time, not only here** (Claude's take, 2026-11-25; docs/SNEAKERNET.md "The training, any time"): it's also on
+  the QUESTS tab or in HOW TO PLAY, as the other trainings are, and nothing blocks it. If you've done it before the quest
+  gets here, this step ticks itself and the quest goes on to THE BBS. The SNEAKERNET exotic mod waits for it too.
 - It's SYSOP's demo world: **two floors**, clean and small (Greg, 2026-11-25). THE BOARD'S RULES are signs on its
   walls, and DIALUP types a tip the first time you meet each thing.
 - After the quest, it stays on the QUESTS tab (or in help) as **EPISODE 1**, to replay any time.

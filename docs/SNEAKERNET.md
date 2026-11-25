@@ -1011,21 +1011,51 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
 **For discussion (not batched):**
-- **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger an
+- **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
   SNEAKERNET run right there, on a layer, and you get its glyph floor to dig through. Maybe every layer is a floor, so the
   deeper you go, the more rooms.
   - Get through, and it's the same as breaching the corp, however you did it.
   - Fail, and you're back on the layer you went in from, maybe with some INT lost.
   - What triggers it: a chip, some gear, or a CRASH chip.
   - It ties in with "The way in as a map" above.
+  - **Decided (Greg, 2026-11-25): an EXOTIC MOD.** With it, every corp you play has one SNEAK node on one of its
+    layers: an ICE with a special mark on its border. It's never the real node. Tap it and you sneak into that layer:
+    its floor, and you keep on climbing from there. Which layer: random, maybe earlier on deeper runs. The rewards and
+    how you get round (whether every layer turns into a floor, so you can go back up) get decided when SNEAKERNET goes
+    into the game. Claude's take on going back up: each layer below the one you dropped into is a floor, and you
+    can climb back up as far as the floor you came in on, not past it (those layers are behind you).
+  - **The mod drops only after the training.** The first time you equip it without having done the training, it
+    offers the training (you can skip it). See "The training, any time" below.
 - **DIALUP or your crew in the game as a cursor,** moving round the floor: a player 2. Gear or a passive.
+  **Decided (Greg, 2026-11-25), for when SNEAKERNET is in the game:**
+  - Your crew show on the map as a cursor. They don't take turns as you do; they just do things for you, by
+    themselves. For example: turn off CAMs or patrols; add things to the floor (plants for cover, loot, a chip drop);
+    reveal a radius round their cursor, like a FLARE.
+  - It works with your active crew (the ones plugged into the deck), and maybe only a couple of the crew do it.
+  - Maybe it's part of their LVL 2 upgrades.
+  - You call them in with a terminal command, or a new phone mark on the map. **Not a gear, and no gear reused.**
+  - **Not multiplayer.** Multiplayer in here could be fun, but it's a whole other rabbit hole, not for a long time,
+    if ever.
 - **Passives as a skill tree in the deck,** not only a pick of 2. You unlock them with REP and then you have them.
   There could still be some chips you slot for your kit, but some passives just become part of the tree. It's also an
   excuse to put a skill tree in the game somewhere.
-- **A better name than SNEAKERNET,** now the lore's settled: HACK NET, SNEAK NET. Claude's adds: DIAL-IN, BACKDOOR (a
-  passive's name now), LURK, NO CARRIER.
-- **Two loadouts:** one for getting in, one for getting out, swapped when you take the
-  payload.
+  - **Claude's take (2026-11-25), to choose between** (Greg asked which was meant):
+    - **One tree** (Claude's): on THE BOARD, three branches (EYES: TAGGED, EARS, ECHO, MAGPIE; GHOST: SHADOW, STILL,
+      FADE, GLITCH; HANDS: HEAVY HANDS, ROOT, SABOTEUR, BACKDOOR). A node bought with REP unlocks that passive for
+      good. Your kit (the deck's kit socket) picks 1 or 2 of what you've unlocked, plus gear. Chip racks in a run lend
+      you ones you haven't unlocked.
+    - **A tree per chip:** each passive levels up (TAGGED I: 3 marks; II: 5; III: their cones show too). You slot the
+      chip, at its level.
+    - **Both:** the big tree unlocks a passive; more REP levels it up. One tree is simpler to show; levels give each
+      chip more depth, and a lot more numbers to balance.
+- **The name:** settled, SNEAKERNET (see "Names").
+- **Two loadouts:** one for getting in, one for getting out, swapped when you take the payload.
+  **Decided (Greg, 2026-11-25): not two loadouts.** Something to help you get out, as a pick of 2, when you take the
+  payload: more time on the clock, run faster, and so on. Not built yet; later.
+- **The training, any time** (Claude's take, 2026-11-25, from Greg's questions): you can play it whenever you like (the
+  QUESTS tab, or HOW TO PLAY, as the other trainings); nothing blocks it. DIALUP's quest needs it: its EPISODE 1 step
+  is the training, so if you've done it already, the step ticks itself and the quest goes straight on to THE BBS.
+  The exotic mod waits for it too (above).
 
 ## Rewards
 - **The corp counts as beaten**, as if you'd breached it: the map, the codex and the sector all treat it the same.
