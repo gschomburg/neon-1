@@ -1024,9 +1024,23 @@ or how far. The training counts only for its own feat, as the game's practice ru
     how you get round (whether every layer turns into a floor, so you can go back up) get decided when SNEAKERNET goes
     into the game. Claude's take on going back up: each layer below the one you dropped into is a floor, and you
     can climb back up as far as the floor you came in on, not past it (those layers are behind you).
-  - **The mod drops only after the training.** That's the one gate: you can't have it before. (A first-equip prompt
-    was dropped: with the gate, nothing but the dev panel could put it on you early.) See "The training, any time"
-    below.
+  - ~~The mod drops only after the training.~~ **Changed (Greg, 2026-11-25): it can drop any time,** before the
+    training too: finding a marked ICE and tapping it to see is a good way to discover SNEAKERNET. To be worked
+    through; not built:
+    - **A short briefing, in the game** (Claude's take): the first time you tap a sneak node without the training, a
+      few popups before the floor, then a normal floor (no tasks, no locks): what this is (the corp's old BOARDWALK,
+      turn based), moving, WAIT and tapping, red means seen and the ALERT meter, the way out and what getting caught
+      costs. Once only, and skippable. Maybe a task line or two in that first floor ("get to the stairs").
+    - **Who says it** (Claude's take): BOARDWALK itself, a dry 1994 help screen ("WELCOME TO BOARDWALK. PRESS ANY
+      KEY."), since you may not have DIALUP yet. Or POPS, who runs the other trainings.
+    - **After the run, it points you at the training.**
+    - **READ THE RULES, a quest of its own** (Greg: separate from DIALUP's; the shape is Claude's take):
+      - It starts the first time you meet SNEAKERNET (the briefing, or the mod dropping): one step, play EPISODE 1.
+      - It's from BOARDWALK's own system ("NEW USER DETECTED. PLEASE READ THE RULES."), so no crew is needed.
+      - Reward: the READ THE RULES feat and the NEW_USER title (built in the demo), maybe a first kit for the deck's
+        kit socket.
+      - DIALUP's quest: its EPISODE 1 step ticks itself if READ THE RULES is done, and starts it if it isn't. Either
+        way, the training is done once.
 - **DIALUP or your crew in the game as a cursor,** moving round the floor: a player 2. Gear or a passive.
   **Decided (Greg, 2026-11-25), for when SNEAKERNET is in the game:**
   - Your crew show on the map as a cursor. They don't take turns as you do; they just do things for you, by
@@ -1056,7 +1070,8 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - **The training, any time** (Claude's take, 2026-11-25, from Greg's questions): you can play it whenever you like (the
   QUESTS tab, or HOW TO PLAY, as the other trainings); nothing blocks it. DIALUP's quest needs it: its EPISODE 1 step
   is the training, so if you've done it already, the step ticks itself and the quest goes straight on to THE BBS.
-  The exotic mod waits for it too (above).
+  The exotic mod doesn't wait for it (changed, above): a short briefing covers you till you've played it, and READ THE
+  RULES (a quest of its own) points you at it.
 
 ## Rewards
 - **The corp counts as beaten**, as if you'd breached it: the map, the codex and the sector all treat it the same.
