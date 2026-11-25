@@ -339,5 +339,9 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **SPRINTER splits:** the free second step is an augment. (The longer clock is a skill.)
 - **WIRETAP** (an augment; the name is Claude's): EARS, stronger. Every patrol in range shows through walls, live.
   Greg: good, a decent augment; 12 cells may be too much range (9 for now, to tune). EARS stays the skill.
+- **DUCT RAT** (a skill; Claude's extra): the ducts near you show, even unfound ones. Greg: a bit weak alone, so it
+  also lets you drop into a duct from anywhere over it, not just at a vent. (Out anywhere too? Open.)
+- **The extras stay** (Greg, 2026-11-25): no cutting yet. The tree is big (27 buys, about 3,000 REP), but they're
+  ideas to keep.
 - **The skill tree, roughed out:** the mockup `docs/mockups/sneakernet_tree.html`: drag the nodes about, hover for
   what each does, write notes, then COPY to hand back.
