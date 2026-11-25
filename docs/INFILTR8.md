@@ -979,11 +979,17 @@ each. The rest are for discussion, below them.
   - The tray's WAIT button stays.
 
 **Batch B: new passives and gear.**
-- [ ] **B1. A passive that lights up the loot.** When you reach a floor, its LOOT CACHEs show, and they stay lit when
-  you can't see them. A HONEYPOT doesn't light up (it's a mimic). Names: SCAVENGER, LOOT RADAR, MAGPIE.
-- [ ] **B2. ECHO.** The whole floor, without a FLARE, but as scrambled letters: you see the shapes (where the rooms
-  and halls are), not what's in them. A passive, or maybe an upgrade that's always on.
-- [ ] **B3. A counter to PRESSURE TILES.** Greg's options, any of them:
+- [x] **B1. A passive that lights up the loot.** When you reach a floor, its LOOT CACHEs show, and they stay lit when
+  you can't see them. A HONEYPOT doesn't light up (it's a mimic). Names: SCAVENGER, LOOT RADAR, MAGPIE. **Built
+  2026-11-25 as MAGPIE** (`IPL`, rare), in the custom loadout and the chip racks.
+- [x] **B2. ECHO.** The whole floor, without a FLARE, but as scrambled letters: you see the shapes (where the rooms
+  and halls are), not what's in them. A passive, or maybe an upgrade that's always on. **Built 2026-11-25 as a
+  passive** (`IPM`, rare). Claude's take: only the outlines scramble (walls, doors, halls), and the letters shift
+  each turn; a room's inside stays blank, so you see where the rooms are, not what's in them. Filled in, it was a
+  wall of letters.
+- [x] **B3. A counter to PRESSURE TILES.** All three, built 2026-11-25. TILES OFF: every tile on the floor, dead and
+  shown. JAMMER: also kills the tiles you've found within its range (it works with no CAM in sight, then). FLEA:
+  disarms a tile it runs over. Greg's options, any of them:
   - the FLEA disarms one it crosses;
   - what works on CAMs knocks them out too (JAMMER, EMP);
   - a TERMINAL command: TILES OFF (this floor's pressure tiles, for good).

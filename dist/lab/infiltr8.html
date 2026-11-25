@@ -942,6 +942,7 @@ function fleasStep(f) {
         [fl.dx, fl.dy] = pick[Math.floor(Math.random() * pick.length)];
       }
       fl.x += fl.dx; fl.y += fl.dy;
+      { const t = f.ptiles && f.ptiles.get(fl.x + ',' + fl.y); if (t && t.armed) { t.armed = false; t.known = true; if (S.vis[fl.y][fl.x]) say('the FLEA trips a PRESSURE TILE. dead now.', C.accent); } }   // (B3: a FLEA disarms a tile it crosses, quietly)
     }
   }
   if (f.fleas.some(fl => fl.dead)) { f.fleas = f.fleas.filter(fl => !fl.dead); say('a FLEA\'s battery dies.', C.mid); }
@@ -1295,6 +1296,9 @@ const INF_CHIPS = {
   IPI: ['STILL', 'infp', 'rare', 1, 'wait 2 turns in a row somewhere dark and nothing sees you, till you move.', ['[.]', 'STL'], 'wait in the dark: unseen.', { wait: 2 }],
   IPJ: ['SHADOW', 'infp', 'rare', 1, 'in the dark, nothing sees you unless it\'s right next to you.', ['[%]', 'SHD'], 'dark: seen only up close.', {}],
   IPK: ['GLITCH', 'infp', 'rare', 1, 'CAMs never see you. patrols still do.', ['[/]', 'GLT'], 'CAMs can\'t see you.', {}],
+  // (Greg, meat notes 2026-11-25: batch B)
+  IPL: ['MAGPIE', 'infp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
+  IPM: ['ECHO', 'infp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled letters, rooms and halls, not what\'s in them. what you\'ve seen shows as ever.', ['[?]', 'ECH'], 'the floor\'s shape, scrambled.', {}],
   IK1: ['GHOST', 'infk', 'rare', 2, 'a KIT: LOOP, 2 UNIFORMs and 2 SMOKEs.', ['[@]', 'GST'], 'LOOP. UNIFORM x2, SMOKE x2.', { kit: 1, passive: 'IP1', gear: { uniform: 2, smoke: 2 } }],
   IK2: ['HACKER', 'infk', 'rare', 2, 'a KIT: ROOT, 3 JAMMERs and 2 FLAREs.', ['[@]', 'HKR'], 'ROOT. JAMMER x3, FLARE x2.', { kit: 1, passive: 'IP2', gear: { jammer: 3, flare: 2 } }],
   IK3: ['BRUTE', 'infk', 'rare', 2, 'a KIT: HEAVY HANDS, 3 DARTS and a MED KIT.', ['[@]', 'BRT'], 'HEAVY HANDS. DARTS x3, MED KIT.', { kit: 1, passive: 'IP3', gear: { darts: 3, medkit: 1 } }],
@@ -1399,6 +1403,8 @@ const TERM_CMDS = {
     run: f => { for (const b of f.belts) { b.cells.reverse(); b.cells.forEach(([x, y], i) => f.beltAt.set(x + ',' + y, { b, i })); } say('TERMINAL: the belts run backwards.', C.accent); } },
   ring: { name: 'PHONE RING', note: 'ring a phone in any room you\'ve seen: pick it on the map (each shows a #). the nearest patrol or guard goes to answer it.', when: f => f.pats.some(p => !p.dead) && phoneRooms(f).length > 1,
     run: f => { S.ring = true; say('PHONE RING: tap a # to ring it.', C.accent); } },
+  tiles: { name: 'TILES OFF', note: 'this floor\'s pressure tiles go dead, for good, and they show on your map.', when: f => !!f.ptiles && [...f.ptiles.values()].some(t => t.armed),
+    run: f => { for (const t of f.ptiles.values()) { t.armed = false; t.known = true; } say('TERMINAL: the pressure tiles are off.', C.accent); } },
   friendly: { name: 'FRIENDLY CAMS', note: 'this floor\'s CAMs work for you: they don\'t raise the ALERT, and you see what they see, live. what you see through them counts as seen (BLINDER, JAMMER).', when: f => !f.friendly && f.cams.some(c => !c.dead),
     run: f => { f.friendly = true; say('TERMINAL: the CAMs are yours. you see what they see.', C.accent); } },
 };
@@ -2531,8 +2537,13 @@ const GEAR_USE = {
     say('SMOKE: nothing sees through it. ' + it.turns + ' turns.', C.money);
   },
   jammer(f, it) {
-    const c = nearest(f.cams.filter(c => !c.dead && !(c.off > 0)), it.range); if (!c) { say('no CAM in sight.', C.mid); return false; }
-    c.off = it.turns; c.seen = 0; say('JAMMER: that CAM is dead ' + it.turns + ' turns.', C.accent);
+    // (and the PRESSURE TILES you've found within its range go dead for good: B3, Greg 2026-11-25)
+    const tiles = f.ptiles ? [...f.ptiles].filter(([k, t]) => { const [x, y] = k.split(',').map(Number); return t.armed && t.known && Math.hypot(x - S.x, (y - S.y) * 2) <= it.range; }) : [];
+    for (const [, t] of tiles) t.armed = false;
+    const c = nearest(f.cams.filter(c => !c.dead && !(c.off > 0)), it.range);
+    if (!c && !tiles.length) { say('no CAM in sight.', C.mid); return false; }
+    if (c) { c.off = it.turns; c.seen = 0; }
+    say('JAMMER: ' + (c ? 'that CAM is dead ' + it.turns + ' turns' : '') + (c && tiles.length ? '; ' : '') + (tiles.length ? tiles.length + ' tile' + (tiles.length > 1 ? 's' : '') + ' dead' : '') + '.', C.accent);
   },
   flea(f, it) {
     const [dx, dy] = S.lastDir || [1, 0];
@@ -2645,6 +2656,7 @@ function machineGlyph(f, x, y) {
   if ((n || s0) && !(e && w)) return '│';
   return e || w ? '─' : '●';
 }
+const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, IPM: what an unseen cell shows as, scrambled)
 const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money' };
@@ -2700,6 +2712,8 @@ function draw() {
   const trail = new Set(S.have ? f.trail.map(([x, y]) => x + ',' + y) : []);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
+    if (c !== ' ' && !vis && !seen && pass('IPM') && !S.inDuct && (WALLISH.includes(c) || f.halls.has(x + ',' + y))) {   // (walls, doors, halls: the outlines, not the rooms' insides)
+      put(x, MAP_Y + y, ECHO_GLYPHS[(hashStr(x + ',' + y + ':' + S.turn) >>> 3) % ECHO_GLYPHS.length], rgba(C.mid, 0.4)); continue; }   // (ECHO: the shape, not the thing)
     if (c === ' ' || (!vis && !seen)) continue;
     const k0 = x + ',' + y;
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
@@ -2739,6 +2753,7 @@ function draw() {
     for (const c of f.cams) if (c.tag && !c.dead && !S.vis[c.y][c.x]) piece(c.x, c.y, CAM_GLYPH, C.dim);
     for (const p of f.pats) if (p.tagged && !p.dead && !S.vis[p.y][p.x]) { piece(p.x, p.y, unitGlyph(p), C.mid, rgba(C.rare, 0.25)); const [dx, dy] = dirOf(p.fx, p.fy), ax = p.x + dx, ay = p.y + dy; if ((dx || dy) && inb(ax, ay) && !S.vis[ay][ax] && T[at(f, ax, ay)].walk) piece(ax, ay, ARROW(dx, dy), C.mid); }   // (a tagged unit: live, through walls)
   }
+  if (pass('IPL') && f.stations) for (const [k, st] of f.stations) if (st.kind === 'L' && !st.used && !st.mimic) { const [x, y] = k.split(',').map(Number); if (!S.vis[y][x]) piece(x, y, 'L', C.money); }   // (MAGPIE: every cache, out of sight too)
   if (pass('IP9') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('IP9').range) piece(p.x, p.y, unitGlyph(p), C.mid);
   for (const c of f.cams) if (S.vis[c.y][c.x]) piece(c.x, c.y, c.dead ? 'x' : CAM_GLYPH, c.dead || c.off > 0 ? C.dim : f.friendly ? C.green : c.seen ? C.money : C.danger);
   // patrols P, guards G: dim knocked out, mid stunned (LOCKDOWN too), rare blind
