@@ -995,12 +995,15 @@ each. The rest are for discussion, below them.
   - a TERMINAL command: TILES OFF (this floor's pressure tiles, for good).
 
 **Batch C: feats (when INFILTR8 goes into the game; the game's feats are `data/feats.js`).**
-- [ ] **Hidden till INFILTR8 is unlocked,** mostly.
-- [ ] **I LIVE HERE:** hide in a plant for 20 turns.
-- [ ] **SNAKE** (a title): knock out 30 patrols.
+Built in the demo 2026-11-25 (`INF_FEATS`, in the game's feat shape, so they port as lines). The demo keeps its own
+record in the browser (`neon.infiltr8.record`). A feat says so on the message line, and YOUR KIT lists them all, done
+or how far. The training counts only for its own feat, as the game's practice runs don't count.
+- [ ] **Hidden till INFILTR8 is unlocked,** mostly. (The game's side: on the port.)
+- [x] **I LIVE HERE:** hide in a plant for 20 turns in a row.
+- [x] **SNAKE** (a title): 30 takedowns, all told. Claude's take: takedowns by hand only, not DARTS.
 - [ ] **Hide in a box:** waits on the CARDBOARD BOX (not built).
-- [ ] **PEOPLE MOVER:** ride belts about 50 cells, all told.
-- [ ] **The training:** a feat and a title for finishing it.
+- [x] **PEOPLE MOVER:** ride belts 50 cells, all told.
+- [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
 **For discussion (not batched):**
 - **INFILTR8 from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger an

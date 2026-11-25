@@ -1126,7 +1126,7 @@ function beltsStep(f) {
         set(f, c[i + 1][0], c[i + 1][1], 'x'); (f.crates = f.crates || new Map()).set(c[i + 1][0] + ',' + c[i + 1][1], letter);
       } else if (you) {
         if (i >= last - 1) { shoveOff(f, b, c[last]); continue; }        // (onto the press, or on it: shoved off)
-        S.slide = { x: S.x, y: S.y, t: performance.now() }; S.x = c[i + 1][0]; S.y = c[i + 1][1];
+        S.slide = { x: S.x, y: S.y, t: performance.now() }; S.x = c[i + 1][0]; S.y = c[i + 1][1]; tally('beltCells');   // (PEOPLE MOVER)
       }
     }
     // a new crate at the start, now and then, with room behind it
@@ -1517,7 +1517,8 @@ function stationsBeside(f) {
 // YOUR KIT (Greg, 2026-11-24: a way to see your passives, as the legend): tap your kit's name in the HUD. Just to read.
 function openKit() {
   S.popup = { title: 'YOUR KIT: ' + kitName(), line: 'what you have on you. (CHIP RACKS, ◊, add passives.)', info: true,
-    opts: S.passives.map(k => ['PASSIVE: ' + INF_CHIPS[k][0], INF_CHIPS[k][4]]).concat(S.gear.map(g => [INF_ITEMS[g.key].name + ' x' + g.n, INF_ITEMS[g.key].desc])) };
+    opts: S.passives.map(k => ['PASSIVE: ' + INF_CHIPS[k][0], INF_CHIPS[k][4]]).concat(S.gear.map(g => [INF_ITEMS[g.key].name + ' x' + g.n, INF_ITEMS[g.key].desc]))
+      .concat(INF_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
   draw();
 }
 function openStation(f, key, st) { if (S.cloak > 0) { S.cloak = 0; say('the CLOAK drops as you reach for it.', C.money); } if (st.mimic) return wakeMimic(f, key); S.popup = Object.assign(stationMenu(st.kind, f, key), { key, kind: st.kind }); draw(); }
@@ -2189,6 +2190,31 @@ function backup(f) {
   if (f.trips > TRIP_MAX || !r) return say('the ALERT\'s run out. they\'re looking for you.', C.danger);
   const p = pat(r, false); p.beat = 0; f.pats.push(p); say('the ALERT\'s run out. backup is in.', C.danger);
 }
+// ---------- FEATS (Greg, meat notes 2026-11-25: INFILTR8.md batch C) ----------
+// In the game's shape (data/feats.js: id, name, text, stat, n, title, say), so they port as lines. In the game they stay
+// hidden till INFILTR8 is unlocked. Here: a record of its own (neon.infiltr8.record: the numbers, and the feats done),
+// kept in this browser; the training counts only for its own feat (as the game's practice runs don't count).
+// Waiting on the CARDBOARD BOX (not built): a feat for hiding in one.
+const INF_FEATS = [
+  { id: 'ilivehere', name: 'I LIVE HERE', text: 'hide in a plant for 20 turns in a row.', stat: 'bestPlant', n: 20, say: 'you\'re part of the decor now.' },
+  { id: 'snake', name: 'SNAKE', text: 'take down 30 patrols, all told.', stat: 'takedowns', n: 30, title: 'SNAKE', say: 'kept you waiting, huh?' },
+  { id: 'peoplemover', name: 'PEOPLE MOVER', text: 'ride the belts 50 cells, all told.', stat: 'beltCells', n: 50, say: 'mind the gap.' },
+  { id: 'readrules', name: 'READ THE RULES', text: 'finish the training: EPISODE 1.', stat: 'infTrained', n: 1, title: 'NEW_USER', say: 'SYSOP would be proud. he won\'t say so.' },
+];
+const REC = (() => { try { return JSON.parse(localStorage.getItem('neon.infiltr8.record')) || {}; } catch (e) { return {}; } })();
+REC.stats = REC.stats || {}; REC.done = REC.done || [];
+// add to a number (or, best: keep the higher), then any feat it finishes: done, and said
+function tally(stat, v = 1, best = false) {
+  if (S && S.training && stat !== 'infTrained') return;
+  const was = REC.stats[stat] || 0, now = best ? Math.max(was, v) : was + v;
+  if (now === was) return;
+  REC.stats[stat] = now;
+  for (const ft of INF_FEATS) if (ft.stat === stat && now >= ft.n && !REC.done.includes(ft.id)) {
+    REC.done.push(ft.id); flashT = performance.now();
+    say('FEAT: ' + ft.name + '.' + (ft.title ? ' title: ' + ft.title + '.' : ''), C.money);
+  }
+  try { localStorage.setItem('neon.infiltr8.record', JSON.stringify(REC)); } catch (e) { /* private mode */ }
+}
 function newRun(seed) {
   // (a set run: EP1, the training; BBS, the real heist. Their floors are made by hand: SET_RUNS)
   const sr = SET_RUNS[seed];
@@ -2292,6 +2318,7 @@ function act(dx, dy) {
         if (p.sysop) { banned('you walked into SYSOP.'); return draw(); }   // (THE BBS: no taking him down)
         if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('IP3') && !p.chase)) {   // (HEAVY HANDS: from the front too, if it hasn't seen you; a blind one: any side)
         p.stun = 3; p.chase = 0; if (dodged()) say('it grabs at you and misses. DODGE.', C.money); else hurt('> the PATROL saw you coming. -1 INT.'); if (!S.over) tick(); look(); return draw(); }
+        tally('takedowns');   // (SNAKE)
         const ko = pass('IP3') ? pass('IP3').ko : KO_TURNS; p.ko = ko; p.chase = 0; p.stun = 0; S.cloak = 0;   // (a takedown breaks a CLOAK)
         p.blind = 0; say('you knock the ' + unitName(p) + ' out. ' + ko + ' turns.' + (S.heat ? ' ALERT clear.' : ''), C.accent); S.heat = 0;   // (a takedown clears the ALERT meter: Greg)
         if (pass('IP7')) { const u = S.gear.find(g => g.key === 'uniform') || (S.gear.length < GEAR_SLOTS ? (S.gear.push({ key: 'uniform', n: 0 }), S.gear[S.gear.length - 1]) : null); if (u) { u.n += pass('IP7').uniform; say(S.msg + ' +1 UNIFORM.', C.accent); } else say(S.msg + ' no room for its UNIFORM.', C.accent); }   // (TURNCOAT; GEAR_SLOTS)
@@ -2346,6 +2373,7 @@ function tick() {
   if (!clockOff) S.turn++;
   if (!S.inStep) S.stepRun = 0;   // (SPRINTER's run of steps: broken by anything else)
   if (S.hover > 0 && !--S.hover) { S.hoverReady = true; say('the hover\'s down on the pad. get on it: BOARD.', C.green); }   // (THE ROOF)
+  S.plantT = !S.inDuct && T[at(f, S.x, S.y)].hide ? (S.plantT || 0) + 1 : 0; if (S.plantT) tally('bestPlant', S.plantT, true);   // (I LIVE HERE)
   S.darkT = litAt(f, S.x, S.y) || S.inDuct ? 0 : (S.darkT || 0) + 1;   // (NIGHT EYES: turns in the dark)
   if (S.flare > 0) S.flare--;
   if (S.uniform > 0 && !--S.uniform) say('the UNIFORM is off. patrols see you again.', C.money);
@@ -2517,7 +2545,7 @@ function doAction() {
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
-  if (S.training) { S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send $40 to SYSOP, PO BOX 1994.'] }; return draw(); }
+  if (S.training) { tally('infTrained'); S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send $40 to SYSOP, PO BOX 1994.'] }; return draw(); }
   if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'seen: ' + S.alerts + '   turns: ' + S.turn] }
     : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: NEW_USER', 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
