@@ -337,5 +337,7 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **The preset kits:** a taste. Each has one augment plus a skill or two you may not have unlocked yet. A custom
   loadout takes 2 augments, so once you've unlocked enough, yours beats the presets.
 - **SPRINTER splits:** the free second step is an augment. (The longer clock is a skill.)
+- **WIRETAP** (an augment; the name is Claude's): EARS, stronger. Every patrol in range shows through walls, live.
+  Greg: good, a decent augment; 12 cells may be too much range (9 for now, to tune). EARS stays the skill.
 - **The skill tree, roughed out:** the mockup `docs/mockups/sneakernet_tree.html`: drag the nodes about, hover for
   what each does, write notes, then COPY to hand back.
