@@ -71,6 +71,8 @@ h1 b { color: var(--accent); }
 .p-l { left: -7px; top: calc(50% - 6px); } .p-r { right: -7px; top: calc(50% - 6px); }
 body.wiring .node { cursor: crosshair; }
 .wire-hit { cursor: pointer; }
+.wire-hit:hover { stroke: rgba(232, 198, 106, 0.3); }   /* (a wire under the pointer glows: it's clickable) */
+.col-band, .col-head, .row-head { pointer-events: none; }   /* (they sit over the wires: let clicks through to them) */
 .side .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .side { order: -1; width: 320px; flex: none; display: flex; flex-direction: column; gap: 12px; }
 .box { border: 1px solid var(--dim); background: var(--bg); padding: 12px; }
