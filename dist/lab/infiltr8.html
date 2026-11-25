@@ -2925,10 +2925,10 @@ function mapTap(c, g0) {
   if (!inb(mx, my)) return;
   S.armed = null;
   if (S.ring) { const o = phoneRooms(f).find(o => o.set.has(mx + ',' + my)); if (o) return ringRoom(f, o); }   // (PHONE RING: a tap anywhere in a room with a #)
-  if (g0 && g0.touch && !(mx === S.x && my === S.y) && !tapWorth(f, mx, my)) { const s = snapTap(f, g0.x0, g0.y0); if (s) { S.info = infoAt(f, s[0], s[1]); return draw(); } }
+  if (g0 && g0.touch && !(mx === S.x && my === S.y) && !tapWorth(f, mx, my)) { const s = snapTap(f, g0.x0, g0.y0); if (s) { S.info = infoAt(f, s[0], s[1]); tutCheck(); return draw(); } }
   if (Math.abs(mx - S.x) + Math.abs(my - S.y) === 1) return act(mx - S.x, my - S.y);
   if (mx === S.x && my === S.y && UIS[ui].key !== 'classic') return act(0, 0);
-  S.info = infoAt(f, mx, my); draw();
+  S.info = infoAt(f, mx, my); tutCheck(); draw();   // (the training: a tap can be its task: read the sign. It doesn't take a turn, so check now)
 }
 // hold to walk (ZONE PAD, STICK): the first step at once, the next after a beat, then quicker
 function holdTick() {
