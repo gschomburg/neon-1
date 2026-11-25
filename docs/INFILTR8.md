@@ -240,6 +240,61 @@ dropped). It's how his quest teaches it, and it's a better end screen than BUSTE
 
 **Claude's take:** a SOCK PUPPET (2) that you dial in through a PROXY (5). The fail screen is `NO CARRIER`, the chip is
 NO PROXY, and getting caught means the account is BANNED, which is why the corp has more ICE.
+**Changed (Claude, 2026-11-24):** `NO CARRIER` is already DIALUP's sign-off line in `data/hackers.js`. As the fail
+screen it would read as him hanging up, so the fail screen is **BANNED**. It fits the quest: SYSOP's lines are already
+"NEW USER. read the rules." (when he shows up) and "banned." (when he gets you). DIALUP can't go in himself because
+SYSOP knows him ("he'd ban me"). So you log in as a NEW USER who doesn't exist: a sock puppet.
+
+### The old tech (lore, Claude's take, 2026-11-24, for Greg to pick from)
+Greg: it's DIALUP, so the tech is old, like Rogue and NetHack. Old tech is how you get round their security, and
+"he's slow" is why time only moves when you do.
+
+**INFILTR8 is a door.** On a BBS, a *door* was an outside program the board ran for you, most often a turn-based game
+with a daily limit of turns. INFILTR8 is SYSOP's door game from 1994. DIALUP's copy still runs, and it draws any
+network you dial into the only way a 1994 door can: in ASCII, as rooms. That's why every corp's inside looks like a
+roguelike. It changes the earlier fiction ("drawn the way the sysadmins pictured it").
+
+**Why the old tech gets you in:**
+- **Nobody watches the modem pool.** A corp's security watches its fast lines. A 2400 baud call on a dial-in number
+  they forgot comes in under it. You find the number by **war dialing** (calling every number to find the modems).
+  The ad in step 1 of DIALUP's quest could be that.
+- **Why time only moves when you do:** the line is so slow that the world only updates when your next packet lands.
+  A step is a packet, and nothing moves in between. DIALUP's line is already "give him a minute. he's connecting."
+  SPRINTER's free step is a burst.
+- **The fog is the screen not drawn yet.** ANSI art painted in line by line, and what you haven't been near hasn't
+  come down the line. FLARE could be a **REDRAW** (Ctrl L redraws a terminal's screen).
+- **The clock is your time left on the call.** BBSes gave each user so many minutes a day: "your time on this call
+  has expired." TIMED mode is that.
+
+**What's in there, in old tech terms:**
+- **CAMs are a sysop snooping.** A sysop could watch a user's session live from his own screen.
+- **Patrols are the other users online,** and moderators. A GUARD is a co-sysop.
+- **Floors are the board's areas:** the file areas and message bases.
+- **The payload is a transfer:** a ZMODEM progress bar while you stand on it.
+- **LEECH** is already a rival, and on a BBS a leech was a user who only downloaded and never uploaded.
+
+**Gear and hazards (ideas):**
+- **+++ATH0** (gear): the old hang-up string. Some modems hung up when they got it. A patrol drops offline for a few
+  turns, like DARTS.
+- **CALL WAITING** (a hazard): a beep that drops your line, unless you dialed **\*70** first (a kit item, or a chip).
+- **SOMEONE PICKED UP** (a hazard): someone in the house picks up the phone. Noise on the line, so a patrol comes to
+  look.
+
+**What you smuggle in, instead of forty dollars:**
+1. **The REGISTRATION** (Claude's pick). The forty dollars was the shareware fee for SYSOP's door, INFILTR8. DIALUP
+   has played it unregistered for 30 years: "UNREGISTERED. day 11,315 of 30." He's too proud to just pay, and SYSOP
+   would ban him on sight anyway, so you sneak the registration in.
+   - **The training sim is the shareware episode:** "EPISODE 1 of 3. register for the full game." It's free, it's
+     short, and it can come back any time.
+   - **The reward makes sense in the story:** once it's registered, you have the full game, which is INFILTR8 nodes in
+     your runs.
+   - It keeps the forty dollars, as the classic shareware price.
+2. **His RATIO.** DIALUP downloaded for years and never uploaded, so his ratio has been in the red since 1994. You
+   sneak in the upload that makes up for it: the missing PART 4 OF 4 in the file area. It ties in LEECH.
+3. **THE COURIER.** He borrowed SYSOP's prize modem in 1994 and never gave it back. Sneak it back onto his desk. It's
+   a goofy physical thing, like the SHOE.
+4. **The high score.** DIALUP cheated his way to the top of SYSOP's door game in 1994. Sneak in and put SYSOP's name
+   back at number one. It's the most reverse heist of them all, but it's less funny.
 
 ### The deck section (Claude's take, to check)
 The deck has a band for each kind of thing. This one would be for the side games: call it **AUX**, or **SIDE JOBS**.
