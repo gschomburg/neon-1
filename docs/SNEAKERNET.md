@@ -1094,6 +1094,40 @@ or how far. The training counts only for its own feat, as the game's practice ru
   The exotic mod doesn't wait for it (changed, above): a short briefing covers you till you've played it, and READ THE
   RULES (a quest of its own) points you at it.
 
+### From the meat notes, 2026-11-25, round 2 (Greg)
+- **TAKEDOWNS as an action.** Greg: "it might be good if those were also considered an action or became an action if
+  you're next to a guard or patrol"; "i have a hard time knowing if i took a guard out or not."
+  - **The rules in the demo now:**
+    - Step into a patrol from behind or the side: TAKEDOWN. It's free, it's out 30 turns, and it clears your ALERT.
+    - Step into one from the front: it grabs you, -1 INT, and it's stunned 3 turns.
+    - It walks into you: the same, -1 INT, and it's stunned 3 turns.
+    - A stunned or blind one goes down from any side, free.
+    - Being seen costs no INT; it fills the ALERT meter.
+    - A knocked-out one is drawn as a dim P.
+  - **Greg's take (2026-11-25), not settled:** bumping a guard or patrol knocks it out. If it sees you, you take INT
+    damage, or something like it. If it walks into you, you take 1 damage, and then you still need an action to knock
+    it out, which costs an INT.
+  - **Claude's take, to settle:**
+    - Add **TAKE DOWN** to ACTIONS whenever a patrol or guard is next to you, focused like USE when you're by a
+      station. Stepping into it still works, as a shortcut.
+    - Make the result plain: a flash on the cell, the P turns to a **z**, and a countdown, like the CAMs' "off 6", so
+      you can tell at a glance it's out and for how long.
+    - Costs: from behind or the side, free (the reward for sneaking). From the front, it's a scuffle: -1 INT, and it
+      goes down (Greg's "bump knocks it out"; the INT is the price of being seen).
+    - It walks into you: -1 INT, and it's stunned 3 turns, as now. In those 3 turns TAKE DOWN is free, since you've
+      already paid. Greg's version charges a second INT for it; with only 4 INT, that's half your bar for one patrol.
+      That's the one call left to make.
+- **PIGEON NET** (Greg, 2026-11-25): "just a random thing", another name for a sneakernet (real: RFC 1149, IP over
+  avian carriers). Greg likes calling something a PIGEON somewhere.
+  - Claude's ideas, to pick from:
+    - **PIGEON, a gear:** send the payload out on its own. It flies to the exit slowly, and if a CAM sees it, it's
+      shot down and dropped where it fell. You walk out light (no trace clock?).
+    - A crew cursor's name (above).
+    - A DIALUP line: "the old way. pigeons. 2 packets a day, and they come back."
+- **BEEPER** (Greg, 2026-11-25, misc notes): a nod to old tech.
+  - Claude's ideas: DIALUP briefs you by BEEPER in FORTY DOLLARS (a number to call back, then the phone); a gear that
+    beeps loudly when a patrol is near (a decoy that goes off by itself?); or an ad (a 2-way BEEPER, "now 1-way").
+
 ## Rewards
 - **The corp counts as beaten**, as if you'd breached it: the map, the codex and the sector all treat it the same.
 - **No boss mod.** Instead, you get the payload, and the payload is the point:
