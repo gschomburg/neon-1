@@ -811,6 +811,11 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
 - **TAGGED, reworked (Greg, 2026-11-24):** marks stay on the unit. Tap a patrol, guard or drone you can see, then TAG
   (the info card). From then on you see it live, through walls, with an arrow the way it faces (a blue wash on it).
   3 at once; a 4th drops the oldest. CAMs you've seen stay marked, as before.
+- **The cover line** (Greg, 2026-11-25; built the same day). Step into cover and the message line says so: "desks:
+  half cover." (next to low cover: it only hides you from a watcher on its far side) or "a plant: full cover." (in a
+  plant: hidden unless something's right by you). It speaks once, not on every step along a row of desks, and only if
+  that turn had nothing else to say. `coverNote`. Dropped for now: HUD shields, or a COVERED / EXPOSED check, because
+  the line is enough.
 - **To retune later (Greg, 2026-11-24):** GUARDs came on top of the patrols, and THE VAULT feels dense with units now.
   Keep it for now; look at the counts again once more is in.
 - **Decided (Greg, 2026-11-24):** a LOOT CACHE you take from is gone (its cell is floor again). With BACKDOOR, every

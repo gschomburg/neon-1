@@ -1741,6 +1741,20 @@ function inCone(f, x, y, a, half, range, tx, ty) {
   if (T[at(f, tx, ty)].hide && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden)
   return Math.abs(diff) <= half && losLow(f, x, y, tx, ty);
 }
+// THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
+// row of desks). FULL: in a plant (`hide`, inCone: hidden unless right by you). HALF: next to low cover (`low`,
+// losLow: it hides you only from a watcher on its far side). Both rules live in inCone / losLow; this only names them.
+function coverNote(f, quiet) {
+  let note = null, key = null;
+  const c = at(f, S.x, S.y);
+  if (T[c].hide) { key = 'full:' + c; note = INFO[c][0].toLowerCase() + ': full cover.'; }
+  else for (let j = -1; j <= 1 && !key; j++) for (let i = -1; i <= 1 && !key; i++) {
+    const d = at(f, S.x + i, S.y + j);
+    if ((i || j) && T[d] && T[d].low) { key = 'half:' + d; note = INFO[d][0].toLowerCase() + ': half cover.'; }
+  }
+  if (key && key !== S.coverKey && quiet) say(note, C.green);
+  S.coverKey = key;
+}
 // LOW COVER (Greg, 2026-11-23): desks. You see over them (look() uses los). A CAM or a patrol sees over them too, unless
 // what it's looking at is right next to one, on the far side: crouched behind it. (inCone and camSweeps use this.)
 function losLow(f, x0, y0, x1, y1) {
@@ -1931,6 +1945,7 @@ function act(dx, dy) {
   // SPRINTER: every second step in a row is free (anything else, a wait too, starts the count again: tick)
   if (dx || dy) { S.stepRun = (S.stepRun || 0) + 1; if (pass('IP4') && S.stepRun % pass('IP4').free === 0) turns = 0; }
   S.inStep = !!(dx || dy);
+  const msgT0 = S.msgT;   // (the cover line below only speaks if this turn had nothing else to say)
   for (let k = 0; k < turns && !S.over; k++) tick();
   S.inStep = false;
   // the payload
@@ -1942,6 +1957,7 @@ function act(dx, dy) {
     else if (S.inDuct) { /* (under the floor: what's up there isn't yours to use) */ }
     else if ('<>EFK'.includes(c)) say(INFO[c][0].toLowerCase() + '. USE ' + (c === '<' ? 'goes up.' : c === '>' ? 'goes down.' : 'leaves.'), C.accent);
     else if ('LRBQ'.includes(c) && f.stations.get(S.x + ',' + S.y) && !f.stations.get(S.x + ',' + S.y).used) say(INFO[c][0].toLowerCase() + '. ACTIONS: use it.', C.accent);   // (one you walk over)
+    else coverNote(f, S.msgT === msgT0);
   }
   look();
   draw();
