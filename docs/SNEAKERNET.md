@@ -1024,8 +1024,9 @@ or how far. The training counts only for its own feat, as the game's practice ru
     how you get round (whether every layer turns into a floor, so you can go back up) get decided when SNEAKERNET goes
     into the game. Claude's take on going back up: each layer below the one you dropped into is a floor, and you
     can climb back up as far as the floor you came in on, not past it (those layers are behind you).
-  - **The mod drops only after the training.** The first time you equip it without having done the training, it
-    offers the training (you can skip it). See "The training, any time" below.
+  - **The mod drops only after the training.** That's the one gate: you can't have it before. (A first-equip prompt
+    was dropped: with the gate, nothing but the dev panel could put it on you early.) See "The training, any time"
+    below.
 - **DIALUP or your crew in the game as a cursor,** moving round the floor: a player 2. Gear or a passive.
   **Decided (Greg, 2026-11-25), for when SNEAKERNET is in the game:**
   - Your crew show on the map as a cursor. They don't take turns as you do; they just do things for you, by
