@@ -127,7 +127,8 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
 <div id="viewer" hidden>
   <div class="v-bar">
     <b>FLOOR VIEWER</b>
-    <select id="v-floor"><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option></select>
+    <select id="v-floor"><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option>
+      <option value="ep1a">EPISODE 1: F1 THE LOBBY</option><option value="ep1b">EPISODE 1: F2 THE FILE AREAS</option><option value="mall">THE BBS: F1 THE MALL</option><option value="office">THE BBS: F2 THE BACK OFFICE</option></select>
     <select id="v-bld" title="the building type (AUTO: the seed picks)"></select>
     <button id="v-reroll" type="button" title="a new seed for this floor (R)">REROLL</button>
     <button id="v-labels" type="button" title="the rooms' labels, on or off (L)">LABELS ON</button>
@@ -151,6 +152,7 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
   <label for="dev-clock">clock off</label><input id="dev-clock" type="checkbox">
   <label for="dev-reveal">show all</label><input id="dev-reveal" type="checkbox">
   <span></span><span class="dev-row"><button id="dev-viewer" type="button">FLOOR VIEWER</button></span>
+  <span></span><span class="dev-row"><button id="dev-ep1" type="button">EPISODE 1</button><button id="dev-bbs" type="button">THE BBS</button></span>
 </div>
 <!-- the game's palettes and effects: these four files and nothing else (tools/bump.js keeps the ?v= in step) -->
 <script>window.NEON_FILES = [];</script>
@@ -219,8 +221,11 @@ const T = {
   // (the set pieces' things, 2026-11-24: a vending machine and a coffee machine (THE BREAK ROOM), a sticky note (the
   // CAPTCHA DOOR's answer), junk (THE TRASH: low cover), the hoverpad (THE ROOF: stand on it))
   'V': { walk: 0, see: 0, station: 1 }, 'C': { walk: 0, see: 1, station: 1 }, 'N': { walk: 0, see: 1, station: 1 }, 'j': { walk: 0, see: 1, low: 1 }, 'H': { walk: 1, see: 1 }, 'w': { walk: 0, see: 1 }, 'o': { walk: 0, see: 1 }, 's': { walk: 0, see: 1, low: 1 }, 'u': { walk: 0, see: 0 }, 'm': { walk: 0, see: 0 },
+  // (the set floors, 2026-11-25: a sign in a wall, a rule to tap and read; an AFK avatar, idle since 1999: in the way,
+  // but nothing to it)
+  'I': { walk: 0, see: 0 }, 'A': { walk: 0, see: 1 },
 };
-const WALLISH = '#+EFT';   // what joins up into box-drawn walls (a terminal's in a wall now; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
+const WALLISH = '#+EFTI';   // what joins up into box-drawn walls (a terminal's in a wall now, and a set floor's signs; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
 const INFO = {
   '#': ['WALL', 'it blocks you, and what sees.'], '.': ['FLOOR', ''], '+': ['A DOOR', 'closed: blocks sight. step in to open.'],
   '<': ['STAIRS UP', 'USE: up a floor.'], '>': ['STAIRS DOWN', 'USE: down a floor.'], 'E': ['THE WAY IN', 'your door. leave by it: a clean job.'],
@@ -233,6 +238,7 @@ const INFO = {
   'V': ['A VENDING MACHINE', 'USE beside it: trade loot CR for gear.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
+  'I': ['A SIGN', ''], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
 };
 
 // ---------- a floor ----------
@@ -287,6 +293,212 @@ function floorRing() {
   for (let y = 16; y >= 6; y--) loop.push([7, y]);
   f.pats.push(pat(loop, true));
   return f;
+}
+
+// ---------- SET FLOORS: EPISODE 1 (the training) and THE BBS (Greg, 2026-11-25; docs/FORTY_DOLLARS.md) ----------
+// Floors made by hand, the same every time: newRun('EP1') plays the training sim, newRun('BBS') the real heist; the
+// floor viewer shows all four. Built with box() and set(), as THE RING is. A spec: rooms (a label for the viewer, and
+// the wall's bounds), dark rects, signs (a wall cell: a rule you tap to read), stations, CAMs, units, ducts, captcha.
+// (The coordinates are shared with the training's beats below, EP1: change both together.)
+const EP1 = {
+  A: [2, 13, 8, 20], B: [10, 13, 18, 20], C: [20, 13, 33, 20], D: [20, 3, 33, 11], E: [10, 3, 18, 11],   // F1's rooms (the floor inside)
+  signA: [1, 15], desks: [[13, 15], [14, 15]], plant: [17, 19], pillar: [12, 18], cam1: [33, 20], doorCD: [27, 12], guard: [27, 6], stairs: [12, 5],
+  land: [2, 2, 11, 10], loop: [13, 2, 25, 14], vault: [13, 16, 25, 20],   // F2's
+  cam2: [11, 2], term: [1, 6], vent: [3, 9], loot: [25, 14], payload: [19, 19], fire: [26, 18], up: [3, 3],
+};
+const inRect = (r, x = S.x, y = S.y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+// the cells along straight runs between waypoints (a patrol's walk, a duct)
+function runCells(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) { let [x, y] = pts[i]; const [x1, y1] = pts[i + 1];
+    while (x !== x1 || y !== y1) { out.push([x, y]); x += Math.sign(x1 - x); y += Math.sign(y1 - y); } }
+  out.push(pts[pts.length - 1]); return out;
+}
+// the rest of a set floor, from its spec
+function setFloor(f, spec) {
+  f.stations = new Map(); f.ptiles = new Map(); f.captcha = new Map(); f.open = new Set(); f.signs = new Map(); f.set = true;
+  f.beltR = rngFrom(hashStr(f.name));
+  for (const [x, y, title, text] of spec.signs || []) { set(f, x, y, 'I'); f.signs.set(x + ',' + y, [title, text]); }
+  for (const [x, y, kind, extra] of spec.stations || []) { set(f, x, y, kind); f.stations.set(x + ',' + y, Object.assign({ kind, used: false }, extra || {})); }
+  for (const [x, y, a] of spec.cams || []) f.cams.push(cam(f, x, y, a));
+  for (const [x, y, fx, fy, extra] of spec.guards || []) { const p = pat([[x, y]], true); Object.assign(p, { guard: true, fx, fy, base: [fx, fy], tw: 0 }, extra || {}); f.pats.push(p); }
+  for (const [pts, loop, extra] of spec.pats || []) { const p = pat(runCells(pts), loop); Object.assign(p, extra || {}); f.pats.push(p); }
+  for (const pts of spec.ducts || []) { const cells = runCells(pts), duct = { cells, known: false }; f.ducts.push(duct);
+    set(f, pts[0][0], pts[0][1], 'v'); const e = pts[pts.length - 1]; set(f, e[0], e[1], 'v');
+    for (const [x, y] of cells) { const k = x + ',' + y; f.under.set(k, (f.under.get(k) || []).concat(duct)); } }
+  for (const [x, y] of spec.tiles || []) f.ptiles.set(x + ',' + y, { armed: true, known: false });
+  if (spec.captcha) { const [dx, dy, nx, ny, glyph] = spec.captcha; set(f, nx, ny, 'N'); f.captcha.set(dx + ',' + dy, { glyph, opts: [glyph, ...CAPTCHA_GLYPHS.filter(g => g !== glyph).slice(0, 3)].sort(), locked: true, note: nx + ',' + ny }); }
+  // the rooms: each a label (the viewer's tag) and its floor cells; lit, unless it's in spec.dark
+  f.rooms = (spec.rooms || []).map(([label, x0, y0, x1, y1]) => {
+    const cells = []; for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if (T[at(f, x, y)].walk) cells.push([x, y]);
+    return { label, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cells, set: new Set(cells.map(c => c + '')), mid: { x: (x0 + x1) >> 1, y: (y0 + y1) >> 1 }, role: 'set' };
+  });
+  f.roomOf = new Map(); for (const o of f.rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
+  f.lit = new Set();
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!(spec.dark || []).some(r => inRect(r, x, y))) f.lit.add(x + ',' + y);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const c = at(f, x, y); if (c === '<') f.up = { x, y }; if (c === '>') f.down = { x, y }; }
+  return f;
+}
+// EPISODE 1, F1: THE LOBBY. Your door, a dark room (the hiding places), a CAM room, a dumb GUARD (its back to you: a
+// takedown), the stairs.
+function floorEp1a() {
+  const f = newFloor('THE LOBBY');
+  box(f, 1, 12, 9, 10); box(f, 9, 12, 11, 10); box(f, 19, 12, 16, 10); box(f, 19, 2, 16, 11); box(f, 9, 2, 11, 11);
+  set(f, 5, 21, 'E'); f.start = { x: 5, y: 20 };
+  set(f, 9, 16, '+'); set(f, 19, 17, '+'); set(f, 27, 12, '+'); set(f, 19, 7, '+');
+  for (const [x, y] of EP1.desks) set(f, x, y, 'd'); set(f, ...EP1.plant, 'g'); set(f, ...EP1.pillar, 'p');
+  for (const [x, y] of [[23, 15], [24, 15], [23, 18], [24, 18], [28, 16], [29, 16], [28, 19], [29, 19]]) set(f, x, y, 'd');
+  set(f, 21, 20, 'g'); set(f, ...EP1.stairs, '>');
+  for (const x of [22, 25, 29, 32]) set(f, x, 4, '=');   // (benches the guard stares past)
+  return setFloor(f, {
+    rooms: [['your door', 1, 12, 9, 21], ['the dark room', 9, 12, 19, 21], ['the cam room', 19, 12, 34, 21], ['the guard post', 19, 2, 34, 12], ['the stairwell', 9, 2, 19, 12]],
+    dark: [[10, 13, 18, 20]],
+    signs: [[1, 15, 'RULE 1: READ THE RULES.', 'welcome, NEW USER. tap things.'], [14, 21, 'RULE 2: NO LURKING.', 'lurkers will be seen. -SYSOP'],
+      [27, 2, 'RULE 3: RESPECT THE MODS.', 'the mods are always watching.'], [9, 7, 'FILE AREAS: DOWNSTAIRS.', 'mind the step.']],
+    cams: [[...EP1.cam1, Math.atan2(-16, -6)]],
+    guards: [[...EP1.guard, 0, -1, { dumb: true }]],   // (a dumb GUARD: never looks about, its back to the door you come in by)
+  });
+}
+// EPISODE 1, F2: THE FILE AREAS. A CAM on the only door on (a TERMINAL to turn it off, or a vent round it), a PATROL's
+// loop round the shelves, a LOOT CACHE, the payload and the FIRE EXIT.
+function floorEp1b() {
+  const f = newFloor('THE FILE AREAS');
+  box(f, 1, 1, 12, 11); box(f, 12, 1, 15, 15); box(f, 12, 15, 15, 7);
+  set(f, ...EP1.up, '<'); set(f, 12, 8, '+'); set(f, 19, 15, '+'); set(f, ...EP1.fire, 'F');
+  for (let y = 5; y <= 11; y++) for (let x = 16; x <= 22; x++) set(f, x, y, 'r');   // (the shelves)
+  f.payload = { x: EP1.payload[0], y: EP1.payload[1] };
+  return setFloor(f, {
+    rooms: [['the landing', 1, 1, 12, 11], ['the loop', 12, 1, 26, 15], ['the vault', 12, 15, 26, 21]],
+    signs: [[6, 11, 'RULE 4: NO HACKING.', 'terminals are for staff only.'], [19, 1, 'RULE 6: STAY ON TOPIC.', 'off-topic users will be removed.'], [15, 21, 'RULE 7: NO LEECHING.', 'upload before you download.']],
+    stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarm', 'lights'] }], [...EP1.loot, 'L']],
+    cams: [[...EP1.cam2, Math.PI / 4]],   // (down and left at the door on: its sweep stops short of the stairs you arrive by)
+    pats: [[[[24, 13], [14, 13], [14, 3], [24, 3], [24, 12]], true]],
+    ducts: [[EP1.vent, [3, 14], [13, 14]]],
+  });
+}
+// THE BBS, F1: THE MALL. BOARDWALK's welcome screen as a dead mall: a fountain, a chat pit, AFK avatars, a closed food
+// court, the shops. Two moderator bots (GUARDs), a CAM, a TERMINAL; the stairs down at the back, past a PRESSURE TILE.
+function floorMall() {
+  const f = newFloor('THE MALL');
+  box(f, 6, 6, 24, 16); box(f, 14, 1, 9, 6); box(f, 1, 10, 6, 8); box(f, 29, 8, 7, 12);
+  set(f, 17, 21, 'E'); f.start = { x: 17, y: 20 };
+  set(f, 18, 6, '+'); set(f, 6, 14, '+'); set(f, 29, 14, '+'); set(f, 20, 3, '>');
+  for (let y = 12; y <= 13; y++) for (let x = 16; x <= 18; x++) set(f, x, y, 'u');   // (the fountain)
+  for (const [x, y] of [[15, 11], [19, 11], [15, 14], [19, 14]]) set(f, x, y, '"');
+  for (const [x, y] of [[9, 15], [10, 15], [11, 15], [9, 16], [9, 17], [10, 17], [11, 17]]) set(f, x, y, '=');   // (the chat pit)
+  for (const [x, y] of [[10, 16], [24, 9], [26, 17], [13, 19], [32, 16]]) set(f, x, y, 'A');   // (AFK since 1999)
+  for (const [x, y] of [[7, 7], [28, 7], [7, 20], [28, 20]]) set(f, x, y, 'g');
+  for (const [x, y] of [[2, 12], [3, 12], [4, 15]]) set(f, x, y, 'j');
+  return setFloor(f, {
+    rooms: [['the atrium', 6, 6, 29, 21], ['maintenance', 14, 1, 22, 6], ['the food court', 1, 10, 6, 17], ['the shops', 29, 8, 35, 19]],
+    dark: [[2, 11, 5, 16]],
+    signs: [[14, 21, 'WELCOME TO BOARDWALK!', 'the office of the future.'], [6, 12, 'THE FOOD COURT', 'UNDER CONSTRUCTION. opens 1996.'], [32, 8, 'SHOPS: OPEN 24/7', 'all sales final. since 1999.']],
+    stations: [[10, 6, 'T'], [2, 16, 'L'], [34, 9, 'V']],
+    cams: [[17, 7, Math.PI / 2]],
+    guards: [[12, 12, 1, 0], [23, 13, -1, 0]],
+    tiles: [[18, 4]],
+  });
+}
+// THE BBS, F2: THE BACK OFFICE. The file areas (rows of shelves, dark), SYSOP's office behind a CAPTCHA DOOR (its
+// glyph on a sticky note), his desk and the REGISTRATIONS tray (the payload's spot: you drop, not take). SYSOP walks
+// from his desk out round the file areas and back.
+function floorBackOffice() {
+  const f = newFloor('THE BACK OFFICE');
+  box(f, 1, 16, 9, 7); box(f, 1, 1, 24, 16); box(f, 24, 4, 12, 12);
+  set(f, 3, 19, '<'); set(f, 5, 16, '+'); set(f, 24, 9, '+');
+  for (const y of [4, 5, 8, 9, 12, 13]) for (const x0 of [3, 14]) for (let x = x0; x < x0 + 8; x++) set(f, x, y, 'r');   // (the shelves)
+  for (let x = 29; x <= 32; x++) set(f, x, 8, 'd'); set(f, 34, 14, 'g');
+  f.payload = { x: 30, y: 7 };   // (the REGISTRATIONS tray: S.bbs drops the envelope here)
+  return setFloor(f, {
+    rooms: [['the stairs', 1, 16, 9, 22], ['the file areas', 1, 1, 24, 16], ['SYSOP\'s office', 24, 4, 35, 15]],
+    dark: [[2, 2, 23, 15]],
+    signs: [[30, 4, 'SYSOP. KNOCK FIRST.', 'no, really. knock.'], [12, 1, 'FILE AREAS 1-12', 'ratio enforced: 1 up, 4 down.']],
+    stations: [[9, 19, 'T']],
+    cams: [[23, 2, Math.PI]],
+    guards: [[12, 3, 0, 1]],
+    pats: [[[[31, 6], [26, 6], [26, 9], [23, 9], [23, 14], [12, 14], [12, 7]], false, { sysop: true }]],
+    tiles: [[12, 10]],
+    captcha: [24, 9, 1, 10, 'Ж'],
+  });
+}
+const SET_RUNS = {
+  EP1: { floors: [floorEp1a, floorEp1b], msg: 'EPISODE 1. connecting...' },
+  BBS: { floors: [floorMall, floorBackOffice], msg: 'NEW USER. read the rules.' },
+};
+// the floor viewer's set floors
+const SET_FLOORS = { ep1a: floorEp1a, ep1b: floorEp1b, mall: floorMall, office: floorBackOffice };
+
+// ---------- EPISODE 1: the training's beats (docs/FORTY_DOLLARS.md, "The training floors") ----------
+// Each beat: DIALUP's line the first time you meet a thing (a plain popup), with how it works under it, and a box
+// round what it's about (hl: map cells, or { hit } a button) till it's done. A beat that starts is a checkpoint: caught
+// in training, you're back where it started (trainingCaught). One floor each, or any (floor: null).
+const camAt = (f, [x, y]) => f.cams.find(c => c.x === x && c.y === y);
+const TUT = [
+  { id: 'start', floor: 0, when: () => true, say: '...connected. you\'re NEW_USER now. nobody knows it\'s me.',
+    how: 'move with the stick or the arrow keys. WAIT (space) lets a turn go by. tap anything to read it: try the sign on the wall (¶).',
+    hl: () => [EP1.signA], done: () => (S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1]) || inRect(EP1.B) },
+  { id: 'dark', floor: 0, when: () => inRect(EP1.B), say: 'dark in here. good.',
+    how: 'in the dark you see less, and so do they. a desk (▄): stand right beside it, half cover. a plant (Y): step in, full cover. a pillar (▪): nothing sees through it.',
+    hl: () => [...EP1.desks, EP1.plant, EP1.pillar], done: () => inRect(EP1.C) || inRect(EP1.D) },
+  { id: 'cam', floor: 0, when: () => S.vis[EP1.cam1[1]][EP1.cam1[0]], say: 'lurk anyway. just lurk where it isn\'t looking.',
+    how: 'that CAM (¢) sweeps its cone (red). two turns in it and the ALERT meter goes up; fill it and you\'re caught. keep to the desks, wait for it to turn. the way on is the door at the top.',
+    hl: () => [EP1.cam1, EP1.doorCD, { sx: 8, sy: 3, w: 9 }], done: () => inRect(EP1.D) },
+  { id: 'guard', floor: 0, when: f => { const g = f.pats.find(p => p.guard); return g && S.vis[g.y][g.x]; }, say: 'that one\'s been staring at the same wall since \'99. go on.',
+    how: 'walk up behind the GUARD (G) and step into it: a takedown. it\'s out for a while, and a takedown clears the ALERT meter.',
+    hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) || inRect(EP1.E) },
+  { id: 'stairs', floor: 0, when: () => S.vis[EP1.stairs[1]][EP1.stairs[0]], say: 'files are downstairs. they always are.',
+    how: 'stand on the stairs (▼), then ACTIONS: DOWN.', hl: () => [EP1.stairs, { hit: 'use' }], done: () => S.fi === 1 },
+  { id: 'hack', floor: 1, when: () => true, say: 'rule five\'s my favorite.',
+    how: 'that CAM watches the only door on. two ways round it: the TERMINAL (T): stand beside it, ACTIONS, CAMS OFF. or the vent (▫): stand on it, ACTIONS: DUCT. down there nothing sees you, but a step takes 2 turns.',
+    hl: () => [EP1.cam2, EP1.term, EP1.vent], done: f => inRect(EP1.loop) || camAt(f, EP1.cam2).off > 0 },
+  { id: 'patrol', floor: 1, when: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]), say: 'they\'re bots. they\'ve been walking that loop since \'99. they\'re tired.',
+    how: 'a PATROL (P) walks its loop, looking the way it goes (orange). let it pass, or take it down from behind. your gear, in the tray: a UNIFORM walks you past it; SMOKE blocks its view.',
+    hl: f => { const p = f.pats.find(p => !p.guard); return [...(p ? [[p.x, p.y]] : []), ...S.gear.map(g => ({ hit: 'g' + g.key }))]; }, done: () => inRect(EP1.vault) },
+  { id: 'loot', floor: 1, when: f => S.vis[EP1.loot[1]][EP1.loot[0]] && f.stations.has(EP1.loot + ''), say: '...grab that. nobody\'s counting.',
+    how: 'a LOOT CACHE (L): stand on it or beside it, ACTIONS. it\'s something to sell. you don\'t need it.',
+    hl: () => [EP1.loot], done: f => !f.stations.has(EP1.loot + '') || inRect(EP1.vault) },
+  { id: 'payload', floor: 1, when: f => f.payload && S.vis[f.payload.y][f.payload.x], say: 'take it and go. he\'s got backups. he\'s got backups of his backups.',
+    how: 'step on the $ to take it. the ALARM starts: get out before it runs out. your trail (•) shows the way back up to your door. or the FIRE EXIT (◘), right there: out now.',
+    hl: () => [EP1.payload, EP1.fire], done: () => S.have },
+  { id: 'out', floor: null, when: () => S.have, say: 'go. ...don\'t run. well. run a little.',
+    how: 'out by the FIRE EXIT (◘), or up the stairs (▲) and out by your door (⌂). either one ends it.',
+    hl: f => S.fi === 1 ? [EP1.fire, EP1.up] : [[5, 21]], done: () => S.over },
+];
+// after a look: start the next beat that's due (one at a time: a popup), and drop the ones that are done
+function tutCheck() {
+  if (!S.tut || S.over) return;
+  const f = F();
+  S.tut.active = S.tut.active.filter(b => !b.done(f));
+  if (S.popup || S.form) return;
+  const b = TUT.find(b => !S.tut.shown.has(b.id) && (b.floor == null || b.floor === S.fi) && b.when(f));
+  if (!b) return;
+  S.tut.shown.add(b.id); if (!b.done(f)) S.tut.active.push(b);
+  S.cp = { fi: S.fi, x: S.x, y: S.y };
+  S.popup = { title: 'DIALUP', line: '"' + b.say + '"', plain: true, opts: [['OK', b.how, () => draw()]] };
+}
+// the boxes (Greg, 2026-11-25: a border round the thing, not an arrow): each live beat's cells you've seen, a screen
+// rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in hits, so draw() calls this after the tray)
+function tutBoxes(f) {
+  const box1 = (x, y, w, h) => { g.strokeStyle = C.money; g.lineWidth = 2; g.strokeRect(L.ox + x * L.cw + 1, L.oy + y * L.ch + 1, w * L.cw - 2, h * L.ch - 2); };
+  for (const b of S.tut.active) {
+    if (b.floor != null && b.floor !== S.fi) continue;
+    for (const t of b.hl(f)) {
+      if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) box1(x, MAP_Y + y, 1, 1); }
+      else if (t.hit) { const h = hits.find(h => h.id === t.hit); if (h) box1(h.x, h.y, h.w, h.h); }
+      else box1(t.sx, t.sy, t.w, 1);
+    }
+  }
+}
+// caught in training (a patrol's grab, a full ALERT): back to where the last beat started. Nothing's lost.
+function trainingCaught(why) {
+  const cp = S.cp || { fi: 0, ...F().start };
+  S.fi = cp.fi; S.x = cp.x; S.y = cp.y; S.inDuct = false; S.peek = null; S.heat = 0; S.slide = null;
+  for (const f of S.floors) { f.trip = 0; for (const p of f.pats) { p.chase = 0; p.stun = 0; p.back = p.path && route(f, p.x, p.y, p.path[p.i][0], p.path[p.i][1]); } }
+  say(why + ' back you go.', C.danger); flashT = performance.now();
+}
+// THE BBS: SYSOP saw you (or you walked into him), or your INT ran out. Banned.
+function banned(line) {
+  S.over = { win: false, head: 'B A N N E D', lines: [line, 'SYSOP: "banned."', 'DIALUP: "i\'ll make a new one."'] };   // (3 lines, 32 wide: leave())
 }
 
 // ---------- F2, F3: from the seed ----------
@@ -1100,8 +1312,8 @@ function exitNear(f, p) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[y][x] && 'FK<E'.includes(at(f, x, y)) && (!best || d[y][x] < d[best[1]][best[0]])) best = [x, y];
   return best;
 }
-const unitName = p => p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
-const unitGlyph = p => p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
+const unitName = p => p.sysop ? 'SYSOP' : p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
+const unitGlyph = p => p.sysop ? '@' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {
@@ -1834,6 +2046,7 @@ function outTurns(fi, x, y) {
 function heatUp(f, why) {
   S.alerts++; S.quiet = 0; S.heat = (S.heat || 0) + 1; flashT = performance.now();
   if (S.heat < S.heatMax) return say(why + ' ALERT ' + S.heat + '/' + S.heatMax + '.', C.danger);
+  if (S.training) return trainingCaught('ALERT full: caught.');
   S.heat = 0; say(why + ' ALERT full.', C.danger); trip(f);
 }
 // a tripped alarm: the patrols come for where you were; TRIP_TURNS on the clock (the way in only: the way out has the ALARM)
@@ -1857,12 +2070,21 @@ function backup(f) {
   const p = pat(r, false); p.beat = 0; f.pats.push(p); say('the ALERT\'s run out. backup is in.', C.danger);
 }
 function newRun(seed) {
-  const floors = [floorRing(), floorGen(seed, 2, false), floorGen(seed, 3, true)], roof = floorRoof(seed);
+  // (a set run: EP1, the training; BBS, the real heist. Their floors are made by hand: SET_RUNS)
+  const sr = SET_RUNS[seed];
+  const floors = sr ? sr.floors.map(fn => fn()) : [floorRing(), floorGen(seed, 2, false), floorGen(seed, 3, true)], roof = sr ? null : floorRoof(seed);
   S = { seed, floors, roof, onRoof: false, fi: 0, x: floors[0].start.x, y: floors[0].start.y, int: MAX_INT, turn: 0, alarm: 0, have: false, alerts: 0,
-    msg: 'INFILTR8. in by the door. the payload is on F3.', msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
-    gear: [], heat: 0, heatMax: HEAT_MAX, quiet: 0, flare: 0, uniform: 0, over: null, vis: null, inDuct: false };
-  let kit = KITS[0]; try { const k = localStorage.getItem('neon.infiltr8.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
-  setLoadout(kit); openLoadouts();
+    msg: sr ? sr.msg : 'INFILTR8. in by the door. the payload is on F3.', msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
+    gear: [], heat: 0, heatMax: HEAT_MAX, quiet: 0, flare: 0, uniform: 0, over: null, vis: null, inDuct: false,
+    training: seed === 'EP1', bbs: seed === 'BBS', envelope: seed === 'BBS' };
+  if (S.training) {   // (the GHOST loadout, set: nothing to pick yet. Not remembered as your pick)
+    const lo = INF_CHIPS.IK1[7]; S.kit = 'IK1'; S.passives = [lo.passive]; setPassives(); S.gear = Object.entries(lo.gear).map(([key, n]) => ({ key, n }));
+    S.tut = { shown: new Set(), active: [] }; S.cp = { fi: 0, x: S.x, y: S.y };
+    $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
+  } else {
+    let kit = KITS[0]; try { const k = localStorage.getItem('neon.infiltr8.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
+    setLoadout(kit); openLoadouts();
+  }
   floorClock(F());
   look();
   draw();
@@ -1870,6 +2092,8 @@ function newRun(seed) {
 const F = () => S.onRoof ? S.roof : S.floors[S.fi];   // (THE ROOF isn't in S.floors: up the stairs from F1, S.onRoof)
 function say(text, col = C.text) { S.msg = text; S.msgCol = col; S.msgT = performance.now(); }
 function hurt(text) {
+  if (S.training) return trainingCaught(text.replace(/^> /, '').replace(/ -1 INT\.?/, ''));   // (training: nothing's lost)
+  if (S.bbs && S.int <= 1) { S.int = 0; return banned('your INT ran out.'); }
   S.int--; say(text + (S.int > 0 ? '' : ''), C.danger); flashT = performance.now();
   if (S.int <= 0) S.over = { win: false, head: 'T R A C E D', lines: ['they found you. the job is off.', 'turns: ' + S.turn] };
 }
@@ -1906,6 +2130,7 @@ function look() {
   // TAGGED: the CAMs you've seen stay marked (the units: you TAG them by hand, tagUnit)
   spotTiles(f);   // (a PRESSURE TILE close up: spotted)
   for (const c of f.cams) if (S.vis[c.y][c.x]) c.tag = true;
+  tutCheck();   // (EPISODE 1: DIALUP's next beat, if one's due)
 }
 
 // a turn: you did something (a step, a wait); then everything else steps
@@ -1930,6 +2155,7 @@ function act(dx, dy) {
     { const p = !S.inDuct && f.pats.find(q => !q.dead && !(q.ko > 0) && q.x === nx && q.y === ny);
       if (p) {
         const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0;   // (you're on the side it's facing)
+        if (p.sysop) { banned('you walked into SYSOP.'); return draw(); }   // (THE BBS: no taking him down)
         if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('IP3') && !p.chase)) {   // (HEAVY HANDS: from the front too, if it hasn't seen you; a blind one: any side)
         p.stun = 3; p.chase = 0; if (dodged()) say('it grabs at you and misses. DODGE.', C.money); else hurt('> the PATROL saw you coming. -1 INT.'); if (!S.over) tick(); look(); return draw(); }
         const ko = pass('IP3') ? pass('IP3').ko : KO_TURNS; p.ko = ko; p.chase = 0; p.stun = 0; S.cloak = 0;   // (a takedown breaks a CLOAK)
@@ -1950,7 +2176,8 @@ function act(dx, dy) {
   S.inStep = false;
   // the payload
   stepTile(f);   // (a PRESSURE TILE under you?)
-  if (f.payload && S.x === f.payload.x && S.y === f.payload.y && !S.have) takePayload(f);
+  if (f.payload && S.x === f.payload.x && S.y === f.payload.y && S.bbs) { if (S.envelope) { S.envelope = false; S.dropped = true; f.payload = null; say('envelope in the tray. now out.', C.money); } }   // (THE BBS: a heist in reverse. No alarm)
+  else if (f.payload && S.x === f.payload.x && S.y === f.payload.y && !S.have) takePayload(f);
   else if (!S.over && (dx || dy)) {
     const c = at(f, S.x, S.y);
     if (c === 'v') say(S.inDuct ? 'a vent. USE climbs out.' : 'a vent. USE drops into the duct.', C.rare);
@@ -1993,7 +2220,7 @@ function tick() {
   if (S.fadeCd > 0 && !--S.fadeCd && pass('IPH')) say('FADE is charged.', C.rare);
   if (clockOff) { /* (paused: no countdown, no trace) */ }
   else if (S.alarm > 0) { S.alarm--; if (S.alarm === 0) say('the alarm\'s run out. they\'re coming for you.', C.danger); }
-  else if (S.have) { hurt('> traced: -1 INT. get out!'); if (S.over) return; }
+  else if (S.have && !S.training) { hurt('> traced: -1 INT. get out!'); if (S.over) return; }   // (training: the ALARM runs out and nothing happens)
   // the way in: TIMED's floor clock; and a tripped alarm's clock
   if (!clockOff && !S.have && timed && f.clock != null) {
     f.clock--;
@@ -2049,6 +2276,7 @@ function tick() {
     for (let s = 0; s < steps; s++) {
       // (in a UNIFORM a patrol walks past you: only right next to you does it look twice)
       const sees = !S.inDuct && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, seenRange(PAT_RANGE), S.x, S.y) && !(S.uniform > 0 && Math.abs(p.x - S.x) + Math.abs(p.y - S.y) > 1) && spotted(f, p, 'pat');
+      if (sees && p.sysop) { banned('SYSOP saw you.'); return; }   // (THE BBS: no ALERT meter for him)
       if (sees) { const fresh = !p.chase; p.chase = 8; S.quiet = 0; p.lx = S.x; p.ly = S.y; if (fresh) heatUp(f, 'a PATROL saw you. it\'s coming.'); }
       if (rests && !(p.chase > 0)) break;   // (a resting beat: it looked, it stays put)
       if (p.chase > 0) {
@@ -2062,7 +2290,7 @@ function tick() {
       } else if (p.guard) {
         // a GUARD stands its post and looks about: ahead, left, ahead, right
         p.back = null;
-        if (++p.tw % GUARD_TURN === 0) { const [bx, by] = p.base; p.look = ((p.look || 0) + 1) % 4; [p.fx, p.fy] = [[bx, by], [by, -bx], [bx, by], [-by, bx]][p.look]; }
+        if (!p.dumb && ++p.tw % GUARD_TURN === 0) { const [bx, by] = p.base; p.look = ((p.look || 0) + 1) % 4; [p.fx, p.fy] = [[bx, by], [by, -bx], [bx, by], [-by, bx]][p.look]; }
       } else {
         p.back = null;
         let ni = p.i + p.d;
@@ -2072,6 +2300,7 @@ function tick() {
       }
       if (p.x === S.x && p.y === S.y && !S.inDuct) {
         if (dodged()) { p.stun = 1; say('a PATROL grabs at you and misses. DODGE.', C.money); break; }   // (DODGE: it stumbles a turn)
+        if (p.sysop) { banned('SYSOP walked into you.'); return; }
         p.stun = 3; p.chase = 0; hurt('> a PATROL caught you. -1 INT.'); if (S.over) return; break; }
     }
   }
@@ -2150,6 +2379,12 @@ function doAction() {
   S.popup = { title: 'ACTIONS', line: 'what now?', opts: list, plain: true }; draw();
 }
 function leave(head, line) {
+  // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
+  // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
+  if (S.training) { S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send $40 to SYSOP, PO BOX 1994.'] }; return draw(); }
+  if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'seen: ' + S.alerts + '   turns: ' + S.turn] }
+    : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: NEW_USER', 'DIALUP: "...good."'] })
+    : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
   const loot = crLeft();   // (less what VENDING took)
   S.over ={ win: S.have, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + MAX_INT].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
 }
@@ -2280,9 +2515,9 @@ function machineGlyph(f, x, y) {
   if ((n || s0) && !(e && w)) return '│';
   return e || w ? '─' : '●';
 }
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare' };
+const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid' };
 
 function draw() {
   if (!S) return;
@@ -2301,7 +2536,7 @@ function draw() {
   btn(0, 3, kitName(), 'kit', openKit, C.accent);   // (tap: YOUR KIT, your passives and gear)
   // the ALERT meter (heatUp): a box a step, filled as you're seen
   put(8, 3, 'ALERT', C.mid); put(14, 3, '■'.repeat(S.heat) + '□'.repeat(S.heatMax - S.heat), S.heat ? C.danger : C.dim);
-  if (S.have) put(15 + S.heatMax, 3, '$', C.money);   // (the payload's in your pack)
+  if (S.have || S.envelope) put(15 + S.heatMax, 3, S.envelope ? '✉' : '$', C.money);   // (the payload's in your pack; THE BBS: the envelope you're bringing in)
   if (S.have) putR(3, S.alarm > 0 ? `OUT IN ${String(S.alarm).padStart(2, '0')}` : 'TRACED', clockOff ? C.mid : C.danger);
   else if (f.trip > 0) putR(3, `BACKUP IN ${String(f.trip).padStart(2, '0')}`, clockOff ? C.mid : C.danger);
   else if (timed && f.clock != null) putR(3, f.clock > 0 ? `FLOOR CLOCK ${String(f.clock).padStart(3, '0')}` : 'FLOOR CLOCK OUT', clockOff ? C.mid : f.clock > 0 ? C.money : C.danger);
@@ -2449,6 +2684,7 @@ function draw() {
   }
   // the footer (row 37)
   put(0, 37, 'seed ' + S.seed, C.dim);   // (the DEV button sits at the right of this row)
+  if (S.tut && !S.over) tutBoxes(f);
   // over: the result over the floor
   if (S.over) {
     g.fillStyle = rgba(C.bg, 0.82); g.fillRect(L.ox, L.oy + MAP_Y * L.ch, SW * L.cw, MH * L.ch);
@@ -2677,13 +2913,14 @@ function infoAt(f, x, y) {
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
   if (x === S.x && y === S.y) return { x, y, glyph: '@', name: 'YOU', text: S.inDuct ? 'in a duct: unseen. 2 turns a step.' : 'INT ' + S.int + '/' + MAX_INT + '.' + (S.uniform > 0 ? ' in UNIFORM: ' + S.uniform + ' turns.' : '') };
   if (vis) {
-    const p = f.pats.find(p => p.x === x && p.y === y && !p.dead); if (p) return { x, y, unit: p, glyph: unitGlyph(p), name: unitName(p), text: p.ko > 0 ? 'out cold: ' + p.ko + ' turns.' : p.blind > 0 ? 'blind: ' + p.blind + ' turns. take it from any side.' : p.stun > 0 ? 'frozen: ' + p.stun + ' turns.' : p.mimic ? 'a loot node that bit back. slow; hits for 2.' : p.drone && !p.chase ? 'flies its loop round the roof. sees like a patrol.' : p.chase ? 'after you. break its line of sight.' : p.guard ? 'stands its post, looks about. from behind: take it down.' : 'walks its round. from behind: take it down.' };
+    const p = f.pats.find(p => p.x === x && p.y === y && !p.dead); if (p) return { x, y, unit: p, glyph: unitGlyph(p), name: unitName(p), text: p.sysop ? 'SYSOP himself. seen by him: BANNED.' : p.ko > 0 ? 'out cold: ' + p.ko + ' turns.' : p.dumb && p.guard ? 'stares at a wall. take it down.' : p.blind > 0 ? 'blind: ' + p.blind + ' turns. take it from any side.' : p.stun > 0 ? 'frozen: ' + p.stun + ' turns.' : p.mimic ? 'a loot node that bit back. slow; hits for 2.' : p.drone && !p.chase ? 'flies its loop round the roof. sees like a patrol.' : p.chase ? 'after you. break its line of sight.' : p.guard ? 'stands its post, looks about. from behind: take it down.' : 'walks its round. from behind: take it down.' };
     const c = f.cams.find(c => c.x === x && c.y === y && !c.dead); if (c) return { x, y, glyph: CAM_GLYPH, name: 'CAM', text: 'sweeps a cone. 2 turns in it: +1 ALERT.' };
     if (f.arm && f.arm.x === x && f.arm.y === y) return { x, y, glyph: ARM_GLYPH, name: 'SCANNER', text: 'a narrow beam. turns an eighth a turn.' };
     if (armCells(f).some(([ax, ay]) => ax === x && ay === y)) return { x, y, glyph: armBeam(f), name: 'SCANNER', text: 'its beam. in it: burned, -1 INT.' };
   }
   { const d = (f.under.get(x + ',' + y) || []).some(d => d.known); if (d && at(f, x, y) !== 'v') return { x, y, glyph: pipeGlyph(f, x, y), name: 'DUCT', text: 'under the floor. in and out by a vent.' }; }
-  if (f.payload && f.payload.x === x && f.payload.y === y) return { x, y, glyph: '$', name: 'THE PAYLOAD', text: 'take it and the alarm goes. then out.' };
+  if (f.payload && f.payload.x === x && f.payload.y === y) return S.bbs ? { x, y, glyph: '$', name: 'THE REGISTRATIONS TRAY', text: 'step on it: the envelope goes in.' } : { x, y, glyph: '$', name: 'THE PAYLOAD', text: 'take it and the alarm goes. then out.' };
+  { const sg = at(f, x, y) === 'I' && f.signs && f.signs.get(x + ',' + y); if (sg) return { x, y, glyph: '¶', name: sg[0], text: sg[1] }; }   // (a set floor's sign: a rule)
   const c = at(f, x, y), i = INFO[c] || ['', ''], ro = f.roomOf && f.roomOf.get(x + ',' + y);
   if (c === '.' && ro && ro.type) return { x, y, glyph: GLYPH[c], name: ROOM_TYPES[ro.type][0], text: ROOM_TYPES[ro.type][1] + (vis ? '' : ' (seen before)') };
   if (c === '+' && doorOpen(f, x, y)) return { x, y, glyph: '/', name: 'AN OPEN DOOR', text: 'USE beside it: close it.' };
@@ -2700,7 +2937,7 @@ addEventListener('keydown', ev => {
   if (k === '?' || k === '/') return toggleHelp();
   if (S.form) { if (k === 'escape') closeLoadouts(); else if (kitTabNow === 'pre' && ev.target.tagName !== 'SELECT' && /^[1-9]$/.test(k) && KITS[+k - 1]) closeLoadouts(KITS[+k - 1]); return; }   // (the loadout form: its own keys)
   if (helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
-  if (S.popup) { if (k === 'escape') { S.popup = null; draw(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); return; }
+  if (S.popup) { if (k === 'escape') { S.popup = null; draw(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } return; }   // (one choice, as DIALUP's OK: Enter or space too)
   const mv = { arrowup: [0, -1], w: [0, -1], k: [0, -1], arrowdown: [0, 1], s: [0, 1], j: [0, 1], arrowleft: [-1, 0], a: [-1, 0], h: [-1, 0], arrowright: [1, 0], d: [1, 0], l: [1, 0] }[k];
   if (mv) { ev.preventDefault(); return act(mv[0], mv[1]); }
   if (k === ' ' || k === '.') { ev.preventDefault(); return act(0, 0); }
@@ -2723,15 +2960,17 @@ function goFloor(i) {   // to another floor, at the stairs you'd come in by (dow
 }
 // (dev) straight up to THE ROOF, at its stairs down
 function goRoof() {
-  if (S.onRoof || S.over) return;
+  if (S.onRoof || S.over || !S.roof) return;
   S.onRoof = true; S.inDuct = false; S.peek = null; S.aim = null; S.ring = false; S.floorT = performance.now();
   const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n);
   say('RF: ' + n.name + '. (dev)', C.money); look(); draw();
 }
+let devFloorList = '';   // (the floor dropdown's options, as last written)
 function devSync() {   // the controls show the game as it is (keys and the game change things too)
   const set = (id, k, v) => { if ($(id)[k] !== v) $(id)[k] = v; };   // (only on a change: an open dropdown stays open)
   set('dev-pal', 'value', String(pal)); set('dev-ui', 'value', String(ui)); set('dev-clock', 'checked', clockOff); set('dev-timed', 'checked', timed); set('dev-reveal', 'checked', devReveal);
-  const fl = $('dev-floor'); if (S && fl.options.length !== S.floors.length + 1) fl.innerHTML = S.floors.map((n, i) => '<option value="' + i + '">F' + (i + 1) + ' ' + n.name + '</option>').join('') + '<option value="roof">RF THE ROOF</option>';   // (THE ROOF too: goRoof)
+  const fl = $('dev-floor'), want = S && S.floors.map((n, i) => '<option value="' + i + '">F' + (i + 1) + ' ' + n.name + '</option>').join('') + (S.roof ? '<option value="roof">RF THE ROOF</option>' : '');   // (THE ROOF too: goRoof. A set run has none)
+  if (S && devFloorList !== want) { fl.innerHTML = want; devFloorList = want; }
   if (S) { set('dev-floor', 'value', S.onRoof ? 'roof' : String(S.fi)); set('dev-up', 'disabled', S.fi === 0); set('dev-down', 'disabled', S.fi === S.floors.length - 1); }
 }
 function devPlace() {
@@ -2764,6 +3003,8 @@ $('dev-floor').addEventListener('change', e => e.target.value === 'roof' ? goRoo
 $('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
 $('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
 $('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; look(); draw(); });
+$('dev-ep1').addEventListener('click', () => newRun('EP1'));   // (the set runs: also ?seed=EP1, ?seed=BBS)
+$('dev-bbs').addEventListener('click', () => newRun('BBS'));
 
 // ---------- the floor viewer (Greg, 2026-11-23) ----------
 // One generated floor at a time, as big as the window lets it be: the whole floor as the generator made it (patrols at
@@ -2790,8 +3031,8 @@ function drawFloorCard(cvs, f, fs) {
   for (const c of f.cams) for (let yy = 0; yy < MH; yy++) for (let xx = 0; xx < MW; xx++) if (inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, xx, yy)) { x.fillStyle = rgba(C.danger, 0.14); x.fillRect(xx * cw, yy * ch, cw, ch); }
   // the way through (Greg, 2026-11-23): the shortest walk from the stairs up to the payload (F3) or the stairs down (F2),
   // its floor marks in the accent color (over a patrol's red). f.route: its cells, for the caption.
-  const goal = f.payload || f.down;
-  f.route = goal && f.up ? route(f, f.up.x, f.up.y, goal.x, goal.y) || [] : [];
+  const goal = f.payload || f.down, from = f.up || f.start;   // (a set floor's F1: from your door)
+  f.route = goal && from ? route(f, from.x, from.y, goal.x, goal.y) || [] : [];
   const way = new Set(f.route.map(([px, py]) => px + ',' + py));
   const walk = new Set(f.pats.flatMap(p => p.path.map(([px, py]) => px + ',' + py)));   // (a patrol's walk: its floor marks go red; a CAM's view is the red wash)
   for (let yy = 0; yy < MH; yy++) for (let xx = 0; xx < MW; xx++) {
@@ -2818,20 +3059,25 @@ function drawFloorCard(cvs, f, fs) {
   const tf = parseFloat(getComputedStyle($('v-cap')).fontSize) || 14;
   x.font = '400 ' + tf + 'px "JetBrains Mono", Consolas, monospace'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   if (V.labels) for (const o of f.rooms || []) {
-    const label = o.role === 'closet' ? '' : o.type ? ROOM_TYPES[o.type][0].replace(/^THE /, '').toLowerCase() : o.role === 'way' ? '' : o.role;
+    const label = o.label ? o.label : o.role === 'closet' ? '' : o.type ? ROOM_TYPES[o.type][0].replace(/^THE /, '').toLowerCase() : o.role === 'way' ? '' : o.role;
     if (!label) continue;
     const w = x.measureText(label).width + 6, lx = o.x * cw + 2, by = o.y > 0 ? o.y * ch - 2 : (o.y + 1) * ch + tf;
     x.fillStyle = rgba(C.bg, 0.85); x.fillRect(lx - 3, by - tf, w, tf + 4);
-    x.fillStyle = o.type ? C.money : C.mid; x.fillText(label, lx, by);
+    x.fillStyle = o.type || o.label ? C.money : C.mid; x.fillText(label, lx, by);
   }
 }
 function viewerShow() {
-  const n = +$('v-floor').value;
+  const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
-  const seed = V.seeds[V.i], fl = n === 4 ? floorRoof(seed) : floorGen(seed, n, n === 3), stage = document.querySelector('#viewer .v-stage');
+  const seed = V.seeds[V.i], fl = setF ? setF() : n === 4 ? floorRoof(seed) : floorGen(seed, n, n === 3), stage = document.querySelector('#viewer .v-stage');
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));
+  if (setF) {
+    $('v-cap').innerHTML = '<b>' + fl.name + '</b> · set by hand: the same every time · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · units ' + fl.pats.length +
+      ' · ducts ' + fl.ducts.length + ' · signs ' + fl.signs.size + ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
+    $('v-prev').disabled = true; return;
+  }
   $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · patrols ' + fl.pats.length +
     ' · ducts ' + fl.ducts.length + ' · junctions ' + (fl.junc ? fl.junc.size : 0) +
     ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps' +
@@ -2858,7 +3104,9 @@ $('v-bld').addEventListener('change', e => { setBuilding(e.target.value, false);
 $('v-reroll').addEventListener('click', () => { V.seeds[V.i] = newSeed(); viewerShow(); });
 $('v-labels').addEventListener('click', toggleLabels);
 $('v-labels').textContent = V.labels ? 'LABELS ON' : 'LABELS OFF';
-$('v-play').addEventListener('click', () => { const n = +$('v-floor').value; closeViewer(); newRun(V.seeds[V.i]); if (n === 4) goRoof(); else goFloor(n - 1); });   // (4: THE ROOF)
+$('v-play').addEventListener('click', () => { const v = $('v-floor').value, n = +v; closeViewer();
+  if (SET_FLOORS[v]) { newRun(v.startsWith('ep1') ? 'EP1' : 'BBS'); if (v === 'ep1b' || v === 'office') goFloor(1); return; }   // (a set floor: its run, on that floor)
+  newRun(V.seeds[V.i]); if (n === 4) goRoof(); else goFloor(n - 1); });   // (4: THE ROOF)
 $('v-close').addEventListener('click', closeViewer);
 { let sx = null;   // a swipe on the floor: left for the next, right for the one before
   $('v-cvs').addEventListener('pointerdown', e => { sx = e.clientX; });

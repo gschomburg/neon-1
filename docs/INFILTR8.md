@@ -811,6 +811,16 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
 - **TAGGED, reworked (Greg, 2026-11-24):** marks stay on the unit. Tap a patrol, guard or drone you can see, then TAG
   (the info card). From then on you see it live, through walls, with an arrow the way it faces (a blue wash on it).
   3 at once; a 4th drops the oldest. CAMs you've seen stay marked, as before.
+- **Set floors: EPISODE 1 and THE BBS** (Greg, 2026-11-25; built the same day). DIALUP's quest (docs/FORTY_DOLLARS.md),
+  to try out in the demo, kept apart from the game's styles.
+  - `?seed=EP1` or `?seed=BBS`, or the dev panel's buttons. The floor viewer lists all four floors.
+  - The floors are made by hand (`setFloor`: rooms, dark areas, signs, stations, CAMs, units, ducts, a captcha).
+  - New tiles: a sign `¶` (a rule, set in a wall; tap it to read) and an AFK avatar `☺`.
+  - New units: a dumb GUARD (`dumb`: it never looks about) and SYSOP (`@` in red). SYSOP seeing you, or touching you,
+    is BANNED at once, and he can't be taken down.
+  - In training, a catch or a full ALERT puts you back where the last beat started, and the ALARM never hurts.
+  - THE BBS: you bring the envelope `✉` in; the payload's cell is the REGISTRATIONS tray, and stepping on it drops the
+    envelope. No alarm follows.
 - **The cover line** (Greg, 2026-11-25; built the same day). Step into cover and the message line says so: "desks:
   half cover." (next to low cover: it only hides you from a watcher on its far side) or "a plant: full cover." (in a
   plant: hidden unless something's right by you). It speaks once, not on every step along a row of desks, and only if

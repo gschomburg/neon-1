@@ -1,7 +1,14 @@
 # FORTY DOLLARS: DIALUP's quest, and the way into INFILTR8
 
-**Status:** a design draft (Claude, 2026-11-24, from Greg's calls the same day). Nothing is built. Text outlines
+**Status:** a design draft (Claude, 2026-11-24, from Greg's calls the same day). Nothing is in the game. Text outlines
 only; once it's built, the words move to `dist/data/quests.js` and show up in QUEST_DIALOG.md, which is generated.
+**To test (Greg, 2026-11-25), in the INFILTR8 demo** (`dist/lab/infiltr8.html`, its own thing, plain web dialogs):
+- **EPISODE 1:** the dev panel's button, or `?seed=EP1`. It plays both training floors. DIALUP's beats come up as
+  plain popups, and a gold box goes round what each one is about. Caught: back to where the beat started.
+- **THE BBS:** the dev panel's button, or `?seed=BBS`. It plays THE MALL and THE BACK OFFICE with SYSOP, the envelope
+  and the three endings.
+- **The floor viewer** has all four floors (with PLAY IT). They're `floorEp1a`, `floorEp1b`, `floorMall` and
+  `floorBackOffice` in the demo. The beats are `TUT`.
 Background: docs/INFILTR8.md ("Slotting it into a run", the lore sections), docs/CREW_QUESTS.md (DIALUP: FORTY
 DOLLARS). Everything here is Claude's unless it says Greg. Lines are first drafts.
 
@@ -85,7 +92,7 @@ comes after the corp.
   **Decided (Greg, 2026-11-25):** a fail means waiting for another run. Until the quest is done, THE BBS is beside a
   sector 1 corp in every run.
 - **The floors:** 2, set by hand (not generated), SYSOP's board in a dead office:
-  - **F1, THE LOBBY:** the welcome screen as a room. An empty chat pit, a fountain, AFK avatars standing about,
+  - **F1, THE MALL** (renamed 2026-11-25: the training's F1 is THE LOBBY): the welcome screen as a room. An empty chat pit, a fountain, AFK avatars standing about,
     UNDER CONSTRUCTION signs on the closed wings. Two moderator bots (GUARDs) and a CAM. A TERMINAL.
   - **F2, THE BACK OFFICE:** the file areas as shelves (low cover), and SYSOP's office at the far end. **SYSOP
     himself** walks his rounds between the file areas and his desk. You can't take him down, and if he sees you,
