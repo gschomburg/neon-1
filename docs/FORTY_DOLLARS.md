@@ -125,41 +125,61 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
 - DIALUP's tip types out **the first time you meet the thing**, not before. It's one line, and it bends the rule.
 - If you're seen or caught, you start over from the last room's door. Nothing is lost.
 
+**Round 2 (Greg, 2026-11-25; built the same day in the demo):**
+- **Halls between some rooms.** The first three rooms join straight up. Then a hall leads to a shorter guard post,
+  and another hall to the stairwell.
+- **You start with no gear and no passive.** They come on the way:
+  - a FLARE in your first room;
+  - a CHIP RACK before the stairs (pick EARS or TAGGED);
+  - DARTS just past F2's first room.
+- **The F2 landing is split by a wall.** Its CAM sits on the bottom wall and stares at the door on. It doesn't turn,
+  so you kill it from a TERMINAL you reach behind shelves and desks.
+- **The vault door is a CAPTCHA DOOR,** because the quest's back office has one.
+- The vent now gives a way round the patrol.
+
 **F1, THE LOBBY (the rooms in order; each sign a real BBS rule):**
 1. **Your door: READ THE RULES.**
    - It teaches moving (the stick or the arrow keys), tapping a thing to read it, and WAIT. Your door `⌂` is behind
      you.
-   - Nothing here can hurt you.
-   - DIALUP: "tap things. everything here has a label. 1994 was very proud of its labels."
+   - A **supply drop** `♦` holds a FLARE (ACTIONS on it). Nothing here can hurt you.
+   - DIALUP: "...connected. you're NEW_USER now. nobody knows it's me."
 2. **The dark room: NO LURKING (1).**
    - It teaches dark and lit rooms, and cover: a desk you crouch behind, a plant you hide in, a pillar that blocks
      sight.
-   - Nothing is watching yet. You learn the hiding places first.
+   - Then the **FLARE**: light the floor and see the CAM waiting in the next room.
+   - DIALUP: "dark in here. good." Then: "can't see a thing past that door. light it up."
 3. **The CAM room: NO LURKING (2).**
    - It teaches the CAM: its cone, the ALERT meter (`ALERT ■□□`), and getting out of sight before the second look.
-     Use the hiding places from room 2.
+     Use the hiding places from room 2. Its door at the top opens onto a hall.
    - DIALUP: "lurk anyway. just lurk where it isn't looking."
-4. **The guard post: RESPECT THE MODERATORS.**
+4. **The guard post (up the hall): RESPECT THE MODERATORS.**
    - It teaches the takedown, on a GUARD that's easy to get (Greg, 2026-11-25). This one is a dumb guard: it never
      looks about, and always has its back to the door you come in by. Walk up behind it and step into it.
-   - A door `+` opens into the room. A takedown clears the ALERT meter, so it also shows the way out of a bad spot.
+   - A takedown clears the ALERT meter, so it also shows the way out of a bad spot.
    - DIALUP: "that one's been staring at the same wall since '99. go on."
-5. **The stairwell: GOING DOWN?**
-   - It teaches the stairs `▼` (ACTIONS: DOWN). The floor list in the header shows where you are.
-   - DIALUP: "files are downstairs. they always are."
+5. **The stairwell (along a hall): GOING DOWN?**
+   - A **CHIP RACK** `◊` lets you pick a passive for the run: EARS or TAGGED, either of which helps with F2's patrol.
+     Tap your name in the HUD to read what you have.
+   - Then the stairs `▼` (ACTIONS: DOWN).
+   - DIALUP: "he leaves his chips lying about. take one." Then: "files are downstairs. they always are."
 
 **F2, THE FILE AREAS:**
 
 6. **The landing: NO HACKING.**
-   - A CAM watches the way on, and there's no getting past it. Teaches a TERMINAL (CAMS OFF, through ACTIONS), and a
-     vent `▫` round it as the other way (the duct: a step costs 2 turns, and nothing sees you).
+   - A wall splits it. Its CAM sits on the bottom wall, staring at the door on, and doesn't turn: you won't get past
+     it. Kill it from the TERMINAL (CAMS OFF), reached up behind the shelves and the desks, out of its sight.
    - DIALUP: "rule five's my favorite." (No rule five is on the wall. The signs skip from 4 to 6.)
-7. **The hall loop: STAY ON TOPIC.**
-   - It teaches the PATROL (Greg, 2026-11-25): its view, its loop. Wait for it to pass, or take it out from behind
-     (as with the guard upstairs). It also teaches your gear (UNIFORM to walk past it, SMOKE to cut its view).
-   - A LOOT CACHE `L` sits off the loop: optional, and it shows that loot is just CR.
+7. **The hall: a supply drop** of DARTS.
+   - DIALUP: "here. for the bots."
+8. **The loop room: STAY ON TOPIC.**
+   - It teaches the PATROL (Greg, 2026-11-25): its view, its loop. Wait for it to pass, take it out from behind (as
+     with the guard upstairs), or use a DART. Or take the **vent** in the corner: a duct round the loop, unseen, 2
+     turns a step.
+   - A LOOT CACHE `L` sits off the loop, optional. The **sticky note** with the vault's glyph is on this room's wall.
    - DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
-8. **The vault: NO LEECHING.**
+9. **The hall down: the CAPTCHA DOOR.** Pick its glyph (ACTIONS); the sticky note has it. A wrong one is +1 ALERT.
+   - DIALUP: "locked. he never could remember a password."
+10. **The vault: NO LEECHING.**
    - It teaches the payload `$` (a sample file). Take it, and the way-out ALARM starts and your trail lights up.
    - The FIRE EXIT `◘` is here too, as the quick way out.
    - DIALUP: "take it and go. he's got backups. he's got backups of his backups."
