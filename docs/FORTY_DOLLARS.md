@@ -68,12 +68,12 @@ comes after the corp.
 ### Step 3: EPISODE 1 (the training sim)
 - It opens from the quest card ([ DIAL IN ]), outside a run. It costs nothing, nothing is lost, and you can leave any
   time.
-- It's SYSOP's demo world, so it's clean and small, his own floors. Each floor is one of THE BOARD'S RULES, on a sign
-  at the door. DIALUP types tips between floors.
+- It's SYSOP's demo world: **one floor**, clean and small (Greg, 2026-11-25). THE BOARD'S RULES are signs on its
+  walls, and DIALUP types a tip the first time you meet each thing.
 - After the quest, it stays on the QUESTS tab (or in help) as **EPISODE 1**, to replay any time.
 - The loadout is set: the GHOST loadout (the sneaky preset: LOOP, UNIFORM x2, SMOKE x2), so there's nothing to pick
   yet. Picking a kit comes after, at the deck.
-- The rough floors are in "The training floors" below.
+- The rough layout is in "The training floor" below.
 
 ### Step 4: REGISTER (the real heist)
 - **Where:** in your next run, a quest node, **THE BBS** (`[▼]`, in the quest color), sits beside one of sector 1's
@@ -82,6 +82,8 @@ comes after the corp.
   and the corp counts as beaten. That's the rule every INFILTR8 node will use.
 - **BANNED:** you play the corp itself, with +1 ICE a layer (they know you're coming). The run goes on. THE BBS turns
   up again in your next run, and DIALUP makes another account (NEW_USER2, NEW_USER3...).
+  **Decided (Greg, 2026-11-25):** a fail means waiting for another run. Until the quest is done, THE BBS is beside a
+  sector 1 corp in every run.
 - **The floors:** 2, set by hand (not generated), SYSOP's board in a dead office:
   - **F1, THE LOBBY:** the welcome screen as a room. An empty chat pit, a fountain, AFK avatars standing about,
     UNDER CONSTRUCTION signs on the closed wings. Two moderator bots (GUARDs) and a CAM. A TERMINAL.
@@ -107,35 +109,33 @@ The cutscene `registered`, then the rewards:
 - **SYSOP's post on THE BOARD** (from the first take): THE OLD BOARD, a REP unlock: read the rules of any corp before
   you go in (its codex entry, on the map).
 
-## The training floors (rough pass)
-Six short floors, a minute or two each. Every rule is a real BBS rule, and DIALUP's tip after it bends the rule.
-1. **RULE 1: READ THE RULES.**
-   - It teaches moving (the stick, or the arrow keys), tapping a thing to read it, and WAIT.
-   - The floor is two rooms and a hall, with signs to tap. There's nothing to fear, and the way out is the door
-     you came in.
-   - DIALUP: "tap things. everything here has a label. 1994 was very proud of its labels."
-2. **RULE 2: NO LURKING.**
-   - It teaches CAMs: the cone, the ALERT meter (`ALERT ■□□`), and getting out of the cone before the second
-     look. Dark cells and cover.
-   - The floor is one CAM sweeping a room, with desks to crouch behind and a dark corner.
-   - DIALUP: "lurk anyway. just lurk where it isn't looking."
-3. **RULE 3: RESPECT THE MODERATORS.**
-   - It teaches patrols (their view, their loop), and the takedown from behind. Then a GUARD at its post.
-   - The floor is a ring hall with one patrol, and a GUARD by the stairs.
-   - DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
-4. **RULE 4: NO FLOODING.**
-   - It teaches THE RING's SCANNER: a beam that burns, so time it.
-   - The floor is a small version of THE RING.
-   - DIALUP: "that sweep's older than you. it's never once been early."
-5. **RULE 5: NO HACKING.**
-   - It teaches a TERMINAL (CAMS OFF), a vent and its duct, and your gear (UNIFORM, SMOKE), through ACTIONS.
-   - The floor has a CAM you can't get past, a terminal behind it, and a vent round it.
-   - DIALUP: "rule five's my favorite."
-6. **RULE 6: NO LEECHING.**
-   - It teaches the payload, the way-out ALARM, your trail, and the other ways out. It's the only floor where the
-     payload comes *out*: it's still SYSOP's demo, so the "payload" is a sample file.
-   - The floor is short: down a stair, take it, back out.
-   - DIALUP: "take it and go. he's got backups. he's got backups of his backups."
+## The training floor (rough pass)
+**Decided (Greg, 2026-11-25):** one floor, not six, and the rules are subtle.
+- It's a path through a few rooms, one new thing per room. That order teaches without telling you: each room shows a
+  thing with nothing else going on, and the next room adds to it.
+- The rules are **signs on the walls** (`n`, like a STICKY NOTE). Tap one and it reads. You never have to read them.
+- DIALUP's tip types out **the first time you meet the thing**, not before. It's one line, and it bends the rule.
+- If you're seen or caught, you start over from the last room's door. Nothing is lost.
+
+The rooms, in order (each a real BBS rule):
+1. **The door, READ THE RULES:** moving (the stick or the arrow keys), tapping a thing to read it, WAIT. There's
+   nothing here to be afraid of.
+   DIALUP: "tap things. everything here has a label. 1994 was very proud of its labels."
+2. **NO LURKING:** a CAM turning over the room, with desks to crouch behind and a dark corner. It teaches the cone,
+   the ALERT meter (`ALERT ■□□`), and getting out of sight before the second look.
+   DIALUP: "lurk anyway. just lurk where it isn't looking."
+3. **RESPECT THE MODERATORS:** a loop of hall with one patrol, then a GUARD at its post. It teaches their view, their
+   loop, and the takedown from behind.
+   DIALUP: "they're bots. they've been walking that loop since '99. they're tired."
+4. **NO HACKING:** a CAM you can't get past, a TERMINAL to turn it off, and a vent round it as the other way. It
+   teaches ACTIONS and your gear (UNIFORM, SMOKE).
+   DIALUP: "rule five's my favorite." (There is no rule five on the wall. The signs skip from 4 to 6.)
+5. **NO LEECHING:** a sample file at the end. Take it and the way-out ALARM starts, and your trail shows the way back.
+   Out by the door you came in.
+   DIALUP: "take it and go. he's got backups. he's got backups of his backups."
+
+The SCANNER (NO FLOODING) is cut from training: it can be met for the first time in a run. Or a short beam could cross
+the hall between two rooms.
 
 The end of EPISODE 1 is the shareware screen: **"thank you for playing EPISODE 1 of BOARDWALK. EPISODES 2 and 3,
 and dialing into other BOARDWALK hosts, are for registered users only. send $40 to:"** (SYSOP's address). DIALUP:
@@ -219,5 +219,4 @@ Names like the quests.js keys. Lines are drafts.
 - **EPISODE 1 from the QUESTS tab, outside a run:** that's new, since the tab has no buttons that play things yet.
   Or it could be at a safehouse, mid-run.
 - **Seen by SYSOP after the drop:** fail the step (Claude's take), or let it count as a third, sour ending?
-- **Six training floors** may be too many for "quick". RULES 4 and 6 could fold into the others.
 - **The MEDIX basement scene** (BACKLOG) could foreshadow this: a panel of sneaking past a camera, in rooms.
