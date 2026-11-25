@@ -101,23 +101,23 @@ body.wiring .node { cursor: crosshair; }
 <body>
 <h1>SNEAKERNET <b>SKILL TREE</b></h1>
 <p class="note">A rough, from Greg's sort (docs/SNEAKERNET_KIT.md). <b>Drag</b> a node to move it (drop it on another to
-swap). <b>Hover or tap</b> one for what it does. <b>BUY</b> to try a path (REP adds up). Write a <b>note</b> on any node,
-then <b>COPY DATA</b> and paste it back to Claude: where everything sits, your notes and what you bought. It all stays in this
+swap). <b>Hover or tap</b> one for what it does. Write a <b>note</b> on any node,
+then <b>COPY DATA</b> and paste it back to Claude: where everything sits, the wires, your notes and the starters. It all stays in this
 browser till then. The column a node sits in is its branch; the row is its tier. <span style="color:var(--leg)">*</span> = a new idea, not from the list.</p>
 <p class="note"><b>Wires:</b> hover a node and drag from one of its 4 ports (the little squares) to another node: the node
 you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs both. <b>Shift</b>-drag for a dotted combo
 (no need). <b>Click</b> a wire to pick it (then Delete, FLIP or change its kind); <b>Ctrl-click</b> removes it.
 <b>Ctrl Z</b> undoes a wire change.</p>
 <div class="bar">
-  <span>REP spent: <b class="rep" id="spent">0</b></span>
+  <span class="buying">REP spent: <b class="rep" id="spent">0</b></span>
   <label><input type="checkbox" data-kind="skill" checked> SKILLS</label>
   <label><input type="checkbox" data-kind="aug" checked> AUGMENTS</label>
   <label><input type="checkbox" data-kind="term" checked> TERM PACKS</label>
   <label><input type="checkbox" data-kind="gear" checked> GEAR LVL 2</label>
-  <label title="augments as buys on the tree: a cost, locked till what they need is bought"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
+  <label class="buying" title="augments as buys on the tree: a cost, locked till what they need is bought"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
   <button type="button" id="b-lines" title="curved or straight wires">LINES: CURVE</button>
   <button type="button" id="b-copy" title="layout, wires, notes and buys, as text to paste back">COPY DATA</button>
-  <button type="button" id="b-refund" title="buy nothing">REFUND ALL</button>
+  <button type="button" class="buying" id="b-refund" title="buy nothing">REFUND ALL</button>
   <button type="button" id="b-reset" title="the layout as Claude drew it (keeps your notes and wires)">RESET LAYOUT</button>
   <button type="button" id="b-rewire" title="the wires as Claude drew them (Ctrl Z brings yours back)">RESET WIRES</button>
   <span id="status"></span>
@@ -314,12 +314,15 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   // ---------- drawing ----------
   // AUGMENTS OFF THE TREE (Greg, 2026-11-25: not sure they show up on it): their nodes stay, to draw round; no cost, no
   // lock, no buy, and a need on one counts as met. The AUGMENTS ON THE TREE box makes them buys again.
+  // BUYING (Greg, 2026-11-25): off for now: wire it up first. No BUY, no REP spent, no bought or locked look. The code
+  // stays for later: BUYING = true brings it back.
+  const BUYING = false;
   const offTree = (n) => n.kind === 'aug' && !S.augTree;
   // STARTERS (Greg, 2026-11-25): free, you have them from the start: a box on the picked node. S.starter once touched;
   // till then the free ones (TERM: BASICS).
   const starters = () => S.starter || N.filter(n => n.cost === 0).map(n => n.id);
   const isStarter = (n) => starters().includes(n.id);
-  const owned = (id) => bought.has(id) || isStarter(byId[id]);
+  const owned = (id) => (BUYING && bought.has(id)) || isStarter(byId[id]);
   const needsOf = (n) => wires().filter(w => w.type === 'need' && w.to === n.id).map(w => w.from);
   const combosOf = (n) => wires().filter(w => w.type === 'combo' && (w.to === n.id || w.from === n.id)).map(w => w.to === n.id ? w.from : w.to);
   const canBuy = (n) => needsOf(n).every(id => owned(id) || offTree(byId[id]));
@@ -329,10 +332,10 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     for (const n of N) {
       const e = els[n.id], [x, y] = cellXY(pos(n));
       if (!e.classList.contains('dragging')) { e.style.left = x + 'px'; e.style.top = y + 'px'; }
-      e.classList.toggle('bought', owned(n.id) && !offTree(n));
+      e.classList.toggle('bought', BUYING && owned(n.id) && !offTree(n));
       e.classList.toggle('starter', isStarter(n));
       e.classList.toggle('off', offTree(n));
-      e.classList.toggle('locked', !offTree(n) && !owned(n.id) && !canBuy(n));
+      e.classList.toggle('locked', BUYING && !offTree(n) && !owned(n.id) && !canBuy(n));
       e.querySelector('.n-cost').textContent = isStarter(n) ? 'START' : offTree(n) ? '' : n.cost ? n.cost + ' REP' : 'FREE';
       e.classList.toggle('sel', sel === n);
       e.classList.toggle('lit', lit.has(n.id));
@@ -358,7 +361,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     wires().forEach((w, i) => {
       if (!els[w.from] || !els[w.to]) return;
       const d = path(port(w.from, w.fp), w.fp, port(w.to, w.tp), w.tp);
-      const c = i === selWire ? 'sel' : w.type === 'combo' ? 'combo' : owned(w.from) && owned(w.to) ? 'on' : 'dim';
+      const c = i === selWire ? 'sel' : w.type === 'combo' ? 'combo' : BUYING && owned(w.from) && owned(w.to) ? 'on' : 'dim';
       out += '<path d="' + d + '" fill="none" stroke="' + COL[c] + '" stroke-width="' + (c === 'dim' || c === 'combo' ? 1.5 : 2.2) + '"'
         + (w.type === 'combo' ? ' stroke-dasharray="2 5"' : ' marker-end="url(#ah-' + c + ')"') + '/>'
         + '<path class="wire-hit" data-i="' + i + '" d="' + d + '" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/>';
@@ -410,9 +413,9 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
       + (n.q ? '<p class="d-q">? ' + esc(n.q) + '</p>' : '')
       + '<p class="d-from">' + esc(n.from) + '</p>'
       + (sel === n ? '<p><label class="start-box"><input type="checkbox" id="d-start"' + (start ? ' checked' : '') + '> STARTER: free, you start with it</label></p>'
-        + (start ? '' : offTree(n) ? '<p class="d-from">not bought on the tree (for now).</p>' : '<p><button type="button" id="d-buy">' + (has ? 'REFUND' : ok ? 'BUY ' + n.cost + ' REP' : 'BUY ANYWAY (needs ' + esc(need) + ')') + '</button></p>')
+        + (start || !BUYING ? '' : offTree(n) ? '<p class="d-from">not bought on the tree (for now).</p>' : '<p><button type="button" id="d-buy">' + (has ? 'REFUND' : ok ? 'BUY ' + n.cost + ' REP' : 'BUY ANYWAY (needs ' + esc(need) + ')') + '</button></p>')
         + '<label class="d-from" for="d-note">your note</label><textarea id="d-note" placeholder="anything: move it, cut it, rename it..."></textarea>'
-        : '<p class="d-from">tap or click it to buy or write a note.</p>');
+        : '<p class="d-from">tap or click it to write a note' + (BUYING ? ', buy it' : '') + ' or make it a starter.</p>');
     if (sel === n) {
       if ($('d-buy')) $('d-buy').onclick = () => { if (has) unbuy(n.id); else buy(n.id); commit(); show(n); };
       $('d-start').onchange = () => {
@@ -485,7 +488,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     lines.push('', 'NOTES (' + notes.length + '):');
     for (const n of notes) lines.push('- ' + n.name + ': ' + S.notes[n.id].replace(/\s*\n\s*/g, ' / '));
     lines.push('', 'STARTERS (free, from the start): ' + (N.filter(isStarter).map(n => n.name).join(', ') || 'none'));
-    lines.push('', 'BOUGHT (' + spent() + ' REP): ' + (N.filter(n => bought.has(n.id)).map(n => n.name).join(', ') || 'nothing'));
+    if (BUYING) lines.push('', 'BOUGHT (' + spent() + ' REP): ' + (N.filter(n => bought.has(n.id)).map(n => n.name).join(', ') || 'nothing'));
     // the wires, as needs: each node and everything it needs
     lines.push('', 'NEEDS' + (S.wires ? '' : ' (Claude\'s, untouched)') + ':');
     for (const n of N) { const nd = needsOf(n); if (nd.length) lines.push('- ' + n.name + ' needs ' + nd.map(id => byId[id].name).join(' + ')); }
@@ -508,6 +511,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     };
     $('presets').appendChild(b);
   }
+  if (!BUYING) document.querySelectorAll('.buying').forEach(e => { e.hidden = true; });
   place();
 })();
 </script>
