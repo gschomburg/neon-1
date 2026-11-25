@@ -115,6 +115,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   <label><input type="checkbox" data-kind="aug" checked> AUGMENTS</label>
   <label><input type="checkbox" data-kind="term" checked> TERM PACKS</label>
   <label class="buying" title="augments as buys on the tree: a cost, locked till what they need is bought"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
+  <label title="show the dotted combo lines"><input type="checkbox" id="show-combos"> COMBOS</label>
   <button type="button" id="b-lines" title="curved or straight wires">LINES: CURVE</button>
   <button type="button" id="b-copy" title="layout, wires, notes and buys, as text to paste back">COPY DATA</button>
   <button type="button" class="buying" id="b-refund" title="buy nothing">REFUND ALL</button>
@@ -360,6 +361,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     let out = '<defs>' + ['dim', 'on', 'sel'].map(c => '<marker id="ah-' + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="' + COL[c] + '"/></marker>').join('') + '</defs>';
     wires().forEach((w, i) => {
       if (!els[w.from] || !els[w.to]) return;
+      if (w.type === 'combo' && !S.showCombos) return;   // (hidden unless the COMBOS box is ticked: Greg, 2026-11-25)
       const d = path(port(w.from, w.fp), w.fp, port(w.to, w.tp), w.tp);
       const c = i === selWire ? 'sel' : w.type === 'combo' ? 'combo' : BUYING && owned(w.from) && owned(w.to) ? 'on' : 'dim';
       out += '<path d="' + d + '" fill="none" stroke="' + COL[c] + '" stroke-width="' + (c === 'dim' || c === 'combo' ? 1.5 : 2.2) + '"'
@@ -503,6 +505,8 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   const linesLabel = () => { $('b-lines').textContent = 'LINES: ' + (S.lines === 'straight' ? 'STRAIGHT' : 'CURVE'); };
   $('b-lines').onclick = () => { S.lines = S.lines === 'straight' ? 'curve' : 'straight'; save(); linesLabel(); links(); };
   linesLabel();
+  $('show-combos').checked = !!S.showCombos;
+  $('show-combos').onchange = () => { S.showCombos = $('show-combos').checked; save(); links(); };
   // Ctrl Z: the wires as they were. Delete / Backspace: the picked wire. Esc: let go of it. (Not while typing a note.)
   document.addEventListener('keydown', (ev) => {
     if (ev.target.closest && ev.target.closest('textarea, input')) return;
