@@ -963,6 +963,14 @@ each. The rest are for discussion, below them.
     inside a room, maybe breaking the rule), and got no PEEK.
   - Round a hall's corner: no PEEK either. Look at `look()`'s `peekDirs` rule.
 - [ ] **A4. The fire exit's button says EXIT** (ACTIONS, the tray). Its info card can still say FIRE EXIT.
+- [ ] **A5. Taps for WAIT and ACTIONS** (Greg, 2026-11-25; the rules are Claude's take, to check):
+  - Once on a cell next to you that you can walk into: a step, as now. Once anywhere else: its info card, as now.
+  - Twice (about 300ms, the same cell) on something that's no use (floor, a wall), not next to you: WAIT.
+  - Twice on something useful (a unit, a station, a CAM, a door, a note, the stairs): just its info, no wait.
+  - Once on yourself: your info card (it's a WAIT now). Twice on yourself: ACTIONS (its one thing, or the menu), or a
+    WAIT if there's nothing to do.
+  - "Not next to you" because a tap next to you steps, and the second tap would then land on you.
+  - The tray's WAIT button stays.
 
 **Batch B: new passives and gear.**
 - [ ] **B1. A passive that lights up the loot.** When you reach a floor, its LOOT CACHEs show, and they stay lit when
