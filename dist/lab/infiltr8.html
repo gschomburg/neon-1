@@ -476,6 +476,7 @@ const TUT = [
     act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
   { id: 'supply1', floor: 0, when: () => true, act: 'take the supply drop (♦): stand on it, ACTIONS',
     hl: () => useAt(EP1.supply1), done: f => !f.stations.has(EP1.supply1 + '') },
+  { id: 'toB', floor: 0, when: () => true, act: 'go through the door (+) to the next room', hl: () => [[9, 16]], done: () => inRect(EP1.B) },
   { id: 'dark', floor: 0, when: () => inRect(EP1.B), say: 'dark in here. good.',
     how: 'in the dark you see less, and so do they. a desk (▄): stand right beside it, half cover. a plant (Y): step in, full cover. a pillar (▪): nothing sees through it.',
     hl: () => [...EP1.desks, EP1.plant, EP1.pillar] },
@@ -484,10 +485,11 @@ const TUT = [
     act: 'use your FLARE (the tray)', hl: () => [{ hit: 'gflare' }], done: () => S.flare > 0 },
   { id: 'cam', floor: 0, when: () => S.vis[EP1.cam1[1]][EP1.cam1[0]], say: 'lurk anyway. just lurk where it isn\'t looking.',
     how: 'that CAM (¢) sweeps its cone (red). two turns in it and the ALERT meter goes up; fill it and you\'re caught. your LOOP passive gives you a turn more. keep to the desks, wait for it to turn.',
-    act: 'get to the door at the top of the CAM room', hl: () => [EP1.doorCD], done: () => S.y <= 11 && S.fi === 0 },
+    act: 'get past the CAM: out the door at the top, up the hall', hl: () => S.y >= 12 ? [EP1.doorCD] : [[27, 8]], done: f => inRect(EP1.D) || f.pats.some(p => p.guard && S.vis[p.y][p.x]) },
   { id: 'guard', floor: 0, when: f => { const g = f.pats.find(p => p.guard); return g && S.vis[g.y][g.x]; }, say: 'that one\'s been staring at the same wall since \'99. go on.',
     how: 'walk up behind the GUARD (G) and step into it: a takedown. it\'s out for a while, and a takedown clears the ALERT meter.',
     act: 'take the GUARD down: step into it from behind', hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) },
+  { id: 'toE', floor: 0, when: () => true, act: 'on down the hall to the next room', hl: () => S.x >= 19 ? [[19, 5]] : [[12, 5]], done: () => S.vis[EP1.chips[1]][EP1.chips[0]] },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], say: 'he leaves his chips lying about. take one.',
     how: 'a CHIP RACK (◊): stand on it, ACTIONS, and pick a passive. it\'s yours for the run. EARS or TAGGED: either helps with what\'s downstairs. tap your kit (top left) to see what you have.',
     act: 'pick a passive at the CHIP RACK (◊)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
@@ -496,9 +498,11 @@ const TUT = [
   { id: 'hack', floor: 1, when: () => true, say: 'rule five\'s my favorite.',
     how: 'that CAM doesn\'t turn: it just stares at the door on. you won\'t get past it. kill it from the TERMINAL (T), up behind the shelves and the desks, where it can\'t see you.',
     act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => useAt(EP1.term), done: f => camAt(f, EP1.cam2).off > 0 },
+  { id: 'toHall', floor: 1, when: () => true, act: 'out the door on (+)', hl: () => [EP1.doorL], done: () => S.vis[EP1.supply2[1]][EP1.supply2[0]] },
   { id: 'darts', floor: 1, when: f => S.vis[EP1.supply2[1]][EP1.supply2[0]], say: 'here. for the bots.',
     how: 'DARTS: a dart puts the nearest patrol you can see to sleep for a while. quiet, but it wakes up.',
     act: 'take the DARTS (♦)', hl: () => useAt(EP1.supply2), done: f => !f.stations.has(EP1.supply2 + '') },
+  { id: 'toLoop', floor: 1, when: () => true, act: 'on through the next door (+)', hl: () => [[21, 3]], done: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]) },
   { id: 'patrol', floor: 1, when: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]), say: 'they\'re bots. they\'ve been walking that loop since \'99. they\'re tired.',
     how: 'a PATROL (P) walks its loop, looking the way it goes (orange). let it pass, take it down from behind, or a DART. or the vent (▫) in the corner: a duct round the loop. nothing sees you down there, but a step takes 2 turns.',
     act: 'get past the PATROL to the door at the bottom', hl: f => S.inDuct ? [] : [[28, 13], EP1.vent, ...(S.gear.some(g => g.key === 'darts' && g.n > 0) && f.pats.some(p => !p.guard && !(p.ko > 0) && S.vis[p.y][p.x]) ? [{ hit: 'gdarts' }] : [])], done: () => S.y >= 14 },
@@ -537,8 +541,9 @@ function tutCheck() {
   }
 }
 // the task line: small, over the top of the map, blocking nothing (an HTML line, as the dev popups)
+const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && !S.popup && !S.form && b.done && !b.done(F())); };
 function syncTask() {
-  const b = tutBeat(), on = !!(S && S.tut && !S.over && S.tut.said && b && b.act && !S.popup && !S.form && b.done && !b.done(F()));
+  const b = tutBeat(), on = taskOn();
   const el = $('tut-task'); el.hidden = !on; if (!on) return;
   const txt = 'DIALUP: ' + b.act; if (el.textContent !== txt) el.textContent = txt;
   el.style.left = L.ox + 'px'; el.style.top = (L.oy + MAP_Y * L.ch) + 'px'; el.style.width = (SW * L.cw) + 'px';
@@ -3027,7 +3032,7 @@ addEventListener('keydown', ev => {
   if (k === '?' || k === '/') return toggleHelp();
   if (S.form) { if (k === 'escape') closeLoadouts(); else if (kitTabNow === 'pre' && ev.target.tagName !== 'SELECT' && /^[1-9]$/.test(k) && KITS[+k - 1]) closeLoadouts(KITS[+k - 1]); return; }   // (the loadout form: its own keys)
   if (helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
-  if (S.popup) { if (k === 'escape') { S.popup = null; draw(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) deny('DIALUP: "read it first."'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
+  if (S.popup) { if (k === 'escape') { popClose(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) deny('DIALUP: "read it first."'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
   const mv = { arrowup: [0, -1], w: [0, -1], k: [0, -1], arrowdown: [0, 1], s: [0, 1], j: [0, 1], arrowleft: [-1, 0], a: [-1, 0], h: [-1, 0], arrowright: [1, 0], d: [1, 0], l: [1, 0] }[k];
   if (mv) { ev.preventDefault(); return act(mv[0], mv[1]); }
   if (k === ' ' || k === '.') { ev.preventDefault(); return act(0, 0); }
@@ -3083,7 +3088,15 @@ $('dev-timed').addEventListener('change', () => toggleTimed());
 $('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[data-kit]'); if (b) closeLoadouts(b.dataset.kit); });
 $('kit-close').addEventListener('click', () => closeLoadouts());
 $('pop-opts').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b) chooseStation(+b.dataset.i); });
-$('pop-close').addEventListener('click', () => { S.popup = null; draw(); });
+// CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
+// supply drop, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
+function popClose() {
+  const p = S.popup;
+  if (p && S.tut && p.title === 'DIALUP') return chooseStation(0);
+  if (p && S.tut && (p.kit || ['SUPPLY DROP', 'CHIP RACK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
+  S.popup = null; draw();
+}
+$('pop-close').addEventListener('click', popClose);
 $('pop').addEventListener('pointerdown', ev => { if (ev.target === $('pop') && S.tut) deny('DIALUP: "read it first."'); });   // (the training: a tap off the popup, said so)
 $('help-close').addEventListener('click', () => toggleHelp());
 $('help-pop').addEventListener('click', ev => { if (ev.target === $('help-pop')) toggleHelp(); });   // (a tap outside the box closes it, as before)
@@ -3210,7 +3223,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, INF_CHIPS, tagUnit, tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, INF_CHIPS, tagUnit, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>

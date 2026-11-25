@@ -14,6 +14,11 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     a tap while DIALUP's popup is up, a dimmed button) shakes the screen (or the popup), flashes the message line red
     and says why there ("locked. DIALUP: "not yet.""). The game will use its error lines its own way; plan the error
     text here.
+  - **Always a next step** (Greg, 2026-11-25): where the next thing can't be seen yet, a walking task fills the gap
+    ("go through the door (+) to the next room"), its box on the door to head for. A playthrough has no step without a
+    popup or a task line.
+  - **CLOSE in the training:** on DIALUP's popup it's his OK. On the task's own popup (the supply drop, the chip rack,
+    the terminal, the kit pick) it's a wrong move: it shakes and stays. Esc does the same.
   - **One thing in focus** (Greg, 2026-11-25): a task's box is on the one thing that's next, unless two things each
     lead on (the patrol: the door past it, the vent, your DARTS). Away from it, the box is on the thing; on it or beside
     it, on the ACTIONS button; walk off and it moves back. The CAPTCHA's box is on the sticky note till you've read
