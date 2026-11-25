@@ -3,8 +3,14 @@
 **Status:** a design draft (Claude, 2026-11-24, from Greg's calls the same day). Nothing is in the game. Text outlines
 only; once it's built, the words move to `dist/data/quests.js` and show up in QUEST_DIALOG.md, which is generated.
 **To test (Greg, 2026-11-25), in the INFILTR8 demo** (`dist/lab/infiltr8.html`, its own thing, plain web dialogs):
-- **EPISODE 1:** the dev panel's button, or `?seed=EP1`. It plays both training floors. DIALUP's beats come up as
-  plain popups, and a gold box goes round what each one is about. Caught: back to where the beat started.
+- **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
+  - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on
+    the way.
+  - DIALUP's lines come as the game's trainings do them. First a popup that blocks till you OK it. Then a small task
+    line over the map that blocks nothing and stays till you've done the task, with a gold box round what it's
+    about.
+  - Some doors are locked (red) till the task before them is done. The stairs wait for the chip rack.
+  - Caught: back to where the beat started.
 - **THE BBS:** the dev panel's button, or `?seed=BBS`. It plays THE MALL and THE BACK OFFICE with SYSOP, the envelope
   and the three endings.
 - **The floor viewer** has all four floors (with PLAY IT). They're `floorEp1a`, `floorEp1b`, `floorMall` and

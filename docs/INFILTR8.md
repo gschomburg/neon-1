@@ -330,6 +330,11 @@ it's the same vibe.
 4. **The high score.** DIALUP cheated his way to the top of SYSOP's door game in 1994. Sneak in and put SYSOP's name
    back at number one. It's the most reverse heist of them all, but it's less funny.
 
+**Decided (Greg, 2026-11-25): every run opens with a kit pick,** most likely a choice between 2 things: 2 default kits,
+or your deck's kit. You set your kit up in the deck, mostly. The training's version is simplified: it shows 2 kits and
+makes you take the one that shows off what it's teaching (GHOST, for its passive). The training's kit gives only a
+passive, and the gear comes on the way (docs/FORTY_DOLLARS.md).
+
 ### The deck section (Claude's take, to check)
 The deck has a band for each kind of thing. This one would be for the side games: call it **AUX**, or **SIDE JOBS**.
 It goes at the bottom, as Greg said, with 3 sockets. It mixes Greg's two ideas:
@@ -813,7 +818,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   3 at once; a 4th drops the oldest. CAMs you've seen stay marked, as before.
 - **Set floors: EPISODE 1 and THE BBS** (Greg, 2026-11-25; built the same day). DIALUP's quest (docs/FORTY_DOLLARS.md),
   to try out in the demo, kept apart from the game's styles.
-  - `?seed=EP1` or `?seed=BBS`, or the dev panel's buttons. The floor viewer lists all four floors.
+  - `?seed=TRAINING` or `?seed=BBS`, or the dev panel's buttons. The floor viewer lists all four floors.
   - The floors are made by hand (`setFloor`: rooms, dark areas, signs, stations, CAMs, units, ducts, a captcha).
   - New tiles: a sign `¶` (a rule, set in a wall; tap it to read) and an AFK avatar `☺`.
   - New units: a dumb GUARD (`dumb`: it never looks about) and SYSOP (`§` in red, Greg 2026-11-25: was `@`, too like you). SYSOP seeing you, or touching you,
