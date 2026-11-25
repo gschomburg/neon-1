@@ -2882,8 +2882,8 @@ function cellAt(ev) { return { x: Math.floor((ev.clientX - L.ox) / L.cw), y: Mat
 //   STICK: touch anywhere, drag past the ring: a step, hold: keep going. Like a floating thumbstick.
 // All but CLASSIC hold USE, FLARE and FRAG together on the right: no swap.
 const UIS = [
-  { key: 'classic', name: 'CLASSIC PAD', hint: 'the arrows step, · waits. [⇄ GEAR] swaps the pad for your gear and back. tap a cell next to you: a step.' },
-  { key: 'swipe', name: 'SWIPE', hint: 'swipe anywhere: a step that way. tap a cell next to you: a step. tap @, or WAIT: wait.' },
+  { key: 'classic', name: 'CLASSIC PAD', hint: 'the arrows step, · waits. [⇄ GEAR] swaps the pad for your gear and back.' },
+  { key: 'swipe', name: 'SWIPE', hint: 'swipe anywhere: a step that way. tap @, or WAIT: wait.' },
   { key: 'track', name: 'TRACKPAD', hint: 'drag on the box: a step for each notch you drag (a flick is one). tap the box: wait.' },
   { key: 'zone', name: 'ZONE PAD', hint: 'touch a side of the pad: a step that way. hold it: keep walking. the middle: wait.' },
   { key: 'stick', name: 'STICK', hint: 'touch anywhere and drag past the ring: a step. hold: keep walking. slide round to turn.' },
@@ -2948,7 +2948,7 @@ const STICK_LOOKS = (() => {
 })();
 const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
 const onPad = c => c.x <= 21 && c.y >= 32;          // the left of the tray (TRACKPAD, ZONE PAD)
-// a tap on the floor: next to you, a step; on you, a wait; anywhere else, what it is
+// a tap on the floor: on you, a wait; anywhere else, what it is
 // TAP SNAP (Greg, 2026-11-24: one cell is hard to hit with a finger). On a touch screen, a tap that isn't right on
 // something (or on you) takes the nearest thing worth tapping within TAP_SNAP rows of the finger: anything but floor
 // and walls (a station, a door, a unit, a CAM, cover...). Rows: a cell's height, so about 3 cells across, 1.5 up and down.
@@ -2973,7 +2973,8 @@ function mapTap(c, g0) {
   S.armed = null;
   if (S.ring) { const o = phoneRooms(f).find(o => o.set.has(mx + ',' + my)); if (o) return ringRoom(f, o); }   // (PHONE RING: a tap anywhere in a room with a #)
   if (g0 && g0.touch && !(mx === S.x && my === S.y) && !tapWorth(f, mx, my)) { const s = snapTap(f, g0.x0, g0.y0); if (s) { S.info = infoAt(f, s[0], s[1]); tutCheck(); return draw(); } }
-  if (Math.abs(mx - S.x) + Math.abs(my - S.y) === 1) return act(mx - S.x, my - S.y);
+  // (no tap-to-step next to you any more, Greg 2026-11-25: the stick, swipe, the pad and the keys move you; a tap is
+  // always "what's this?", so a thing right next to you reads too)
   if (mx === S.x && my === S.y && UIS[ui].key !== 'classic') return act(0, 0);
   S.info = infoAt(f, mx, my); tutCheck(); draw();   // (the training: a tap can be its task: read the sign. It doesn't take a turn, so check now)
 }

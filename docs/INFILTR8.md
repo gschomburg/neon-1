@@ -954,9 +954,9 @@ Filed from `docs/meat_notes.md`. The actionable ones are in batches; Claude buil
 each. The rest are for discussion, below them.
 
 **Batch A: fixes (small).**
-- [ ] **A1. Tapping a thing right next to you.** It tries to step there instead of showing its info, on a phone too.
-  An `n` sticky note next to your `@` can't be read. Claude's take: a tap on a cell next to you that you can't walk
-  into (a wall, a desk, a note, a terminal) shows its info card. A tap on one you can walk into still steps.
+- [x] **A1. Tapping a thing right next to you.** It tried to step there instead of showing its info, on a phone too.
+  An `n` sticky note next to your `@` couldn't be read. **Decided (Greg, 2026-11-25):** no tap-to-step at all. The
+  stick, swipe, the pad and the keys move you; a tap is always its info card. Done 2026-11-25.
 - [ ] **A2. Read a sticky note from ACTIONS** when you're next to it (READ NOTE).
 - [ ] **A3. PEEK doesn't show where it should.**
   - Between two walls at a corner: Greg stood with a room above and a room below him, at their corners (a room
@@ -964,12 +964,11 @@ each. The rest are for discussion, below them.
   - Round a hall's corner: no PEEK either. Look at `look()`'s `peekDirs` rule.
 - [ ] **A4. The fire exit's button says EXIT** (ACTIONS, the tray). Its info card can still say FIRE EXIT.
 - [ ] **A5. Taps for WAIT and ACTIONS** (Greg, 2026-11-25; the rules are Claude's take, to check):
-  - Once on a cell next to you that you can walk into: a step, as now. Once anywhere else: its info card, as now.
-  - Twice (about 300ms, the same cell) on something that's no use (floor, a wall), not next to you: WAIT.
+  - Once on any cell: its info card (no tap-to-step since A1).
+  - Twice (about 300ms, the same cell) on something that's no use (floor, a wall): WAIT.
   - Twice on something useful (a unit, a station, a CAM, a door, a note, the stairs): just its info, no wait.
   - Once on yourself: your info card (it's a WAIT now). Twice on yourself: ACTIONS (its one thing, or the menu), or a
     WAIT if there's nothing to do.
-  - "Not next to you" because a tap next to you steps, and the second tap would then land on you.
   - The tray's WAIT button stays.
 
 **Batch B: new passives and gear.**
