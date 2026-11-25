@@ -125,6 +125,8 @@ title, an ad), **REP**, a **new crew member**, or the rival **changing sides / l
   introduced to INFILTR8; Greg will look over the rest of it again. The first take is below.
   **Decided (Greg, 2026-11-24):** it starts with a quick training sim, then the real heist; the sim can be reused. The
   rest (INFILTR8 nodes beside corps once it's unlocked, the lore): docs/INFILTR8.md, "Decided (Greg, 2026-11-24)".
+  **The full draft** (steps, calls, cutscenes, the training floors): docs/FORTY_DOLLARS.md. Where it differs from the
+  first take below, that file wins.
 - DIALUP owes SYSOP forty dollars from 1994. **Start:** a number: you've called DIALUP in a corp with SYSOP in it 3
   times (they're friends there: SYSOP stops denying nodes). DIALUP: "he still asks about the forty bucks."
 - **Step 1, the number** (a secret ad, ADS.md): an old phone number turns up in one ad (OMNINET ONLINE, or a new
