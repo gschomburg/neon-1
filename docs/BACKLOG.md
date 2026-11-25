@@ -460,6 +460,15 @@ unlocked by REP, and some quests unlock REP.
 
 ### 7. New corps
 - **Ideas** (Greg, meat notes 2026-11-22): a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).
+- **A graphics card corp** (Greg, meat notes 2026-11-25), an NVIDIA parody (a name of our own, not theirs: VRAMCORP,
+  TENSORA, NVIDIOT).
+  - It makes graphics chips. The boss reward could be a legendary chip ("1080"); maybe its rewards are almost always
+    chips.
+  - Themes: parallel processing, multi-threading; the most valuable company, every price over-inflated.
+  - Tells: a stock price; something with the graphics (the nodes change look).
+  - Greg's tell idea: the real node is the one with the right glyph, and the glyphs swap round every node but the
+    real one. So TRACER and the like only work until the glyph moves on. Close to what we have, but not the same:
+    SH3LL moves the real node itself, and ENTROPY reshuffles every node with the tell going along with the real one.
 - **A PSYCHO MANTIS boss** (the user, meat notes 2026-11-06; **Decided (Greg, 2026-11-06):** part of an end game quest,
   section 4): a boss that reaches outside the game: "unplug your internet", "open the inspector"? Talked through
   2026-11-06 (Greg: "i like the weird hard ones"):

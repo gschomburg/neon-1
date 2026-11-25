@@ -949,6 +949,56 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
 - **Loadouts (later, just ideas):** a mix of passives plus 1 or 2 gear items. Unlocked by playing INFILTR8, or in the
   main game. Could need its own deck-style screen, or sit at the bottom of the deck as chips.
 
+### From the meat notes, 2026-11-25 (Greg): the batches
+Filed from `docs/meat_notes.md`. The actionable ones are in batches; Claude builds a batch when Greg says, one commit
+each. The rest are for discussion, below them.
+
+**Batch A: fixes (small).**
+- [ ] **A1. Tapping a thing right next to you.** It tries to step there instead of showing its info, on a phone too.
+  An `n` sticky note next to your `@` can't be read. Claude's take: a tap on a cell next to you that you can't walk
+  into (a wall, a desk, a note, a terminal) shows its info card. A tap on one you can walk into still steps.
+- [ ] **A2. Read a sticky note from ACTIONS** when you're next to it (READ NOTE).
+- [ ] **A3. PEEK doesn't show where it should.**
+  - Between two walls at a corner: Greg stood with a room above and a room below him, at their corners (a room
+    inside a room, maybe breaking the rule), and got no PEEK.
+  - Round a hall's corner: no PEEK either. Look at `look()`'s `peekDirs` rule.
+- [ ] **A4. The fire exit's button says EXIT** (ACTIONS, the tray). Its info card can still say FIRE EXIT.
+
+**Batch B: new passives and gear.**
+- [ ] **B1. A passive that lights up the loot.** When you reach a floor, its LOOT CACHEs show, and they stay lit when
+  you can't see them. A HONEYPOT doesn't light up (it's a mimic). Names: SCAVENGER, LOOT RADAR, MAGPIE.
+- [ ] **B2. ECHO.** The whole floor, without a FLARE, but as scrambled letters: you see the shapes (where the rooms
+  and halls are), not what's in them. A passive, or maybe an upgrade that's always on.
+- [ ] **B3. A counter to PRESSURE TILES.** Greg's options, any of them:
+  - the FLEA disarms one it crosses;
+  - what works on CAMs knocks them out too (JAMMER, EMP);
+  - a TERMINAL command: TILES OFF (this floor's pressure tiles, for good).
+
+**Batch C: feats (when INFILTR8 goes into the game; the game's feats are `data/feats.js`).**
+- [ ] **Hidden till INFILTR8 is unlocked,** mostly.
+- [ ] **I LIVE HERE:** hide in a plant for 20 turns.
+- [ ] **SNAKE** (a title): knock out 30 patrols.
+- [ ] **Hide in a box:** waits on the CARDBOARD BOX (not built).
+- [ ] **PEOPLE MOVER:** ride belts about 50 cells, all told.
+- [ ] **The training:** a feat and a title for finishing it.
+
+**For discussion (not batched):**
+- **INFILTR8 from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger an
+  infiltrate right there, on a layer, and you get its glyph floor to dig through. Maybe every layer is a floor, so the
+  deeper you go, the more rooms.
+  - Get through, and it's the same as breaching the corp, however you did it.
+  - Fail, and you're back on the layer you went in from, maybe with some INT lost.
+  - What triggers it: a chip, some gear, or a CRASH chip.
+  - It ties in with "The way in as a map" above.
+- **DIALUP or your crew in the game as a cursor,** moving round the floor: a player 2. Gear or a passive.
+- **Passives as a skill tree in the deck,** not only a pick of 2. You unlock them with REP and then you have them.
+  There could still be some chips you slot for your kit, but some passives just become part of the tree. It's also an
+  excuse to put a skill tree in the game somewhere.
+- **A better name than INFILTR8,** now the lore's settled: HACK NET, SNEAK NET. Claude's adds: DIAL-IN, BACKDOOR (a
+  passive's name now), LURK, NO CARRIER.
+- **Two loadouts:** one for getting in (infiltrate), one for getting out (exfiltrate), swapped when you take the
+  payload.
+
 ## Rewards
 - **The corp counts as beaten**, as if you'd breached it: the map, the codex and the sector all treat it the same.
 - **No boss mod.** Instead, you get the payload, and the payload is the point:

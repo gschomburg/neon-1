@@ -7,14 +7,27 @@ deck notes
 net hack inspiration
 ********
 
+infiltr8
+************
+
 misc notes
 ***********************
+
+chips
+**********
 
 play review notes
 ***********
 
 bugs or weirdness
 ********************
+
+workbench training
+*****************
+
+deck training
+***********
+
 
 misc mod and items
 **********************
@@ -30,7 +43,6 @@ feats
 
 neon editor
 *************
-- make an update pass to cover any new stuff
 
 ads
 ****************
