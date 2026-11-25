@@ -7,7 +7,7 @@ deck notes
 net hack inspiration
 ********
 
-infiltr8
+sneakernet
 ************
 
 misc notes

@@ -1,8 +1,8 @@
-# FORTY DOLLARS: DIALUP's quest, and the way into INFILTR8
+# FORTY DOLLARS: DIALUP's quest, and the way into SNEAKERNET
 
 **Status:** a design draft (Claude, 2026-11-24, from Greg's calls the same day). Nothing is in the game. Text outlines
 only; once it's built, the words move to `dist/data/quests.js` and show up in QUEST_DIALOG.md, which is generated.
-**To test (Greg, 2026-11-25), in the INFILTR8 demo** (`dist/lab/infiltr8.html`, its own thing, plain web dialogs):
+**To test (Greg, 2026-11-25), in the SNEAKERNET demo** (`dist/lab/sneakernet.html`, its own thing, plain web dialogs):
 - **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
   - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on
     the way.
@@ -16,7 +16,7 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     text here.
   - **DIALUP's copy, pass 2** (Greg, 2026-11-25: explain more, keep his voice). It's done the way POPS's trainings do
     it (data/tutorial.js): one idea a popup, NEXT between them, then the task. It opens on what BOARDWALK and
-    INFILTR8 are, says this is the free demo (EPISODE 1, nothing real, caught just sends you back a room) and that it's
+    SNEAKERNET are, says this is the free demo (EPISODE 1, nothing real, caught just sends you back a room) and that it's
     turn based. Then the kit: you pick one each time you go in, and you build better ones from chips in your deck.
     You're NEW_USER, a fresh account: get caught and they ban the account, not you. The words live in the demo's
     `TUT` (`lines`). The quotes in the room list below are the first pass.
@@ -36,7 +36,7 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
   and the three endings.
 - **The floor viewer** has all four floors (with PLAY IT). They're `floorEp1a`, `floorEp1b`, `floorMall` and
   `floorBackOffice` in the demo. The beats are `TUT`.
-Background: docs/INFILTR8.md ("Slotting it into a run", the lore sections), docs/CREW_QUESTS.md (DIALUP: FORTY
+Background: docs/SNEAKERNET.md ("Slotting it into a run", the lore sections), docs/CREW_QUESTS.md (DIALUP: FORTY
 DOLLARS). Everything here is Claude's unless it says Greg. Lines are first drafts.
 
 ## The short version
@@ -45,7 +45,7 @@ BOARDWALK (the name's a placeholder). DIALUP has played it unregistered for thir
 SYSOP would ban him on sight anyway. So you make a sock puppet account, learn the ropes in the free shareware
 episode (the training sim), then sneak the registration onto SYSOP's desk without being seen. It's a heist in
 reverse.
-Once it's registered, DIALUP's client can dial into any corp still running BOARDWALK, so **INFILTR8 nodes start
+Once it's registered, DIALUP's client can dial into any corp still running BOARDWALK, so **SNEAKERNET nodes start
 showing up in your runs**, and the deck's new kit band opens.
 
 ## The lore it teaches
@@ -84,7 +84,7 @@ showing up in your runs**, and the deck's new kit band opens.
 4. **REGISTER:** in your next run, THE BBS is on the map beside a corp in sector 1. Get in, leave the registration
    on SYSOP's desk, and get out unseen.
    - If you're BANNED: "you got banned. DIALUP's making a new account." THE BBS turns up again next run.
-5. **REGISTERED:** the client is the full version now. INFILTR8 nodes show up in your runs.
+5. **REGISTERED:** the client is the full version now. SNEAKERNET nodes show up in your runs.
 
 ## How it runs
 ### Step 1: OLD FRIENDS
@@ -111,9 +111,9 @@ comes after the corp.
 
 ### Step 4: REGISTER (the real heist)
 - **Where:** in your next run, a quest node, **THE BBS** (`[▼]`, in the quest color), sits beside one of sector 1's
-  corps. That's the same place INFILTR8 nodes go later, so the quest teaches the layout.
+  corps. That's the same place SNEAKERNET nodes go later, so the quest teaches the layout.
 - **What it counts as:** SYSOP squats in that corp's BOARDWALK, so getting in is getting into the corp. Pull it off
-  and the corp counts as beaten. That's the rule every INFILTR8 node will use.
+  and the corp counts as beaten. That's the rule every SNEAKERNET node will use.
 - **BANNED:** you play the corp itself, with +1 ICE a layer (they know you're coming). The run goes on. THE BBS turns
   up again in your next run, and DIALUP makes another account (NEW_USER2, NEW_USER3...).
   **Decided (Greg, 2026-11-25):** a fail means waiting for another run. Until the quest is done, THE BBS is beside a
@@ -136,7 +136,7 @@ comes after the corp.
 
 ### Step 5: REGISTERED
 The cutscene `registered`, then the rewards:
-- **INFILTR8 nodes** beside corps, in every run from now on.
+- **SNEAKERNET nodes** beside corps, in every run from now on.
 - **The deck's kit band** opens (docs/DECK.md, the side games band), with the 4 preset kits to pick from.
 - **EPISODE 1** stays on the QUESTS tab, to replay.
 - **DIALUP LVL 2** (his post: "connects in 4s.").
@@ -214,7 +214,7 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
 **Getting out:** you can take the FIRE EXIT right there, or follow your trail back up the stairs `▲` and out by your
 door `⌂`. Either one finishes it. So the stairs are taught both ways, and so is having more than one way out.
 
-### Everything in INFILTR8, and where you first meet it
+### Everything in SNEAKERNET, and where you first meet it
 From the demo's legend and rules (2026-11-25). **T1/T2** = a training floor; **BBS** = the real heist (step 4);
 **run** = first met in a run, and the info card is enough to explain it.
 

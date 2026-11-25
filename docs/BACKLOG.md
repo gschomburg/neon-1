@@ -148,7 +148,7 @@ The ideas as they came:
 ### Quests and story
 - **More pirate references** (Greg, meat notes 2026-11-24).
 - **The H3AV3N maze:** make the pattern more of a thing: a better intro, or a little popup from b0y.
-- **The MEDIX basement scene** should foreshadow the NetHack / INFILTR8 stuff: maybe a second panel of sneaking through
+- **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as.
 
 ### Balance
@@ -595,11 +595,11 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
 - A reason to go in: a quest or a boss fight.
 - Controls: arrows or clicks? A mini d-pad on a phone.
 - Things in it: an oracle; a Sokoban pushing game; a mimic (in the store? in the data cache?).
-- **An infiltrate mission** (meat notes 2026-11-17): a stealth game: sneak past cameras and security systems. Maybe you
+- **A sneak-in mission** (meat notes 2026-11-17): a stealth game: sneak past cameras and security systems. Maybe you
   can pick it instead of breaching a corp.
-- **The brainstorm and 5 mockups: `docs/INFILTR8.md`** (2026-11-17), `docs/mockups/infiltr8.html`.
+- **The brainstorm and 5 mockups: `docs/SNEAKERNET.md`** (2026-11-17), `docs/mockups/sneakernet.html`.
 - **A warehouse** (meat notes 2026-11-22): a factory with boxes on a conveyor; stay behind them so a camera can't see
-  you. PARCELNET or MEGAMART. Worked out in INFILTR8.md (THE WAREHOUSE): ride the belt, and a smasher at the end.
+  you. PARCELNET or MEGAMART. Worked out in SNEAKERNET.md (THE WAREHOUSE): ride the belt, and a smasher at the end.
 
 ### 13. Other game modes (meat notes 2026-11-21)
 - Other games or mini-game modes to try: a **farm sim** (farming mold for chips and loot), **tower defense**, a

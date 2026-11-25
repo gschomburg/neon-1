@@ -760,9 +760,9 @@ dev mode keeps the dev ones: docs/SHELL.md). **Built v15.06:** `mode.free` FT3 (
   - (UPLINK and PORTS could be one group, if we cut.)
   - (Greg likes these; a way to set up G0D.exe is the good part.)
 
-### A side games band, for INFILTR8 (Greg, 2026-11-24; not built)
-**Decided (Greg, 2026-11-24):** INFILTR8's kit goes in THE DECK, in a new section at the bottom with 2 or 3 slots. It
-may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/INFILTR8.md,
+### A side games band, for SNEAKERNET (Greg, 2026-11-24; not built)
+**Decided (Greg, 2026-11-24):** SNEAKERNET's kit goes in THE DECK, in a new section at the bottom with 2 or 3 slots. It
+may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/SNEAKERNET.md,
 "The deck section".
 
 ## Moves to the layout

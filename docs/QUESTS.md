@@ -732,7 +732,7 @@ How you get G0D.exe (BACKLOG section 3) for real. Greg's notes, filed as he wrot
     this is what THE KILN (was THE CHROME FORGE) is for.
   - **Stacked corps:** corps on the map where every layer is a different corp's effect, say 3 corps jammed into one,
     like an OMNI that changes by layer. Maybe the whole palette changes each layer to that corp's.
-  - Maybe this is where the NetHack stealth stuff comes in (BACKLOG section 12, docs/INFILTR8.md).
+  - Maybe this is where the NetHack stealth stuff comes in (BACKLOG section 12, docs/SNEAKERNET.md).
 - **G0D.exe in the fight** (Greg, 2026-11-22): it comes along the way b0y did in H3AV3N: free-use gear in your bar, on the boss seed and in the end fight. Its behavior may stay the same as the gear's; it doesn't have to do b0y's job.
 - **Where it's heading (Greg, 2026-11-22):**
   - **A typing fight**, like the old learn-to-type games (things fall, type the word before it hits you). The cultists

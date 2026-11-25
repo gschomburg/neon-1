@@ -1,10 +1,10 @@
-# INFILTR8: the subnet, a net inside the net
+# SNEAKERNET: the subnet, a net inside the net
 
 **Status:** a brainstorm. Nothing is built. Started 2026-11-17 from the meat notes ("net hack inspiration", BACKLOG
-section 12). The mockups: `docs/mockups/infiltr8.html` (round 1: 5 takes) and `docs/mockups/infiltr8_v2.html`
+section 12). The mockups: `docs/mockups/sneakernet.html` (round 1: 5 takes) and `docs/mockups/sneakernet_v2.html`
 (round 2: 5 VAULT FLOOR maps).
 
-**A playable demo** (Greg, 2026-11-23): `dist/lab/infiltr8.html` (moved from docs/mockups/ 2026-11-23), outside the game: it loads only the game's palettes (a [PAL] button in the footer) and its effects (FX.decrypt on floor names and the end screen). The real
+**A playable demo** (Greg, 2026-11-23): `dist/lab/sneakernet.html` (moved from docs/mockups/ 2026-11-23), outside the game: it loads only the game's palettes (a [PAL] button in the footer) and its effects (FX.decrypt on floor names and the end screen). The real
 screen (36 x 38, the 23 board rows are the floor, the tray rows hold the d-pad). F1 is THE RING by hand (the turning SCANNER,
 a CAM, a patrol on the middle ring); F2 and F3 come from the seed (rooms, pillars, halls, CAMs with their cones,
 patrols, the trash chute). Turn based with fog of war; stairs; the payload on F3 sets off
@@ -26,7 +26,7 @@ All but CLASSIC hold USE and the gear together on the right, with no swap. `?ui=
 Everything here is Claude's unless it says Greg. Greg's starting points:
 - A NetHack-style dungeon: sewers, tunnels, data mines. Turn based, fog of war or a light. Get in and out in a number
   of turns. An oracle, a Sokoban pushing game, a mimic. Arrows, clicks, or a mini d-pad on a phone. (2026-11-15)
-- An infiltrate mission: a stealth game. Sneak past cameras and security. Maybe you pick it instead of breaching a
+- A sneak-in mission: a stealth game. Sneak past cameras and security. Maybe you pick it instead of breaching a
   corp. (2026-11-17)
 - A net inside the net, so it's all virtual. The game has goofy physical things in it already (the SHOE). (2026-11-17)
 - It takes the same area as the tiles: the header (INT, CR) stays, and your gear still works (a FRAG). (2026-11-17)
@@ -42,8 +42,8 @@ Everything here is Claude's unless it says Greg. Greg's starting points:
   nothing tapped it's the message line.
 - **Get in, then get out.** You come in a door and usually leave by the same one. Alt doors are the other ways out.
 - **The mode is first explained in a short crew quest: DIALUP's.** Once he's on your crew (5 calls, then his crew
-  post on THE BOARD, 120 REP), the quest comes up. It takes you into a quest seed with an infiltrate node and a short
-  training; after it, infiltrate nodes start showing up in your runs. (The plan: "The intro quest" below.)
+  post on THE BOARD, 120 REP), the quest comes up. It takes you into a quest seed with a SNEAKERNET node and a short
+  training; after it, SNEAKERNET nodes start showing up in your runs. (The plan: "The intro quest" below.)
 
 ## The intro quest: DIALUP, FORTY DOLLARS (Claude's take, 2026-11-17)
 Mashed with DIALUP's quest in docs/CREW_QUESTS.md. Why him: "slow to get going, deadly once he's in", "bad in clock
@@ -52,20 +52,20 @@ FORTY DOLLARS already had THE BBS with a RULES page to read.
 - **A heist in reverse.** You break in to pay SYSOP back the forty dollars (with interest), without him knowing.
 - **Start:** DIALUP calls once he's crew: "i owe a guy. i can't knock on the front door. he'd ban me." He gives you the
   board's old phone number.
-- **The quest seed:** one small sector, one node: THE BBS. Its only button is INFILTR8.
+- **The quest seed:** one small sector, one node: THE BBS. Its only button is SNEAKERNET.
 - **The training is the board's RULES:** a floor per rule. Rule 1: moving, and tapping things for info. Rule 2: a CAM.
   Rule 3: a sweep. Rule 4: SYSOP on his rounds. DIALUP types his tips between them, slowly.
 - **The payload goes in:** leave the money in SYSOP's desk, then out by the door you came in (get in, get out).
-- **The end:** SYSOP posts on THE BOARD: "who left this." DIALUP: "...good." **Reward:** infiltrate nodes from now on
+- **The end:** SYSOP posts on THE BOARD: "who left this." DIALUP: "...good." **Reward:** SNEAKERNET nodes from now on
   (maybe DIALUP LVL 2 too).
 - **Seeds:** the quest seed is its own (like HAD3S). In normal runs every seed makes the same map for everyone; the
-  INFILTR8 button (or node) just stays hidden until it's unlocked, and before that the node plays as a normal corp.
+  SNEAKERNET button (or node) just stays hidden until it's unlocked, and before that the node plays as a normal corp.
 - **Later subnet quests:** KLUDGE's SPARE PARTS (the MUG off a sysadmin's desk; the SOCK), BRICK's THAW (a jailbreak
   floor), MOTHER's THE FILE (LEECH's office).
-- **Decided (Greg, 2026-11-17):** FORTY DOLLARS is where you're introduced to INFILTR8. How the rest of the quest goes,
+- **Decided (Greg, 2026-11-17):** FORTY DOLLARS is where you're introduced to SNEAKERNET. How the rest of the quest goes,
   Greg will look over again.
 
-## Round 2: five VAULT FLOOR maps (`docs/mockups/infiltr8_v2.html`)
+## Round 2: five VAULT FLOOR maps (`docs/mockups/sneakernet_v2.html`)
 1. **THE RING:** a core in a ring in a ring, the doors on different sides. The core's sweep is an arm that turns
    like a lighthouse, an eighth a turn. The alt exit is a vent: too tight for your pack slot.
 2. **STAIRS:** B1 of 3, with the floor stack on the right. An L room with a CAM in its corner, a pillared hall
@@ -84,14 +84,19 @@ FORTY DOLLARS already had THE BBS with a RULES page to read.
    FIRE EXIT cuts your pay.
 
 ## Names
-- **INFILTR8** for the action (the button next to BREACH), and **the SUBNET** for the place. That's what the doc and
-  the mockups use.
+- **Decided (Greg, 2026-11-25): SNEAKERNET.** It was INFILTR8 till then; this note is the one place the old name is
+  kept. A sneakernet is real old-computing talk: moving data by carrying it by hand (a floppy walked across the
+  office), which is the mode: you walk a corp's BOARDWALK and carry the file out. The map's button reads **SNEAK**,
+  beside BREACH. The rename went everywhere: the demo (`dist/lab/sneakernet.html`, its `neon.sneakernet.*` keys), this
+  doc, the mockups, the code's names (`SNK_ITEMS`, `SNK_CHIPS`, `SNK_FEATS`; the chips' groups `snkp`, `snkk`; the
+  passives NP1-NPM and the kits NK1-NK4, N for sneakerNet, since SP, SK and SN are taken in data/chips.js).
+- (Before that:) the action's name was the button next to BREACH, and **the SUBNET** for the place.
 - Others: BACKDOOR, the UNDERNET, CRAWLSPACE, SUBLEVEL, the INTRANET (a corp's own net, where the staff live),
   LATERAL (as in lateral movement), DEEPNET, `/dev/null`, ROOTKIT.
 - Floors could have their own names: FLOOR, SUBNET 2/4, `../`, the depth in hex.
 
 ## The fiction: why a net has rooms
-- A corp's network has a public face (the layers you breach) and an inside: the intranet the staff use. INFILTR8 is
+- A corp's network has a public face (the layers you breach) and an inside: the intranet the staff use. SNEAKERNET is
   getting into that inside without setting anything off.
 - The inside is drawn the way the corp's sysadmins pictured it. Lazy admins made it look like an office, with doors
   and halls. Weird corps made weird ones. That's why there are rooms, cameras and a shoe: the metaphors leaked.
@@ -102,8 +107,8 @@ FORTY DOLLARS already had THE BBS with a RULES page to read.
   main game.
 
 ## Where it shows up (pick one or more)
-1. **INFILTR8 instead of BREACH** (Greg's note). On a corp node you get both buttons. Breach is the guessing game
-   you know. Infiltrate is the sneak. Either way the corp counts as beaten.
+1. **SNEAKERNET instead of BREACH** (Greg's note). On a corp node you get both buttons. Breach is the guessing game
+   you know. SNEAKERNET is the sneak. Either way the corp counts as beaten.
 2. **The sub-basement of a corp you nuked** (the 11-15 note). NUKE wipes the corp, and the ruins open a way down.
 3. **A map node of its own** (`[▼]`?): a SUBNET node, like a data cache or a pier. Optional, and a little rich.
 4. **Quest places.** A quest sends you in for something: the DISC, a crew member's file, G0D's source.
@@ -123,7 +128,7 @@ My pick: start with 1, since the choice on the corp node is the strongest idea. 
 ```
 
 ## Slotting it into a run: 10 ideas (Claude's take, 2026-11-24)
-Greg asked how INFILTR8 goes into the game, now the demo plays well. These are the five places above, checked
+Greg asked how SNEAKERNET goes into the game, now the demo plays well. These are the five places above, checked
 against what the demo has become, plus new ones. Not decided.
 
 **The rule for failing (all 10 use it):**
@@ -142,14 +147,14 @@ against what the demo has become, plus new ones. Not decided.
    - Rule 4: SYSOP walking his rounds, a patrol you can't take down.
 
    The payload goes *in*: USE at his desk drops the money. Then the way out has no alarm, and the challenge is not
-   being seen at all. Reward: INFILTR8 unlocked. The MEDIX basement scene (BACKLOG) can foreshadow it.
+   being seen at all. Reward: SNEAKERNET unlocked. The MEDIX basement scene (BACKLOG) can foreshadow it.
 2. **THE BACK DOOR, a rest stop on the map** (`[▼]`, the old idea 3). It's like THE PIER: a mini game in place of a
    cache, optional, 1 to 2 floors.
    - Rewards: CR, a gear pick and a chip rack.
    - Failing: BUSTED and back to the map.
    - The PIER already shows how a mini game slots in (`map.js` swaps a cache for a pier), so this is the cheapest real
      way in. **The one to build first after the quest.**
-3. **INFILTR8 instead of BREACH on a corp** (idea 1, refined).
+3. **SNEAKERNET instead of BREACH on a corp** (idea 1, refined).
    - Only some corps offer it: a door mark on the node, about 1 in 4, seeded.
    - The floor count follows the corp's level: LV1-2 is 1 floor, LV3-4 is 2, LV5 is 3.
    - The building is drawn in the corp's look, and its tell hides the payload's room.
@@ -174,7 +179,7 @@ against what the demo has become, plus new ones. Not decided.
 7. **A JOB on a sector card** (new; SECTOR_EVENTS.md).
    - A sector event deals a JOB: "a vault in this sector. the payload is X." For example: a 1UP part, an exotic, a
      crew member's file.
-   - One corp in the sector gets the INFILTR8 button for the job.
+   - One corp in the sector gets the SNEAKERNET button for the job.
    - This puts heists in a run only some of the time, so they stay special.
 8. **Crew heists** (idea 4: the quests). Each one gets a set floor, the way THE RING is set:
    - **KLUDGE's SPARE PARTS:** the MUG off a sysadmin's desk.
@@ -191,7 +196,7 @@ against what the demo has become, plus new ones. Not decided.
    Seed boards and greglytics are already there. It's also where people learn the mode with nothing at stake, and
    where you'd test new floor types first.
 10. **The kit goes in THE DECK** (new; Loadouts in "Kit" below). The heist passives become a chip group in THE DECK, and
-    the loadouts become KIT chips, the way they're built already (`infp`, `infk`).
+    the loadouts become KIT chips, the way they're built already (`snkp`, `snkk`).
     - You earn them by playing it: a first GHOST, a first roof getaway, 10 heists.
     - What you slot is what you bring in, and the CHIP RACKS let you try ones you haven't earned yet.
 
@@ -207,14 +212,14 @@ close to THE GETAWAY, so it's folded into that one. A NUKE could open the same v
 **Decided (Greg, 2026-11-24), from the 10:**
 - **FORTY DOLLARS is the intro.** It starts with a quick **training sim** (the RULES floors), then the real heist at
   THE BBS. The sim is its own piece, so it can be reused: replayed later, or as the mode's how-to.
-- **Once it's unlocked: an INFILTR8 node next to a corp on the map.** It's not a sector event card. It's a side node
+- **Once it's unlocked: a SNEAKERNET node next to a corp on the map.** It's not a sector event card. It's a side node
   beside the corp, the way THE FENCE sits by the boss. Greg thinks the map has room.
   - Beat it, and that's beating the corp.
   - Fail it, and you have to play the corp, which now has more ICE (they know you're coming).
 - **Failing doesn't end your run.** This replaces "INT 0 inside is a real death" in the rule above. What you send in
   isn't you (see the lore below), so its INT isn't your INT.
 - **A chip can make it count:** much more pay, but getting caught is a real death. The working name is NO PROXY.
-- **The kit goes in THE DECK,** in a new section at the bottom with 2 or 3 slots. It's for INFILTR8 things, and maybe
+- **The kit goes in THE DECK,** in a new section at the bottom with 2 or 3 slots. It's for SNEAKERNET things, and maybe
   fishing things too. Or it's a module that works like CREW: you set it up from what REP has unlocked, with no chips
   to find. Not settled yet; see the deck section below.
 
@@ -249,8 +254,8 @@ SYSOP knows him ("he'd ban me"). So you log in as a NEW USER who doesn't exist: 
 Greg: it's DIALUP, so the tech is old, like Rogue and NetHack. Old tech is how you get round their security, and
 "he's slow" is why time only moves when you do.
 
-**INFILTR8 is a door.** On a BBS, a *door* was an outside program the board ran for you, most often a turn-based game
-with a daily limit of turns. INFILTR8 is SYSOP's door game from 1994. DIALUP's copy still runs, and it draws any
+**SNEAKERNET is a door.** On a BBS, a *door* was an outside program the board ran for you, most often a turn-based game
+with a daily limit of turns. SNEAKERNET is SYSOP's door game from 1994. DIALUP's copy still runs, and it draws any
 network you dial into the only way a 1994 door can: in ASCII, as rooms. That's why every corp's inside looks like a
 roguelike. It changes the earlier fiction ("drawn the way the sysadmins pictured it").
 
@@ -267,7 +272,7 @@ it's the same vibe.
 - That's why his lore line, "thinks the whole net is his board", is true: his engine is in every corp.
 - **The client:** the door is DIALUP's old client for it.
   - **Unregistered,** it only connects to SYSOP's own demo world. That's the shareware episode, and the training sim.
-  - **Registered,** it connects to any host running the engine: INFILTR8 nodes in your runs. So paying the forty
+  - **Registered,** it connects to any host running the engine: SNEAKERNET nodes in your runs. So paying the forty
     dollars is what unlocks the mode.
 - **The rules, in its terms:**
   - The server is so old it has no clock of its own. It only updates when a client sends something, so nothing moves
@@ -315,12 +320,12 @@ it's the same vibe.
   look.
 
 **What you smuggle in, instead of forty dollars:**
-1. **The REGISTRATION** (Claude's pick). The forty dollars was the shareware fee for SYSOP's door, INFILTR8. DIALUP
+1. **The REGISTRATION** (Claude's pick). The forty dollars was the shareware fee for SYSOP's door, SNEAKERNET. DIALUP
    has played it unregistered for 30 years: "UNREGISTERED. day 11,315 of 30." He's too proud to just pay, and SYSOP
    would ban him on sight anyway, so you sneak the registration in.
    - **The training sim is the shareware episode:** "EPISODE 1 of 3. register for the full game." It's free, it's
      short, and it can come back any time.
-   - **The reward makes sense in the story:** once it's registered, you have the full game, which is INFILTR8 nodes in
+   - **The reward makes sense in the story:** once it's registered, you have the full game, which is SNEAKERNET nodes in
      your runs.
    - It keeps the forty dollars, as the classic shareware price.
 2. **His RATIO.** DIALUP downloaded for years and never uploaded, so his ratio has been in the red since 1994. You
@@ -340,7 +345,7 @@ The deck has a band for each kind of thing. This one would be for the side games
 It goes at the bottom, as Greg said, with 3 sockets. It mixes Greg's two ideas:
 - **1 KIT socket, set up like a CREW jack** (no chip to find): pick a loadout REP has unlocked (GHOST, HACKER, BRUTE,
   RUNNER, and the ones you earn). It's what your puppet goes in with.
-- **2 chip sockets** for the side games' chips: INFILTR8 passives (FADE, TAGGED, the rest of `INF_CHIPS`), and
+- **2 chip sockets** for the side games' chips: SNEAKERNET passives (FADE, TAGGED, the rest of `SNK_CHIPS`), and
   the fishing chips that sit elsewhere now (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS). Moving them frees the
   main slots for run chips.
 - NO PROXY would go in one of the chip sockets too.
@@ -444,7 +449,7 @@ Most gear already has a meaning that carries over. The tray stays on screen, and
   in it, and it moves when you do).
 
 ## Kit: what you bring in (Greg, 2026-11-23)
-The game's gear won't all port over: ZOMBIE, TRACER and lots of others mean nothing on a floor. So INFILTR8 gets
+The game's gear won't all port over: ZOMBIE, TRACER and lots of others mean nothing on a floor. So SNEAKERNET gets
 its own kit, picked before you go in. Ways to do that (pick one or mix):
 - **Set loadouts:** choose one of 3 or 4 bags, each with a style. GHOST (DART GUN, LOOP TAPE, CLOAK, FLARE), BRUTE
   (CHARGE x3, TASER, MED KIT), TRICKSTER (NOISEMAKER x2, SMOKE, HOLO DECOY, GRAPPLE).
@@ -582,7 +587,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
     along it, upstream, the way it wouldn't let you before (a belt as a route either way). Open: does the power run anything else (the SCANNER, a factory's
     tanks humming, CAMs on their own batteries or not)?
 - **Effects** (Greg, 2026-11-23, after Cogmind's ASCII particle effects: its lasers and blasts are animated characters
-  on the grid). INFILTR8 can use the game's effects library (engine/fx.js; the lab page loads it):
+  on the grid). SNEAKERNET can use the game's effects library (engine/fx.js; the lab page loads it):
   - THE SCANNER: a bright beam that leaves a short fading trail as it turns, not a jump an eighth a turn.
   - DART GUN, TASER: a quick streak from you to the target (`-` `=` `─`), a spark where it hits.
   - CHARGE (FRAG): a ring of characters that grows and breaks into glitch marks; walls crumble to rubble.
@@ -760,14 +765,14 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   - **The SCANNER is a hazard now:** its beam burns you (-1 INT) and doesn't raise the meter.
   - Ideas: passives that make the meter longer (`S.heatMax`).
 - **Built in the game's shapes, to port over** (Greg, 2026-11-24: "not reinventing the wheel"). Still one file, but:
-  - **Gear:** `INF_ITEMS`, the shape of `data/mods.js` `ITEMS` (`key`, `name`, `rarity`, `desc`, `tip`), with its
+  - **Gear:** `SNK_ITEMS`, the shape of `data/mods.js` `ITEMS` (`key`, `name`, `rarity`, `desc`, `tip`), with its
     numbers on the entry. What each does: `GEAR_USE[key]` (as the game's effects live in engine/, by key).
-  - **Passives and loadouts:** `INF_CHIPS`, chip lines in `data/chips.js`'s shape (`[name, group, rarity, power,
-    desc, face, tip, numbers]`). Passives are group `infp` (IP1-IP4); loadouts are KITs, group `infk` (IK1-IK4),
+  - **Passives and loadouts:** `SNK_CHIPS`, chip lines in `data/chips.js`'s shape (`[name, group, rarity, power,
+    desc, face, tip, numbers]`). Passives are group `snkp` (NP1-NP4); loadouts are KITs, group `snkk` (NK1-NK4),
     like the game's KNIGHT and CARE PACKAGE (`kit: 1`), with their passive and gear on the line. Code checks a passive
-    with `pass('IP3')` and reads its numbers from there. Power, faces and rarities are first guesses.
+    with `pass('NP3')` and reads its numbers from there. Power, faces and rarities are first guesses.
   - Porting: the items go to `mods.js` (names can grow to 15 characters there), the chips to `chips.js` (a group or
-    two for INFILTR8), and `GEAR_USE` / the `pass()` spots become engine hooks.
+    two for SNEAKERNET), and `GEAR_USE` / the `pass()` spots become engine hooks.
 - **Dev-styled UI for what will change** (Greg, 2026-11-24): screens the game will redo get plain HTML dev forms, not
   the grid. First one: the LOADOUT pick at the start of a run (scrolls, full text for each passive and item).
 - **CUSTOM loadout** (Greg, 2026-11-24; built the same day): the form has two tabs, PREDEFINED and CUSTOM. CUSTOM is
@@ -835,7 +840,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   Keep it for now; look at the counts again once more is in.
 - **Decided (Greg, 2026-11-24):** a LOOT CACHE you take from is gone (its cell is floor again). With BACKDOOR, every
   terminal you've seen and can still hack stays lit on the map, out of sight too; a spent one dims as before.
-- **Ten more passives, built 2026-11-24** (IP5-IPE; see `INF_CHIPS`): LOW PROFILE (seen at 60% range), NIGHT EYES
+- **Ten more passives, built 2026-11-24** (NP5-NPE; see `SNK_CHIPS`): LOW PROFILE (seen at 60% range), NIGHT EYES
   (dark sight 7 → 9 → 11 the longer you're in the dark), TURNCOAT (a takedown gives +1 UNIFORM), KNEE PADS (duct steps
   1 turn), EARS (patrols within 6 show through walls), DODGE (50%: a grab or the SCANNER misses), COOL HEAD (ALERT
   meter 5), TAGGED (watchers you've seen stay marked, dimmed, a patrol with the way it faced), BACKDOOR (tap any
@@ -946,7 +951,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
 - (The passive ideas from round 2 are all built: TAGGED, BACKDOOR, LOW PROFILE, NIGHT EYES, SPRINTER's free step,
   TURNCOAT, KNEE PADS, EARS, DODGE, SABOTEUR. So are both terminal ideas, REVERSE BELTS and FRIENDLY CAMS, and the
   contextual PEEK. Still open from them: PEEK from inside a plant.)
-- **Loadouts (later, just ideas):** a mix of passives plus 1 or 2 gear items. Unlocked by playing INFILTR8, or in the
+- **Loadouts (later, just ideas):** a mix of passives plus 1 or 2 gear items. Unlocked by playing SNEAKERNET, or in the
   main game. Could need its own deck-style screen, or sit at the bottom of the deck as chips.
 
 ### From the meat notes, 2026-11-25 (Greg): the batches
@@ -981,10 +986,10 @@ each. The rest are for discussion, below them.
 **Batch B: new passives and gear.**
 - [x] **B1. A passive that lights up the loot.** When you reach a floor, its LOOT CACHEs show, and they stay lit when
   you can't see them. A HONEYPOT doesn't light up (it's a mimic). Names: SCAVENGER, LOOT RADAR, MAGPIE. **Built
-  2026-11-25 as MAGPIE** (`IPL`, rare), in the custom loadout and the chip racks.
+  2026-11-25 as MAGPIE** (`NPL`, rare), in the custom loadout and the chip racks.
 - [x] **B2. ECHO.** The whole floor, without a FLARE, but as scrambled letters: you see the shapes (where the rooms
   and halls are), not what's in them. A passive, or maybe an upgrade that's always on. **Built 2026-11-25 as a
-  passive** (`IPM`, rare). Claude's take: only the outlines scramble (walls, doors, halls), and the letters shift
+  passive** (`NPM`, rare). Claude's take: only the outlines scramble (walls, doors, halls), and the letters shift
   each turn; a room's inside stays blank, so you see where the rooms are, not what's in them. Filled in, it was a
   wall of letters.
 - [x] **B3. A counter to PRESSURE TILES.** All three, built 2026-11-25. TILES OFF: every tile on the floor, dead and
@@ -994,11 +999,11 @@ each. The rest are for discussion, below them.
   - what works on CAMs knocks them out too (JAMMER, EMP);
   - a TERMINAL command: TILES OFF (this floor's pressure tiles, for good).
 
-**Batch C: feats (when INFILTR8 goes into the game; the game's feats are `data/feats.js`).**
-Built in the demo 2026-11-25 (`INF_FEATS`, in the game's feat shape, so they port as lines). The demo keeps its own
-record in the browser (`neon.infiltr8.record`). A feat says so on the message line, and YOUR KIT lists them all, done
+**Batch C: feats (when SNEAKERNET goes into the game; the game's feats are `data/feats.js`).**
+Built in the demo 2026-11-25 (`SNK_FEATS`, in the game's feat shape, so they port as lines). The demo keeps its own
+record in the browser (`neon.sneakernet.record`). A feat says so on the message line, and YOUR KIT lists them all, done
 or how far. The training counts only for its own feat, as the game's practice runs don't count.
-- [ ] **Hidden till INFILTR8 is unlocked,** mostly. (The game's side: on the port.)
+- [ ] **Hidden till SNEAKERNET is unlocked,** mostly. (The game's side: on the port.)
 - [x] **I LIVE HERE:** hide in a plant for 20 turns in a row.
 - [x] **SNAKE** (a title): 30 takedowns, all told. Claude's take: takedowns by hand only, not DARTS.
 - [ ] **Hide in a box:** waits on the CARDBOARD BOX (not built).
@@ -1006,8 +1011,8 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
 **For discussion (not batched):**
-- **INFILTR8 from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger an
-  infiltrate right there, on a layer, and you get its glyph floor to dig through. Maybe every layer is a floor, so the
+- **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger an
+  SNEAKERNET run right there, on a layer, and you get its glyph floor to dig through. Maybe every layer is a floor, so the
   deeper you go, the more rooms.
   - Get through, and it's the same as breaching the corp, however you did it.
   - Fail, and you're back on the layer you went in from, maybe with some INT lost.
@@ -1017,9 +1022,9 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - **Passives as a skill tree in the deck,** not only a pick of 2. You unlock them with REP and then you have them.
   There could still be some chips you slot for your kit, but some passives just become part of the tree. It's also an
   excuse to put a skill tree in the game somewhere.
-- **A better name than INFILTR8,** now the lore's settled: HACK NET, SNEAK NET. Claude's adds: DIAL-IN, BACKDOOR (a
+- **A better name than SNEAKERNET,** now the lore's settled: HACK NET, SNEAK NET. Claude's adds: DIAL-IN, BACKDOOR (a
   passive's name now), LURK, NO CARRIER.
-- **Two loadouts:** one for getting in (infiltrate), one for getting out (exfiltrate), swapped when you take the
+- **Two loadouts:** one for getting in, one for getting out, swapped when you take the
   payload.
 
 ## Rewards
@@ -1031,7 +1036,7 @@ or how far. The training counts only for its own feat, as the game's practice ru
   - **CR**, more for a GHOST run.
   - **Files for quests:** a crew member's record, a piece of G0D's story, a password for something later.
   - **Blackmail:** a file that makes the next corp in that sector weaker (it fires its ICE).
-- **The trade:** breaching gives a boss mod and the fight. Infiltrating gives a chip, the tell and info. Each run you
+- **The trade:** breaching gives a boss mod and the fight. Sneaking in gives a chip, the tell and info. Each run you
   choose what you need.
 
 ## The screen
@@ -1053,15 +1058,15 @@ or how far. The training counts only for its own feat, as the game's practice ru
    the tongue.
 
 ## How to build it small first
-1. NODE ROOMS (mockup 2) as INFILTR8 on a corp node: the tile grid, turns, one CAM type, one patrol type, the payload,
+1. NODE ROOMS (mockup 2) as SNEAKERNET on a corp node: the tile grid, turns, one CAM type, one patrol type, the payload,
    the exit. Gear that already works on nodes (PING, SPLIT, FRAG) mostly works here as is.
 2. Then real rooms and halls (mockup 1) with a small generator, and fog.
 3. Then puzzles (mockup 3) and the daemons list, corp by corp.
 4. Then the secret ones (mockup 5).
 
 ## Questions for Greg
-- Is INFILTR8 a choice on every corp, or only some corps (or only once you've unlocked it)?
-- Does the boss layer count? Infiltrating could skip the boss, or end at the boss's door (a breach of one layer).
+- Is SNEAKERNET a choice on every corp, or only some corps (or only once you've unlocked it)?
+- Does the boss layer count? Sneaking in could skip the boss, or end at the boss's door (a breach of one layer).
 - Which mockup is closest to what you pictured?
 - How long should one take? My guess is 2 to 4 minutes, about the same as a corp.
 - Sneaking only, a little fighting, or real fighting?

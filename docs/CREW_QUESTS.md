@@ -120,11 +120,11 @@ title, an ad), **REP**, a **new crew member**, or the rival **changing sides / l
 - Uses: GG_EZ, a corp boss drop, a gear used on a rival, "flip a rival" (BACKLOG).
 
 ### DIALUP: FORTY DOLLARS
-- **Decided (Greg, 2026-11-17):** DIALUP's quest introduces INFILTR8 (the stealth mode) and comes up once he's on your
-  crew. Claude's mash: docs/INFILTR8.md, "The intro quest". **Decided (Greg, 2026-11-17):** this quest is where you're
-  introduced to INFILTR8; Greg will look over the rest of it again. The first take is below.
+- **Decided (Greg, 2026-11-17):** DIALUP's quest introduces SNEAKERNET (the stealth mode) and comes up once he's on your
+  crew. Claude's mash: docs/SNEAKERNET.md, "The intro quest". **Decided (Greg, 2026-11-17):** this quest is where you're
+  introduced to SNEAKERNET; Greg will look over the rest of it again. The first take is below.
   **Decided (Greg, 2026-11-24):** it starts with a quick training sim, then the real heist; the sim can be reused. The
-  rest (INFILTR8 nodes beside corps once it's unlocked, the lore): docs/INFILTR8.md, "Decided (Greg, 2026-11-24)".
+  rest (SNEAKERNET nodes beside corps once it's unlocked, the lore): docs/SNEAKERNET.md, "Decided (Greg, 2026-11-24)".
   **The full draft** (steps, calls, cutscenes, the training floors): docs/FORTY_DOLLARS.md. Where it differs from the
   first take below, that file wins.
 - DIALUP owes SYSOP forty dollars from 1994. **Start:** a number: you've called DIALUP in a corp with SYSOP in it 3

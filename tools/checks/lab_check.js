@@ -1,11 +1,11 @@
 // tools/checks/lab_check.js: the lab pages (dist/lab/) load a few of the game's files (palettes, core, fx). This runs
-// dist/lab/infiltr8.html headless and checks that it starts with no errors, builds floors for a run of seeds, plays
+// dist/lab/sneakernet.html headless and checks that it starts with no errors, builds floors for a run of seeds, plays
 // some turns, and draws in every palette. A change to a shared game file that breaks the lab page shows up here.
 // It also builds a few seeds' floors in Node and checks Chrome built the same: a seed has to mean one floor anywhere
 // (a random sort comparator once made them differ, so the Node stats and text dumps didn't match the browser).
 // Run by tools/test.js; on its own: node tools/checks/lab_check.js
 'use strict';
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/lab_check.js   (runs dist/lab/infiltr8.html headless; prints "lab ok" or what failed)'); process.exit(0); }
+if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/lab_check.js   (runs dist/lab/sneakernet.html headless; prints "lab ok" or what failed)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), vm = require('vm'), H = require('./harness.js');
 const LAB = path.join(__dirname, '..', '..', 'dist', 'lab');
 // the seeds built in both Chrome and Node, and compared: their F2 and F3, as text
@@ -50,7 +50,7 @@ const driver = `<script>
 
 // The page's script run in Node, with stand-ins for the screen, to build the same seeds.
 function nodeFloors() {
-  const s = fs.readFileSync(path.join(LAB, 'infiltr8.html'), 'utf8'), js = s.split('<script>').pop().split('</script>')[0];
+  const s = fs.readFileSync(path.join(LAB, 'sneakernet.html'), 'utf8'), js = s.split('<script>').pop().split('</script>')[0];
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
@@ -66,7 +66,7 @@ function nodeFloors() {
 }
 
 (async () => {
-  let html = fs.readFileSync(path.join(LAB, 'infiltr8.html'), 'utf8');
+  let html = fs.readFileSync(path.join(LAB, 'sneakernet.html'), 'utf8');
   // (runPage writes the page to a temp folder: a <base> points its ../data/... links back at dist/lab/)
   const base = 'file:///' + LAB.replace(/\\/g, '/') + '/';
   html = html.replace('<head>', `<head><base href="${base}"><script>window.__errs = []; addEventListener('error', e => window.__errs.push(e.message + ' @' + e.lineno));</script>`)
@@ -75,5 +75,5 @@ function nodeFloors() {
   const bad = r.error ? [r.error] : r.fails.concat(r.errors);
   if (!r.error) { const mine = nodeFloors(); SAME.forEach((sd, i) => { if (mine[i] !== (r.same || [])[i]) bad.push('seed ' + sd + ': Chrome and Node built different floors'); }); }
   if (bad.length) { console.log('lab FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-  console.log('lab ok: infiltr8.html, 25 seeds, ' + r.log.join(', '));
+  console.log('lab ok: sneakernet.html, 25 seeds, ' + r.log.join(', '));
 })();
