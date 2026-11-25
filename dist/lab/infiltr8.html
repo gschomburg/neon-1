@@ -1338,7 +1338,7 @@ function exitNear(f, p) {
   return best;
 }
 const unitName = p => p.sysop ? 'SYSOP' : p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
-const unitGlyph = p => p.sysop ? '@' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
+const unitGlyph = p => p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {

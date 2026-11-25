@@ -816,7 +816,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   - `?seed=EP1` or `?seed=BBS`, or the dev panel's buttons. The floor viewer lists all four floors.
   - The floors are made by hand (`setFloor`: rooms, dark areas, signs, stations, CAMs, units, ducts, a captcha).
   - New tiles: a sign `¶` (a rule, set in a wall; tap it to read) and an AFK avatar `☺`.
-  - New units: a dumb GUARD (`dumb`: it never looks about) and SYSOP (`@` in red). SYSOP seeing you, or touching you,
+  - New units: a dumb GUARD (`dumb`: it never looks about) and SYSOP (`§` in red, Greg 2026-11-25: was `@`, too like you). SYSOP seeing you, or touching you,
     is BANNED at once, and he can't be taken down.
   - In training, a catch or a full ALERT puts you back where the last beat started, and the ALARM never hurts.
   - THE BBS: you bring the envelope `✉` in; the payload's cell is the REGISTRATIONS tray, and stepping on it drops the
