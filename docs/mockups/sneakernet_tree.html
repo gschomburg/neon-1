@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNEAKERNET Skill Tree</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* SNEAKERNET's skill tree, a rough (Claude, 2026-11-25, from Greg's sort in docs/SNEAKERNET_KIT.md). A mockup to work
+   the tree out with, not the game: drag nodes about, hover or tap one for what it does, buy to try a path, write a
+   note, then COPY to hand the lot back. Styled like the demo's dev forms (dist/lab/sneakernet.html). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --panel: #0b1112; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --rare: #4aa3ff; --green: #6dff8f; --leg: #ff9a3c;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --cw: 132px; --ch: 92px; --nw: 118px; --nh: 66px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 var(--mono); }
+body { padding: 16px; }
+:focus-visible { outline: 2px solid var(--money); outline-offset: 2px; }
+h1 { font-size: 20px; color: var(--bright); margin: 0 0 4px; letter-spacing: 2px; }
+h1 b { color: var(--accent); }
+.note { color: var(--mid); margin: 0 0 12px; max-width: 110ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 0 0 12px; }
+.bar button, .side button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+.bar button:hover, .side button:hover { border-color: var(--money); }
+.bar label { color: var(--mid); display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.bar input { accent-color: var(--accent); margin: 0; }
+.rep { color: var(--rep); }
+#status { color: var(--money); }
+.main { display: flex; gap: 14px; align-items: flex-start; }
+.scroll { flex: 1; min-width: 0; overflow: auto; border: 1px solid var(--dim); background: var(--panel); }
+#board { position: relative; }
+#board svg { position: absolute; inset: 0; pointer-events: none; }
+.col-head { position: absolute; top: 0; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--bright); letter-spacing: 2px; font-weight: 700; border-bottom: 1px solid var(--dim); }
+.col-band { position: absolute; top: 30px; bottom: 0; border-right: 1px solid #111a1b; }
+.row-head { position: absolute; left: 0; width: 34px; display: flex; align-items: center; justify-content: center; color: var(--dim); }
+.node { position: absolute; width: var(--nw); height: var(--nh); padding: 5px 7px; background: var(--bg); border: 1px solid var(--dim); cursor: grab; touch-action: none; user-select: none; display: flex; flex-direction: column; justify-content: space-between; }
+.node .n-name { color: var(--bright); font-weight: 700; font-size: 12px; line-height: 1.15; }
+.node .n-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--mid); white-space: nowrap; }
+.node.k-skill { border-color: var(--accent); }
+.node.k-skill .n-kind { color: var(--accent); }
+.node.k-aug { border: 2px double var(--money); }
+.node.k-aug .n-kind { color: var(--money); }
+.node.k-term { border-color: var(--rare); border-style: dashed; }
+.node.k-term .n-kind { color: var(--rare); }
+.node.k-gear { border-color: var(--green); }
+.node.k-gear .n-kind { color: var(--green); }
+.node.is-new .n-name::after { content: ' *'; color: var(--leg); }
+.node.locked { border-color: var(--dim); }
+.node.locked .n-name { color: var(--mid); }
+.node.locked.k-aug { border: 2px double #5a4e2c; }
+.node.bought { background: #10221f; box-shadow: inset 0 0 0 1px var(--accent); }
+.node.bought .n-name { color: var(--accent); }
+.node.sel { outline: 2px solid var(--money); outline-offset: 2px; }
+.node.lit { box-shadow: 0 0 0 3px var(--rep); }
+.node.dragging { cursor: grabbing; z-index: 5; opacity: 0.85; }
+.node.has-note .n-foot::before { content: '✎'; color: var(--money); margin-right: 4px; }
+.node.faded { opacity: 0.12; }
+.side { width: 320px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.box { border: 1px solid var(--dim); background: var(--bg); padding: 12px; }
+.box h2 { margin: 0 0 2px; font-size: 15px; color: var(--bright); }
+.box h3 { margin: 0 0 8px; font-size: 12px; color: var(--mid); letter-spacing: 2px; font-weight: 400; }
+.box p { margin: 0 0 8px; }
+.box .d-kind { color: var(--mid); margin-bottom: 8px; }
+.box .d-from { color: var(--mid); font-size: 12px; }
+.box .d-q { border-left: 3px solid var(--money); padding: 2px 8px; color: var(--money); margin: 0 0 8px; }
+.box textarea { width: 100%; min-height: 70px; font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--dim); padding: 6px; resize: vertical; }
+.preset { display: block; width: 100%; text-align: left; margin: 0 0 6px; }
+.preset b { color: var(--accent); }
+.preset span { color: var(--mid); display: block; font-size: 12px; }
+.preset.on { border-color: var(--rep) !important; }
+.key { display: grid; grid-template-columns: 18px 1fr; gap: 4px 8px; align-items: center; }
+.sw { width: 16px; height: 12px; border: 1px solid; }
+@media (max-width: 900px) { .main { flex-direction: column; } .side { width: 100%; } }
+</style>
+</head>
+<body>
+<h1>SNEAKERNET <b>SKILL TREE</b></h1>
+<p class="note">A rough, from Greg's sort (docs/SNEAKERNET_KIT.md). <b>Drag</b> a node to move it (drop it on another to
+swap). <b>Hover or tap</b> one for what it does. <b>BUY</b> to try a path (REP adds up). Write a <b>note</b> on any node,
+then <b>COPY</b> and paste it back to Claude: where everything sits, your notes and what you bought. It all stays in this
+browser till then. The column a node sits in is its branch; the row is its tier. <span style="color:var(--leg)">*</span> = a new idea, not from the list.</p>
+<div class="bar">
+  <span>REP spent: <b class="rep" id="spent">0</b></span>
+  <label><input type="checkbox" data-kind="skill" checked> SKILLS</label>
+  <label><input type="checkbox" data-kind="aug" checked> AUGMENTS</label>
+  <label><input type="checkbox" data-kind="term" checked> TERM PACKS</label>
+  <label><input type="checkbox" data-kind="gear" checked> GEAR LVL 2</label>
+  <button type="button" id="b-copy" title="layout, notes and buys, as text to paste back">COPY</button>
+  <button type="button" id="b-refund" title="buy nothing">REFUND ALL</button>
+  <button type="button" id="b-reset" title="the layout as Claude drew it (keeps your notes)">RESET LAYOUT</button>
+  <span id="status"></span>
+</div>
+<div class="main">
+  <div class="scroll"><div id="board"><svg id="links"></svg></div></div>
+  <div class="side">
+    <div class="box" id="detail">
+      <h3>DETAILS</h3>
+      <p class="d-from">hover or tap a node.</p>
+    </div>
+    <div class="box">
+      <h3>PRESET KITS: A TASTE</h3>
+      <p class="d-from">1 augment, plus skills they lend you for the run. Your custom loadout takes 2 augments. Tap one to light its nodes.</p>
+      <div id="presets"></div>
+    </div>
+    <div class="box">
+      <h3>KEY</h3>
+      <div class="key">
+        <span class="sw" style="border-color:var(--accent)"></span><span><b style="color:var(--accent)">SKILL</b>: unlocked for good; always on.</span>
+        <span class="sw" style="border:2px double var(--money)"></span><span><b style="color:var(--money)">AUGMENT</b>: unlocked here, slotted in a loadout (2 custom, 1 preset).</span>
+        <span class="sw" style="border:1px dashed var(--rare)"></span><span><b style="color:var(--rare)">TERM PACK</b>: TERMINAL commands, a few a buy.</span>
+        <span class="sw" style="border-color:var(--green)"></span><span><b style="color:var(--green)">GEAR LVL 2</b>: one buy levels a set of gear.</span>
+        <span class="sw" style="border-color:var(--rep);border-style:dotted"></span><span>dotted line: a combo, not a need.</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const STORE = 'neon.skilltree.v1';
+  // ---------- the tree ----------
+  // Two grid columns a branch; rows are tiers (0 = the first buys). The positions here are the defaults; Greg's moves
+  // are kept in localStorage (STORE) and come back with COPY.
+  const BRANCHES = ['STEALTH', 'EYES', 'HACK', 'MUSCLE', 'MOVE', 'GEAR'];
+  const ROWS = 5;
+  const N = [
+    // STEALTH
+    { id: 'loop', name: 'LOOP', kind: 'skill', at: [0, 0], cost: 40, text: 'a CAM needs 3 turns on you for a good look, not 2.', from: 'NP1, built. was GHOST\'s passive.' },
+    { id: 'lowpro', name: 'LOW PROFILE', kind: 'skill', at: [1, 0], cost: 60, text: 'CAMs and patrols only see you at 60% of their range.', from: 'NP5, built.' },
+    { id: 'coolhead', name: 'COOL HEAD', kind: 'skill', at: [0, 1], cost: 100, needs: ['loop'], text: 'the ALERT meter holds 5, not 3, before the alarm trips.', from: 'NPB, built.' },
+    { id: 'knock', name: 'LOUD KNOCK', kind: 'skill', at: [1, 1], cost: 80, needs: ['lowpro'], isNew: true, text: 'your KNOCK carries farther: more patrols come to look. (KNOCK itself is an action anyone has, beside a wall, like PEEK.)', from: 'Greg\'s KNOCK note; the range skill.' },
+    { id: 'boxwalk', name: 'BOX WALK', kind: 'skill', at: [0, 2], cost: 120, needs: ['coolhead'], text: 'walk while you\'re in a CARDBOARD BOX. (the boxes are on the map; anyone can hide in one, like a plant. seen moving: caught.)', from: 'CARDBOARD BOX, Greg\'s note: a map thing, with a skill to walk.' },
+    { id: 'still', name: 'STILL', kind: 'aug', at: [1, 2], cost: 200, needs: ['lowpro'], text: 'wait 3 turns in a row, anywhere: nothing sees you till you move.', from: 'NPI, built (2 turns, dark only). Greg: anywhere, one more turn.' },
+    { id: 'shadow', name: 'SHADOW', kind: 'aug', at: [0, 3], cost: 200, needs: ['coolhead'], text: 'in the dark, nothing sees you unless it\'s right next to you.', from: 'NPJ, built.' },
+    { id: 'glitch', name: 'GLITCH', kind: 'aug', at: [1, 3], cost: 300, needs: ['still'], text: 'CAMs never see you. patrols still do.', from: 'NPK, built. Greg: pretty powerful.' },
+    { id: 'fade', name: 'FADE', kind: 'aug', at: [0, 4], cost: 400, needs: ['shadow'], text: 'the moment a CAM or patrol would see you, you fade instead: unseen 10 turns, then 75 to charge.', from: 'NPH, built (epic).' },
+    // EYES
+    { id: 'nighteyes', name: 'NIGHT EYES', kind: 'skill', at: [2, 0], cost: 40, text: 'the longer you\'re in the dark, the farther you see in it (7, then 9, then 11).', from: 'NP6, built.' },
+    { id: 'magpie', name: 'MAGPIE', kind: 'skill', at: [3, 0], cost: 60, text: 'every LOOT CACHE on the floor shows when you arrive, and stays lit. not HONEYPOTs.', from: 'NPL, built.' },
+    { id: 'keyhole', name: 'KEYHOLE', kind: 'skill', at: [2, 1], cost: 100, needs: ['nighteyes'], text: 'PEEK at a door: see the room behind it.', from: 'idea; Greg: a skill. (the demo\'s PEEK does this for everyone now: it would move here.)', q: 'so a plain PEEK at a door shows nothing till you have it?' },
+    { id: 'ears', name: 'EARS', kind: 'skill', at: [3, 1], cost: 100, needs: ['magpie'], text: 'patrols within 6 cells show through walls, dimmed.', from: 'NP9, built.' },
+    { id: 'echo', name: 'ECHO', kind: 'skill', at: [2, 2], cost: 150, needs: ['keyhole'], text: 'the unseen floor\'s outlines (walls, doors, halls) show as scrambled letters.', from: 'NPM, built.' },
+    { id: 'tagged', name: 'TAGGED', kind: 'aug', at: [3, 2], cost: 200, needs: ['ears'], text: 'tap any unit you can see, then TAG: you see it live, through walls, with the way it faces. no limit. CAMs you\'ve seen stay marked.', from: 'NPC, built (3 at once). Greg: no limits.' },
+    { id: 'loading', name: 'LOADING SCREEN', kind: 'aug', at: [2, 3], cost: 250, needs: ['echo'], isNew: true, text: 'as you arrive on a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw.', from: 'Greg\'s idea (a brief view on arrival, a transition); the name is Claude\'s.' },
+    { id: 'wiretap', name: 'WIRETAP', kind: 'aug', at: [3, 3], cost: 250, needs: ['ears'], isNew: true, text: 'EARS, stronger: every patrol within 12 cells shows through walls, live.', from: 'Greg on EARS: "or make it more powerful and make it kit, increase range". the name is Claude\'s.', q: 'keep both EARS and this, or just one?' },
+    // HACK
+    { id: 'tbasic', name: 'TERM: BASICS', kind: 'term', at: [4, 0], cost: 0, cmds: ['MAP', 'ALARM DELAY'], text: 'free: every TERMINAL can do these from the start. ALARM DELAY holds off the next reinforcements.', from: 'Term, built.', q: 'a free starter pack, or is even this a buy?' },
+    { id: 'tsec', name: 'TERM: SECURITY', kind: 'term', at: [5, 0], cost: 80, needs: ['tbasic'], cmds: ['CAMS OFF', 'FRIENDLY CAMS', 'TILES OFF'], text: 'the CAMs and the PRESSURE TILES.', from: 'Term, built.' },
+    { id: 'root', name: 'ROOT', kind: 'skill', at: [4, 1], cost: 100, needs: ['tbasic'], text: 'each TERMINAL gives you 2 picks, not 1.', from: 'NP2, built. was HACKER\'s passive.' },
+    { id: 'tfac', name: 'TERM: FACILITIES', kind: 'term', at: [5, 1], cost: 150, needs: ['tsec'], cmds: ['LIGHTS OUT', 'FIRE DRILL', 'PHONE RING'], text: 'the building: the power, the fire alarm, the phones.', from: 'Term, built.' },
+    { id: 'sab', name: 'SABOTEUR', kind: 'aug', at: [4, 2], cost: 200, needs: ['root'], combo: ['longarm', 'remote'], text: 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it. with LONG ARM: from any distance. with REMOTE: through a terminal.', from: 'NPE, built. Greg: pair it with REMOTE or LONG ARM.' },
+    { id: 'tadmin', name: 'TERM: ADMIN', kind: 'term', at: [5, 2], cost: 250, needs: ['tfac'], cmds: ['LOCKDOWN', 'RECALL', 'ALARM OFF'], text: 'the people: freeze them, send one home, call it all off.', from: 'Term, built.' },
+    { id: 'remote', name: 'REMOTE', kind: 'aug', at: [4, 3], cost: 300, needs: ['root'], combo: ['sab'], text: 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', from: 'NPD, built (epic; was BACKDOOR).' },
+    { id: 'rootkit', name: 'ROOTKIT', kind: 'skill', at: [5, 3], cost: 400, needs: ['tadmin', 'root'], text: 'every TERMINAL offers every command you\'ve unlocked, not a few.', from: 'NPF, built. Greg: once the commands are skills, this one becomes a skill.' },
+    // MUSCLE
+    { id: 'hh1', name: 'HEAVY HANDS I', kind: 'skill', at: [6, 0], cost: 40, text: 'your takedowns last 60 turns, not 30.', from: 'NP3, built (both steps in one). was BRUTE\'s passive. Greg: 2 steps.' },
+    { id: 'tough', name: 'TOUGH', kind: 'skill', at: [7, 0], cost: 60, isNew: true, text: '+1 INT: you go in with 5, not 4.', from: 'Claude: Greg asked for more MUSCLE.' },
+    { id: 'hh2', name: 'HEAVY HANDS II', kind: 'skill', at: [6, 1], cost: 120, needs: ['hh1'], text: 'from the front too, if it hasn\'t seen you: no scuffle, no INT.', from: 'NP3\'s second half.' },
+    { id: 'lockpick', name: 'LOCKPICK', kind: 'skill', at: [7, 1], cost: 100, needs: ['tough'], text: 'open a locked door: 3 turns beside it.', from: 'idea; Greg: a skill, and it takes time. waits on locked doors (there must always be a way through).' },
+    { id: 'turncoat', name: 'TURNCOAT', kind: 'aug', at: [6, 2], cost: 200, needs: ['hh2'], text: 'every patrol you take down by hand gives you its UNIFORM (+1).', from: 'NP7, built.' },
+    { id: 'dodge', name: 'DODGE', kind: 'skill', at: [7, 2], cost: 150, needs: ['tough'], text: 'half the time, a patrol\'s grab or the SCANNER\'s beam misses you.', from: 'NPA, built. Greg: kit or skill.', q: 'skill (here) or augment?' },
+    { id: 'bouncer', name: 'BOUNCER', kind: 'aug', at: [6, 3], cost: 300, needs: ['turncoat'], isNew: true, text: 'a patrol that walks into you goes down instead: no INT, out the usual turns.', from: 'Claude: from the new takedown rules (it walks into you: -1 INT).' },
+    // MOVE
+    { id: 'kneepads', name: 'KNEE PADS', kind: 'skill', at: [8, 0], cost: 40, text: 'a step in a duct costs 1 turn, not 2.', from: 'NP8, built.' },
+    { id: 'headstart', name: 'HEAD START', kind: 'skill', at: [9, 0], cost: 60, text: 'the ALARM runs 50% longer before the reinforcements come.', from: 'SPRINTER\'s first half (NP4). the name is Claude\'s.' },
+    { id: 'ductrat', name: 'DUCT RAT', kind: 'skill', at: [8, 1], cost: 100, needs: ['kneepads'], isNew: true, text: 'the ducts within 5 cells show, even ones you haven\'t found a vent for.', from: 'Claude: something for the duct side.' },
+    { id: 'decoy', name: 'DECOY LOOT', kind: 'skill', at: [9, 1], cost: 120, needs: ['headstart'], text: 'take the payload: the ALARM waits a few turns before it starts.', from: 'idea; Greg: a skill, probably.' },
+    { id: 'sprinter', name: 'SPRINTER', kind: 'aug', at: [8, 2], cost: 200, needs: ['kneepads'], text: 'every second step in a row is free.', from: 'NP4\'s second half. Greg: worthy of an augment. was RUNNER\'s passive.' },
+    { id: 'longarm', name: 'LONG ARM', kind: 'aug', at: [9, 3], cost: 350, needs: ['decoy'], combo: ['sab'], text: 'take loot you can see from any distance (a cache, the payload). KNOCK from a distance. with SABOTEUR: wreck a CAM you can see, from anywhere.', from: 'NPG, built (epic). Greg: make it do more.' },
+    // GEAR
+    { id: 'gquiet', name: 'GEAR LVL 2: QUIET', kind: 'gear', at: [10, 1], cost: 150, text: 'FLARE 10 turns. SMOKE 5x5. UNIFORM 25 turns. FLEA disarms PRESSURE TILES. JAMMER 20 turns. CLOAK 8 turns.', from: 'Greg: one or two buys, each for a set; mostly longer. the FLEA\'s disarm moves here.' },
+    { id: 'gloud', name: 'GEAR LVL 2: LOUD', kind: 'gear', at: [11, 3], cost: 250, needs: ['gquiet'], text: 'EMP reaches 10. DARTS 25 turns. BLINDER 15. NOISE thrown 10 cells. GRAPPLE goes up a chute.', from: 'the gear that hits or throws. EMP and GRAPPLE are new gear.', q: 'does LOUD need QUIET first, or are they side by side?' },
+  ];
+  const PRESETS = [
+    { name: 'GHOST', aug: 'shadow', lend: ['loop', 'lowpro'], gear: 'UNIFORM x2, SMOKE x2' },
+    { name: 'HACKER', aug: 'remote', lend: ['root', 'tsec'], gear: 'JAMMER x3, FLARE x2' },
+    { name: 'BRUTE', aug: 'turncoat', lend: ['hh1', 'hh2'], gear: 'DARTS x3, MED KIT x1' },
+    { name: 'RUNNER', aug: 'sprinter', lend: ['headstart', 'kneepads'], gear: 'NOISE x3, FLARE x2' },
+  ];
+  const byId = Object.fromEntries(N.map(n => [n.id, n]));
+  const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK', gear: 'GEAR LVL 2' };
+  // ---------- saved state ----------
+  let S = { at: {}, notes: {}, bought: [] };
+  try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) S = Object.assign(S, s); } catch (e) { /* private mode */ }
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode / quota */ } };
+  const pos = (n) => S.at[n.id] || n.at;
+  const bought = new Set(S.bought);
+  let sel = null, lit = new Set();
+  // ---------- layout ----------
+  const css = getComputedStyle(document.documentElement);
+  const CW = parseInt(css.getPropertyValue('--cw')), CH = parseInt(css.getPropertyValue('--ch'));
+  const NW = parseInt(css.getPropertyValue('--nw')), NH = parseInt(css.getPropertyValue('--nh'));
+  const LEFT = 34, TOP = 40, COLS = BRANCHES.length * 2;
+  const board = $('board'), svg = $('links');
+  board.style.width = (LEFT + COLS * CW + 8) + 'px';
+  board.style.height = (TOP + ROWS * CH + 8) + 'px';
+  const cellXY = ([c, r]) => [LEFT + c * CW + (CW - NW) / 2, TOP + r * CH + (CH - NH) / 2];
+  BRANCHES.forEach((b, i) => {
+    const h = document.createElement('div'); h.className = 'col-head'; h.textContent = b;
+    h.style.left = (LEFT + i * 2 * CW) + 'px'; h.style.width = (2 * CW) + 'px'; board.appendChild(h);
+    const band = document.createElement('div'); band.className = 'col-band';
+    band.style.left = (LEFT + i * 2 * CW) + 'px'; band.style.width = (2 * CW) + 'px'; board.appendChild(band);
+  });
+  for (let r = 0; r < ROWS; r++) { const h = document.createElement('div'); h.className = 'row-head'; h.textContent = 'T' + (r + 1); h.style.top = (TOP + r * CH) + 'px'; h.style.height = CH + 'px'; board.appendChild(h); }
+  const els = {};
+  for (const n of N) {
+    const e = document.createElement('div');
+    e.className = 'node k-' + n.kind + (n.isNew ? ' is-new' : '');
+    e.tabIndex = 0;
+    e.innerHTML = '<div class="n-name"></div><div class="n-foot"><span class="n-kind"></span><span class="n-cost"></span></div>';
+    e.querySelector('.n-name').textContent = n.name;
+    e.querySelector('.n-kind').textContent = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM', gear: 'GEAR+' }[n.kind];
+    e.querySelector('.n-cost').textContent = n.cost ? n.cost + ' REP' : 'FREE';
+    e.addEventListener('mouseenter', () => { if (!drag) show(n); });
+    e.addEventListener('mouseleave', () => { if (!drag && sel) show(sel); });
+    e.addEventListener('focus', () => show(n));
+    e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n); } });
+    e.addEventListener('pointerdown', (ev) => startDrag(ev, n));
+    board.appendChild(e); els[n.id] = e;
+  }
+  // ---------- drawing ----------
+  const canBuy = (n) => (n.needs || []).every(id => bought.has(id));
+  const spent = () => [...bought].reduce((s, id) => s + (byId[id] ? byId[id].cost : 0), 0);
+  function place() {
+    const shown = new Set([...document.querySelectorAll('.bar input[data-kind]')].filter(i => i.checked).map(i => i.dataset.kind));
+    for (const n of N) {
+      const e = els[n.id], [x, y] = cellXY(pos(n));
+      if (!e.classList.contains('dragging')) { e.style.left = x + 'px'; e.style.top = y + 'px'; }
+      e.classList.toggle('bought', bought.has(n.id));
+      e.classList.toggle('locked', !bought.has(n.id) && !canBuy(n));
+      e.classList.toggle('sel', sel === n);
+      e.classList.toggle('lit', lit.has(n.id));
+      e.classList.toggle('has-note', !!S.notes[n.id]);
+      e.classList.toggle('faded', !shown.has(n.kind));
+    }
+    $('spent').textContent = spent();
+    links();
+  }
+  function links() {
+    const W = board.offsetWidth, H = board.offsetHeight;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    const at = (id) => { const e = els[id]; return [parseFloat(e.style.left), parseFloat(e.style.top)]; };
+    let out = '';
+    const seen = new Set();
+    for (const n of N) {
+      const [cx, cy] = at(n.id);
+      for (const id of n.needs || []) {
+        const [px, py] = at(id);
+        const x1 = px + NW / 2, y1 = py + NH, x2 = cx + NW / 2, y2 = cy, my = (y1 + y2) / 2;
+        const d = y2 > y1 ? 'M' + x1 + ',' + y1 + ' V' + my + ' H' + x2 + ' V' + y2 : 'M' + (px + NW) + ',' + (py + NH / 2) + ' H' + (cx) ;
+        const on = bought.has(id) && bought.has(n.id);
+        out += '<path d="' + d + '" fill="none" stroke="' + (on ? '#3cf0ff' : '#2c3a38') + '" stroke-width="' + (on ? 2 : 1.5) + '"/>';
+      }
+      for (const id of n.combo || []) {
+        const k = [n.id, id].sort().join('|'); if (seen.has(k)) continue; seen.add(k);
+        const [px, py] = at(id);
+        out += '<path d="M' + (cx + NW / 2) + ',' + (cy + NH / 2) + ' L' + (px + NW / 2) + ',' + (py + NH / 2) + '" fill="none" stroke="#a27ef5" stroke-width="1.5" stroke-dasharray="2 5"/>';
+      }
+    }
+    svg.innerHTML = out;
+  }
+  // ---------- the detail box ----------
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function show(n) {
+    const d = $('detail'), b = BRANCHES[Math.floor(pos(n)[0] / 2)], t = pos(n)[1] + 1;
+    const need = (n.needs || []).map(id => byId[id].name).join(', ');
+    const combo = (n.combo || []).map(id => byId[id].name).join(', ');
+    const has = bought.has(n.id), ok = canBuy(n);
+    d.innerHTML = '<h3>DETAILS</h3><h2>' + esc(n.name) + (n.isNew ? ' <span style="color:var(--leg)">*</span>' : '') + '</h2>'
+      + '<div class="d-kind">' + KIND[n.kind] + ' · ' + b + ' T' + t + ' · ' + (n.cost ? n.cost + ' REP' : 'FREE') + '</div>'
+      + '<p>' + esc(n.text) + '</p>'
+      + (n.cmds ? '<p>commands: <b style="color:var(--rare)">' + n.cmds.map(esc).join(', ') + '</b></p>' : '')
+      + (need ? '<p class="d-from">needs: ' + esc(need) + '</p>' : '')
+      + (combo ? '<p class="d-from">combo with: ' + esc(combo) + '</p>' : '')
+      + (n.q ? '<p class="d-q">? ' + esc(n.q) + '</p>' : '')
+      + '<p class="d-from">' + esc(n.from) + '</p>'
+      + (sel === n ? '<p><button type="button" id="d-buy">' + (has ? 'REFUND' : ok ? 'BUY ' + n.cost + ' REP' : 'BUY ANYWAY (needs ' + esc(need) + ')') + '</button></p>'
+        + '<label class="d-from" for="d-note">your note</label><textarea id="d-note" placeholder="anything: move it, cut it, rename it..."></textarea>'
+        : '<p class="d-from">tap or click it to buy or write a note.</p>');
+    if (sel === n) {
+      $('d-buy').onclick = () => { if (has) unbuy(n.id); else buy(n.id); commit(); show(n); };
+      const ta = $('d-note'); ta.value = S.notes[n.id] || '';
+      ta.oninput = () => { if (ta.value.trim()) S.notes[n.id] = ta.value; else delete S.notes[n.id]; save(); els[n.id].classList.toggle('has-note', !!S.notes[n.id]); };
+    }
+  }
+  // buying one buys what it needs too (BUY ANYWAY); refunding one refunds what hangs off it
+  function buy(id) { bought.add(id); for (const need of byId[id].needs || []) if (!bought.has(need)) buy(need); }
+  function unbuy(id) { bought.delete(id); for (const n of N) if (bought.has(n.id) && (n.needs || []).includes(id)) unbuy(n.id); }
+  function commit() { S.bought = [...bought]; save(); place(); }
+  function pick(n) { sel = sel === n ? null : n; place(); show(n); }
+  // ---------- dragging ----------
+  let drag = null;
+  function startDrag(ev, n) {
+    if (ev.button !== 0) return;
+    const e = els[n.id], r = board.getBoundingClientRect();
+    drag = { n, e, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - r.left - parseFloat(e.style.left), oy: ev.clientY - r.top - parseFloat(e.style.top), moved: false };
+    e.setPointerCapture(ev.pointerId);
+    e.onpointermove = (m) => {
+      if (!drag.moved && Math.hypot(m.clientX - drag.sx, m.clientY - drag.sy) < 5) return;
+      drag.moved = true; e.classList.add('dragging');
+      const rr = board.getBoundingClientRect();
+      e.style.left = (m.clientX - rr.left - drag.ox) + 'px'; e.style.top = (m.clientY - rr.top - drag.oy) + 'px';
+      links();
+    };
+    e.onpointerup = (u) => {
+      e.onpointermove = e.onpointerup = null;
+      const d = drag; drag = null; e.classList.remove('dragging');
+      if (!d.moved) return pick(n);
+      const x = parseFloat(e.style.left) + NW / 2 - LEFT, y = parseFloat(e.style.top) + NH / 2 - TOP;
+      const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / CW))), r = Math.max(0, Math.min(ROWS - 1, Math.floor(y / CH)));
+      const was = pos(n), other = N.find(o => o !== n && pos(o)[0] === c && pos(o)[1] === r);
+      if (other) S.at[other.id] = was.slice();   // (dropped on another: they swap)
+      S.at[n.id] = [c, r]; save(); place();
+      flash(n.name + ' → ' + BRANCHES[Math.floor(c / 2)] + ' T' + (r + 1) + (other ? ' (swapped with ' + other.name + ')' : ''));
+      if (sel) show(sel);
+    };
+  }
+  // ---------- the bar ----------
+  let flashT = 0;
+  function flash(t) { $('status').textContent = t; clearTimeout(flashT); flashT = setTimeout(() => { $('status').textContent = ''; }, 4000); }
+  document.querySelectorAll('.bar input[data-kind]').forEach(i => i.addEventListener('change', place));
+  $('b-refund').onclick = () => { bought.clear(); commit(); if (sel) show(sel); flash('refunded everything.'); };
+  $('b-reset').onclick = () => { S.at = {}; save(); place(); flash('back to the first layout. your notes are kept.'); };
+  $('b-copy').onclick = async () => {
+    // plain text, so it pastes into a chat as it is: what moved, the notes, what was bought
+    const lines = ['SNEAKERNET skill tree (from docs/mockups/sneakernet_tree.html)'];
+    const moved = N.filter(n => S.at[n.id] && (S.at[n.id][0] !== n.at[0] || S.at[n.id][1] !== n.at[1]));
+    lines.push('', 'MOVED (' + moved.length + '):');
+    for (const n of moved) { const [c, r] = S.at[n.id]; lines.push('- ' + n.name + ': ' + BRANCHES[Math.floor(n.at[0] / 2)] + ' T' + (n.at[1] + 1) + ' -> ' + BRANCHES[Math.floor(c / 2)] + ' T' + (r + 1) + ' (col ' + c + ')'); }
+    const notes = N.filter(n => S.notes[n.id]);
+    lines.push('', 'NOTES (' + notes.length + '):');
+    for (const n of notes) lines.push('- ' + n.name + ': ' + S.notes[n.id].replace(/\s*\n\s*/g, ' / '));
+    lines.push('', 'BOUGHT (' + spent() + ' REP): ' + (N.filter(n => bought.has(n.id)).map(n => n.name).join(', ') || 'nothing'));
+    lines.push('', 'LAYOUT: ' + JSON.stringify(Object.fromEntries(N.map(n => [n.id, pos(n)]))));
+    const text = lines.join('\n');
+    try { await navigator.clipboard.writeText(text); flash('copied: paste it to Claude.'); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); flash('copied: paste it to Claude.'); } catch (e2) { flash('copy failed: the text is in the box below.'); return; } ta.remove(); }
+  };
+  // ---------- presets ----------
+  for (const p of PRESETS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'preset';
+    b.innerHTML = '<b>' + p.name + '</b> · augment: ' + esc(byId[p.aug].name) + '<span>lends: ' + p.lend.map(id => esc(byId[id].name)).join(', ') + '<br>gear: ' + esc(p.gear) + '</span>';
+    b.onclick = () => {
+      const on = !b.classList.contains('on');
+      document.querySelectorAll('.preset').forEach(x => x.classList.remove('on'));
+      lit = on ? new Set([p.aug, ...p.lend]) : new Set(); if (on) b.classList.add('on'); place();
+    };
+    $('presets').appendChild(b);
+  }
+  place();
+})();
+</script>
+</body>
+</html>

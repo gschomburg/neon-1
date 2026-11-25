@@ -2,7 +2,8 @@
 
 **Status:** a brainstorm. Nothing is built. Started 2026-11-17 from the meat notes ("net hack inspiration", BACKLOG
 section 12). The mockups: `docs/mockups/sneakernet.html` (round 1: 5 takes) and `docs/mockups/sneakernet_v2.html`
-(round 2: 5 VAULT FLOOR maps).
+(round 2: 5 VAULT FLOOR maps); the skill tree, roughed out: `docs/mockups/sneakernet_tree.html` (the kit list:
+docs/SNEAKERNET_KIT.md).
 
 **A playable demo** (Greg, 2026-11-23): `dist/lab/sneakernet.html` (moved from docs/mockups/ 2026-11-23), outside the game: it loads only the game's palettes (a [PAL] button in the footer) and its effects (FX.decrypt on floor names and the end screen). The real
 screen (36 x 38, the 23 board rows are the floor, the tray rows hold the d-pad). F1 is THE RING by hand (the turning SCANNER,

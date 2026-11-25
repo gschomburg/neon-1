@@ -330,5 +330,12 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   and it carries on as normal. For example, an easy `$` on F2, and a better one at the bottom; you can still snatch
   the F2 one on your way back. SECOND BAG isn't needed for that.
 - **COFFEE (gear):** dropped. The COFFEE machine stays.
-- **Still to talk through:** the preset kits' passives (LOOP, ROOT, HEAVY HANDS and SPRINTER are all marked skill
-  now) and TERMINAL commands as their own category, unlocked as skills.
+- **Names:** **SKILLS** are what you unlock on the tree, for good. **AUGMENTS** are the stronger passives you slot
+  into a loadout, like LONG ARM (what the notes above call "kit"). Better names are welcome.
+- **TERMINAL commands go on the tree too,** under HACK, as REP buys. They come in packs, a few commands a buy, which
+  keeps the tree shorter. ALARM DELAY now holds off the next reinforcements.
+- **The preset kits:** a taste. Each has one augment plus a skill or two you may not have unlocked yet. A custom
+  loadout takes 2 augments, so once you've unlocked enough, yours beats the presets.
+- **SPRINTER splits:** the free second step is an augment. (The longer clock is a skill.)
+- **The skill tree, roughed out:** the mockup `docs/mockups/sneakernet_tree.html`: drag the nodes about, hover for
+  what each does, write notes, then COPY to hand back.
