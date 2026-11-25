@@ -1,7 +1,7 @@
 {
  "note": "Made by tools/checks/check.js --accept. A hash of what the game makes; see the top of tools/checks/check.js.",
  "data": {
-  "ADS": "bddc772b94",
+  "ADS": "361a6113a4",
   "ANOMALIES": "16c042b7c0",
   "BENCH": "274c11c9f6",
   "BOARD_FX": "abf8e67d5f",

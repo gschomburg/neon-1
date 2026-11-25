@@ -20,8 +20,10 @@ keep, change or cut. The screen is 36 columns wide, so short copy works best.
   - **CUBICLE SERIES XS ONE** (2 screens): the upgrade off CUBICLE 95 you can't say no to, after the console names and
     the forced OS upgrades. "your deck is COMPATIBLE", support ends TONIGHT, it needs a chip you lack; then a restart
     1 of 14 and UPGRADE NOW / UPGRADE TONIGHT / remind me in 1 hour ("we will remind you every hour").
-  - **KESSLER DECKS:** "is your deck a mk IV? how embarrassing." The mk V: 9 more sockets, chips and power sold
-    separately, the mk VI next month (THE DECK, docs/DECK.md).
+  - **NVY KESSLER:** NVY (the graphics-card corp idea, docs/BACKLOG.md §7) and its KESSLER deck line. "is your deck
+    a mk IV? how embarrassing." The KESSLER mk V: 9 more sockets, chips and power sold separately, the mk VI next
+    month; "green with NVY." The trade-in is 0cr, "try the other 3 letters" (the rival, an AMD nod). (THE DECK,
+    docs/DECK.md.)
   - **CHIP OF THE MONTH CLUB:** a new chip a month, you don't choose, "it might be legendary*" (*a common, needing 3
     power; you have 2). Cancelling is by fax.
 

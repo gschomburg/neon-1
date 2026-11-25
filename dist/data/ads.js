@@ -521,27 +521,29 @@ const ADS = {
       { t: '[ remind me in 1 hour ]', c: 'dim', x: 'c', btn: '> we will remind you every hour.' },
     ]],
   },
-  // A deck that's always one mark better than yours.
+  // A deck that's always one mark better than yours. NVY is the graphics-card corp idea (docs/BACKLOG.md §7);
+  // KESSLER is its deck line. The button's "other 3 letters" is the rival (an AMD nod).
   deckmk5: {
-    name: 'KESSLER DECKS',
+    name: 'NVY KESSLER',
     screens: [[
-      { t: 'KESSLER DECKS', c: 'bright', x: 'c', b: true },
+      { t: 'NVY', c: 'bright', x: 'c', b: true },
       { t: 'is your deck a mk IV?', c: 'text', x: 'c' },
       { t: 'how embarrassing.', c: 'dim', x: 'c' },
       { t: '' },
       { t: ' .--------------------. ', c: 'mid', x: 'c' },
       { t: ' | [] [] [] [] [] [] | ', c: 'mid', x: 'c' },
-      { t: ' | [] [] [CPU] [] [] | ', c: 'accent', x: 'c' },
+      { t: ' | [] [] [NVY] [] [] | ', c: 'accent', x: 'c' },
       { t: ' | [] [] [] [] [] [] | ', c: 'mid', x: 'c' },
       { t: " '--------------------' ", c: 'mid', x: 'c' },
       { t: '' },
-      { t: '   the mk V   ', c: 'accent', x: 'c', inv: true, b: true },
+      { t: '   the KESSLER mk V   ', c: 'accent', x: 'c', inv: true, b: true },
       { t: '+ 9 more sockets', c: 'text', x: 2 },
       { t: '+ chips sold separately', c: 'text', x: 2 },
       { t: '+ power sold separately', c: 'text', x: 2 },
       { t: '+ the mk VI next month', c: 'dim', x: 2 },
+      { t: 'green with NVY.', c: 'money', x: 'c' },
       { t: '' },
-      { t: '[ TRADE IN MY DECK ]', c: 'accent', x: 'c', btn: '> trade-in value: 0cr. thanks!' },
+      { t: '[ TRADE IN MY DECK ]', c: 'accent', x: 'c', btn: '> trade-in: 0cr. try the other 3 letters.' },
     ]],
   },
   // Chips by subscription: one a month, at random, and you can't choose.

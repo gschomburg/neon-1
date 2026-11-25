@@ -462,6 +462,12 @@ unlocked by REP, and some quests unlock REP.
 - **Ideas** (Greg, meat notes 2026-11-22): a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).
 - **A graphics card corp** (Greg, meat notes 2026-11-25), an NVIDIA parody (a name of our own, not theirs: VRAMCORP,
   TENSORA, NVIDIOT).
+  - **Decided (Greg, 2026-11-25):** it's **NVY** ("envy": NVIDIA's name is from *invidia*, Latin for envy). Three
+    letters like a ticker, which also nods at AMD. Slogan: "green with NVY." It makes the decks too: KESSLER is its
+    deck line (the mk V, always one mark better than yours), and the NVY KESSLER ad already runs (dist/data/ads.js
+    `deckmk5`).
+  - Idea: its rival is "the other 3 letters" (the AMD nod, already a joke in the ad). It could be a corp of its own
+    later, or just a name NVY sneers at.
   - It makes graphics chips. The boss reward could be a legendary chip ("1080"); maybe its rewards are almost always
     chips.
   - Themes: parallel processing, multi-threading; the most valuable company, every price over-inflated.
