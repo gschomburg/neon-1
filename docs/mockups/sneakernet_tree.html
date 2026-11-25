@@ -65,6 +65,7 @@ h1 b { color: var(--accent); }
 .node.sel { outline: 2px solid var(--money); outline-offset: 2px; }
 .node.lit { box-shadow: 0 0 0 3px var(--rep); }
 .node.dragging { cursor: grabbing; z-index: 5; opacity: 0.85; }
+.node.grouped { outline: 2px dashed var(--rep); outline-offset: 3px; }   /* (Shift-clicked: moves with the others) */
 .node.has-note .n-foot::before { content: '✎'; color: var(--money); margin-right: 4px; }
 .node.faded { opacity: 0.12; }
 .node.off { border: 1px dashed #5a4e2c; background: transparent; }
@@ -101,7 +102,7 @@ body.wiring .node { cursor: crosshair; }
 <body>
 <h1>SNEAKERNET <b>SKILL TREE</b></h1>
 <p class="note">A rough, from Greg's sort (docs/SNEAKERNET_KIT.md). <b>Drag</b> a node to move it (drop it on another to
-swap). <b>Hover or tap</b> one for what it does. Write a <b>note</b> on any node,
+swap); <b>Shift-click</b> several to move them together (Esc lets go). <b>Hover or tap</b> one for what it does. Write a <b>note</b> on any node,
 then <b>COPY DATA</b> and paste it back to Claude: where everything sits, the wires, your notes and the starters. It all stays in this
 browser till then. The column a node sits in is its branch; the row is its tier. <span style="color:var(--leg)">*</span> = a new idea, not from the list.</p>
 <p class="note"><b>Wires:</b> hover a node and drag from one of its 4 ports (the little squares) to another node: the node
@@ -431,23 +432,49 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   function commit() { S.bought = [...bought]; save(); place(); }
   function pick(n) { sel = sel === n ? null : n; selWire = null; place(); show(n); }
   // ---------- dragging ----------
+  // A GROUP (Greg, 2026-11-25): Shift-click nodes to gather them, then drag any one of them: they all move together,
+  // keeping their shape. Only for moving. Esc, or a plain click on a node outside it, lets go.
   let drag = null;
+  const group = new Set();
+  const markGroup = () => { for (const n of N) els[n.id].classList.toggle('grouped', group.has(n.id)); };
   function startDrag(ev, n) {
     if (ev.button !== 0) return;
     const e = els[n.id], r = board.getBoundingClientRect();
     drag = { n, e, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - r.left - parseFloat(e.style.left), oy: ev.clientY - r.top - parseFloat(e.style.top), moved: false };
     try { e.setPointerCapture(ev.pointerId); } catch (er) { /* a synthetic event */ }
+    const many = group.has(n.id) && group.size > 1;
+    const start = many ? [...group].map(id => [id, parseFloat(els[id].style.left), parseFloat(els[id].style.top)]) : null;
     e.onpointermove = (m) => {
       if (!drag.moved && Math.hypot(m.clientX - drag.sx, m.clientY - drag.sy) < 5) return;
-      drag.moved = true; e.classList.add('dragging');
-      const rr = board.getBoundingClientRect();
-      e.style.left = (m.clientX - rr.left - drag.ox) + 'px'; e.style.top = (m.clientY - rr.top - drag.oy) + 'px';
+      drag.moved = true;
+      if (many) {
+        const dx = m.clientX - drag.sx, dy = m.clientY - drag.sy;
+        for (const [id, x0, y0] of start) { els[id].classList.add('dragging'); els[id].style.left = (x0 + dx) + 'px'; els[id].style.top = (y0 + dy) + 'px'; }
+      } else {
+        e.classList.add('dragging');
+        const rr = board.getBoundingClientRect();
+        e.style.left = (m.clientX - rr.left - drag.ox) + 'px'; e.style.top = (m.clientY - rr.top - drag.oy) + 'px';
+      }
       links();
     };
     e.onpointerup = (u) => {
       e.onpointermove = e.onpointerup = null;
-      const d = drag; drag = null; e.classList.remove('dragging');
-      if (!d.moved) return pick(n);
+      const d = drag; drag = null;
+      if (many) for (const id of group) els[id].classList.remove('dragging'); else e.classList.remove('dragging');
+      if (!d.moved && u.shiftKey) { if (group.has(n.id)) group.delete(n.id); else group.add(n.id); markGroup(); return flash(group.size + ' picked to move together.'); }
+      if (!d.moved) { if (!group.has(n.id) && group.size) { group.clear(); markGroup(); } return pick(n); }
+      if (many) {
+        // the whole group shifts by the cells the grabbed node moved; anything outside it in the way: back they go
+        const x = parseFloat(e.style.left) + NW / 2 - LEFT, y = parseFloat(e.style.top) + NH / 2 - TOP;
+        const dc = Math.floor(x / CW) - pos(n)[0], dr = Math.floor(y / CH) - pos(n)[1];
+        const to = [...group].map(id => [id, pos(byId[id])[0] + dc, pos(byId[id])[1] + dr]);
+        const off = to.some(([, c, r]) => c < 0 || r < 0 || c >= COLS || r >= ROWS);
+        const hit = to.map(([, c, r]) => N.find(o => !group.has(o.id) && pos(o)[0] === c && pos(o)[1] === r)).find(Boolean);
+        if (off || hit) { place(); return flash(off ? 'that would push some off the board.' : hit.name + ' is in the way.'); }
+        for (const [id, c, r] of to) S.at[id] = [c, r];
+        save(); place(); if (sel) show(sel);
+        return flash(group.size + ' moved' + (dc || dr ? '' : ' (nowhere)') + '.');
+      }
       const x = parseFloat(e.style.left) + NW / 2 - LEFT, y = parseFloat(e.style.top) + NH / 2 - TOP;
       const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / CW))), r = Math.max(0, Math.min(ROWS - 1, Math.floor(y / CH)));
       const was = pos(n), other = N.find(o => o !== n && pos(o)[0] === c && pos(o)[1] === r);
@@ -475,6 +502,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     const mod = ev.ctrlKey || ev.metaKey;
     if (mod && !ev.shiftKey && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (!undo.length) return flash('nothing to undo.'); S.wires = JSON.parse(undo.pop()); selWire = null; save(); place(); restore(); return flash('undone.'); }
     if ((ev.key === 'Delete' || ev.key === 'Backspace') && selWire != null) { ev.preventDefault(); return delWire(); }
+    if (ev.key === 'Escape' && group.size) { group.clear(); markGroup(); flash('let go of the group.'); }
     if (ev.key === 'Escape' && selWire != null) { selWire = null; place(); $('detail').innerHTML = '<h3>DETAILS</h3><p class="d-from">hover or tap a node.</p>'; }
   });
   $('b-copy').onclick = async () => {
