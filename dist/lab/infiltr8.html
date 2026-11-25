@@ -464,13 +464,18 @@ function trainKitPopup(line) {
       S.kit = k; S.kitPicked = true; S.passives = [c[7].passive]; setPassives();   // (the passive only: no gear yet)
       say('GHOST: ' + p[0] + '. the gear comes later.', C.rep); tutCheck(); draw(); }]; }) };
 }
+// ONE THING IN FOCUS (Greg, 2026-11-25): a beat's box is on the one thing that's next, unless two things each lead on.
+// Away from it: the thing. On it (or beside it, for a station): the ACTIONS button. Walk off and it moves back.
+const onIt = p => S.x === p[0] && S.y === p[1] && !S.inDuct;
+const byIt = p => onIt(p) || (!S.inDuct && D4.some(([i, j]) => S.x === p[0] + i && S.y === p[1] + j));
+const useAt = (p, near = byIt) => near(p) ? [{ hit: 'use' }] : [p];
 const TUT = [
   { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick a kit', done: () => S.kitPicked, hl: () => [] },
   { id: 'start', floor: 0, when: () => true, say: '...connected. you\'re NEW_USER now. nobody knows it\'s me.',
     how: 'move with the stick or the arrow keys. WAIT (space) lets a turn go by. tap anything to read it.',
     act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
   { id: 'supply1', floor: 0, when: () => true, act: 'take the supply drop (♦): stand on it, ACTIONS',
-    hl: () => [EP1.supply1, { hit: 'use' }], done: f => !f.stations.has(EP1.supply1 + '') },
+    hl: () => useAt(EP1.supply1), done: f => !f.stations.has(EP1.supply1 + '') },
   { id: 'dark', floor: 0, when: () => inRect(EP1.B), say: 'dark in here. good.',
     how: 'in the dark you see less, and so do they. a desk (▄): stand right beside it, half cover. a plant (Y): step in, full cover. a pillar (▪): nothing sees through it.',
     hl: () => [...EP1.desks, EP1.plant, EP1.pillar] },
@@ -479,33 +484,33 @@ const TUT = [
     act: 'use your FLARE (the tray)', hl: () => [{ hit: 'gflare' }], done: () => S.flare > 0 },
   { id: 'cam', floor: 0, when: () => S.vis[EP1.cam1[1]][EP1.cam1[0]], say: 'lurk anyway. just lurk where it isn\'t looking.',
     how: 'that CAM (¢) sweeps its cone (red). two turns in it and the ALERT meter goes up; fill it and you\'re caught. your LOOP passive gives you a turn more. keep to the desks, wait for it to turn.',
-    act: 'get to the door at the top of the CAM room', hl: () => [EP1.cam1, EP1.doorCD, { sx: 8, sy: 3, w: 9 }], done: () => S.y <= 11 && S.fi === 0 },
+    act: 'get to the door at the top of the CAM room', hl: () => [EP1.doorCD], done: () => S.y <= 11 && S.fi === 0 },
   { id: 'guard', floor: 0, when: f => { const g = f.pats.find(p => p.guard); return g && S.vis[g.y][g.x]; }, say: 'that one\'s been staring at the same wall since \'99. go on.',
     how: 'walk up behind the GUARD (G) and step into it: a takedown. it\'s out for a while, and a takedown clears the ALERT meter.',
     act: 'take the GUARD down: step into it from behind', hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], say: 'he leaves his chips lying about. take one.',
     how: 'a CHIP RACK (◊): stand on it, ACTIONS, and pick a passive. it\'s yours for the run. EARS or TAGGED: either helps with what\'s downstairs. tap your kit (top left) to see what you have.',
-    act: 'pick a passive at the CHIP RACK (◊)', hl: () => [EP1.chips, { hit: 'kit' }], done: f => f.stations.get(EP1.chips + '').used },
+    act: 'pick a passive at the CHIP RACK (◊)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
   { id: 'stairs', floor: 0, when: () => true, say: 'files are downstairs. they always are.', how: 'stairs (▼): stand on them, then ACTIONS: DOWN.',
-    act: 'go down the stairs (▼)', hl: () => [EP1.stairs, { hit: 'use' }], done: () => S.fi === 1 },
+    act: 'go down the stairs (▼)', hl: () => useAt(EP1.stairs, onIt), done: () => S.fi === 1 },
   { id: 'hack', floor: 1, when: () => true, say: 'rule five\'s my favorite.',
     how: 'that CAM doesn\'t turn: it just stares at the door on. you won\'t get past it. kill it from the TERMINAL (T), up behind the shelves and the desks, where it can\'t see you.',
-    act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => [EP1.cam2, EP1.term], done: f => camAt(f, EP1.cam2).off > 0 },
+    act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => useAt(EP1.term), done: f => camAt(f, EP1.cam2).off > 0 },
   { id: 'darts', floor: 1, when: f => S.vis[EP1.supply2[1]][EP1.supply2[0]], say: 'here. for the bots.',
     how: 'DARTS: a dart puts the nearest patrol you can see to sleep for a while. quiet, but it wakes up.',
-    act: 'take the DARTS (♦)', hl: () => [EP1.supply2], done: f => !f.stations.has(EP1.supply2 + '') },
+    act: 'take the DARTS (♦)', hl: () => useAt(EP1.supply2), done: f => !f.stations.has(EP1.supply2 + '') },
   { id: 'patrol', floor: 1, when: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]), say: 'they\'re bots. they\'ve been walking that loop since \'99. they\'re tired.',
     how: 'a PATROL (P) walks its loop, looking the way it goes (orange). let it pass, take it down from behind, or a DART. or the vent (▫) in the corner: a duct round the loop. nothing sees you down there, but a step takes 2 turns.',
-    act: 'get past the PATROL to the door at the bottom', hl: f => { const p = f.pats.find(p => !p.guard); return [...(p ? [[p.x, p.y]] : []), EP1.vent, ...S.gear.filter(g => g.key === 'darts').map(g => ({ hit: 'g' + g.key }))]; }, done: () => S.y >= 14 },
+    act: 'get past the PATROL to the door at the bottom', hl: f => S.inDuct ? [] : [[28, 13], EP1.vent, ...(S.gear.some(g => g.key === 'darts' && g.n > 0) && f.pats.some(p => !p.guard && !(p.ko > 0) && S.vis[p.y][p.x]) ? [{ hit: 'gdarts' }] : [])], done: () => S.y >= 14 },
   { id: 'captcha', floor: 1, when: () => S.vis[EP1.captcha[1]][EP1.captcha[0]], say: 'locked. he never could remember a password.',
     how: 'a CAPTCHA DOOR (?): stand beside it, ACTIONS, and pick its glyph. someone wrote it down: a STICKY NOTE (n) on a wall back in the loop room. tap it to read it. a wrong glyph: +1 ALERT.',
-    act: 'open the CAPTCHA DOOR: the sticky note (n) has it', hl: () => [EP1.captcha, EP1.note], done: f => !f.captcha.get(EP1.captcha + '').locked },
+    act: 'open the CAPTCHA DOOR: the sticky note (n) has it', hl: () => { if (S.info && S.info.x === EP1.note[0] && S.info.y === EP1.note[1]) S.tut.note = true; return S.tut.note ? useAt(EP1.captcha) : [EP1.note]; }, done: f => !f.captcha.get(EP1.captcha + '').locked },
   { id: 'payload', floor: 1, when: f => f.payload && S.vis[f.payload.y][f.payload.x], say: 'take it and go. he\'s got backups. he\'s got backups of his backups.',
     how: 'take it, and the ALARM starts: get out before it runs out. your trail (•) shows the way you came.',
     act: 'take the file ($)', hl: () => [EP1.payload], done: () => S.have },
   { id: 'out', floor: null, when: () => true, say: 'go. ...don\'t run. well. run a little.',
     how: 'the FIRE EXIT (◘) is right there: out now. or back up the stairs (▲) and out by your door (⌂), the clean way.',
-    act: 'get out: the FIRE EXIT (◘), or your door (⌂)', hl: () => S.fi === 1 ? [EP1.fire, EP1.up] : [[5, 21]], done: () => S.over },
+    act: 'get out: the FIRE EXIT (◘), or your door (⌂)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) || (S.fi === 1 && onIt(EP1.up)) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire, EP1.up] : [[5, 21]], done: () => S.over },
 ];
 // the training's locks (Greg, 2026-11-25): a door shut till a beat's done ([door, floor, the beat])
 const TUT_LOCKS = [[[9, 16], 0, 'supply1'], [[19, 17], 0, 'flare'], [[19, 5], 0, 'guard'], [EP1.doorL, 1, 'hack'], [[21, 3], 1, 'darts']];
@@ -3205,7 +3210,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, INF_CHIPS, tagUnit };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, INF_CHIPS, tagUnit, tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>

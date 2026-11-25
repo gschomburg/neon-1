@@ -14,6 +14,10 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     a tap while DIALUP's popup is up, a dimmed button) shakes the screen (or the popup), flashes the message line red
     and says why there ("locked. DIALUP: "not yet.""). The game will use its error lines its own way; plan the error
     text here.
+  - **One thing in focus** (Greg, 2026-11-25): a task's box is on the one thing that's next, unless two things each
+    lead on (the patrol: the door past it, the vent, your DARTS). Away from it, the box is on the thing; on it or beside
+    it, on the ACTIONS button; walk off and it moves back. The CAPTCHA's box is on the sticky note till you've read
+    it, then on the door.
   - **The boxes breathe:** they grow a little and fade up and down (about every 1.6s), as the game's trainings pulse
     what they point at.
   - Caught: back to where the beat started.
