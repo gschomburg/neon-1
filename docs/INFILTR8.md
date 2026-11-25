@@ -254,6 +254,40 @@ with a daily limit of turns. INFILTR8 is SYSOP's door game from 1994. DIALUP's c
 network you dial into the only way a 1994 door can: in ASCII, as rooms. That's why every corp's inside looks like a
 roguelike. It changes the earlier fiction ("drawn the way the sysadmins pictured it").
 
+**Greg (2026-11-24): is it a real old game we hack into?** Like an old metaverse or Second Life still running on a
+port in the corp's firmware, that gets you into their systems: an early metaverse in squalor. The door is fine, and
+it's the same vibe.
+**Claude's take, joining the two: SYSOP's world.**
+- **What it is:** in 1994 SYSOP made his board a place you walk round, not just menus. Call it **BOARDWALK**, or
+  WORLDSPACE, or OFFICE 3D; avoid the real ones' names (Habitat, CyberTown).
+- **How it got into the corps:** in the 90s boom he sold it to them as a "virtual office", and every corp built its
+  intranet in it. The VAULT is a room, a file server is a safe, and the admin console is a TERMINAL.
+- **Why it's still there:** the boom ended and the staff stopped logging in, but nobody shut the port. It's still
+  running, wired to the real systems underneath.
+- That's why his lore line, "thinks the whole net is his board", is true: his engine is in every corp.
+- **The client:** the door is DIALUP's old client for it.
+  - **Unregistered,** it only connects to SYSOP's own demo world. That's the shareware episode, and the training sim.
+  - **Registered,** it connects to any host running the engine: INFILTR8 nodes in your runs. So paying the forty
+    dollars is what unlocks the mode.
+- **The rules, in its terms:**
+  - The server is so old it has no clock of its own. It only updates when a client sends something, so nothing moves
+    until you do.
+  - The fog is the world not loaded yet.
+  - Getting caught: your sock puppet account is BANNED from the world.
+- **The squalor:** a dead mall online.
+  - The textures are glitched, half-loaded and stretched.
+  - "UNDER CONSTRUCTION" signs hang over the closed wings, and doors are broken links.
+  - The chat rooms are empty. Avatars stand where staff went AFK in 1999.
+  - Faded in-world ads are on the walls, a place for ADS.md's secret ads.
+- **What's in it, in its terms:**
+  - The patrols are security bots nobody switched off. The GUARDs are moderator bots.
+  - The CAMs are the world's spectator cams, and they still feed the corp's security.
+  - The ducts are the engine's dev tunnels (noclip). The hoverpad is the world's teleport pad.
+  - The loot caches are inventory people left behind. The HONEYPOT is a griefer's trap.
+  - The VENDING machine takes the world's old money.
+  - The RIVALS are the few users still logged in.
+- **The tell:** each corp skinned its own world, which is why each one looks like its corp (as in "The fiction").
+
 **Why the old tech gets you in:**
 - **Nobody watches the modem pool.** A corp's security watches its fast lines. A 2400 baud call on a dial-in number
   they forgot comes in under it. You find the number by **war dialing** (calling every number to find the modems).
