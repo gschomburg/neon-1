@@ -957,13 +957,20 @@ each. The rest are for discussion, below them.
 - [x] **A1. Tapping a thing right next to you.** It tried to step there instead of showing its info, on a phone too.
   An `n` sticky note next to your `@` couldn't be read. **Decided (Greg, 2026-11-25):** no tap-to-step at all. The
   stick, swipe, the pad and the keys move you; a tap is always its info card. Done 2026-11-25.
-- [ ] **A2. Read a sticky note from ACTIONS** when you're next to it (READ NOTE).
-- [ ] **A3. PEEK doesn't show where it should.**
+- [x] **A2. Read a sticky note from ACTIONS** when you're next to it (READ NOTE; no turn). Done 2026-11-25.
+- [x] **A3. PEEK doesn't show where it should.** Done 2026-11-25.
   - Between two walls at a corner: Greg stood with a room above and a room below him, at their corners (a room
     inside a room, maybe breaking the rule), and got no PEEK.
   - Round a hall's corner: no PEEK either. Look at `look()`'s `peekDirs` rule.
-- [ ] **A4. The fire exit's button says EXIT** (ACTIONS, the tray). Its info card can still say FIRE EXIT.
-- [ ] **A5. Taps for WAIT and ACTIONS** (Greg, 2026-11-25; the rules are Claude's take, to check):
+  - **What it was:** PEEK showed only when leaning out showed 3 or more cells you couldn't see, walls included. A
+    dark hall's corner seldom does: you see 1 or 2 cells round it already, and in the dark you see 7 across but only 3
+    or so down. Now it counts open floor only: 2 cells in a room (`PEEK_MORE`), 1 in a hall. Over 25 seeds, at the
+    hall corners where leaning shows anything, PEEK went from about half to 263 of 273. Between two rooms' corners
+    (THE LAYER's gaps, 30 floors) it was fine already: 487 of 493. Where it's missing there, there's nothing new to
+    see (most often, the room past the corner is dark).
+- [x] **A4. The fire exit's button says EXIT** (ACTIONS, the tray). Its info card still says FIRE EXIT. Done
+  2026-11-25.
+- [x] **A5. Taps for WAIT and ACTIONS** (done 2026-11-25; double tap: 350ms, `DOUBLE_TAP_MS`) (Greg, 2026-11-25; the rules are Claude's take, to check):
   - Once on any cell: its info card (no tap-to-step since A1).
   - Twice (about 300ms, the same cell) on something that's no use (floor, a wall): WAIT.
   - Twice on something useful (a unit, a station, a CAM, a door, a note, the stairs): just its info, no wait.

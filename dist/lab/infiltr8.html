@@ -2223,6 +2223,7 @@ function deny(text) {
   draw();
 }
 
+const PEEK_MORE = 2;   // (a PEEK is offered when leaning out shows this many cells of open floor you can't see now: look())
 // what you see: line of sight, about 14 across, 7 down (a FLARE: all of it)
 function look() {
   const f = F(), vis = Array.from({ length: MH }, () => Array(MW).fill(false)), dark = youDark();   // (NIGHT EYES)
@@ -2230,15 +2231,17 @@ function look() {
     if (S.inDuct ? x === S.x && y === S.y : S.flare > 0 || Math.hypot(x - S.x, (y - S.y) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, S.x, S.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   }
   // where a PEEK is worth it (ACTIONS shows one each way): an edge to lean round, a door (open or shut), or the end of
-  // a wall beside you; and leaning there shows at least 3 cells you can't see now
+  // a wall beside you; and leaning there shows at least PEEK_MORE cells of open floor you can't see now (A3, Greg
+  // 2026-11-25: it was 3 cells of anything, walls too, and a dark hall's corner seldom showed 3: no PEEK round most of
+  // them)
   S.peekDirs = [];
   if (!S.inDuct && S.flare <= 0) for (const [dx, dy] of D4) {
     const tx = S.x + dx, ty = S.y + dy, tc = at(f, tx, ty); if (!T[tc].walk || T[tc].duct || (tx === (S.peek && S.peek.x) && ty === (S.peek && S.peek.y))) continue;
     const edge = tc === '+' || [[dy, dx], [-dy, -dx]].some(([px, py]) => opaque(f, S.x + px, S.y + py) && !opaque(f, tx + px, ty + py));
     if (!edge) continue;
-    let more = 0;
-    for (let y = 0; y < MH && more < 3; y++) for (let x = 0; x < MW && more < 3; x++) if (!vis[y][x] && at(f, x, y) !== ' ' && Math.hypot(x - tx, (y - ty) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, tx, ty, x, y)) more++;
-    if (more >= 3) S.peekDirs.push([dx, dy]);
+    let more = 0; const need = f.halls.has(tx + ',' + ty) ? 1 : PEEK_MORE;   // (a dark hall's corner: one new cell is worth it)
+    for (let y = 0; y < MH && more < need; y++) for (let x = 0; x < MW && more < need; x++) if (!vis[y][x] && T[at(f, x, y)].walk && !(x === tx && y === ty) && Math.hypot(x - tx, (y - ty) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, tx, ty, x, y)) more++;
+    if (more >= need) S.peekDirs.push([dx, dy]);
   }
   // FRIENDLY CAMS (a TERMINAL): what each live CAM sees right now, you see too (and it counts as seen: BLINDER, LONG ARM)
   if (f.friendly) for (const c of f.cams) if (!c.dead && !(c.off > 0))
@@ -2482,11 +2485,12 @@ function actions() {
   const f = F(), c = at(f, S.x, S.y), out = [];
   if (c === 'v') out.push([S.inDuct ? 'CLIMB OUT' : 'DUCT', S.inDuct ? 'up and out of the vent' : 'down into the duct', use, S.inDuct ? 'OUT' : 'DUCT']);
   if (S.inDuct) return out;
-  const tile = { '>': ['DOWN', 'the stairs down'], '<': ['UP', 'the stairs up'], E: ['LEAVE', 'out the way you came'], F: ['FIRE EXIT', 'out now. loud: less pay'], K: ['CHUTE', 'down into THE TRASH, a floor below'] }[c];
-  if (tile) out.push([tile[0], tile[1], use, tile[0] === 'FIRE EXIT' ? 'FIRE' : tile[0]]);
+  const tile = { '>': ['DOWN', 'the stairs down'], '<': ['UP', 'the stairs up'], E: ['LEAVE', 'out the way you came'], F: ['EXIT', 'the fire exit: out now. loud: less pay'], K: ['CHUTE', 'down into THE TRASH, a floor below'] }[c];
+  if (tile) out.push([tile[0], tile[1], use, tile[0]]);
   if (c === 'H' && S.onRoof) out.push(S.hoverReady ? ['BOARD', 'the hover: off the roof', use, 'BOARD'] : S.hover > 0 ? ['WAIT FOR IT', 'the hover: ' + S.hover + ' turns', () => act(0, 0), 'HOLD ' + S.hover] : ['CALL HOVER', 'loud: +1 ALERT, and they all come. then hold out ' + HOVER_TURNS + ' turns', use, 'CALL']);
   for (const sb of stationsBeside(f)) if (STATION_NAME[sb.st.kind]) out.push([STATION_NAME[sb.st.kind], 'use it', () => openStation(f, sb.key, sb.st), STATION_NAME[sb.st.kind]]);
   for (const [i, j] of D4) { const k = (S.x + i) + ',' + (S.y + j); if (captchaAt(f, S.x + i, S.y + j) && !doorOpen(f, S.x + i, S.y + j)) out.push(['CAPTCHA', 'the locked door: pick its glyph', () => tryCaptcha(f, k), 'CAPTCHA']); }
+  for (const [i, j] of D4) if (at(f, S.x + i, S.y + j) === 'N') { const nx = S.x + i, ny = S.y + j; out.push(['READ NOTE', 'what it says', () => { S.info = infoAt(f, nx, ny); tutCheck(); draw(); }, 'READ']); }   // (A2: no turn, as a tap)
   const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', 'shut it: nothing sees through', () => { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);
   for (const [dx, dy] of S.peekDirs || []) out.push(['PEEK ' + ARROW(dx, dy), 'lean out and look, without stepping out', () => peek(dx, dy), 'PEEK ' + ARROW(dx, dy)]);
   for (const a of sabotageTargets(f)) out.push(['WRECK ' + a.name, 'out for good. quiet', () => wreck(f, a), 'WRECK']);
@@ -2876,14 +2880,14 @@ const wrap = (s, w) => { const out = []; let l = ''; for (const word of s.split(
 function cellAt(ev) { return { x: Math.floor((ev.clientX - L.ox) / L.cw), y: Math.floor((ev.clientY - L.oy) / L.ch) }; }
 // The UIs to try on a phone (Greg, 2026-11-23). The header's [UI] button steps through them; ?ui=2 picks one.
 //   CLASSIC PAD: the d-pad, and [⇄ GEAR] swaps the tray to the gear.
-//   SWIPE: swipe anywhere: one step that way (on the lift). Tap a cell next to you: a step; tap @: wait.
+//   SWIPE: swipe anywhere: one step that way (on the lift). Double tap an empty spot: wait; double tap @: ACTIONS.
 //   TRACKPAD: the box on the left. Drag on it: a step each notch you drag (a flick is one). Tap it: wait.
 //   ZONE PAD: the left of the tray is cut in four wedges; touch one: a step, hold: keep going. The middle: wait.
 //   STICK: touch anywhere, drag past the ring: a step, hold: keep going. Like a floating thumbstick.
 // All but CLASSIC hold USE, FLARE and FRAG together on the right: no swap.
 const UIS = [
   { key: 'classic', name: 'CLASSIC PAD', hint: 'the arrows step, · waits. [⇄ GEAR] swaps the pad for your gear and back.' },
-  { key: 'swipe', name: 'SWIPE', hint: 'swipe anywhere: a step that way. tap @, or WAIT: wait.' },
+  { key: 'swipe', name: 'SWIPE', hint: 'swipe anywhere: a step that way. double tap an empty spot, or WAIT: wait. double tap @: ACTIONS.' },
   { key: 'track', name: 'TRACKPAD', hint: 'drag on the box: a step for each notch you drag (a flick is one). tap the box: wait.' },
   { key: 'zone', name: 'ZONE PAD', hint: 'touch a side of the pad: a step that way. hold it: keep walking. the middle: wait.' },
   { key: 'stick', name: 'STICK', hint: 'touch anywhere and drag past the ring: a step. hold: keep walking. slide round to turn.' },
@@ -2967,15 +2971,23 @@ function snapTap(f, px, py) {
   }
   return best;
 }
+// TAPS (Greg, 2026-11-25; INFILTR8.md batch A5): once, anywhere: what it is (you too). Twice on the same cell, quickly:
+// on something that's no use (floor, a wall), a WAIT; on yourself, ACTIONS (or a WAIT if there's nothing to do); on a
+// useful thing, just its info again.
+const DOUBLE_TAP_MS = 350;
+let lastTap = null;
 function mapTap(c, g0) {
   const mx = c.x, my = c.y - MAP_Y, f = F();
   if (!inb(mx, my)) return;
   S.armed = null;
   if (S.ring) { const o = phoneRooms(f).find(o => o.set.has(mx + ',' + my)); if (o) return ringRoom(f, o); }   // (PHONE RING: a tap anywhere in a room with a #)
-  if (g0 && g0.touch && !(mx === S.x && my === S.y) && !tapWorth(f, mx, my)) { const s = snapTap(f, g0.x0, g0.y0); if (s) { S.info = infoAt(f, s[0], s[1]); tutCheck(); return draw(); } }
+  const now = performance.now(), dbl = !!lastTap && now - lastTap.t < DOUBLE_TAP_MS && lastTap.x === mx && lastTap.y === my, me = mx === S.x && my === S.y;
+  lastTap = dbl ? null : { x: mx, y: my, t: now };   // (a third tap starts again)
+  if (me && dbl) { S.info = null; return actions().length ? doAction() : act(0, 0); }
+  if (dbl && !tapWorth(f, mx, my)) { S.info = null; return act(0, 0); }   // (the cell tapped, not the one a phone's tap snapped to)
+  if (g0 && g0.touch && !me && !tapWorth(f, mx, my)) { const s = snapTap(f, g0.x0, g0.y0); if (s) { S.info = infoAt(f, s[0], s[1]); tutCheck(); return draw(); } }
   // (no tap-to-step next to you any more, Greg 2026-11-25: the stick, swipe, the pad and the keys move you; a tap is
   // always "what's this?", so a thing right next to you reads too)
-  if (mx === S.x && my === S.y && UIS[ui].key !== 'classic') return act(0, 0);
   S.info = infoAt(f, mx, my); tutCheck(); draw();   // (the training: a tap can be its task: read the sign. It doesn't take a turn, so check now)
 }
 // hold to walk (ZONE PAD, STICK): the first step at once, the next after a beat, then quicker
