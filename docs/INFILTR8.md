@@ -204,6 +204,53 @@ close to THE GETAWAY, so it's folded into that one. A NUKE could open the same v
 **Order, if we go this way:** 1 (the quest), then 2 (the rest stop), then 10 (the deck, so it has a point), then 3 or
 5, then the rest.
 
+**Decided (Greg, 2026-11-24), from the 10:**
+- **FORTY DOLLARS is the intro.** It starts with a quick **training sim** (the RULES floors), then the real heist at
+  THE BBS. The sim is its own piece, so it can be reused: replayed later, or as the mode's how-to.
+- **Once it's unlocked: an INFILTR8 node next to a corp on the map.** It's not a sector event card. It's a side node
+  beside the corp, the way THE FENCE sits by the boss. Greg thinks the map has room.
+  - Beat it, and that's beating the corp.
+  - Fail it, and you have to play the corp, which now has more ICE (they know you're coming).
+- **Failing doesn't end your run.** This replaces "INT 0 inside is a real death" in the rule above. What you send in
+  isn't you (see the lore below), so its INT isn't your INT.
+- **A chip can make it count:** much more pay, but getting caught is a real death. The working name is NO PROXY.
+- **The kit goes in THE DECK,** in a new section at the bottom with 2 or 3 slots. It's for INFILTR8 things, and maybe
+  fishing things too. Or it's a module that works like CREW: you set it up from what REP has unlocked, with no chips
+  to find. Not settled yet; see the deck section below.
+
+### Why getting caught doesn't kill you (the lore; ideas, Greg's first)
+What goes in is a stand-in, not you. Its INT is its own, and losing it only cuts the link. Some ways to say it:
+1. **A ROBOT** (Greg's): you drive a bot in. In net terms it's a **crawler**, a bot that walks a site's pages. The
+   joke: the corp's `robots.txt` says DISALLOW, and you ignore it. Caught: the bot is wiped.
+2. **A SOCK PUPPET** (Claude's pick): online, a sock puppet is a fake account, and the intranet is staff space, so
+   you go in logged in as a staff member who doesn't exist. The SOCK is already a joke in the game. Caught: the
+   account is **BANNED**, and you're thrown off.
+   - It explains the extra ICE: they found the fake account and locked the front door.
+   - It explains losing the payload: the account was carrying it.
+   - It explains the UNIFORM: you're dressed as staff anyway.
+3. **A FORK of you:** a copy of your process sent in (in code, `fork()` makes a child process). Caught: the child is
+   killed, and you, the parent, carry on. It fits "another cyber space version of you".
+4. **A CONSTRUCT** (Greg's): a body built for the inside, with its own INT. It's tougher against ICE than you are,
+   and it doesn't feel much like an account.
+5. **A PROXY:** you connect through a stand-in, so the trace stops at it. It's why the chip is NO PROXY: go in
+   without one, and a trace finds you.
+
+**DIALUP's line for getting caught, whichever one:** the screen says `NO CARRIER` (what an old modem said when the line
+dropped). It's how his quest teaches it, and it's a better end screen than BUSTED.
+
+**Claude's take:** a SOCK PUPPET (2) that you dial in through a PROXY (5). The fail screen is `NO CARRIER`, the chip is
+NO PROXY, and getting caught means the account is BANNED, which is why the corp has more ICE.
+
+### The deck section (Claude's take, to check)
+The deck has a band for each kind of thing. This one would be for the side games: call it **AUX**, or **SIDE JOBS**.
+It goes at the bottom, as Greg said, with 3 sockets. It mixes Greg's two ideas:
+- **1 KIT socket, set up like a CREW jack** (no chip to find): pick a loadout REP has unlocked (GHOST, HACKER, BRUTE,
+  RUNNER, and the ones you earn). It's what your puppet goes in with.
+- **2 chip sockets** for the side games' chips: INFILTR8 passives (FADE, TAGGED, the rest of `INF_CHIPS`), and
+  the fishing chips that sit elsewhere now (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS). Moving them frees the
+  main slots for run chips.
+- NO PROXY would go in one of the chip sockets too.
+
 ## How a run inside plays
 - **Turn based.** Nothing moves until you do. Phone friendly, and it gives you time to think, like the layers do.
 - **The trace clock is turns.** `TURN 12/40`. At 40 you're found: the alarm goes and you have a few turns to get out
