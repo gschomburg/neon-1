@@ -63,6 +63,15 @@ h1 b { color: var(--accent); }
 .node.faded { opacity: 0.12; }
 .node.off { border: 1px dashed #5a4e2c; background: transparent; }
 .node.off .n-name { color: var(--mid); }
+/* the wires' ports: one on each side, shown on a hover (and on every node while you're wiring) */
+.port { position: absolute; width: 11px; height: 11px; background: var(--bg); border: 1px solid var(--mid); opacity: 0; cursor: crosshair; z-index: 2; }
+.node:hover .port, body.wiring .port { opacity: 1; }
+.port:hover, .port.target { background: var(--money); border-color: var(--money); }
+.p-t { top: -7px; left: calc(50% - 6px); } .p-b { bottom: -7px; left: calc(50% - 6px); }
+.p-l { left: -7px; top: calc(50% - 6px); } .p-r { right: -7px; top: calc(50% - 6px); }
+body.wiring .node { cursor: crosshair; }
+.wire-hit { cursor: pointer; }
+.side .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .side { order: -1; width: 320px; flex: none; display: flex; flex-direction: column; gap: 12px; }
 .box { border: 1px solid var(--dim); background: var(--bg); padding: 12px; }
 .box h2 { margin: 0 0 2px; font-size: 15px; color: var(--bright); }
@@ -87,16 +96,22 @@ h1 b { color: var(--accent); }
 swap). <b>Hover or tap</b> one for what it does. <b>BUY</b> to try a path (REP adds up). Write a <b>note</b> on any node,
 then <b>COPY</b> and paste it back to Claude: where everything sits, your notes and what you bought. It all stays in this
 browser till then. The column a node sits in is its branch; the row is its tier. <span style="color:var(--leg)">*</span> = a new idea, not from the list.</p>
+<p class="note"><b>Wires:</b> hover a node and drag from one of its 4 ports (the little squares) to another node: the node
+you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs both. <b>Shift</b>-drag for a dotted combo
+(no need). <b>Click</b> a wire to pick it (then Delete, FLIP or change its kind); <b>Ctrl-click</b> removes it.
+<b>Ctrl Z</b> undoes a wire change.</p>
 <div class="bar">
   <span>REP spent: <b class="rep" id="spent">0</b></span>
   <label><input type="checkbox" data-kind="skill" checked> SKILLS</label>
   <label><input type="checkbox" data-kind="aug" checked> AUGMENTS</label>
   <label><input type="checkbox" data-kind="term" checked> TERM PACKS</label>
   <label><input type="checkbox" data-kind="gear" checked> GEAR LVL 2</label>
-  <label title="augments as buys on the tree, with their lines"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
-  <button type="button" id="b-copy" title="layout, notes and buys, as text to paste back">COPY</button>
+  <label title="augments as buys on the tree: a cost, locked till what they need is bought"><input type="checkbox" id="aug-tree"> AUGMENTS ON THE TREE</label>
+  <button type="button" id="b-lines" title="curved or straight wires">LINES: CURVE</button>
+  <button type="button" id="b-copy" title="layout, wires, notes and buys, as text to paste back">COPY</button>
   <button type="button" id="b-refund" title="buy nothing">REFUND ALL</button>
-  <button type="button" id="b-reset" title="the layout as Claude drew it (keeps your notes)">RESET LAYOUT</button>
+  <button type="button" id="b-reset" title="the layout as Claude drew it (keeps your notes and wires)">RESET LAYOUT</button>
+  <button type="button" id="b-rewire" title="the wires as Claude drew them (Ctrl Z brings yours back)">RESET WIRES</button>
   <span id="status"></span>
 </div>
 <div class="main">
@@ -118,6 +133,7 @@ browser till then. The column a node sits in is its branch; the row is its tier.
         <span class="sw" style="border:2px double var(--money)"></span><span><b style="color:var(--money)">AUGMENT</b>: slotted in a loadout (2 custom, 1 preset). off the tree for now (dashed): where they come from is open.</span>
         <span class="sw" style="border:1px dashed var(--rare)"></span><span><b style="color:var(--rare)">TERM PACK</b>: TERMINAL commands, a few a buy.</span>
         <span class="sw" style="border-color:var(--green)"></span><span><b style="color:var(--green)">GEAR LVL 2</b>: one buy levels a set of gear.</span>
+        <span class="sw" style="border-color:var(--mid);border-width:1px 0 0"></span><span>wire with an arrow: the end it points at needs the other.</span>
         <span class="sw" style="border-color:var(--rep);border-style:dotted"></span><span>dotted line: a combo, not a need.</span>
       </div>
     </div>
@@ -189,6 +205,7 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   ];
   const byId = Object.fromEntries(N.map(n => [n.id, n]));
   const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK', gear: 'GEAR LVL 2' };
+  const SIDES = ['t', 'r', 'b', 'l'];   // a node's ports: top, right, bottom, left
   // ---------- saved state ----------
   let S = { at: {}, notes: {}, bought: [] };
   try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) S = Object.assign(S, s); } catch (e) { /* private mode */ }
@@ -216,24 +233,83 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   for (const n of N) {
     const e = document.createElement('div');
     e.className = 'node k-' + n.kind + (n.isNew ? ' is-new' : '');
-    e.tabIndex = 0;
-    e.innerHTML = '<div class="n-name"></div><div class="n-foot"><span class="n-kind"></span><span class="n-cost"></span></div>';
+    e.tabIndex = 0; e.dataset.id = n.id;
+    e.innerHTML = '<div class="n-name"></div><div class="n-foot"><span class="n-kind"></span><span class="n-cost"></span></div>'
+      + SIDES.map(s => '<i class="port p-' + s + '" data-side="' + s + '" title="drag to another node: it needs this one (Shift: a combo)"></i>').join('');
+    e.querySelectorAll('.port').forEach(p => p.addEventListener('pointerdown', (ev) => startWire(ev, n, p.dataset.side)));
     e.querySelector('.n-name').textContent = n.name;
     e.querySelector('.n-kind').textContent = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM', gear: 'GEAR+' }[n.kind];
     e.querySelector('.n-cost').textContent = n.cost ? n.cost + ' REP' : 'FREE';
     e.addEventListener('mouseenter', () => { if (!drag) show(n); });
-    e.addEventListener('mouseleave', () => { if (!drag && sel) show(sel); });
+    e.addEventListener('mouseleave', () => { if (!drag) restore(); });
     e.addEventListener('focus', () => show(n));
     e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n); } });
     e.addEventListener('pointerdown', (ev) => startDrag(ev, n));
     board.appendChild(e); els[n.id] = e;
   }
+  // ---------- wires ----------
+  // (Greg, 2026-11-25: rewire it by hand.) A wire runs from a port on one node to a port on another. 'need': the node
+  // it points at needs the one it starts from (two in: it needs both). 'combo': dotted, no need. S.wires once touched;
+  // till then the defaults, from N's needs and combos (none to or from an augment: they're off the tree for now).
+  function defaultWires() {
+    const w = [], seen = new Set();
+    for (const n of N) {
+      for (const id of n.needs || []) if (n.kind !== 'aug' && byId[id].kind !== 'aug') {
+        const a = byId[id].at, b = n.at, side = a[1] !== b[1] ? ['b', 't'] : a[0] < b[0] ? ['r', 'l'] : ['l', 'r'];   // (side by side: across)
+        w.push({ from: id, to: n.id, fp: side[0], tp: side[1], type: 'need' });
+      }
+      for (const id of n.combo || []) { const k = [n.id, id].sort().join('|'); if (!seen.has(k)) { seen.add(k); w.push({ from: n.id, to: id, fp: 'r', tp: 'l', type: 'combo' }); } }
+    }
+    return w;
+  }
+  const wires = () => S.wires || defaultWires();
+  const undo = [];
+  function setWires(w, msg) { undo.push(JSON.stringify(wires())); if (undo.length > 200) undo.shift(); S.wires = w; selWire = null; save(); place(); restore(); if (msg) flash(msg + ' (Ctrl Z brings it back)'); }
+  // would from -> to make a loop of needs? (to already leads to from)
+  function leadsTo(a, b, seen = new Set()) { if (a === b) return true; if (seen.has(a)) return false; seen.add(a); return wires().some(w => w.type === 'need' && w.from === a && leadsTo(w.to, b, seen)); }
+  function addWire(w) {
+    const nm = (id) => byId[id].name;
+    if (wires().some(x => x.type === w.type && ((x.from === w.from && x.to === w.to) || (w.type === 'combo' && x.from === w.to && x.to === w.from)))) return flash('those two are wired already.');
+    if (w.type === 'need' && leadsTo(w.to, w.from)) return flash('no: ' + nm(w.from) + ' already needs ' + nm(w.to) + ', so that would be a loop.');
+    setWires(wires().concat([w]), w.type === 'need' ? nm(w.to) + ' needs ' + nm(w.from) + '.' : nm(w.from) + ' + ' + nm(w.to) + ': a combo.');
+  }
+  let wiring = null, selWire = null;
+  function startWire(ev, n, side) {
+    if (ev.button !== 0) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const el = ev.currentTarget; try { el.setPointerCapture(ev.pointerId); } catch (e) { /* a synthetic event */ }
+    const r = board.getBoundingClientRect();
+    wiring = { from: n.id, fp: side, combo: ev.shiftKey, x: ev.clientX - r.left, y: ev.clientY - r.top, t: null };
+    document.body.classList.add('wiring');
+    el.onpointermove = (m) => {
+      const rr = board.getBoundingClientRect(); wiring.x = m.clientX - rr.left; wiring.y = m.clientY - rr.top; wiring.combo = wiring.combo || m.shiftKey;
+      const t = targetAt(m.clientX, m.clientY);
+      document.querySelectorAll('.port.target').forEach(p => p.classList.remove('target'));
+      wiring.t = t && t.id !== wiring.from ? t : null; if (wiring.t) wiring.t.el.classList.add('target');
+      links();
+    };
+    el.onpointerup = () => {
+      el.onpointermove = el.onpointerup = null;
+      document.body.classList.remove('wiring'); document.querySelectorAll('.port.target').forEach(p => p.classList.remove('target'));
+      const w = wiring; wiring = null; links();
+      if (w.t) addWire({ from: w.from, fp: w.fp, to: w.t.id, tp: w.t.side, type: w.combo ? 'combo' : 'need' });
+    };
+  }
+  // what's under the pointer: a port, or a node (then its side nearest the pointer)
+  function targetAt(cx, cy) {
+    const el = document.elementFromPoint(cx, cy), node = el && el.closest('.node'); if (!node) return null;
+    const port = el.closest('.port'); if (port) return { id: node.dataset.id, side: port.dataset.side, el: port };
+    const r = node.getBoundingClientRect(), dx = (cx - r.left - r.width / 2) / r.width, dy = (cy - r.top - r.height / 2) / r.height;
+    const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'b' : 't');
+    return { id: node.dataset.id, side, el: node.querySelector('.p-' + side) };
+  }
   // ---------- drawing ----------
-  // AUGMENTS OFF THE TREE (Greg, 2026-11-25: not sure they show up on it): their nodes stay, to draw round, but no
-  // lines to or from them, no lock, no buy. The AUGMENTS ON THE TREE box puts them back.
+  // AUGMENTS OFF THE TREE (Greg, 2026-11-25: not sure they show up on it): their nodes stay, to draw round; no cost, no
+  // lock, no buy, and a need on one counts as met. The AUGMENTS ON THE TREE box makes them buys again.
   const offTree = (n) => n.kind === 'aug' && !S.augTree;
-  const needsOf = (n) => offTree(n) ? [] : (n.needs || []).filter(id => !offTree(byId[id]));
-  const canBuy = (n) => needsOf(n).every(id => bought.has(id));
+  const needsOf = (n) => wires().filter(w => w.type === 'need' && w.to === n.id).map(w => w.from);
+  const combosOf = (n) => wires().filter(w => w.type === 'combo' && (w.to === n.id || w.from === n.id)).map(w => w.to === n.id ? w.from : w.to);
+  const canBuy = (n) => needsOf(n).every(id => bought.has(id) || offTree(byId[id]));
   const spent = () => [...bought].reduce((s, id) => s + (byId[id] && !offTree(byId[id]) ? byId[id].cost : 0), 0);
   function place() {
     const shown = new Set([...document.querySelectorAll('.bar input[data-kind]')].filter(i => i.checked).map(i => i.dataset.kind));
@@ -255,32 +331,61 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   function links() {
     const W = board.offsetWidth, H = board.offsetHeight;
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    const at = (id) => { const e = els[id]; return [parseFloat(e.style.left), parseFloat(e.style.top)]; };
-    let out = '';
-    const seen = new Set();
-    for (const n of N) {
-      const [cx, cy] = at(n.id);
-      for (const id of needsOf(n)) {
-        const [px, py] = at(id);
-        const x1 = px + NW / 2, y1 = py + NH, x2 = cx + NW / 2, y2 = cy, my = (y1 + y2) / 2;
-        const d = y2 > y1 ? 'M' + x1 + ',' + y1 + ' V' + my + ' H' + x2 + ' V' + y2 : 'M' + (px + NW) + ',' + (py + NH / 2) + ' H' + (cx) ;
-        const on = bought.has(id) && bought.has(n.id);
-        out += '<path d="' + d + '" fill="none" stroke="' + (on ? '#3cf0ff' : '#2c3a38') + '" stroke-width="' + (on ? 2 : 1.5) + '"/>';
-      }
-      for (const id of n.combo || []) {
-        const k = [n.id, id].sort().join('|'); if (seen.has(k)) continue; seen.add(k);
-        const [px, py] = at(id);
-        out += '<path d="M' + (cx + NW / 2) + ',' + (cy + NH / 2) + ' L' + (px + NW / 2) + ',' + (py + NH / 2) + '" fill="none" stroke="#a27ef5" stroke-width="1.5" stroke-dasharray="2 5"/>';
-      }
-    }
+    const port = (id, s) => { const e = els[id], x = parseFloat(e.style.left), y = parseFloat(e.style.top);
+      return s === 't' ? [x + NW / 2, y] : s === 'b' ? [x + NW / 2, y + NH] : s === 'l' ? [x, y + NH / 2] : [x + NW, y + NH / 2]; };
+    const OUT = { t: [0, -1], b: [0, 1], l: [-1, 0], r: [1, 0] };
+    const path = (p1, s1, p2, s2) => {
+      if (S.lines === 'straight') return 'M' + p1[0] + ',' + p1[1] + ' L' + p2[0] + ',' + p2[1];
+      const k = Math.max(28, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 0.4), a = OUT[s1], b = s2 ? OUT[s2] : [0, 0];
+      return 'M' + p1[0] + ',' + p1[1] + ' C' + (p1[0] + a[0] * k) + ',' + (p1[1] + a[1] * k) + ' ' + (p2[0] + b[0] * k) + ',' + (p2[1] + b[1] * k) + ' ' + p2[0] + ',' + p2[1];
+    };
+    const COL = { dim: '#4a5f5b', on: '#3cf0ff', sel: '#e8c66a', combo: '#a27ef5' };
+    let out = '<defs>' + ['dim', 'on', 'sel'].map(c => '<marker id="ah-' + c + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="' + COL[c] + '"/></marker>').join('') + '</defs>';
+    wires().forEach((w, i) => {
+      if (!els[w.from] || !els[w.to]) return;
+      const d = path(port(w.from, w.fp), w.fp, port(w.to, w.tp), w.tp);
+      const c = i === selWire ? 'sel' : w.type === 'combo' ? 'combo' : bought.has(w.from) && bought.has(w.to) ? 'on' : 'dim';
+      out += '<path d="' + d + '" fill="none" stroke="' + COL[c] + '" stroke-width="' + (c === 'dim' || c === 'combo' ? 1.5 : 2.2) + '"'
+        + (w.type === 'combo' ? ' stroke-dasharray="2 5"' : ' marker-end="url(#ah-' + c + ')"') + '/>'
+        + '<path class="wire-hit" data-i="' + i + '" d="' + d + '" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/>';
+    });
+    if (wiring) out += '<path d="' + path(port(wiring.from, wiring.fp), wiring.fp, wiring.t ? port(wiring.t.id, wiring.t.side) : [wiring.x, wiring.y], wiring.t ? wiring.t.side : null)
+      + '" fill="none" stroke="' + (wiring.combo ? COL.combo : COL.sel) + '" stroke-width="2" stroke-dasharray="' + (wiring.combo ? '2 5' : '6 4') + '"/>';
     svg.innerHTML = out;
   }
+  // a wire: click picks it, Ctrl-click (Cmd on a Mac) removes it
+  svg.addEventListener('pointerdown', (ev) => {
+    const i = ev.target.dataset && ev.target.dataset.i; if (i == null) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const w = wires()[+i], nm = (id) => byId[id].name;
+    if (ev.ctrlKey || ev.metaKey) return setWires(wires().filter((x, j) => j !== +i), 'removed: ' + nm(w.from) + (w.type === 'combo' ? ' + ' : ' → ') + nm(w.to) + '.');
+    selWire = +i; sel = null; place(); showWire();
+  });
+  function showWire() {
+    const w = wires()[selWire]; if (!w) return;
+    const a = byId[w.from].name, b = byId[w.to].name;
+    $('detail').innerHTML = '<h3>WIRE</h3><h2>' + esc(a) + (w.type === 'combo' ? ' + ' : ' → ') + esc(b) + '</h2>'
+      + '<p>' + (w.type === 'combo' ? 'a combo: they work together. no need either way.' : esc(b) + ' needs ' + esc(a) + '.') + '</p>'
+      + '<div class="row"><button type="button" id="w-del">REMOVE (Del)</button>'
+      + (w.type === 'need' ? '<button type="button" id="w-flip">FLIP</button>' : '')
+      + '<button type="button" id="w-kind">' + (w.type === 'need' ? 'MAKE IT A COMBO' : 'MAKE IT A NEED') + '</button></div>';
+    $('w-del').onclick = delWire;
+    if ($('w-flip')) $('w-flip').onclick = () => { const f = { from: w.to, to: w.from, fp: w.tp, tp: w.fp, type: 'need' };
+      if (leadsVia(w)) return flash('no: flipped, it would make a loop.');
+      setWires(wires().map((x, j) => j === selWire ? f : x), b + ' → ' + a + ': flipped.'); };
+    $('w-kind').onclick = () => setWires(wires().map((x, j) => j === selWire ? Object.assign({}, x, { type: x.type === 'need' ? 'combo' : 'need' }) : x), 'changed.');
+  }
+  // flipping a → b loops if a still leads to b some other way
+  function leadsVia(w) { const rest = wires().filter(x => x !== w); const go = (a, b, seen) => a === b || (!seen.has(a) && (seen.add(a), rest.some(x => x.type === 'need' && x.from === a && go(x.to, b, seen)))); return go(w.from, w.to, new Set()); }
+  function delWire() { const w = wires()[selWire]; if (!w) return; setWires(wires().filter((x, j) => j !== selWire), 'removed: ' + byId[w.from].name + (w.type === 'combo' ? ' + ' : ' → ') + byId[w.to].name + '.'); }
+  // the detail box after a hover: the picked wire, or the picked node
+  function restore() { if (selWire != null && wires()[selWire]) showWire(); else if (sel) show(sel); }
   // ---------- the detail box ----------
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function show(n) {
     const d = $('detail'), b = BRANCHES[Math.floor(pos(n)[0] / 2)], t = pos(n)[1] + 1;
-    const need = needsOf(n).map(id => byId[id].name).join(', ');
-    const combo = (n.combo || []).map(id => byId[id].name).join(', ');
+    const need = needsOf(n).map(id => byId[id].name).join(' + ') + (needsOf(n).length > 1 ? ' (all of them)' : '');
+    const combo = combosOf(n).map(id => byId[id].name).join(', ');
     const has = bought.has(n.id), ok = canBuy(n);
     d.innerHTML = '<h3>DETAILS</h3><h2>' + esc(n.name) + (n.isNew ? ' <span style="color:var(--leg)">*</span>' : '') + '</h2>'
       + '<div class="d-kind">' + KIND[n.kind] + ' · ' + b + ' T' + t + ' · ' + (offTree(n) ? 'off the tree for now' : n.cost ? n.cost + ' REP' : 'FREE') + '</div>'
@@ -300,17 +405,17 @@ browser till then. The column a node sits in is its branch; the row is its tier.
     }
   }
   // buying one buys what it needs too (BUY ANYWAY); refunding one refunds what hangs off it
-  function buy(id) { bought.add(id); for (const need of needsOf(byId[id])) if (!bought.has(need)) buy(need); }
+  function buy(id) { bought.add(id); for (const need of needsOf(byId[id])) if (!bought.has(need) && !offTree(byId[need])) buy(need); }
   function unbuy(id) { bought.delete(id); for (const n of N) if (bought.has(n.id) && needsOf(n).includes(id)) unbuy(n.id); }
   function commit() { S.bought = [...bought]; save(); place(); }
-  function pick(n) { sel = sel === n ? null : n; place(); show(n); }
+  function pick(n) { sel = sel === n ? null : n; selWire = null; place(); show(n); }
   // ---------- dragging ----------
   let drag = null;
   function startDrag(ev, n) {
     if (ev.button !== 0) return;
     const e = els[n.id], r = board.getBoundingClientRect();
     drag = { n, e, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - r.left - parseFloat(e.style.left), oy: ev.clientY - r.top - parseFloat(e.style.top), moved: false };
-    e.setPointerCapture(ev.pointerId);
+    try { e.setPointerCapture(ev.pointerId); } catch (er) { /* a synthetic event */ }
     e.onpointermove = (m) => {
       if (!drag.moved && Math.hypot(m.clientX - drag.sx, m.clientY - drag.sy) < 5) return;
       drag.moved = true; e.classList.add('dragging');
@@ -338,7 +443,19 @@ browser till then. The column a node sits in is its branch; the row is its tier.
   $('aug-tree').checked = !!S.augTree;
   $('aug-tree').onchange = () => { S.augTree = $('aug-tree').checked; save(); place(); if (sel) show(sel); };
   $('b-refund').onclick = () => { bought.clear(); commit(); if (sel) show(sel); flash('refunded everything.'); };
-  $('b-reset').onclick = () => { S.at = {}; save(); place(); flash('back to the first layout. your notes are kept.'); };
+  $('b-reset').onclick = () => { S.at = {}; save(); place(); flash('back to the first layout. your notes and wires are kept.'); };
+  $('b-rewire').onclick = () => setWires(defaultWires(), 'the wires as Claude drew them.');
+  const linesLabel = () => { $('b-lines').textContent = 'LINES: ' + (S.lines === 'straight' ? 'STRAIGHT' : 'CURVE'); };
+  $('b-lines').onclick = () => { S.lines = S.lines === 'straight' ? 'curve' : 'straight'; save(); linesLabel(); links(); };
+  linesLabel();
+  // Ctrl Z: the wires as they were. Delete / Backspace: the picked wire. Esc: let go of it. (Not while typing a note.)
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target.closest && ev.target.closest('textarea, input')) return;
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (mod && !ev.shiftKey && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (!undo.length) return flash('nothing to undo.'); S.wires = JSON.parse(undo.pop()); selWire = null; save(); place(); restore(); return flash('undone.'); }
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selWire != null) { ev.preventDefault(); return delWire(); }
+    if (ev.key === 'Escape' && selWire != null) { selWire = null; place(); $('detail').innerHTML = '<h3>DETAILS</h3><p class="d-from">hover or tap a node.</p>'; }
+  });
   $('b-copy').onclick = async () => {
     // plain text, so it pastes into a chat as it is: what moved, the notes, what was bought
     const lines = ['SNEAKERNET skill tree (from docs/mockups/sneakernet_tree.html)'];
@@ -349,7 +466,13 @@ browser till then. The column a node sits in is its branch; the row is its tier.
     lines.push('', 'NOTES (' + notes.length + '):');
     for (const n of notes) lines.push('- ' + n.name + ': ' + S.notes[n.id].replace(/\s*\n\s*/g, ' / '));
     lines.push('', 'BOUGHT (' + spent() + ' REP): ' + (N.filter(n => bought.has(n.id)).map(n => n.name).join(', ') || 'nothing'));
+    // the wires, as needs: each node and everything it needs
+    lines.push('', 'NEEDS' + (S.wires ? '' : ' (Claude\'s, untouched)') + ':');
+    for (const n of N) { const nd = needsOf(n); if (nd.length) lines.push('- ' + n.name + ' needs ' + nd.map(id => byId[id].name).join(' + ')); }
+    const combos = wires().filter(w => w.type === 'combo');
+    if (combos.length) lines.push('', 'COMBOS:', ...combos.map(w => '- ' + byId[w.from].name + ' + ' + byId[w.to].name));
     lines.push('', 'LAYOUT: ' + JSON.stringify(Object.fromEntries(N.map(n => [n.id, pos(n)]))));
+    lines.push('WIRES: ' + JSON.stringify(wires().map(w => [w.from, w.to, w.fp + w.tp, w.type]))   );
     const text = lines.join('\n');
     try { await navigator.clipboard.writeText(text); flash('copied: paste it to Claude.'); }
     catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); flash('copied: paste it to Claude.'); } catch (e2) { flash('copy failed: the text is in the box below.'); return; } ta.remove(); }
