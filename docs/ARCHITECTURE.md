@@ -56,7 +56,7 @@ Marks: **(checked)** Claude read the code path and confirmed it; the rest were c
 - [x] **A 1UP clears practice and hacked:** **Done (v15.58).** `useOneUp` (oneup.js:41) restores the run from the corp's start and only
   carries oneUp, stats and resumes. Cheat in a corp (practice), die, 1UP: the run counts again.
 - [x] **Cheats carry into the next run:** **Done (v15.58):** god / show real / free travel on at the start make it practice. `startRun` doesn't reset or check st.god / debug / freeTravel / devAccess.
-  With BACKDOOR: dev.start at the title, mode.god, start a run: it counts.
+  With DEVELOPER (THE BOARD's post, was BACKDOOR): dev.start at the title, mode.god, start a run: it counts.
 - [x] **Resume loses per-corp state** **Done (v15.58)** for lost, flatlined, brickJack, boyTrayUsed; G0D MAZE's maze is still open. not in CORP_SAVE (save.js:228): `lost` (BRUTE FORCE), `flatlined` (once a corp),
   `brickJack`, `boyTrayUsed`; G0D MAZE rebuilds its maze from the start on a reload.
 - [x] **Dying at the PIER, the input stays live** (checked) **Done (v15.58).** (v15.56): during die()'s 1.1s beat you can still cast or

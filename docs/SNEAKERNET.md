@@ -86,7 +86,7 @@ FORTY DOLLARS already had THE BBS with a RULES page to read.
 ## Names
 - **Decided (Greg, 2026-11-25): SNEAKERNET.** It was INFILTR8 till then; this note is the one place the old name is
   kept. A sneakernet is real old-computing talk: moving data by carrying it by hand (a floppy walked across the
-  office), which is the mode: you walk a corp's BOARDWALK and carry the file out. The map's button reads **SNEAK**,
+  office), which is the mode: you walk a corp's OFFICEVERSE and carry the file out. The map's button reads **SNEAK**,
   beside BREACH. The rename went everywhere: the demo (`dist/lab/sneakernet.html`, its `neon.sneakernet.*` keys), this
   doc, the mockups, the code's names (`SNK_ITEMS`, `SNK_CHIPS`, `SNK_FEATS`; the chips' groups `snkp`, `snkk`; the
   passives NP1-NPM and the kits NK1-NK4, N for sneakerNet, since SP, SK and SN are taken in data/chips.js).
@@ -263,7 +263,7 @@ roguelike. It changes the earlier fiction ("drawn the way the sysadmins pictured
 port in the corp's firmware, that gets you into their systems: an early metaverse in squalor. The door is fine, and
 it's the same vibe.
 **Claude's take, joining the two: SYSOP's world.**
-- **What it is:** in 1994 SYSOP made his board a place you walk round, not just menus. Call it **BOARDWALK**, or
+- **What it is:** in 1994 SYSOP made his board a place you walk round, not just menus. Call it **OFFICEVERSE**, or
   WORLDSPACE, or OFFICE 3D; avoid the real ones' names (Habitat, CyberTown).
 - **How it got into the corps:** in the 90s boom he sold it to them as a "virtual office", and every corp built its
   intranet in it. The VAULT is a room, a file server is a safe, and the admin console is a TERMINAL.
@@ -1039,11 +1039,13 @@ or how far. The training counts only for its own feat, as the game's practice ru
     (or TELECOM, EXTENSION; done in the demo), but **BACKDOOR is also a post on THE BOARD** (SYSOP tier, v15.41: the
     dev.start one), so the mod needs another name, or that post a new one. Claude's: SIDE DOOR, SERVICE DOOR, STAFF
     ENTRANCE, TRAPDOOR, CRAWLSPACE.
+    **Decided (Greg, 2026-11-25): the mod is BACKDOOR.** The post is renamed DEVELOPER (engine/save.js; its key stays
+    `backdoor`, so saves keep it), maybe to move to a DEV tier of its own after SYSOP later (docs/PROGRESSION.md).
   - ~~The mod drops only after the training.~~ **Changed (Greg, 2026-11-25): it can drop any time,** before the
     training too: finding a marked ICE and tapping it to see is a good way to discover SNEAKERNET. To be worked
     through; not built:
     - **A short briefing, in the game** (Claude's take): the first time you tap a sneak node without the training, a
-      few popups before the floor, then a normal floor (no tasks, no locks): what this is (the corp's old BOARDWALK,
+      few popups before the floor, then a normal floor (no tasks, no locks): what this is (the corp's old OFFICEVERSE,
       turn based), moving, WAIT and tapping, red means seen and the ALERT meter, the way out and what getting caught
       costs. Once only, and skippable. Maybe a task line or two in that first floor ("get to the stairs").
     - **Who says it: Decided (Greg, 2026-11-25): DIALUP.** If you don't know him yet (he's not on your crew), he
@@ -1052,7 +1054,7 @@ or how far. The training counts only for its own feat, as the game's practice ru
     - **After the run, it points you at the training.**
     - **READ THE RULES, a quest of its own** (Greg: separate from DIALUP's; the shape is Claude's take):
       - It starts the first time you meet SNEAKERNET (the briefing, or the mod dropping): one step, play EPISODE 1.
-      - It's from BOARDWALK's own system ("NEW USER DETECTED. PLEASE READ THE RULES."), so no crew is needed.
+      - It's from OFFICEVERSE's own system ("NEW USER DETECTED. PLEASE READ THE RULES."), so no crew is needed.
       - Reward: the READ THE RULES feat and the NEW_USER title (built in the demo), maybe a first kit for the deck's
         kit socket. **Greg (2026-11-25):** you should get something for SNEAKERNET: maybe it unlocks a legendary chip,
         a kit or the like, as well as the feat and title.

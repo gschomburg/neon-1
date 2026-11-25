@@ -435,7 +435,7 @@ async function shellRun(line) {
   SHELL.histAt = -1;
   shellOut(line, 'cmd');
   const p = shellParse(line), c = p && p.cmd;
-  if (line === 'dev.start') {   // dev mode (Greg, 2026-11-20): autocompleted only with BACKDOOR (shellSuggest). Every command, no charges; the run is practice
+  if (line === 'dev.start') {   // dev mode (Greg, 2026-11-20): autocompleted only with DEVELOPER (THE BOARD's post, key 'backdoor': shellSuggest). Every command, no charges; the run is practice
     st.devAccess = true; if (st.run && !st.run.ended) st.run.practice = true;
     if (SHELL.el) shellRefresh(); return shellOut('dev mode: every command, no charges. this run is practice now.', 'dim');
   }
@@ -472,7 +472,7 @@ async function shellRun(line) {
 }
 
 // The list under what you're typing: commands, then (once a command is typed) its arguments.
-// dev.start / dev.stop: they always work if you know them; BACKDOOR (THE BOARD, SYSOP) puts them in the list (Greg, 2026-11-22)
+// dev.start / dev.stop: they always work if you know them; DEVELOPER (THE BOARD, SYSOP; was BACKDOOR) puts them in the list (Greg, 2026-11-22)
 const SHELL_DEV = [{ name: 'dev.start', help: 'dev mode: every command, no charges. the run turns practice.' }, { name: 'dev.stop', help: 'out of dev mode: the run counts again.' }];
 function shellSuggest() {
   const inp = SHELL.input, text = inp.value.slice(0, inp.selectionStart == null ? inp.value.length : inp.selectionStart);

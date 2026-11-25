@@ -86,8 +86,8 @@ Write notes under any item, on its **Notes:** line.
 - **The crash chip** (Greg, 2026-11-25): a CRASH chip that, when you'd die in a corp, shunts you into its SNEAKERNET
   to try to keep going; fail there and you're dead.
   Notes:
-- **The exotic mod** (decided, Greg 2026-11-25): a SNEAK node on one layer of every corp. Name to pick (BACKDOOR is
-  taken: a post on THE BOARD).
+- **BACKDOOR, the exotic mod** (decided, Greg 2026-11-25): a SNEAK node on one layer of every corp. (THE BOARD's old
+  BACKDOOR post is DEVELOPER now.)
   Notes:
 
 ## Kits (the presets now)

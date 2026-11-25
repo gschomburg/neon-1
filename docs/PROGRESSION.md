@@ -107,6 +107,10 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
     THE ARCHIVE, CHROMATOPHORE, RELIC (a chip, v15.37). **Decided (Greg, 2026-11-22):** a post that's powerful and
     needs a limit, or that has a choice, gives a chip or a deck CPU setting (NEMESIS, THE ARCHIVE); the rest are plain
     buys. Say so in the post's text.
+- **A DEV tier after SYSOP?** (Greg, 2026-11-25; not decided.) The SYSOP post BACKDOOR (dev.start in THE SHELL) is
+  renamed **DEVELOPER**: SNEAKERNET's exotic mod is BACKDOOR now (docs/SNEAKERNET.md). DEVELOPER might move to a
+  LEVEL 5 DEV of its own, with other super-user and admin things (debugger, root access). Open: will THE BOARD's sub
+  tabs fit another tier? They're crowded already.
 - A locked level shows its header and what opens it. A post with levels counts once. The counts are a guess.
 - **Your access level is your rank** ("access USER" on the card).
 

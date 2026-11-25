@@ -143,9 +143,10 @@ const LEGACY = [
   { key: 'surge2', tier: 4, ladder: 'surge', needs: 'surge', name: 'SURGE II', desc: '+2 charges for THE SHELL (was +1).', costs: [500] },
   { key: 'clout', tier: 4, name: 'CLOUT', desc: '+25% REP from every run you bank.', costs: [1000] },   // (engine/save.js repFor)
   { key: 'deep', tier: 4, name: 'DEEP WATER', desc: 'the pier: rarer catches, and more corrupted software in the gear.', costs: [400] },   // (engine/fishing.js fishOutcome)
-  // BACKDOOR (Greg, 2026-11-22): the secret. dev.start / dev.stop always work if you know them; this puts them in THE SHELL's
+  // DEVELOPER (Greg, 2026-11-22; was BACKDOOR till 2026-11-25: SNEAKERNET's exotic mod has that name now, and this may
+  // move to a DEV tier of its own after SYSOP; its key stays 'backdoor', so saves keep it): the secret. dev.start / dev.stop always work if you know them; this puts them in THE SHELL's
   // list (engine/shell.js SHELL_DEV).
-  { key: 'backdoor', tier: 4, name: 'BACKDOOR', desc: 'the secret: THE SHELL shows you dev.start (every command, no charges, but the run turns practice) and dev.stop.', costs: [1500] },
+  { key: 'backdoor', tier: 4, name: 'DEVELOPER', desc: 'the secret: THE SHELL shows you dev.start (every command, no charges, but the run turns practice) and dev.stop.', costs: [1500] },
   { key: 'dealer2', tier: 4, ladder: 'dealer', needs: 'dealer', name: 'CHIP DEALER II', desc: 'the catalog has 5 chips (was 3), one of them rare or better.', costs: [600] },
   { key: 'layer', tier: 4, name: '+1 LAYER', chip: 'LY1', desc: 'gives you the +1 LAYER chip (BIOS) for your deck: every corp has one more layer. more REP, more risk.', costs: [500] },   // (engine/run.js corpPlan)
   { key: 'gcollect', tier: 4, needs: 'deck3', name: 'COLLECTOR', desc: "a bonus for your deck's GLYPH: every tap on your glyph counts; at 10, a free mod.", costs: [500] },

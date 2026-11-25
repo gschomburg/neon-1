@@ -396,7 +396,7 @@ function floorEp1b() {
     captcha: [...EP1.captcha, ...EP1.note, 'Ψ'],
   });
 }
-// THE BBS, F1: THE MALL. BOARDWALK's welcome screen as a dead mall: a fountain, a chat pit, AFK avatars, a closed food
+// THE BBS, F1: THE MALL. OFFICEVERSE's welcome screen as a dead mall: a fountain, a chat pit, AFK avatars, a closed food
 // court, the shops. Two moderator bots (GUARDs), a CAM, a TERMINAL; the stairs down at the back, past a PRESSURE TILE.
 function floorMall() {
   const f = newFloor('THE MALL');
@@ -412,7 +412,7 @@ function floorMall() {
   return setFloor(f, {
     rooms: [['the atrium', 6, 6, 29, 21], ['maintenance', 14, 1, 22, 6], ['the food court', 1, 10, 6, 17], ['the shops', 29, 8, 35, 19]],
     dark: [[2, 11, 5, 16]],
-    signs: [[14, 21, 'WELCOME TO BOARDWALK!', 'the office of the future.'], [6, 12, 'THE FOOD COURT', 'UNDER CONSTRUCTION. opens 1996.'], [32, 8, 'SHOPS: OPEN 24/7', 'all sales final. since 1999.']],
+    signs: [[14, 21, 'WELCOME TO OFFICEVERSE!', 'the office of the future.'], [6, 12, 'THE FOOD COURT', 'UNDER CONSTRUCTION. opens 1996.'], [32, 8, 'SHOPS: OPEN 24/7', 'all sales final. since 1999.']],
     stations: [[10, 6, 'T'], [2, 16, 'L'], [34, 9, 'V']],
     cams: [[17, 7, Math.PI / 2]],
     guards: [[12, 12, 1, 0], [23, 13, -1, 0]],
@@ -475,9 +475,9 @@ const TUT = [
   // the intro, then the kit pick (as POPS does it: one idea a popup; NEXT between them)
   { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick a kit', done: () => S.kitPicked, hl: () => [], lines: [
     '...eeeee-kshhhh. there. connected.\n\nhold the line. it\'s 2400 baud. everything takes a second.',
-    'this is BOARDWALK. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.',
+    'this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.',
     'the corps loved it. every one of them bought a copy and built their insides in it. then everybody stopped logging in, and nobody shut it off.\n\nthose copies are still running. still wired to everything.',
-    'that\'s SNEAKERNET. you dial into a corp\'s old BOARDWALK and walk in the back door. find the file, get out, and nobody sees you.',
+    'that\'s SNEAKERNET. you dial into a corp\'s old OFFICEVERSE and walk in the back door. find the file, get out, and nobody sees you.',
     'this one\'s SYSOP\'s own copy: the free demo, EPISODE 1. the real ones are inside the corps.\n\nnothing in here is real, so mess up all you like. get caught and you just go back a room.',
     'it\'s turn based, like the old games. nothing moves till you do. take your time. i always did.',
     'every time you go in, you pick a KIT first. a kit is a PASSIVE that\'s always on, and sometimes GEAR.\n\nyou start with a couple. play more, find CHIPS, and you build better ones in your DECK.',

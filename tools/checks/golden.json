@@ -1,7 +1,7 @@
 {
  "note": "Made by tools/checks/check.js --accept. A hash of what the game makes; see the top of tools/checks/check.js.",
  "data": {
-  "ADS": "66bb4a898d",
+  "ADS": "bddc772b94",
   "ANOMALIES": "16c042b7c0",
   "BENCH": "274c11c9f6",
   "BOARD_FX": "abf8e67d5f",
@@ -36,7 +36,7 @@
   "HELP_PAGES": "869bf45e8e",
   "HIT_FX": "1162396fb7",
   "ITEMS": "a02f84e514",
-  "LEGACY": "5ca5510cd2",
+  "LEGACY": "34417189e0",
   "LEX_WORDS": "32848cdc2e",
   "LOCK_LABEL": "f9b371e035",
   "MODS": "444faafa87",

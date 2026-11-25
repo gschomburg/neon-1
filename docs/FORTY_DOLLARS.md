@@ -15,7 +15,7 @@ only; once it's built, the words move to `dist/data/quests.js` and show up in QU
     and says why there ("locked. DIALUP: "not yet.""). The game will use its error lines its own way; plan the error
     text here.
   - **DIALUP's copy, pass 2** (Greg, 2026-11-25: explain more, keep his voice). It's done the way POPS's trainings do
-    it (data/tutorial.js): one idea a popup, NEXT between them, then the task. It opens on what BOARDWALK and
+    it (data/tutorial.js): one idea a popup, NEXT between them, then the task. It opens on what OFFICEVERSE and
     SNEAKERNET are, says this is the free demo (EPISODE 1, nothing real, caught just sends you back a room) and that it's
     turn based. Then the kit: you pick one each time you go in, and you build better ones from chips in your deck.
     You're NEW_USER, a fresh account: get caught and they ban the account, not you. The words live in the demo's
@@ -41,15 +41,15 @@ DOLLARS). Everything here is Claude's unless it says Greg. Lines are first draft
 
 ## The short version
 DIALUP owes SYSOP forty dollars: the registration fee for SYSOP's 1994 shareware, a walk-round world called
-BOARDWALK (the name's a placeholder). DIALUP has played it unregistered for thirty years. He's too proud to pay, and
+OFFICEVERSE. DIALUP has played it unregistered for thirty years. He's too proud to pay, and
 SYSOP would ban him on sight anyway. So you make a sock puppet account, learn the ropes in the free shareware
 episode (the training sim), then sneak the registration onto SYSOP's desk without being seen. It's a heist in
 reverse.
-Once it's registered, DIALUP's client can dial into any corp still running BOARDWALK, so **SNEAKERNET nodes start
+Once it's registered, DIALUP's client can dial into any corp still running OFFICEVERSE, so **SNEAKERNET nodes start
 showing up in your runs**, and the deck's new kit band opens.
 
 ## The lore it teaches
-- **BOARDWALK:** SYSOP made his board a place you walk round, in 1994. In the 90s boom he sold it to the corps as a
+- **OFFICEVERSE:** SYSOP made his board a place you walk round, in 1994. In the 90s boom he sold it to the corps as a
   "virtual office", and they built their intranets in it. Then everyone stopped logging in, but nobody shut the port.
   It's still running, a dead mall, wired to the real systems.
 - **SYSOP never left.** He still runs his board out of the back office of one corp's abandoned copy, as if he owns
@@ -95,7 +95,7 @@ comes after the corp.
 ### Step 2: THE NUMBER
 - A secret ad (ADS.md) shows while you carry DIALUP's CALL: an old BBS listing or an ISP flyer. Somewhere in it is a
   phone number. Tap the number.
-- Claude's take on the ad: **"BOARDWALK ONLINE: the office of the future! 2400 baud. call today."** It has the number,
+- Claude's take on the ad: **"OFFICEVERSE ONLINE: the office of the future! 2400 baud. call today."** It has the number,
   and in small print: "shareware. $40 to register."
 - The tap plays the cutscene `dialtone`.
 
@@ -116,7 +116,7 @@ comes after the corp.
 ### Step 4: REGISTER (the real heist)
 - **Where:** in your next run, a quest node, **THE BBS** (`[▼]`, in the quest color), sits beside one of sector 1's
   corps. That's the same place SNEAKERNET nodes go later, so the quest teaches the layout.
-- **What it counts as:** SYSOP squats in that corp's BOARDWALK, so getting in is getting into the corp. Pull it off
+- **What it counts as:** SYSOP squats in that corp's OFFICEVERSE, so getting in is getting into the corp. Pull it off
   and the corp counts as beaten. That's the rule every SNEAKERNET node will use.
 - **BANNED:** you play the corp itself, with +1 ICE a layer (they know you're coming). The run goes on. THE BBS turns
   up again in your next run, and DIALUP makes another account (NEW_USER2, NEW_USER3...).
@@ -271,8 +271,8 @@ What's left out of training on purpose:
 
 The BBS heist adds PEEK, a PRESSURE tile, and the sticky note and CAPTCHA door.
 
-The end of EPISODE 1 is the shareware screen: **"thank you for playing EPISODE 1 of BOARDWALK. EPISODES 2 and 3,
-and dialing into other BOARDWALK hosts, are for registered users only. send $40 to:"** (SYSOP's address). DIALUP:
+The end of EPISODE 1 is the shareware screen: **"thank you for playing EPISODE 1 of OFFICEVERSE. EPISODES 2 and 3,
+and dialing into other OFFICEVERSE hosts, are for registered users only. send $40 to:"** (SYSOP's address). DIALUP:
 "...yeah."
 
 ## Calls
@@ -318,7 +318,7 @@ Names like the quests.js keys. Lines are drafts.
 *then the screech: eeeeee-kshhhhh. a progress bar crawls across. 300... 1200... 2400.*
 *the screen paints in, line by line, in ANSI: a title page.*
 ```
-  BOARDWALK v1.4   (c) 1994 SYSOP SOFTWARE
+  OFFICEVERSE v1.4   (c) 1994 SYSOP SOFTWARE
   THE OFFICE OF THE FUTURE
   -- UNREGISTERED --  day 11,315 of 30
   PRESS ANY KEY
@@ -348,9 +348,9 @@ Names like the quests.js keys. Lines are drafts.
 **DIALUP:** ...fair.
 
 ## Open for Greg
-- **The world's name:** BOARDWALK is a placeholder. **Greg (2026-11-25): likes OFFICE 3D**; also 2ND OFFICE,
-  OFFICEVERSE; more office ideas wanted (Claude's: OFFICE.WRL, after the 90s' 3D web files; DESKTOP 3D; CUBICLE 95;
-  TELEOFFICE). Not renamed yet.
+- **The world's name: Decided (Greg, 2026-11-25): OFFICEVERSE.** It was BOARDWALK, the placeholder (this line is
+  the one place that name's kept). Renamed in the demo and the docs. Ideas it beat: OFFICE 3D, 2ND OFFICE, OFFICE.WRL,
+  DESKTOP 3D, TELEOFFICE. CUBICLE 95 became the ad's newer rival (data/ads.js).
 - **The trigger: Decided (Greg, 2026-11-25): DIALUP on your crew, then 3 runs.** Needing a rival and a crew member in
   the same corp was too hard to pull off, and you'd never know it set anything off. Claude's take on when: DIALUP
   calls at the end of your 3rd run with him on your crew (the run-end screen), so the quest is waiting when you next

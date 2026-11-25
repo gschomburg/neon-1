@@ -14,6 +14,16 @@ keep, change or cut. The screen is 36 columns wide, so short copy works best.
   (2 screens: "are you still watching? we are."), SPARKD (dating: "someone in your area wants to breach you"),
   OMNI//CORE PREMIUM. 17 ads. All in dist/data/ads.js; the neon editor's **ads** tab shows each one as text and puts it
   up in the game. Still not built: ads that do something (free trials, secret ads), AD BLOCKER, the leaderboard ad.
+- **2026-11-25 (Greg): 4 more, the world's tech**, drafted by Claude. 21 ads.
+  - **CUBICLE 95:** "still on OFFICEVERSE? that's so 1994." The office of the future, now with WALLS (ceilings in 96).
+    OFFICEVERSE is SYSOP's walk-round office from SNEAKERNET (docs/SNEAKERNET.md).
+  - **CUBICLE SERIES XS ONE** (2 screens): the upgrade off CUBICLE 95 you can't say no to, after the console names and
+    the forced OS upgrades. "your deck is COMPATIBLE", support ends TONIGHT, it needs a chip you lack; then a restart
+    1 of 14 and UPGRADE NOW / UPGRADE TONIGHT / remind me in 1 hour ("we will remind you every hour").
+  - **KESSLER DECKS:** "is your deck a mk IV? how embarrassing." The mk V: 9 more sockets, chips and power sold
+    separately, the mk VI next month (THE DECK, docs/DECK.md).
+  - **CHIP OF THE MONTH CLUB:** a new chip a month, you don't choose, "it might be legendary*" (*a common, needing 3
+    power; you have 2). Cancelling is by fax.
 
 The ad box and two ads: **SPONSORED STORIES** (chumbox) and **VIRUSHIELD PRO** (antivirus, two screens). Adding an ad = its
 screens in `dist/data/ads.js` (30 wide, up to 18 lines; block letters with `adBig`). How often / when: `AD_CFG` in
