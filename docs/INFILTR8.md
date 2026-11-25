@@ -122,6 +122,88 @@ My pick: start with 1, since the choice on the corp node is the strongest idea. 
  +=======================+
 ```
 
+## Slotting it into a run: 10 ideas (Claude's take, 2026-11-24)
+Greg asked how INFILTR8 goes into the game, now the demo plays well. These are the five places above, checked
+against what the demo has become, plus new ones. Not decided.
+
+**The rule for failing (all 10 use it):**
+- INT is the run's INT. You go in with what you have and come out with what's left. No separate health.
+- **INT 0 inside is a real death**, the same as in a corp, and the 1UP works the same way. So a heist is a real risk
+  without any new death rules.
+- **BUSTED:** the backup clock or the way-out ALARM runs out and you're grabbed. Either way you're thrown out to the
+  map. You lose what you're carrying (the payload and the loot) but keep your INT and your kit. The run goes on.
+- **Walking out empty:** go back out your own door without the payload. You keep the loot you found and nothing else.
+- **Falling off the roof** stays the run ending (Greg's).
+
+1. **FORTY DOLLARS, the intro** (decided already). The demo's pieces fit the board's RULES:
+   - Rule 1: moving, the stick and tapping for info.
+   - Rule 2: a CAM and the ALERT meter.
+   - Rule 3: THE RING's SCANNER.
+   - Rule 4: SYSOP walking his rounds, a patrol you can't take down.
+
+   The payload goes *in*: USE at his desk drops the money. Then the way out has no alarm, and the challenge is not
+   being seen at all. Reward: INFILTR8 unlocked. The MEDIX basement scene (BACKLOG) can foreshadow it.
+2. **THE BACK DOOR, a rest stop on the map** (`[▼]`, the old idea 3). It's like THE PIER: a mini game in place of a
+   cache, optional, 1 to 2 floors.
+   - Rewards: CR, a gear pick and a chip rack.
+   - Failing: BUSTED and back to the map.
+   - The PIER already shows how a mini game slots in (`map.js` swaps a cache for a pier), so this is the cheapest real
+     way in. **The one to build first after the quest.**
+3. **INFILTR8 instead of BREACH on a corp** (idea 1, refined).
+   - Only some corps offer it: a door mark on the node, about 1 in 4, seeded.
+   - The floor count follows the corp's level: LV1-2 is 1 floor, LV3-4 is 2, LV5 is 3.
+   - The building is drawn in the corp's look, and its tell hides the payload's room.
+   - Winning: the corp counts as beaten, and you get the payload and the tell in the codex, but no boss mod.
+   - **New:** BUSTED doesn't end it. You're back at the node, and BREACH is still there, but they're expecting you:
+     +1 ICE a layer. So a failed sneak costs you something without killing the run.
+4. **THE INSIDE JOB, before a sector boss** (new). A side node next to the sector boss, the way THE FENCE sits there.
+   - Each thing you pull off inside takes something away from the boss fight: CAMS OFF makes one layer's ICE go
+     dead, the payload takes away the boss's trick, and a GHOST takes a layer away.
+   - The boss stays a BREACH, but the heist is how you soften it. This is the "blackmail" reward, aimed at the boss
+     that most needs it.
+5. **THE GETAWAY, after a boss** (new; the "way out" round 2 mockup, and the meat note about "a layer you were just
+   in").
+   - Beat a corp's boss and its vault opens for one floor, laid out on THE LAYER floor (as a layer, to the cell).
+   - The ICE you broke isn't there, and the alarm is already going: there's only a way-out half.
+   - Grab what you can, then get out. Optional, a few turns, a little extra loot. Every piece of it is built already.
+6. **THE THIEF'S STASH** (new). In a STICKY FINGERS sector, THE FENCE sells your stolen mods back. Now you can break
+   into its back room instead.
+   - The payload is your stolen mods, free.
+   - BUSTED: the FENCE won't deal with you this sector.
+   - It ties the mode to an anomaly that's already in the game.
+7. **A JOB on a sector card** (new; SECTOR_EVENTS.md).
+   - A sector event deals a JOB: "a vault in this sector. the payload is X." For example: a 1UP part, an exotic, a
+     crew member's file.
+   - One corp in the sector gets the INFILTR8 button for the job.
+   - This puts heists in a run only some of the time, so they stay special.
+8. **Crew heists** (idea 4: the quests). Each one gets a set floor, the way THE RING is set:
+   - **KLUDGE's SPARE PARTS:** the MUG off a sysadmin's desk.
+   - **MOTHER's THE FILE:** LEECH's office as a heist, not a boss layer.
+   - **BRICK's THAW**, new: a jailbreak. The payload is a person who follows you a step behind and can be seen. That
+     makes it an escort job.
+   - **The G0D.exe quest's** digging through corps could put a DIVINE letter in a vault.
+9. **THE JOB BOARD, a daily heist** (new). A heist from the title screen (or a post on THE BOARD): the same seed for
+   everyone that day, and a leaderboard. On the board:
+   - turns taken,
+   - GHOST or not,
+   - what you got out with.
+
+   Seed boards and greglytics are already there. It's also where people learn the mode with nothing at stake, and
+   where you'd test new floor types first.
+10. **The kit goes in THE DECK** (new; Loadouts in "Kit" below). The heist passives become a chip group in THE DECK, and
+    the loadouts become KIT chips, the way they're built already (`infp`, `infk`).
+    - You earn them by playing it: a first GHOST, a first roof getaway, 10 heists.
+    - What you slot is what you bring in, and the CHIP RACKS let you try ones you haven't earned yet.
+
+    This is the progression, so heists have a long-term point beyond one run.
+
+Saved for later: **secret subnets** (idea 5). These are SOLE.NET (the SHOE on a port), a cheat code from THE BYTE, and
+a crack in a boss layer. It's best once the mode is already familiar. **The ruins under a NUKEd corp** (idea 2) is
+close to THE GETAWAY, so it's folded into that one. A NUKE could open the same vault, dark, with its CAMs dead.
+
+**Order, if we go this way:** 1 (the quest), then 2 (the rest stop), then 10 (the deck, so it has a point), then 3 or
+5, then the rest.
+
 ## How a run inside plays
 - **Turn based.** Nothing moves until you do. Phone friendly, and it gives you time to think, like the layers do.
 - **The trace clock is turns.** `TURN 12/40`. At 40 you're found: the alarm goes and you have a few turns to get out
