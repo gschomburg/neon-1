@@ -71,7 +71,8 @@ comes after the corp.
 - It's SYSOP's demo world, so it's clean and small, his own floors. Each floor is one of THE BOARD'S RULES, on a sign
   at the door. DIALUP types tips between floors.
 - After the quest, it stays on the QUESTS tab (or in help) as **EPISODE 1**, to replay any time.
-- The loadout is set: GHOST's kit, so there's nothing to pick yet. Picking a kit comes after, at the deck.
+- The loadout is set: the GHOST loadout (the sneaky preset: LOOP, UNIFORM x2, SMOKE x2), so there's nothing to pick
+  yet. Picking a kit comes after, at the deck.
 - The rough floors are in "The training floors" below.
 
 ### Step 4: REGISTER (the real heist)
@@ -90,7 +91,7 @@ comes after the corp.
 - **The reverse payload:** you go in carrying the registration (an envelope, a quest item, in place of the payload).
   USE at the tray drops it. Nothing goes off, and no alarm starts. The way out is the hard part, because the job is to
   leave **unseen**:
-  - Out by your door, and nobody saw you: the GHOST ending.
+  - Out by your door, and nobody saw you: the GHOST ending (a "ghost" run: never seen).
   - Seen on the way out by anyone but SYSOP (a CAM, a GUARD): it still counts, but you get the other ending (see the
     cutscene).
   - Seen by SYSOP: BANNED, even with the envelope already dropped. He keeps the money and doesn't know who sent it.
