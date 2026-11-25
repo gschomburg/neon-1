@@ -1117,6 +1117,13 @@ or how far. The training counts only for its own feat, as the game's practice ru
     - It walks into you: -1 INT, and it's stunned 3 turns, as now. In those 3 turns TAKE DOWN is free, since you've
       already paid. Greg's version charges a second INT for it; with only 4 INT, that's half your bar for one patrol.
       That's the one call left to make.
+  - **Decided (Greg, 2026-11-25), built the same day:** Claude's take, with no second INT: a stunned one goes down
+    free. ACTIONS offers **TAKE DOWN ►** (the button reads KO ►) beside any patrol or guard that's up, with its cost
+    in the note; stepping into it does the same (`takeDown`). From the front: -1 INT, and it still goes down (in the
+    training it catches you, as before). A knocked-out one is a **z**, and tapping it shows its turns left. The
+    training's guard beat says ACTIONS: TAKE DOWN.
+  - **For the effects pass (Greg, 2026-11-25):** animate the z. A run of little z's drifting up inside the cell, maybe
+    flowing out of it a little.
 - **PIGEON NET** (Greg, 2026-11-25): "just a random thing", another name for a sneakernet (real: RFC 1149, IP over
   avian carriers). Greg likes calling something a PIGEON somewhere.
   - Claude's ideas, to pick from:

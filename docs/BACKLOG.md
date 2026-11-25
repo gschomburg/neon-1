@@ -693,6 +693,8 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   screens; the header menu button right-aligned?; the palette warnings (40 palettes; MOCHI MOCHI is hard to read,
   the user will probably change it).
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
+  - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, little z's drifting up in the cell and a little
+    out of it (docs/SNEAKERNET.md, the takedown notes).
 - **Effects on the beat** (the user, 2026-10-27): effects that land on the music's beat; subtle. (The beat clock is
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
