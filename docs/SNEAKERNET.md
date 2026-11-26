@@ -1382,6 +1382,23 @@ each, in this order: each one leans on the ones before it.
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
 
+### THE RING from the seed, and the break room's machines (Greg, 2026-11-26; built the same day)
+- **THE RING varies now** (`floorRing(seed)`, its own draws). The three rings stay; the rest comes from the seed:
+  - the way in on any side; each ring's doors on other sides than the ring outside it's (1 or 2 into the middle
+    ring), so you always walk round. The fire exit on another side; the stairs to THE ROOF far round the outer ring;
+    the stairs down in the core, far from its door.
+  - the patrol walks the middle ring (3 in 4) or the outer one, either way round; 1 CAM (2 about 1 in 3), in a corner
+    of any ring; the core's SCANNER spins (4 in 5) or is a wall SCANNER on the core's top or bottom wall.
+  - pillars (one or two of: the outer corners, the outer sides, the middle ring, the core, none), plants in corners,
+    a terminal in the outer wall (7 in 10), 1 to 3 loot caches (a rich one in the core half the time), a re-up, ducts
+    (7 in 10), a CARDBOARD BOX (half the time), a belt along the outer ring (1 in 5). Each only where every cell stays
+    reachable and the patrol's walk stays clear.
+  - The viewer's THE RING pick goes by the seed now (◄ ►, REROLL), and PLAY IT plays that seed with THE RING as F1.
+- **The break room's VENDING and COFFEE are set in its walls,** as a terminal is (they crowded the table). Both block
+  sight now (COFFEE used to be see-through). THE MALL's VENDING moved into the shops' wall too. Floors with a break
+  room come out a little different from before.
+- **The 777s** are slot machines: THE CASINO's rows (THE ARCADE uses the same 7 for its cabinets).
+
 ## For the merge: the tools come too (Greg, 2026-11-26)
 - When SNEAKERNET moves into NEON proper, some of its dev tools move with it:
   - **The floor viewer** (the demo's dev panel, `dist/lab/sneakernet.html`): useful. It goes into the neon editor

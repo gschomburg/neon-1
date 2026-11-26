@@ -10,7 +10,7 @@
 /* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Lives in dist/lab/ (uploaded with the game, not linked
    from it) so it can load the game's palettes (data/palettes.js, engine/core.js) and effects (engine/fx.js); nothing else. The real screen: the
    game's 36 x 38 grid (docs/LAYOUT.md), the 23 board rows are the floor, the tray rows hold the d-pad. Floors: F1 is
-   THE RING (by hand), F2 and F3 come from the seed (rooms, halls, ducts). Turn based: you step, they step. Notes:
+   generated, or 1 run in 4 THE RING (its rings fixed, what's in them from the seed); F2 and F3 come from the seed (rooms, halls, ducts). Turn based: you step, they step. Notes:
    docs/SNEAKERNET.md; the mockups: sneakernet.html, sneakernet_v2.html. */
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -254,15 +254,16 @@ const T = {
   // beside them. The machines (VENDING, COFFEE) and the TERMINAL in its wall still stop you.)
   'L': { walk: 1, see: 1, station: 1 }, 'R': { walk: 1, see: 1, station: 1 }, 'B': { walk: 1, see: 1, station: 1 },
   'Q': { walk: 1, see: 1, station: 1 },   // (a CHIP RACK: a passive to add, Greg 2026-11-24)
-  // (the set pieces' things, 2026-11-24: a vending machine and a coffee machine (THE BREAK ROOM), a sticky note (the
+  // (the set pieces' things, 2026-11-24: a vending machine and a coffee machine (THE BREAK ROOM: both set in its wall
+  // since 2026-11-26, so neither sees through), a sticky note (the
   // CAPTCHA DOOR's answer), junk (THE TRASH: low cover), the hoverpad (THE ROOF: stand on it))
-  'V': { walk: 0, see: 0, station: 1 }, 'C': { walk: 0, see: 1, station: 1 }, 'N': { walk: 0, see: 1, station: 1 }, 'j': { walk: 0, see: 1, low: 1 }, 'H': { walk: 1, see: 1 }, 'w': { walk: 0, see: 1 }, 'o': { walk: 0, see: 1 }, 's': { walk: 0, see: 1, low: 1 }, 'u': { walk: 0, see: 0 }, 'm': { walk: 0, see: 0 },
+  'V': { walk: 0, see: 0, station: 1 }, 'C': { walk: 0, see: 0, station: 1 }, 'N': { walk: 0, see: 1, station: 1 }, 'j': { walk: 0, see: 1, low: 1 }, 'H': { walk: 1, see: 1 }, 'w': { walk: 0, see: 1 }, 'o': { walk: 0, see: 1 }, 's': { walk: 0, see: 1, low: 1 }, 'u': { walk: 0, see: 0 }, 'm': { walk: 0, see: 0 },
   // (the set floors, 2026-11-25: a sign in a wall, a rule to tap and read; an AFK avatar, idle since 1999: in the way,
   // but nothing to it)
   'I': { walk: 0, see: 0 }, 'A': { walk: 0, see: 1 },
   'S': { walk: 1, see: 1, station: 1 },   // (a SUPPLY DROP: gear to take, EPISODE 1. Walk over it, as a cache)
 };
-const WALLISH = '#+EFTI';   // what joins up into box-drawn walls (a terminal's in a wall now, and a set floor's signs; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
+const WALLISH = '#+EFTIVC';   // what joins up into box-drawn walls (a terminal's in a wall now, the break room's machines, and a set floor's signs; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
 const INFO = {
   '#': ['WALL', 'it blocks you, and what sees.'], '.': ['FLOOR', ''], '+': ['A DOOR', 'closed: blocks sight. step in to open.'],
   '<': ['STAIRS UP', 'USE: up a floor.'], '>': ['STAIRS DOWN', 'USE: down a floor.'], 'E': ['THE WAY IN', 'your door. leave by it: a clean job.'],
@@ -318,7 +319,7 @@ const litAt = (f, x, y) => !(f.powerOff > 0) && (f.litAll || (f.lit && f.lit.has
 // in an outside wall.
 const RING_CHANCE = 0.25;
 function floorOne(seed) {
-  const r = rngFrom(hashStr(seed + ':f1')); if (r() < RING_CHANCE) return floorRing();
+  const r = rngFrom(hashStr(seed + ':f1')), roll = r(); if (ringPick || roll < RING_CHANCE) return floorRing(seed);
   const f = floorGen(seed, 1, false), u = f.up, rooms = f.rooms || [];
   set(f, u.x, u.y, 'E');
   const st = D4.map(([i, j]) => [u.x + i, u.y + j]).find(([x, y]) => at(f, x, y) === '.') || [u.x, u.y]; f.start = { x: st[0], y: st[1] }; delete f.up;
@@ -341,29 +342,93 @@ function secondPayload(seed, f) {
   const far = f.up ? (([x, y]) => Math.abs(x - f.up.x) + Math.abs(y - f.up.y)) : () => 0, best = cells.sort((a, b) => far(b) - far(a)).slice(0, 6), [x, y] = best[Math.floor(r() * best.length)];
   f.payload = { x, y }; f.payload2 = true;
 }
-function floorRing() {
-  const f = newFloor('THE RING'); f.litAll = true;
-  box(f, 1, 0, 34, 23); box(f, 5, 3, 26, 17); box(f, 10, 6, 16, 11);   // the outer ring, the middle ring, the core
-  set(f, 17, 22, 'E');            // the way in, bottom
-  set(f, 5, 11, '+');             // middle ring: its door on the left
-  set(f, 30, 6, '+');             // ...and one on the right, high
-  set(f, 17, 6, '+');             // core: its door on top
-  set(f, 34, 3, 'F');             // the fire exit, the outer ring's top right
-  set(f, 12, 10, '>');            // the stairs down, in the core
-  f.down = { x: 12, y: 10 };
-  set(f, 32, 20, '<');            // the stairs up to THE ROOF, the outer ring's bottom right (f.roofAt: not f.up, which is where you come down to)
-  f.roofAt = { x: 32, y: 20 };
-  f.start = { x: 17, y: 21 };
-  set(f, 9, 2, 'p'); set(f, 26, 2, 'p'); set(f, 9, 20, 'p'); set(f, 26, 20, 'p');   // pillars in the outer ring
-  f.arm = { x: 18, y: 11, dir: 0 };
-  f.cams.push(cam(f, 2, 1, 0.35));   // the outer ring's top left corner, looking along the top
-  // the patrol walks the middle ring, the other way round
-  const loop = [];
-  for (let x = 7; x <= 28; x++) loop.push([x, 5]);
-  for (let y = 6; y <= 17; y++) loop.push([28, y]);
-  for (let x = 27; x >= 7; x--) loop.push([x, 17]);
-  for (let y = 16; y >= 6; y--) loop.push([7, y]);
+// THE RING from the seed (Greg, 2026-11-26): the same three rings, but what's in them varies. Its own draws (':ring').
+//   - the way in on any side; each ring's doors on other sides than the one outside it (1 or 2 into the middle ring),
+//     so you always walk round. The fire exit on another side; the stairs to THE ROOF far round the outer ring; the
+//     stairs down in the core, far from its door.
+//   - the patrol walks the middle ring (3 in 4) or the outer one, either way round. 1 CAM (now and then 2), in a corner
+//     of any ring. The core's SCANNER spins (4 in 5) or is a wall SCANNER sliding along its top or bottom wall.
+//   - pillars (corners, sides, the middle ring, the core, or none), plants in corners, a terminal in the outer wall,
+//     1 to 3 loot caches (a rich one in the core now and then), a re-up, ducts, a CARDBOARD BOX, now and then a belt
+//     along the outer ring. Each thing only where it leaves every cell reachable and the patrol's walk clear.
+// ringPick: the viewer's PLAY IT forces F1 to be THE RING for that seed.
+let ringPick = false;
+function floorRing(seed = 'RING') {
+  const r = rngFrom(hashStr(seed + ':ring')), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = a => a[Math.floor(r() * a.length)];
+  const f = newFloor('THE RING'); f.litAll = true; f.stations = new Map(); f.belts = []; f.beltAt = new Map(); f.beltPhase = 0; f.beltR = rngFrom(hashStr(seed + ':belts:1'));
+  const OUT = [1, 0, 34, 23], MID = [5, 3, 26, 17], CORE = [10, 6, 16, 11];   // the outer ring, the middle ring, the core (x, y, w, h: walls in)
+  box(f, ...OUT); box(f, ...MID); box(f, ...CORE);
+  const SIDES = ['n', 's', 'e', 'w'], STEP = { n: [0, 1], s: [0, -1], e: [-1, 0], w: [1, 0] };   // (STEP: from a door, inward)
+  // the cells of a box's wall on one side, m in from its corners
+  const along = ([x, y, w, h], s, m) => { const out = []; if (s === 'n' || s === 's') for (let i = x + m; i <= x + w - 1 - m; i++) out.push([i, s === 'n' ? y : y + h - 1]); else for (let j = y + m; j <= y + h - 1 - m; j++) out.push([s === 'w' ? x : x + w - 1, j]); return out; };
+  const inBox = ([x, y, w, h], cx, cy) => cx > x && cx < x + w - 1 && cy > y && cy < y + h - 1;
+  // the doors
+  const eSide = pick(SIDES), e = pick(along(OUT, eSide, 4)); set(f, e[0], e[1], 'E'); f.start = { x: e[0] + STEP[eSide][0], y: e[1] + STEP[eSide][1] };
+  const midSides = shuffled(SIDES.filter(s => s !== eSide), r).slice(0, r() < 0.5 ? 2 : 1);
+  for (const s of midSides) { const d = pick(along(MID, s, 3)); set(f, d[0], d[1], '+'); }
+  const coreSide = pick(SIDES.filter(s => !midSides.includes(s))), cd = pick(along(CORE, coreSide, 3)); set(f, cd[0], cd[1], '+');
+  // the rings as rooms (their floor), for the stations, the ducts and the viewer's labels
+  const ringRoom = (test, label, role) => { const cells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(f, x, y) === '.' && test(x, y)) cells.push([x, y]);
+    const o = { cells, set: new Set(cells.map(c => c + '')), label, role, shape: 'ring', x: 0, y: 0, w: 0, h: 0 }; let best = 1e9;
+    for (const [x, y] of cells) { const d = Math.hypot(x - 18, (y - 11) * 2); if (d < best) { best = d; o.mid = { x, y }; } } o.cx = o.mid.x; o.cy = o.mid.y; return o; };
+  const outer = ringRoom((x, y) => inBox(OUT, x, y) && !inBox(MID, x, y) && !(x >= 5 && x <= 30 && y >= 3 && y <= 19), 'outer ring', 'start');
+  const middle = ringRoom((x, y) => inBox(MID, x, y) && !(x >= 10 && x <= 25 && y >= 6 && y <= 16), 'middle ring', 'way');
+  const core = ringRoom((x, y) => inBox(CORE, x, y), 'the core', 'goal');
+  const rooms = [outer, middle, core]; for (const o of rooms) o.doors = roomDoors(f, o);
+  // the core's SCANNER: spinning in the middle, or (1 in 5) a wall one on a core wall without the door
+  const wsSide = r() < 0.2 ? pick(['n', 's'].filter(s => s !== coreSide)) : null;
+  if (wsSide) { const y = wsSide === 'n' ? 6 : 16; f.wscans = [{ ax: 'x', x: ri(12, 23), y, lo: 11, hi: 24, d: r() < 0.5 ? 1 : -1, bx: 0, by: wsSide === 'n' ? 1 : -1 }]; }
+  else { set(f, 18, 11, 'p'); f.arm = { x: 18, y: 11, dir: ri(0, 7) }; }
+  // the stairs down: the core, far from its door, off the SCANNER's pivot
+  { const dd = bfs(f, cd[0], cd[1]), opts = core.cells.filter(([x, y]) => at(f, x, y) === '.' && Math.abs(x - 18) + Math.abs(y - 11) > 2).sort((a, b) => dd[b[1]][b[0]] - dd[a[1]][a[0]]).slice(0, 8), [x, y] = pick(opts);
+    set(f, x, y, '>'); f.down = { x, y }; }
+  // the fire exit: another side of the outer wall
+  const fs = pick(SIDES.filter(s => s !== eSide)), fe = pick(along(OUT, fs, 4)); set(f, fe[0], fe[1], 'F');
+  // the patrol's walk (a loop round the middle of its ring), from the far side of it, either way round
+  const loopRect = (x0, y0, x1, y1) => { const p = []; for (let x = x0; x <= x1; x++) p.push([x, y0]); for (let y = y0 + 1; y <= y1; y++) p.push([x1, y]); for (let x = x1 - 1; x >= x0; x--) p.push([x, y1]); for (let y = y1 - 1; y > y0; y--) p.push([x0, y]); return p; };
+  f.ringPatrol = r() < 0.75 ? 'middle' : 'outer';
+  let loop = f.ringPatrol === 'middle' ? loopRect(7, 5, 28, 17) : loopRect(3, 2, 32, 20);
+  if (r() < 0.5) loop.reverse();
+  { const far = loop.reduce((bi, c, i) => Math.abs(c[0] - f.start.x) + Math.abs(c[1] - f.start.y) > Math.abs(loop[bi][0] - f.start.x) + Math.abs(loop[bi][1] - f.start.y) ? i : bi, 0); loop = loop.slice(far).concat(loop.slice(0, far)); }
+  const onLoop = new Set(loop.map(c => c + ''));
+  const byWay = (x, y) => D4.some(([i, j]) => '+EF<>'.includes(at(f, x + i, y + j)));
+  const free = (x, y) => at(f, x, y) === '.' && !onLoop.has(x + ',' + y) && !byWay(x, y) && !(x === f.start.x && y === f.start.y);
+  const allJoined = () => { const d = bfs(f, f.start.x, f.start.y); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (T[at(f, x, y)].walk && !d[y][x]) return false; return true; };
+  const put = (x, y, c) => { if (!free(x, y)) return false; set(f, x, y, c); if (allJoined()) return true; set(f, x, y, '.'); return false; };
+  // a belt now and then (1 in 5): along the outer ring's top or bottom, by the outer wall, on a side with no way out in it
+  const beltSides = ['n', 's'].filter(s => s !== eSide && s !== fs);
+  if (beltSides.length && r() < 0.2) {
+    const y = pick(beltSides) === 'n' ? 1 : 21, len = ri(12, 18), x0 = ri(4, 31 - len), cells = [];
+    for (let x = x0; x < x0 + len; x++) cells.push([x, y]);
+    if (r() < 0.5) cells.reverse();
+    if (cells.every(([x, y]) => free(x, y))) { const b = { cells }; cells.forEach(([x, y], i) => { set(f, x, y, 'b'); f.beltAt.set(x + ',' + y, { b, i }); });
+      for (let i = 2; i < cells.length - 2; i += 3 + ri(0, 1)) putCrate(f, cells[i][0], cells[i][1], r);
+      if (allJoined()) f.belts.push(b); else for (const [x, y] of cells) { set(f, x, y, '.'); f.beltAt.delete(x + ',' + y); } }
+  }
+  // the stairs up to THE ROOF: the outer ring, far round it from the way in (f.roofAt: not f.up, which is where you come down to)
+  { const d0 = bfs(f, f.start.x, f.start.y), opts = outer.cells.filter(([x, y]) => free(x, y)).sort((a, b) => d0[b[1]][b[0]] - d0[a[1]][a[0]]).slice(0, 12), [x, y] = pick(opts);
+    set(f, x, y, '<'); f.roofAt = { x, y }; }
   f.pats.push(pat(loop, true));
+  // the CAMs: a corner of a ring, looking along it (a core corner: at the core's middle)
+  const CAMS = [[2, 1, 0.35], [33, 1, Math.PI - 0.35], [2, 21, -0.35], [33, 21, 0.35 - Math.PI], [6, 4, 0.35], [29, 4, Math.PI - 0.35], [6, 18, -0.35], [29, 18, 0.35 - Math.PI],
+    ...[[11, 7], [24, 7], [11, 15], [24, 15]].map(([x, y]) => [x, y, Math.atan2((11 - y) * 2, 18 - x)])];
+  for (const [x, y, a] of shuffled(CAMS, r).filter(([x, y]) => free(x, y)).slice(0, r() < 0.35 ? 2 : 1)) f.cams.push(cam(f, x, y, a));
+  const camAt = (x, y) => f.cams.some(c => c.x === x && c.y === y);
+  // pillars: one of the layouts, each pillar only where it fits
+  const PILLARS = { corners: [[9, 2], [26, 2], [9, 20], [26, 20]], sides: [[18, 2], [17, 20], [3, 11], [32, 11]], middle: [[8, 8], [8, 14], [27, 8], [27, 14]], core: [[13, 9], [22, 9], [13, 13], [22, 13]], none: [] };
+  for (const k of shuffled(Object.keys(PILLARS), r).slice(0, r() < 0.3 ? 2 : 1)) for (const [x, y] of PILLARS[k]) if (!camAt(x, y)) put(x, y, 'p');
+  // plants: in the rings' corners (a cell with walls on two sides)
+  { const corners = shuffled([outer, middle].flatMap(o => o.cells).filter(([x, y]) => free(x, y) && !camAt(x, y) && D4.filter(([i, j]) => at(f, x + i, y + j) === '#').length >= 2), r);
+    for (const [x, y] of corners.slice(0, ri(2, 6))) put(x, y, 'g'); }
+  // the stations: a terminal in the outer wall (it has nothing behind it), loot, a re-up
+  if (r() < 0.7) { const s = wallSpots(f, outer).filter(([x, y]) => !byWay(x, y)); if (s.length) { const [x, y] = pick(s); set(f, x, y, 'T'); f.stations.set(x + ',' + y, { kind: 'T', used: false }); } }
+  for (let k = 0, n = ri(1, 3); k < n; k++) wallStation(f, pick([outer, middle]), 'L', r);
+  if (r() < 0.5) wallStation(f, core, 'L', r, { rich: true });
+  if (r() < 0.4) wallStation(f, pick([outer, middle]), 'R', r);
+  // ducts (ring to ring), and a CARDBOARD BOX now and then
+  if (r() < 0.7) ducts(f, rooms, r, ri(1, 2), null);
+  if (r() < 0.5) placeBoxes(f, rooms, [], seed);
+  f.rooms = rooms; f.roomOf = new Map(); for (const o of rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
   return f;
 }
 
@@ -477,7 +542,7 @@ function floorMall() {
     rooms: [['the atrium', 6, 6, 29, 21], ['maintenance', 14, 1, 22, 6], ['the food court', 1, 10, 6, 17], ['the shops', 29, 8, 35, 19]],
     dark: [[2, 11, 5, 16]],
     signs: [[14, 21, 'WELCOME TO OFFICEVERSE!', 'the office of the future.'], [6, 12, 'THE FOOD COURT', 'UNDER CONSTRUCTION. opens 1996.'], [32, 8, 'SHOPS: OPEN 24/7', 'all sales final. since 1999.']],
-    stations: [[10, 6, 'T'], [2, 16, 'L'], [34, 9, 'V']],
+    stations: [[10, 6, 'T'], [2, 16, 'L'], [35, 9, 'V']],   // (the VENDING machine in the shops' wall, as the break rooms' are)
     cams: [[17, 7, Math.PI / 2]],
     guards: [[12, 12, 1, 0], [23, 13, -1, 0]],
     tiles: [[18, 4]],
@@ -1174,7 +1239,8 @@ function breakRoom(f, rooms, r, p = 0.35) {
   o.type = 'breakroom';
   const { x, y } = o.mid;
   for (const dx of [-1, 0, 1]) if (o.set.has((x + dx) + ',' + y) && at(f, x + dx, y) === '.' && D4.every(([i, j]) => o.set.has((x + dx + i) + ',' + (y + j)))) { set(f, x + dx, y, '='); if (!roomJoined(f, o)) set(f, x + dx, y, '.'); }
-  wallStation(f, o, 'V', r); wallStation(f, o, 'C', r);
+  // the machines set in the wall, as a terminal (Greg, 2026-11-26: on the floor, with the table, the room was crowded)
+  for (const k of ['V', 'C']) { const s = wallSpots(f, o); if (s.length) { const [x, y] = s[Math.floor(r() * s.length)]; set(f, x, y, k); (f.stations = f.stations || new Map()).set(x + ',' + y, { kind: k, used: false }); } }
 }
 // THE CEO'S OFFICE (Greg, 2026-11-24): a side room (one door), the best loot cache (rich finds), a big desk, a plant;
 // a CAM inside, watching it (placed with the others: ceoCam). About 1 floor in 4 (B.ceo).
@@ -4170,7 +4236,7 @@ function roomSheet(seed, key, count = 'auto') {
     og('ROOMS', Object.keys(ROOM_TYPES).filter(k => !NOT.includes(k) && VIEW_ROOMS[k]).map(k => ['room:' + k, 'ROOM: ' + ROOM_TYPES[k][0]])) +
     og('SHAPES', Object.keys(VIEW_SHAPES).map(k => ['shape:' + k, 'SHAPE: ' + k])); }
 function viewerShow() {
-  const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v] || (v === 'ring' ? floorRing : null);   // (a set floor: the same every time, no seed)
+  const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
   const rk = /^(room|shape):/.test(v) ? v : null;   // (the room viewer)
   $('v-title').textContent = rk ? 'ROOM VIEWER' : 'FLOOR VIEWER'; $('v-count').hidden = !rk; $('v-bld').hidden = !!rk || v === 'ring' || v === 'layer' || v === 'mazeb'; $('v-play').disabled = !!rk;
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
@@ -4178,11 +4244,12 @@ function viewerShow() {
   let fl;
   if (rk) fl = roomSheet(seed, rk, $('v-count').value);
   else if (setF) fl = setF();
+  else if (v === 'ring') fl = floorRing(seed);
   else if (v === 'layer' || v === 'mazeb') {   // (as a run with that building picks it: PLAY IT sets the building, so the same seed is the same floor)
     const was = buildingPick; buildingPick = v === 'layer' ? 'layer' : 'maze';
     try { fl = v === 'layer' ? floorGen(seed, 3, true) : floorGen(seed, 2, false); } finally { buildingPick = was; }
   } else fl = n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3);
-  if (!setF && !rk && (n === 2 || v === 'mazeb')) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
+  if (!setF && !rk && v !== 'ring' && (n === 2 || v === 'mazeb')) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));
@@ -4193,8 +4260,9 @@ function viewerShow() {
     $('v-prev').disabled = V.i === 0; return;
   }
   if (v === 'ring') {
-    $('v-cap').innerHTML = '<b>THE RING</b> · set by hand: F1, 1 run in 4 · cams ' + fl.cams.length + ' · patrols ' + fl.pats.length + ' · a spinning SCANNER in the core · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
-    $('v-prev').disabled = true; return;
+    $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · <b>THE RING</b> (F1, 1 run in 4) · cams ' + fl.cams.length + ' · the patrol: the ' + fl.ringPatrol + ' ring' +
+      ' · ' + (fl.arm ? 'a spinning SCANNER' : 'a wall SCANNER') + ' · stations ' + fl.stations.size + ' · ducts ' + fl.ducts.length + (fl.belts.length ? ' · a belt' : '') + ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
+    $('v-prev').disabled = V.i === 0; return;
   }
   if (setF) {
     $('v-cap').innerHTML = '<b>' + fl.name + '</b> · set by hand: the same every time · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · units ' + fl.pats.length +
@@ -4230,7 +4298,7 @@ $('v-labels').addEventListener('click', toggleLabels);
 $('v-labels').textContent = V.labels ? 'LABELS ON' : 'LABELS OFF';
 $('v-count').addEventListener('change', viewerShow);
 $('v-play').addEventListener('click', () => { const v = $('v-floor').value, n = +v; closeViewer();
-  if (v === 'ring') { let sd; do sd = newSeed(); while (rngFrom(hashStr(sd + ':f1'))() >= RING_CHANCE); newRun(sd); return; }   // (a seed whose F1 is THE RING)
+  if (v === 'ring') { ringPick = true; try { newRun(V.seeds[V.i]); } finally { ringPick = false; } return; }   // (that seed, its F1 THE RING)
   if (v === 'layer' || v === 'mazeb') { setBuilding(v === 'layer' ? 'layer' : 'maze', false); newRun(V.seeds[V.i]); goFloor(v === 'layer' ? 2 : 1); return; }
   if (SET_FLOORS[v]) { newRun(v.startsWith('ep1') ? 'TRAINING' : 'BBS'); if (v === 'ep1b' || v === 'office') goFloor(1); return; }   // (a set floor: its run, on that floor)
   newRun(V.seeds[V.i]); if (n === 4) goRoof(); else goFloor(n - 1); });   // (4: THE ROOF)
@@ -4246,7 +4314,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>
