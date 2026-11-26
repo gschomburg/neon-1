@@ -83,6 +83,9 @@ const driver = `<script>
         if (!l2) done = true;
       }
       if (!done) out.fails.push('grapple: no seed with THE TRASH and a chute above'); }
+    // LOADING SCREEN (Greg, 2026-11-26): every stairs is a live camera; F2's stairs down are in view from its stairs up
+    for (const on of [true, false]) { D.newRun('LABLOAD'); D.pickLoadout(); D.goFloor(1); D.givePassives(on ? ['NPW'] : []); const f = D.S.floors[1];
+      if (!!D.S.vis[f.down.y][f.down.x] !== on) out.fails.push('loading screen ' + (on ? 'on: the stairs down out of view' : 'off: the stairs down in view')); }
     // GLITCH: a PRESSURE TILE doesn't feel you (no ALERT, still armed); without it, it clicks
     for (const g of [true, false]) { D.newRun('LABTILE'); D.pickLoadout(); D.givePassives(g ? ['NPK'] : []); const f = D.S.floors[D.S.fi];
       const d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => f.t[D.S.y + j] && f.t[D.S.y + j][D.S.x + i] === '.');

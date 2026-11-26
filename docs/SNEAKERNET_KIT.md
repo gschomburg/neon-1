@@ -356,7 +356,7 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **EARS is PAGER now** (a skill, Greg 2026-11-25): it beeps when someone shows up. A unit that spawns (the
   reinforcements), walks onto your floor or wakes up (a takedown, DARTS) shows in its colors for 1 turn, wherever it
   is, then greys out where it was, as with a FLARE. It ties to the new way out. Nothing else does it: WIRETAP is live
-  but near, TAGGED follows the ones you pick, LOADING SCREEN is the whole floor once as you arrive. (The demo's "a
+  but near, TAGGED follows the ones you pick, LOADING SCREEN is the whole floor once as you arrive (and since 2026-11-26, the rooms with stairs live, as cameras). (The demo's "a
   PATROL comes to." only says so if you can see it.) The name is from the BEEPER note. Not built: the demo's NP9 is
   still the old EARS.
 - **ECHO takes the near sense** (Greg): as well as the floor's outlines, patrols within 5 cells show through walls,
