@@ -1158,6 +1158,8 @@ each, in this order: each one leans on the ones before it.
       maps).
   - **VENDING and COFFEE** (Greg): no credits to spend in here any more. They're ROOT's now (SECURITY's first skill):
     with it, free, once each machine; without it, locked.
+  - **ROOT runs a belt backwards** (Greg, 2026-11-26, as the machines): on or by a belt, ACTIONS: REVERSE BELT, that
+    belt, a turn, as often as you like. The terminal's REVERSE BELTS (FACILITIES) still does every belt on the floor.
 
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a

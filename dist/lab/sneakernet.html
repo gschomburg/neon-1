@@ -942,6 +942,8 @@ function moreRooms(f, rooms, rr, bk) {
   placeScanners(f, rooms, rr, bk);   // (batch M2, M3)
 }
 const JBOX_CHANCE = 0.4;
+// one belt the other way (ROOT, beside it; the terminal's REVERSE BELTS does every belt on the floor)
+function reverseBelt(f, b) { b.cells.reverse(); b.cells.forEach(([x, y], i) => f.beltAt.set(x + ',' + y, { b, i })); say('ROOT: the belt hums, stops, and runs the other way.', C.accent); tick(); look(); draw(); }
 // SET ROOMS (Greg, 2026-11-25; batch M4): not whole floors, a room that's always the same shape and the same things,
 // stamped into a room with space for all of it (every cell of it on the room's plain floor), and only if the room
 // stays whole. One a floor, now and then. In a layout: '.' floor (it must be clear), and the tiles; 'L' a LOOT CACHE.
@@ -1498,7 +1500,7 @@ const SNK_ITEMS = {
 // NPF ROOTKIT, stationMenu; NPG LONG ARM, draw (the info card's GRAB).
 const SNK_CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],
-  NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1. and the BREAK ROOM\'s machines work for you, free: VENDING and COFFEE, once each.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
+  NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1. and the BREAK ROOM\'s machines work for you, free: VENDING and COFFEE, once each. and a belt by you runs backwards when you say.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
   NP3: ['HEAVY HANDS I', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30.', ['[#]', 'HVY'], 'takedowns: 60 turns.', { ko: 60 }],
   NP4: ['SPRINTER', 'snkp', 'rare', 1, 'every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'every 2nd step free.', { free: 2 }],
   // (the rest: Greg's ideas, 2026-11-24)
@@ -3081,6 +3083,8 @@ function actions() {
   if (pass('NPZ') && !f.spamUsed && !S.inDuct && !S.training) out.push(['SPAM', 'once a floor: fake @s all over it, ' + pass('NPZ').turns + ' turns', () => spam(f), 'SPAM']);
   // SOCK PUPPET (batch H7): the last one you knocked out, while it's out, on any floor
   if (pass('NP0') && S.lastKO && !S.lastKO.p.dead && S.lastKO.p.ko > 0 && !S.inDuct && !S.onRoof && !S.training) out.push(['SOCK PUPPET', 'swap with the ' + unitName(S.lastKO.p) + ' you knocked out' + (S.lastKO.fi !== S.fi ? ' (F' + (S.lastKO.fi + 1) + ')' : ''), sockPuppet, 'SWAP']);
+  // ROOT (Greg, 2026-11-26, as the machines): on or by a belt, run it the other way (that belt; a turn; any number of times)
+  if (pass('NP2') && !S.inDuct && f.beltAt) { const b = [[0, 0], ...D4].map(([i, j]) => f.beltAt.get((S.x + i) + ',' + (S.y + j))).find(Boolean); if (b) out.push(['REVERSE BELT', 'ROOT: this belt runs the other way', () => reverseBelt(f, b.b), 'REVERSE']); }
   // KNOCK (batch G1): beside a wall, anyone; the patrols near come to look (LOUD KNOCK: farther)
   if (!S.training && D4.some(([i, j]) => at(f, S.x + i, S.y + j) === '#')) out.push(['KNOCK', 'on the wall: the patrols near come to look', () => knock(f, S.x, S.y), 'KNOCK']);
   // LOCKPICK (batch G3): a locked door or a CAPTCHA DOOR beside you, 3 turns
