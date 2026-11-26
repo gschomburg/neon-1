@@ -395,8 +395,18 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **GEAR LVL 2 is an auto unlock,** not a buy (Greg): it comes by itself once you have what it's wired to. QUIET:
   NIGHT EYES and KEYHOLE (the LOOP and ECHO trees). LOUD: DECOY LOOT and HEAVY HANDS II. Maybe by a level in a tree
   instead of particular nodes.
-- **Gear unlocks as you go down a tree** (Greg's idea, 2026-11-25): you don't get every gear at once. Claude's take,
-  to pick from:
+- **Decided (Greg, 2026-11-25): gear unlocks in 2 steps a tree at most, no more.** There's already a lot to buy and
+  keep track of. **Your first buy in a tree** unlocks its gear for your loadout; **your second buy in it, any node,**
+  unlocks its stronger gear. No gear nodes on the tree: it's just the rule. The everyone gear is unlocked from the
+  start. Claude's split, to check:
+  - **Everyone:** FLARE, NOISE, MED KIT.
+  - **LOOP:** SMOKE, UNIFORM, HOLO DECOY; then CLOAK.
+  - **ECHO:** FLEA; then BUG.
+  - **SECURITY:** JAMMER; then EMP.
+  - **HEAD START:** ADRENALINE, GRAPPLE; then ROPE, BEACON.
+  - **TOUGH:** DARTS, BLINDER, SNARE; then DRILL, CHARGE (was FRAG).
+- (Before that) **Gear unlocks as you go down a tree** (Greg's idea, 2026-11-25): you don't get every gear at once.
+  Claude's first take, staggered (dropped: too much to track):
   - Everyone starts with FLARE, NOISE and MED KIT.
   - **LOOP** (hiding): SMOKE, then UNIFORM, then CLOAK; HOLO DECOY.
   - **ECHO** (seeing): FLEA, then BUG.
