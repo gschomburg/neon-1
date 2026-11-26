@@ -1159,6 +1159,12 @@ each, in this order: each one leans on the ones before it.
 - [x] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev
   button for REP.
 - [~] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`.
+  - **Round 2 (Greg, 2026-11-26):** he liked 2 (THE WEB: the most its own thing) and 4 (THE CHIP RACK: compressed and
+    it still works). `docs/mockups/skilltree_ui_v2.html`: four takes on THE WEB, scrolling both ways (A THE BOARD, the
+    deck's circuit board; B THE SKY, constellations; C THE LINES, a subway map; D THE SPREAD, the deck's cards), and
+    one far out (E THE TOWER: a 3D wireframe tower in OFFICEVERSE 3D, a tree on each face). Greg's note on round 1:
+    the web's links slid against its nodes as it scrolled (each placed from the scroll, rounded on its own); in round 2
+    each layout is drawn once on a sheet and the view moves by whole cells. Rounded corners and ╱ ╲ in the links.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
