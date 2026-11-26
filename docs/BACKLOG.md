@@ -698,6 +698,10 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   - SNEAKERNET's ECHO (Greg, 2026-11-26): its letters (the run's seed, in the walls) can read as real things (a T,
     a J, a dim G). They're tinted toward the accent now. For this pass: maybe a sweep, top to bottom every ~2s,
     that swaps the characters as it goes, in the style of NEON's glitch effects.
+  - SNEAKERNET's DRILL (Greg, 2026-11-26): its own effect, not the shared `boom()` ring (KNOCK, NOISE, EMP and the
+    CHARGE use that too; it also marks the noise the HEAVY and the WATCHDOG go to, so keep that call). Greg's picture:
+    a thin beam like the SCANNER's, reaching out one tile at a time along the cut, then it suddenly blows out into
+    block tiles (`░▒▓█`), with some tile-explosion bits and maybe a little screen shake. "It should be pretty cool."
 - **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
   happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
   kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").
