@@ -1343,6 +1343,8 @@ function spotTiles(f) {   // (look(): within 3, or a FLARE)
 }
 function stepTile(f) {
   const t = !S.inDuct && f.ptiles && f.ptiles.get(S.x + ',' + S.y); if (!t || !t.armed) return;
+  // GLITCH (Greg, 2026-11-26): the security system doesn't see you, tiles neither. It stays armed; you know where it is now
+  if (pass('NPK')) { if (!t.glitched) say('GLITCH: a PRESSURE TILE. it doesn\'t feel a thing.', C.rare); t.glitched = true; t.known = true; return; }
   t.armed = false; t.known = true;
   const d = bfs(f, S.x, S.y), p = f.pats.filter(p => !p.dead && !(p.ko > 0) && !(p.blind > 0) && !p.leave && d[p.y][p.x]).sort((a, b) => d[a.y][a.x] - d[b.y][b.x])[0];
   if (p) { p.chase = Math.max(10, d[p.y][p.x] + 4); p.lx = S.x; p.ly = S.y; }
@@ -1701,7 +1703,7 @@ const SNK_CHIPS = {
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
   NPI: ['STILL', 'snkp', 'rare', 1, 'wait 3 turns in a row, anywhere, and nothing sees you till you move.', ['[.]', 'STL'], 'wait 3: unseen.', { wait: 3 }],
   NPJ: ['SHADOW', 'snkp', 'rare', 1, 'in the dark, nothing sees you unless it\'s right next to you. and the lights die where you go: step into a lit room and it\'s dark for 6 turns.', ['[%]', 'SHD'], 'lit rooms go dark; seen up close.', { out: 6 }],
-  NPK: ['GLITCH', 'snkp', 'rare', 1, 'CAMs never see you. patrols still do.', ['[/]', 'GLT'], 'CAMs can\'t see you.', {}],
+  NPK: ['GLITCH', 'snkp', 'rare', 1, 'CAMs never see you, and PRESSURE TILES don\'t feel you. patrols still do.', ['[/]', 'GLT'], 'CAMs and tiles miss you.', {}],
   // (Greg, meat notes 2026-11-25: batch B)
   NPL: ['MAGPIE', 'snkp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
   NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled characters, walls and floors, not what\'s in them. in a duct too. and patrols within 5 cells show through walls, dimmed.', ['[?]', 'ECH'], 'the floor\'s shape; near patrols.', { range: 5 }],

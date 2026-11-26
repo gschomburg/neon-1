@@ -36,7 +36,8 @@ Write notes under any item, on its **Notes:** line.
   NIGHT EYES, so you have to pick it: SHADOW was weak on its own, and this is strong, so it shouldn't come free.
   Notes:
   >> kit
-- **GLITCH** (NPK, rare, built): CAMs never see you. Patrols still do.
+- **GLITCH** (NPK, rare, built): CAMs never see you. Patrols still do. **And PRESSURE TILES don't feel you (Greg,
+  2026-11-26; built):** step on one and nothing happens (no ALERT, no patrol coming); it shows as found, and stays armed.
   Notes:
   >> kit pretty powerful
 - **SHADOW SUIT** (idea): in a cell no light falls on, CAMs past 4 cells don't see you. (Close to SHADOW now.)

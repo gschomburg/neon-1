@@ -42,6 +42,11 @@ const driver = `<script>
       if (f.t[c[1]][c[0]] !== 'X' || D.S.gear[0].n !== 1) out.fails.push('box tool: no box where you stood');
       const d = f.t.flatMap((row, y) => row.map((t, x) => [x, y, t])).find(([, , t]) => t === '+');
       if (d) { D.S.x = d[0]; D.S.y = d[1]; D.useGear('box'); if (f.t[d[1]][d[0]] !== '+' || D.S.gear[0].n !== 1) out.fails.push('box tool: a box on a door'); } }
+    // GLITCH: a PRESSURE TILE doesn't feel you (no ALERT, still armed); without it, it clicks
+    for (const g of [true, false]) { D.newRun('LABTILE'); D.pickLoadout(); D.givePassives(g ? ['NPK'] : []); const f = D.S.floors[D.S.fi];
+      const d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => f.t[D.S.y + j] && f.t[D.S.y + j][D.S.x + i] === '.');
+      const k = (D.S.x + d[0]) + ',' + (D.S.y + d[1]); f.ptiles = new Map([[k, { armed: true, known: false }]]); const h0 = D.S.heat || 0; D.act(d[0], d[1]);
+      const t = f.ptiles.get(k); if (g ? !t.armed || (D.S.heat || 0) > h0 : t.armed) out.fails.push('pressure tile ' + (g ? 'with' : 'without') + ' GLITCH: wrong'); }
     // SHADOW's blackout: stepped into a lit room, it's dark; 6 waits on, lit again
     for (const fi of [0, 1]) { let f, c;   // (F1, then F2; a few seeds till one has a lit room you're not in)
       for (let s = 0; s < 10 && !c; s++) { D.newRun('LABSHADOW' + s); D.pickLoadout(); if (fi) D.goFloor(fi); D.givePassives(['NPJ']); f = D.S.floors[D.S.fi];
