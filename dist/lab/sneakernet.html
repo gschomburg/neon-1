@@ -1704,8 +1704,8 @@ function exitNear(f, p) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[y][x] && 'FK<E'.includes(at(f, x, y)) && (!best || d[y][x] < d[best[1]][best[0]])) best = [x, y];
   return best;
 }
-const unitName = p => p.sysop ? 'SYSOP' : p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
-const unitGlyph = p => p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
+const unitName = p => p.heavy ? 'HEAVY' : p.dog ? 'WATCHDOG' : p.sysop ? 'SYSOP' : p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
+const unitGlyph = p => p.heavy ? 'Ħ' : p.dog ? 'd' : p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {
@@ -2485,6 +2485,35 @@ function backup(f) {
   if (f.trips > TRIP_MAX || !r) return say('the ALERT\'s run out. they\'re looking for you.', C.danger);
   const p = pat(r, false); p.beat = 0; f.pats.push(p); say('the ALERT\'s run out. backup is in.', C.danger);
 }
+// THE ALARM'S UNITS (Greg, 2026-11-25; batch M1). A HEAVY: you can't knock it out; it goes for the vault (where the
+// payload was) or the last noise it heard (f.noise, newer than it came in), so it's easy to get round; it sees as a
+// patrol and, seeing you, comes for you; catching you costs 2 INT. A WATCHDOG: 2 steps a turn along your trail
+// (f.trail, from where it picks it up: p.ti), easily led off: a noise within 14 and it goes to sniff it out for a few
+// turns; it bites (-1 INT) and can be taken down.
+const nearestTrail = (f, x, y) => { let best = 0, bd = Infinity; (f.trail || []).forEach(([a, b], i) => { const d = Math.abs(a - x) + Math.abs(b - y); if (d < bd) { bd = d; best = i; } }); return best; };
+function secUnit(f, p) {
+  const sees = !S.inDuct && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, seenRange(PAT_RANGE), S.x, S.y) && spotted(f, p, 'pat');
+  if (sees) { const fresh = !(p.chase > 0); p.chase = 8; p.lx = S.x; p.ly = S.y; S.quiet = 0; if (fresh) heatUp(f, 'a ' + unitName(p) + ' saw you.'); }
+  const heard = f.noise && f.noise.t >= (p.heardT || 0) && Math.hypot(f.noise.x - p.x, (f.noise.y - p.y) * 2) <= 28 ? f.noise : null;
+  const steps = p.dog ? 2 : 1;
+  for (let s = 0; s < steps; s++) {
+    let tx, ty;
+    if (p.chase > 0) { p.chase--; tx = p.lx; ty = p.ly; }
+    else if (heard && !(p.dog && p.sniff > 0 && p.sx === heard.x && p.sy === heard.y)) { tx = heard.x; ty = heard.y; if (p.x === tx && p.y === ty) { p.heardT = S.turn + 1; if (p.dog) { p.sniff = 4; p.sx = tx; p.sy = ty; } } }
+    else if (p.dog && p.sniff > 0) { p.sniff--; if (!p.sniff) { p.ti = nearestTrail(f, p.x, p.y); p.heardT = S.turn + 1; } break; }
+    else if (p.dog) { const tr = f.trail || []; while (p.ti < tr.length - 1 && tr[p.ti][0] === p.x && tr[p.ti][1] === p.y) p.ti++; const c = tr[Math.min(p.ti, tr.length - 1)] || [S.x, S.y]; tx = c[0]; ty = c[1]; }
+    else { const to = S.payAt && S.payAt.fi === S.fi ? S.payAt : f.down || f.up; tx = to.x; ty = to.y; }
+    if (tx == null || (p.x === tx && p.y === ty)) break;
+    const r = route(f, p.x, p.y, tx, ty); if (r && r.length > 1) patStep(f, p, r[1][0], r[1][1]); else break;
+    if (p.x === S.x && p.y === S.y && !S.inDuct) {
+      if (dodged()) { p.stun = 1; say('the ' + unitName(p) + ' lunges and misses. DODGE.', C.money); break; }
+      p.stun = 3; p.chase = 0;
+      if (p.heavy) { hurt('> the HEAVY slams you. -1 INT.'); if (!S.over) hurt('> the HEAVY slams you. -2 INT.'); }
+      else hurt('> the WATCHDOG bites. -1 INT.');
+      break;
+    }
+  }
+}
 // SECURITY (batch D): a patrol comes onto the floor by its way in (F1: your door; lower floors: the stairs from above)
 // and walks to where the job is (the vault floor: where the payload was; the others: the stairs down), there and
 // back, every turn with the ALARM up (hurry). At most REINF_MAX a floor. p.arrived: PAGER will show it (batch E).
@@ -2498,8 +2527,12 @@ function reinforce(f, pre = '') {
   let r = route(f, at0[0], at0[1], to.x, to.y);
   if (!r || r.length < 2) { const n = D4.map(([i, j]) => [at0[0] + i, at0[1] + j]).find(([x, y]) => T[at(f, x, y)].walk && !T[at(f, x, y)].duct); r = n ? [at0, n] : [at0]; }   // (nowhere to go: it paces)
   const p = pat(r, false); p.beat = 0; p.reinf = true; p.arrived = p.pageT = S.turn; f.pats.push(p);   // (pageT: PAGER shows it)
+  // (batch M1: the waves go PATROL, HEAVY, WATCHDOG, then any of them)
+  const w = S.waves || 0, kind = w < 3 ? ['pat', 'heavy', 'dog'][w] : ['pat', 'heavy', 'dog'][Math.floor(Math.random() * 3)];
+  if (kind === 'heavy') { p.heavy = true; p.heardT = S.turn; }
+  if (kind === 'dog') { p.dog = true; p.ti = nearestTrail(f, p.x, p.y); }
   S.waves = (S.waves || 0) + 1; flashT = performance.now();
-  say(pre + 'SECURITY: a patrol in by the ' + (S.fi === 0 ? 'door' : 'stairs') + '.', C.danger);
+  say(pre + 'SECURITY: a' + (p.heavy ? ' HEAVY' : p.dog ? ' WATCHDOG' : ' patrol') + ' in by the ' + (S.fi === 0 ? 'door' : 'stairs') + '.', C.danger);
 }
 // ---------- batch H ----------
 // a unit goes down (a takedown, DARTS, BOUNCER): out ko turns; TAGGED tags it; it's your last KO (SOCK PUPPET)
@@ -2552,7 +2585,7 @@ const KNOCK_RANGE = 8;   // (as the cones measure: across, rows count double. LO
 function knock(f, x, y) {
   const range = pass('NPP') ? pass('NPP').range : KNOCK_RANGE; let n = 0;
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && !p.leave && Math.hypot(p.x - x, (p.y - y) * 2) <= range) { p.chase = 6; p.lx = x; p.ly = y; n++; }
-  booms.push({ x, y, t: performance.now() });
+  boom(x, y);
   say('KNOCK KNOCK. ' + (n ? n + (n > 1 ? ' come' : ' comes') + ' to look.' : 'nobody near to hear.'), C.money);
   tick(); look(); draw();
 }
@@ -2820,6 +2853,7 @@ function tick() {
     if (p.ko > 0) { if (!--p.ko) { p.chase = 0; p.pageT = S.turn; if (!p.guard && p.homeFi == null) p.back = route(f, p.x, p.y, p.path[p.i][0], p.path[p.i][1]); if (S.vis[p.y][p.x]) say('a PATROL comes to.', C.money); else if (pass('NP9')) say('PAGER: a ' + unitName(p) + ' wakes up.', C.money); } continue; }   // (pageT: PAGER)   // (knocked out: nothing; then back to its round)
     if (p.stun > 0) { p.stun--; continue; }
     if (p.homeFi != null && walkHome(f, p)) continue;   // (SOCK PUPPET moved it: it walks back to its own floor first)
+    if (p.heavy || p.dog) { secUnit(f, p); if (S.over) return; continue; }   // (batch M1: their own ways)
     // BLINDER: it sees nothing, and now and then stumbles a step; then it finds its way back to its round
     if (p.blind > 0) {
       p.blind--; p.chase = 0;
@@ -2873,7 +2907,7 @@ function tick() {
       if (p.x === S.x && p.y === S.y && !S.inDuct) {
         if (dodged()) { p.stun = 1; say('a PATROL grabs at you and misses. DODGE.', C.money); break; }   // (DODGE: it stumbles a turn)
         if (p.sysop) { banned('SYSOP walked into you.'); return; }
-        if (pass('NPY') && !p.mimic) { knockedOut(f, p, pass('NP3') ? pass('NP3').ko : KO_TURNS); tally('takedowns'); say('it walks into you and drops. BOUNCER.', C.accent); break; }   // (BOUNCER: batch H5)
+        if (pass('NPY') && !p.mimic && !p.heavy) { knockedOut(f, p, pass('NP3') ? pass('NP3').ko : KO_TURNS); tally('takedowns'); say('it walks into you and drops. BOUNCER.', C.accent); break; }   // (BOUNCER: batch H5)
         p.stun = 3; p.chase = 0; hurt('> a PATROL caught you. -1 INT.'); if (S.over) return; break; }
     }
   }
@@ -2937,7 +2971,7 @@ function actions() {
   for (const sb of stationsBeside(f)) if (STATION_NAME[sb.st.kind]) out.push([STATION_NAME[sb.st.kind], 'use it', () => openStation(f, sb.key, sb.st), STATION_NAME[sb.st.kind]]);
   for (const [i, j] of D4) { const k = (S.x + i) + ',' + (S.y + j); if (captchaAt(f, S.x + i, S.y + j) && !doorOpen(f, S.x + i, S.y + j)) out.push(['CAPTCHA', 'the locked door: pick its glyph', () => tryCaptcha(f, k), 'CAPTCHA']); }
   for (const [i, j] of D4) if (at(f, S.x + i, S.y + j) === 'N') { const nx = S.x + i, ny = S.y + j; out.push(['READ NOTE', 'what it says', () => { S.info = infoAt(f, nx, ny); tutCheck(); draw(); }, 'READ']); }   // (A2: no turn, as a tap)
-  for (const [i, j] of D4) { const p = f.pats.find(q => !q.dead && !(q.ko > 0) && !q.sysop && q.x === S.x + i && q.y === S.y + j);   // (TAKE DOWN: takeDown; SYSOP isn't one)
+  for (const [i, j] of D4) { const p = f.pats.find(q => !q.dead && !(q.ko > 0) && !q.sysop && !q.heavy && q.x === S.x + i && q.y === S.y + j);   // (TAKE DOWN: takeDown; SYSOP isn't one)
     if (p) { const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0 && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase);
       out.push(['TAKE DOWN ' + ARROW(i, j), front ? 'from the front: a scuffle, -1 INT' : 'quietly: out ' + (pass('NP3') ? pass('NP3').ko : KO_TURNS) + ' turns, ALERT clear', () => takeDown(f, p), 'KO ' + ARROW(i, j)]); } }
   const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', pass('NPR') ? 'shut it and bolt it: 5 turns for anyone after you' : 'shut it: nothing sees through', () => { f.open.delete(d + ''); if (pass('NPR')) (f.bolts = f.bolts || new Map()).set(d + '', pass('NPR').turns); say(pass('NPR') ? 'you shut the door and bolt it. DEADBOLT.' : 'you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);   // (DEADBOLT: batch G4)
@@ -2961,6 +2995,7 @@ function actions() {
 // -1 INT, but it still goes down (in the training, it catches you: back to the checkpoint). Drawn as a z while it's out.
 // Your turn. Stepping into it does the same (act).
 function takeDown(f, p) {
+  if (p.heavy) { say('the HEAVY doesn\'t go down. not by hand.', C.danger); return draw(); }   // (batch M1)
   if (p.sysop) { banned('you walked into SYSOP.'); return draw(); }   // (THE BBS: no taking him down)
   const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0;   // (you're on the side it's facing)
   let scuffle = '';
@@ -3032,7 +3067,7 @@ const GEAR_USE = {
   },
   darts(f, it) {
     // (a dart needs a line from you: not through a friendly CAM's view)
-    const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && los(f, S.x, S.y, p.x, p.y)), it.range); if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
+    const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && !p.heavy && los(f, S.x, S.y, p.x, p.y)), it.range);   // (a HEAVY: no) if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
     knockedOut(f, p, lv(it, 'ko')); say('DART: the PATROL drops. out ' + lv(it, 'ko') + ' turns.', C.accent);
   },
   medkit(f, it) { if (S.int >= S.intMax) { say('INT is full.', C.mid); return false; } S.int = Math.min(S.intMax, S.int + it.int); say('MED KIT: +' + it.int + ' INT.', C.green); },
@@ -3049,7 +3084,7 @@ const GEAR_USE = {
     let n = 0; for (const c of f.cams) if (!c.dead && near(c.x, c.y)) { c.off = Math.max(c.off || 0, it.turns); c.seen = 0; n++; }
     if (f.arm && near(f.arm.x, f.arm.y)) { f.arm.off = it.turns; n++; }
     let s = 0; for (const p of f.pats) if (!p.dead && !(p.ko > 0) && near(p.x, p.y)) { p.stun = Math.max(p.stun || 0, it.stun); s++; }
-    booms.push({ x: S.x, y: S.y, t: performance.now() });
+    boom(S.x, S.y);
     say('EMP: ' + n + ' machine' + (n === 1 ? '' : 's') + ' dead ' + it.turns + ' turns' + (s ? ', ' + s + ' stunned' : '') + '.', C.accent);
   },
   adren(f, it) { S.adren = it.turns; S.adrenStep = false; say('ADRENALINE: every second step free, ' + it.turns + ' turns.', C.green); },
@@ -3069,7 +3104,7 @@ const GEAR_USE = {
       for (const p of f.pats) if (p.x === x && p.y === y) p.dead = true;
     }
     for (const p of f.pats) { p.chase = 10; p.lx = S.x; p.ly = S.y; }
-    booms.push({ x: S.x, y: S.y, t: performance.now() });
+    boom(S.x, S.y);
     say('CHARGE: a hole in everything near you. LOUD: they\'re all coming.', C.danger);
   },
 };
@@ -3081,6 +3116,8 @@ function useGear(k) {
   g0.n--; tick(); look(); draw();
 }
 const booms = [];
+// a boom: drawn (booms), and heard: f.noise, where and when (batch M1: the HEAVY and the WATCHDOG go to it)
+const boom = (x, y) => { booms.push({ x, y, t: performance.now() }); if (S) F().noise = { x, y, t: S.turn }; };
 // (batch I1) the aimed tools: spend one, then a turn
 const spend = k => { const g0 = S.gear.find(x => x.key === k); if (!g0 || g0.n <= 0) return null; g0.n--; return g0; };
 function throwHolo(dx, dy) {
@@ -3088,7 +3125,7 @@ function throwHolo(dx, dy) {
   for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny)) break; x = nx; y = ny; }
   if (x === S.x && y === S.y) { say('a wall: nowhere to throw it.', C.mid); return draw(); }
   if (!spend('holo')) return draw();
-  f.holo = { x, y, t: it.turns, seen: false }; let n = 0;
+  f.holo = { x, y, t: it.turns, seen: false }; f.noise = { x, y, t: S.turn }; let n = 0;
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 8; p.lx = x; p.ly = y; n++; }
   say('HOLO: a copy of you, talking loud. ' + (n ? n + ' come' + (n > 1 ? '' : 's') + ' to look.' : 'nobody near.'), C.rep); tick(); look(); draw();
 }
@@ -3112,7 +3149,7 @@ function drill(dx, dy) {
   if (!spend('drill')) return draw();
   for (let i = 1; i <= n; i++) set(f, S.x + dx * i, S.y + dy * i, '.');
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; }
-  booms.push({ x, y, t: performance.now() }); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
+  boom(x, y); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
 }
 // NOISE: thrown up to its range that way (a wall stops it); the patrols near where it lands go to look
 function throwNoise(dx, dy) {
@@ -3122,7 +3159,7 @@ function throwNoise(dx, dy) {
   if (x === S.x && y === S.y) { say('a wall: nowhere to throw it.', C.mid); return draw(); }
   g0.n--; let n = 0;
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; n++; }
-  booms.push({ x, y, t: performance.now() });
+  boom(x, y);
   say('NOISE: a clatter. ' + (n ? n + ' PATROL' + (n > 1 ? 's go' : ' goes') + ' to look.' : 'nobody near to hear.'), C.money);
   tick(); look(); draw();
 }

@@ -1309,6 +1309,23 @@ each, in this order: each one leans on the ones before it.
 - **Note (Greg, 2026-11-25): no skill is for a lit room;** they all lean on the dark (SHADOW, NIGHT EYES, STILL was).
   Probably fine; a thought for later (say, seen at less range in a crowd of desks, or a lit room's CAM slower to look).
 - **Batch L, next:** two payloads (some maps); F1 from the generator, not always THE RING.
+- **Batch M (Greg, 2026-11-25): deadlier security, scanners in rooms, set rooms.** Built the same day (see below).
+  - [x] **M1. The alarm's units:** SECURITY comes in as more than patrols. **HEAVY** (`Ħ`): heavily armed; you can't
+    knock it out (no TAKE DOWN, DARTS or BOUNCER), catching you costs 2 INT. Coming in it heads for the vault, or for
+    the last noise it heard, so it's easy to get round. **WATCHDOG** (`d`): fast (2 steps a turn), follows your trail
+    to you, and easily distracted: any noise near (KNOCK, NOISE, a HOLO, a DRILL) and it's off to sniff that out. It
+    can be taken down. The waves go PATROL, HEAVY, WATCHDOG, then any.
+  - [x] **M2. The wall SCANNER:** a head on a room's wall that slides along it a cell a turn, its beam straight across
+    the room till something stops it. Only in a big room with things in it to hide behind (racks, stacks, shelves,
+    pillars), so you can time it. Burned: -1 INT, as the other scanner. SABOTEUR wrecks it from beside its head; an
+    EMP stops it.
+  - [x] **M3. Spinning SCANNERS in rooms** (as THE RING's): the same rules, a big room with things in it; one a floor
+    at most.
+  - Dropped: **TRIPWIRE** (Greg: it's a hidden pressure tile, or a row of them; not as into it).
+  - [x] **M4. Set rooms** (Greg): not whole floors, a room that's always the same shape and the same things, dropped into
+    a floor that has room for it: THE BOARDROOM, THE ORACLE (an old chatbot: ask it one thing a floor), THE SERVER
+    CORE (a ring of racks round a cache, one gap).
+  - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
 
 ## Rewards
 - **Decided (Greg, 2026-11-25): the normal breach rewards, plus bonus REP for getting out** (more for your own door,
