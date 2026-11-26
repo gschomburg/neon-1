@@ -1382,6 +1382,20 @@ each, in this order: each one leans on the ones before it.
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
 
+## For the merge: the tools come too (Greg, 2026-11-26)
+- When SNEAKERNET moves into NEON proper, some of its dev tools move with it:
+  - **The floor viewer** (the demo's dev panel, `dist/lab/sneakernet.html`): useful. It goes into the neon editor
+    (`tools/neon_editor.html`) as a tab.
+  - **A room viewer (new):** makes one room, or a set of the same room (a page of THE BARRACKS, say), to see how
+    the generator varies it. Not built yet. It could live beside the floor viewer.
+  - **The interactive skill tree,** the first one in the plain dev style (`docs/mockups/sneakernet_tree.html`),
+    not the neon-styled mockups (`docs/mockups/skilltree_ui.html`). It doesn't need to be in the editor, but it
+    should be its own tool in `tools/`.
+- **Keep it in mind now:** when a choice about modularity comes up while we wrap the demo up, pick the one that
+  makes these easy to lift out. That means the floor and room generator can run on its own (a seed and a room type
+  in, a grid out, no game state needed), the viewer's drawing doesn't lean on the demo's screen, and the tree's data
+  sits apart from its page.
+
 ## Rewards
 - **Decided (Greg, 2026-11-25): the normal breach rewards, plus bonus REP for getting out** (more for your own door,
   more for being seen little). Cash out at an UPLINK as ever. (What's below was the first take.)
