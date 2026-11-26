@@ -343,5 +343,16 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   also lets you drop into a duct from anywhere over it, not just at a vent. (Out anywhere too? Open.)
 - **The extras stay** (Greg, 2026-11-25): no cutting yet. The tree is big (27 buys, about 3,000 REP), but they're
   ideas to keep.
+- **What a TERMINAL offers** (Greg and Claude, 2026-11-25):
+  - **BASICS** is a starter (free): 2 slots, from MAP, ALARM DELAY and PHONE RING (PHONE RING moves here from
+    FACILITIES, so a first terminal is a real choice).
+  - **Each pack you buy adds a slot,** always one of that pack's commands (picked at random inside it). You see what
+    you paid for, and each pack's slot means something: SECURITY is the CAMs, ADMIN is the people.
+  - **Plus one random command** that isn't on the list already, from all of them, owned or not. Not only from packs
+    you don't own: then buying the last pack would just swap the loaner for its slot and add nothing (Greg).
+  - So: nothing bought, 3 to pick from; each pack +1 (4, 5, 6). **ROOTKIT:** every command you own, plus the random.
+  - **1 pick;** ROOT makes it 2.
+  - The training's and THE BBS's terminals are set by hand: none of this.
+  - To watch: 6 is a lot to read on a phone. If it is, cap it and let the slots take turns.
 - **The skill tree, roughed out:** the mockup `docs/mockups/sneakernet_tree.html`: drag the nodes about, hover for
   what each does, write notes, then COPY to hand back.
