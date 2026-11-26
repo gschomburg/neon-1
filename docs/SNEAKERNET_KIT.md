@@ -350,6 +350,14 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **WIRETAP stays as it is**, on its own now: every patrol within 9 cells, live, through walls.
 - **TAGGED** (Greg): a tagged unit that's out shows its z. And every one you knock out is tagged by itself, so you see
   it wake. It overlaps PAGER a little, but it's an augment, so it steps on no one.
+- **What counts as "you can see it"** (Greg and Claude, 2026-11-25): **SIGHT** is your eyes, a PEEK, a friendly CAM,
+  a FLEA, and the BUG (when it's built). What they see counts as seen, so LONG ARM, BLINDER and the like work through
+  them (in the demo the FLEA already does, as friendly CAMs do). **KNOWING** is TAGGED, WIRETAP, ECHO and PAGER: they
+  show you where things are, but you can't act through them. TAGGED as sight would be too strong (one tag and LONG
+  ARM, BLINDER and SABOTEUR reach across the floor).
+- **SABOTEUR with REMOTE:** "through a terminal" was wrong (Greg). Open: with REMOTE, wreck any CAM you've ever seen
+  on the floor from anywhere (the CAMs are networked; not the SCANNER), against LONG ARM's anything you can see now,
+  CAMs and the SCANNER; or drop the REMOTE combo.
 - **DUCT RAT** (a skill; Claude's extra): the ducts near you show, even unfound ones. Greg: a bit weak alone, so it
   also lets you drop into a duct from anywhere over it, not just at a vent. (Out anywhere too? Open.)
 - **The extras stay** (Greg, 2026-11-25): no cutting yet. The tree is big (27 buys, about 3,000 REP), but they're
