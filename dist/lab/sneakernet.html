@@ -1770,7 +1770,8 @@ function exitNear(f, p) {
   return best;
 }
 const unitName = p => p.heavy ? 'HEAVY' : p.dog ? 'WATCHDOG' : p.sysop ? 'SYSOP' : p.mimic ? 'HONEYPOT' : p.drone ? 'DRONE' : p.guard ? 'GUARD' : 'PATROL';
-const unitGlyph = p => p.heavy ? 'Ħ' : p.dog ? 'd' : p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
+const unitGlyph = p => p.heavy ? 'H' : p.dog ? 'W' :   // (plain letters, Greg 2026-11-25)
+  p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {
@@ -2573,6 +2574,10 @@ function secUnit(f, p) {
   for (let s = 0; s < steps; s++) {
     let tx, ty;
     if (p.chase > 0) { p.chase--; tx = p.lx; ty = p.ly; }
+    else if (p.dog && (f.fleas || []).some(fl => Math.max(Math.abs(fl.x - p.x), Math.abs(fl.y - p.y)) <= 5)) {   // (a FLEA within 5: it's a dog. Greg, 2026-11-25)
+      const fl = f.fleas.filter(fl => Math.max(Math.abs(fl.x - p.x), Math.abs(fl.y - p.y)) <= 5).sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0];
+      if (fl.x === p.x && fl.y === p.y || Math.abs(fl.x - p.x) + Math.abs(fl.y - p.y) === 1) { f.fleas = f.fleas.filter(q => q !== fl); if (S.vis[p.y][p.x]) say('the WATCHDOG catches the FLEA. crunch.', C.money); p.ti = nearestTrail(f, p.x, p.y); break; }
+      tx = fl.x; ty = fl.y; }
     else if (heard && !(p.dog && p.sniff > 0 && p.sx === heard.x && p.sy === heard.y)) { tx = heard.x; ty = heard.y; if (p.x === tx && p.y === ty) { p.heardT = S.turn + 1; if (p.dog) { p.sniff = 4; p.sx = tx; p.sy = ty; } } }
     else if (p.dog && p.sniff > 0) { p.sniff--; if (!p.sniff) { p.ti = nearestTrail(f, p.x, p.y); p.heardT = S.turn + 1; } break; }
     else if (p.dog) { const tr = f.trail || []; while (p.ti < tr.length - 1 && tr[p.ti][0] === p.x && tr[p.ti][1] === p.y) p.ti++; const c = tr[Math.min(p.ti, tr.length - 1)] || [S.x, S.y]; tx = c[0]; ty = c[1]; }
@@ -3305,7 +3310,7 @@ function machineGlyph(f, x, y) {
   return e || w ? '─' : '●';
 }
 const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': '±', 'O': '○', 'Z': 'Ø' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': '±', 'O': '○', 'Z': '0' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep' };
 
@@ -3559,8 +3564,8 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['T', 'TERMINAL', C.accent], ['L', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['◊', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
-  ['Ħ', 'HEAVY', C.danger], ['d', 'WATCHDOG', C.danger], ['▼', 'WALL SCAN', C.danger],
-  ['Ø', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['±', 'JUNCTION', C.money], ['○', 'TELEPORT', C.rare],
+  ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['▼', 'WALL SCAN', C.danger],
+  ['0', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['±', 'JUNCTION', C.money], ['○', 'TELEPORT', C.rare],
   ['□', 'BOX **', C.money], ['+', 'LOCKED', C.danger], ['ø', 'YOUR BUG', C.green], ['*', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
 ];
 // THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys

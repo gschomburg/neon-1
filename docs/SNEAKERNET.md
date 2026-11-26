@@ -1329,6 +1329,8 @@ each, in this order: each one leans on the ones before it.
     BOARDROOM 3: they want a room bigger than their layout, all plain floor). The set rooms take their turn with the big
     rooms. THE ORACLE: WHERE IS IT? (marks the payload), SHOW ME. (everything for 2 turns), WHO WATCHES? (the CAMs);
     one question, then it's done.
+  - **Plain letters** (Greg, 2026-11-25): HEAVY is H, WATCHDOG W, THE ORACLE 0. The ORACLE's three questions: fine
+    for now. **A WATCHDOG chases a FLEA** within 5 (it's a dog; catching it, the FLEA's gone): FLEAs are dog bait.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
