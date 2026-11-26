@@ -3400,7 +3400,7 @@ function drawFrame() {
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
     if (c === '~') ch = pipeGlyph(f, x, y);   // (pipes: rounded borders, joined up)
     if (c === 'X') ch = '┼';   // (a CARDBOARD BOX: its taped top, on a cardboard chip, below)
-    let col = T[c].station && f.stations && f.stations.get(x + ',' + y) && f.stations.get(x + ',' + y).used ? C.dim : c === 'b' && ch === 'X' ? C.danger : c === 'x' || c === 'X' ? C.bg : C[TCOL[c]] || C.text, bg = c === 'x' && vis ? C.leg : c === 'X' ? (vis ? C.money : rgba(C.money, 0.35)) : null;   // (the press: red. a crate: a chip, its letter on the crate color)
+    let col = T[c].station && f.stations && f.stations.get(x + ',' + y) && f.stations.get(x + ',' + y).used ? C.dim : c === 'b' && ch === 'X' ? C.danger : c === 'x' || c === 'X' || c === 'E' ? C.bg : C[TCOL[c]] || C.text, bg = c === 'x' && vis ? C.leg : c === 'X' ? (vis ? C.money : rgba(C.money, 0.35)) : c === 'E' ? (vis ? C.green : rgba(C.green, 0.35)) : null;   // (YOUR DOOR: dark on a green chip, as the fire exit reads: Greg)   // (the press: red. a crate: a chip, its letter on the crate color)
     if (c === '+' && vis && lockAt(f, x, y)) col = C.danger;   // (a locked door: batch G3)
     if (!vis) { col = c === '.' ? C.seen : C.dim;
       if (c === 'T' && pass('NPD') && f.stations.get(k0) && !f.stations.get(k0).used) col = C[TCOL.T]; }   // (REMOTE: a terminal you can still hack stays lit, out of sight too: Greg, 2026-11-24)
@@ -3573,7 +3573,7 @@ try { helpOpen = localStorage.getItem('neon.sneakernet.help') !== 'seen'; } catc
 function toggleHelp() { helpOpen = !helpOpen; try { localStorage.setItem('neon.sneakernet.help', 'seen'); } catch (e) { /* private mode */ } draw(); }
 const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['@', 'YOU', C.bg, C.accent], [CAM_GLYPH, 'CAM', C.danger], ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['M', 'HONEYPOT', C.danger], ['D', 'DRONE', C.danger], ['f', 'YOUR FLEA', C.accent], [ARM_GLYPH, 'SCANNER', C.danger], ['¤', 'PRESSURE', C.danger], ['?', 'CAPTCHA', C.money], ['▓', 'PARAPET', C.dim], ['▁', 'EDGE: FALL', C.danger], ['≡', 'SOLAR *', C.rare],
-  ['$', 'PAYLOAD', C.money], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright], ['⌂', 'YOUR DOOR', C.accent],
+  ['$', 'PAYLOAD', C.money], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright], ['⌂', 'YOUR DOOR', C.bg, C.green],
   ['◘', 'FIRE EXIT', C.green], ['▾', 'CHUTE', C.green], ['▫', 'VENT', C.rare], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text],
   ['T', 'TERMINAL', C.accent], ['£', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['C', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
