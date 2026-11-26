@@ -975,15 +975,17 @@ const SCAN_ODDS = { data: [0.6, 0.35], lab: [0.55, 0.35], industrial: [0.5, 0.3]
 const cover = (f, o) => o.cells.filter(([x, y]) => !T[at(f, x, y)].see && at(f, x, y) !== '#').length;
 function placeScanners(f, rooms, rr, bk) {
   const [pw, ps] = SCAN_ODDS[bk] || [0, 0], ok = o => o.role !== 'start' && o.role !== 'closet' && o.type !== 'vault' && cover(f, o) >= 3;
+  f.wscans = [];
   if (rr() < pw) for (const o of shuffled(rooms.filter(o => ok(o) && o.w >= 9 && o.h >= 6), rr)) {
+    const two = o.w >= 12 && o.h >= 8 && rr() < WSCAN_TWO;   // (now and then two, on different walls: their beams cross. Greg, 2026-11-26)
     for (const [side, bx, by] of shuffled([['t', 0, 1], ['b', 0, -1], ['l', 1, 0], ['r', -1, 0]], rr)) {
       const across = bx === 0, line = across ? (side === 't' ? o.y : o.y + o.h - 1) : (side === 'l' ? o.x : o.x + o.w - 1), lo = across ? o.x + 1 : o.y + 1, hi = across ? o.x + o.w - 2 : o.y + o.h - 2;
       // (the longest run of plain wall, the room's floor in front, 5 cells or more: it slides along that)
       let best = null, run = null; for (let a = lo; a <= hi + 1; a++) { const x = across ? a : line, y = across ? line : a, ok = a <= hi && at(f, x, y) === '#' && o.set.has((x + bx) + ',' + (y + by));
         if (ok) run = run ? [run[0], a] : [a, a]; else { if (run && (!best || run[1] - run[0] > best[1] - best[0])) best = run; run = null; } }
-      if (best && best[1] - best[0] >= 4) { const a = best[0] + Math.floor(rr() * (best[1] - best[0])); f.wscan = { ax: across ? 'x' : 'y', x: across ? a : line, y: across ? line : a, lo: best[0], hi: best[1], d: 1, bx, by }; break; }
+      if (best && best[1] - best[0] >= 4) { const a = best[0] + Math.floor(rr() * (best[1] - best[0])); f.wscans.push({ ax: across ? 'x' : 'y', x: across ? a : line, y: across ? line : a, lo: best[0], hi: best[1], d: f.wscans.length ? -1 : 1, bx, by }); if (f.wscans.length >= (two ? 2 : 1)) break; }
     }
-    if (f.wscan) break;
+    if (f.wscans.length) break;
   }
   if (!f.arm && rr() < ps) for (const o of shuffled(rooms.filter(o => ok(o) && o.w >= 10 && o.h >= 7), rr)) {
     const c = o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.every(([i, j]) => at(f, x + i, y + j) === '.')).sort((a, b) => Math.hypot(a[0] - o.mid.x, a[1] - o.mid.y) - Math.hypot(b[0] - o.mid.x, b[1] - o.mid.y))[0];
@@ -992,12 +994,16 @@ function placeScanners(f, rooms, rr, bk) {
   }
 }
 const wsHead = w => w.by > 0 ? '▼' : w.by < 0 ? '▲' : w.bx > 0 ? '►' : '◄';   // (its head points the way its beam goes)
-// the wall SCANNER's beam: from its head, straight across, till something stops it
-function wscanCells(f) {
-  const w = f.wscan; if (!w || w.off > 0) return [];
+const WSCAN_TWO = 1 / 3;
+// a wall SCANNER's beam: from its head, straight across, till something stops it; wscanCells: all of a floor's
+function wscanBeam(f, w) {
+  if (w.off > 0) return [];
   const out = []; for (let x = w.x + w.bx, y = w.y + w.by; x > 0 && y > 0 && x < MW - 1 && y < MH - 1; x += w.bx, y += w.by) { if (opaque(f, x, y)) break; out.push([x, y]); }
   return out;
 }
+const wscanCells = f => (f.wscans || []).flatMap(w => wscanBeam(f, w));
+const wscanAt = (f, x, y) => (f.wscans || []).find(w => w.x === x && w.y === y);   // (a head there)
+const wscanOver = (f, x, y) => (f.wscans || []).find(w => wscanBeam(f, w).some(([a, b]) => a === x && b === y));   // (a beam over it)
 function jboxIn(f, o, rr) { const s = wallSpots(f, o); if (!s.length) return null; const [x, y] = s[Math.floor(rr() * s.length)]; set(f, x, y, 'J'); (f.stations = f.stations || new Map()).set(x + ',' + y, { kind: 'J', used: false }); return [x, y]; }
 // a room for a type: untyped, not the start, the goal or a closet, a box (or cut) at least w x h; the biggest, or any
 // (any: an L, a split or a cross too: putIn's checks keep it whole. Not for the glass boxes, which want a rectangle)
@@ -1593,7 +1599,7 @@ function sabotageTargets(f) {
   const near = (x, y) => Math.max(Math.abs(x - S.x), Math.abs(y - S.y)) === 1, out = [];
   for (const c of f.cams) if (!c.dead && near(c.x, c.y)) out.push({ name: 'CAM', cam: c });
   if (f.arm && near(f.arm.x, f.arm.y)) out.push({ name: 'SCANNER', arm: true });
-  if (f.wscan && near(f.wscan.x, f.wscan.y)) out.push({ name: 'SCANNER', wscan: true });   // (the wall one, batch M2)
+  for (const w of f.wscans || []) if (near(w.x, w.y)) out.push({ name: 'SCANNER', wscan: w });   // (the wall ones, batch M2)
   for (const [k, t] of f.ptiles || []) { const [x, y] = k.split(',').map(Number); if (t.known && t.armed && near(x, y)) out.push({ name: 'TILE', tile: t }); }
   return out;
 }
@@ -1601,13 +1607,13 @@ function sabotageTargets(f) {
 function wreckAt(f, x, y) {
   const c = f.cams.find(c => !c.dead && c.x === x && c.y === y); if (c) return { name: 'CAM', cam: c };
   if (f.arm && f.arm.x === x && f.arm.y === y) return { name: 'SCANNER', arm: true };
-  if (f.wscan && f.wscan.x === x && f.wscan.y === y) return { name: 'SCANNER', wscan: true };
+  { const w = wscanAt(f, x, y); if (w) return { name: 'SCANNER', wscan: w }; }
   const t = f.ptiles && f.ptiles.get(x + ',' + y); if (t && t.known && t.armed) return { name: 'TILE', tile: t };
   return null;
 }
 function wreck(f, a) {
   if (a.tile) { a.tile.armed = false; say('you pry up the PRESSURE TILE and cut its wire. dead.', C.accent); }
-  else if (a.wscan) { f.wscan = null; say('you wreck the WALL SCANNER. for good.', C.accent); }
+  else if (a.wscan) { f.wscans = f.wscans.filter(w => w !== a.wscan); say('you wreck the WALL SCANNER. for good.', C.accent); }
   else if (a.cam) { a.cam.dead = true; say('you wreck the CAM. for good.', C.accent); }
   else { f.arm = null; say('you wreck the SCANNER. for good.', C.accent); }
   tick(); look(); draw();
@@ -1798,7 +1804,7 @@ function stationMenu(kind, f, key) {
       const p = f.payload; for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 3; x <= p.x + 3; x++) if (inb(x, y)) f.seen[y][x] = true;
       say('ORACLE: "IT WAITS ' + (Math.abs(p.x - S.x) > Math.abs(p.y - S.y) * 2 ? (p.x > S.x ? 'EAST' : 'WEST') : (p.y > S.y ? 'SOUTH' : 'NORTH')) + '. I HAVE MARKED IT."', C.rep); }],
     ['SHOW ME.', 'everything, for a moment', () => { S.flare = Math.max(S.flare || 0, 2); say('ORACLE: "BEHOLD."', C.rep); }],
-    ['WHO WATCHES?', 'the eyes on this floor', () => { const n = f.cams.filter(c => !c.dead).length + (f.arm ? 1 : 0) + (f.wscan ? 1 : 0); for (const c of f.cams) if (!c.dead) f.seen[c.y][c.x] = true; say('ORACLE: "' + n + ' EYE' + (n === 1 ? '' : 'S') + '. ' + (n ? 'I HAVE SHOWN YOU WHERE THEY HANG.' : 'NONE. HOW RESTFUL.') + '"', C.rep); }],
+    ['WHO WATCHES?', 'the eyes on this floor', () => { const n = f.cams.filter(c => !c.dead).length + (f.arm ? 1 : 0) + (f.wscans || []).length; for (const c of f.cams) if (!c.dead) f.seen[c.y][c.x] = true; say('ORACLE: "' + n + ' EYE' + (n === 1 ? '' : 'S') + '. ' + (n ? 'I HAVE SHOWN YOU WHERE THEY HANG.' : 'NONE. HOW RESTFUL.') + '"', C.rep); }],
   ] };
   // (batch K) a JUNCTION BOX: the power, once; a TELEPORTER: to its other pad (not spent)
   if (kind === 'J') return { title: 'JUNCTION BOX', line: 'a fat red switch.', opts: [['POWER OFF', 'every room dark for 25 turns, the belts stopped.', () => { f.powerOff = 25; say('the JUNCTION BOX clunks. the power\'s out, 25 turns.', C.accent); }]] };
@@ -2908,8 +2914,8 @@ function tick() {
   beltsStep(f); fleasStep(f);
   // the arm turns
   // the wall SCANNER (batch M2): a cell a turn, back and forth; caught in its beam: burned, as the spinning one
-  if (f.wscan) { const w = f.wscan; if (w.off > 0) w.off--; else { w[w.ax] += w.d; if (w[w.ax] >= w.hi || w[w.ax] <= w.lo) w.d = -w.d;
-    if (!S.inDuct && wscanCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } } }
+  for (const w of f.wscans || []) { if (w.off > 0) w.off--; else { w[w.ax] += w.d; if (w[w.ax] >= w.hi || w[w.ax] <= w.lo) w.d = -w.d;
+    if (!S.inDuct && wscanBeam(f, w).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } } }
   if (f.arm && f.arm.off > 0) f.arm.off--;   // (EMP)
   else if (f.arm) { f.arm.dir = (f.arm.dir + 1) % 8; if (!S.inDuct && armCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER beam sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } }   // (it hurts; it doesn't raise the ALERT: Greg, 2026-11-24)
   // LAG SPIKE (batch I3): every other turn, nothing else moves
@@ -3171,7 +3177,7 @@ const GEAR_USE = {
     const r = lv(it, 'range'), near = (x, y) => Math.hypot(x - S.x, (y - S.y) * 2) <= r * 2;
     let n = 0; for (const c of f.cams) if (!c.dead && near(c.x, c.y)) { c.off = Math.max(c.off || 0, it.turns); c.seen = 0; n++; }
     if (f.arm && near(f.arm.x, f.arm.y)) { f.arm.off = it.turns; n++; }
-    if (f.wscan && near(f.wscan.x, f.wscan.y)) { f.wscan.off = it.turns; n++; }
+    for (const w of f.wscans || []) if (near(w.x, w.y)) { w.off = it.turns; n++; }
     let s = 0; for (const p of f.pats) if (!p.dead && !(p.ko > 0) && near(p.x, p.y)) { p.stun = Math.max(p.stun || 0, it.stun); s++; }
     boom(S.x, S.y);
     say('EMP: ' + n + ' machine' + (n === 1 ? '' : 's') + ' dead ' + it.turns + ' turns' + (s ? ', ' + s + ' stunned' : '') + '.', C.accent);
@@ -3380,7 +3386,7 @@ function drawFrame() {
   put(0, 6, ' '.repeat(SW), C.bg, false, red ? C.danger : S.msgCol === C.danger ? C.danger : C.seen);
   put(0, 6, ('> ' + S.msg).slice(0, Math.min(SW, mt + 2)), red || S.msgCol === C.danger ? C.bg : S.msgCol);
   // the floor (rows 8-30)
-  const camCells = new Set(), armSet = new Set(armCells(f).map(([x, y]) => x + ',' + y)), wsSet = new Set(wscanCells(f).map(([x, y]) => x + ',' + y));
+  const camCells = new Set(), armSet = new Set(armCells(f).map(([x, y]) => x + ',' + y)), wsSet = new Map((f.wscans || []).flatMap(w => wscanBeam(f, w).map(([x, y]) => [x + ',' + y, w])));
   for (const c of f.cams) if (!c.dead && !(c.off > 0)) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, x, y)) camCells.add(x + ',' + y);
   const patCells = new Set();
   for (const p of f.pats) if (!p.dead && !p.stun && !(p.ko > 0) && !(p.blind > 0) && !p.mimic && S.vis[p.y][p.x]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, x, y)) patCells.add(x + ',' + y);
@@ -3403,7 +3409,7 @@ function drawFrame() {
       if (patCells.has(k)) bg = S.uniform > 0 ? rgba(C.money, 0.08) : rgba(C.leg, 0.13);   // (a patrol's view: orange, fainter than a CAM's)
       if (camCells.has(k) && c !== 'x') bg = rgba(f.friendly ? C.green : C.danger, 0.2);   // (FRIENDLY CAMS: their view, green)
       if (armSet.has(k)) { ch = armBeam(f); col = C.danger; }
-      else if (wsSet.has(k)) { ch = f.wscan.bx ? '━' : '┃'; col = C.danger; }   // (the wall SCANNER's beam)
+      else if (wsSet.has(k)) { const w = wsSet.get(k), other = (f.wscans || []).some(o => o !== w && wscanBeam(f, o).some(([a, b]) => a + ',' + b === k)); ch = other ? '╋' : w.bx ? '━' : '┃'; col = C.danger; }   // (two beams cross: ╋)   // (the wall SCANNER's beam)
       if (trail.has(k) && c === '.') { ch = '•'; col = C.rep; }
     }
     // a CAPTCHA DOOR, shut and locked: a ? (a PRESSURE TILE you've spotted: ¤, dim once it's gone off)
@@ -3425,7 +3431,7 @@ function drawFrame() {
   const piece = (x, y, ch, col, tint) => { put(x, MAP_Y + y, ' ', C.bg, false, C.bg); put(x, MAP_Y + y, ch, col, false, tint || null); };
   if (f.payload && (S.vis[f.payload.y][f.payload.x] || f.seen[f.payload.y][f.payload.x])) piece(f.payload.x, f.payload.y, '$', C.money);
   if (f.arm && S.vis[f.arm.y][f.arm.x]) piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger);
-  if (f.wscan && (S.vis[f.wscan.y][f.wscan.x] || f.seen[f.wscan.y][f.wscan.x])) piece(f.wscan.x, f.wscan.y, wsHead(f.wscan), f.wscan.off > 0 ? C.dim : C.danger);
+  for (const w of f.wscans || []) if (S.vis[w.y][w.x] || f.seen[w.y][w.x]) piece(w.x, w.y, wsHead(w), w.off > 0 ? C.dim : C.danger);
   // TAGGED: the watchers you've seen, out of sight now: dimmed, where you last saw them (a patrol: with an arrow the
   // way it faced). EARS: patrols near you show through walls, dimmed.
   if (pass('NPC')) {
@@ -3781,8 +3787,8 @@ function infoAt(f, x, y) {
     const p = f.pats.find(p => p.x === x && p.y === y && !p.dead); if (p) return { x, y, unit: p, glyph: p.ko > 0 ? 'z' : unitGlyph(p), name: unitName(p), text: p.sysop ? 'SYSOP himself. seen by him: BANNED.' : p.ko > 0 ? 'out cold: ' + p.ko + ' turns.' : p.dumb && p.guard ? 'stares at a wall. take it down.' : p.blind > 0 ? 'blind: ' + p.blind + ' turns. take it from any side.' : p.stun > 0 ? 'frozen: ' + p.stun + ' turns. take it down from any side.' : p.mimic ? 'a loot node that bit back. slow; hits for 2.' : p.drone && !p.chase ? 'flies its loop round the roof. sees like a patrol.' : p.chase ? 'after you. break its line of sight.' : p.guard ? 'stands its post, looks about. from behind: take it down.' : 'walks its round. from behind: take it down.' };
     const c = f.cams.find(c => c.x === x && c.y === y && !c.dead); if (c) return { x, y, glyph: CAM_GLYPH, name: 'CAM', text: 'sweeps a cone. 2 turns in it: +1 ALERT.' };
     if (f.arm && f.arm.x === x && f.arm.y === y) return { x, y, glyph: ARM_GLYPH, name: 'SCANNER', text: 'a narrow beam. turns an eighth a turn.' };
-    if (f.wscan && f.wscan.x === x && f.wscan.y === y) return { x, y, glyph: wsHead(f.wscan), name: 'WALL SCANNER', text: 'it slides along the wall, a cell a turn. its beam goes straight across.' };
-    if (wscanCells(f).some(([a, b]) => a === x && b === y)) return { x, y, glyph: f.wscan.bx ? '━' : '┃', name: 'WALL SCANNER', text: 'its beam. in it: burned, -1 INT.' };
+    { const w = wscanAt(f, x, y); if (w) return { x, y, glyph: wsHead(w), name: 'WALL SCANNER', text: 'it slides along the wall, a cell a turn. its beam goes straight across.' }; }
+    { const w = wscanOver(f, x, y); if (w) return { x, y, glyph: w.bx ? '━' : '┃', name: 'WALL SCANNER', text: 'its beam. in it: burned, -1 INT.' }; }
     if (armCells(f).some(([ax, ay]) => ax === x && ay === y)) return { x, y, glyph: armBeam(f), name: 'SCANNER', text: 'its beam. in it: burned, -1 INT.' };
   }
   { const d = (f.under.get(x + ',' + y) || []).some(d => d.known); if (d && at(f, x, y) !== 'v') return { x, y, glyph: pipeGlyph(f, x, y), name: 'DUCT', text: 'under the floor. in and out by a vent.' }; }
@@ -3939,7 +3945,7 @@ function drawFloorCard(cvs, f, fs) {
   for (const c of f.cams) piece(c.x, c.y, CAM_GLYPH, C.danger);
   // the SCANNERS (batch M): the spinning one's pivot and its beam now; the wall one's head and its beam
   if (f.arm) { for (const [ax, ay] of armCells(f)) cell(ax, ay, armBeam(f), rgba(C.danger, 0.6), false); piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger); }
-  if (f.wscan) { for (const [ax, ay] of wscanCells(f)) cell(ax, ay, f.wscan.bx ? '━' : '┃', rgba(C.danger, 0.6), false); piece(f.wscan.x, f.wscan.y, wsHead(f.wscan), C.danger); }
+  for (const w of f.wscans || []) { for (const [ax, ay] of wscanBeam(f, w)) cell(ax, ay, w.bx ? '━' : '┃', rgba(C.danger, 0.6), false); piece(w.x, w.y, wsHead(w), C.danger); }
   for (const p of f.pats) piece(p.x, p.y, unitGlyph(p), C.danger);   // (P, G guard, D drone; a HONEYPOT's still a cache, L, till it wakes)
   // each room's type (gold) or role (grey): a little tag over its top-left corner, off the grid (Greg, 2026-11-24:
   // drawn into the wall's cells they read as part of the room), small, on a dark pill, like the caption under the

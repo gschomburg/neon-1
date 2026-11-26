@@ -1319,6 +1319,10 @@ each, in this order: each one leans on the ones before it.
     the room till something stops it. Only in a big room with things in it to hide behind (racks, stacks, shelves,
     pillars), so you can time it. Burned: -1 INT, as the other scanner. SABOTEUR wrecks it from beside its head; an
     EMP stops it.
+  - **Two on different walls** (Greg, 2026-11-26): a big room (12 x 8 or more) that gets a wall SCANNER, 1 in 3, gets a
+    second on another wall, the two sliding opposite ways; where beams cross, a ╋. A floor holds a list now (f.wscans).
+    Over 400 floors: 60 with one, 11 with two. A spinning one can share the room too (the rules don't stop it: Greg
+    liked it).
   - [x] **M3. Spinning SCANNERS in rooms** (as THE RING's): the same rules, a big room with things in it; one a floor
     at most.
   - Dropped: **TRIPWIRE** (Greg: it's a hidden pressure tile, or a row of them; not as into it).
