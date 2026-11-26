@@ -706,7 +706,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   sweeping (as the SCANNER does), not CAMs. Its look: a different edge mark (a parapet), gravel for the floor, the sky
   past the edge. The run's shape: down to the vault, then up and out by your door, or all the way up to the roof:
   farther, but the cleaner way out. Its own generator: open space, an edge, scattered blocks, a stairwell, a pad.
-- **THE SORTING HUB** (Greg, 2026-11-26; not built; the name and shape are Claude's take, to check): a warehouse
+- **THE SORTING HUB** (Greg, 2026-11-26; built the same day, see the end of this entry; the name and shape are Claude's take, to check): a warehouse
   floor, as THE MAZE building is a floor of mazes. A big room in the middle (THE HUB: the sorter, crates coming and
   going) and rooms round it, with belts running between them: some **in** from the outer rooms to the hub, some
   **out** from the hub to others. So the belts are the floor's roads: ride one out to the far room, hide behind its
@@ -719,6 +719,13 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
     PARCELNET or MEGAMART (the backlog's warehouse note).
   - Today a floor gets one belt at most (`warehouse()` lays one and stops), so this needs belts that start or end in
     the same room and keep clear of each other.
+  - **Built 2026-11-26** (`sortingHub`, building `sorting`): 1 in 5 of the INDUSTRIAL floors (`SORTING_CHANCE`, its
+    own draw, so no other floor changed), about 5 in 100 in all; the dev panel's building list and the floor viewer's
+    SET PIECES can force it. The hub is the big room nearest the middle; 3 to 5 belts, in and out by turns, each
+    meeting the hub on the side facing its room. More, smaller rooms than an industrial (rooms for the belts to
+    reach). **Its belts may cross a hall,** straight over, one cell, never beside a door (the halls ring the hub, and
+    without it most floors got 1 or 2 belts); a plain WAREHOUSE's belt still never does. Over 120 floors: 3 belts 84,
+    4 belts 33, 5 belts 3. The rooms they reach are WAREHOUSEs.
 - **Dropped: windows** (Greg, 2026-11-24). Ideas were: outside windows that light a room, a window exit needing a
   ROPE, a drone looking in from outside; inside glass walls you see through but can't walk through. Dropped because
   they add fiddly rules for little play. (The roof took the "outside" part of the idea.)
@@ -1136,7 +1143,8 @@ each, in this order: each one leans on the ones before it.
   turns; the first patrol to see it raises the ALERT; one that reaches it, it's gone), BUG (ø: sees all round, live,
   counts as seen), SNARE (*: the first one in springs it, 6 turns, anything in it is stuck), EMP (CAMs and the SCANNER
   dead 12, patrols stunned 2), ADRENAL (ADRENALINE: 5 turns, every second step free), GRAPPLE (zip 6; LVL 2: USE it
-  at THE TRASH to go up the chute), ROPE (down to the nearest clear cell below; not the bottom floor), DRILL (up to 5
+  at THE TRASH to go up the chute. **Changed (Greg, 2026-11-26; built):** from anywhere in THE TRASH, not just the
+  spot you landed: the chute's end is drawn `▴` (in the legend), aim the GRAPPLE and tap it, or USE), ROPE (down to the nearest clear cell below; not the bottom floor), DRILL (up to 5
   wall cells, the way you pick; noisy. **Fixed (Greg, 2026-11-26):** a hall has no walls of its own, it's floor cut
   through empty space, so a room wall by a hall is `#`, then empty, then the hall; the DRILL stopped at the empty cell
   and left a notch. It cuts both now. **Changed (Greg, 2026-11-26):** it runs its whole 5, across a hall and on through the wall

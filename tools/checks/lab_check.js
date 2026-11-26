@@ -60,6 +60,29 @@ const driver = `<script>
       if (!across) out.fails.push('drill: no seed with a hall and a room past it within 5');
       else { const f = go(across), c = [across.x + across.i * (across.far + 1), across.y + across.j * (across.far + 1)]; if (f.t[c[1]][c[0]] !== '.') out.fails.push('drill: stopped at the hall, not through the wall past it'); }
       if (dud) { const f = go(dud); if (f.t[dud.y + dud.j][dud.x + dud.i] !== '#' || D.S.gear[0].n !== 2) out.fails.push('drill: dug into nothing'); } }
+    // THE SORTING HUB (forced): a 'sorter' room, 3 or more belts, each with an end in it, none sharing a cell
+    { D.setBuilding('sorting', false);
+      try { for (let s = 0; s < 6; s++) { D.newRun('LABHUB' + s); const f = D.S.floors[1], hub = (f.rooms || []).find(o => o.type === 'sorter'), seen = new Set();
+        if (f.building !== 'sorting' || !hub) { out.fails.push('sorting hub LABHUB' + s + ': no hub (' + f.building + ')'); continue; }
+        if (f.belts.length < 3) out.fails.push('sorting hub LABHUB' + s + ': ' + f.belts.length + ' belts');
+        for (const b of f.belts) { const [a, z] = [b.cells[0], b.cells[b.cells.length - 1]];
+          if (!hub.set.has(a + '') && !hub.set.has(z + '')) out.fails.push('sorting hub LABHUB' + s + ': a belt with no end in the hub');
+          for (const c of b.cells) { if (seen.has(c + '')) out.fails.push('sorting hub LABHUB' + s + ': belts cross'); seen.add(c + ''); } } } }
+      finally { D.setBuilding('auto', false); } }
+    // GRAPPLE LVL 2 in THE TRASH (Greg, 2026-11-26): aim it anywhere in the room, tap the chute's end: up to F2's
+    // chute. Without LVL 2 the tap is only a look. (MAP_Y 8: the board's first row, as the page has it)
+    { let done = false;
+      for (let s = 0; s < 12 && !done; s++) for (const l2 of [true, false]) {
+        D.newRun('LABCLIMB' + s); D.pickLoadout(); const f3 = D.S.floors[2], f2 = D.S.floors[1];
+        if (!f3.trashRoom || !f2.t.some(row => row.includes('K'))) break;
+        const c = f3.trashRoom.cells.find(([x, y]) => f3.t[y][x] === '.' && !(x === f3.trash.x && y === f3.trash.y)); if (!c) break;
+        D.goFloor(2); D.S.lvl2 = l2 ? { loud: true } : {}; D.S.gear = [{ key: 'grapple', n: 2 }]; D.S.x = c[0]; D.S.y = c[1];
+        D.useGear('grapple'); D.mapTap({ x: f3.trash.x, y: f3.trash.y + 8 });
+        if (l2 && (D.S.fi !== 1 || f2.t[D.S.y][D.S.x] !== 'K' || D.S.gear[0].n !== 1)) out.fails.push('grapple LVL 2: no climb up the chute from THE TRASH');
+        if (!l2 && D.S.fi !== 2) out.fails.push('grapple LVL 1: climbed the chute');
+        if (!l2) done = true;
+      }
+      if (!done) out.fails.push('grapple: no seed with THE TRASH and a chute above'); }
     // GLITCH: a PRESSURE TILE doesn't feel you (no ALERT, still armed); without it, it clicks
     for (const g of [true, false]) { D.newRun('LABTILE'); D.pickLoadout(); D.givePassives(g ? ['NPK'] : []); const f = D.S.floors[D.S.fi];
       const d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => f.t[D.S.y + j] && f.t[D.S.y + j][D.S.x + i] === '.');

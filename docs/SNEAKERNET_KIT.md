@@ -282,6 +282,7 @@ Write notes under any item, on its **Notes:** line.
 - **GRAPPLE** (idea): zip to any cell in a straight line, up to 6 away.
   Notes:
   >> interesting. maybe level 2 allow you grapple up a chute?
+  (Built: LVL 2 climbs the chute from anywhere in THE TRASH; aim it and tap the chute's end `▴`. Greg, 2026-11-26.)
 - **VENT KEY** (idea): make a vent in the wall next to you; if there's a duct behind it, you're in.
   Notes:
   >> nah

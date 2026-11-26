@@ -843,6 +843,7 @@ const ROOM_TYPES = {   // what a type is called (the viewer's labels, a tap's in
   lab: ['THE LAB', 'benches: low cover.'],
   atrium: ['THE ATRIUM', 'plant beds: step in to hide.'],
   warehouse: ['THE WAREHOUSE', 'a belt of crates. ride it.'],
+  sorter: ['THE SORTING HUB', 'belts in, belts out. everything comes through here.'],
   breakroom: ['THE BREAK ROOM', 'vending and coffee. the coffee\'s loud.'],
   ceo: ['THE CEO\'S OFFICE', 'the best loot on the floor. watched.'],
   shed: ['A SHED', 'a little room on the roof. something inside.'],
@@ -1049,6 +1050,7 @@ const ROOM_ODDS = {
   lab:        { cleanroom: 0.65, fishbowl: 0.4, teleporter: 0.45, electrical: 0.3, kitchen: 0.15, engbay: 0.5, barracks: 0.25, bank: 0.2 },
   datamine:   { stacks: 0.45, pipeworks: 0.45, cage: 0.3, electrical: 0.5, teleporter: 0.2, maze: 0.15, barracks: 0.3, bank: 0.35 },
   maze:       { maze: 1, maze2: 0.85, teleporter: 0.4, bank: 0.3, electrical: 0.3 },   // (THE MAZE building: the weirder corps')
+  sorting:    { stacks: 0.5, pipeworks: 0.35, electrical: 0.4, barracks: 0.3, kitchen: 0.2, cage: 0.2 },   // (THE SORTING HUB: an industrial's, fewer big rooms: the belts have them)
 };
 const BIG_ROOMS = ['stacks', 'archive', 'pipeworks', 'fishbowl', 'cage', 'cleanroom', 'autoshop', 'engbay', 'casino', 'arcade', 'maze', 'maze2'];   // (they want a big room: they take turns with the old big ones)
 // a fill, then: a room it named but put nothing in is a plain room again
@@ -1131,7 +1133,7 @@ function stampSetRoom(f, o, k) {
 // cells nothing sees through: racks, stacks, shelves, pillars, a machine), so it can be timed. The wall one: a head on
 // the room's top (or bottom) wall, sliding a cell a turn, its beam straight across. The spinning one: THE RING's, in a
 // room's middle (one a floor: f.arm). Not the start, the vault or a closet.
-const SCAN_ODDS = { data: [0.6, 0.35], lab: [0.55, 0.35], industrial: [0.5, 0.3], datamine: [0.5, 0.3], office: [0.35, 0.2] };   // [wall, spinning]
+const SCAN_ODDS = { data: [0.6, 0.35], lab: [0.55, 0.35], industrial: [0.5, 0.3], sorting: [0.5, 0.3], datamine: [0.5, 0.3], office: [0.35, 0.2] };   // [wall, spinning]
 const cover = (f, o) => o.cells.filter(([x, y]) => !T[at(f, x, y)].see && at(f, x, y) !== '#').length;
 function placeScanners(f, rooms, rr, bk) {
   const [pw, ps] = SCAN_ODDS[bk] || [0, 0], ok = o => o.role !== 'start' && o.role !== 'closet' && o.type !== 'vault' && cover(f, o) >= 3;
@@ -1391,7 +1393,12 @@ function trashRoom(f, rooms, r) {
   let n = 0; for (const [x, y] of inner) { if (n >= 3 + Math.floor(r() * 3)) break; set(f, x, y, 'j'); if (roomJoined(f, o)) n++; else set(f, x, y, '.'); }
   wallStation(f, o, 'L', r, { trash: true });
   const land = o.cells.filter(([x, y]) => at(f, x, y) === '.').sort((a, b) => Math.hypot(a[0] - o.mid.x, a[1] - o.mid.y) - Math.hypot(b[0] - o.mid.x, b[1] - o.mid.y))[0];
-  if (land) f.trash = { x: land[0], y: land[1] };
+  if (land) { f.trash = { x: land[0], y: land[1] }; f.trashRoom = o; }   // (the chute's end, drawn ▴; GRAPPLE LVL 2 climbs it from anywhere in the room: canClimb)
+}
+// GRAPPLE LVL 2 (Greg, 2026-11-26): from anywhere in THE TRASH, aim the GRAPPLE and tap the chute's end ▴ (or USE):
+// up the chute to the floor above. Was: only standing on the spot you landed.
+function canClimb(f) {
+  return !!(lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && f.trash && f.trashRoom && f.trashRoom.set.has(S.x + ',' + S.y) && !S.inDuct && S.gear.some(g => g.key === 'grapple' && g.n > 0));
 }
 // the CEO's office's CAM: on its wall, facing in (after the other CAMs: they're placed again on each go)
 function ceoCam(f, rooms) {
@@ -1465,18 +1472,64 @@ function warehouse(f, rooms, r, p = 0.5) {
     return;
   }
 }
+// THE SORTING HUB (Greg, 2026-11-26): a building of belts. The big room nearest the middle is THE HUB (type
+// 'sorter'), and 3 to 5 belts run between it and the rooms round it, by turns in (from a room to the hub) and out
+// (from the hub to a room). A belt is never laid over another (beltRoute only takes plain floor), so they don't
+// cross; each ends at its PRESS as any belt does. Each meets the hub on the side facing its room, partway in from the
+// middle, so the belts don't crowd each other there. False: not 3 belts, and floorGen tries the floor again.
+const SORTING_CHANCE = 0.2;   // (of the INDUSTRIAL floors: about 5 in 100 of all floors; its own draw in floorGen)
+function sortingHub(f, rooms, r) {
+  const opts = rooms.filter(o => !o.type && o.role !== 'start' && o.role !== 'goal' && o.role !== 'closet' && o.shape !== 'ring' && o.shape !== 'gallery' && o.w >= 9 && o.h >= 6);
+  if (!opts.length) return false;
+  const mid = o => Math.hypot(o.cx - MW / 2, (o.cy - MH / 2) * 2), hub = opts.sort((a, b) => mid(a) - mid(b))[0];
+  hub.type = 'sorter';
+  const ok = o => (!o.type || o.type === 'sorter' || o.type === 'warehouse') && o.role !== 'closet' && o.role !== 'start';
+  const roomOfCell = new Map(); for (const o of rooms) for (const [x, y] of o.cells) roomOfCell.set(x + ',' + y, o);
+  // (a room's cells a belt may end on: plain floor with its room all round, no door beside, no belt beside)
+  const inner = o => o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.every(([i, j]) => o.set.has((x + i) + ',' + (y + j)) && at(f, x + i, y + j) !== 'b') && !D4.some(([i, j]) => at(f, x + i, y + j) === '+'));
+  const near = (cells, px, py) => cells.sort((a, b) => Math.hypot(a[0] - px, (a[1] - py) * 2) - Math.hypot(b[0] - px, (b[1] - py) * 2))[0];
+  const want = 3 + Math.floor(r() * 3), others = shuffled(rooms.filter(o => o !== hub && ok(o)), r).sort((a, b) => Math.hypot(a.cx - hub.cx, (a.cy - hub.cy) * 2) - Math.hypot(b.cx - hub.cx, (b.cy - hub.cy) * 2));
+  let laid = 0, ins = 0;
+  for (const o of others) {
+    if (laid >= want) break;
+    // the hub's end: toward this room from the middle, about halfway to the wall (ux, uy: the way to it, rows double)
+    const d = Math.hypot(o.cx - hub.cx, (o.cy - hub.cy) * 2) || 1, ux = (o.cx - hub.cx) / d, uy = (o.cy - hub.cy) * 2 / d;
+    const hx = hub.cx + ux * hub.w / 4, hy = hub.cy + uy * hub.h / 4;
+    // (a few goes: in or out as the count wants (by turns), then the other way; a new cell in the room each time)
+    let path = null, into = false;
+    for (let k = 0; k < 4 && !path; k++) {
+      const hc = inner(hub), oc = inner(o); if (!hc.length || !oc.length) break;
+      into = (ins <= laid - ins) !== (k % 2 === 1);
+      const a = near(hc, hx, hy), b = oc[Math.floor(r() * oc.length)];
+      path = into ? beltRoute(f, b, a, roomOfCell, ok, true) : beltRoute(f, a, b, roomOfCell, ok, true);
+      if (path && (path.length < 6 || path.length > 40)) path = null;
+    }
+    if (!path) continue;
+    if (into) ins++;
+    if (!o.type && o.role !== 'goal') o.type = 'warehouse';
+    const belt = { cells: path };
+    path.forEach(([x, y], i) => { set(f, x, y, 'b'); f.beltAt.set(x + ',' + y, { b: belt, i }); });
+    for (let i = 2; i < path.length - 2; i += 3 + Math.floor(r() * 2)) if (roomOfCell.has(path[i] + '')) putCrate(f, path[i][0], path[i][1], r);
+    f.belts.push(belt); laid++;
+  }
+  return laid >= 3;
+}
 // the belt's way from s to e (a bucket queue over x, y and the way it's going): room floor costs 1, a turn 3 (only on
 // room floor), a wall 4 and a gap 3 (straight through both: in one side, out the other). Never a hall, a door, or the
 // cell beside one; never a room that isn't ok (the vault, a closet).
-function beltRoute(f, s, e, roomOfCell, ok) {
+// cross: THE SORTING HUB's belts may go over a hall, straight across it, one cell (not beside a door): there the
+// halls ring the hub, and a belt couldn't get out of it. A gap by a hall is open to them then too.
+function beltRoute(f, s, e, roomOfCell, ok, cross = false) {
   const D = [[1, 0], [-1, 0], [0, 1], [0, -1]], best = new Map(), from = new Map(), buckets = [[[s[0], s[1], -1]]];
-  const nearHall = (x, y) => D.some(([i, j]) => f.halls.has((x + i) + ',' + (y + j)) || at(f, x + i, y + j) === '+');
+  const nearDoor = (x, y) => D.some(([i, j]) => at(f, x + i, y + j) === '+');
+  const nearHall = (x, y) => D.some(([i, j]) => f.halls.has((x + i) + ',' + (y + j))) || nearDoor(x, y);
   const kind = (x, y) => {
-    if (!inb(x, y) || f.halls.has(x + ',' + y)) return null;
+    if (!inb(x, y)) return null;
+    if (f.halls.has(x + ',' + y)) return cross && at(f, x, y) === '.' && !nearDoor(x, y) ? 'hall' : null;
     const c = at(f, x, y), o = roomOfCell.get(x + ',' + y);
     if (o) return ok(o) && c === '.' && !D.some(([i, j]) => at(f, x + i, y + j) === '+') ? 'room' : null;
     if (c === '#') return 'wall';
-    if (c === ' ') return nearHall(x, y) ? null : 'gap';
+    if (c === ' ') return (cross ? nearDoor(x, y) : nearHall(x, y)) ? null : 'gap';
     return null;
   };
   best.set(s + ',-1', 0);
@@ -1488,6 +1541,7 @@ function beltRoute(f, s, e, roomOfCell, ok) {
       if (here !== 'room' && d >= 0 && nd !== d) return;   // (straight on through a wall or a gap)
       if (d >= 0 && nd === (d ^ 1)) return;                // (never straight back)
       const nx = x + i, ny = y + j, kk = kind(nx, ny); if (!kk) return;
+      if (kk === 'hall' && (f.halls.has(x + ',' + y) || f.halls.has((nx + i) + ',' + (ny + j)))) return;   // (over a hall one cell across, never along it)
       if (kk === 'wall' && !(['#', '+'].includes(at(f, nx + j, ny + i)) && ['#', '+'].includes(at(f, nx - j, ny - i)))) return;   // (through a straight run of wall, not a corner)
       const c = cost + (kk === 'room' ? 1 : kk === 'wall' ? 4 : 3) + (d >= 0 && nd !== d ? 3 : 0), key = nx + ',' + ny + ',' + nd;
       if (best.has(key) && best.get(key) <= c) return;
@@ -2197,6 +2251,9 @@ const BUILDINGS = {
   maze:       { name: 'THE MAZE',    share: 0.06, lit: 0.3, st: { T: [1, 2], L: 0.6, L2: 0.4, R: 0.5 }, warehouse: 0, lab: 0, atrium: 0, servers: 0.1, servers2: 0, cubicles: 0.1, factory: 0, restroom: 0.1, plants: 0.05, statue: 0.2, order: [0.3, 0.7], bsp: { bigChance: 0.8, bigArea: 360 } },
   office:     { name: 'OFFICE',      share: 0.22, lit: 0.6, st: { T: [1, 2], L: 0.4, R: 0.4, B: 0.3 }, warehouse: 0, lab: 0.1, atrium: 0.7, servers: 0.4,  servers2: 0,   cubicles: 0.9,  factory: 0,    restroom: 0.5,  plants: 0.25, statue: 0.6, order: [0.45, 0.85], bsp: {} },
   industrial: { name: 'INDUSTRIAL',  share: 0.25, lit: 0.35, st: { T: [1, 1], L: 0.9, L2: 0.4, R: 0.5, B: 0.7 }, warehouse: 0.85, lab: 0.1, atrium: 0.05,  servers: 0.15, servers2: 0,   cubicles: 0.15, factory: 0.95, restroom: 0.35, plants: 0.05, statue: 0.1, order: [0.15, 0.55], bsp: { bigChance: 0.7, bigArea: 520 }, minRooms: 4 },
+  // THE SORTING HUB (Greg, 2026-11-26): belts in and out of a middle room (sortingHub). Never picked by share: 1 in
+  // 5 of the INDUSTRIAL floors (SORTING_CHANCE, in floorGen); the dev panel can force it. Its own belts, so no WAREHOUSE.
+  sorting:    { name: 'THE SORTING HUB', share: 0, lit: 0.35, st: { T: [1, 1], L: 0.9, L2: 0.4, R: 0.5, B: 0.7 }, warehouse: 0, lab: 0, atrium: 0, servers: 0.1, servers2: 0, cubicles: 0.1, factory: 0.4, restroom: 0.3, plants: 0.05, statue: 0.05, order: [0.3, 0.7], bsp: { bigChance: 0.3, bigArea: 520, stopChance: 0.3 }, minRooms: 7 },   // (more, smaller rooms than an industrial: rooms for the belts to reach)
   data:       { name: 'DATA CENTER', share: 0.22, lit: 0.5, st: { T: [2, 3], L: 0.3, R: 0.4, B: 0.2 }, warehouse: 0.1, lab: 0.15, atrium: 0.1, servers: 0.95, servers2: 0.9, servers3: 0.5, racksIn: 0.5, cubicles: 0.2,  factory: 0.1,  restroom: 0.25, plants: 0.1,  statue: 0.3, order: [0.5, 0.9],   bsp: { bigChance: 0.4, bigArea: 450 } },
   lab:        { name: 'LAB',         share: 0.15, lit: 0.6, st: { T: [2, 2], L: 0.4, R: 0.6, B: 0.3 }, warehouse: 0.05, lab: 0.95, lab2: 0.7, atrium: 0.3, servers: 0.3, servers2: 0, cubicles: 0.15, factory: 0.05, restroom: 0.3, plants: 0.3, statue: 0.2, order: [0.4, 0.85], bsp: {} },
 };
@@ -2423,6 +2480,8 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
   // the building: picked once (a retry below is the same building: picking it each time let a building whose floors
   // fail more often, industrial, lose out to the others)
   let bk = bk0 || pickBuilding(r); if (bk === 'layer') bk = 'office';   // (THE LAYER is a vault floor only: an office above it)
+  // THE SORTING HUB: an INDUSTRIAL floor, now and then (its own draw, so the other floors come out as they did)
+  if (!bk0 && bk === 'industrial' && buildingPick === 'auto' && rngFrom(hashStr(seed + ':sorting?' + n))() < SORTING_CHANCE) bk = 'sorting';
   const B = BUILDINGS[bk];
   for (let tries = 0; tries < 40; tries++) {
     const f = newFloor(last ? 'THE VAULT' : 'THE STACKS'), st = r();
@@ -2453,6 +2512,7 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
     roomRoles(f, rooms, first, far);                    // (so again: a room's doors may have changed)
     closets(f, rooms, halls, r);                        // (closets on rooms and off halls, nooks off halls)
     f.halls = halls; f.junc = junctions(f, halls);
+    if (bk === 'sorting' && !sortingHub(f, rooms, r)) continue;   // (THE SORTING HUB: its belts first, before the rooms fill)
     // (the big-room types take turns going first: one floor's best room is a server farm, another's the cubicles or
     // the factory)
     // (batch K: the big new rooms take turns with these, at random places in the order, from their own draws (rr2):
@@ -2889,7 +2949,7 @@ function walkHome(f, p) {
 // Staff who wander at random. They block sight (nothing sees past one: you neither), raise no alarm, and you and the
 // patrols walk through them; stand among them and you're hidden, as in a plant that moves. More in a CASINO, an ARCADE,
 // a KITCHEN, an ATRIUM. f.crowd: { x, y }; f.crowdAt: where they are (opaque, inCone).
-const CROWD_ODDS = { office: [0.6, 5], lab: [0.5, 3], data: [0.4, 3], industrial: [0.4, 3], datamine: [0.2, 2], maze: [0.3, 3] };   // [the chance, how many]
+const CROWD_ODDS = { office: [0.6, 5], lab: [0.5, 3], data: [0.4, 3], industrial: [0.4, 3], sorting: [0.4, 3], datamine: [0.2, 2], maze: [0.3, 3] };   // [the chance, how many]
 function placeCrowd(f, rooms, seed, bk) {
   f.crowd = []; f.crowdAt = new Set(); const r = rngFrom(hashStr(seed + ':crowd')), [p, n] = CROWD_ODDS[bk] || [0, 0];
   const busy = rooms.filter(o => ['casino', 'arcade', 'kitchen', 'atrium', 'breakroom'].includes(o.type));
@@ -3279,7 +3339,7 @@ function use() {
   if (c === 'E') return leave(S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
   if (c === 'F') return leave('L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
-  if (aim0 === 'GRAPPLE' && lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && f.trash && S.x === f.trash.x && S.y === f.trash.y) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute)
+  if (aim0 === 'GRAPPLE' && canClimb(f)) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute, from anywhere in THE TRASH)
   if (c === 'K' && S.fi + 1 < S.floors.length) { S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
   { const sb = stationBeside(f); if (sb) return openStation(f, sb.key, sb.st); }
   { const d = doorBeside(f); if (d) { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); return draw(); } }
@@ -3412,7 +3472,7 @@ const GEAR_USE = {
   noise() { S.aim = S.aim === 'NOISE' ? null : 'NOISE'; say(S.aim ? 'NOISE: throw it which way?' : 'no NOISE.', S.aim ? C.accent : C.mid); return false; },
   // (batch I1) HOLO, GRAPPLE, DRILL: pick the way first, as NOISE (aimed spends it)
   holo() { S.aim = S.aim === 'HOLO' ? null : 'HOLO'; say(S.aim ? 'HOLO: throw it which way?' : 'no HOLO.', S.aim ? C.accent : C.mid); return false; },
-  grapple() { S.aim = S.aim === 'GRAPPLE' ? null : 'GRAPPLE'; say(S.aim ? 'GRAPPLE: which way?' + (lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && F().trash && S.x === F().trash.x && S.y === F().trash.y ? ' (or USE it here: up the chute)' : '') : 'no GRAPPLE.', S.aim ? C.accent : C.mid); return false; },
+  grapple() { S.aim = S.aim === 'GRAPPLE' ? null : 'GRAPPLE'; say(S.aim ? 'GRAPPLE: which way?' + (canClimb(F()) ? ' or tap the chute ▴: up it.' : '') : 'no GRAPPLE.', S.aim ? C.accent : C.mid); return false; },
   drill() { S.aim = S.aim === 'DRILL' ? null : 'DRILL'; say(S.aim ? 'DRILL: which wall?' : 'no DRILL.', S.aim ? C.accent : C.mid); return false; },
   bug(f, it) { if ((f.bugs || []).some(b => b.x === S.x && b.y === S.y)) { say('there\'s a BUG here already.', C.mid); return false; } (f.bugs = f.bugs || []).push({ x: S.x, y: S.y }); say('BUG: stuck down. you see all round it, from now on.', C.accent); },
   snare(f, it) { f.snares = f.snares || new Map(); if (f.snares.has(S.x + ',' + S.y)) { say('a SNARE\'s here already.', C.mid); return false; } f.snares.set(S.x + ',' + S.y, { t: null }); say('SNARE: laid. the first one in springs it.', C.accent); },
@@ -3710,6 +3770,8 @@ function drawFrame() {
   // the tools on the floor (batch I1): a HOLO, your BUGs, your SNAREs
   if (f.holo) piece(f.holo.x, f.holo.y, '@', rgba(C.rep, 0.8));
   for (const b of f.bugs || []) if (!(b.x === S.x && b.y === S.y)) piece(b.x, b.y, 'b', C.green);
+  // THE TRASH: the chute's end, where you land (GRAPPLE LVL 2 goes back up it; it pulses while you're aiming one)
+  if (f.trash && (S.vis[f.trash.y][f.trash.x] || f.seen[f.trash.y][f.trash.x]) && !(f.trash.x === S.x && f.trash.y === S.y) && !f.pats.some(p => !p.dead && p.x === f.trash.x && p.y === f.trash.y)) piece(f.trash.x, f.trash.y, '▴', S.aim === 'GRAPPLE' && canClimb(f) ? C.accent : C.green);
   if (f.snares) for (const [k, s] of f.snares) { const [x, y] = k.split(',').map(Number); if (!(x === S.x && y === S.y) && !f.pats.some(p => p.x === x && p.y === y)) piece(x, y, 's', s.t != null ? C.accent : C.money); }
   // a CROWD (batch L5): staff, wandering
   for (const c of f.crowd || []) if (S.vis[c.y][c.x] || (c.x === S.x && c.y === S.y)) { if (!(c.x === S.x && c.y === S.y)) piece(c.x, c.y, '☺', C.text); }
@@ -3841,7 +3903,7 @@ const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this or
   // then what you hide in (** in it, * behind it), then the rest.
   ['@', 'YOU', C.bg, C.accent],
   ['⌂', 'YOUR DOOR', C.bg, C.green], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text], ['+', 'LOCKED', C.danger], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright],
-  ['▫', 'VENT', C.rare], ['▾', 'CHUTE', C.green], ['◘', 'FIRE EXIT', C.green], ['H', 'HOVERPAD', C.accent], ['[*]', 'TELEPORT', C.rare], ['>', 'BELT', C.mid],
+  ['▫', 'VENT', C.rare], ['▾', 'CHUTE', C.green], ['▴', 'CHUTE END', C.green], ['◘', 'FIRE EXIT', C.green], ['H', 'HOVERPAD', C.accent], ['[*]', 'TELEPORT', C.rare], ['>', 'BELT', C.mid],
   ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['D', 'DRONE', C.danger], ['M', 'HONEYPOT', C.danger],
   [CAM_GLYPH, 'CAM', C.danger], [ARM_GLYPH, 'SCANNER', C.danger], ['▼', 'WALL SCAN', C.danger], ['¤', 'PRESSURE', C.danger], ['X', 'PRESS', C.danger], ['?', 'CAPTCHA', C.money], ['▁', 'EDGE: FALL', C.danger],
   ['Y', 'PLANT **', C.green], ['▭', 'BED **', C.text], ['"', 'BEDS **', C.green], ['≈', 'PIPES **', C.mid], ['┼', 'BOX **', C.bg, C.money], ['☺', 'STAFF **', C.text],
@@ -3977,6 +4039,7 @@ function mapTap(c, g0) {
   const mx = c.x, my = c.y - MAP_Y, f = F();
   if (!inb(mx, my)) return;
   S.armed = null;
+  if (S.aim === 'GRAPPLE' && f.trash && mx === f.trash.x && my === f.trash.y && canClimb(f)) { S.aim = null; S.info = null; return grappleUp(); }   // (GRAPPLE LVL 2: tap the chute's end)
   if (S.ring) { const o = phoneRooms(f).find(o => o.set.has(mx + ',' + my)); if (o) return ringRoom(f, o); }   // (PHONE RING: a tap anywhere in a room with a #)
   const now = performance.now(), dbl = !!lastTap && now - lastTap.t < DOUBLE_TAP_MS && lastTap.x === mx && lastTap.y === my, me = mx === S.x && my === S.y;
   lastTap = dbl ? null : { x: mx, y: my, t: now };   // (a third tap starts again)
@@ -4053,6 +4116,7 @@ function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
   if (x === S.x && y === S.y) return { x, y, glyph: '@', name: 'YOU', text: S.inDuct ? 'in a duct: unseen. 2 turns a step.' : 'INT ' + S.int + '/' + S.intMax + '.' + (S.uniform > 0 ? ' in UNIFORM: ' + S.uniform + ' turns.' : '') };
+  if (f.trash && x === f.trash.x && y === f.trash.y && !(vis && f.pats.some(p => !p.dead && p.x === x && p.y === y))) return { x, y, glyph: '▴', name: 'CHUTE END', text: 'where the chute drops you, from the floor above.' + (lv(SNK_ITEMS.grapple, 'chute') ? ' GRAPPLE LVL 2: aim it, then tap this. back up.' : ' no way back up it.') };
   if (vis) {
     if (f.crowdAt && f.crowdAt.has(x + ',' + y) && !(x === S.x && y === S.y)) return { x, y, glyph: '☺', name: 'STAFF', text: 'they wander. nothing sees past them. stand among them: hidden.' };
     const p = f.pats.find(p => p.x === x && p.y === y && !p.dead); if (p) return { x, y, unit: p, glyph: p.ko > 0 ? 'z' : unitGlyph(p), name: unitName(p), text: p.sysop ? 'SYSOP himself. seen by him: BANNED.' : p.ko > 0 ? 'out cold: ' + p.ko + ' turns.' : p.dumb && p.guard ? 'stares at a wall. take it down.' : p.blind > 0 ? 'blind: ' + p.blind + ' turns. take it from any side.' : p.stun > 0 ? 'frozen: ' + p.stun + ' turns. take it down from any side.' : p.mimic ? 'a loot node that bit back. slow; hits for 2.' : p.drone && !p.chase ? 'flies its loop round the roof. sees like a patrol.' : p.chase ? 'after you. break its line of sight.' : p.guard ? 'stands its post, looks about. from behind: take it down.' : 'walks its round. from behind: take it down.' };
@@ -4298,25 +4362,26 @@ function roomSheet(seed, key, count = 'auto') {
   return f;
 }
 // the viewer's list: the floors (in the page), then the set pieces, the rooms and the shapes
+const SET_BLD = { layer: 'layer', mazeb: 'maze', sortb: 'sorting' };   // (the set pieces that are a building: the viewer forces it; layer's a vault floor, F3)
 { const NOT = ['vault', 'closet', 'nook', 'shed', 'node'], og = (label, opts) => '<optgroup label="' + label + '">' + opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</optgroup>';
-  $('v-floor').innerHTML += og('SET PIECES', [['ring', 'THE RING (F1, 1 run in 4)'], ['layer', 'THE LAYER (a vault floor)'], ['mazeb', 'THE MAZE (a building)']]) +
+  $('v-floor').innerHTML += og('SET PIECES', [['ring', 'THE RING (F1, 1 run in 4)'], ['layer', 'THE LAYER (a vault floor)'], ['mazeb', 'THE MAZE (a building)'], ['sortb', 'THE SORTING HUB (a building)']]) +
     og('ROOMS', Object.keys(ROOM_TYPES).filter(k => !NOT.includes(k) && VIEW_ROOMS[k]).map(k => ['room:' + k, 'ROOM: ' + ROOM_TYPES[k][0]])) +
     og('SHAPES', Object.keys(VIEW_SHAPES).map(k => ['shape:' + k, 'SHAPE: ' + k])); }
 function viewerShow() {
   const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
   const rk = /^(room|shape):/.test(v) ? v : null;   // (the room viewer)
-  $('v-title').textContent = rk ? 'ROOM VIEWER' : 'FLOOR VIEWER'; $('v-count').hidden = !rk; $('v-bld').hidden = !!rk || v === 'ring' || v === 'layer' || v === 'mazeb'; $('v-play').disabled = !!rk;
+  $('v-title').textContent = rk ? 'ROOM VIEWER' : 'FLOOR VIEWER'; $('v-count').hidden = !rk; $('v-bld').hidden = !!rk || v === 'ring' || !!SET_BLD[v]; $('v-play').disabled = !!rk;
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
   const seed = V.seeds[V.i], stage = document.querySelector('#viewer .v-stage');
   let fl;
   if (rk) fl = roomSheet(seed, rk, $('v-count').value);
   else if (setF) fl = setF();
   else if (v === 'ring') fl = floorRing(seed);
-  else if (v === 'layer' || v === 'mazeb') {   // (as a run with that building picks it: PLAY IT sets the building, so the same seed is the same floor)
-    const was = buildingPick; buildingPick = v === 'layer' ? 'layer' : 'maze';
+  else if (SET_BLD[v]) {   // (as a run with that building picks it: PLAY IT sets the building, so the same seed is the same floor)
+    const was = buildingPick; buildingPick = SET_BLD[v];
     try { fl = v === 'layer' ? floorGen(seed, 3, true) : floorGen(seed, 2, false); } finally { buildingPick = was; }
   } else fl = n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3);
-  if (!setF && !rk && v !== 'ring' && (n === 2 || v === 'mazeb')) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
+  if (!setF && !rk && v !== 'ring' && (n === 2 || (SET_BLD[v] && v !== 'layer'))) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));
@@ -4366,7 +4431,7 @@ $('v-labels').textContent = V.labels ? 'LABELS ON' : 'LABELS OFF';
 $('v-count').addEventListener('change', viewerShow);
 $('v-play').addEventListener('click', () => { const v = $('v-floor').value, n = +v; closeViewer();
   if (v === 'ring') { ringPick = true; try { newRun(V.seeds[V.i]); } finally { ringPick = false; } return; }   // (that seed, its F1 THE RING)
-  if (v === 'layer' || v === 'mazeb') { setBuilding(v === 'layer' ? 'layer' : 'maze', false); newRun(V.seeds[V.i]); goFloor(v === 'layer' ? 2 : 1); return; }
+  if (SET_BLD[v]) { setBuilding(SET_BLD[v], false); newRun(V.seeds[V.i]); goFloor(v === 'layer' ? 2 : 1); return; }
   if (SET_FLOORS[v]) { newRun(v.startsWith('ep1') ? 'TRAINING' : 'BBS'); if (v === 'ep1b' || v === 'office') goFloor(1); return; }   // (a set floor: its run, on that floor)
   newRun(V.seeds[V.i]); if (n === 4) goRoof(); else goFloor(n - 1); });   // (4: THE ROOF)
 $('v-close').addEventListener('click', closeViewer);
