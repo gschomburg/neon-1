@@ -1334,8 +1334,9 @@ each, in this order: each one leans on the ones before it.
   - **The marks, Greg's pass (2026-11-25):** the CARDBOARD BOX is a cardboard chip with its taped top (┼), and you
     in it turn cardboard too; the JUNCTION BOX is J (± looked like a locked door); PIPES are rounded box borders,
     joined up between the machines and the walls; a TELEPORTER is [*]: its pad, its housing either side (full cover);
-    tools you put down are lowercase (FLEA f, BUG b, SNARE s); the CHIP RACK is C (Greg's S is the spinning
-    SCANNER's: to settle); a LOOT CACHE is £. The wall SCANNER's head, glass, shelves and stacks stay.
+    tools you put down are lowercase (FLEA f, BUG b, SNARE s); a LOOT CACHE is £. **Then (2026-11-26):** the
+    spinning SCANNER is a solid diamond ◆ (no keyboard letters; the wall one's a triangle), so the CHIP RACK is S;
+    PIPES are ≈ again (the box borders read as walls), and they hide you as a plant does (full cover under them). The wall SCANNER's head, glass, shelves and stacks stay.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.

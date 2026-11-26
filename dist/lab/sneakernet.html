@@ -242,7 +242,7 @@ const T = {
   '[': { walk: 0, see: 0 }, ']': { walk: 0, see: 0 },   // (a TELEPORTER's housing, either side of its pad: full cover)   // (THE ORACLE's old chatbot: batch M4)
   // (batch K's rooms: glass / chain link: no way through, no hiding behind; pipes: go under, nothing sees through;
   // a stack of pallets; shelves; a junction box (a station, on the wall); a teleporter pad (a station you stand on))
-  '|': { walk: 0, see: 1 }, '~': { walk: 1, see: 0 }, 'q': { walk: 0, see: 0 }, 'h': { walk: 0, see: 0 }, 'J': { walk: 0, see: 0, station: 1 }, 'O': { walk: 1, see: 1, station: 1 },
+  '|': { walk: 0, see: 1 }, '~': { walk: 1, see: 0, hide: 1 }, 'q': { walk: 0, see: 0 }, 'h': { walk: 0, see: 0 }, 'J': { walk: 0, see: 0, station: 1 }, 'O': { walk: 1, see: 1, station: 1 },
   'X': { walk: 1, see: 1, hide: 1 },   // (a CARDBOARD BOX, batch G2: step in to hide, as a plant; BOX WALK carries it)
   ' ': { walk: 0, see: 0 }, '#': { walk: 0, see: 0 }, '.': { walk: 1, see: 1 }, '+': { walk: 1, see: 1 }, '<': { walk: 1, see: 1 },
   '>': { walk: 1, see: 1 }, 'E': { walk: 1, see: 1 }, 'F': { walk: 1, see: 1 }, 'K': { walk: 1, see: 1 }, 'p': { walk: 0, see: 0 },
@@ -273,7 +273,7 @@ const INFO = {
   'V': ['A VENDING MACHINE', 'USE beside it: +1 of a tool you carry. it takes ROOT.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT. it takes ROOT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
-  '|': ['GLASS', 'no way through it. and nothing\'s hidden behind it.'], '~': ['PIPES', 'duck under them. nothing sees through.'],
+  '|': ['GLASS', 'no way through it. and nothing\'s hidden behind it.'], '~': ['PIPES', 'duck under them: full cover, as a plant. nothing sees through.'],
   'q': ['A STACK', 'pallets. nothing sees through: hide in the gaps.'], 'h': ['SHELVES', 'nothing sees through.'],
   'J': ['A JUNCTION BOX', 'set in the wall. USE beside it: the floor\'s power off, 25 turns. once.'], 'O': ['A TELEPORTER', 'USE on it: you\'re on the other pad.'],
   '[': ['A TELEPORTER', 'its housing. nothing sees through: hide behind it.'], ']': ['A TELEPORTER', 'its housing. nothing sees through: hide behind it.'],
@@ -546,10 +546,10 @@ const TUT = [
   ], act: 'take the GUARD down from behind: ACTIONS', hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) },
   { id: 'toE', floor: 0, when: () => true, act: 'on down the hall to the next room', hl: () => S.x >= 19 ? [[19, 5]] : [[12, 5]], done: () => S.vis[EP1.chips[1]][EP1.chips[0]] },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], lines: [
-    'a CHIP RACK (C). he leaves his chips lying around.\n\na chip is another PASSIVE: always on, for the rest of the run. you\'ll find racks like this in the corps too.',
+    'a CHIP RACK (S). he leaves his chips lying around.\n\na chip is another PASSIVE: always on, for the rest of the run. you\'ll find racks like this in the corps too.',
     'two to pick from. ECHO: the floor\'s shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere.\n\neither one helps downstairs.',
     'tap your kit\'s name, top left, any time. it lists your passives and your tools.',
-  ], act: 'pick a passive at the CHIP RACK (C)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
+  ], act: 'pick a passive at the CHIP RACK (S)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
   { id: 'stairs', floor: 0, when: () => true, lines: [
     'files are downstairs. they always are.\n\nstairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.',
   ], act: 'go down the stairs (▼)', hl: () => useAt(EP1.stairs, onIt), done: () => S.fi === 1 },
@@ -1877,7 +1877,7 @@ function stationsBeside(f) {
 }
 // YOUR KIT (Greg, 2026-11-24: a way to see your passives, as the legend): tap your kit's name in the HUD. Just to read.
 function openKit() {
-  S.popup = { title: 'YOUR KIT: ' + kitName(), line: 'what you have on you. (CHIP RACKS, C, add passives.)', info: true,
+  S.popup = { title: 'YOUR KIT: ' + kitName(), line: 'what you have on you. (CHIP RACKS, S, add passives.)', info: true,
     opts: S.passives.map(k => ['PASSIVE: ' + SNK_CHIPS[k][0], SNK_CHIPS[k][4]]).concat(S.gear.map(g => [SNK_ITEMS[g.key].name + ' x' + g.n, SNK_ITEMS[g.key].desc]))
       .concat(SNK_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
   draw();
@@ -2486,7 +2486,8 @@ function los(f, x0, y0, x1, y1) {
 // in it: burned, -1 INT (Greg, 2026-11-24: it hurts; it doesn't raise the ALERT). (Later: one on a wall that slides back and forth: SNEAKERNET.md.)
 const ARM_DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 // its look: its pivot, and its beam drawn the way it points now (across, down, or on a slant)
-const ARM_GLYPH = 'S', armBeam = f => '━╲┃╱━╲┃╱'[f.arm.dir];
+const ARM_GLYPH = '◆',   // (a solid diamond: the wall one's a triangle. Greg, 2026-11-26)
+  armBeam = f => '━╲┃╱━╲┃╱'[f.arm.dir];
 function armCells(f) {
   const a = f.arm; if (!a || a.off > 0) return [];
   const [dx, dy] = ARM_DIRS[a.dir], out = [];
@@ -3307,13 +3308,6 @@ function beltGlyph(f, x, y) {
 const CRATE_LETTERS = 'abcdefghkmnprstwxyz';
 function putCrate(f, x, y, r) { set(f, x, y, 'x'); (f.crates = f.crates || new Map()).set(x + ',' + y, CRATE_LETTERS[Math.floor(r() * CRATE_LETTERS.length)]); }
 const crateLetter = (f, x, y) => (f.crates && f.crates.get(x + ',' + y)) || 'x';
-// PIPES (Greg, 2026-11-25: rounded box borders, squiggling between the machines and the walls): a pipe joins a pipe or a
-// machine any way, and a wall only across (pipes run to the room's sides)
-function pipeGlyph(f, x, y) {
-  const j = (i, k) => { const c = at(f, x + i, y + k); return c === '~' || c === 'm' || (k === 0 && c === '#'); };
-  const u = j(0, -1), d = j(0, 1), l = j(-1, 0), r = j(1, 0);
-  return u && d && l && r ? '┼' : l && r && d ? '┬' : l && r && u ? '┴' : u && d && r ? '├' : u && d && l ? '┤' : u && d ? '│' : r && d ? '╭' : l && d ? '╮' : r && u ? '╰' : l && u ? '╯' : (u || d) && !(l || r) ? '│' : '─';
-}
 function machineGlyph(f, x, y) {
   const m = (i, j) => at(f, i, j) === 'm', n = m(x, y - 1), s0 = m(x, y + 1), e = m(x + 1, y), w = m(x - 1, y);
   if (n && s0 && e && w) return '░';
@@ -3322,7 +3316,7 @@ function machineGlyph(f, x, y) {
   return e || w ? '─' : '●';
 }
 const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'C', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '─', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare' };
 
@@ -3398,7 +3392,6 @@ function drawFrame() {
     if (c === ' ' || (!vis && !seen)) continue;
     const k0 = x + ',' + y;
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
-    if (c === '~') ch = pipeGlyph(f, x, y);   // (pipes: rounded borders, joined up)
     if (c === 'X') ch = '┼';   // (a CARDBOARD BOX: its taped top, on a cardboard chip, below)
     let col = T[c].station && f.stations && f.stations.get(x + ',' + y) && f.stations.get(x + ',' + y).used ? C.dim : c === 'b' && ch === 'X' ? C.danger : c === 'x' || c === 'X' || c === 'E' ? C.bg : C[TCOL[c]] || C.text, bg = c === 'x' && vis ? C.leg : c === 'X' ? (vis ? C.money : rgba(C.money, 0.35)) : c === 'E' ? (vis ? C.green : rgba(C.green, 0.35)) : null;   // (YOUR DOOR: dark on a green chip, as the fire exit reads: Greg)   // (the press: red. a crate: a chip, its letter on the crate color)
     if (c === '+' && vis && lockAt(f, x, y)) col = C.danger;   // (a locked door: batch G3)
@@ -3575,11 +3568,11 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['@', 'YOU', C.bg, C.accent], [CAM_GLYPH, 'CAM', C.danger], ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['M', 'HONEYPOT', C.danger], ['D', 'DRONE', C.danger], ['f', 'YOUR FLEA', C.accent], [ARM_GLYPH, 'SCANNER', C.danger], ['¤', 'PRESSURE', C.danger], ['?', 'CAPTCHA', C.money], ['▓', 'PARAPET', C.dim], ['▁', 'EDGE: FALL', C.danger], ['≡', 'SOLAR *', C.rare],
   ['$', 'PAYLOAD', C.money], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright], ['⌂', 'YOUR DOOR', C.bg, C.green],
   ['◘', 'FIRE EXIT', C.green], ['▾', 'CHUTE', C.green], ['▫', 'VENT', C.rare], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text],
-  ['T', 'TERMINAL', C.accent], ['£', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['C', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
+  ['T', 'TERMINAL', C.accent], ['£', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['S', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
   ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['▼', 'WALL SCAN', C.danger],
-  ['0', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['╭─', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['J', 'JUNCTION', C.money], ['[*]', 'TELEPORT', C.rare],
+  ['0', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES **', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['J', 'JUNCTION', C.money], ['[*]', 'TELEPORT', C.rare],
   ['┼', 'BOX **', C.bg, C.money], ['+', 'LOCKED', C.danger], ['b', 'YOUR BUG', C.green], ['s', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
 ];
 // THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys
@@ -3933,7 +3926,7 @@ function drawFloorCard(cvs, f, fs) {
     if (c === 'x') { x.fillStyle = C.leg; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, g0, C.bg, false); continue; }   // (a crate: a chip)
     // (as the game draws them: a CARDBOARD BOX and YOUR DOOR as chips, PIPES joined up)
     if (c === 'X' || c === 'E') { x.fillStyle = c === 'X' ? C.money : C.green; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, c === 'X' ? '┼' : '⌂', C.bg, false); continue; }
-    if (c === '~') { cell(xx, yy, pipeGlyph(f, xx, yy), C.mid, false); continue; }
+
     // (the viewer shows all of it: a CAPTCHA door's ?, every PRESSURE TILE's ¤, as the game does once you've found them)
     if (c === '+' && f.captcha && f.captcha.get(k)) { cell(xx, yy, '?', C.money, false); continue; }
     if (f.ptiles && f.ptiles.get(k)) { cell(xx, yy, '¤', C.danger, false); continue; }
