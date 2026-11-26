@@ -1678,7 +1678,7 @@ const SNK_ITEMS = {
   adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true },
   grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, set: 'loud', lv2: { chute: true } },
   rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1 },
-  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick: a line of up to 5 wall cells. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
+  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
   lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6 },
   // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
   box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, set: 'quiet' },
@@ -3480,10 +3480,15 @@ function grappleUp() {
   if (!k || !spend('grapple')) return draw();
   S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
+// (Greg, 2026-11-26) A hall has no walls of its own: it's floor cut through the empty space (' '), and that space is
+// what reads as its wall. So the DRILL cuts wall and empty space alike, and goes only if it comes out on floor you can
+// walk within its range (it doesn't dig a dead end, or out into nothing); not spent if it can't.
 function drill(dx, dy) {
-  const f = F(), it = SNK_ITEMS.drill; let x = S.x, y = S.y, n = 0;
-  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (at(f, nx, ny) !== '#' || nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break; x = nx; y = ny; n++; }
+  const f = F(), it = SNK_ITEMS.drill; let x = S.x, y = S.y, n = 0, out = false;
+  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy, c = at(f, nx, ny); if ((c !== '#' && c !== ' ') || nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break; x = nx; y = ny; n++; }
   if (!n) { say('no wall that way.', C.mid); return draw(); }
+  { const nx = x + dx, ny = y + dy; out = inb(nx, ny) && passable(f, nx, ny); }
+  if (!out) { say('too thick: the DRILL can\'t get through that way.', C.mid); return draw(); }
   if (!spend('drill')) return draw();
   for (let i = 1; i <= n; i++) set(f, S.x + dx * i, S.y + dy * i, '.');
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; }

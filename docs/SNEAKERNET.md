@@ -1124,7 +1124,9 @@ each, in this order: each one leans on the ones before it.
   counts as seen), SNARE (*: the first one in springs it, 6 turns, anything in it is stuck), EMP (CAMs and the SCANNER
   dead 12, patrols stunned 2), ADRENAL (ADRENALINE: 5 turns, every second step free), GRAPPLE (zip 6; LVL 2: USE it
   at THE TRASH to go up the chute), ROPE (down to the nearest clear cell below; not the bottom floor), DRILL (up to 5
-  wall cells, the way you pick; noisy), LAG (6 turns, they move every other one; **Decided (Greg, 2026-11-26):** kept). CHARGE: the
+  wall cells, the way you pick; noisy. **Fixed (Greg, 2026-11-26):** a hall has no walls of its own, it's floor cut
+  through empty space, so a room wall by a hall is `#`, then empty, then the hall; the DRILL stopped at the empty cell
+  and left a notch. It cuts both now, and only goes if it comes out on floor within its 5; not spent if it can't), LAG (6 turns, they move every other one; **Decided (Greg, 2026-11-26):** kept). CHARGE: the
   name only (the key is still frag). LVL 2: each tool's lv2 numbers, on with its set (S.lvl2: the tree, batch J); the
   FLEA's tile disarm is LVL 2 now.
 

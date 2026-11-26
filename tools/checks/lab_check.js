@@ -42,6 +42,19 @@ const driver = `<script>
       if (f.t[c[1]][c[0]] !== 'X' || D.S.gear[0].n !== 1) out.fails.push('box tool: no box where you stood');
       const d = f.t.flatMap((row, y) => row.map((t, x) => [x, y, t])).find(([, , t]) => t === '+');
       if (d) { D.S.x = d[0]; D.S.y = d[1]; D.useGear('box'); if (f.t[d[1]][d[0]] !== '+' || D.S.gear[0].n !== 1) out.fails.push('box tool: a box on a door'); } }
+    // the DRILL: through a room's wall and the empty space by a hall (a hall has no walls of its own), out onto the
+    // hall; not spent when it would come out on nothing within reach (Greg, 2026-11-26)
+    { const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let hit = null, dud = null;
+      for (let s = 0; s < 10 && !(hit && dud); s++) { D.newRun('LABDRILL' + s); D.pickLoadout(); const f = D.S.floors[D.S.fi], T = (x, y) => (f.t[y] || [])[x];
+        for (let y = 1; y < f.t.length - 1 && !(hit && dud); y++) for (let x = 1; x < f.t[0].length - 1; x++) for (const [i, j] of ways) {
+          if (T(x, y) !== '.' || f.halls.has(x + ',' + y)) continue;
+          if (!hit && T(x + i, y + j) === '#' && T(x + i * 2, y + j * 2) === ' ' && f.halls.has((x + i * 3) + ',' + (y + j * 3))) hit = { s, x, y, i, j };
+          if (!dud && T(x + i, y + j) === '#' && [2, 3, 4, 5, 6].every(k => [' ', '#', undefined].includes(T(x + i * k, y + j * k)))) dud = { s, x, y, i, j };
+        } }
+      const go = c => { D.newRun('LABDRILL' + c.s); D.pickLoadout(); D.S.gear = [{ key: 'drill', n: 2 }]; D.S.x = c.x; D.S.y = c.y; D.useGear('drill'); D.act(c.i, c.j); return D.S.floors[D.S.fi]; };
+      if (!hit) out.fails.push('drill: no seed with a room wall by a hall');
+      else { const f = go(hit); if (f.t[hit.y + hit.j][hit.x + hit.i] !== '.' || f.t[hit.y + hit.j * 2][hit.x + hit.i * 2] !== '.' || D.S.gear[0].n !== 1) out.fails.push('drill: not through a room wall onto the hall'); }
+      if (dud) { const f = go(dud); if (f.t[dud.y + dud.j][dud.x + dud.i] !== '#' || D.S.gear[0].n !== 2) out.fails.push('drill: dug into nothing'); } }
     // GLITCH: a PRESSURE TILE doesn't feel you (no ALERT, still armed); without it, it clicks
     for (const g of [true, false]) { D.newRun('LABTILE'); D.pickLoadout(); D.givePassives(g ? ['NPK'] : []); const f = D.S.floors[D.S.fi];
       const d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => f.t[D.S.y + j] && f.t[D.S.y + j][D.S.x + i] === '.');
