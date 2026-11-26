@@ -1059,10 +1059,15 @@ each, in this order: each one leans on the ones before it.
   is done 2026-11-25 (tap a CAM, the SCANNER or a found tile you can see: WRECK); the KNOCK waits on G1.
 
 **Batch F: the TERMINAL, in packs.**
-- [ ] **F1. Slots:** BASICS (free: MAP, ALARM DELAY, PHONE RING) gives 2; each pack you own (SECURITY, FACILITIES,
-  ADMIN) gives 1 of its own; plus the BONUS, 1 random command not on the list, owned or not, always.
-- [ ] **F2. ROOT** 2 picks (as now). **ROOTKIT:** every command you own, plus the BONUS.
-- [ ] **F3. FACILITIES** is down to LIGHTS OUT and FIRE DRILL (PHONE RING went to BASICS): a third command, later?
+- [x] **F1. Slots:** BASICS (free: MAP, ALARM DELAY, PHONE RING) gives 2; each pack you own (SECURITY, FACILITIES,
+  ADMIN) gives 1 of its own; plus the BONUS, 1 random command not on the list, owned or not, always. Done
+  2026-11-25 (`TERM_PACKS`, `termOffer`): the same terminal, the same picks (the seed). ALARM split in two: ALARM DELAY
+  (BASICS, once you have the payload) and ALARM OFF (ADMIN, before it). Set floors keep their own lists. Till the
+  tree (J) you own every pack. Before the payload BASICS is often just MAP (DELAY needs the payload, PHONE RING two
+  rooms you've seen).
+- [x] **F2. ROOT** 2 picks (as now). **ROOTKIT:** every command you own, plus the BONUS.
+- [x] **F3. FACILITIES** is down to LIGHTS OUT and FIRE DRILL (PHONE RING went to BASICS): a third command, later?
+  Done: REVERSE BELTS, a command that was in no pack.
 
 **Batch G: new things to do, and on the map.**
 - [ ] **G1. KNOCK** (an action anyone has): beside a wall, like PEEK; patrols near come to look. **LOUD KNOCK:** it

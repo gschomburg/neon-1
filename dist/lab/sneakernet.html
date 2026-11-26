@@ -389,7 +389,7 @@ function floorEp1b() {
     rooms: [['the landing', 1, 1, 14, 11], ['the loop', 21, 1, 35, 13], ['the vault', 21, 16, 35, 21]],
     halls: [[[15, 3], [20, 3]], [[28, 14], [28, 15]]],
     signs: [[5, 11, 'RULE 4: NO HACKING.', 'terminals are for staff only.'], [28, 1, 'RULE 6: STAY ON TOPIC.', 'off-topic users will be removed.'], [24, 21, 'RULE 7: NO LEECHING.', 'upload before you download.']],
-    stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarm', 'lights'] }], [...EP1.supply2, 'S', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
+    stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarmoff', 'lights'] }], [...EP1.supply2, 'S', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
     cams: [[...EP1.cam2, Math.atan2(-14, 2), true]],   // (fixed, on the door on)
     pats: [[[[33, 11], [23, 11], [23, 3], [33, 3], [33, 10]], true]],
     ducts: [[EP1.vent, [22, 14], [28, 14], [28, 15]]],
@@ -1289,7 +1289,7 @@ const SNK_CHIPS = {
   NPC: ['TAGGED', 'snkp', 'rare', 1, 'tap a patrol, guard or drone you can see, then TAG: you see where it is from then on, through walls, and the way it faces. no limit. every one you knock out is tagged by itself. CAMs you\'ve seen stay marked.', ['[¢]', 'TAG'], 'tag units: see them live.', {}],
   NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
   NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS). a PRESSURE TILE you\'ve found too, from beside it.', ['[x]', 'SAB'], 'wreck CAMs, SCANNER, tiles.', {}],
-  NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers all its commands, not just a few. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: every command.', {}],
+  NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers every command you own, not one a pack, and its BONUS. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: all yours.', {}],
   NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB. with SABOTEUR: tap a CAM, the SCANNER or a found tile, then WRECK.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
@@ -1395,14 +1395,16 @@ function setCustom() {
 }
 const loadoutOpts = skip => KITS.filter(k => k !== skip).map(k => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].passive];
   return [c[0] + ': ' + p[6].replace(/\.$/, ''), gearList(c[7].gear), () => { setLoadout(k); say(c[0] + ': ' + p[0] + '. ' + gearList(c[7].gear) + '.', C.rep); }]; });
-// THE TERMINAL'S COMMANDS (Greg, 2026-11-24): a pool; each terminal offers TERM_OFFER of them (stationMenu). Each:
+// THE TERMINAL'S COMMANDS (Greg, 2026-11-24): a pool, in packs (TERM_PACKS, termOffer; stationMenu). Each:
 // name, note (any length: the popup is a dev form), when it's on offer (when), what it does (run).
-const TERM_OFFER = 4;
 const TERM_CMDS = {
   camsoff: { name: 'CAMS OFF', note: 'every CAM on this floor goes dead, for good.', when: f => f.cams.some(c => !c.dead && c.off !== Infinity),
     run: f => { for (const c of f.cams) c.off = Infinity; say('TERMINAL: this floor\'s CAMs are off for good.', C.accent); } },
-  alarm: { name: () => S.have ? 'ALARM DELAY' : 'ALARM OFF', note: () => S.have ? 'holds off the next SECURITY: +20 turns.' : 'clears the ALERT meter and any backup on its way. the patrols stand down.', when: () => true,
-    run: f => { if (S.have) { S.alarm += 20; say('TERMINAL: SECURITY is held off. +20 turns.', C.accent); } else { f.trip = 0; S.heat = 0; for (const p of f.pats) p.chase = 0; say('TERMINAL: ALERT clear. they stand down.', C.accent); } } },
+  // (ALARM split in two, batch F: DELAY is BASICS' and works once you have the payload; OFF is ADMIN's, before it)
+  delay: { name: 'ALARM DELAY', note: 'holds off the next SECURITY: +20 turns.', when: () => S.have,
+    run: f => { S.alarm += 20; say('TERMINAL: SECURITY is held off. +20 turns.', C.accent); } },
+  alarmoff: { name: 'ALARM OFF', note: 'clears the ALERT meter and any backup on its way. the patrols stand down.', when: () => !S.have,
+    run: f => { f.trip = 0; S.heat = 0; for (const p of f.pats) p.chase = 0; say('TERMINAL: ALERT clear. they stand down.', C.accent); } },
   map: { name: 'MAP', note: 'this floor\'s layout and its ducts.', when: () => true,
     run: f => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(f, x, y) !== ' ') f.seen[y][x] = true; for (const d of f.ducts) d.known = true; say('TERMINAL: the floor\'s map is yours.', C.accent); } },
   lights: { name: 'LIGHTS OUT', note: 'the power\'s off for 25 turns: every room dark, the belts stop.', when: () => true,
@@ -1422,6 +1424,23 @@ const TERM_CMDS = {
   friendly: { name: 'FRIENDLY CAMS', note: 'this floor\'s CAMs work for you: they don\'t raise the ALERT, and you see what they see, live. what you see through them counts as seen (BLINDER, JAMMER).', when: f => !f.friendly && f.cams.some(c => !c.dead),
     run: f => { f.friendly = true; say('TERMINAL: the CAMs are yours. you see what they see.', C.accent); } },
 };
+// THE PACKS (Greg, 2026-11-25; SNEAKERNET.md batch F): the commands come in packs, bought on the tree (HACK). A
+// terminal offers 2 of BASICS (free), 1 of each pack you own, and the BONUS: 1 more, any command not on the list
+// already, owned or not. ROOTKIT: every command you own, and the BONUS. ROOT: 2 picks. (REVERSE BELTS is
+// FACILITIES' third, now PHONE RING's in BASICS.) Till the tree's in the demo (batch J), you own every pack.
+const TERM_PACKS = { basics: ['map', 'delay', 'ring'], sec: ['camsoff', 'friendly', 'tiles'], fac: ['lights', 'drill', 'belts'], admin: ['lockdown', 'recall', 'alarmoff'] };
+const ownedPacks = () => S.packs || ['sec', 'fac', 'admin'];
+// a terminal's offer: [command, bonus?]. Its own order, from the seed: the same terminal, the same picks.
+function termOffer(f, key, st) {
+  const can = k => TERM_CMDS[k] && TERM_CMDS[k].when(f);
+  if (st.cmds) return st.cmds.filter(can).map(k => [k, false]);   // (a set floor's terminal: its own list, by hand)
+  const order = shuffled(Object.keys(TERM_CMDS), rngFrom(hashStr(S.seed + ':term:' + key + ':' + S.fi)));
+  const from = (list, n) => order.filter(k => list.includes(k) && can(k)).slice(0, n);
+  const owned = ['basics', ...ownedPacks()].flatMap(p => TERM_PACKS[p]);
+  const list = pass('NPF') ? owned.filter(can) : [...from(TERM_PACKS.basics, 2), ...ownedPacks().flatMap(p => from(TERM_PACKS[p], 1))];
+  const bonus = order.find(k => can(k) && !list.includes(k));
+  return list.map(k => [k, false]).concat(bonus ? [[bonus, true]] : []);
+}
 // PHONE RING (Greg, 2026-11-24): pick it, and every room you've seen shows a phone (#, at its middle); tap one (anywhere
 // in that room) and the nearest patrol or guard (by walking) goes to answer it, then back to its round. Esc: no call.
 const phoneRooms = f => (f.rooms || []).filter(o => o.role !== 'closet' && o.cells.some(([x, y]) => f.seen[y][x]));
@@ -1448,12 +1467,9 @@ const unitGlyph = p => p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard 
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {
-    // each terminal offers TERM_OFFER of the pool (its own draw, from the seed: the same terminal, the same list);
-    // ROOTKIT: all of them
-    const st = f.stations.get(key), can = Object.keys(TERM_CMDS).filter(k => TERM_CMDS[k].when(f));
-    if (!st.cmds) st.cmds = shuffled(Object.keys(TERM_CMDS), rngFrom(hashStr(S.seed + ':term:' + key + ':' + S.fi)));
-    const list = pass('NPF') ? can : st.cmds.filter(k => can.includes(k)).slice(0, TERM_OFFER);
-    return { title: 'TERMINAL', line: 'one thing, then it locks you out.' + (pass('NPF') ? ' ROOTKIT: every command.' : ''), opts: list.map(k => { const c = TERM_CMDS[k]; return [typeof c.name === 'function' ? c.name() : c.name, typeof c.note === 'function' ? c.note() : c.note, () => c.run(f)]; }) };
+    // the packs (termOffer): BASICS, a slot a pack, the BONUS; ROOTKIT: every command you own
+    const st = f.stations.get(key), list = termOffer(f, key, st);
+    return { title: 'TERMINAL', line: 'one thing, then it locks you out.' + (pass('NPF') ? ' ROOTKIT: every command you own.' : ''), opts: list.map(([k, bonus]) => { const c = TERM_CMDS[k]; return [(typeof c.name === 'function' ? c.name() : c.name) + (bonus ? ' · BONUS' : ''), (bonus ? 'a BONUS: not one of yours, this once. ' : '') + (typeof c.note === 'function' ? c.note() : c.note), () => c.run(f)]; }) };
   }
   // THE BREAK ROOM's machines. VENDING: your loot's CR for +1 of a gear you carry (CR_LEFT), again and again (keep: not
   // spent). COFFEE: +1 INT, but loud (+1 ALERT).
