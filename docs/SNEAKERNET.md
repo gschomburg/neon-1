@@ -1331,6 +1331,11 @@ each, in this order: each one leans on the ones before it.
     one question, then it's done.
   - **Plain letters** (Greg, 2026-11-25): HEAVY is H, WATCHDOG W, THE ORACLE 0. The ORACLE's three questions: fine
     for now. **A WATCHDOG chases a FLEA** within 5 (it's a dog; catching it, the FLEA's gone): FLEAs are dog bait.
+  - **The marks, Greg's pass (2026-11-25):** the CARDBOARD BOX is a cardboard chip with its taped top (┼), and you
+    in it turn cardboard too; the JUNCTION BOX is J (± looked like a locked door); PIPES are rounded box borders,
+    joined up between the machines and the walls; a TELEPORTER is [*]: its pad, its housing either side (full cover);
+    tools you put down are lowercase (FLEA f, BUG b, SNARE s); the CHIP RACK is C (Greg's S is the spinning
+    SCANNER's: to settle); a LOOT CACHE is £. The wall SCANNER's head, glass, shelves and stacks stay.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
