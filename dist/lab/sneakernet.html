@@ -3931,6 +3931,9 @@ function drawFloorCard(cvs, f, fs) {
     const k = xx + ',' + yy, g0 = c === '#' ? wallGlyph(f, xx, yy) : c === 'm' ? machineGlyph(f, xx, yy) : c === 'b' ? beltGlyph(f, xx, yy) : c === 'x' ? crateLetter(f, xx, yy) : c === '.' && f.halls.has(k) ? (f.junc && f.junc.has(k) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
     const onWay = way.has(k) && '.+'.includes(c);
     if (c === 'x') { x.fillStyle = C.leg; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, g0, C.bg, false); continue; }   // (a crate: a chip)
+    // (as the game draws them: a CARDBOARD BOX and YOUR DOOR as chips, PIPES joined up)
+    if (c === 'X' || c === 'E') { x.fillStyle = c === 'X' ? C.money : C.green; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, c === 'X' ? '┼' : '⌂', C.bg, false); continue; }
+    if (c === '~') { cell(xx, yy, pipeGlyph(f, xx, yy), C.mid, false); continue; }
     // (the viewer shows all of it: a CAPTCHA door's ?, every PRESSURE TILE's ¤, as the game does once you've found them)
     if (c === '+' && f.captcha && f.captcha.get(k)) { cell(xx, yy, '?', C.money, false); continue; }
     if (f.ptiles && f.ptiles.get(k)) { cell(xx, yy, '¤', C.danger, false); continue; }
@@ -3941,6 +3944,9 @@ function drawFloorCard(cvs, f, fs) {
   const piece = (px, py, c, col) => { x.fillStyle = C.bg; x.fillRect(px * cw, py * ch, cw, ch); cell(px, py, c, col); };
   if (f.payload) piece(f.payload.x, f.payload.y, '$', C.money);
   for (const c of f.cams) piece(c.x, c.y, CAM_GLYPH, C.danger);
+  // the SCANNERS (batch M): the spinning one's pivot and its beam now; the wall one's head and its beam
+  if (f.arm) { for (const [ax, ay] of armCells(f)) cell(ax, ay, armBeam(f), rgba(C.danger, 0.6), false); piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger); }
+  if (f.wscan) { for (const [ax, ay] of wscanCells(f)) cell(ax, ay, f.wscan.bx ? '━' : '┃', rgba(C.danger, 0.6), false); piece(f.wscan.x, f.wscan.y, wsHead(f.wscan), C.danger); }
   for (const p of f.pats) piece(p.x, p.y, unitGlyph(p), C.danger);   // (P, G guard, D drone; a HONEYPOT's still a cache, L, till it wakes)
   // each room's type (gold) or role (grey): a little tag over its top-left corner, off the grid (Greg, 2026-11-24:
   // drawn into the wall's cells they read as part of the room), small, on a dark pill, like the caption under the
