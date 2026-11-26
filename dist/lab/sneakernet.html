@@ -1657,7 +1657,7 @@ function flareAt(x, y) {
 }
 const lv = (it, k) =>S && S.lvl2 && S.lvl2[it.set] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
 const SNK_ITEMS = {
-  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it. the last 3 it dies back in to you.', tip: 'the floor, 7 turns', stack: 2, turns: 7, set: 'quiet', lv2: { turns: 11 } },
+  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, set: 'quiet', lv2: { turns: 11 } },
   uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, set: 'quiet', lv2: { turns: 25 } },
   smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, set: 'quiet', lv2: { size: 2 } },
   jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, set: 'quiet', lv2: { turns: 20 } },
