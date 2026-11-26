@@ -399,6 +399,19 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **Combos: cleared** (Greg). They exist, but mostly that's LONG ARM being strong: it goes with a lot. SABOTEUR with
     REMOTE is dropped. The one kept, for fun: **STILL + BOUNCER** (stand still, unseen; they walk into you and drop).
     The presets get the good pairs, maybe the medium ones, so there's a reason to unlock things yourself.
+- **The SYMMETRIC layout** (Claude, 2026-11-25, from Greg: the trees came out lopsided; TOUGH's shape just worked):
+  every tree the same shape, a root, two branches of three (skill → augment → skill), a capstone that needs both. 8
+  nodes a tree, 40 in all. The mockup's default now; Greg's first layout loads from its LAYOUT list.
+  - **LOOP:** COOL HEAD → FADE → BOX WALK | LOW PROFILE → SHADOW → NIGHT EYES | STILL.
+  - **ECHO:** MAGPIE → LOADING SCREEN → KEYHOLE | PAGER → TAGGED → DUCT RAT | WIRETAP.
+  - **SECURITY:** ROOT → SABOTEUR → FACILITIES | ADMIN → GLITCH → ROOTKIT | REMOTE.
+  - **TOUGH:** HEAVY HANDS I → TURNCOAT → HEAVY HANDS II | LOCKPICK → LONG ARM → DODGE | BOUNCER.
+  - **HEAD START:** KNEE PADS → SPRINTER → DECOY LOOT | LOUD KNOCK → ? → ? | ?. The three gaps wait on playing the new
+    way out (the reinforcements).
+  - Moved to fit: TOUGH's KNEE PADS branch to HEAD START (a real movement tree, not a bridge), DUCT RAT to ECHO
+    (seeing ducts), LOUD KNOCK to HEAD START (a lure for getting out), SABOTEUR to SECURITY; REMOTE is SECURITY's
+    capstone. Prices by depth: 10, 15, 70, 25, then 100; 330 a tree, about 1,650 in all.
+  - A same-shape tree is one screen layout for all five in the neon UI, too.
 - **GEAR LVL 2 is an auto unlock,** not a buy (Greg): it comes by itself once you have what it's wired to. QUIET:
   NIGHT EYES and KEYHOLE (the LOOP and ECHO trees). LOUD: DECOY LOOT and HEAVY HANDS II. Maybe by a level in a tree
   instead of particular nodes.
