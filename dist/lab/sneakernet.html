@@ -217,6 +217,7 @@ const newSeed = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ2
 // 'F' fire exit  'K' trash chute  'p' pillar  'v' vent (a hatch in a room's floor: the ducts are a layer under the floor,
 // f.ducts / f.under, not tiles)
 const T = {
+  'X': { walk: 1, see: 1, hide: 1 },   // (a CARDBOARD BOX, batch G2: step in to hide, as a plant; BOX WALK carries it)
   ' ': { walk: 0, see: 0 }, '#': { walk: 0, see: 0 }, '.': { walk: 1, see: 1 }, '+': { walk: 1, see: 1 }, '<': { walk: 1, see: 1 },
   '>': { walk: 1, see: 1 }, 'E': { walk: 1, see: 1 }, 'F': { walk: 1, see: 1 }, 'K': { walk: 1, see: 1 }, 'p': { walk: 0, see: 0 },
   'v': { walk: 1, see: 1 }, 'r': { walk: 0, see: 0 }, 'd': { walk: 0, see: 1, low: 1 }, 'g': { walk: 1, see: 1, hide: 1 }, '=': { walk: 0, see: 1, low: 1 }, '"': { walk: 1, see: 1, hide: 1 }, 'b': { walk: 1, see: 1 }, 'x': { walk: 0, see: 0 },
@@ -246,6 +247,7 @@ const INFO = {
   'V': ['A VENDING MACHINE', 'USE beside it: trade loot CR for tools.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
+  'X': ['A CARDBOARD BOX', 'step in and stand still: full cover. (BOX WALK: walk in it; seen moving, you\'re seen.)'],
   'I': ['A SIGN', ''], 'S': ['A SUPPLY DROP', 'ACTIONS on or by it: tools to take.'], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
 };
 
@@ -1040,6 +1042,8 @@ const doorOpen = (f, x, y) => !!(f.open && f.open.has(x + ',' + y));
 // a patrol's step to (nx, ny): a crate in the way, it waits; a closed door, it opens it (that's the step). True if it moved.
 function patStep(f, p, nx, ny) {
   if (at(f, nx, ny) === 'x') return false;
+  if (at(f, nx, ny) === '+' && !doorOpen(f, nx, ny) && (lockAt(f, nx, ny) || captchaAt(f, nx, ny))) return false;   // (locked: batch G3)
+  { const k = nx + ',' + ny, b = f.bolts && f.bolts.get(k); if (b && !doorOpen(f, nx, ny)) { if (b > 1) { f.bolts.set(k, b - 1); return false; } f.bolts.delete(k); } }   // (DEADBOLT: it works at it, then it gives: batch G4)
   if (at(f, nx, ny) === '+' && !doorOpen(f, nx, ny)) { (f.open = f.open || new Set()).add(nx + ',' + ny); return false; }
   p.fx = nx - p.x || p.fx; p.fy = ny - p.y; p.x = nx; p.y = ny; return true;
 }
@@ -1290,7 +1294,7 @@ const SNK_CHIPS = {
   NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
   NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS). a PRESSURE TILE you\'ve found too, from beside it.', ['[x]', 'SAB'], 'wreck CAMs, SCANNER, tiles.', {}],
   NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers every command you own, not one a pack, and its BONUS. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: all yours.', {}],
-  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB. with SABOTEUR: tap a CAM, the SCANNER or a found tile, then WRECK.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
+  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB. tap a wall you can see: KNOCK on it. with SABOTEUR: tap a CAM, the SCANNER or a found tile, then WRECK.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
   NPI: ['STILL', 'snkp', 'rare', 1, 'wait 3 turns in a row, anywhere, and nothing sees you till you move.', ['[.]', 'STL'], 'wait 3: unseen.', { wait: 3 }],
@@ -1302,6 +1306,12 @@ const SNK_CHIPS = {
   // (batch E: the splits. HEAD START was SPRINTER's longer ALARM; HEAVY HANDS II was HEAVY HANDS's front)
   NPN: ['HEAD START', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer before SECURITY comes.', ['[+]', 'HED'], 'ALARM +50%.', { alarm: 1.5 }],
   NPO: ['HEAVY HANDS II', 'snkp', 'rare', 1, 'take one down from the front too, if it hasn\'t seen you: no scuffle, no INT.', ['[#]', 'HH2'], 'takedowns from the front.', {}],
+  // (batch G: new things to do)
+  NPP: ['LOUD KNOCK', 'snkp', 'rare', 1, 'your KNOCK carries: patrols within 14 come to look, not 8 (as far as a NOISE).', ['[!]', 'KNK'], 'KNOCK: carries far.', { range: 14 }],
+  NPQ: ['BOX WALK', 'snkp', 'rare', 1, 'walk in a CARDBOARD BOX: it comes with you. standing still you\'re a box; seen moving, you\'re seen.', ['[□]', 'BOX'], 'carry the box.', {}],
+  NPR: ['DEADBOLT', 'snkp', 'rare', 1, 'a door you close is bolted: anything after you takes 5 turns to get through it.', ['[‡]', 'DBT'], 'closed doors: 5 turns.', { turns: 5 }],
+  NPS: ['KEYHOLE', 'snkp', 'rare', 1, 'PEEK at a closed door: you see the room behind it.', ['[o]', 'KEY'], 'PEEK through doors.', {}],
+  NPT: ['LOCKPICK', 'snkp', 'rare', 1, 'open a locked door, or a CAPTCHA DOOR: 3 turns beside it (ACTIONS).', ['[/]', 'LCK'], 'pick locks: 3 turns.', { turns: 3 }],
   NK1: ['GHOST', 'snkk', 'rare', 2, 'a KIT: LOOP, 2 UNIFORMs and 2 SMOKEs.', ['[@]', 'GST'], 'LOOP. UNIFORM x2, SMOKE x2.', { kit: 1, passive: 'NP1', gear: { uniform: 2, smoke: 2 } }],
   NK2: ['HACKER', 'snkk', 'rare', 2, 'a KIT: ROOT, 3 JAMMERs and 2 FLAREs.', ['[@]', 'HKR'], 'ROOT. JAMMER x3, FLARE x2.', { kit: 1, passive: 'NP2', gear: { jammer: 3, flare: 2 } }],
   NK3: ['BRUTE', 'snkk', 'rare', 2, 'a KIT: HEAVY HANDS I, 3 DARTS and a MED KIT.', ['[@]', 'BRT'], 'HEAVY HANDS I. DARTS x3, MED KIT.', { kit: 1, passive: 'NP3', gear: { darts: 3, medkit: 1 } }],
@@ -1567,7 +1577,7 @@ function chooseStation(i) {
 }
 // can a CAM at (x, y) facing a see (tx, ty) as it sweeps (its cone plus its sweep: 90 degrees either way)?
 const camSweeps = (f, x, y, a, tx, ty) => { const d = Math.hypot(tx - x, (ty - y) * 2); if (d === 0 || d > (litAt(f, tx, ty) ? 14 : DARK_SEE)) return false;
-  let diff = Math.atan2((ty - y) * 2, tx - x) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); if (T[at(f, tx, ty)].hide && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;
+  let diff = Math.atan2((ty - y) * 2, tx - x) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); if (T[at(f, tx, ty)].hide && !(S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;
   return Math.abs(diff) <= Math.PI / 2 && losLow(f, x, y, tx, ty); };
 // CAMs: in the goal first, then hubs, then rooms on the way through (the shortest walk), never the start. Each in an inside
 // corner, aimed at what matters in its room (the payload, or a door), and never one that sweeps over the stairs you arrive by.
@@ -1932,6 +1942,7 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
       if (watched(f, way)) break;
     }
     placeGuard(f, rooms, r, way, first); ceoCam(f, rooms); placeTiles(f, r, way);
+    placeBoxes(f, rooms, way, seed); placeLocks(f, rooms, seed);   // (batch G: their own draws, so the seeds' floors don't change)
     f.rooms = rooms; f.roomOf = new Map(); for (const o of rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
     return f;
   }
@@ -2101,7 +2112,7 @@ function inCone(f, x, y, a, half, range, tx, ty) {
   // (the angle on screen too: dy counts double, so a cone looks as wide up and down as across. Greg, 2026-11-24;
   // camSweeps does the same)
   let diff = Math.atan2(dy, dx) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-  if (T[at(f, tx, ty)].hide && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden)
+  if (T[at(f, tx, ty)].hide && !(S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden; a box you're walking in: not)
   return Math.abs(diff) <= half && losLow(f, x, y, tx, ty);
 }
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
@@ -2236,12 +2247,52 @@ function reinforce(f, pre = '') {
   S.waves = (S.waves || 0) + 1; flashT = performance.now();
   say(pre + 'SECURITY: a patrol in by the ' + (S.fi === 0 ? 'door' : 'stairs') + '.', C.danger);
 }
+// ---------- batch G: KNOCK, locks, boxes ----------
+// KNOCK (batch G1): on a wall; the patrols and guards within its range (rows count double) go to look where it came
+// from: (x, y), your cell, or the floor beside a wall LONG ARM knocked on. A turn.
+const KNOCK_RANGE = 8;   // (as the cones measure: across, rows count double. LOUD KNOCK: 14, a NOISE's)
+function knock(f, x, y) {
+  const range = pass('NPP') ? pass('NPP').range : KNOCK_RANGE; let n = 0;
+  for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && !p.leave && Math.hypot(p.x - x, (p.y - y) * 2) <= range) { p.chase = 6; p.lx = x; p.ly = y; n++; }
+  booms.push({ x, y, t: performance.now() });
+  say('KNOCK KNOCK. ' + (n ? n + (n > 1 ? ' come' : ' comes') + ' to look.' : 'nobody near to hear.'), C.money);
+  tick(); look(); draw();
+}
+// LOCKED DOORS (batch G3): a closet's door now and then (a dead end: never the way through), f.locks: door -> { room }.
+// From inside it opens; LOCKPICK opens it (and a CAPTCHA DOOR) from beside it. Patrols can't open one (patStep).
+const lockAt = (f, x, y) => f.locks && f.locks.get(x + ',' + y) || null;
+function unlock(f, x, y) { f.locks.delete(x + ',' + y); (f.open = f.open || new Set()).add(x + ',' + y); }
+function pickLock(f, x, y) {
+  for (let k = 0; k < pass('NPT').turns && !S.over; k++) tick();
+  if (S.over) return draw();
+  if (lockAt(f, x, y)) unlock(f, x, y); else { const c = captchaAt(f, x, y); if (c) { c.locked = false; (f.open = f.open || new Set()).add(x + ',' + y); } }
+  say('LOCKPICK: click. it opens.', C.accent); look(); draw();
+}
+function placeLocks(f, rooms, seed) {
+  f.locks = new Map(); const r = rngFrom(hashStr(seed + ':locks'));
+  if (r() > 0.5) return;
+  const cl = rooms.filter(o => o.type === 'closet' && o.doors.length === 1 && !(f.captcha && f.captcha.has(o.doors[0].x + ',' + o.doors[0].y)));
+  const withSt = cl.filter(o => o.cells.some(([x, y]) => f.stations.get(x + ',' + y))), pool = withSt.length ? withSt : cl;
+  if (!pool.length) return;
+  const o = pool[Math.floor(r() * pool.length)], d = o.doors[0];
+  f.locks.set(d.x + ',' + d.y, { room: o.set });
+}
+// CARDBOARD BOXES (batch G2): 1 or 2 a floor, in a room against a wall, off the way through and off the patrols'
+// rounds, not by a door
+function placeBoxes(f, rooms, way, seed) {
+  const r = rngFrom(hashStr(seed + ':boxes')), onWay = new Set(way.map(c => c + '')), onPat = new Set(f.pats.flatMap(p => p.path.map(c => c + '')));
+  const ok = ([x, y]) => at(f, x, y) === '.' && !f.halls.has(x + ',' + y) && !onWay.has(x + ',' + y) && !onPat.has(x + ',' + y) && !f.stations.get(x + ',' + y) && !(f.ptiles && f.ptiles.get(x + ',' + y))
+    && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => at(f, x + i, y + j) === '+') && !f.pats.some(p => p.x === x && p.y === y);
+  const cells = shuffled(rooms.filter(o => o.role !== 'closet' && o.role !== 'start').flatMap(o => o.cells).filter(ok), r);
+  for (const [x, y] of cells.slice(0, 1 + (r() < 0.5 ? 1 : 0))) set(f, x, y, 'X');
+}
 // ---------- FEATS (Greg, meat notes 2026-11-25: SNEAKERNET.md batch C) ----------
 // In the game's shape (data/feats.js: id, name, text, stat, n, title, say), so they port as lines. In the game they stay
 // hidden till SNEAKERNET is unlocked. Here: a record of its own (neon.sneakernet.record: the numbers, and the feats done),
 // kept in this browser; the training counts only for its own feat (as the game's practice runs don't count).
 // Waiting on the CARDBOARD BOX (not built): a feat for hiding in one.
 const SNK_FEATS = [
+  { id: 'cardboard', name: 'CARDBOARD', text: 'hide in a box for 10 turns in a row.', stat: 'bestBox', n: 10, say: 'a box. nobody looks twice at a box.' },   // (batch G2)
   { id: 'ilivehere', name: 'I LIVE HERE', text: 'hide in a plant for 20 turns in a row.', stat: 'bestPlant', n: 20, say: 'you\'re part of the decor now.' },
   { id: 'snake', name: 'SNAKE', text: 'take down 30 patrols, all told.', stat: 'takedowns', n: 30, title: 'SNAKE', say: 'kept you waiting, huh?' },
   { id: 'peoplemover', name: 'PEOPLE MOVER', text: 'ride the belts 50 cells, all told.', stat: 'beltCells', n: 50, say: 'mind the gap.' },
@@ -2315,7 +2366,7 @@ function look() {
   S.peekDirs = [];
   if (!S.inDuct && S.flare <= 0) for (const [dx, dy] of D4) {
     const tx = S.x + dx, ty = S.y + dy, tc = at(f, tx, ty); if (!T[tc].walk || T[tc].duct || (tx === (S.peek && S.peek.x) && ty === (S.peek && S.peek.y))) continue;
-    const edge = tc === '+' || [[dy, dx], [-dy, -dx]].some(([px, py]) => opaque(f, S.x + px, S.y + py) && !opaque(f, tx + px, ty + py));
+    const edge = (tc === '+' && (doorOpen(f, tx, ty) || !!pass('NPS'))) || [[dy, dx], [-dy, -dx]].some(([px, py]) => opaque(f, S.x + px, S.y + py) && !opaque(f, tx + px, ty + py));
     if (!edge) continue;
     let more = 0; const need = f.halls.has(tx + ',' + ty) ? 1 : PEEK_MORE;   // (a dark hall's corner: one new cell is worth it)
     for (let y = 0; y < MH && more < need; y++) for (let x = 0; x < MW && more < need; x++) if (!vis[y][x] && T[at(f, x, y)].walk && !(x === tx && y === ty) && Math.hypot(x - tx, (y - ty) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, tx, ty, x, y)) more++;
@@ -2347,6 +2398,7 @@ function act(dx, dy) {
   if (S.aim) { const a = S.aim; S.aim = null; if (dx || dy) return a === 'PEEK' ? peek(dx, dy) : throwNoise(dx, dy); say('no ' + a + '.', C.mid); return draw(); }   // (the way you pick: a PEEK, or where the NOISE goes)
   if (dx || dy) { S.peek = null; S.lastDir = [dx, dy]; }   // (a step ends a PEEK; a WAIT keeps looking. lastDir: where a FLEA heads)
   const f = F();
+  S.boxMoved = false;   // (BOX WALK: set again below if you carry it this step)
   if (dx || dy) {
     const nx = S.x + dx, ny = S.y + dy, c = at(f, nx, ny);
     if (S.inDuct) { if (!ductLink(f, S.x, S.y, nx, ny)) { say('the duct doesn\'t go that way.', C.mid); return draw(); } }
@@ -2354,11 +2406,14 @@ function act(dx, dy) {
     else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
     else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
+    else if (c === '+' && !doorOpen(f, nx, ny) && lockAt(f, nx, ny)) { const l = lockAt(f, nx, ny); if (l.room.has(S.x + ',' + S.y)) { unlock(f, nx, ny); say('it opens from this side.', C.text); tick(); look(); return draw(); } say('locked.' + (pass('NPT') ? ' ACTIONS: PICK LOCK.' : ' a LOCKPICK would do it.'), C.money); return draw(); }   // (batch G3: from inside, it opens)
     else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); return draw(); }   // (no turn: you just found it's locked)
     else if (c === '+' && !doorOpen(f, nx, ny)) { (f.open = f.open || new Set()).add(nx + ',' + ny); say('you open the door.', C.text); tick(); look(); return draw(); }   // (opening it is your turn)
     // TAKEDOWN: stepping into a patrol is the shortcut for ACTIONS' TAKE DOWN (takeDown, below).
     { const p = !S.inDuct && f.pats.find(q => !q.dead && !(q.ko > 0) && q.x === nx && q.y === ny);
       if (p) return takeDown(f, p); }
+    // BOX WALK (batch G2): in a box, step onto plain floor and the box comes with you (seen moving, you're seen)
+    if (pass('NPQ') && !S.inDuct && at(f, S.x, S.y) === 'X' && c === '.' && !f.stations.get(nx + ',' + ny)) { set(f, S.x, S.y, '.'); set(f, nx, ny, 'X'); S.boxMoved = true; }
     S.slide = { x: S.x, y: S.y, t: performance.now() };   // (draw() slides the @ over from here)
     S.x = nx; S.y = ny;
     f.trail.push([nx, ny]);
@@ -2408,7 +2463,8 @@ function tick() {
   if (!clockOff) S.turn++;
   if (!S.inStep) S.stepRun = 0;   // (SPRINTER's run of steps: broken by anything else)
   if (S.hover > 0 && !--S.hover) { S.hoverReady = true; say('the hover\'s down on the pad. get on it: BOARD.', C.green); }   // (THE ROOF)
-  S.plantT = !S.inDuct && T[at(f, S.x, S.y)].hide ? (S.plantT || 0) + 1 : 0; if (S.plantT) tally('bestPlant', S.plantT, true);   // (I LIVE HERE)
+  S.plantT = !S.inDuct && T[at(f, S.x, S.y)].hide && at(f, S.x, S.y) !== 'X' ? (S.plantT || 0) + 1 : 0; if (S.plantT) tally('bestPlant', S.plantT, true);   // (I LIVE HERE)
+  S.boxT = !S.inDuct && at(f, S.x, S.y) === 'X' && !S.boxMoved ? (S.boxT || 0) + 1 : 0; if (S.boxT) tally('bestBox', S.boxT, true);   // (CARDBOARD)
   S.darkT = litAt(f, S.x, S.y) || S.inDuct ? 0 : (S.darkT || 0) + 1;   // (turns in the dark: NIGHT EYES used to grow with it; unused now)
   if (S.flare > 0) S.flare--;
   if (S.uniform > 0 && !--S.uniform) say('the UNIFORM is off. patrols see you again.', C.money);
@@ -2567,7 +2623,11 @@ function actions() {
   for (const [i, j] of D4) { const p = f.pats.find(q => !q.dead && !(q.ko > 0) && !q.sysop && q.x === S.x + i && q.y === S.y + j);   // (TAKE DOWN: takeDown; SYSOP isn't one)
     if (p) { const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0 && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase);
       out.push(['TAKE DOWN ' + ARROW(i, j), front ? 'from the front: a scuffle, -1 INT' : 'quietly: out ' + (pass('NP3') ? pass('NP3').ko : KO_TURNS) + ' turns, ALERT clear', () => takeDown(f, p), 'KO ' + ARROW(i, j)]); } }
-  const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', 'shut it: nothing sees through', () => { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);
+  const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', pass('NPR') ? 'shut it and bolt it: 5 turns for anyone after you' : 'shut it: nothing sees through', () => { f.open.delete(d + ''); if (pass('NPR')) (f.bolts = f.bolts || new Map()).set(d + '', pass('NPR').turns); say(pass('NPR') ? 'you shut the door and bolt it. DEADBOLT.' : 'you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);   // (DEADBOLT: batch G4)
+  // KNOCK (batch G1): beside a wall, anyone; the patrols near come to look (LOUD KNOCK: farther)
+  if (!S.training && D4.some(([i, j]) => at(f, S.x + i, S.y + j) === '#')) out.push(['KNOCK', 'on the wall: the patrols near come to look', () => knock(f, S.x, S.y), 'KNOCK']);
+  // LOCKPICK (batch G3): a locked door or a CAPTCHA DOOR beside you, 3 turns
+  if (pass('NPT')) for (const [i, j] of D4) { const x = S.x + i, y = S.y + j; if (at(f, x, y) === '+' && !doorOpen(f, x, y) && (lockAt(f, x, y) || captchaAt(f, x, y))) out.push(['PICK LOCK', pass('NPT').turns + ' turns: it opens', () => pickLock(f, x, y), 'PICK']); }
   for (const [dx, dy] of S.peekDirs || []) out.push(['PEEK ' + ARROW(dx, dy), 'lean out and look, without stepping out', () => peek(dx, dy), 'PEEK ' + ARROW(dx, dy)]);
   for (const a of sabotageTargets(f)) out.push(['WRECK ' + a.name, 'out for good. quiet', () => wreck(f, a), 'WRECK']);
   return out;
@@ -2751,9 +2811,9 @@ function machineGlyph(f, x, y) {
   return e || w ? '─' : '●';
 }
 const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money' };
+const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money' };
 
 function draw() {
   if (!S) return;
@@ -2791,6 +2851,8 @@ function draw() {
     if (pass('NPC') && inf.unit && !inf.unit.dead && !S.over) btn(SW - 10, 5, inf.unit.tagged ? '[ UNTAG  ]' : '[  TAG   ]', 'tag', () => tagUnit(f, inf.unit), C.rare);
     // LONG ARM + SABOTEUR (batch E9): a CAM, the SCANNER or a found PRESSURE TILE you can see, from anywhere: WRECK it
     if (pass('NPG') && pass('NPE') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) { const t = wreckAt(f, inf.x, inf.y); if (t) btn(SW - 10, 5, '[ WRECK  ]', 'wreck', () => { S.info = null; wreck(f, t); }, C.accent); }
+    // LONG ARM (batch E9): KNOCK on a wall you can see, from anywhere: the patrols near it come to look there
+    if (pass('NPG') && S.vis[inf.y][inf.x] && at(f, inf.x, inf.y) === '#' && !S.inDuct && !S.over && !S.training) { const n = D4.map(([i, j]) => [inf.x + i, inf.y + j]).find(([x, y]) => T[at(f, x, y)].walk && S.vis[y][x]); if (n) btn(SW - 10, 5, '[ KNOCK  ]', 'knock', () => { S.info = null; knock(f, n[0], n[1]); }, C.money); }
     // LONG ARM: a LOOT CACHE or the payload you can see (through a friendly CAM too), from anywhere: GRAB it
     if (pass('NPG') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) {
       if (st && st.kind === 'L' && !st.used) btn(SW - 10, 5, '[  GRAB  ]', 'grab', () => { S.info = null; openStation(f, k, st); }, C.money);
@@ -2814,6 +2876,7 @@ function draw() {
     const k0 = x + ',' + y;
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
     let col = T[c].station && f.stations && f.stations.get(x + ',' + y) && f.stations.get(x + ',' + y).used ? C.dim : c === 'b' && ch === 'X' ? C.danger : c === 'x' ? C.bg : C[TCOL[c]] || C.text, bg = c === 'x' && vis ? C.leg : null;   // (the press: red. a crate: a chip, its letter on the crate color)
+    if (c === '+' && vis && lockAt(f, x, y)) col = C.danger;   // (a locked door: batch G3)
     if (!vis) { col = c === '.' ? C.seen : C.dim;
       if (c === 'T' && pass('NPD') && f.stations.get(k0) && !f.stations.get(k0).used) col = C[TCOL.T]; }   // (REMOTE: a terminal you can still hack stays lit, out of sight too: Greg, 2026-11-24)
     else {
@@ -3187,6 +3250,7 @@ function infoAt(f, x, y) {
   if (c === '.' && ro && ro.type) return { x, y, glyph: GLYPH[c], name: ROOM_TYPES[ro.type][0], text: ROOM_TYPES[ro.type][1] + (vis ? '' : ' (seen before)') };
   if (c === '+' && doorOpen(f, x, y)) return { x, y, glyph: '/', name: 'AN OPEN DOOR', text: 'USE beside it: close it.' };
   if (c === '+' && tutLocked(f, x, y)) return { x, y, glyph: '+', name: 'A LOCKED DOOR', text: 'training: do what DIALUP asks first.' };
+  if (c === '+' && !doorOpen(f, x, y) && lockAt(f, x, y)) return { x, y, glyph: '+', name: 'A LOCKED DOOR', text: pass('NPT') ? 'LOCKPICK: ACTIONS beside it, ' + pass('NPT').turns + ' turns.' : 'locked. a LOCKPICK gets you in. from the inside, it opens.' };
   if (c === '+' && captchaAt(f, x, y)) return { x, y, glyph: '?', name: 'A CAPTCHA DOOR', text: 'locked. ACTIONS beside it: pick its glyph.' };
   if (c === 'N') { const cp = f.captcha && [...f.captcha.values()].find(q => q.note === x + ',' + y); return { x, y, glyph: 'n', name: 'A STICKY NOTE', text: vis && cp ? 'it says: ' + cp.glyph + '  (a CAPTCHA\'s answer)' : 'too far off to read.' }; }
   { const pt = f.ptiles && f.ptiles.get(x + ',' + y); if (pt && pt.known) return { x, y, glyph: '¤', name: 'A PRESSURE TILE', text: pt.armed ? 'step on it: +1 ALERT, and someone comes.' : 'it\'s gone off. safe now.' }; }

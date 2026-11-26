@@ -1055,8 +1055,9 @@ each, in this order: each one leans on the ones before it.
   skill: `NPN`). Done 2026-11-25 (E3-E8); the training's chip rack offers ECHO or TAGGED now (ECHO shows the patrols
   near you, as EARS did).
 - [x] **E8. HEAVY HANDS splits:** I, takedowns last 60; II, from the front if it hasn't seen you.  (II is `NPO`.)
-- [~] **E9. LONG ARM:** KNOCK from a distance too (after G1), and with SABOTEUR wreck anything you can see. The WRECK
-  is done 2026-11-25 (tap a CAM, the SCANNER or a found tile you can see: WRECK); the KNOCK waits on G1.
+- [x] **E9. LONG ARM:** KNOCK from a distance too (after G1), and with SABOTEUR wreck anything you can see. The WRECK
+  is done 2026-11-25 (tap a CAM, the SCANNER or a found tile you can see: WRECK); the KNOCK too (tap a wall you can
+  see: KNOCK there).
 
 **Batch F: the TERMINAL, in packs.**
 - [x] **F1. Slots:** BASICS (free: MAP, ALARM DELAY, PHONE RING) gives 2; each pack you own (SECURITY, FACILITIES,
@@ -1070,14 +1071,21 @@ each, in this order: each one leans on the ones before it.
   Done: REVERSE BELTS, a command that was in no pack.
 
 **Batch G: new things to do, and on the map.**
-- [ ] **G1. KNOCK** (an action anyone has): beside a wall, like PEEK; patrols near come to look. **LOUD KNOCK:** it
+- [x] **G1. KNOCK** (an action anyone has): beside a wall, like PEEK; patrols near come to look. **LOUD KNOCK:** it
   carries farther.
-- [ ] **G2. CARDBOARD BOXES** on the map: anyone hides in one, like a plant. **BOX WALK:** walk in it (seen moving:
+- [x] **G2. CARDBOARD BOXES** on the map: anyone hides in one, like a plant. **BOX WALK:** walk in it (seen moving:
   caught). The box feat (Batch C) can go in.
-- [ ] **G3. Locked doors** past the CAPTCHA, always with a way through. **LOCKPICK:** 3 turns beside one.
-- [ ] **G4. DEADBOLT:** a door you close behind you takes them 5 turns to get through.
-- [ ] **G5. KEYHOLE:** PEEK at a door shows the room behind it only with this skill (the demo does it for everyone
+- [x] **G3. Locked doors** past the CAPTCHA, always with a way through. **LOCKPICK:** 3 turns beside one.
+- [x] **G4. DEADBOLT:** a door you close behind you takes them 5 turns to get through.
+- [x] **G5. KEYHOLE:** PEEK at a door shows the room behind it only with this skill (the demo does it for everyone
   now).
+- **Batch G, done 2026-11-25** (one commit). The numbers: KNOCK reaches 8, LOUD KNOCK 14, as a NOISE (the cones'
+  measure: rows count double); not in the training. Boxes: 1 or 2 a floor, in a room against a wall, off the way and
+  the patrols' rounds (about 1 a floor over 40); the CARDBOARD feat (10 turns in a box). Locked doors: a closet's
+  door, half the floors that have one (a dead end, so never the way through; about 1 floor in 10), red; from inside
+  it opens; LOCKPICK opens it or a CAPTCHA DOOR in 3 turns; patrols can't. DEADBOLT: CLOSE DOOR bolts it, 5 turns for
+  whoever comes. KEYHOLE: no PEEK at a closed door without it. Passives: LOUD KNOCK `NPP`, BOX WALK `NPQ`, DEADBOLT
+  `NPR`, KEYHOLE `NPS`, LOCKPICK `NPT`. Boxes and locks use their own seeded draws, so the seeds' floors didn't change.
 
 **Batch H: the new skills and augments.**
 - [ ] **H1. TOUGH:** +1 INT (5).
