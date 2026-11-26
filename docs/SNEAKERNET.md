@@ -1294,6 +1294,8 @@ each, in this order: each one leans on the ones before it.
   - [x] **THE CAGE** (industrial, data): a chain-link pen of stacks, one way in. Chain link works as glass.
   - [x] **THE ELECTRICAL ROOM** (any): a JUNCTION BOX (USE: the floor's power off 25 turns, once; another way to LIGHTS
     OUT) and pipes.
+    A JUNCTION BOX is set in a wall, as a TERMINAL (Greg, 2026-11-25), and turns up in other rooms too: 4 floors in 10
+    get one somewhere (; about half of all floors have one, counting the electrical rooms).
   - [x] **TELEPORTERS** (lab, data): a pad in each of two rooms; USE one, you're on the other (Greg: something fun, like
     the belts).
   - [x] **THE CLEAN ROOM** (lab: MEDIX's): glass partitions, a see-through maze.
