@@ -1153,6 +1153,9 @@ each, in this order: each one leans on the ones before it.
   - **LOOT CACHE** (Greg, 2026-11-25): no choosing; you find what's in it (a find and its value). It counts only if
     you get out: the end screen tallies it; in the game, it turns into real rewards when you cash out (loot, chips, a
     bonus: not the exact finds).
+    - **Idea (Greg, 2026-11-25): exceptions,** something hidden in there for a quest, or a chip: you know you have it
+      and you want to get out with it. That's maybe more a payload than a loot cache (a second `$`, as the two-payload
+      maps).
   - **VENDING and COFFEE** (Greg): no credits to spend in here any more. They're ROOT's now (SECURITY's first skill):
     with it, free, once each machine; without it, locked.
 
