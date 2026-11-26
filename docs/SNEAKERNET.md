@@ -1306,6 +1306,8 @@ each, in this order: each one leans on the ones before it.
     changed** (2026-11-25); the small ones come after. A room a type names but can't fit anything in stays plain.
   - Tiles: glass '¦' (no way through, sees through), pipes '≈' (walk under, blocks sight), a stack '■', shelves
     '▬', a JUNCTION BOX '±', a TELEPORTER pad '○'. In the legend too.
+- **Note (Greg, 2026-11-25): no skill is for a lit room;** they all lean on the dark (SHADOW, NIGHT EYES, STILL was).
+  Probably fine; a thought for later (say, seen at less range in a crowd of desks, or a lit room's CAM slower to look).
 - **Batch L, next:** two payloads (some maps); F1 from the generator, not always THE RING.
 
 ## Rewards
