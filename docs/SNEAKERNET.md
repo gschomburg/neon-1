@@ -1309,6 +1309,7 @@ each, in this order: each one leans on the ones before it.
   - Tiles: glass '¦' (no way through, sees through), pipes '≈' (walk under, blocks sight), a stack '■', shelves
     '▬', a JUNCTION BOX '±', a TELEPORTER pad '○'. In the legend too.
 - **Note (Greg, 2026-11-25): no skill is for a lit room;** they all lean on the dark (SHADOW, NIGHT EYES, STILL was).
+  (2026-11-26: SHADOW now puts a lit room out for 6 turns as you step in: docs/SNEAKERNET_KIT.md.)
   Probably fine; a thought for later (say, seen at less range in a crowd of desks, or a lit room's CAM slower to look).
 - **Batch L, next** (prepped 2026-11-26, with Greg's meat notes of the same day; not built yet):
   - [x] **L1. Two payloads,** a random add-on, some maps: an easy `$` on F2, a better one at the bottom; either starts

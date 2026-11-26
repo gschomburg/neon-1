@@ -36,6 +36,15 @@ const driver = `<script>
       if (L.losLow(fl, 0, 5, 6, 5)) out.fails.push('low cover: seen right behind a desk');
       if (!L.losLow(fl, 0, 5, 8, 5)) out.fails.push('low cover: hidden 3 cells behind a desk');
       if (!L.los(fl, 0, 5, 6, 5)) out.fails.push('low cover: you should see over a desk'); }
+    // SHADOW's blackout: stepped into a lit room, it's dark; 6 waits on, lit again
+    for (const fi of [0, 1]) { let f, c;   // (F1, then F2; a few seeds till one has a lit room you're not in)
+      for (let s = 0; s < 10 && !c; s++) { D.newRun('LABSHADOW' + s); D.pickLoadout(); if (fi) D.goFloor(fi); D.givePassives(['NPJ']); f = D.S.floors[D.S.fi];
+        const o = (f.rooms || []).find(q => (q.lit || f.litAll) && q.role !== 'closet' && !q.set.has(D.S.x + ',' + D.S.y)); c = o && o.cells.find(([x, y]) => f.t[y][x] === '.'); }
+      if (!c) out.fails.push('shadow: no lit room on F' + (fi + 1) + ' in 10 seeds');
+      else { D.S.x = c[0]; D.S.y = c[1]; D.act(0, 0);
+        if (!(f.out && f.out.has(c + ''))) out.fails.push('shadow: the lit room didn\\'t go dark');
+        for (let k = 0; k < 6 && !D.S.over; k++) D.act(0, 0);
+        if (!D.S.over && f.out && f.out.has(c + '')) out.fails.push('shadow: still dark after 6 turns'); } }
     // the room viewer: every room type and shape takes in at least one copy over a few seeds (a fill that never takes
     // there means the viewer's sizes or doors don't suit it any more), and every pick in the viewer's list draws
     { const keys = Object.keys(D.VIEW_ROOMS).map(k => 'room:' + k).concat(Object.keys(D.VIEW_SHAPES).map(k => 'shape:' + k));

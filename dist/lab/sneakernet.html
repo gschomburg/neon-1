@@ -309,7 +309,23 @@ const opaque = (f, x, y) => !T[at(f, x, y)].see || (at(f, x, y) === '+' && !(f.o
 // round it; THE RING, F1, is lit all over) and the power's on. In the dark everyone (you, CAMs, patrols) sees only
 // DARK_SEE (by the same measure as the cones: across, and rows count double); in the light, as far as they can.
 const DARK_SEE = 5, DARK_SEE_YOU = 7;   // (you see a little farther in the dark than they do: the dark is on the sneaker's side)
-const litAt = (f, x, y) => !(f.powerOff > 0) && (f.litAll || (f.lit && f.lit.has(x + ',' + y)));
+const litAt = (f, x, y) => !(f.powerOff > 0) && !(f.out && f.out.has(x + ',' + y)) && (f.litAll || (f.lit && f.lit.has(x + ',' + y)));   // (f.out: rooms SHADOW put out, shadowStep)
+// SHADOW's blackout (Greg, 2026-11-26): step into a lit room (not a closet) and its lights die for a while (SHADOW's
+// out). Each time you come in, so a room that's come back on goes out again. f.outs: { o, cells, t }; f.out: their cells.
+function shadowStep(f) {
+  if (f.outs && f.outs.length) {
+    for (const b of f.outs) b.t--;
+    for (const b of f.outs) if (b.t <= 0 && b.o.set.has(S.x + ',' + S.y)) say('the lights in here come back on.', C.money);
+    f.outs = f.outs.filter(b => b.t > 0); f.out = new Set(f.outs.flatMap(b => b.cells));
+  }
+  const ro = !S.inDuct && pass('NPJ') && f.roomOf ? f.roomOf.get(S.x + ',' + S.y) : null;
+  if (ro && ro !== S.shadowRoom && ro.role !== 'closet' && litAt(f, S.x, S.y)) {
+    const cells = []; for (const [x, y] of ro.cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) cells.push((x + i) + ',' + (y + j));   // (its floor and the walls round it, as f.lit has them)
+    (f.outs = f.outs || []).push({ o: ro, cells, t: pass('NPJ').out }); f.out = new Set(f.outs.flatMap(b => b.cells));
+    say('SHADOW: the lights in here die. ' + pass('NPJ').out + ' turns.', C.rare);
+  }
+  S.shadowRoom = ro || null;
+}
 
 // ---------- F1: THE RING (by hand: round 2's map 1) ----------
 // A core in a ring in a ring. The way in is at the bottom of the outer ring; every ring's door is on another side.
@@ -1677,7 +1693,7 @@ const SNK_CHIPS = {
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
   NPI: ['STILL', 'snkp', 'rare', 1, 'wait 3 turns in a row, anywhere, and nothing sees you till you move.', ['[.]', 'STL'], 'wait 3: unseen.', { wait: 3 }],
-  NPJ: ['SHADOW', 'snkp', 'rare', 1, 'in the dark, nothing sees you unless it\'s right next to you.', ['[%]', 'SHD'], 'dark: seen only up close.', {}],
+  NPJ: ['SHADOW', 'snkp', 'rare', 1, 'in the dark, nothing sees you unless it\'s right next to you. and the lights die where you go: step into a lit room and it\'s dark for 6 turns.', ['[%]', 'SHD'], 'lit rooms go dark; seen up close.', { out: 6 }],
   NPK: ['GLITCH', 'snkp', 'rare', 1, 'CAMs never see you. patrols still do.', ['[/]', 'GLT'], 'CAMs can\'t see you.', {}],
   // (Greg, meat notes 2026-11-25: batch B)
   NPL: ['MAGPIE', 'snkp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
@@ -3086,6 +3102,7 @@ function tick() {
   if (S.hover > 0 && !--S.hover) { S.hoverReady = true; say('the hover\'s down on the pad. get on it: BOARD.', C.green); }   // (THE ROOF)
   S.plantT = !S.inDuct && T[at(f, S.x, S.y)].hide && at(f, S.x, S.y) !== 'X' ? (S.plantT || 0) + 1 : 0; if (S.plantT) tally('bestPlant', S.plantT, true);   // (I LIVE HERE)
   S.boxT = !S.inDuct && at(f, S.x, S.y) === 'X' && !S.boxMoved ? (S.boxT || 0) + 1 : 0; if (S.boxT) tally('bestBox', S.boxT, true);   // (CARDBOARD)
+  shadowStep(f);   // (SHADOW: before the dark count and before anything looks for you this turn)
   S.darkT = litAt(f, S.x, S.y) || S.inDuct ? 0 : (S.darkT || 0) + 1;   // (turns in the dark: NIGHT EYES used to grow with it; unused now)
   if (S.flare > 0) S.flare--;
   if (S.uniform > 0 && !--S.uniform) say('the UNIFORM is off. patrols see you again.', C.money);

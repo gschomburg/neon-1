@@ -30,7 +30,10 @@ Write notes under any item, on its **Notes:** line.
 - **STILL** (NPI, rare, built): wait 2 turns in a row somewhere dark and nothing sees you, till you move.
   Notes:
   >> kit : this might be better if it's not for the dark, maybe you gotta wait 1 more turn
-- **SHADOW** (NPJ, rare, built): in the dark, nothing sees you unless it's right next to you.
+- **SHADOW** (NPJ, rare, built): in the dark, nothing sees you unless it's right next to you (CAMs too; a patrol
+  walking into you and the SCANNER's beam still count). **And the lights die where you go (Greg, 2026-11-26; built):**
+  step into a lit room (not a closet) and it's dark for 6 turns, each time you come in. Folded into SHADOW, not
+  NIGHT EYES, so you have to pick it: SHADOW was weak on its own, and this is strong, so it shouldn't come free.
   Notes:
   >> kit
 - **GLITCH** (NPK, rare, built): CAMs never see you. Patrols still do.
