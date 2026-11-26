@@ -702,6 +702,11 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
     CHARGE use that too; it also marks the noise the HEAVY and the WATCHDOG go to, so keep that call). Greg's picture:
     a thin beam like the SCANNER's, reaching out one tile at a time along the cut, then it suddenly blows out into
     block tiles (`░▒▓█`), with some tile-explosion bits and maybe a little screen shake. "It should be pretty cool."
+  - SNEAKERNET's LOADING SCREEN (Greg, 2026-11-26): the reveal should be cool. Something like NEON's in-game wipe:
+    the cells churn through random characters, then land on the real ones, then fade back to whatever was there (ECHO's
+    letters, or dark). Probably only on the parts of the floor you haven't explored. (NEON's pieces: `FX.decrypt`
+    in engine/fx.js, the wipes in engine/effects.js; the demo's own wipe is `draw()`, LOADING SCREEN, and it already
+    has a `DECRYPT_MS` for the end screen.)
 - **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
   happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
   kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").
