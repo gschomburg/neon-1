@@ -1311,11 +1311,15 @@ each, in this order: each one leans on the ones before it.
 - **Note (Greg, 2026-11-25): no skill is for a lit room;** they all lean on the dark (SHADOW, NIGHT EYES, STILL was).
   Probably fine; a thought for later (say, seen at less range in a crowd of desks, or a lit room's CAM slower to look).
 - **Batch L, next** (prepped 2026-11-26, with Greg's meat notes of the same day; not built yet):
-  - [ ] **L1. Two payloads,** a random add-on, some maps: an easy `$` on F2, a better one at the bottom; either starts
+  - [x] **L1. Two payloads,** a random add-on, some maps: an easy `$` on F2, a better one at the bottom; either starts
     the ALARM. (Quest items could ride on it: something you know you're carrying.)
-  - [ ] **L2. F1 from the generator,** not always THE RING: a way in (your door), the roof stairs, a fire exit.
-  - [ ] **L3. The training's lines brought up to date:** the ALARM brings SECURITY now; KNOCK, boxes, locked doors, the
+  - [x] **L2. F1 from the generator,** not always THE RING: a way in (your door), the roof stairs, a fire exit.
+  - [x] **L3. The training's lines brought up to date:** the ALARM brings SECURITY now; KNOCK, boxes, locked doors, the
     HEAVY and the WATCHDOG aren't in it. A line or two each, or READ THE RULES covers them.
+  - L1-L3 done 2026-11-26: a second payload 1 run in 3, on F2 in a dead end (the opening line says so; taking the
+    second starts the ALARM again from there; the end screen says 'with both'). F1 generated 3 runs in 4, THE RING the
+    4th: your door where its stairs up would be, roof stairs in another room, a fire exit in an outside wall. The
+    training's ALARM line: SECURITY comes when it runs out.
   - [ ] **L4. Rooms** (Greg, meat notes 2026-11-26):
     - **THE BARRACKS:** rows of beds; hide in one (as a plant).
     - **THE AUTO SHOP / ENGINEERING BAY:** big blocks (cars on lifts, a pit), tool benches.
@@ -1327,6 +1331,9 @@ each, in this order: each one leans on the ones before it.
   - [ ] **L5. Crowds** (Greg): extra NPCs that wander at random, block sight and don't raise the ALERT; you and the
     patrols walk through them, and you can hide in them, as a plant that moves. (The AFK avatars, ☺, are the still
     kind.)
+  - **Decided (Greg, 2026-11-26):** the CASINO's machines are open to anyone (no ROOT). The MAZE is a big floor feature:
+    a couple of rooms and the rest maze joining them, not one way through (several), or a big room with maze walls
+    inside it. Ducts still run under it.
   - For the merge: does THE SHELL work in here? Probably; deal with it once it's in NEON (Greg).
 - **Decided (Greg, 2026-11-26): DUCT RAT is in only;** out at a vent, as everyone.
 - **The tree's screen:** Greg likes all five mockups and has notes on them; no pick yet.
