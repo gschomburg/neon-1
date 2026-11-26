@@ -1046,15 +1046,17 @@ each, in this order: each one leans on the ones before it.
 **Batch E: the passives that are built, brought in line.**
 - [x] **E1. NIGHT EYES:** its full 11 in the dark at once. Done 2026-11-25.
 - [x] **E2. SABOTEUR:** wrecks a PRESSURE TILE you've found, from beside it. Done 2026-11-25.
-- [ ] **E3. STILL:** anywhere, after 3 turns still (was the dark only, after 2).
-- [ ] **E4. ECHO:** also patrols within 5 cells, through walls, dimmed (the old EARS, shorter).
-- [ ] **E5. EARS becomes PAGER:** a unit that spawns, comes onto your floor or wakes shows in its colors for 1 turn,
+- [x] **E3. STILL:** anywhere, after 3 turns still (was the dark only, after 2).
+- [x] **E4. ECHO:** also patrols within 5 cells, through walls, dimmed (the old EARS, shorter).
+- [x] **E5. EARS becomes PAGER:** a unit that spawns, comes onto your floor or wakes shows in its colors for 1 turn,
   wherever it is, then greys out (needs D for the spawns).
-- [ ] **E6. TAGGED:** no limit; a tagged unit that's out shows its z; every one you knock out is tagged by itself.
-- [ ] **E7. SPRINTER splits:** the free second step stays SPRINTER (an augment); the longer alarm is HEAD START (a
-  skill).
-- [ ] **E8. HEAVY HANDS splits:** I, takedowns last 60; II, from the front if it hasn't seen you.
-- [ ] **E9. LONG ARM:** KNOCK from a distance too (after G1), and with SABOTEUR wreck anything you can see.
+- [x] **E6. TAGGED:** no limit; a tagged unit that's out shows its z; every one you knock out is tagged by itself.
+- [x] **E7. SPRINTER splits:** the free second step stays SPRINTER (an augment); the longer alarm is HEAD START (a
+  skill: `NPN`). Done 2026-11-25 (E3-E8); the training's chip rack offers ECHO or TAGGED now (ECHO shows the patrols
+  near you, as EARS did).
+- [x] **E8. HEAVY HANDS splits:** I, takedowns last 60; II, from the front if it hasn't seen you.  (II is `NPO`.)
+- [~] **E9. LONG ARM:** KNOCK from a distance too (after G1), and with SABOTEUR wreck anything you can see. The WRECK
+  is done 2026-11-25 (tap a CAM, the SCANNER or a found tile you can see: WRECK); the KNOCK waits on G1.
 
 **Batch F: the TERMINAL, in packs.**
 - [ ] **F1. Slots:** BASICS (free: MAP, ALARM DELAY, PHONE RING) gives 2; each pack you own (SECURITY, FACILITIES,

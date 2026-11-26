@@ -368,7 +368,7 @@ function floorEp1a() {
     dark: [[10, 13, 18, 20]],
     signs: [[1, 15, 'RULE 1: READ THE RULES.', 'welcome, NEW USER. tap things.'], [14, 21, 'RULE 2: NO LURKING.', 'lurkers will be seen. -SYSOP'],
       [27, 2, 'RULE 3: RESPECT THE MODS.', 'the mods are always watching.'], [8, 2, 'FILE AREAS: DOWNSTAIRS.', 'mind the step.']],
-    stations: [[...EP1.supply1, 'S', { gear: 'flare', n: 1 }], [...EP1.chips, 'Q', { chips: ['NP9', 'NPC'] }]],   // (EARS or TAGGED: both help with F2's patrol)
+    stations: [[...EP1.supply1, 'S', { gear: 'flare', n: 1 }], [...EP1.chips, 'Q', { chips: ['NPM', 'NPC'] }]],   // (ECHO or TAGGED: both help with F2's patrol; ECHO was EARS, batch E)
     cams: [[...EP1.cam1, Math.atan2(-16, -6)]],
     guards: [[...EP1.guard, 0, -1, { dumb: true }]],   // (a dumb GUARD: never looks about, its back to the door you come in by)
   });
@@ -514,7 +514,7 @@ const TUT = [
   { id: 'toE', floor: 0, when: () => true, act: 'on down the hall to the next room', hl: () => S.x >= 19 ? [[19, 5]] : [[12, 5]], done: () => S.vis[EP1.chips[1]][EP1.chips[0]] },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], lines: [
     'a CHIP RACK (◊). he leaves his chips lying around.\n\na chip is another PASSIVE: always on, for the rest of the run. you\'ll find racks like this in the corps too.',
-    'two to pick from. EARS: you hear patrols through the walls. TAGGED: mark a bot and see it anywhere.\n\neither one helps downstairs.',
+    'two to pick from. ECHO: the floor\'s shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere.\n\neither one helps downstairs.',
     'tap your kit\'s name, top left, any time. it lists your passives and your tools.',
   ], act: 'pick a passive at the CHIP RACK (◊)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
   { id: 'stairs', floor: 0, when: () => true, lines: [
@@ -1270,38 +1270,41 @@ const SNK_ITEMS = {
 // numbers.kit, with its passive and gear on the line, where the game's kits keep theirs in engine/deck.js). Power and
 // faces are first guesses. Where each passive works (search for its key): pass('NP1') LOOP, tick; NP2 ROOT,
 // chooseStation; NP3 HEAVY HANDS, act; NP4 SPRINTER, act; NP5 LOW PROFILE, tick (seenRange); NP6 NIGHT EYES, look
-// (youDark); NP7 TURNCOAT, act; NP8 KNEE PADS, act; NP9 EARS, draw; NPA DODGE, dodged(); NPB COOL HEAD, setPassives;
+// (youDark); NP7 TURNCOAT, act; NP8 KNEE PADS, act; NP9 PAGER, draw (was EARS); NPA DODGE, dodged(); NPB COOL HEAD, setPassives;
 // NPC TAGGED, tagUnit, look and draw; NPD REMOTE, draw (the info card's HACK); NPE SABOTEUR, actions and act (wreck);
 // NPF ROOTKIT, stationMenu; NPG LONG ARM, draw (the info card's GRAB).
 const SNK_CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],
   NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
-  NP3: ['HEAVY HANDS', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30, and work from the front too if the patrol hasn\'t seen you.', ['[#]', 'HVY'], 'takedowns 60, any side.', { ko: 60 }],
-  NP4: ['SPRINTER', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer, and every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'ALARM +50%, free steps.', { alarm: 1.5, free: 2 }],
+  NP3: ['HEAVY HANDS I', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30.', ['[#]', 'HVY'], 'takedowns: 60 turns.', { ko: 60 }],
+  NP4: ['SPRINTER', 'snkp', 'rare', 1, 'every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'every 2nd step free.', { free: 2 }],
   // (the rest: Greg's ideas, 2026-11-24)
   NP5: ['LOW PROFILE', 'snkp', 'rare', 1, 'harder to spot: CAMs and patrols only see you at 60% of their range.', ['[_]', 'LOW'], 'seen at 60% range.', { seen: 0.6 }],
   NP6: ['NIGHT EYES', 'snkp', 'rare', 1, 'you see far in the dark: 11, from the moment you step into it.', ['[o]', 'NGT'], 'see farther in the dark.', { range: 11 }],
   NP7: ['TURNCOAT', 'snkp', 'rare', 1, 'every patrol you take down by hand gives you its UNIFORM (+1).', ['[P]', 'TRN'], 'takedowns: +1 UNIFORM.', { uniform: 1 }],
   NP8: ['KNEE PADS', 'snkp', 'common', 1, 'a step in a duct costs 1 turn, not 2.', ['[=]', 'KNE'], 'ducts: 1 turn a step.', { duct: 1 }],
-  NP9: ['EARS', 'snkp', 'rare', 1, 'you hear them: patrols within 6 cells show through walls, dimmed.', ['[)]', 'EAR'], 'hear patrols through walls.', { range: 6 }],
+  NP9: ['PAGER', 'snkp', 'rare', 1, 'it beeps when someone shows up: a unit that comes onto your floor, or wakes up, shows in its colors for a turn, wherever it is. then it greys out where it was.', ['[)]', 'PGR'], 'see who comes in, or wakes.', { ghost: 30 }],
   NPA: ['DODGE', 'snkp', 'rare', 1, 'half the time a patrol\'s grab or the SCANNER\'s beam misses you (a missed grab: the patrol stumbles a turn).', ['[~]', 'DDG'], '50%: a catch misses.', { chance: 0.5 }],
   NPB: ['COOL HEAD', 'snkp', 'rare', 1, 'the ALERT meter holds 5, not 3, before the alarm trips.', ['[■]', 'CLH'], 'ALERT meter 5.', { meter: 5 }],
-  NPC: ['TAGGED', 'snkp', 'rare', 1, 'tap a patrol, guard or drone you can see, then TAG: you see where it is from then on, through walls, and the way it faces (3 at once). CAMs you\'ve seen stay marked.', ['[¢]', 'TAG'], 'tag units: see them live.', { max: 3 }],
+  NPC: ['TAGGED', 'snkp', 'rare', 1, 'tap a patrol, guard or drone you can see, then TAG: you see where it is from then on, through walls, and the way it faces. no limit. every one you knock out is tagged by itself. CAMs you\'ve seen stay marked.', ['[¢]', 'TAG'], 'tag units: see them live.', {}],
   NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
   NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS). a PRESSURE TILE you\'ve found too, from beside it.', ['[x]', 'SAB'], 'wreck CAMs, SCANNER, tiles.', {}],
   NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers all its commands, not just a few. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: every command.', {}],
-  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
+  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB. with SABOTEUR: tap a CAM, the SCANNER or a found tile, then WRECK.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
-  NPI: ['STILL', 'snkp', 'rare', 1, 'wait 2 turns in a row somewhere dark and nothing sees you, till you move.', ['[.]', 'STL'], 'wait in the dark: unseen.', { wait: 2 }],
+  NPI: ['STILL', 'snkp', 'rare', 1, 'wait 3 turns in a row, anywhere, and nothing sees you till you move.', ['[.]', 'STL'], 'wait 3: unseen.', { wait: 3 }],
   NPJ: ['SHADOW', 'snkp', 'rare', 1, 'in the dark, nothing sees you unless it\'s right next to you.', ['[%]', 'SHD'], 'dark: seen only up close.', {}],
   NPK: ['GLITCH', 'snkp', 'rare', 1, 'CAMs never see you. patrols still do.', ['[/]', 'GLT'], 'CAMs can\'t see you.', {}],
   // (Greg, meat notes 2026-11-25: batch B)
   NPL: ['MAGPIE', 'snkp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
-  NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled letters, rooms and halls, not what\'s in them. what you\'ve seen shows as ever.', ['[?]', 'ECH'], 'the floor\'s shape, scrambled.', {}],
+  NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled letters, rooms and halls, not what\'s in them. and patrols within 5 cells show through walls, dimmed.', ['[?]', 'ECH'], 'the floor\'s shape; near patrols.', { range: 5 }],
+  // (batch E: the splits. HEAD START was SPRINTER's longer ALARM; HEAVY HANDS II was HEAVY HANDS's front)
+  NPN: ['HEAD START', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer before SECURITY comes.', ['[+]', 'HED'], 'ALARM +50%.', { alarm: 1.5 }],
+  NPO: ['HEAVY HANDS II', 'snkp', 'rare', 1, 'take one down from the front too, if it hasn\'t seen you: no scuffle, no INT.', ['[#]', 'HH2'], 'takedowns from the front.', {}],
   NK1: ['GHOST', 'snkk', 'rare', 2, 'a KIT: LOOP, 2 UNIFORMs and 2 SMOKEs.', ['[@]', 'GST'], 'LOOP. UNIFORM x2, SMOKE x2.', { kit: 1, passive: 'NP1', gear: { uniform: 2, smoke: 2 } }],
   NK2: ['HACKER', 'snkk', 'rare', 2, 'a KIT: ROOT, 3 JAMMERs and 2 FLAREs.', ['[@]', 'HKR'], 'ROOT. JAMMER x3, FLARE x2.', { kit: 1, passive: 'NP2', gear: { jammer: 3, flare: 2 } }],
-  NK3: ['BRUTE', 'snkk', 'rare', 2, 'a KIT: HEAVY HANDS, 3 DARTS and a MED KIT.', ['[@]', 'BRT'], 'HEAVY HANDS. DARTS x3, MED KIT.', { kit: 1, passive: 'NP3', gear: { darts: 3, medkit: 1 } }],
+  NK3: ['BRUTE', 'snkk', 'rare', 2, 'a KIT: HEAVY HANDS I, 3 DARTS and a MED KIT.', ['[@]', 'BRT'], 'HEAVY HANDS I. DARTS x3, MED KIT.', { kit: 1, passive: 'NP3', gear: { darts: 3, medkit: 1 } }],
   NK4: ['RUNNER', 'snkk', 'rare', 2, 'a KIT: SPRINTER, 3 NOISEs and 2 FLAREs.', ['[@]', 'RNR'], 'SPRINTER. NOISE x3, FLARE x2.', { kit: 1, passive: 'NP4', gear: { noise: 3, flare: 2 } }],
 };
 const KITS = Object.keys(SNK_CHIPS).filter(k => SNK_CHIPS[k][1] === 'snkk');
@@ -1330,7 +1333,7 @@ function spotted(f, w, kind) {
   const dark = !litAt(f, S.x, S.y);
   if (S.cloak > 0 || S.fade > 0) return false;
   if (kind === 'cam' && pass('NPK')) return false;
-  if (pass('NPI') && dark && (S.still || 0) >= pass('NPI').wait) return false;
+  if (pass('NPI') && (S.still || 0) >= pass('NPI').wait) return false;   // (STILL: anywhere, batch E3; was the dark only)
   if (pass('NPJ') && dark && Math.max(Math.abs(w.x - S.x), Math.abs(w.y - S.y)) > 1) return false;
   if (pass('NPH') && !(S.fadeCd > 0)) { S.fade = pass('NPH').turns; S.fadeCd = pass('NPH').turns + pass('NPH').recharge; say('FADE: it almost had you. you\'re gone: ' + S.fade + ' turns.', C.rare); return false; }
   return true;
@@ -1340,9 +1343,9 @@ function spotted(f, w, kind) {
 function tagUnit(f, p) {
   if (p.tagged) { p.tagged = 0; say('untagged.', C.mid); return draw(); }
   const on = f.pats.filter(q => q.tagged && !q.dead).sort((a, b) => a.tagged - b.tagged);
-  if (on.length >= pass('NPC').max) { on[0].tagged = 0; }
+  if (on.length >= (pass('NPC').max || Infinity)) { on[0].tagged = 0; }   // (no limit now: batch E6)
   p.tagged = (S.tagN = (S.tagN || 0) + 1);
-  say('TAGGED: the ' + unitName(p) + '. you\'ll see it wherever it goes.' + (on.length >= pass('NPC').max ? ' (the oldest tag dropped)' : ''), C.rare); draw();
+  say('TAGGED: the ' + unitName(p) + '. you\'ll see it wherever it goes.' + (on.length >= (pass('NPC').max || Infinity) ? ' (the oldest tag dropped)' : ''), C.rare); draw();
 }
 const unseen = () => S.cloak > 0 || S.fade > 0;   // (the @ shows it)
 // DODGE: does this hit miss?
@@ -1356,6 +1359,13 @@ function sabotageTargets(f) {
   if (f.arm && near(f.arm.x, f.arm.y)) out.push({ name: 'SCANNER', arm: true });
   for (const [k, t] of f.ptiles || []) { const [x, y] = k.split(',').map(Number); if (t.known && t.armed && near(x, y)) out.push({ name: 'TILE', tile: t }); }
   return out;
+}
+// what SABOTEUR could wreck at (x, y), whatever the distance (LONG ARM's WRECK)
+function wreckAt(f, x, y) {
+  const c = f.cams.find(c => !c.dead && c.x === x && c.y === y); if (c) return { name: 'CAM', cam: c };
+  if (f.arm && f.arm.x === x && f.arm.y === y) return { name: 'SCANNER', arm: true };
+  const t = f.ptiles && f.ptiles.get(x + ',' + y); if (t && t.known && t.armed) return { name: 'TILE', tile: t };
+  return null;
 }
 function wreck(f, a) {
   if (a.tile) { a.tile.armed = false; say('you pry up the PRESSURE TILE and cut its wire. dead.', C.accent); }
@@ -2206,7 +2216,7 @@ function reinforce(f, pre = '') {
   const to = S.payAt && S.payAt.fi === S.fi ? S.payAt : f.down || f.payload || a;
   let r = route(f, at0[0], at0[1], to.x, to.y);
   if (!r || r.length < 2) { const n = D4.map(([i, j]) => [at0[0] + i, at0[1] + j]).find(([x, y]) => T[at(f, x, y)].walk && !T[at(f, x, y)].duct); r = n ? [at0, n] : [at0]; }   // (nowhere to go: it paces)
-  const p = pat(r, false); p.beat = 0; p.reinf = true; p.arrived = S.turn; f.pats.push(p);
+  const p = pat(r, false); p.beat = 0; p.reinf = true; p.arrived = p.pageT = S.turn; f.pats.push(p);   // (pageT: PAGER shows it)
   S.waves = (S.waves || 0) + 1; flashT = performance.now();
   say(pre + 'SECURITY: a patrol in by the ' + (S.fi === 0 ? 'door' : 'stairs') + '.', C.danger);
 }
@@ -2374,7 +2384,7 @@ function peek(dx, dy) {
 function takePayload(f) {
   const out = outTurns(S.fi, S.x, S.y);
   S.have = true; S.payAt = { fi: S.fi, x: f.payload.x, y: f.payload.y }; f.payload = null; f.trip = 0;   // (payAt: where SECURITY heads, batch D)
-  S.alarm = Math.ceil((Math.ceil((isFinite(out) ? out : 40) * OUT_PACE) + OUT_SPARE) * (pass('NP4') ? pass('NP4').alarm : 1));   // (SPRINTER: longer)
+  S.alarm = Math.ceil((Math.ceil((isFinite(out) ? out : 40) * OUT_PACE) + OUT_SPARE) * (pass('NPN') ? pass('NPN').alarm : 1));   // (HEAD START: longer; batch E7, was SPRINTER's)
   say('you have it. ALARM. get out: your trail shows the way.', C.danger); flashT = performance.now();
 }
 function tick() {
@@ -2425,7 +2435,7 @@ function tick() {
   const steps = 1, hurry = S.alarm > 0 || S.have;
   for (const p of f.pats) {
     if (p.dead) continue;
-    if (p.ko > 0) { if (!--p.ko) { p.chase = 0; if (S.vis[p.y][p.x]) say('a PATROL comes to.', C.money); } continue; }   // (knocked out: nothing; then back to its round)
+    if (p.ko > 0) { if (!--p.ko) { p.chase = 0; p.pageT = S.turn; if (S.vis[p.y][p.x]) say('a PATROL comes to.', C.money); else if (pass('NP9')) say('PAGER: a ' + unitName(p) + ' wakes up.', C.money); } continue; }   // (pageT: PAGER)   // (knocked out: nothing; then back to its round)
     if (p.stun > 0) { p.stun--; continue; }
     // BLINDER: it sees nothing, and now and then stumbles a step; then it finds its way back to its round
     if (p.blind > 0) {
@@ -2539,7 +2549,7 @@ function actions() {
   for (const [i, j] of D4) { const k = (S.x + i) + ',' + (S.y + j); if (captchaAt(f, S.x + i, S.y + j) && !doorOpen(f, S.x + i, S.y + j)) out.push(['CAPTCHA', 'the locked door: pick its glyph', () => tryCaptcha(f, k), 'CAPTCHA']); }
   for (const [i, j] of D4) if (at(f, S.x + i, S.y + j) === 'N') { const nx = S.x + i, ny = S.y + j; out.push(['READ NOTE', 'what it says', () => { S.info = infoAt(f, nx, ny); tutCheck(); draw(); }, 'READ']); }   // (A2: no turn, as a tap)
   for (const [i, j] of D4) { const p = f.pats.find(q => !q.dead && !(q.ko > 0) && !q.sysop && q.x === S.x + i && q.y === S.y + j);   // (TAKE DOWN: takeDown; SYSOP isn't one)
-    if (p) { const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0 && !(p.stun > 0) && !(p.blind > 0) && !(pass('NP3') && !p.chase);
+    if (p) { const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0 && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase);
       out.push(['TAKE DOWN ' + ARROW(i, j), front ? 'from the front: a scuffle, -1 INT' : 'quietly: out ' + (pass('NP3') ? pass('NP3').ko : KO_TURNS) + ' turns, ALERT clear', () => takeDown(f, p), 'KO ' + ARROW(i, j)]); } }
   const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', 'shut it: nothing sees through', () => { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);
   for (const [dx, dy] of S.peekDirs || []) out.push(['PEEK ' + ARROW(dx, dy), 'lean out and look, without stepping out', () => peek(dx, dy), 'PEEK ' + ARROW(dx, dy)]);
@@ -2555,7 +2565,7 @@ function takeDown(f, p) {
   if (p.sysop) { banned('you walked into SYSOP.'); return draw(); }   // (THE BBS: no taking him down)
   const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0;   // (you're on the side it's facing)
   let scuffle = '';
-  if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('NP3') && !p.chase)) {   // (HEAVY HANDS: from the front too, if it hasn't seen you)
+  if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase)) {   // (HEAVY HANDS II: from the front too, if it hasn't seen you)
     if (dodged()) scuffle = 'it grabs at you and misses: DODGE. ';
     else {
       if (S.training) { p.stun = 3; p.chase = 0; }
@@ -2565,6 +2575,7 @@ function takeDown(f, p) {
   }
   tally('takedowns');   // (SNAKE)
   const ko = pass('NP3') ? pass('NP3').ko : KO_TURNS; p.ko = ko; p.chase = 0; p.stun = 0; S.cloak = 0;   // (a takedown breaks a CLOAK)
+  if (pass('NPC') && !p.tagged) p.tagged = (S.tagN = (S.tagN || 0) + 1);   // (TAGGED: knocked out, it's tagged: you see it wake. batch E6)
   p.blind = 0; say(scuffle + 'you knock the ' + unitName(p) + ' out. ' + ko + ' turns.' + (S.heat ? ' ALERT clear.' : ''), scuffle && !/DODGE/.test(scuffle) ? C.danger : C.accent); S.heat = 0;   // (a takedown clears the ALERT meter: Greg)
   if (pass('NP7')) { const u = S.gear.find(g => g.key === 'uniform') || (S.gear.length < GEAR_SLOTS ? (S.gear.push({ key: 'uniform', n: 0 }), S.gear[S.gear.length - 1]) : null); if (u) { u.n += pass('NP7').uniform; say(S.msg + ' +1 UNIFORM.', C.accent); } else say(S.msg + ' no room for its UNIFORM.', C.accent); }   // (TURNCOAT; GEAR_SLOTS)
   tick(); look(); return draw();
@@ -2762,6 +2773,8 @@ function draw() {
     if (pass('NPD') && st && st.kind === 'T' && !st.used && f.seen[inf.y][inf.x] && !S.inDuct && !S.over) btn(SW - 10, 5, '[  HACK  ]', 'hack', () => { S.info = null; openStation(f, k, st); }, C.accent);
     // TAGGED: a unit you tapped (seen): TAG it, or UNTAG it
     if (pass('NPC') && inf.unit && !inf.unit.dead && !S.over) btn(SW - 10, 5, inf.unit.tagged ? '[ UNTAG  ]' : '[  TAG   ]', 'tag', () => tagUnit(f, inf.unit), C.rare);
+    // LONG ARM + SABOTEUR (batch E9): a CAM, the SCANNER or a found PRESSURE TILE you can see, from anywhere: WRECK it
+    if (pass('NPG') && pass('NPE') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) { const t = wreckAt(f, inf.x, inf.y); if (t) btn(SW - 10, 5, '[ WRECK  ]', 'wreck', () => { S.info = null; wreck(f, t); }, C.accent); }
     // LONG ARM: a LOOT CACHE or the payload you can see (through a friendly CAM too), from anywhere: GRAB it
     if (pass('NPG') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) {
       if (st && st.kind === 'L' && !st.used) btn(SW - 10, 5, '[  GRAB  ]', 'grab', () => { S.info = null; openStation(f, k, st); }, C.money);
@@ -2818,10 +2831,17 @@ function draw() {
   // way it faced). EARS: patrols near you show through walls, dimmed.
   if (pass('NPC')) {
     for (const c of f.cams) if (c.tag && !c.dead && !S.vis[c.y][c.x]) piece(c.x, c.y, CAM_GLYPH, C.dim);
-    for (const p of f.pats) if (p.tagged && !p.dead && !S.vis[p.y][p.x]) { piece(p.x, p.y, unitGlyph(p), C.mid, rgba(C.rare, 0.25)); const [dx, dy] = dirOf(p.fx, p.fy), ax = p.x + dx, ay = p.y + dy; if ((dx || dy) && inb(ax, ay) && !S.vis[ay][ax] && T[at(f, ax, ay)].walk) piece(ax, ay, ARROW(dx, dy), C.mid); }   // (a tagged unit: live, through walls)
+    for (const p of f.pats) if (p.tagged && !p.dead && !S.vis[p.y][p.x]) { piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), C.mid, rgba(C.rare, 0.25)); const [dx, dy] = dirOf(p.fx, p.fy), ax = p.x + dx, ay = p.y + dy; if ((dx || dy) && inb(ax, ay) && !S.vis[ay][ax] && T[at(f, ax, ay)].walk) piece(ax, ay, ARROW(dx, dy), C.mid); }   // (a tagged unit: live, through walls)
   }
   if (pass('NPL') && f.stations) for (const [k, st] of f.stations) if (st.kind === 'L' && !st.used && !st.mimic) { const [x, y] = k.split(',').map(Number); if (!S.vis[y][x]) piece(x, y, 'L', C.money); }   // (MAGPIE: every cache, out of sight too)
-  if (pass('NP9') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NP9').range) piece(p.x, p.y, unitGlyph(p), C.mid);
+  // ECHO (batch E4): patrols within its range show through walls, dimmed (the old EARS, shorter)
+  if (pass('NPM') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPM').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), C.mid);
+  // PAGER (batch E5, was EARS): a unit that came in or woke this turn (p.pageT) shows in its colors, wherever it is;
+  // after, it greys out where it was (p.pageAt) for a while, as a FLARE's leftovers, till you see it
+  if (pass('NP9') && !S.inDuct) for (const p of f.pats) if (!p.dead && p.pageT != null && !S.vis[p.y][p.x]) {
+    if (S.turn === p.pageT) { p.pageAt = [p.x, p.y]; piece(p.x, p.y, unitGlyph(p), C.danger); }
+    else if (p.pageAt && S.turn - p.pageT <= pass('NP9').ghost && !S.vis[p.pageAt[1]][p.pageAt[0]]) piece(p.pageAt[0], p.pageAt[1], unitGlyph(p), C.dim);
+  }
   for (const c of f.cams) if (S.vis[c.y][c.x]) piece(c.x, c.y, c.dead ? 'x' : CAM_GLYPH, c.dead || c.off > 0 ? C.dim : f.friendly ? C.green : c.seen ? C.money : C.danger);
   // patrols P, guards G: a z knocked out (Greg, 2026-11-25: a dim P read as awake), mid stunned (LOCKDOWN too), rare blind
   for (const p of f.pats) if (S.vis[p.y][p.x]) piece(p.x, p.y, p.dead ? 'x' : p.ko > 0 ? 'z' : unitGlyph(p), p.dead || p.ko > 0 ? C.dim : p.blind > 0 ? C.rare : p.stun ? C.mid : C.danger, p.chase && !(p.ko > 0) ? rgba(C.danger, 0.25) : p.tagged && !p.dead ? rgba(C.rare, 0.25) : null);   // (TAGGED: a blue wash)
@@ -2835,7 +2855,7 @@ function draw() {
   const sk = S.slide ? Math.min(1, (now - S.slide.t) / STEP_MS) : 1, se = 1 - (1 - sk) * (1 - sk);
   const ax = sk < 1 ? S.slide.x + (S.x - S.slide.x) * se : S.x, ay = sk < 1 ? S.slide.y + (S.y - S.slide.y) * se : S.y;
   // (unseen: a CLOAK or a FADE, or STILL in the dark: the @ goes grey, an outline of you)
-  const hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait && !litAt(f, S.x, S.y));
+  const hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait);
   put(ax, MAP_Y + ay, '@', hid ? C.mid : C.bg, false, red ? C.danger : hid ? rgba(C.mid, 0.25) : S.inDuct ? C.rare : S.uniform > 0 ? C.money : C.accent);
   for (const b of booms) { const k = (now - b.t) / 500; if (k < 1) for (const [dx, dy] of [[-2, 0], [2, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) put(b.x + Math.round(dx * (1 + k)), MAP_Y + b.y + Math.round(dy * (1 + k)), '*', k < 0.5 ? C.money : C.danger); }
   if (S.info && S.info.x != null) { const px = L.ox + S.info.x * L.cw, py = L.oy + (MAP_Y + S.info.y) * L.ch; g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); }
