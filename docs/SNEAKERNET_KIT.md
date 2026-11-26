@@ -402,9 +402,9 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **Everyone:** FLARE, NOISE, MED KIT.
   - **LOOP:** SMOKE, UNIFORM, HOLO DECOY; then CLOAK.
   - **ECHO:** FLEA; then BUG.
-  - **SECURITY:** JAMMER; then EMP.
+  - **SECURITY:** JAMMER, SNARE (a trap: security's own kit, turned round; Greg moved it off TOUGH); then EMP.
   - **HEAD START:** ADRENALINE, GRAPPLE; then ROPE, BEACON.
-  - **TOUGH:** DARTS, BLINDER, SNARE; then DRILL, CHARGE (was FRAG).
+  - **TOUGH:** DARTS, BLINDER; then DRILL, CHARGE (was FRAG).
 - (Before that) **Gear unlocks as you go down a tree** (Greg's idea, 2026-11-25): you don't get every gear at once.
   Claude's first take, staggered (dropped: too much to track):
   - Everyone starts with FLARE, NOISE and MED KIT.
