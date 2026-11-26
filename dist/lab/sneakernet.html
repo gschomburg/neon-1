@@ -154,7 +154,7 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
 <div id="viewer" hidden>
   <div class="v-bar">
     <b>FLOOR VIEWER</b>
-    <select id="v-floor"><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option>
+    <select id="v-floor"><option value="1">F1 THE LOBBY</option><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option>
       <option value="ep1a">TRAINING: F1 THE LOBBY</option><option value="ep1b">TRAINING: F2 THE FILE AREAS</option><option value="mall">THE BBS: F1 THE MALL</option><option value="office">THE BBS: F2 THE BACK OFFICE</option></select>
     <select id="v-bld" title="the building type (AUTO: the seed picks)"></select>
     <button id="v-reroll" type="button" title="a new seed for this floor (R)">REROLL</button>
@@ -4054,7 +4054,7 @@ function drawFloorCard(cvs, f, fs) {
   for (const c of f.cams) for (let yy = 0; yy < MH; yy++) for (let xx = 0; xx < MW; xx++) if (inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, xx, yy)) { x.fillStyle = rgba(C.danger, 0.14); x.fillRect(xx * cw, yy * ch, cw, ch); }
   // the way through (Greg, 2026-11-23): the shortest walk from the stairs up to the payload (F3) or the stairs down (F2),
   // its floor marks in the accent color (over a patrol's red). f.route: its cells, for the caption.
-  const goal = f.payload || f.down, from = f.up || f.start;   // (a set floor's F1: from your door)
+  const goal = f.payload && !f.payload2 ? f.payload : f.down || f.payload, from = f.up || f.start;   // (a set floor's F1: from your door)
   f.route = goal && from ? route(f, from.x, from.y, goal.x, goal.y) || [] : [];
   const way = new Set(f.route.map(([px, py]) => px + ',' + py));
   const walk = new Set(f.pats.flatMap(p => p.path.map(([px, py]) => px + ',' + py)));   // (a patrol's walk: its floor marks go red; a CAM's view is the red wash)
@@ -4069,6 +4069,7 @@ function drawFloorCard(cvs, f, fs) {
     // (the viewer shows all of it: a CAPTCHA door's ?, every PRESSURE TILE's ¤, as the game does once you've found them)
     if (c === '+' && f.captcha && f.captcha.get(k)) { cell(xx, yy, '?', C.money, false); continue; }
     if (f.ptiles && f.ptiles.get(k)) { cell(xx, yy, '¤', C.danger, false); continue; }
+    if (c === '+' && lockAt(f, xx, yy)) { cell(xx, yy, '+', C.danger, false); continue; }   // (a locked door: batch G3)
     if (f.stations && f.stations.get(k) && f.stations.get(k).mimic) { cell(xx, yy, 'L', C.danger, false); continue; }   // (a HONEYPOT: its L in red, here only)
     cell(xx, yy, g0, onWay ? C.accent : (c === 'b' && g0 === 'X') || (walk.has(k) && '.+'.includes(c)) ? C.danger : C[TCOL[c]] || C.text, false);
   }
@@ -4079,6 +4080,7 @@ function drawFloorCard(cvs, f, fs) {
   // the SCANNERS (batch M): the spinning one's pivot and its beam now; the wall one's head and its beam
   if (f.arm) { for (const [ax, ay] of armCells(f)) cell(ax, ay, armBeam(f), rgba(C.danger, 0.6), false); piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger); }
   for (const w of f.wscans || []) { for (const [ax, ay] of wscanBeam(f, w)) cell(ax, ay, w.bx ? '━' : '┃', rgba(C.danger, 0.6), false); piece(w.x, w.y, wsHead(w), C.danger); }
+  for (const c of f.crowd || []) piece(c.x, c.y, '☺', C.text);   // (STAFF: batch L5)
   for (const p of f.pats) piece(p.x, p.y, unitGlyph(p), C.danger);   // (P, G guard, D drone; a HONEYPOT's still a cache, L, till it wakes)
   // each room's type (gold) or role (grey): a little tag over its top-left corner, off the grid (Greg, 2026-11-24:
   // drawn into the wall's cells they read as part of the room), small, on a dark pill, like the caption under the
@@ -4098,7 +4100,8 @@ function drawFloorCard(cvs, f, fs) {
 function viewerShow() {
   const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
-  const seed = V.seeds[V.i], fl = setF ? setF() : n === 4 ? floorRoof(seed) : floorGen(seed, n, n === 3), stage = document.querySelector('#viewer .v-stage');
+  const seed = V.seeds[V.i], fl = setF ? setF() : n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3), stage = document.querySelector('#viewer .v-stage');
+  if (!setF && n === 2) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));
@@ -4108,9 +4111,9 @@ function viewerShow() {
     $('v-prev').disabled = true; return;
   }
   $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · patrols ' + fl.pats.length +
-    ' · ducts ' + fl.ducts.length + ' · junctions ' + (fl.junc ? fl.junc.size : 0) +
+    ' · ducts ' + fl.ducts.length + ' · junctions ' + (fl.junc ? fl.junc.size : 0) + ' · staff ' + (fl.crowd || []).length + (fl.payload2 ? ' · <b>a second payload</b>' : '') +
     ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps' +
-    ' · shapes ' + Object.entries(fl.rooms.reduce((m, o) => (m[o.big ? 'big ' + o.shape : o.shape] = (m[o.big ? 'big ' + o.shape : o.shape] || 0) + 1, m), {})).map(([k, v]) => v + ' ' + k).join(', ') + ' · ' + (fl.roof ? 'THE ROOF: ' + fl.roofKind.toUpperCase() : BUILDINGS[fl.building].name) + (buildingPick === 'auto' ? '' : ' (set)') + ' · order ' + fl.order + (fl.order >= 0.9 ? ' (orderly)' : fl.order <= 0.1 ? ' (messy)' : ' (mixed)');
+    ' · shapes ' + Object.entries(fl.rooms.reduce((m, o) => (m[o.big ? 'big ' + o.shape : o.shape] = (m[o.big ? 'big ' + o.shape : o.shape] || 0) + 1, m), {})).map(([k, v]) => v + ' ' + k).join(', ') + ' · ' + (fl.roof ? 'THE ROOF: ' + fl.roofKind.toUpperCase() : fl.building ? BUILDINGS[fl.building].name : 'THE RING (set by hand)') + (buildingPick === 'auto' ? '' : ' (set)') + (fl.order == null ? '' : ' · order ' + fl.order + (fl.order >= 0.9 ? ' (orderly)' : fl.order <= 0.1 ? ' (messy)' : ' (mixed)'));
   $('v-prev').disabled = V.i === 0;
 }
 function openViewer() { if (!V.seeds.length) V.seeds.push(newSeed()); $('viewer').hidden = false; viewerShow(); }
