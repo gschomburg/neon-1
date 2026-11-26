@@ -995,6 +995,8 @@ function placeScanners(f, rooms, rr, bk) {
 }
 const wsHead = w => w.by > 0 ? '▼' : w.by < 0 ? '▲' : w.bx > 0 ? '►' : '◄';   // (its head points the way its beam goes)
 const WSCAN_TWO = 1 / 3;
+// FRIENDLY BEAMS: a unit in a beam is stunned 3 (SYSOP aside)
+function beamStun(f, cells) { const on = new Set(cells.map(c => c + '')); for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && on.has(p.x + ',' + p.y)) { if (!(p.stun > 0) && S.vis[p.y][p.x]) say('the SCANNER sweeps the ' + unitName(p) + '. stunned.', C.accent); p.stun = Math.max(p.stun || 0, 3); p.chase = 0; } }
 // a wall SCANNER's beam: from its head, straight across, till something stops it; wscanCells: all of a floor's
 function wscanBeam(f, w) {
   if (w.off > 0) return [];
@@ -1632,7 +1634,7 @@ const SKILL_TREES = [
   { name: 'HEAD START', root: 'NPN', L: ['NP8', 'NP4', 'NQ1'], R: ['NPP', 'NPZ', 'NPR'], cap: 'NP0', tools: ['adren', 'grapple'], tools2: ['rope', 'lag'], set: 'loud' },
 ];
 const EVERYONE_TOOLS = ['flare', 'noise', 'medkit'];
-const PACK_INFO = { 'pk:sec': ['TERM: SECURITY', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'], 'pk:fac': ['TERM: FACILITIES', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL or REVERSE BELTS.'], 'pk:admin': ['TERM: ADMIN', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'] };
+const PACK_INFO = { 'pk:sec': ['TERM: SECURITY', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'], 'pk:fac': ['TERM: FACILITIES', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'], 'pk:admin': ['TERM: ADMIN', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'] };
 const TIER_COST = [10, 15, 70, 25, 100];   // (root, first skill, augment, last skill, capstone: the mockup's prices)
 const NODES = {};
 for (const t of SKILL_TREES) {
@@ -1739,6 +1741,9 @@ const TERM_CMDS = {
     run: f => { S.ring = true; say('PHONE RING: tap a # to ring it.', C.accent); } },
   tiles: { name: 'TILES OFF', note: 'this floor\'s pressure tiles go dead, for good, and they show on your map.', when: f => !!f.ptiles && [...f.ptiles.values()].some(t => t.armed),
     run: f => { for (const t of f.ptiles.values()) { t.armed = false; t.known = true; } say('TERMINAL: the pressure tiles are off.', C.accent); } },
+  // (Greg, 2026-11-26: FACILITIES') the SCANNERS work for you: no burn for you; a unit a beam sweeps, stunned 3
+  beams: { name: 'FRIENDLY BEAMS', note: 'this floor\'s SCANNERS work for you: their beams don\'t burn you, and any guard or patrol they sweep is stunned 3 turns.', when: f => !f.friendlyBeams && (!!f.arm || (f.wscans || []).length > 0),
+    run: f => { f.friendlyBeams = true; say('TERMINAL: the SCANNERS are yours. they sweep the staff now.', C.accent); } },
   friendly: { name: 'FRIENDLY CAMS', note: 'this floor\'s CAMs work for you: they don\'t raise the ALERT, and you see what they see, live. what you see through them counts as seen (BLINDER, JAMMER).', when: f => !f.friendly && f.cams.some(c => !c.dead),
     run: f => { f.friendly = true; say('TERMINAL: the CAMs are yours. you see what they see.', C.accent); } },
 };
@@ -1746,7 +1751,7 @@ const TERM_CMDS = {
 // terminal offers 2 of BASICS (free), 1 of each pack you own, and the BONUS: 1 more, any command not on the list
 // already, owned or not. ROOTKIT: every command you own, and the BONUS. ROOT: 2 picks. (REVERSE BELTS is
 // FACILITIES' third, now PHONE RING's in BASICS.) Till the tree's in the demo (batch J), you own every pack.
-const TERM_PACKS = { basics: ['map', 'delay', 'ring'], sec: ['camsoff', 'friendly', 'tiles'], fac: ['lights', 'drill', 'belts'], admin: ['lockdown', 'recall', 'alarmoff'] };
+const TERM_PACKS = { basics: ['map', 'delay', 'ring'], sec: ['camsoff', 'friendly', 'tiles'], fac: ['lights', 'drill', 'belts', 'beams'], admin: ['lockdown', 'recall', 'alarmoff'] };
 const ownedPacks = () => S.packs || [...new Set([...TREE.owned.filter(k => k.startsWith('pk:')).map(k => k.slice(3)), ...(S.lentPacks || [])])];   // (batch J: the tree's, and a kit's)
 // a terminal's offer: [command, bonus?]. Its own order, from the seed: the same terminal, the same picks.
 function termOffer(f, key, st) {
@@ -2915,9 +2920,10 @@ function tick() {
   // the arm turns
   // the wall SCANNER (batch M2): a cell a turn, back and forth; caught in its beam: burned, as the spinning one
   for (const w of f.wscans || []) { if (w.off > 0) w.off--; else { w[w.ax] += w.d; if (w[w.ax] >= w.hi || w[w.ax] <= w.lo) w.d = -w.d;
-    if (!S.inDuct && wscanBeam(f, w).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } } }
+    if (f.friendlyBeams) beamStun(f, wscanBeam(f, w));
+    else if (!S.inDuct && wscanBeam(f, w).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } } }
   if (f.arm && f.arm.off > 0) f.arm.off--;   // (EMP)
-  else if (f.arm) { f.arm.dir = (f.arm.dir + 1) % 8; if (!S.inDuct && armCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER beam sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } }   // (it hurts; it doesn't raise the ALERT: Greg, 2026-11-24)
+  else if (f.arm) { f.arm.dir = (f.arm.dir + 1) % 8; if (f.friendlyBeams) beamStun(f, armCells(f)); else if (!S.inDuct && armCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER beam sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } }   // (it hurts; it doesn't raise the ALERT: Greg, 2026-11-24)
   // LAG SPIKE (batch I3): every other turn, nothing else moves
   if (S.adren > 0) S.adren--;
   if (f.snares) for (const [k, s] of f.snares) if (s.t != null && --s.t <= 0) f.snares.delete(k);   // (a sprung SNARE lets go)
@@ -3408,8 +3414,8 @@ function drawFrame() {
       if (litAt(f, x, y) && !f.litAll && c !== 'x') bg = rgba(C.money, 0.05);   // (lit: a faint warm wash)
       if (patCells.has(k)) bg = S.uniform > 0 ? rgba(C.money, 0.08) : rgba(C.leg, 0.13);   // (a patrol's view: orange, fainter than a CAM's)
       if (camCells.has(k) && c !== 'x') bg = rgba(f.friendly ? C.green : C.danger, 0.2);   // (FRIENDLY CAMS: their view, green)
-      if (armSet.has(k)) { ch = armBeam(f); col = C.danger; }
-      else if (wsSet.has(k)) { const w = wsSet.get(k), other = (f.wscans || []).some(o => o !== w && wscanBeam(f, o).some(([a, b]) => a + ',' + b === k)); ch = other ? '╋' : w.bx ? '━' : '┃'; col = C.danger; }   // (two beams cross: ╋)   // (the wall SCANNER's beam)
+      if (armSet.has(k)) { ch = armBeam(f); col = f.friendlyBeams ? C.green : C.danger; }
+      else if (wsSet.has(k)) { const w = wsSet.get(k), other = (f.wscans || []).some(o => o !== w && wscanBeam(f, o).some(([a, b]) => a + ',' + b === k)); ch = other ? '╋' : w.bx ? '━' : '┃'; col = f.friendlyBeams ? C.green : C.danger; }   // (two beams cross: ╋)   // (the wall SCANNER's beam)
       if (trail.has(k) && c === '.') { ch = '•'; col = C.rep; }
     }
     // a CAPTCHA DOOR, shut and locked: a ? (a PRESSURE TILE you've spotted: ¤, dim once it's gone off)
@@ -3430,8 +3436,8 @@ function drawFrame() {
   // (Greg, 2026-11-24: a patrol's P sat on a floor dot). A tint (a chasing patrol's) goes over the cleared cell.
   const piece = (x, y, ch, col, tint) => { put(x, MAP_Y + y, ' ', C.bg, false, C.bg); put(x, MAP_Y + y, ch, col, false, tint || null); };
   if (f.payload && (S.vis[f.payload.y][f.payload.x] || f.seen[f.payload.y][f.payload.x])) piece(f.payload.x, f.payload.y, '$', C.money);
-  if (f.arm && S.vis[f.arm.y][f.arm.x]) piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger);
-  for (const w of f.wscans || []) if (S.vis[w.y][w.x] || f.seen[w.y][w.x]) piece(w.x, w.y, wsHead(w), w.off > 0 ? C.dim : C.danger);
+  if (f.arm && S.vis[f.arm.y][f.arm.x]) piece(f.arm.x, f.arm.y, ARM_GLYPH, f.friendlyBeams ? C.green : C.danger);
+  for (const w of f.wscans || []) if (S.vis[w.y][w.x] || f.seen[w.y][w.x]) piece(w.x, w.y, wsHead(w), w.off > 0 ? C.dim : f.friendlyBeams ? C.green : C.danger);
   // TAGGED: the watchers you've seen, out of sight now: dimmed, where you last saw them (a patrol: with an arrow the
   // way it faced). EARS: patrols near you show through walls, dimmed.
   if (pass('NPC')) {
@@ -3788,7 +3794,7 @@ function infoAt(f, x, y) {
     const c = f.cams.find(c => c.x === x && c.y === y && !c.dead); if (c) return { x, y, glyph: CAM_GLYPH, name: 'CAM', text: 'sweeps a cone. 2 turns in it: +1 ALERT.' };
     if (f.arm && f.arm.x === x && f.arm.y === y) return { x, y, glyph: ARM_GLYPH, name: 'SCANNER', text: 'a narrow beam. turns an eighth a turn.' };
     { const w = wscanAt(f, x, y); if (w) return { x, y, glyph: wsHead(w), name: 'WALL SCANNER', text: 'it slides along the wall, a cell a turn. its beam goes straight across.' }; }
-    { const w = wscanOver(f, x, y); if (w) return { x, y, glyph: w.bx ? '━' : '┃', name: 'WALL SCANNER', text: 'its beam. in it: burned, -1 INT.' }; }
+    { const w = wscanOver(f, x, y); if (w) return { x, y, glyph: w.bx ? '━' : '┃', name: 'WALL SCANNER', text: f.friendlyBeams ? 'its beam. yours: it stuns the staff.' : 'its beam. in it: burned, -1 INT.' }; }
     if (armCells(f).some(([ax, ay]) => ax === x && ay === y)) return { x, y, glyph: armBeam(f), name: 'SCANNER', text: 'its beam. in it: burned, -1 INT.' };
   }
   { const d = (f.under.get(x + ',' + y) || []).some(d => d.known); if (d && at(f, x, y) !== 'v') return { x, y, glyph: pipeGlyph(f, x, y), name: 'DUCT', text: 'under the floor. in and out by a vent.' }; }

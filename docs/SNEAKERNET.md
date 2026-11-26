@@ -1323,6 +1323,9 @@ each, in this order: each one leans on the ones before it.
     second on another wall, the two sliding opposite ways; where beams cross, a ╋. A floor holds a list now (f.wscans).
     Over 400 floors: 60 with one, 11 with two. A spinning one can share the room too (the rules don't stop it: Greg
     liked it).
+  - **Beams:** they go through glass (it hides nothing), and do nothing to units (the corp's own). **FRIENDLY BEAMS**
+    (Greg, 2026-11-26), a TERMINAL command in FACILITIES (its 4th): the floor's SCANNERS work for you: their beams
+    don't burn you, and any guard or patrol they sweep is stunned 3 turns. They turn green.
   - [x] **M3. Spinning SCANNERS in rooms** (as THE RING's): the same rules, a big room with things in it; one a floor
     at most.
   - Dropped: **TRIPWIRE** (Greg: it's a hidden pressure tile, or a row of them; not as into it).
