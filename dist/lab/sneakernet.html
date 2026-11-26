@@ -263,9 +263,9 @@ const INFO = {
   'p': ['PILLAR', 'hide behind it. nothing sees through.'], 'v': ['VENT', 'a hatch to the ducts. USE: in, or out.'], 'r': ['RACKS', 'servers. nothing sees through: hide in the rows.'], 'd': ['DESKS', 'low cover: hide right behind one.'], 'g': ['A PLANT', 'step in: hidden unless right by you.'],
   'u': ['A STATUE', 'nothing sees through it.'], '=': ['A BENCH', 'low cover: hide right behind it.'],
   '"': ['PLANT BEDS', 'step in: hidden unless right by you.'],
-  'T': ['A TERMINAL', 'USE beside it: one thing it can do.'], 'L': ['A LOOT CACHE', 'USE on or by it: something to carry out.'],
+  'T': ['A TERMINAL', 'USE beside it: one thing it can do.'], 'L': ['A LOOT CACHE', 'USE on or by it: whatever\'s in it. it counts if you get out.'],
   'R': ['A RE-UP', 'USE on or by it: INT, or a tool.'], 'Q': ['A CHIP RACK', 'USE on or by it: 2 skills and an augment; one is yours, for the run.'],'B': ['A BAG SWAP', 'USE on or by it: trade your tools for a bag.'],
-  'V': ['A VENDING MACHINE', 'USE beside it: trade loot CR for tools.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT.'],
+  'V': ['A VENDING MACHINE', 'USE beside it: +1 of a tool you carry. it takes ROOT.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT. it takes ROOT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
   'X': ['A CARDBOARD BOX', 'step in and stand still: full cover. (BOX WALK: walk in it; seen moving, you\'re seen.)'],
@@ -1271,8 +1271,7 @@ function placeStations(f, rooms, r, st = { T: [1, 1], L: 0.3, R: 0.3, B: 0.3 }) 
   }
 }
 // what each does: its popup's title, a line, and its choices (each: a label, and what happens). Choosing spends it.
-const VEND_COST = 30;
-const crLeft = () => (S.loot || []).reduce((t, [, v]) => t + v, 0) - (S.spent || 0);   // (loot's CR, less what VENDING took)
+const crLeft = () => (S.loot || []).reduce((t, [, v]) => t + v, 0);   // (what your finds are worth: it counts if you get out)
 const LOOT_FINDS = [['A CREDSTICK', 40], ['PAYROLL DATA', 60], ['A KEYCARD DUMP', 30], ['SOURCE CODE', 70], ['PASSWORDS', 35], ['A PROTOTYPE', 80], ['CUSTOMER LISTS', 45], ['A SERVER KEY', 55]];
 // ---------- gear, passives and loadouts: in the game's shapes, so they port over (Greg, 2026-11-24) ----------
 // SNK_ITEMS: data/mods.js ITEMS's shape (key, name, rarity, desc, tip; codex later), plus the item's numbers on its
@@ -1316,7 +1315,7 @@ const SNK_ITEMS = {
 // NPF ROOTKIT, stationMenu; NPG LONG ARM, draw (the info card's GRAB).
 const SNK_CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],
-  NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
+  NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1. and the BREAK ROOM\'s machines work for you, free: VENDING and COFFEE, once each.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
   NP3: ['HEAVY HANDS I', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30.', ['[#]', 'HVY'], 'takedowns: 60 turns.', { ko: 60 }],
   NP4: ['SPRINTER', 'snkp', 'rare', 1, 'every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'every 2nd step free.', { free: 2 }],
   // (the rest: Greg's ideas, 2026-11-24)
@@ -1608,8 +1607,9 @@ function stationMenu(kind, f, key) {
   }
   // THE BREAK ROOM's machines. VENDING: your loot's CR for +1 of a gear you carry (CR_LEFT), again and again (keep: not
   // spent). COFFEE: +1 INT, but loud (+1 ALERT).
-  if (kind === 'V') return { title: 'VENDING', line: 'you have ' + crLeft() + ' CR of loot to spend. ' + VEND_COST + ' CR a go.', keep: true, opts: S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, SNK_ITEMS[k].tip + '. you have ' + S.gear.find(g => g.key === k).n + '.',
-    () => { if (crLeft() < VEND_COST) return say('not enough CR. (loot buys it)', C.mid); S.spent = (S.spent || 0) + VEND_COST; S.gear.find(g => g.key === k).n++; say('VENDING: +1 ' + SNK_ITEMS[k].name + '. -' + VEND_COST + ' CR.', C.money); }]) };
+  // the BREAK ROOM's machines (Greg, 2026-11-25): ROOT gets you into them, free, once each; without it they're locked
+  if ((kind === 'V' || kind === 'C') && !pass('NP2')) return { title: kind === 'V' ? 'VENDING' : 'COFFEE', line: 'locked. it takes ROOT (SECURITY) to talk to it.', info: true, opts: [] };
+  if (kind === 'V') return { title: 'VENDING', line: 'ROOT: it\'s on the house. one thing.', opts: S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, SNK_ITEMS[k].tip + '. you have ' + S.gear.find(g => g.key === k).n + '.', () => { S.gear.find(g => g.key === k).n++; say('VENDING: +1 ' + SNK_ITEMS[k].name + '.', C.money); }]) };
   if (kind === 'C') return { title: 'COFFEE', line: 'it\'s an old machine. it makes a racket.', opts: [['DRINK', '+1 INT. loud: +1 ALERT.', () => { S.int = Math.min(S.intMax, S.int + 1); heatUp(f, 'the coffee machine hisses. +1 INT.'); }]] };
   if (kind === 'L') { const st = f.stations.get(key), pick = st.finds || (st.finds = shuffled(st.rich ? CEO_FINDS : st.trash ? TRASH_FINDS : LOOT_FINDS, f.beltR).slice(0, 2));
     return { title: 'LOOT CACHE', line: 'room for one of them.', opts: pick.map(([n, v]) => [n, v + ' CR', () => { (S.loot = S.loot || []).push([n, v]); say('you take ' + n.toLowerCase() + ': ' + v + ' CR.', C.money); }]) }; }
@@ -1692,7 +1692,14 @@ function openKit() {
       .concat(SNK_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
   draw();
 }
-function openStation(f, key, st) { if (S.cloak > 0) { S.cloak = 0; say('the CLOAK drops as you reach for it.', C.money); } if (st.mimic) return wakeMimic(f, key); S.popup = Object.assign(stationMenu(st.kind, f, key), { key, kind: st.kind }); draw(); }
+// A LOOT CACHE (Greg, 2026-11-25): no choosing; you find what's in it. Its value counts only if you get out (the end
+// screen; in the game, turned into real rewards when you cash out).
+function takeLoot(f, key, st) {
+  const [n, v] = (st.finds || shuffled(st.rich ? CEO_FINDS : st.trash ? TRASH_FINDS : LOOT_FINDS, f.beltR))[0];
+  (S.loot = S.loot || []).push([n, v]); say('you find ' + n.toLowerCase() + ' (' + v + ' CR). it counts if you get out.', C.money);
+  const [x, y] = key.split(',').map(Number); set(f, x, y, '.'); f.stations.delete(key); tutCheck && tutCheck(); tick(); look(); draw();
+}
+function openStation(f, key, st) { if (S.cloak > 0) { S.cloak = 0; say('the CLOAK drops as you reach for it.', C.money); } if (st.mimic) return wakeMimic(f, key); if (st.kind === 'L') return takeLoot(f, key, st); S.popup = Object.assign(stationMenu(st.kind, f, key), { key, kind: st.kind }); draw(); }
 function chooseStation(i) {
   const p = S.popup, f = F(); if (!p || !p.opts[i] || p.info) return;
   if (p.plain) { S.popup = null; return p.opts[i][2](); }   // (the ACTIONS menu: each does its own turn)
@@ -2874,7 +2881,7 @@ function leave(head, line) {
   if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'seen: ' + S.alerts + '   turns: ' + S.turn] }
     : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: NEW_USER', 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
-  const loot = crLeft();   // (less what VENDING took)
+  const loot = crLeft();   // (your finds: yours now you're out)
   S.over ={ win: S.have, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
 }
 // the nearest you can see of a list, within range (rows count double, as the cones)

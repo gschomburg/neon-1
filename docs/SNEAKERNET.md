@@ -1149,7 +1149,12 @@ each, in this order: each one leans on the ones before it.
     your loadout (and its 2 augments). The training's rack keeps its own two.
   - **BAG SWAP:** dropped (your whole loadout for a kit's: not needed). Where one would go, a RE-UP, so the seeds'
     floors keep their draws.
-  - **RE-UP** (INT or +1 tool) and the **TERMINAL** stay. (VENDING, COFFEE, LOOT CACHE: as they were.)
+  - **RE-UP** (INT or +1 tool) and the **TERMINAL** stay.
+  - **LOOT CACHE** (Greg, 2026-11-25): no choosing; you find what's in it (a find and its value). It counts only if
+    you get out: the end screen tallies it; in the game, it turns into real rewards when you cash out (loot, chips, a
+    bonus: not the exact finds).
+  - **VENDING and COFFEE** (Greg): no credits to spend in here any more. They're ROOT's now (SECURITY's first skill):
+    with it, free, once each machine; without it, locked.
 
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
