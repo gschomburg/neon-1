@@ -1386,8 +1386,11 @@ each, in this order: each one leans on the ones before it.
 - When SNEAKERNET moves into NEON proper, some of its dev tools move with it:
   - **The floor viewer** (the demo's dev panel, `dist/lab/sneakernet.html`): useful. It goes into the neon editor
     (`tools/neon_editor.html`) as a tab.
-  - **A room viewer (new):** makes one room, or a set of the same room (a page of THE BARRACKS, say), to see how
-    the generator varies it. Not built yet. It could live beside the floor viewer.
+  - **The room viewer (built 2026-11-26):** in the floor viewer's list (ROOMS, SHAPES). One room type, as many
+    copies as fit (AUTO, or 1 to 9), each its own size and draws, filled by the same code the floors use
+    (`roomSheet`, `VIEW_ROOMS`). A copy whose fill didn't take is labelled "plain". The list also has the SET PIECES:
+    THE RING (PLAY IT finds a seed whose F1 is THE RING), THE LAYER and THE MAZE building. `lab_check.js` checks
+    every room type and shape takes, and every pick in the list draws.
   - **The interactive skill tree,** the first one in the plain dev style (`docs/mockups/sneakernet_tree.html`),
     not the neon-styled mockups (`docs/mockups/skilltree_ui.html`). It doesn't need to be in the editor, but it
     should be its own tool in `tools/`.

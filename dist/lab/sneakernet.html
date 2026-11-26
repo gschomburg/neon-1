@@ -153,10 +153,11 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
 </div>
 <div id="viewer" hidden>
   <div class="v-bar">
-    <b>FLOOR VIEWER</b>
+    <b id="v-title">FLOOR VIEWER</b>
     <select id="v-floor"><option value="1">F1 THE LOBBY</option><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option>
       <option value="ep1a">TRAINING: F1 THE LOBBY</option><option value="ep1b">TRAINING: F2 THE FILE AREAS</option><option value="mall">THE BBS: F1 THE MALL</option><option value="office">THE BBS: F2 THE BACK OFFICE</option></select>
     <select id="v-bld" title="the building type (AUTO: the seed picks)"></select>
+    <select id="v-count" title="how many of the room (AUTO: as many as fit)" hidden><option value="auto">AUTO</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9">9</option></select>
     <button id="v-reroll" type="button" title="a new seed for this floor (R)">REROLL</button>
     <button id="v-labels" type="button" title="the rooms' labels, on or off (L)">LABELS ON</button>
     <button id="v-play" type="button">PLAY IT</button>
@@ -698,10 +699,10 @@ const SHAPE_FITS = {
   box: () => true, cut: (iw, ih) => iw >= 3 && ih >= 3, L: (iw, ih) => iw >= 5 && ih >= 3, split: (iw, ih) => iw >= 9 || ih >= 5,
   cross: (iw, ih) => iw >= 7 && ih >= 4, ring: (iw, ih) => iw >= 9 && ih >= 6, gallery: (iw, ih) => (iw >= 12 && ih >= 5) || (ih >= 9 && iw >= 5 && iw < 12),
 };
-function shapeRoom(o, r) {
+function shapeRoom(o, r, want = null) {   // (want: that shape only, if it fits, else a box: the room viewer's. The same draws either way)
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1)), x0 = o.x + 1, y0 = o.y + 1, iw = o.w - 2, ih = o.h - 2;
   // (a big hall: a box, or rounder: cut, cross, ring)
-  const fits = Object.entries(SHAPES).filter(([k]) => SHAPE_FITS[k](iw, ih) && (!o.big || ['box', 'cut', 'cross', 'ring'].includes(k)));
+  const fits = Object.entries(SHAPES).filter(([k]) => SHAPE_FITS[k](iw, ih) && (!o.big || ['box', 'cut', 'cross', 'ring'].includes(k)) && (!want || k === want));
   let roll = r() * fits.reduce((t, [, p]) => t + p, 0), shape = 'box';
   for (const [k, p] of fits) { if (roll < p) { shape = k; break; } roll -= p; }
   const out = new Set();   // inside the box, but not the room's floor
@@ -1023,18 +1024,22 @@ const SET_ROOM_CHANCE = 0.75;
 function placeSetRoom(f, rooms, rr, bk) {
   const kinds = Object.keys(SET_ROOMS).filter(k => SET_ROOMS[k].b.includes(bk)); if (!kinds.length || rr() > SET_ROOM_CHANCE) return;
   const k = kinds[Math.floor(rr() * kinds.length)], L = SET_ROOMS[k].rows, H = L.length, W = L[0].length;
-  for (const o of shuffled(rooms.filter(o => !o.type && o.role !== 'start' && o.role !== 'goal' && o.role !== 'closet' && o.w - 2 >= W && o.h - 2 >= H), rr)) {
-    const spots = []; for (let y0 = o.y + 1; y0 + H <= o.y + o.h - 1; y0++) for (let x0 = o.x + 1; x0 + W <= o.x + o.w - 1; x0++) spots.push([x0, y0]);
-    spots.sort((a, b) => Math.hypot(a[0] + W / 2 - o.mid.x, a[1] + H / 2 - o.mid.y) - Math.hypot(b[0] + W / 2 - o.mid.x, b[1] + H / 2 - o.mid.y));   // (the middle first)
-    for (const [x0, y0] of spots) {
-      let fits = true; for (let j = 0; j < H && fits; j++) for (let i = 0; i < W && fits; i++) if (!o.set.has((x0 + i) + ',' + (y0 + j)) || at(f, x0 + i, y0 + j) !== '.') fits = false;
-      if (!fits) continue;
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (L[j][i] !== '.') set(f, x0 + i, y0 + j, L[j][i]);
-      if (!roomJoined(f, o)) { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) set(f, x0 + i, y0 + j, '.'); continue; }
-      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if ('LZ'.includes(L[j][i])) (f.stations = f.stations || new Map()).set((x0 + i) + ',' + (y0 + j), { kind: L[j][i], used: false });
-      o.type = k; return;
-    }
+  for (const o of shuffled(rooms.filter(o => !o.type && o.role !== 'start' && o.role !== 'goal' && o.role !== 'closet' && o.w - 2 >= W && o.h - 2 >= H), rr)) if (stampSetRoom(f, o, k)) return;
+}
+// set room k into room o, as near its middle as it fits; false if it doesn't (placeSetRoom, and the room viewer)
+function stampSetRoom(f, o, k) {
+  const L = SET_ROOMS[k].rows, H = L.length, W = L[0].length;
+  const spots = []; for (let y0 = o.y + 1; y0 + H <= o.y + o.h - 1; y0++) for (let x0 = o.x + 1; x0 + W <= o.x + o.w - 1; x0++) spots.push([x0, y0]);
+  spots.sort((a, b) => Math.hypot(a[0] + W / 2 - o.mid.x, a[1] + H / 2 - o.mid.y) - Math.hypot(b[0] + W / 2 - o.mid.x, b[1] + H / 2 - o.mid.y));   // (the middle first)
+  for (const [x0, y0] of spots) {
+    let fits = true; for (let j = 0; j < H && fits; j++) for (let i = 0; i < W && fits; i++) if (!o.set.has((x0 + i) + ',' + (y0 + j)) || at(f, x0 + i, y0 + j) !== '.') fits = false;
+    if (!fits) continue;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (L[j][i] !== '.') set(f, x0 + i, y0 + j, L[j][i]);
+    if (!roomJoined(f, o)) { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) set(f, x0 + i, y0 + j, '.'); continue; }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if ('LZ'.includes(L[j][i])) (f.stations = f.stations || new Map()).set((x0 + i) + ',' + (y0 + j), { kind: L[j][i], used: false });
+    o.type = k; return true;
   }
+  return false;
 }
 // SCANNERS IN ROOMS (Greg, 2026-11-25; batch M2, M3): only in a big room with things in it to get behind (4 or more
 // cells nothing sees through: racks, stacks, shelves, pillars, a machine), so it can be timed. The wall one: a head on
@@ -4097,19 +4102,106 @@ function drawFloorCard(cvs, f, fs) {
     x.fillStyle = o.type || o.label ? C.money : C.mid; x.fillText(label, lx, by);
   }
 }
+// ---------- the room viewer (Greg, 2026-11-26) ----------
+// The floor viewer's other half, in its list (ROOMS, SHAPES): one room type, as many copies as fit on the board, each
+// its own size and draws from the seed, filled by the same code the floors use (so a copy is what a floor would get,
+// give or take its neighbours). Each copy: a box in its piece of the board, 1 or 2 doors (a cell of hall outside), its
+// role from its doors (a BANK VAULT wants a dead end: 1 door). A copy whose fill didn't take is labelled "plain".
+// [min w, min h, max w, max h]: the room's outer size, walls in, as each fill asks for it; then how it's filled.
+// For the merge it goes to the neon editor with the floor viewer (docs/SNEAKERNET.md, "For the merge").
+const viewOne = fn => (f, rooms, o, r) => fn(f, [o], r, 1);
+const viewFill = k => (f, rooms, o, r) => fillRoom(k, f, [o], r);
+const VIEW_ROOMS = {
+  servers: [10, 7, 99, 99, viewOne(serverFarm)], cubicles: [10, 7, 99, 99, viewOne(cubicles)], factory: [11, 7, 99, 99, viewOne(factory)],
+  restroom: [7, 5, 13, 8, viewOne(restroom)], lab: [9, 6, 99, 99, viewOne(lab)], atrium: [9, 6, 99, 99, viewOne(atrium)],
+  breakroom: [7, 5, 14, 9, viewOne(breakRoom)], ceo: [7, 5, 14, 10, viewOne(ceoOffice)], trash: [7, 5, 16, 10, viewOne(trashRoom)],
+  // (two-room ones: each call takes rooms that are still plain; a WAREHOUSE's belt ends in a plain room)
+  warehouse: [7, 5, 99, 99, (f, rooms, o, r) => { if (!o.type) warehouse(f, rooms, r, 1); }],
+  teleporter: [5, 4, 99, 99, (f, rooms, o, r) => { if (!o.type) fillRoom('teleporter', f, rooms.filter(q => !q.type), r); }],
+  barracks: [7, 5, 99, 99, viewFill('barracks')], autoshop: [10, 7, 99, 99, viewFill('autoshop')], engbay: [10, 7, 99, 99, viewFill('engbay')],
+  casino: [9, 6, 99, 99, viewFill('casino')], arcade: [9, 6, 99, 99, viewFill('arcade')], bank: [6, 5, 99, 99, viewFill('bank')],
+  maze: [9, 6, 99, 99, viewFill('maze')], stacks: [9, 7, 99, 99, viewFill('stacks')], archive: [7, 5, 99, 99, viewFill('archive')],
+  pipeworks: [9, 6, 99, 99, viewFill('pipeworks')], fishbowl: [9, 7, 99, 99, viewFill('fishbowl')], kitchen: [7, 5, 16, 10, viewFill('kitchen')],
+  cage: [10, 8, 99, 99, viewFill('cage')], electrical: [6, 5, 12, 8, viewFill('electrical')], cleanroom: [9, 6, 99, 99, viewFill('cleanroom')],
+  mailroom: [6, 5, 14, 10, viewFill('mailroom')],
+  // (the SET ROOMS: their layout and a wall round it, at least)
+  ...Object.fromEntries(Object.keys(SET_ROOMS).map(k => [k, [SET_ROOMS[k].rows[0].length + 2, SET_ROOMS[k].rows.length + 2, 99, 99, (f, rooms, o) => stampSetRoom(f, o, k)]])),
+};
+// the shapes, bare (shapeRoom with want): the smallest that fits each (SHAPE_FITS, walls in)
+const VIEW_SHAPES = { box: [7, 5], cut: [7, 5], L: [7, 5], split: [11, 7], cross: [9, 6], ring: [11, 8], gallery: [14, 7] };
+const VIEW_GRIDS = { 1: [1, 1], 2: [2, 1], 3: [3, 1], 4: [2, 2], 6: [3, 2], 9: [3, 3] };
+// key: 'room:servers' or 'shape:ring'; count: a key of VIEW_GRIDS, or 'auto' (as many as fit, at their smallest)
+function roomSheet(seed, key, count = 'auto') {
+  const [kind, k] = key.split(':'), spec = kind === 'shape' ? [...VIEW_SHAPES[k], 99, 99, null] : VIEW_ROOMS[k], [mw, mh, xw, xh, fill] = spec;
+  const r = rngFrom(hashStr(seed + ':' + key)), ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+  const fits = c => { const [gc, gr] = VIEW_GRIDS[c]; return Math.floor(MW / gc) - 2 >= mw && Math.floor(MH / gr) - 2 >= mh; };
+  const n = count === 'auto' ? [9, 6, 4, 3, 2, 1].find(fits) || 1 : +count, [gc, gr] = VIEW_GRIDS[n];
+  const f = newFloor(kind === 'shape' ? k.toUpperCase() + ' ROOMS' : ROOM_TYPES[k][0]);
+  f.belts = []; f.beltAt = new Map(); f.beltPhase = 0; f.beltR = rngFrom(hashStr(seed + ':belts:' + key)); f.stations = new Map();
+  const rooms = [];
+  for (let gy = 0; gy < gr; gy++) for (let gx = 0; gx < gc; gx++) {
+    const px = Math.floor(gx * MW / gc), py = Math.floor(gy * MH / gr), pw = Math.floor((gx + 1) * MW / gc) - px, ph = Math.floor((gy + 1) * MH / gr) - py;
+    const cw = Math.min(xw, pw - 2), chh = Math.min(xh, ph - 2); if (cw < 5 || chh < 4) continue;
+    const w = cw < mw ? cw : ri(mw, cw), h = chh < mh ? chh : ri(mh, chh), x = px + 1 + ri(0, pw - 2 - w), y = py + 1 + ri(0, ph - 2 - h);
+    const o = { x, y, w, h, cx: x + Math.floor(w / 2), cy: y + Math.floor(h / 2), big: false };
+    shapeRoom(o, r, kind === 'shape' ? k : 'box'); drawRoom(f, o); rooms.push(o);
+    // its doors: a wall cell in a straight run, the room's floor behind and either side, void out front (and no door beside)
+    const want = k === 'bank' ? 1 : ri(1, 2);
+    for (let d = 0; d < want; d++) {
+      const opts = [];
+      for (const [cx, cy] of o.cells) for (const [i, j] of D4) { const dx = cx + i, dy = cy + j, sx = j ? 1 : 0, sy = i ? 1 : 0;
+        if (at(f, dx, dy) === '#' && at(f, dx + i, dy + j) === ' ' && at(f, dx + sx, dy + sy) === '#' && at(f, dx - sx, dy - sy) === '#' && o.set.has((cx + sx) + ',' + (cy + sy)) && o.set.has((cx - sx) + ',' + (cy - sy))) opts.push([dx, dy, i, j]); }
+      if (!opts.length) break;
+      const [dx, dy, i, j] = opts[Math.floor(r() * opts.length)]; set(f, dx, dy, '+'); set(f, dx + i, dy + j, '.'); f.halls.add((dx + i) + ',' + (dy + j));
+    }
+  }
+  roomRoles(f, rooms, null, null);
+  if (fill) for (const o of rooms) fill(f, rooms, o, r);
+  ceoCam(f, rooms);   // (THE CEO'S OFFICE's CAM, as on a floor)
+  lightRooms(f, rooms, r, 0.5);
+  for (const o of rooms) o.label = (kind === 'shape' ? o.shape : o.type ? ROOM_TYPES[o.type][0].replace(/^THE /, '').toLowerCase() : 'plain') + ' ' + o.w + 'x' + o.h;
+  f.rooms = rooms; f.roomOf = new Map(); for (const o of rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
+  f.took = rooms.filter(o => kind === 'shape' ? o.shape === k : o.type === k).length;
+  return f;
+}
+// the viewer's list: the floors (in the page), then the set pieces, the rooms and the shapes
+{ const NOT = ['vault', 'closet', 'nook', 'shed', 'node'], og = (label, opts) => '<optgroup label="' + label + '">' + opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</optgroup>';
+  $('v-floor').innerHTML += og('SET PIECES', [['ring', 'THE RING (F1, 1 run in 4)'], ['layer', 'THE LAYER (a vault floor)'], ['mazeb', 'THE MAZE (a building)']]) +
+    og('ROOMS', Object.keys(ROOM_TYPES).filter(k => !NOT.includes(k) && VIEW_ROOMS[k]).map(k => ['room:' + k, 'ROOM: ' + ROOM_TYPES[k][0]])) +
+    og('SHAPES', Object.keys(VIEW_SHAPES).map(k => ['shape:' + k, 'SHAPE: ' + k])); }
 function viewerShow() {
-  const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
+  const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v] || (v === 'ring' ? floorRing : null);   // (a set floor: the same every time, no seed)
+  const rk = /^(room|shape):/.test(v) ? v : null;   // (the room viewer)
+  $('v-title').textContent = rk ? 'ROOM VIEWER' : 'FLOOR VIEWER'; $('v-count').hidden = !rk; $('v-bld').hidden = !!rk || v === 'ring' || v === 'layer' || v === 'mazeb'; $('v-play').disabled = !!rk;
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
-  const seed = V.seeds[V.i], fl = setF ? setF() : n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3), stage = document.querySelector('#viewer .v-stage');
-  if (!setF && n === 2) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
+  const seed = V.seeds[V.i], stage = document.querySelector('#viewer .v-stage');
+  let fl;
+  if (rk) fl = roomSheet(seed, rk, $('v-count').value);
+  else if (setF) fl = setF();
+  else if (v === 'layer' || v === 'mazeb') {   // (as a run with that building picks it: PLAY IT sets the building, so the same seed is the same floor)
+    const was = buildingPick; buildingPick = v === 'layer' ? 'layer' : 'maze';
+    try { fl = v === 'layer' ? floorGen(seed, 3, true) : floorGen(seed, 2, false); } finally { buildingPick = was; }
+  } else fl = n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3);
+  if (!setF && !rk && (n === 2 || v === 'mazeb')) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));
+  if (rk) {
+    const [kind, k] = rk.split(':');
+    $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · <b>' + fl.name + '</b>' + (kind === 'room' ? ': ' + ROOM_TYPES[k][1] : '') + ' · ' + fl.rooms.length + ' rooms, ' + fl.took + ' took' +
+      (fl.cams.length ? ' · cams ' + fl.cams.length : '') + (fl.stations.size ? ' · stations ' + fl.stations.size : '') + (fl.belts.length ? ' · belts ' + fl.belts.length : '');
+    $('v-prev').disabled = V.i === 0; return;
+  }
+  if (v === 'ring') {
+    $('v-cap').innerHTML = '<b>THE RING</b> · set by hand: F1, 1 run in 4 · cams ' + fl.cams.length + ' · patrols ' + fl.pats.length + ' · a spinning SCANNER in the core · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
+    $('v-prev').disabled = true; return;
+  }
   if (setF) {
     $('v-cap').innerHTML = '<b>' + fl.name + '</b> · set by hand: the same every time · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · units ' + fl.pats.length +
       ' · ducts ' + fl.ducts.length + ' · signs ' + fl.signs.size + ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
     $('v-prev').disabled = true; return;
   }
+  fl.rooms = fl.rooms || [];   // (F1 as THE RING: set by hand, no room list)
   $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · rooms ' + fl.rooms.length + ' · cams ' + fl.cams.length + ' · patrols ' + fl.pats.length +
     ' · ducts ' + fl.ducts.length + ' · junctions ' + (fl.junc ? fl.junc.size : 0) + ' · staff ' + (fl.crowd || []).length + (fl.payload2 ? ' · <b>a second payload</b>' : '') +
     ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps' +
@@ -4136,7 +4228,10 @@ $('v-bld').addEventListener('change', e => { setBuilding(e.target.value, false);
 $('v-reroll').addEventListener('click', () => { V.seeds[V.i] = newSeed(); viewerShow(); });
 $('v-labels').addEventListener('click', toggleLabels);
 $('v-labels').textContent = V.labels ? 'LABELS ON' : 'LABELS OFF';
+$('v-count').addEventListener('change', viewerShow);
 $('v-play').addEventListener('click', () => { const v = $('v-floor').value, n = +v; closeViewer();
+  if (v === 'ring') { let sd; do sd = newSeed(); while (rngFrom(hashStr(sd + ':f1'))() >= RING_CHANCE); newRun(sd); return; }   // (a seed whose F1 is THE RING)
+  if (v === 'layer' || v === 'mazeb') { setBuilding(v === 'layer' ? 'layer' : 'maze', false); newRun(V.seeds[V.i]); goFloor(v === 'layer' ? 2 : 1); return; }
   if (SET_FLOORS[v]) { newRun(v.startsWith('ep1') ? 'TRAINING' : 'BBS'); if (v === 'ep1b' || v === 'office') goFloor(1); return; }   // (a set floor: its run, on that floor)
   newRun(V.seeds[V.i]); if (n === 4) goRoof(); else goFloor(n - 1); });   // (4: THE ROOF)
 $('v-close').addEventListener('click', closeViewer);
@@ -4151,7 +4246,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>

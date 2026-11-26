@@ -36,6 +36,13 @@ const driver = `<script>
       if (L.losLow(fl, 0, 5, 6, 5)) out.fails.push('low cover: seen right behind a desk');
       if (!L.losLow(fl, 0, 5, 8, 5)) out.fails.push('low cover: hidden 3 cells behind a desk');
       if (!L.los(fl, 0, 5, 6, 5)) out.fails.push('low cover: you should see over a desk'); }
+    // the room viewer: every room type and shape takes in at least one copy over a few seeds (a fill that never takes
+    // there means the viewer's sizes or doors don't suit it any more), and every pick in the viewer's list draws
+    { const keys = Object.keys(D.VIEW_ROOMS).map(k => 'room:' + k).concat(Object.keys(D.VIEW_SHAPES).map(k => 'shape:' + k));
+      for (const key of keys) if (![0, 1, 2, 3].some(i => D.roomSheet('LABROOM' + i, key).took > 0)) out.fails.push('room viewer: ' + key + ' never took');
+      D.openViewer(); const sel = document.getElementById('v-floor');
+      for (const o of [...sel.options]) { sel.value = o.value; D.viewerShow(); }
+      document.getElementById('v-close').click(); out.log.push(keys.length + ' room views, ' + sel.options.length + ' viewer picks'); }
     // the same seeds built here, for the Node side to compare
     const SAME = ${JSON.stringify(SAME)};
     out.same = (${floorsOf.toString()})(D);
