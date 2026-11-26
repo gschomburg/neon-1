@@ -1280,7 +1280,7 @@ const SNK_CHIPS = {
   NP4: ['SPRINTER', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer, and every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'ALARM +50%, free steps.', { alarm: 1.5, free: 2 }],
   // (the rest: Greg's ideas, 2026-11-24)
   NP5: ['LOW PROFILE', 'snkp', 'rare', 1, 'harder to spot: CAMs and patrols only see you at 60% of their range.', ['[_]', 'LOW'], 'seen at 60% range.', { seen: 0.6 }],
-  NP6: ['NIGHT EYES', 'snkp', 'rare', 1, 'your eyes adjust: the longer you stay in the dark, the farther you see in it (7, then 9, then 11, every 3 turns).', ['[o]', 'NGT'], 'see farther in the dark.', { from: 7, step: 2, every: 3, max: 11 }],
+  NP6: ['NIGHT EYES', 'snkp', 'rare', 1, 'you see far in the dark: 11, from the moment you step into it.', ['[o]', 'NGT'], 'see farther in the dark.', { range: 11 }],
   NP7: ['TURNCOAT', 'snkp', 'rare', 1, 'every patrol you take down by hand gives you its UNIFORM (+1).', ['[P]', 'TRN'], 'takedowns: +1 UNIFORM.', { uniform: 1 }],
   NP8: ['KNEE PADS', 'snkp', 'common', 1, 'a step in a duct costs 1 turn, not 2.', ['[=]', 'KNE'], 'ducts: 1 turn a step.', { duct: 1 }],
   NP9: ['EARS', 'snkp', 'rare', 1, 'you hear them: patrols within 6 cells show through walls, dimmed.', ['[)]', 'EAR'], 'hear patrols through walls.', { range: 6 }],
@@ -1317,8 +1317,9 @@ const GEAR_SLOTS = 2;
 const CHIP_CHANCE = 0.5;
 // what the passives set up front: COOL HEAD's longer ALERT meter
 function setPassives() { S.heatMax = pass('NPB') ? pass('NPB').meter : HEAT_MAX; S.heat = Math.min(S.heat || 0, S.heatMax - 1); }
-// how far you see in the dark: NIGHT EYES grows it the longer you've been in the dark (S.darkT: tick)
-const youDark = () => { const n = pass('NP6'); return n ? Math.min(n.max, n.from + n.step * Math.floor((S.darkT || 0) / n.every)) : DARK_SEE_YOU; };
+// how far you see in the dark: NIGHT EYES, its full range at once (Greg, 2026-11-25: no waiting for your eyes to
+// adjust; it was 7, 9, 11 every 3 turns. S.darkT, turns in the dark, is still counted in tick, for now unused)
+const youDark = () => { const n = pass('NP6'); return n ? n.range : DARK_SEE_YOU; };
 // how far a watcher sees YOU: LOW PROFILE cuts it
 const seenRange = r => r * (pass('NP5') ? pass('NP5').seen : 1);
 // UNSEEN (Greg, 2026-11-24): a watcher (a CAM, w.kind 'cam'; a patrol, guard or drone, 'pat') has you in its view:
@@ -2366,7 +2367,7 @@ function tick() {
   if (!S.inStep) S.stepRun = 0;   // (SPRINTER's run of steps: broken by anything else)
   if (S.hover > 0 && !--S.hover) { S.hoverReady = true; say('the hover\'s down on the pad. get on it: BOARD.', C.green); }   // (THE ROOF)
   S.plantT = !S.inDuct && T[at(f, S.x, S.y)].hide ? (S.plantT || 0) + 1 : 0; if (S.plantT) tally('bestPlant', S.plantT, true);   // (I LIVE HERE)
-  S.darkT = litAt(f, S.x, S.y) || S.inDuct ? 0 : (S.darkT || 0) + 1;   // (NIGHT EYES: turns in the dark)
+  S.darkT = litAt(f, S.x, S.y) || S.inDuct ? 0 : (S.darkT || 0) + 1;   // (turns in the dark: NIGHT EYES used to grow with it; unused now)
   if (S.flare > 0) S.flare--;
   if (S.uniform > 0 && !--S.uniform) say('the UNIFORM is off. patrols see you again.', C.money);
   if (S.cloak > 0 && !--S.cloak) say('the CLOAK is off. they can see you.', C.money);
