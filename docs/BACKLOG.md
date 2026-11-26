@@ -695,6 +695,9 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
   - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, a run of little z's drifting up in the cell,
     maybe flowing out of it a little (moved here from docs/SNEAKERNET.md's takedown notes, 2026-11-26).
+  - SNEAKERNET's ECHO (Greg, 2026-11-26): its letters (the run's seed, in the walls) can read as real things (a T,
+    a J, a dim G). They're tinted toward the accent now. For this pass: maybe a sweep, top to bottom every ~2s,
+    that swaps the characters as it goes, in the style of NEON's glitch effects.
 - **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
   happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
   kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").

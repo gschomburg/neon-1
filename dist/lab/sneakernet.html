@@ -1733,7 +1733,7 @@ const SNK_CHIPS = {
   NPX: ['WIRETAP', 'snkp', 'epic', 2, 'every patrol within 9 cells shows through walls, live.', ['[)]', 'WIR'], 'patrols within 9, live.', { range: 9 }],
   NPY: ['BOUNCER', 'snkp', 'epic', 2, 'a patrol that walks into you goes down instead: no INT lost, and it\'s out as a takedown.', ['[#]', 'BNC'], 'walked into: it drops.', {}],
   NPZ: ['SPAM', 'snkp', 'epic', 2, 'ACTIONS: 6 fake you\'s pop up round the floor for 8 turns. anything that sees one goes after it. they don\'t raise the ALERT. then 40 turns to charge again.', ['[@]', 'SPM'], 'fake @s; 40 to charge.', { decoys: 6, turns: 8, recharge: 40 }],
-  NP0: ['SOCK PUPPET', 'snkp', 'legendary', 3, 'swap places with the last patrol or guard you knocked out, on any floor (ACTIONS). as often as you like: each swap costs a takedown. it stays out where you were, and wakes there.', ['[&]', 'SOK'], 'swap with your last KO.', {}],
+  NP0: ['SOCK PUPPET', 'snkp', 'legendary', 3, 'swap places with the last patrol or guard you knocked out, on any floor, even once it\'s up again (ACTIONS). as often as you like: each swap costs a takedown. it lands where you were: out cold, or dazed 3 turns.', ['[&]', 'SOK'], 'swap with your last KO.', {}],
   // (batch J: DECOY LOOT, the one the tree needed)
   NQ1: ['DECOY LOOT', 'snkp', 'rare', 1, 'take the payload and the ALARM waits: 8 more turns before SECURITY.', ['[$]', 'DCY'], 'ALARM: +8 turns.', { wait: 8 }],
   // (batch J: a kit is a taste of one tree: 1 augment, skills it lends you, tools. passive: what the training's kit
@@ -2854,8 +2854,10 @@ function spam(f) {
 }
 // SOCK PUPPET (batch H7): you and your last KO trade places, floors too. It stays out where you stood and wakes
 // there: a patrol walks back to its round (walkHome, across floors); a guard's post is where it wakes.
+// (Greg, 2026-11-26) The last one you knocked out, even once it's up again: the limit is that it's the last. Awake,
+// it lands dazed (stunned 3, so it doesn't see you as you go).
 function sockPuppet() {
-  const { fi, p } = S.lastKO, here = F(), there = S.floors[fi], mx = S.x, my = S.y;
+  const { fi, p } = S.lastKO, here = F(), there = S.floors[fi], mx = S.x, my = S.y, up = !(p.ko > 0);
   if (fi === S.fi) { S.x = p.x; S.y = p.y; p.x = mx; p.y = my; }
   else {
     there.pats = there.pats.filter(q => q !== p); here.pats.push(p);
@@ -2864,8 +2866,9 @@ function sockPuppet() {
   }
   if (p.homeFi != null && S.floors.indexOf(here) === p.homeFi) p.homeFi = null;   // (back on its own floor: no walk home)
   if (p.guard) { p.path = [[p.x, p.y]]; p.i = 0; }   // (a guard's post: where it lies now)
+  if (up) { p.stun = Math.max(p.stun || 0, 3); p.chase = 0; }
   S.lastKO = null; S.slide = null;
-  say('SOCK PUPPET: you log in as the ' + unitName(p) + '. it\'s out cold where you stood.', C.accent);
+  say('SOCK PUPPET: you log in as the ' + unitName(p) + '. it\'s ' + (up ? 'dazed, 3 turns,' : 'out cold') + ' where you stood.', C.accent);
   tick(); look(); draw();
 }
 // a patrol off its own floor (p.homeFi) walks to the stairs toward it, and takes them; on its own floor, back to its
@@ -3309,7 +3312,7 @@ function actions() {
   if (pass('NPZ') && !S.inDuct && !S.training) out.push(S.spamCd > 0 ? ['SPAM', 'charging: ' + S.spamCd + ' turns', () => { say('SPAM is charging: ' + S.spamCd + ' turns.', C.mid); draw(); }, 'SPAM ' + S.spamCd]
     : ['SPAM', 'fake @s all over the floor, ' + pass('NPZ').turns + ' turns. then ' + pass('NPZ').recharge + ' to charge', () => spam(f), 'SPAM']);
   // SOCK PUPPET (batch H7): the last one you knocked out, while it's out, on any floor
-  if (pass('NP0') && S.lastKO && !S.lastKO.p.dead && S.lastKO.p.ko > 0 && !S.inDuct && !S.onRoof && !S.training) out.push(['SOCK PUPPET', 'swap with the ' + unitName(S.lastKO.p) + ' you knocked out' + (S.lastKO.fi !== S.fi ? ' (F' + (S.lastKO.fi + 1) + ')' : ''), sockPuppet, 'SWAP']);
+  if (pass('NP0') && S.lastKO && !S.lastKO.p.dead && !S.inDuct && !S.onRoof && !S.training) out.push(['SOCK PUPPET', 'swap with the ' + unitName(S.lastKO.p) + ' you knocked out' + (S.lastKO.p.ko > 0 ? '' : ' (awake)') + (S.lastKO.fi !== S.fi ? ' (F' + (S.lastKO.fi + 1) + ')' : ''), sockPuppet, 'SWAP']);
   // ROOT (Greg, 2026-11-26, as the machines): on or by a belt, run it the other way (that belt; a turn; any number of times)
   if (pass('NP2') && !S.inDuct && f.beltAt) { const b = [[0, 0], ...D4].map(([i, j]) => f.beltAt.get((S.x + i) + ',' + (S.y + j))).find(Boolean); if (b) out.push(['REVERSE BELT', 'ROOT: this belt runs the other way', () => reverseBelt(f, b.b), 'REVERSE']); }
   // KNOCK (batch G1): beside a wall, anyone; the patrols near come to look (LOUD KNOCK: farther)
@@ -3568,8 +3571,9 @@ function echoGlyph(x, y) {
   const ch = (h & 7) < 2 ? String((h >>> 3) % 10) : s[(x + y * 3) % s.length];
   return (h >>> 8) & 1 ? ch.toLowerCase() : ch.toUpperCase();
 }
-// its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter
-const echoCol = (f, x, y, c) => rgba(C.mid, WALLISH.includes(c) || f.halls.has(x + ',' + y) ? 0.6 : 0.13);
+// its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter. Tinted toward the accent
+// (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep idea waits for the effects pass.
+const echoCol = (f, x, y, c) => rgba(mixHex(C.mid, C.accent, 0.4), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? 0.6 : 0.13);
 const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']', 'k': '▭', '7': '7' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };

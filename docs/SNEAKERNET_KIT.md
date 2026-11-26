@@ -431,6 +431,9 @@ The `>>` notes above are Greg's sort. What came of talking them through:
       were and wakes there: knock out the guard by the exit on the way in and that's your way out, or swap a guard
       into a closet and it wakes up stuck there. Not broken, Greg: pulling a floor's patrols off one at a time costs a
       takedown each. No UNIFORM with it (Claude had one; too much with no limit).
+    - **Changed (Greg, 2026-11-26; built): it's always the last one you knocked out, even once it's back up.** The
+      limit is that it's the last: saving a swap back to F1 means knocking out nobody else on the way. Claude's take
+      for an awake one: it lands where you stood dazed (stunned 3 turns), so it doesn't see you leave.
     - **Where a swapped unit goes when it wakes** (Greg, 2026-11-25; either way was fine): a **patrol walks back to
       its round**, across floors too: to the stairs, up or down, then back on its route (the same as a unit coming
       onto a floor for the reinforcements). Cheap to work out: the floors are small grids, one path to the stairs and

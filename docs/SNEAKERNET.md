@@ -1100,7 +1100,10 @@ each, in this order: each one leans on the ones before it.
   waking from a takedown needs a way back to its round (it would jump there now: `patStep`).
 - **Batch H, done 2026-11-25** (one commit). TOUGH `NPU` (the INT max is `S.intMax` now); DUCT RAT `NPV` (ducts within
   5 known; DROP IN from ACTIONS over one; out only at a vent); LOADING SCREEN `NPW` (the floor wipes in and out over
-  1.6s as you arrive: draw only, nothing's marked seen); WIRETAP `NPX` (9, live, red); BOUNCER `NPY`; SPAM `NPZ`
+  1.6s as you arrive: draw only, nothing's marked seen. **To look at later (Greg, 2026-11-26):** it's an epic augment
+  and could do a little more. Ideas: the units you saw in the flash leave a dim ghost where they stood till you see
+  that cell (Claude's pick); or the stairs down, the payload and the exits stay pinned; or ACTIONS: RELOAD, once a
+  floor, flashes it again); WIRETAP `NPX` (9, live, red); BOUNCER `NPY`; SPAM `NPZ`
   (ACTIONS, once a floor: 6 decoys, 8 turns); SOCK PUPPET `NP0` (ACTIONS: your last KO, from a takedown, DARTS or
   BOUNCER). Every knockout goes through `knockedOut` (TAGGED tags it; it's your last KO). A waking patrol now routes
   back to its round (no jump). One moved to another floor walks to the stairs and takes them (`walkHome`); floors
