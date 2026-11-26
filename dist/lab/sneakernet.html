@@ -3822,17 +3822,20 @@ function drawFrame() {
 let helpOpen = false;
 try { helpOpen = localStorage.getItem('neon.sneakernet.help') !== 'seen'; } catch (e) { helpOpen = true; }
 function toggleHelp() { helpOpen = !helpOpen; try { localStorage.setItem('neon.sneakernet.help', 'seen'); } catch (e) { /* private mode */ } draw(); }
-const LEGEND = () => [   // (three columns of 12: a name 9 at most)
-  ['@', 'YOU', C.bg, C.accent], [CAM_GLYPH, 'CAM', C.danger], ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['M', 'HONEYPOT', C.danger], ['D', 'DRONE', C.danger], ['f', 'YOUR FLEA', C.accent], [ARM_GLYPH, 'SCANNER', C.danger], ['¤', 'PRESSURE', C.danger], ['?', 'CAPTCHA', C.money], ['▓', 'PARAPET', C.dim], ['▁', 'EDGE: FALL', C.danger], ['≡', 'SOLAR *', C.rare],
-  ['$', 'PAYLOAD', C.money], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright], ['⌂', 'YOUR DOOR', C.bg, C.green],
-  ['◘', 'FIRE EXIT', C.green], ['▾', 'CHUTE', C.green], ['▫', 'VENT', C.rare], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text],
-  ['T', 'TERMINAL', C.accent], ['£', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['S', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
-  ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
-  // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
-  ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['▼', 'WALL SCAN', C.danger],
-  ['☺', 'STAFF **', C.text], ['▭', 'BED **', C.text], ['7', 'SLOTS', C.money],
-  ['0', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES **', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['J', 'JUNCTION', C.money], ['[*]', 'TELEPORT', C.rare],
-  ['┼', 'BOX **', C.bg, C.money], ['+', 'LOCKED', C.danger], ['b', 'YOUR BUG', C.green], ['s', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
+const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this order is the reading order)
+  // Sorted by kind, no headings (Greg, 2026-11-26): you, then the ways through, then units and other enemy things,
+  // then what you hide in (** in it, * behind it), then the rest.
+  ['@', 'YOU', C.bg, C.accent],
+  ['⌂', 'YOUR DOOR', C.bg, C.green], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text], ['+', 'LOCKED', C.danger], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright],
+  ['▫', 'VENT', C.rare], ['▾', 'CHUTE', C.green], ['◘', 'FIRE EXIT', C.green], ['H', 'HOVERPAD', C.accent], ['[*]', 'TELEPORT', C.rare], ['>', 'BELT', C.mid],
+  ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['D', 'DRONE', C.danger], ['M', 'HONEYPOT', C.danger],
+  [CAM_GLYPH, 'CAM', C.danger], [ARM_GLYPH, 'SCANNER', C.danger], ['▼', 'WALL SCAN', C.danger], ['¤', 'PRESSURE', C.danger], ['X', 'PRESS', C.danger], ['?', 'CAPTCHA', C.money], ['▁', 'EDGE: FALL', C.danger],
+  ['Y', 'PLANT **', C.green], ['▭', 'BED **', C.text], ['"', 'BEDS **', C.green], ['≈', 'PIPES **', C.mid], ['┼', 'BOX **', C.bg, C.money], ['☺', 'STAFF **', C.text],
+  ['▄', 'DESK *', C.mid], ['=', 'BENCH *', C.mid], ['%', 'JUNK *', C.mid], ['≡', 'SOLAR *', C.rare],
+  ['$', 'PAYLOAD', C.money], ['T', 'TERMINAL', C.accent], ['J', 'JUNCTION', C.money], ['£', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['S', 'CHIP RACK', C.rare],
+  ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['7', 'SLOTS', C.money], ['n', 'STICKY NOTE', C.money], ['0', 'ORACLE', C.rep],
+  ['f', 'YOUR FLEA', C.accent], ['b', 'YOUR BUG', C.green], ['s', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
+  ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['¦', 'GLASS', C.rare], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['▓', 'PARAPET', C.dim], ['a', 'CRATE', C.bg, C.leg],
 ];
 // THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys
 let helpShown = null;

@@ -382,7 +382,7 @@ game's strength is short, readable choices.
 - **SCANNER** (`S`; Greg, 2026-11-23, was THE ARM): a narrow beam. Caught in it, you're spotted at once: an alert
   (-1 INT, no clean job, the patrols come), with no grace turn like a CAM's. Not a searchlight: that's just another
   CAM. In the demo it spins on a pivot in THE RING's core. It could also be mounted on a wall and slide back and
-  forth along it, sweeping the room the other way (not built yet).
+  forth along it, sweeping the room the other way (built since: the wall SCANNER, batch M).
 - **TRIPWIRE** (`┄`): a line you can't step on. You can see it only from close up, or with a light.
 - **PRESSURE TILE**: one in a hall. It tells the nearest daemon where you are.
 - **LOCKED DOOR**: a password (found on a sticky note in a room), a key card, a pushing puzzle, or a FRAG.
@@ -1018,7 +1018,9 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - [ ] **Hidden till SNEAKERNET is unlocked,** mostly. (The game's side: on the port.)
 - [x] **I LIVE HERE:** hide in a plant for 20 turns in a row.
 - [x] **SNAKE** (a title): 30 takedowns, all told. Claude's take: takedowns by hand only, not DARTS.
-- [ ] **Hide in a box:** waits on the CARDBOARD BOX (not built).
+- [ ] **Hide in a box:** the CARDBOARD BOX is in now, but this waits for the merge (below).
+- **Decided (Greg, 2026-11-26): no more feats till the merge.** Once SNEAKERNET is in NEON, add a few more (hide in a
+  box among them).
 - [x] **PEOPLE MOVER:** ride belts 50 cells, all told.
 - [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
@@ -1262,8 +1264,8 @@ each, in this order: each one leans on the ones before it.
     in the note; stepping into it does the same (`takeDown`). From the front: -1 INT, and it still goes down (in the
     training it catches you, as before). A knocked-out one is a **z**, and tapping it shows its turns left. The
     training's guard beat says ACTIONS: TAKE DOWN.
-  - **For the effects pass (Greg, 2026-11-25):** animate the z. A run of little z's drifting up inside the cell, maybe
-    flowing out of it a little.
+  - **For the effects pass (Greg, 2026-11-25):** animate the z. Moved to docs/BACKLOG.md, Polish: the juice pass
+    (2026-11-26), next to SNEAKERNET's sound and music passes.
 - **PIGEON NET** (Greg, 2026-11-25): "just a random thing", another name for a sneakernet (real: RFC 1149, IP over
   avian carriers). Greg likes calling something a PIGEON somewhere.
   - Claude's ideas, to pick from:
@@ -1382,7 +1384,7 @@ each, in this order: each one leans on the ones before it.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
-  - [ ] **Sort the [?] legend** (Greg, 2026-11-26; not built). Group what's already there by position only, with
+  - [x] **Sort the [?] legend** (Greg, 2026-11-26; done the same day: you first, then this order). Group what's already there by position only, with
     no headings: the ways through first (doors, stairs, ducts and vents, the exits), then units and other enemy
     things (patrols, CAMs, SCANNERS...), then the things you hide in (plants, beds, pipes, the box...). The rest
     after. The list is `LEGEND` in `dist/lab/sneakernet.html` (the help popup).

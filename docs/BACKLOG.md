@@ -693,8 +693,11 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   screens; the header menu button right-aligned?; the palette warnings (40 palettes; MOCHI MOCHI is hard to read,
   the user will probably change it).
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
-  - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, little z's drifting up in the cell and a little
-    out of it (docs/SNEAKERNET.md, the takedown notes).
+  - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, a run of little z's drifting up in the cell,
+    maybe flowing out of it a little (moved here from docs/SNEAKERNET.md's takedown notes, 2026-11-26).
+- **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
+  happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
+  kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").
 - **Effects on the beat** (the user, 2026-10-27): effects that land on the music's beat; subtle. (The beat clock is
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
