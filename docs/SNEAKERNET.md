@@ -1034,7 +1034,7 @@ each, in this order: each one leans on the ones before it.
   Not in the training or THE BBS. The clock stays; when it runs out, nothing hurts you.
   Instead, every 10 turns after you take the payload a new patrol or guard comes onto your floor. Maybe a new unit
   that comes in and heads for the vault, then after you (Greg's idea).
-- [~] **D2. Units come onto a floor by the stairs** (D1's reinforcements; later SOCK PUPPET, PAGER). A unit can move
+- [x] **D2. Units come onto a floor by the stairs** (D1's reinforcements; later SOCK PUPPET, PAGER). A unit can move
   between floors: walks to the stairs, takes them, carries on. A patrol that ends up off its round walks back to it,
   across floors too; a guard stays where it is. Done 2026-11-25: they come in by the stairs (D1). Walking between
   floors waits for SOCK PUPPET (H7), the one thing that needs it.
@@ -1088,14 +1088,22 @@ each, in this order: each one leans on the ones before it.
   `NPR`, KEYHOLE `NPS`, LOCKPICK `NPT`. Boxes and locks use their own seeded draws, so the seeds' floors didn't change.
 
 **Batch H: the new skills and augments.**
-- [ ] **H1. TOUGH:** +1 INT (5).
-- [ ] **H2. DUCT RAT:** the ducts within 5 show; drop into one from anywhere over it (out only at a vent? open).
-- [ ] **H3. LOADING SCREEN:** the whole floor wipes in for a moment as you arrive.
-- [ ] **H4. WIRETAP:** every patrol within 9, live, through walls.
-- [ ] **H5. BOUNCER:** a patrol that walks into you goes down instead (no INT). The STILL + BOUNCER combo.
-- [ ] **H6. SPAM:** once a floor, fake @s all over it for 8 turns; anything that sees one goes after it.
-- [ ] **H7. SOCK PUPPET:** swap places with the last unit you knocked out, any floor, no limit (needs D2). A patrol
+- [x] **H1. TOUGH:** +1 INT (5).
+- [x] **H2. DUCT RAT:** the ducts within 5 show; drop into one from anywhere over it (out only at a vent? open).
+- [x] **H3. LOADING SCREEN:** the whole floor wipes in for a moment as you arrive.
+- [x] **H4. WIRETAP:** every patrol within 9, live, through walls.
+- [x] **H5. BOUNCER:** a patrol that walks into you goes down instead (no INT). The STILL + BOUNCER combo.
+- [x] **H6. SPAM:** once a floor, fake @s all over it for 8 turns; anything that sees one goes after it.
+- [x] **H7. SOCK PUPPET:** swap places with the last unit you knocked out, any floor, no limit (needs D2). A patrol
   waking from a takedown needs a way back to its round (it would jump there now: `patStep`).
+- **Batch H, done 2026-11-25** (one commit). TOUGH `NPU` (the INT max is `S.intMax` now); DUCT RAT `NPV` (ducts within
+  5 known; DROP IN from ACTIONS over one; out only at a vent); LOADING SCREEN `NPW` (the floor wipes in and out over
+  1.6s as you arrive: draw only, nothing's marked seen); WIRETAP `NPX` (9, live, red); BOUNCER `NPY`; SPAM `NPZ`
+  (ACTIONS, once a floor: 6 decoys, 8 turns); SOCK PUPPET `NP0` (ACTIONS: your last KO, from a takedown, DARTS or
+  BOUNCER). Every knockout goes through `knockedOut` (TAGGED tags it; it's your last KO). A waking patrol now routes
+  back to its round (no jump). One moved to another floor walks to the stairs and takes them (`walkHome`); floors
+  you're not on stand still, so it waits there till you're back. A guard's post is where it wakes. This is D2's
+  walking between floors too.
 
 **Batch I: gear.**
 - [ ] **I1. New:** HOLO DECOY, BUG (sight, as a FLEA's), SNARE (catches all that walk in, a few turns), EMP, ADRENALINE,
