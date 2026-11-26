@@ -3481,16 +3481,21 @@ function grappleUp() {
   S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
 // (Greg, 2026-11-26) A hall has no walls of its own: it's floor cut through the empty space (' '), and that space is
-// what reads as its wall. So the DRILL cuts wall and empty space alike, and goes only if it comes out on floor you can
-// walk within its range (it doesn't dig a dead end, or out into nothing); not spent if it can't.
+// what reads as its wall. So the DRILL cuts wall and empty space alike. It runs its whole range (5 cells), across a
+// hall or a room it comes out in and on through the wall past it, stopping at anything else (glass, a machine, the
+// map's edge). It keeps only the cuts up to the last floor it reached, so it never leaves a dead end or digs out
+// into nothing; not spent if it reaches no floor at all. The wall must be right next to you.
 function drill(dx, dy) {
-  const f = F(), it = SNK_ITEMS.drill; let x = S.x, y = S.y, n = 0, out = false;
-  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy, c = at(f, nx, ny); if ((c !== '#' && c !== ' ') || nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break; x = nx; y = ny; n++; }
-  if (!n) { say('no wall that way.', C.mid); return draw(); }
-  { const nx = x + dx, ny = y + dy; out = inb(nx, ny) && passable(f, nx, ny); }
-  if (!out) { say('too thick: the DRILL can\'t get through that way.', C.mid); return draw(); }
+  const f = F(), it = SNK_ITEMS.drill, cut = (x, y) => { const c = at(f, x, y); return c === '#' || c === ' '; };
+  if (!cut(S.x + dx, S.y + dy)) { say('no wall that way.', C.mid); return draw(); }
+  let last = 0;   // (the farthest step that's floor you can walk on)
+  for (let i = 1; i <= it.range; i++) { const nx = S.x + dx * i, ny = S.y + dy * i;
+    if (nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break;
+    if (cut(nx, ny)) continue; if (passable(f, nx, ny)) { last = i; continue; } break; }
+  if (!last) { say('too thick: the DRILL can\'t get through that way.', C.mid); return draw(); }
   if (!spend('drill')) return draw();
-  for (let i = 1; i <= n; i++) set(f, S.x + dx * i, S.y + dy * i, '.');
+  let n = 0; for (let i = 1; i < last; i++) if (cut(S.x + dx * i, S.y + dy * i)) { set(f, S.x + dx * i, S.y + dy * i, '.'); n++; }
+  const x = S.x + dx * last, y = S.y + dy * last;   // (the noise is where it comes out, the far end)
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; }
   boom(x, y); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
 }
