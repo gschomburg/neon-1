@@ -78,7 +78,8 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
 #tree-form .t-tree { margin: 0 0 14px; }
 #tree-form .t-tree h3 { margin: 0 0 6px; font-size: 15px; color: var(--rep); }
 #tree-form .t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-#tree-form .t-node { font: inherit; text-align: left; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); padding: 6px 8px; cursor: pointer; }
+#tree-form .t-node input { accent-color: var(--accent); margin: 0 4px 0 0; vertical-align: middle; }
+#tree-form .t-node { display: block; font: inherit; text-align: left; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); padding: 6px 8px; cursor: pointer; }
 #tree-form .t-node.wide { grid-column: 1 / -1; }
 #tree-form .t-node b { display: block; font-weight: 700; }
 #tree-form .t-node.own { color: var(--text); border-color: var(--accent); }
@@ -178,7 +179,7 @@ body.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
   <label for="dev-clock">clock off</label><input id="dev-clock" type="checkbox">
   <label for="dev-reveal">show all</label><input id="dev-reveal" type="checkbox">
   <span></span><span class="dev-row"><button id="dev-viewer" type="button">FLOOR VIEWER</button></span>
-  <span></span><span class="dev-row"><button id="dev-tree" type="button">SKILL TREE</button><button id="dev-rep" type="button">+100 REP</button><button id="dev-treeclear" type="button">RESET TREE</button></span>
+  <span></span><span class="dev-row"><button id="dev-tree" type="button">SKILL TREE</button><button id="dev-treeclear" type="button">RESET TREE</button></span>
   <span></span><span class="dev-row"><button id="dev-ep1" type="button">TRAINING</button><button id="dev-bbs" type="button">THE BBS</button></span>
 </div>
 <!-- the game's palettes and effects: these four files and nothing else (tools/bump.js keeps the ?v= in step) -->
@@ -1477,11 +1478,18 @@ function buyNode(id) {
 const runRep = () => S.have ? (S.alerts ? 25 : 40) : 5;
 // the tree form
 let treeMsg = '';
+// (Greg, 2026-11-25: no REP in the demo yet, so a box to tick: ticked, it's yours, and what it needs too; unticked,
+// it goes, and what needs it. The prices stay on the nodes, to read.)
+function tickNode(id, on) {
+  if (on) { for (const k of NODES[id].needs) if (!owns(k)) tickNode(k, true); if (!owns(id)) TREE.owned.push(id); }
+  else { TREE.owned = TREE.owned.filter(k => k !== id); for (const k of Object.keys(NODES)) if (owns(k) && NODES[k].needs.includes(id)) tickNode(k, false); }
+  saveTree();
+}
 function openTree() {
   const node = (id, wide) => { const n = NODES[id], st = owns(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
-    return '<button type="button" class="t-node ' + st + (n.aug ? ' aug' : '') + (wide ? ' wide' : '') + '" data-node="' + id + '"><b>' + n.name + (n.tier === 4 ? ' (capstone)' : '') + '</b>'
-      + (st === 'own' ? 'yours' : n.cost + ' REP') + (n.aug ? ' · augment' : PACK_INFO[id] ? ' · TERM pack' : ' · skill') + '<br>' + n.text + '</button>'; };
-  $('tree-rep').textContent = 'REP ' + TREE.rep + '. skills are always on; augments go in a loadout. tap one to buy it.' + (treeMsg ? ' ' + treeMsg : '');
+    return '<label class="t-node ' + st + (n.aug ? ' aug' : '') + (wide ? ' wide' : '') + '"><b><input type="checkbox" data-node="' + id + '"' + (owns(id) ? ' checked' : '') + '> ' + n.name + (n.tier === 4 ? ' (capstone)' : '') + '</b>'
+      + n.cost + ' REP' + (n.aug ? ' · augment' : PACK_INFO[id] ? ' · TERM pack' : ' · skill') + '<br>' + n.text + '</label>'; };
+  $('tree-rep').textContent = 'tick a skill to have it (and what it needs). no REP in the demo yet. skills are always on; augments go in a loadout.';
   $('tree-list').innerHTML = SKILL_TREES.map(t => '<div class="t-tree"><h3>' + t.name + ' · ' + treeCount(t) + '/8</h3><div class="t-grid">' + node(t.root, true)
     + [0, 1, 2].map(k => node(t.L[k]) + node(t.R[k])).join('') + node(t.cap, true) + '</div><p class="t-tools">TOOLS: ' + t.tools.join(', ').toUpperCase() + (treeCount(t) >= 1 ? ' (yours)' : ' (the first buy)')
     + '; then ' + t.tools2.map(k => SNK_ITEMS[k].name).join(', ') + (treeCount(t) >= 2 ? ' (yours)' : ' (the second)') + '</p></div>').join('');
@@ -2862,8 +2870,7 @@ function leave(head, line) {
     : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: NEW_USER', 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
   const loot = crLeft();   // (less what VENDING took)
-  const rep = runRep(); TREE.rep += rep; saveTree();   // (batch J: REP for the SKILL TREE)
-  S.over ={ win: S.have, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax, (loot ? 'loot ' + loot + ' CR · ' : '') + 'REP +' + rep + ' (' + TREE.rep + ')'] }; draw();
+  S.over ={ win: S.have, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
 }
 // the nearest you can see of a list, within range (rows count double, as the cones)
 const nearest = (list, range) => list.filter(o => S.vis[o.y][o.x] && Math.hypot(o.x - S.x, (o.y - S.y) * 2) <= range).sort((a, b) => Math.hypot(a.x - S.x, (a.y - S.y) * 2) - Math.hypot(b.x - S.x, (b.y - S.y) * 2))[0];
@@ -3606,11 +3613,10 @@ $('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
 $('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
 $('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; look(); draw(); });
 // the SKILL TREE (batch J)
-$('tree-list').addEventListener('click', ev => { const b = ev.target.closest('[data-node]'); if (b) { treeMsg = buyNode(b.dataset.node); openTree(); } });
+$('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (b) { tickNode(b.dataset.node, b.checked); openTree(); } });
 $('tree-close').addEventListener('click', closeTree);
 $('dev-tree').addEventListener('click', openTree);
 $('kit-tree').addEventListener('click', openTree);
-$('dev-rep').addEventListener('click', () => { TREE.rep += 100; saveTree(); if (!$('tree-form').hidden) openTree(); say('REP ' + TREE.rep + '.', C.rep); draw(); });
 $('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (REP back to 0, nothing owned)')) return; TREE = { rep: 0, owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
 $('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?seed=TRAINING, ?seed=BBS)
 $('dev-bbs').addEventListener('click', () => newRun('BBS'));
@@ -3728,7 +3734,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, V, get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>

@@ -1141,6 +1141,9 @@ each, in this order: each one leans on the ones before it.
   presets: GHOST (LOOP: SHADOW), HACKER (SECURITY: GLITCH), BRUTE (TOUGH: TURNCOAT), RUNNER (HEAD START: SPRINTER),
   SPOTTER (ECHO: TAGGED). The packs come from the tree now (they were all yours before). DECOY LOOT (`NQ1`, +8
   turns on the ALARM) was the one passive the tree needed that wasn't built.
+  - **Changed (Greg, 2026-11-25): no REP in the demo for now.** The SKILL TREE is boxes to tick: ticked, it's yours,
+    and what it needs too; unticked, it goes, and what needs it. The prices stay on the nodes to read. No REP from
+    runs, no +100 REP button.
 
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
