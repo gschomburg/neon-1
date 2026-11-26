@@ -144,7 +144,9 @@ Write notes under any item, on its **Notes:** line.
 >> long note on gear. i think gear could also have upgrades in the skill tree, flares seeing more. fleas being more powerful. maybe it would just be a single buy to upgrade gear to lvl 2 gear?
 
 ### SEEING
-- **FLARE** (common, built): the whole floor lit for 6 turns: you see everything on it.
+- **FLARE** (common, built): the whole floor lit for 6 turns: you see everything on it. **Changed (Greg, 2026-11-26;
+  built): 7 turns (LVL 2: 11), and the last 3 it dies back in to you:** you see 85%, then 70%, then 40% of the way to
+  the floor's farthest corner (`FLARE_FADE`). The ORACLE's SHOW ME doesn't fade.
   Notes:
 - **FLEA** (rare, built): a tiny CAM bot that scouts ahead (3 cells a turn, under doors); nothing sees it. It stops
   to watch a patrol or CAM. It disarms a PRESSURE TILE it crosses.

@@ -1339,7 +1339,7 @@ function placeTiles(f, r, way) {
 }
 function spotTiles(f) {   // (look(): within 3, or a FLARE)
   if (!f.ptiles) return;
-  for (const [k, t] of f.ptiles) { if (t.known) continue; const [x, y] = k.split(',').map(Number); if (S.vis[y][x] && (S.flare > 0 || Math.hypot(x - S.x, (y - S.y) * 2) <= 4)) { t.known = true; say('a PRESSURE TILE in the floor. don\'t step on it.', C.money); } }
+  for (const [k, t] of f.ptiles) { if (t.known) continue; const [x, y] = k.split(',').map(Number); if (S.vis[y][x] && (flareAt(x, y) || Math.hypot(x - S.x, (y - S.y) * 2) <= 4)) { t.known = true; say('a PRESSURE TILE in the floor. don\'t step on it.', C.money); } }
 }
 function stepTile(f) {
   const t = !S.inDuct && f.ptiles && f.ptiles.get(S.x + ',' + S.y); if (!t || !t.armed) return;
@@ -1645,9 +1645,19 @@ const LOOT_FINDS = [['A CREDSTICK', 40], ['PAYROLL DATA', 60], ['A KEYCARD DUMP'
 // limit is 15. Rarities are first guesses.
 // LVL 2 (batch I4): a tool in the QUIET or LOUD set (it.set) uses its lv2 numbers once that set's unlocked (S.lvl2:
 // the tree, batch J). lv(it, k): the number to use. (Depends on: J3's unlock rule.)
-const lv = (it, k) => S && S.lvl2 && S.lvl2[it.set] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
+// THE FLARE DYING (Greg, 2026-11-26): its last turns, the light closes in on you: a share of the floor's reach from
+// where you are (its farthest corner, rows counting double as everywhere). [3 turns left, 2, 1]. The ORACLE's SHOW ME
+// doesn't fade (S.flareFade: a FLARE's).
+const FLARE_FADE = [0.85, 0.7, 0.4];
+function flareAt(x, y) {
+  if (!(S.flare > 0)) return false;
+  if (!S.flareFade || S.flare > FLARE_FADE.length) return true;
+  const reach = Math.max(...[[0, 0], [MW - 1, 0], [0, MH - 1], [MW - 1, MH - 1]].map(([cx, cy]) => Math.hypot(cx - S.x, (cy - S.y) * 2)));
+  return Math.hypot(x - S.x, (y - S.y) * 2) <= reach * FLARE_FADE[FLARE_FADE.length - S.flare];
+}
+const lv = (it, k) =>S && S.lvl2 && S.lvl2[it.set] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
 const SNK_ITEMS = {
-  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 6 turns you see everything on it.', tip: 'the floor, 6 turns', stack: 2, turns: 6, set: 'quiet', lv2: { turns: 10 } },
+  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it. the last 3 it dies back in to you.', tip: 'the floor, 7 turns', stack: 2, turns: 7, set: 'quiet', lv2: { turns: 11 } },
   uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, set: 'quiet', lv2: { turns: 25 } },
   smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, set: 'quiet', lv2: { size: 2 } },
   jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, set: 'quiet', lv2: { turns: 20 } },
@@ -2004,7 +2014,7 @@ function stationMenu(kind, f, key) {
     ['WHERE IS IT?', 'the payload', () => { if (S.have) return say('ORACLE: "YOU HAVE IT. WHY ARE YOU STILL HERE."', C.rep); if (!f.payload) return say('ORACLE: "NOT ON THIS FLOOR. DEEPER. ALWAYS DEEPER."', C.rep);
       const p = f.payload; for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 3; x <= p.x + 3; x++) if (inb(x, y)) f.seen[y][x] = true;
       say('ORACLE: "IT WAITS ' + (Math.abs(p.x - S.x) > Math.abs(p.y - S.y) * 2 ? (p.x > S.x ? 'EAST' : 'WEST') : (p.y > S.y ? 'SOUTH' : 'NORTH')) + '. I HAVE MARKED IT."', C.rep); }],
-    ['SHOW ME.', 'everything, for a moment', () => { S.flare = Math.max(S.flare || 0, 2); say('ORACLE: "BEHOLD."', C.rep); }],
+    ['SHOW ME.', 'everything, for a moment', () => { if (!(S.flare > 2)) S.flareFade = false; S.flare = Math.max(S.flare || 0, 2); say('ORACLE: "BEHOLD."', C.rep); }],
     ['WHO WATCHES?', 'the eyes on this floor', () => { const n = f.cams.filter(c => !c.dead).length + (f.arm ? 1 : 0) + (f.wscans || []).length; for (const c of f.cams) if (!c.dead) f.seen[c.y][c.x] = true; say('ORACLE: "' + n + ' EYE' + (n === 1 ? '' : 'S') + '. ' + (n ? 'I HAVE SHOWN YOU WHERE THEY HANG.' : 'NONE. HOW RESTFUL.') + '"', C.rep); }],
   ] };
   // (batch K) a JUNCTION BOX: the power, once; a TELEPORTER: to its other pad (not spent)
@@ -3000,7 +3010,7 @@ const PEEK_MORE = 2;   // (a PEEK is offered when leaning out shows this many ce
 function look() {
   const f = F(), vis = Array.from({ length: MH }, () => Array(MW).fill(false)), dark = youDark();   // (NIGHT EYES)
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    if (S.inDuct ? x === S.x && y === S.y : S.flare > 0 || Math.hypot(x - S.x, (y - S.y) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, S.x, S.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
+    if (S.inDuct ? x === S.x && y === S.y : flareAt(x, y) || Math.hypot(x - S.x, (y - S.y) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, S.x, S.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   }
   // where a PEEK is worth it (ACTIONS shows one each way): an edge to lean round, a door (open or shut), or the end of
   // a wall beside you; and leaning there shows at least PEEK_MORE cells of open floor you can't see now (A3, Greg
@@ -3361,7 +3371,7 @@ function leave(head, line) {
 const nearest = (list, range) => list.filter(o => S.vis[o.y][o.x] && Math.hypot(o.x - S.x, (o.y - S.y) * 2) <= range).sort((a, b) => Math.hypot(a.x - S.x, (a.y - S.y) * 2) - Math.hypot(b.x - S.x, (b.y - S.y) * 2))[0];
 // what each item does (SNK_ITEMS has its text and numbers): (f, it) => false if it can't be used now (not spent, no turn)
 const GEAR_USE = {
-  flare(f, it) { S.flare = lv(it, 'turns'); say('FLARE: the whole floor, for ' + lv(it, 'turns') + ' turns.', C.money); },
+  flare(f, it) { S.flare = lv(it, 'turns'); S.flareFade = true; say('FLARE: the whole floor, for ' + lv(it, 'turns') + ' turns.', C.money); },
   cloak(f, it) { S.cloak = lv(it, 'turns'); say('CLOAK: nothing sees you. ' + lv(it, 'turns') + ' turns.', C.rare); },
   uniform(f, it) { S.uniform = lv(it, 'turns'); for (const p of f.pats) p.chase = 0; say('UNIFORM: patrols take you for staff, ' + lv(it, 'turns') + ' turns. not up close.', C.money); },
   smoke(f, it) {
