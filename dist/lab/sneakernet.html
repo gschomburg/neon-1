@@ -264,7 +264,7 @@ const INFO = {
   'u': ['A STATUE', 'nothing sees through it.'], '=': ['A BENCH', 'low cover: hide right behind it.'],
   '"': ['PLANT BEDS', 'step in: hidden unless right by you.'],
   'T': ['A TERMINAL', 'USE beside it: one thing it can do.'], 'L': ['A LOOT CACHE', 'USE on or by it: something to carry out.'],
-  'R': ['A RE-UP', 'USE on or by it: INT, or a tool.'], 'Q': ['A CHIP RACK', 'USE on or by it: a new passive, for the run.'],'B': ['A BAG SWAP', 'USE on or by it: trade your tools for a bag.'],
+  'R': ['A RE-UP', 'USE on or by it: INT, or a tool.'], 'Q': ['A CHIP RACK', 'USE on or by it: 2 skills and an augment; one is yours, for the run.'],'B': ['A BAG SWAP', 'USE on or by it: trade your tools for a bag.'],
   'V': ['A VENDING MACHINE', 'USE beside it: trade loot CR for tools.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
@@ -1228,7 +1228,8 @@ function placeStations(f, rooms, r, st = { T: [1, 1], L: 0.3, R: 0.3, B: 0.3 }) 
   f.stations = f.stations || new Map();   // (a set-piece room may have put its own in already)
   const kinds = [];
   for (let k = 0, n = st.T[0] + Math.floor(r() * (st.T[1] - st.T[0] + 1)); k < n; k++) kinds.push('T');
-  for (const k of ['L', 'L2', 'L3', 'R', 'B']) if (st[k] && r() < st[k]) kinds.push(k === 'L2' || k === 'L3' ? 'L' : k);
+  // (BAG SWAP dropped, Greg 2026-11-25: where one would go, a RE-UP, so the floors keep their draws)
+  for (const k of ['L', 'L2', 'L3', 'R', 'B']) if (st[k] && r() < st[k]) kinds.push(k === 'L2' || k === 'L3' ? 'L' : k === 'B' ? 'R' : k);
   if (r() < (st.Q ?? CHIP_CHANCE)) kinds.push('Q');   // (a CHIP RACK: any building, CHIP_CHANCE a floor)
   // (a closet of 2 cells or more: in a closet of 1, the station would fill it, and its door would open onto it)
   const closets = shuffled(rooms.filter(o => o.type === 'closet' && o.cells.length >= 2), r), plain = rooms.filter(o => o.role !== 'closet');
@@ -1620,8 +1621,12 @@ function stationMenu(kind, f, key) {
     return { title: 'SUPPLY DROP', line: room ? 'take it.' : 'no room: ' + GEAR_SLOTS + ' kinds of tool at most.', opts: room ? [[it.name + ' x' + st.n, it.desc, () => { if (have) have.n += st.n; else S.gear.push({ key: st.gear, n: st.n }); say('you take ' + it.name + ' x' + st.n + '. it\'s in the tray.', C.money); }]] : [] }; }
   if (kind === 'B') return { title: 'BAG SWAP', line: 'your loadout for another (all new).', opts: loadoutOpts(S.kit) };
   // A CHIP RACK: 2 passives you don't have (its own draw, from the seed); take one and it's yours for the run
-  if (kind === 'Q') { const st = f.stations.get(key), pick = st.chips || (st.chips = shuffled(PASSIVES, rngFrom(hashStr(S.seed + ':chip:' + key + ':' + S.fi))).filter(k => !S.passives.includes(k)).slice(0, 2));
-    return { title: 'CHIP RACK', line: 'a passive, slotted in for the rest of the run. you have: ' + S.passives.map(p => SNK_CHIPS[p][0]).join(', ') + '.', opts: pick.filter(k => !S.passives.includes(k)).map(k => [SNK_CHIPS[k][0], SNK_CHIPS[k][4], () => { S.passives.push(k); setPassives(); say('CHIP: ' + SNK_CHIPS[k][0] + '. ' + SNK_CHIPS[k][6], C.rare); }]) }; }
+  // a CHIP RACK (Greg, 2026-11-25): 2 skills you don't have and 1 augment, any (the tree's); pick one, yours for the
+  // rest of the run, on top of your loadout (its 2 augments too). A set floor's rack: its own chips.
+  if (kind === 'Q') { const st = f.stations.get(key), rr = rngFrom(hashStr(S.seed + ':chip:' + key + ':' + S.fi)), not = k => !S.passives.includes(k);
+    const skills = Object.keys(NODES).filter(k => !k.startsWith('pk:') && !NODES[k].aug), augs = Object.keys(NODES).filter(k => NODES[k].aug);
+    const pick = st.chips || (st.chips = [...shuffled(skills, rr).filter(not).slice(0, 2), ...shuffled(augs, rr).filter(not).slice(0, 1)]);
+    return { title: 'CHIP RACK', line: 'pick one: yours for the rest of the run, on top of your loadout.', opts: pick.filter(not).map(k => [SNK_CHIPS[k][0] + (NODES[k] && NODES[k].aug ? ' (augment)' : ' (skill)'), SNK_CHIPS[k][4], () => { S.passives.push(k); setPassives(); say('CHIP: ' + SNK_CHIPS[k][0] + '. ' + SNK_CHIPS[k][6], C.rare); }]) }; }
 }
 // the start of a run: pick a loadout. A DEV FORM (Greg, 2026-11-24): plain HTML over the game, scrolling, any length
 // of text, since the game will get its own screen for this. CLOSE keeps the one ticked: your last pick.
@@ -3311,7 +3316,7 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['@', 'YOU', C.bg, C.accent], [CAM_GLYPH, 'CAM', C.danger], ['P', 'PATROL', C.danger], ['G', 'GUARD', C.danger], ['M', 'HONEYPOT', C.danger], ['D', 'DRONE', C.danger], ['f', 'YOUR FLEA', C.accent], [ARM_GLYPH, 'SCANNER', C.danger], ['¤', 'PRESSURE', C.danger], ['?', 'CAPTCHA', C.money], ['▓', 'PARAPET', C.dim], ['▁', 'EDGE: FALL', C.danger], ['≡', 'SOLAR *', C.rare],
   ['$', 'PAYLOAD', C.money], ['▲', 'STAIRS UP', C.bright], ['▼', 'STAIRS DN', C.bright], ['⌂', 'YOUR DOOR', C.accent],
   ['◘', 'FIRE EXIT', C.green], ['▾', 'CHUTE', C.green], ['▫', 'VENT', C.rare], ['+', 'DOOR', C.text], ['/', 'OPEN DOOR', C.text],
-  ['T', 'TERMINAL', C.accent], ['L', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['B', 'BAG SWAP', C.rep], ['◊', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
+  ['T', 'TERMINAL', C.accent], ['L', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['◊', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
   ['□', 'BOX **', C.money], ['+', 'LOCKED', C.danger], ['ø', 'YOUR BUG', C.green], ['*', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],

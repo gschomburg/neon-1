@@ -1144,6 +1144,12 @@ each, in this order: each one leans on the ones before it.
   - **Changed (Greg, 2026-11-25): no REP in the demo for now.** The SKILL TREE is boxes to tick: ticked, it's yours,
     and what it needs too; unticked, it goes, and what needs it. The prices stay on the nodes to read. No REP from
     runs, no +100 REP button.
+- **The stations, looked at again (Greg, 2026-11-25; done the same day):**
+  - **CHIP RACK:** 2 skills you don't have and 1 augment, any of the tree's; pick one, yours for the run, on top of
+    your loadout (and its 2 augments). The training's rack keeps its own two.
+  - **BAG SWAP:** dropped (your whole loadout for a kit's: not needed). Where one would go, a RE-UP, so the seeds'
+    floors keep their draws.
+  - **RE-UP** (INT or +1 tool) and the **TERMINAL** stay. (VENDING, COFFEE, LOOT CACHE: as they were.)
 
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
