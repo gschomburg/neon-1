@@ -1119,7 +1119,7 @@ each, in this order: each one leans on the ones before it.
   counts as seen), SNARE (*: the first one in springs it, 6 turns, anything in it is stuck), EMP (CAMs and the SCANNER
   dead 12, patrols stunned 2), ADRENAL (ADRENALINE: 5 turns, every second step free), GRAPPLE (zip 6; LVL 2: USE it
   at THE TRASH to go up the chute), ROPE (down to the nearest clear cell below; not the bottom floor), DRILL (up to 5
-  wall cells, the way you pick; noisy), LAG (6 turns, they move every other one: built, Greg to say). CHARGE: the
+  wall cells, the way you pick; noisy), LAG (6 turns, they move every other one; **Decided (Greg, 2026-11-26):** kept). CHARGE: the
   name only (the key is still frag). LVL 2: each tool's lv2 numbers, on with its set (S.lvl2: the tree, batch J); the
   FLEA's tile disarm is LVL 2 now.
 
