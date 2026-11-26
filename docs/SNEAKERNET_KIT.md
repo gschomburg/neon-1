@@ -339,6 +339,17 @@ The `>>` notes above are Greg's sort. What came of talking them through:
 - **SPRINTER splits:** the free second step is an augment. (The longer clock is a skill.)
 - **WIRETAP** (an augment; the name is Claude's): EARS, stronger. Every patrol in range shows through walls, live.
   Greg: good, a decent augment; 12 cells may be too much range (9 for now, to tune). EARS stays the skill.
+- **EARS is PAGER now** (a skill, Greg 2026-11-25): it beeps when someone shows up. A unit that spawns (the
+  reinforcements), walks onto your floor or wakes up (a takedown, DARTS) shows in its colors for 1 turn, wherever it
+  is, then greys out where it was, as with a FLARE. It ties to the new way out. Nothing else does it: WIRETAP is live
+  but near, TAGGED follows the ones you pick, LOADING SCREEN is the whole floor once as you arrive. (The demo's "a
+  PATROL comes to." only says so if you can see it.) The name is from the BEEPER note. Not built: the demo's NP9 is
+  still the old EARS.
+- **ECHO takes the near sense** (Greg): as well as the floor's outlines, patrols within 5 cells show through walls,
+  dimmed (the old EARS, shorter). Some passive awareness without an augment.
+- **WIRETAP stays as it is**, on its own now: every patrol within 9 cells, live, through walls.
+- **TAGGED** (Greg): a tagged unit that's out shows its z. And every one you knock out is tagged by itself, so you see
+  it wake. It overlaps PAGER a little, but it's an augment, so it steps on no one.
 - **DUCT RAT** (a skill; Claude's extra): the ducts near you show, even unfound ones. Greg: a bit weak alone, so it
   also lets you drop into a duct from anywhere over it, not just at a vent. (Out anywhere too? Open.)
 - **The extras stay** (Greg, 2026-11-25): no cutting yet. The tree is big (27 buys, about 3,000 REP), but they're
