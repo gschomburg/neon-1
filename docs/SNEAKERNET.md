@@ -706,6 +706,19 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   sweeping (as the SCANNER does), not CAMs. Its look: a different edge mark (a parapet), gravel for the floor, the sky
   past the edge. The run's shape: down to the vault, then up and out by your door, or all the way up to the roof:
   farther, but the cleaner way out. Its own generator: open space, an edge, scattered blocks, a stairwell, a pad.
+- **THE SORTING HUB** (Greg, 2026-11-26; not built; the name and shape are Claude's take, to check): a warehouse
+  floor, as THE MAZE building is a floor of mazes. A big room in the middle (THE HUB: the sorter, crates coming and
+  going) and rooms round it, with belts running between them: some **in** from the outer rooms to the hub, some
+  **out** from the hub to others. So the belts are the floor's roads: ride one out to the far room, hide behind its
+  crates, or go against it the slow way. Greg's idea came from the floor viewer's room view, which draws a lot of
+  warehouse rooms at once, each with its belt.
+  - The shape: 4 to 6 rooms round the hub, 3 to 5 belts, each into or out of a different side of the hub (so they
+    don't cross); a PRESS at the end of each one that goes out; halls as usual for walking. The goal (the stairs down
+    or the payload) in an outer room the belts reach.
+  - Odds: a building of its own (like THE MAZE, about 5 in 100), most at home in INDUSTRIAL. Its name for a corp:
+    PARCELNET or MEGAMART (the backlog's warehouse note).
+  - Today a floor gets one belt at most (`warehouse()` lays one and stops), so this needs belts that start or end in
+    the same room and keep clear of each other.
 - **Dropped: windows** (Greg, 2026-11-24). Ideas were: outside windows that light a room, a window exit needing a
   ROPE, a drone looking in from outside; inside glass walls you see through but can't walk through. Dropped because
   they add fiddly rules for little play. (The roof took the "outside" part of the idea.)
