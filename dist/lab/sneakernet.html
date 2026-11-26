@@ -4278,6 +4278,7 @@ function drawFloorCard(cvs, f, fs) {
   // (each piece on a cleared cell, as in the game)
   const piece = (px, py, c, col) => { x.fillStyle = C.bg; x.fillRect(px * cw, py * ch, cw, ch); cell(px, py, c, col); };
   if (f.payload) piece(f.payload.x, f.payload.y, '$', C.money);
+  if (f.trash) piece(f.trash.x, f.trash.y, '▴', C.green);   // (THE TRASH: the chute's end, as the game draws it)
   for (const c of f.cams) piece(c.x, c.y, CAM_GLYPH, C.danger);
   // the SCANNERS (batch M): the spinning one's pivot and its beam now; the wall one's head and its beam
   if (f.arm) { for (const [ax, ay] of armCells(f)) cell(ax, ay, armBeam(f), rgba(C.danger, 0.6), false); piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger); }
@@ -4393,7 +4394,7 @@ function viewerShow() {
   }
   if (v === 'ring') {
     $('v-cap').innerHTML = (V.i + 1) + ' · <b>' + seed + '</b> · <b>THE RING</b> (F1, 1 run in 4) · cams ' + fl.cams.length + ' · the patrol: the ' + fl.ringPatrol + ' ring' +
-      ' · ' + (fl.arm ? 'a spinning SCANNER' : 'a wall SCANNER') + ' · stations ' + fl.stations.size + ' · ducts ' + fl.ducts.length + (fl.belts.length ? ' · a belt' : '') + ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
+      ' · ' + (fl.arm ? 'a spinning SCANNER' : 'a wall SCANNER') + ' · stations ' + fl.stations.size + ' · ducts ' + fl.ducts.length + (fl.belts.length ? ' · ' + (fl.belts.length > 1 ? fl.belts.length + ' belts' : 'a belt') : '') + ' · the way ' + Math.max(0, fl.route.length - 1) + ' steps';
     $('v-prev').disabled = V.i === 0; return;
   }
   if (setF) {
