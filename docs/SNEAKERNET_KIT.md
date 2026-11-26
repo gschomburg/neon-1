@@ -406,8 +406,22 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **ECHO:** MAGPIE → LOADING SCREEN → KEYHOLE | PAGER → TAGGED → DUCT RAT | WIRETAP.
   - **SECURITY:** ROOT → SABOTEUR → FACILITIES | ADMIN → GLITCH → ROOTKIT | REMOTE.
   - **TOUGH:** HEAVY HANDS I → TURNCOAT → HEAVY HANDS II | LOCKPICK → LONG ARM → DODGE | BOUNCER.
-  - **HEAD START:** KNEE PADS → SPRINTER → DECOY LOOT | LOUD KNOCK → ? → ? | ?. The three gaps wait on playing the new
-    way out (the reinforcements).
+  - **HEAD START:** KNEE PADS → SPRINTER → DECOY LOOT | LOUD KNOCK → SPAM → DEADBOLT | SOCK PUPPET. The getting-out
+    tree: run fast, buy time, send them after ghosts, walk out as one of them. **Decided (Greg, 2026-11-25):**
+    - **SPAM** (augment; Greg's super decoys): once a floor, fake @s all over the floor for 8 turns; anything that sees
+      one goes after it; they don't raise the ALERT.
+    - **DEADBOLT** (skill; Greg's door idea): a door you close behind you is locked; anything after you takes 5 turns
+      to get through it.
+    - **SOCK PUPPET** (capstone; Greg's Agent Smith take-over): swap places with the last patrol or guard you knocked
+      out, on any floor (an ACTIONS entry). As often as you like: each swap costs a takedown. It stays out where you
+      were and wakes there: knock out the guard by the exit on the way in and that's your way out, or swap a guard
+      into a closet and it wakes up stuck there. Not broken, Greg: pulling a floor's patrols off one at a time costs a
+      takedown each. No UNIFORM with it (Claude had one; too much with no limit).
+    - The other teleports: only one in a tree. A terminal you've used (once; HACK territory), a random swap (no plan),
+      and **phones** (jump between any phones on the floor, once you're at one: Greg likes it better than the
+      terminal; needs phones built first: later, gear or a TERM command). Dropped: a BEACON you place (you'd always put
+      it by the exit).
+    - Kept for another slot: **LAG** (everything else moves every other turn for a while), glitching through walls.
   - Moved to fit: TOUGH's KNEE PADS branch to HEAD START (a real movement tree, not a bridge), DUCT RAT to ECHO
     (seeing ducts), LOUD KNOCK to HEAD START (a lure for getting out), SABOTEUR to SECURITY; REMOTE is SECURITY's
     capstone. Prices by depth: 10, 15, 70, 25, then 100; 330 a tree, about 1,650 in all.
