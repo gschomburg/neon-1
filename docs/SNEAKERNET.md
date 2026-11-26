@@ -1310,7 +1310,26 @@ each, in this order: each one leans on the ones before it.
     '▬', a JUNCTION BOX '±', a TELEPORTER pad '○'. In the legend too.
 - **Note (Greg, 2026-11-25): no skill is for a lit room;** they all lean on the dark (SHADOW, NIGHT EYES, STILL was).
   Probably fine; a thought for later (say, seen at less range in a crowd of desks, or a lit room's CAM slower to look).
-- **Batch L, next:** two payloads (some maps); F1 from the generator, not always THE RING.
+- **Batch L, next** (prepped 2026-11-26, with Greg's meat notes of the same day; not built yet):
+  - [ ] **L1. Two payloads,** a random add-on, some maps: an easy `$` on F2, a better one at the bottom; either starts
+    the ALARM. (Quest items could ride on it: something you know you're carrying.)
+  - [ ] **L2. F1 from the generator,** not always THE RING: a way in (your door), the roof stairs, a fire exit.
+  - [ ] **L3. The training's lines brought up to date:** the ALARM brings SECURITY now; KNOCK, boxes, locked doors, the
+    HEAVY and the WATCHDOG aren't in it. A line or two each, or READ THE RULES covers them.
+  - [ ] **L4. Rooms** (Greg, meat notes 2026-11-26):
+    - **THE BARRACKS:** rows of beds; hide in one (as a plant).
+    - **THE AUTO SHOP / ENGINEERING BAY:** big blocks (cars on lifts, a pit), tool benches.
+    - **THE CASINO / ARCADE** (the same layout): rows of machines. Gamble at one, as VENDING: a random reward. Loud:
+      it draws the patrols.
+    - **A BANK VAULT:** an extra vault with lots of loot, not only the payload; or extra loot vaults.
+    - **A MAZE** for the weirder corps, more "virtual video gamey": a floor that's a maze of halls, lots of dead ends,
+      a few rooms.
+  - [ ] **L5. Crowds** (Greg): extra NPCs that wander at random, block sight and don't raise the ALERT; you and the
+    patrols walk through them, and you can hide in them, as a plant that moves. (The AFK avatars, ☺, are the still
+    kind.)
+  - For the merge: does THE SHELL work in here? Probably; deal with it once it's in NEON (Greg).
+- **Decided (Greg, 2026-11-26): DUCT RAT is in only;** out at a vent, as everyone.
+- **The tree's screen:** Greg likes all five mockups and has notes on them; no pick yet.
 - **Batch M (Greg, 2026-11-25): deadlier security, scanners in rooms, set rooms.** Built the same day (see below).
   - [x] **M1. The alarm's units:** SECURITY comes in as more than patrols. **HEAVY** (`Ħ`): heavily armed; you can't
     knock it out (no TAKE DOWN, DARTS or BOUNCER), catching you costs 2 INT. Coming in it heads for the vault, or for
