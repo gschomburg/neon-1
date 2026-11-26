@@ -458,7 +458,11 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   unlocks its stronger gear. No gear nodes on the tree: it's just the rule. The everyone gear is unlocked from the
   start. Claude's split, to check:
   - **Everyone:** FLARE, NOISE, MED KIT.
-  - **LOOP:** SMOKE, UNIFORM, HOLO DECOY; then CLOAK.
+  - **LOOP:** SMOKE, UNIFORM, HOLO DECOY, BOX; then CLOAK.
+  - **BOX** (Greg, 2026-11-26; built): a tool. Use it and a CARDBOARD BOX folds out where you stand (plain floor
+    only: not a door, a station or a belt), with you in it. It stays when you step out; with BOX WALK it comes along.
+    A found box can't leave its room (a carried box can't go through a door), so this is a box wherever you need one.
+    2 a slot, common.
   - **ECHO:** FLEA; then BUG.
   - **SECURITY:** JAMMER, SNARE (a trap: security's own kit, turned round; Greg moved it off TOUGH); then EMP.
   - **HEAD START:** ADRENALINE, GRAPPLE; then ROPE, BEACON.

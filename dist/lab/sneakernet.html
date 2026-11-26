@@ -1668,6 +1668,8 @@ const SNK_ITEMS = {
   rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1 },
   drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick: a line of up to 5 wall cells. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
   lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6 },
+  // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
+  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, set: 'quiet' },
 };
 // SNK_CHIPS: data/chips.js's shape, one line each: [name, group, rarity, power, what it does, face (top, bottom),
 // tip, its numbers]. Two groups: 'snkp' a PASSIVE, 'snkk' a LOADOUT (a KIT, as the game's KNIGHT and CARE PACKAGE:
@@ -1808,7 +1810,7 @@ function wreck(f, a) {
 // A tree's first buy unlocks its tools, its second its stronger ones; GEAR LVL 2: a last-row buy in LOOP or ECHO
 // (QUIET), TOUGH or HEAD START (LOUD). The training and THE BBS: as they were (their own kits).
 const SKILL_TREES = [
-  { name: 'LOOP', root: 'NP1', L: ['NPB', 'NPH', 'NPQ'], R: ['NP5', 'NPJ', 'NP6'], cap: 'NPI', tools: ['smoke', 'uniform', 'holo'], tools2: ['cloak'], set: 'quiet' },
+  { name: 'LOOP', root: 'NP1', L: ['NPB', 'NPH', 'NPQ'], R: ['NP5', 'NPJ', 'NP6'], cap: 'NPI', tools: ['smoke', 'uniform', 'holo', 'box'], tools2: ['cloak'], set: 'quiet' },   // (BOX: 2026-11-26, LOOP's, with BOX WALK)
   { name: 'ECHO', root: 'NPM', L: ['NPL', 'NPW', 'NPS'], R: ['NP9', 'NPC', 'NPV'], cap: 'NPX', tools: ['flea'], tools2: ['bug'], set: 'quiet' },
   { name: 'SECURITY', root: 'pk:sec', L: ['NP2', 'NPE', 'pk:fac'], R: ['pk:admin', 'NPK', 'NPF'], cap: 'NPD', tools: ['jammer', 'snare'], tools2: ['emp'] },
   { name: 'TOUGH', root: 'NPU', L: ['NP3', 'NP7', 'NPO'], R: ['NPT', 'NPG', 'NPA'], cap: 'NPY', tools: ['darts', 'blinder'], tools2: ['drill', 'frag'], set: 'loud' },
@@ -3386,6 +3388,8 @@ const GEAR_USE = {
     const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && !p.heavy && los(f, S.x, S.y, p.x, p.y)), it.range);   // (a HEAVY: no) if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
     knockedOut(f, p, lv(it, 'ko')); say('DART: the PATROL drops. out ' + lv(it, 'ko') + ' turns.', C.accent);
   },
+  box(f) { if (at(f, S.x, S.y) !== '.' || (f.stations && f.stations.get(S.x + ',' + S.y)) || (f.beltAt && f.beltAt.has(S.x + ',' + S.y))) { say('no room for a box here: plain floor only.', C.mid); return false; }
+    set(f, S.x, S.y, 'X'); say('BOX: you fold it out and get in. keep still.', C.money); },
   medkit(f, it) { if (S.int >= S.intMax) { say('INT is full.', C.mid); return false; } S.int = Math.min(S.intMax, S.int + it.int); say('MED KIT: +' + it.int + ' INT.', C.green); },
   // (NOISE: pick the way first, as a PEEK; throwNoise spends it)
   noise() { S.aim = S.aim === 'NOISE' ? null : 'NOISE'; say(S.aim ? 'NOISE: throw it which way?' : 'no NOISE.', S.aim ? C.accent : C.mid); return false; },

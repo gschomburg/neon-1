@@ -36,6 +36,12 @@ const driver = `<script>
       if (L.losLow(fl, 0, 5, 6, 5)) out.fails.push('low cover: seen right behind a desk');
       if (!L.losLow(fl, 0, 5, 8, 5)) out.fails.push('low cover: hidden 3 cells behind a desk');
       if (!L.los(fl, 0, 5, 6, 5)) out.fails.push('low cover: you should see over a desk'); }
+    // the BOX tool: a box where you stand, on plain floor; not on a door
+    { D.newRun('LABBOX'); D.pickLoadout(); const f = D.S.floors[D.S.fi], o = (f.rooms || []).find(q => q.role !== 'closet'), c = o.cells.find(([x, y]) => f.t[y][x] === '.');
+      D.S.gear = [{ key: 'box', n: 2 }]; D.S.x = c[0]; D.S.y = c[1]; D.useGear('box');
+      if (f.t[c[1]][c[0]] !== 'X' || D.S.gear[0].n !== 1) out.fails.push('box tool: no box where you stood');
+      const d = f.t.flatMap((row, y) => row.map((t, x) => [x, y, t])).find(([, , t]) => t === '+');
+      if (d) { D.S.x = d[0]; D.S.y = d[1]; D.useGear('box'); if (f.t[d[1]][d[0]] !== '+' || D.S.gear[0].n !== 1) out.fails.push('box tool: a box on a door'); } }
     // SHADOW's blackout: stepped into a lit room, it's dark; 6 waits on, lit again
     for (const fi of [0, 1]) { let f, c;   // (F1, then F2; a few seeds till one has a lit room you're not in)
       for (let s = 0; s < 10 && !c; s++) { D.newRun('LABSHADOW' + s); D.pickLoadout(); if (fi) D.goFloor(fi); D.givePassives(['NPJ']); f = D.S.floors[D.S.fi];
