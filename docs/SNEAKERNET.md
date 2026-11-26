@@ -1028,15 +1028,19 @@ From the kit talk (`docs/SNEAKERNET_KIT.md`: the decisions; `docs/mockups/sneake
 each, in this order: each one leans on the ones before it.
 
 **Batch D: the way out (the reinforcement alarm).** Six skills lean on it, so it goes first.
-- [ ] **D1. The ALARM brings security, it doesn't kill you.** The clock stays; when it runs out, nothing hurts you.
+- [x] **D1. The ALARM brings security, it doesn't kill you.** Done 2026-11-25: a patrol in by the way in (F1 your
+  door, below that the stairs), walking to where the payload was (or the stairs down), then one every 10 turns
+  (`REINF_EVERY`), 6 at most a floor (`REINF_MAX`); the HUD counts BACKUP IN. The TIMED floor clock does the same.
+  Not in the training or THE BBS. The clock stays; when it runs out, nothing hurts you.
   Instead, every 10 turns after you take the payload a new patrol or guard comes onto your floor. Maybe a new unit
   that comes in and heads for the vault, then after you (Greg's idea).
-- [ ] **D2. Units come onto a floor by the stairs** (D1's reinforcements; later SOCK PUPPET, PAGER). A unit can move
+- [~] **D2. Units come onto a floor by the stairs** (D1's reinforcements; later SOCK PUPPET, PAGER). A unit can move
   between floors: walks to the stairs, takes them, carries on. A patrol that ends up off its round walks back to it,
-  across floors too; a guard stays where it is.
-- [ ] **D3. The FIRE EXIT's pay cut goes** (Greg: don't punish the only exit that works; hurting, it's the sensible
+  across floors too; a guard stays where it is. Done 2026-11-25: they come in by the stairs (D1). Walking between
+  floors waits for SOCK PUPPET (H7), the one thing that needs it.
+- [x] **D3. The FIRE EXIT's pay cut goes** (done 2026-11-25: it was only ever in the end line) (Greg: don't punish the only exit that works; hurting, it's the sensible
   way out).
-- [ ] **D4. ALARM DELAY** (the TERMINAL command) holds off the next reinforcements.
+- [x] **D4. ALARM DELAY** (done 2026-11-25: +20 on the count to the next) (the TERMINAL command) holds off the next reinforcements.
 - [ ] **D5. Play it, then tune:** is getting back to your door now reasonable? (The reason for all of D.)
 
 **Batch E: the passives that are built, brought in line.**

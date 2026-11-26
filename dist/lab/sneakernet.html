@@ -1391,8 +1391,8 @@ const TERM_OFFER = 4;
 const TERM_CMDS = {
   camsoff: { name: 'CAMS OFF', note: 'every CAM on this floor goes dead, for good.', when: f => f.cams.some(c => !c.dead && c.off !== Infinity),
     run: f => { for (const c of f.cams) c.off = Infinity; say('TERMINAL: this floor\'s CAMs are off for good.', C.accent); } },
-  alarm: { name: () => S.have ? 'ALARM DELAY' : 'ALARM OFF', note: () => S.have ? '+20 turns on the way-out ALARM.' : 'clears the ALERT meter and any backup on its way. the patrols stand down.', when: () => true,
-    run: f => { if (S.have) { S.alarm += 20; say('TERMINAL: the ALARM is held off. +20 turns.', C.accent); } else { f.trip = 0; S.heat = 0; for (const p of f.pats) p.chase = 0; say('TERMINAL: ALERT clear. they stand down.', C.accent); } } },
+  alarm: { name: () => S.have ? 'ALARM DELAY' : 'ALARM OFF', note: () => S.have ? 'holds off the next SECURITY: +20 turns.' : 'clears the ALERT meter and any backup on its way. the patrols stand down.', when: () => true,
+    run: f => { if (S.have) { S.alarm += 20; say('TERMINAL: SECURITY is held off. +20 turns.', C.accent); } else { f.trip = 0; S.heat = 0; for (const p of f.pats) p.chase = 0; say('TERMINAL: ALERT clear. they stand down.', C.accent); } } },
   map: { name: 'MAP', note: 'this floor\'s layout and its ducts.', when: () => true,
     run: f => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(f, x, y) !== ' ') f.seen[y][x] = true; for (const d of f.ducts) d.known = true; say('TERMINAL: the floor\'s map is yours.', C.accent); } },
   lights: { name: 'LIGHTS OUT', note: 'the power\'s off for 25 turns: every room dark, the belts stop.', when: () => true,
@@ -2194,6 +2194,22 @@ function backup(f) {
   if (f.trips > TRIP_MAX || !r) return say('the ALERT\'s run out. they\'re looking for you.', C.danger);
   const p = pat(r, false); p.beat = 0; f.pats.push(p); say('the ALERT\'s run out. backup is in.', C.danger);
 }
+// SECURITY (batch D): a patrol comes onto the floor by its way in (F1: your door; lower floors: the stairs from above)
+// and walks to where the job is (the vault floor: where the payload was; the others: the stairs down), there and
+// back, every turn with the ALARM up (hurry). At most REINF_MAX a floor. p.arrived: PAGER will show it (batch E).
+const REINF_EVERY = 10, REINF_MAX = 6;
+function reinforce(f, pre = '') {
+  if (f.pats.filter(p => p.reinf && !p.dead).length >= REINF_MAX) return;
+  const a = S.fi === 0 ? f.start : f.up; if (!a) return;
+  let at0 = [a.x, a.y];
+  if (S.x === a.x && S.y === a.y) { const n = D4.map(([i, j]) => [a.x + i, a.y + j]).find(([x, y]) => T[at(f, x, y)].walk && !T[at(f, x, y)].duct); if (n) at0 = n; }   // (you're on it: it comes in beside you)
+  const to = S.payAt && S.payAt.fi === S.fi ? S.payAt : f.down || f.payload || a;
+  let r = route(f, at0[0], at0[1], to.x, to.y);
+  if (!r || r.length < 2) { const n = D4.map(([i, j]) => [at0[0] + i, at0[1] + j]).find(([x, y]) => T[at(f, x, y)].walk && !T[at(f, x, y)].duct); r = n ? [at0, n] : [at0]; }   // (nowhere to go: it paces)
+  const p = pat(r, false); p.beat = 0; p.reinf = true; p.arrived = S.turn; f.pats.push(p);
+  S.waves = (S.waves || 0) + 1; flashT = performance.now();
+  say(pre + 'SECURITY: a patrol in by the ' + (S.fi === 0 ? 'door' : 'stairs') + '.', C.danger);
+}
 // ---------- FEATS (Greg, meat notes 2026-11-25: SNEAKERNET.md batch C) ----------
 // In the game's shape (data/feats.js: id, name, text, stat, n, title, say), so they port as lines. In the game they stay
 // hidden till SNEAKERNET is unlocked. Here: a record of its own (neon.sneakernet.record: the numbers, and the feats done),
@@ -2357,7 +2373,7 @@ function peek(dx, dy) {
 // THE PAYLOAD: it's yours, the ALARM starts (stepping on it, or LONG ARM from afar: the way out is counted from you)
 function takePayload(f) {
   const out = outTurns(S.fi, S.x, S.y);
-  S.have = true; f.payload = null; f.trip = 0;
+  S.have = true; S.payAt = { fi: S.fi, x: f.payload.x, y: f.payload.y }; f.payload = null; f.trip = 0;   // (payAt: where SECURITY heads, batch D)
   S.alarm = Math.ceil((Math.ceil((isFinite(out) ? out : 40) * OUT_PACE) + OUT_SPARE) * (pass('NP4') ? pass('NP4').alarm : 1));   // (SPRINTER: longer)
   say('you have it. ALARM. get out: your trail shows the way.', C.danger); flashT = performance.now();
 }
@@ -2374,13 +2390,15 @@ function tick() {
   if (S.fade > 0 && !--S.fade) say('FADE is over. you\'re back. (charging: ' + S.fadeCd + ' turns)', C.money);
   if (S.fadeCd > 0 && !--S.fadeCd && pass('NPH')) say('FADE is charged.', C.rare);
   if (clockOff) { /* (paused: no countdown, no trace) */ }
-  else if (S.alarm > 0) { S.alarm--; if (S.alarm === 0) say('the alarm\'s run out. they\'re coming for you.', C.danger); }
-  else if (S.have && !S.training) { hurt('> traced: -1 INT. get out!'); if (S.over) return; }   // (training: the ALARM runs out and nothing happens)
-  // the way in: TIMED's floor clock; and a tripped alarm's clock
+  // THE WAY OUT (Greg, 2026-11-25; SNEAKERNET.md batch D): the ALARM running out doesn't hurt you, it brings security:
+  // a patrol in by the way in (reinforce), and another every REINF_EVERY turns (S.alarm counts to the next one; ALARM
+  // DELAY adds to it). The training and THE BBS: none (it just runs out).
+  else if (S.have && !S.training && !S.bbs) { if (S.alarm > 0) S.alarm--; if (S.alarm === 0) { reinforce(f); S.alarm = REINF_EVERY; } }
+  else if (S.alarm > 0) S.alarm--;
+  // the way in: TIMED's floor clock (out: security comes, as the ALARM's does); and a tripped alarm's clock
   if (!clockOff && !S.have && timed && f.clock != null) {
     f.clock--;
-    if (f.clock === 0) say('this floor\'s clock is out. every 3 turns now costs you.', C.danger);
-    if (f.clock < 0 && f.clock % 3 === 0) { hurt('> traced: -1 INT.'); if (S.over) return; }
+    if (f.clock <= 0 && -f.clock % REINF_EVERY === 0) reinforce(f, f.clock === 0 ? 'this floor\'s clock is out. ' : '');
   }
   if (!clockOff && f.trip > 0 && !--f.trip) backup(f);
   if (!clockOff && S.heat > 0 && ++S.quiet >= HEAT_FADE) { S.heat--; S.quiet = 0; say('quiet a while: the ALERT drops to ' + S.heat + '/' + S.heatMax + '.', C.money); }
@@ -2496,7 +2514,7 @@ function use() {
   if (c === '>') { S.fi++; S.floorT = performance.now(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === '<') { S.fi--; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'E') return leave(S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
-  if (c === 'F') return leave('L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard. pay -30%.' : 'out the fire exit, empty handed. loud.');
+  if (c === 'F') return leave('L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
   if (c === 'K' && S.fi + 1 < S.floors.length) { S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
   { const sb = stationBeside(f); if (sb) return openStation(f, sb.key, sb.st); }
@@ -2731,7 +2749,7 @@ function draw() {
   // the ALERT meter (heatUp): a box a step, filled as you're seen
   put(8, 3, 'ALERT', C.mid); put(14, 3, '■'.repeat(S.heat) + '□'.repeat(S.heatMax - S.heat), S.heat ? C.danger : C.dim);
   if (S.have || S.envelope) put(15 + S.heatMax, 3, S.envelope ? '✉' : '$', C.money);   // (the payload's in your pack; THE BBS: the envelope you're bringing in)
-  if (S.have) putR(3, S.alarm > 0 ? `OUT IN ${String(S.alarm).padStart(2, '0')}` : 'TRACED', clockOff ? C.mid : C.danger);
+  if (S.have) putR(3, (S.waves && !S.training ? 'BACKUP IN ' : 'OUT IN ') + String(S.alarm).padStart(2, '0'), clockOff ? C.mid : C.danger);   // (batch D: after the first patrol, the next one's count)
   else if (f.trip > 0) putR(3, `BACKUP IN ${String(f.trip).padStart(2, '0')}`, clockOff ? C.mid : C.danger);
   else if (timed && f.clock != null) putR(3, f.clock > 0 ? `FLOOR CLOCK ${String(f.clock).padStart(3, '0')}` : 'FLOOR CLOCK OUT', clockOff ? C.mid : f.clock > 0 ? C.money : C.danger);
   else putR(3, clockOff ? 'PAUSED' : `TURN ${String(S.turn).padStart(3, '0')}`, C.mid);
