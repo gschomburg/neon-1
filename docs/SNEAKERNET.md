@@ -1106,14 +1106,22 @@ each, in this order: each one leans on the ones before it.
   walking between floors too.
 
 **Batch I: gear.**
-- [ ] **I1. New:** HOLO DECOY, BUG (sight, as a FLEA's), SNARE (catches all that walk in, a few turns), EMP, ADRENALINE,
+- [x] **I1. New:** HOLO DECOY, BUG (sight, as a FLEA's), SNARE (catches all that walk in, a few turns), EMP, ADRENALINE,
   GRAPPLE, ROPE (a hole to the floor below, the nearest good spot; the bottom floor: a sewer?), DRILL (a line of 5
   through walls; was BREACH).
-- [ ] **I2. FRAG becomes CHARGE** (FRAG is the game's gear).
-- [ ] **I3. LAG** (HEAD START's second gear, in BEACON's place): everything else moves every other turn, 6 turns.
+- [x] **I2. FRAG becomes CHARGE** (FRAG is the game's gear).
+- [x] **I3. LAG** (HEAD START's second gear, in BEACON's place): everything else moves every other turn, 6 turns.
   Claude's pick: Greg to say.
-- [ ] **I4. GEAR LVL 2,** two sets: QUIET (FLARE, SMOKE, UNIFORM, FLEA, JAMMER, CLOAK) and LOUD (EMP, DARTS, BLINDER,
+- [x] **I4. GEAR LVL 2,** two sets: QUIET (FLARE, SMOKE, UNIFORM, FLEA, JAMMER, CLOAK) and LOUD (EMP, DARTS, BLINDER,
   NOISE, GRAPPLE).
+- **Batch I, done 2026-11-25** (one commit). The new tools, names 7 at most (the tray): HOLO (thrown as NOISE; 10
+  turns; the first patrol to see it raises the ALERT; one that reaches it, it's gone), BUG (ø: sees all round, live,
+  counts as seen), SNARE (*: the first one in springs it, 6 turns, anything in it is stuck), EMP (CAMs and the SCANNER
+  dead 12, patrols stunned 2), ADRENAL (ADRENALINE: 5 turns, every second step free), GRAPPLE (zip 6; LVL 2: USE it
+  at THE TRASH to go up the chute), ROPE (down to the nearest clear cell below; not the bottom floor), DRILL (up to 5
+  wall cells, the way you pick; noisy), LAG (6 turns, they move every other one: built, Greg to say). CHARGE: the
+  name only (the key is still frag). LVL 2: each tool's lv2 numbers, on with its set (S.lvl2: the tree, batch J); the
+  FLEA's tile disarm is LVL 2 now.
 
 **Batch J: the tree itself, in the demo.**
 - [ ] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev

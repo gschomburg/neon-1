@@ -944,7 +944,8 @@ function fleasStep(f) {
         [fl.dx, fl.dy] = pick[Math.floor(Math.random() * pick.length)];
       }
       fl.x += fl.dx; fl.y += fl.dy;
-      { const t = f.ptiles && f.ptiles.get(fl.x + ',' + fl.y); if (t && t.armed) { t.armed = false; t.known = true; if (S.vis[fl.y][fl.x]) say('the FLEA trips a PRESSURE TILE. dead now.', C.accent); } }   // (B3: a FLEA disarms a tile it crosses, quietly)
+      { const t = f.ptiles && f.ptiles.get(fl.x + ',' + fl.y); if (t && t.armed && lv(SNK_ITEMS.flea, 'disarm')) {   // (LVL 2 now: batch I4)
+        t.armed = false; t.known = true; if (S.vis[fl.y][fl.x]) say('the FLEA trips a PRESSURE TILE. dead now.', C.accent); } }   // (B3: a FLEA disarms a tile it crosses, quietly)
     }
   }
   if (f.fleas.some(fl => fl.dead)) { f.fleas = f.fleas.filter(fl => !fl.dead); say('a FLEA\'s battery dies.', C.mid); }
@@ -1255,19 +1256,33 @@ const LOOT_FINDS = [['A CREDSTICK', 40], ['PAYROLL DATA', 60], ['A KEYCARD DUMP'
 // SNK_ITEMS: data/mods.js ITEMS's shape (key, name, rarity, desc, tip; codex later), plus the item's numbers on its
 // entry (stack: how many a loadout slot gives). What each does: GEAR_USE[key], below. Names: 7 characters at most here (the tray's buttons); the game's
 // limit is 15. Rarities are first guesses.
+// LVL 2 (batch I4): a tool in the QUIET or LOUD set (it.set) uses its lv2 numbers once that set's unlocked (S.lvl2:
+// the tree, batch J). lv(it, k): the number to use. (Depends on: J3's unlock rule.)
+const lv = (it, k) => S && S.lvl2 && S.lvl2[it.set] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
 const SNK_ITEMS = {
-  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 6 turns you see everything on it.', tip: 'the floor, 6 turns', stack: 2, turns: 6 },
-  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15 },
-  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6 },
-  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14 },
-  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10 },
+  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 6 turns you see everything on it.', tip: 'the floor, 6 turns', stack: 2, turns: 6, set: 'quiet', lv2: { turns: 10 } },
+  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, set: 'quiet', lv2: { turns: 25 } },
+  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, set: 'quiet', lv2: { size: 2 } },
+  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, set: 'quiet', lv2: { turns: 20 } },
+  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10, set: 'loud', lv2: { ko: 25 } },
   medkit:  { key: 'medkit', name: 'MED KIT', rarity: 'common', desc: 'patch yourself up: +1 INT. works in a duct.', tip: '+1 INT', stack: 1, int: 1, duct: true },
-  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14 },
-  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10 },
-  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
-  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5 },
+  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14, set: 'loud', lv2: { range: 10 } },
+  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, set: 'loud', lv2: { turns: 15 } },
+  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true }, set: 'quiet', tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
+  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, set: 'quiet', lv2: { turns: 8 } },
   // (no loadout has FRAG now: Greg, 2026-11-24, no blowing things up till objects break properly)
-  frag:    { key: 'frag', name: 'FRAG', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true },
+  // (CHARGE was FRAG, batch I2: FRAG is the main game's. The key stays.)
+  frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true },
+  // (batch I1: the new tools; names 7 at most, the tray's)
+  holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10 },
+  bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8 },
+  snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6 },
+  emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, set: 'loud', lv2: { range: 10 } },
+  adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true },
+  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, set: 'loud', lv2: { chute: true } },
+  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1 },
+  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick: a line of up to 5 wall cells. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
+  lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6 },
 };
 // SNK_CHIPS: data/chips.js's shape, one line each: [name, group, rarity, power, what it does, face (top, bottom),
 // tip, its numbers]. Two groups: 'snkp' a PASSIVE, 'snkk' a LOADOUT (a KIT, as the game's KNIGHT and CARE PACKAGE:
@@ -2164,7 +2179,7 @@ const ARM_DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [
 // its look: its pivot, and its beam drawn the way it points now (across, down, or on a slant)
 const ARM_GLYPH = 'S', armBeam = f => '━╲┃╱━╲┃╱'[f.arm.dir];
 function armCells(f) {
-  const a = f.arm; if (!a) return [];
+  const a = f.arm; if (!a || a.off > 0) return [];
   const [dx, dy] = ARM_DIRS[a.dir], out = [];
   for (let i = 1; i < 14; i++) { const x = a.x + dx * i, y = a.y + dy * Math.ceil(i / (dx ? 2 : 1)); if (opaque(f, x, y)) break; out.push([x, y]); }   // (a diagonal climbs a row every 2 columns: cells are tall)
   return out;
@@ -2429,6 +2444,8 @@ function look() {
   // FRIENDLY CAMS (a TERMINAL): what each live CAM sees right now, you see too (and it counts as seen: BLINDER, LONG ARM)
   if (f.friendly) for (const c of f.cams) if (!c.dead && !(c.off > 0))
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && (x === c.x && y === c.y || inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, x, y))) { vis[y][x] = true; f.seen[y][x] = true; }
+  // BUGs (batch I1): all round, live, as a FLEA sees (its sight, less in the dark)
+  for (const b of f.bugs || []) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - b.x, (y - b.y) * 2) <= (litAt(f, x, y) ? SNK_ITEMS.bug.sight * 2 : DARK_SEE) && los(f, b.x, b.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   // FLEAs: what each sees (its sight, less in the dark), from where it is
   for (const fl of f.fleas || []) { const it = SNK_ITEMS.flea;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - fl.x, (y - fl.y) * 2) <= (litAt(f, x, y) ? it.sight : DARK_SEE) && los(f, fl.x, fl.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; } }
@@ -2450,7 +2467,7 @@ function act(dx, dy) {
   S.armed = null;   // (a tray button picked for a second tap: dropped)
   S.still = dx || dy ? 0 : (S.still || 0) + 1;   // (STILL: waits in a row)
   if (dx || dy) S.info = null;   // (a step drops what you'd tapped: Greg, 2026-11-24)
-  if (S.aim) { const a = S.aim; S.aim = null; if (dx || dy) return a === 'PEEK' ? peek(dx, dy) : throwNoise(dx, dy); say('no ' + a + '.', C.mid); return draw(); }   // (the way you pick: a PEEK, or where the NOISE goes)
+  if (S.aim) { const a = S.aim; S.aim = null; if (dx || dy) return a === 'PEEK' ? peek(dx, dy) : a === 'HOLO' ? throwHolo(dx, dy) : a === 'GRAPPLE' ? grapple(dx, dy) : a === 'DRILL' ? drill(dx, dy) : throwNoise(dx, dy); say('no ' + a + '.', C.mid); return draw(); }   // (the way you pick: a PEEK, or where the NOISE goes)
   if (dx || dy) { S.peek = null; S.lastDir = [dx, dy]; }   // (a step ends a PEEK; a WAIT keeps looking. lastDir: where a FLEA heads)
   const f = F();
   S.boxMoved = false;   // (BOX WALK: set again below if you carry it this step)
@@ -2475,7 +2492,7 @@ function act(dx, dy) {
   }
   let turns = S.inDuct ? (pass('NP8') ? pass('NP8').duct : 2) : 1;   // (KNEE PADS)
   // SPRINTER: every second step in a row is free (anything else, a wait too, starts the count again: tick)
-  if (dx || dy) { S.stepRun = (S.stepRun || 0) + 1; if (pass('NP4') && S.stepRun % pass('NP4').free === 0) turns = 0; }
+  if (dx || dy) { S.stepRun = (S.stepRun || 0) + 1; if (pass('NP4') && S.stepRun % pass('NP4').free === 0) turns = 0; if (S.adren > 0 && (S.adrenStep = !S.adrenStep)) turns = 0; }   // (ADRENALINE: batch I1)
   S.inStep = !!(dx || dy);
   const msgT0 = S.msgT;   // (the cover line below only speaks if this turn had nothing else to say)
   for (let k = 0; k < turns && !S.over; k++) tick();
@@ -2543,7 +2560,13 @@ function tick() {
   if (f.powerOff > 0 && !--f.powerOff) say('the power\'s back. lights on, belts running.', C.money);
   beltsStep(f); fleasStep(f);
   // the arm turns
-  if (f.arm) { f.arm.dir = (f.arm.dir + 1) % 8; if (!S.inDuct && armCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER beam sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } }   // (it hurts; it doesn't raise the ALERT: Greg, 2026-11-24)
+  if (f.arm && f.arm.off > 0) f.arm.off--;   // (EMP)
+  else if (f.arm) { f.arm.dir = (f.arm.dir + 1) % 8; if (!S.inDuct && armCells(f).some(([x, y]) => x === S.x && y === S.y)) { if (dodged()) say('the SCANNER beam sweeps past you. DODGE.', C.money); else { hurt('> the SCANNER beam burns you. -1 INT.'); if (S.over) return; } } }   // (it hurts; it doesn't raise the ALERT: Greg, 2026-11-24)
+  // LAG SPIKE (batch I3): every other turn, nothing else moves
+  if (S.adren > 0) S.adren--;
+  if (f.snares) for (const [k, s] of f.snares) if (s.t != null && --s.t <= 0) f.snares.delete(k);   // (a sprung SNARE lets go)
+  if (f.holo && --f.holo.t <= 0) f.holo = null;
+  if (S.lag > 0 && S.lag-- % 2 === 0) return;
   // cameras sweep, and look
   for (const c of f.cams) {
     if (c.dead) continue;
@@ -2614,6 +2637,10 @@ function tick() {
         const [nx, ny] = p.path[ni];
         if (patStep(f, p, nx, ny)) p.i = ni;   // (a crate in the way: it waits; a closed door: it opens it)
       }
+      // (batch I1) the HOLO: the first patrol to see it raises the ALERT; one that gets to it, it flickers out
+      if (f.holo && !p.sysop) { if (p.x === f.holo.x && p.y === f.holo.y) { f.holo = null; say('the HOLO flickers out.', C.mid); } else if (!f.holo.seen && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, f.holo.x, f.holo.y)) { f.holo.seen = true; p.chase = 6; p.lx = f.holo.x; p.ly = f.holo.y; heatUp(f, 'a PATROL saw the HOLO.'); } }
+      // a SNARE: the first one in springs it; anything in it while it's sprung is stuck
+      { const s = f.snares && f.snares.get(p.x + ',' + p.y); if (s) { if (s.t == null) { s.t = SNK_ITEMS.snare.turns; if (S.vis[p.y][p.x]) say('SNARE: got one.', C.accent); } p.stun = Math.max(p.stun || 0, s.t); p.chase = 0; break; } }
       if (p.x === S.x && p.y === S.y && !S.inDuct) {
         if (dodged()) { p.stun = 1; say('a PATROL grabs at you and misses. DODGE.', C.money); break; }   // (DODGE: it stumbles a turn)
         if (p.sysop) { banned('SYSOP walked into you.'); return; }
@@ -2640,7 +2667,7 @@ function placeGuard(f, rooms, r, way, first) {
 const canUse = f => { const c = at(f, S.x, S.y); return c === 'v' || (!S.inDuct && ('<>EFK'.includes(c) || !!stationBeside(f) || !!doorBeside(f))); };
 function use() {
   if (S.over) return;
-  S.peek = null; S.aim = null; S.ring = false;   // (USE is doing something: no more leaning out, no call to place)
+  const aim0 = S.aim; S.peek = null; S.aim = null; S.ring = false;   // (USE is doing something: no more leaning out, no call to place)
   const f = F(), c = at(f, S.x, S.y);
   if (c === 'v') { S.inDuct = !S.inDuct; say(S.inDuct ? 'down into the duct. nothing sees you. 2 turns a step.' : 'up and out of the vent.', C.rare); tick(); look(); return draw(); }
   if (S.inDuct) { say('in a duct: climb out at a vent.', C.mid); return draw(); }
@@ -2658,6 +2685,7 @@ function use() {
   if (c === 'E') return leave(S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
   if (c === 'F') return leave('L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
+  if (aim0 === 'GRAPPLE' && lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && f.trash && S.x === f.trash.x && S.y === f.trash.y) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute)
   if (c === 'K' && S.fi + 1 < S.floors.length) { S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
   { const sb = stationBeside(f); if (sb) return openStation(f, sb.key, sb.st); }
   { const d = doorBeside(f); if (d) { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); return draw(); } }
@@ -2747,12 +2775,12 @@ function leave(head, line) {
 const nearest = (list, range) => list.filter(o => S.vis[o.y][o.x] && Math.hypot(o.x - S.x, (o.y - S.y) * 2) <= range).sort((a, b) => Math.hypot(a.x - S.x, (a.y - S.y) * 2) - Math.hypot(b.x - S.x, (b.y - S.y) * 2))[0];
 // what each item does (SNK_ITEMS has its text and numbers): (f, it) => false if it can't be used now (not spent, no turn)
 const GEAR_USE = {
-  flare(f, it) { S.flare = it.turns; say('FLARE: the whole floor, for ' + it.turns + ' turns.', C.money); },
-  cloak(f, it) { S.cloak = it.turns; say('CLOAK: nothing sees you. ' + it.turns + ' turns.', C.rare); },
-  uniform(f, it) { S.uniform = it.turns; for (const p of f.pats) p.chase = 0; say('UNIFORM: patrols take you for staff, ' + it.turns + ' turns. not up close.', C.money); },
+  flare(f, it) { S.flare = lv(it, 'turns'); say('FLARE: the whole floor, for ' + lv(it, 'turns') + ' turns.', C.money); },
+  cloak(f, it) { S.cloak = lv(it, 'turns'); say('CLOAK: nothing sees you. ' + lv(it, 'turns') + ' turns.', C.rare); },
+  uniform(f, it) { S.uniform = lv(it, 'turns'); for (const p of f.pats) p.chase = 0; say('UNIFORM: patrols take you for staff, ' + lv(it, 'turns') + ' turns. not up close.', C.money); },
   smoke(f, it) {
     f.smoke = f.smoke || new Map();
-    for (let y = S.y - 1; y <= S.y + 1; y++) for (let x = S.x - 1; x <= S.x + 1; x++) if (T[at(f, x, y)].walk) f.smoke.set(x + ',' + y, it.turns);
+    const n = lv(it, 'size'); for (let y = S.y - n; y <= S.y + n; y++) for (let x = S.x - n; x <= S.x + n; x++) if (T[at(f, x, y)].walk) f.smoke.set(x + ',' + y, it.turns);   // (LVL 2: 5x5)
     say('SMOKE: nothing sees through it. ' + it.turns + ' turns.', C.money);
   },
   jammer(f, it) {
@@ -2761,8 +2789,8 @@ const GEAR_USE = {
     for (const [, t] of tiles) t.armed = false;
     const c = nearest(f.cams.filter(c => !c.dead && !(c.off > 0)), it.range);
     if (!c && !tiles.length) { say('no CAM in sight.', C.mid); return false; }
-    if (c) { c.off = it.turns; c.seen = 0; }
-    say('JAMMER: ' + (c ? 'that CAM is dead ' + it.turns + ' turns' : '') + (c && tiles.length ? '; ' : '') + (tiles.length ? tiles.length + ' tile' + (tiles.length > 1 ? 's' : '') + ' dead' : '') + '.', C.accent);
+    if (c) { c.off = lv(it, 'turns'); c.seen = 0; }
+    say('JAMMER: ' + (c ? 'that CAM is dead ' + lv(it, 'turns') + ' turns' : '') + (c && tiles.length ? '; ' : '') + (tiles.length ? tiles.length + ' tile' + (tiles.length > 1 ? 's' : '') + ' dead' : '') + '.', C.accent);
   },
   flea(f, it) {
     const [dx, dy] = S.lastDir || [1, 0];
@@ -2771,16 +2799,40 @@ const GEAR_USE = {
   },
   blinder(f, it) {
     const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && !(p.blind > 0)), 99); if (!p) { say('nothing in sight to blind.', C.mid); return false; }
-    p.blind = it.turns; p.chase = 0; p.back = null; say('BLINDER: the ' + unitName(p) + ' can\'t see. ' + it.turns + ' turns.', C.accent);
+    p.blind = lv(it, 'turns'); p.chase = 0; p.back = null; say('BLINDER: the ' + unitName(p) + ' can\'t see. ' + lv(it, 'turns') + ' turns.', C.accent);
   },
   darts(f, it) {
     // (a dart needs a line from you: not through a friendly CAM's view)
     const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && los(f, S.x, S.y, p.x, p.y)), it.range); if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
-    knockedOut(f, p, it.ko); say('DART: the PATROL drops. out ' + it.ko + ' turns.', C.accent);
+    knockedOut(f, p, lv(it, 'ko')); say('DART: the PATROL drops. out ' + lv(it, 'ko') + ' turns.', C.accent);
   },
   medkit(f, it) { if (S.int >= S.intMax) { say('INT is full.', C.mid); return false; } S.int = Math.min(S.intMax, S.int + it.int); say('MED KIT: +' + it.int + ' INT.', C.green); },
   // (NOISE: pick the way first, as a PEEK; throwNoise spends it)
   noise() { S.aim = S.aim === 'NOISE' ? null : 'NOISE'; say(S.aim ? 'NOISE: throw it which way?' : 'no NOISE.', S.aim ? C.accent : C.mid); return false; },
+  // (batch I1) HOLO, GRAPPLE, DRILL: pick the way first, as NOISE (aimed spends it)
+  holo() { S.aim = S.aim === 'HOLO' ? null : 'HOLO'; say(S.aim ? 'HOLO: throw it which way?' : 'no HOLO.', S.aim ? C.accent : C.mid); return false; },
+  grapple() { S.aim = S.aim === 'GRAPPLE' ? null : 'GRAPPLE'; say(S.aim ? 'GRAPPLE: which way?' + (lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && F().trash && S.x === F().trash.x && S.y === F().trash.y ? ' (or USE it here: up the chute)' : '') : 'no GRAPPLE.', S.aim ? C.accent : C.mid); return false; },
+  drill() { S.aim = S.aim === 'DRILL' ? null : 'DRILL'; say(S.aim ? 'DRILL: which wall?' : 'no DRILL.', S.aim ? C.accent : C.mid); return false; },
+  bug(f, it) { if ((f.bugs || []).some(b => b.x === S.x && b.y === S.y)) { say('there\'s a BUG here already.', C.mid); return false; } (f.bugs = f.bugs || []).push({ x: S.x, y: S.y }); say('BUG: stuck down. you see all round it, from now on.', C.accent); },
+  snare(f, it) { f.snares = f.snares || new Map(); if (f.snares.has(S.x + ',' + S.y)) { say('a SNARE\'s here already.', C.mid); return false; } f.snares.set(S.x + ',' + S.y, { t: null }); say('SNARE: laid. the first one in springs it.', C.accent); },
+  emp(f, it) {
+    const r = lv(it, 'range'), near = (x, y) => Math.hypot(x - S.x, (y - S.y) * 2) <= r * 2;
+    let n = 0; for (const c of f.cams) if (!c.dead && near(c.x, c.y)) { c.off = Math.max(c.off || 0, it.turns); c.seen = 0; n++; }
+    if (f.arm && near(f.arm.x, f.arm.y)) { f.arm.off = it.turns; n++; }
+    let s = 0; for (const p of f.pats) if (!p.dead && !(p.ko > 0) && near(p.x, p.y)) { p.stun = Math.max(p.stun || 0, it.stun); s++; }
+    booms.push({ x: S.x, y: S.y, t: performance.now() });
+    say('EMP: ' + n + ' machine' + (n === 1 ? '' : 's') + ' dead ' + it.turns + ' turns' + (s ? ', ' + s + ' stunned' : '') + '.', C.accent);
+  },
+  adren(f, it) { S.adren = it.turns; S.adrenStep = false; say('ADRENALINE: every second step free, ' + it.turns + ' turns.', C.green); },
+  rope(f, it) {
+    if (S.onRoof || S.fi + 1 >= S.floors.length) { say('nothing below this floor. (a sewer, someday?)', C.mid); return false; }
+    const n = S.floors[S.fi + 1]; let best = null;
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(n, x, y) === '.' && !n.pats.some(p => p.x === x && p.y === y)) { const d = Math.hypot(x - S.x, (y - S.y) * 2); if (!best || d < best[2]) best = [x, y, d]; }
+    if (!best) { say('nowhere clear below.', C.mid); return false; }
+    S.fi++; S.x = best[0]; S.y = best[1]; S.floorT = performance.now(); S.slide = null; floorClock(F());
+    say('ROPE: through the floor, down to F' + (S.fi + 1) + '.', C.accent);
+  },
+  lag(f, it) { S.lag = it.turns; say('LAG SPIKE: they\'re moving at half speed. ' + it.turns + ' turns.', C.rare); },
   frag(f) {
     for (let y = S.y - 1; y <= S.y + 1; y++) for (let x = S.x - 1; x <= S.x + 1; x++) {
       if ('#p'.includes(at(f, x, y)) && x > 0 && y > 0 && x < MW - 1 && y < MH - 1) set(f, x, y, '.');
@@ -2789,7 +2841,7 @@ const GEAR_USE = {
     }
     for (const p of f.pats) { p.chase = 10; p.lx = S.x; p.ly = S.y; }
     booms.push({ x: S.x, y: S.y, t: performance.now() });
-    say('FRAG: a hole in everything near you. LOUD: they\'re all coming.', C.danger);
+    say('CHARGE: a hole in everything near you. LOUD: they\'re all coming.', C.danger);
   },
 };
 function useGear(k) {
@@ -2800,11 +2852,44 @@ function useGear(k) {
   g0.n--; tick(); look(); draw();
 }
 const booms = [];
+// (batch I1) the aimed tools: spend one, then a turn
+const spend = k => { const g0 = S.gear.find(x => x.key === k); if (!g0 || g0.n <= 0) return null; g0.n--; return g0; };
+function throwHolo(dx, dy) {
+  const f = F(), it = SNK_ITEMS.holo; let x = S.x, y = S.y;
+  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny)) break; x = nx; y = ny; }
+  if (x === S.x && y === S.y) { say('a wall: nowhere to throw it.', C.mid); return draw(); }
+  if (!spend('holo')) return draw();
+  f.holo = { x, y, t: it.turns, seen: false }; let n = 0;
+  for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 8; p.lx = x; p.ly = y; n++; }
+  say('HOLO: a copy of you, talking loud. ' + (n ? n + ' come' + (n > 1 ? '' : 's') + ' to look.' : 'nobody near.'), C.rep); tick(); look(); draw();
+}
+function grapple(dx, dy) {
+  const f = F(), it = SNK_ITEMS.grapple; let x = S.x, y = S.y;
+  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny) || f.pats.some(p => !p.dead && p.x === nx && p.y === ny)) break; x = nx; y = ny; }
+  if (x === S.x && y === S.y) { say('nothing to zip to that way.', C.mid); return draw(); }
+  if (!spend('grapple')) return draw();
+  S.slide = { x: S.x, y: S.y, t: performance.now() }; S.x = x; S.y = y; say('GRAPPLE: zip.', C.accent); tick(); look(); draw();
+}
+// GRAPPLE, LVL 2: up the chute from THE TRASH, to the chute on the floor above
+function grappleUp() {
+  const up = S.floors[S.fi - 1], k = up && (() => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(up, x, y) === 'K') return [x, y]; })();
+  if (!k || !spend('grapple')) return draw();
+  S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
+}
+function drill(dx, dy) {
+  const f = F(), it = SNK_ITEMS.drill; let x = S.x, y = S.y, n = 0;
+  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (at(f, nx, ny) !== '#' || nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break; x = nx; y = ny; n++; }
+  if (!n) { say('no wall that way.', C.mid); return draw(); }
+  if (!spend('drill')) return draw();
+  for (let i = 1; i <= n; i++) set(f, S.x + dx * i, S.y + dy * i, '.');
+  for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; }
+  booms.push({ x, y, t: performance.now() }); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
+}
 // NOISE: thrown up to its range that way (a wall stops it); the patrols near where it lands go to look
 function throwNoise(dx, dy) {
   const f = F(), g0 = S.gear.find(x => x.key === 'noise'), it = SNK_ITEMS.noise; if (!g0 || g0.n <= 0) return draw();
   let x = S.x, y = S.y;
-  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny)) break; x = nx; y = ny; }
+  for (let i = 0; i < lv(it, 'range'); i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny)) break; x = nx; y = ny; }   // (LVL 2: 10)
   if (x === S.x && y === S.y) { say('a wall: nowhere to throw it.', C.mid); return draw(); }
   g0.n--; let n = 0;
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; n++; }
@@ -2994,6 +3079,10 @@ function drawFrame() {
   if (pass('NPM') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPM').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), C.mid);
   // WIRETAP (batch H4): patrols within its range, live, through walls
   if (pass('NPX') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPX').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), p.ko > 0 ? C.mid : C.danger, rgba(C.danger, 0.12));
+  // the tools on the floor (batch I1): a HOLO, your BUGs, your SNAREs
+  if (f.holo) piece(f.holo.x, f.holo.y, '@', rgba(C.rep, 0.8));
+  for (const b of f.bugs || []) if (!(b.x === S.x && b.y === S.y)) piece(b.x, b.y, 'ø', C.green);
+  if (f.snares) for (const [k, s] of f.snares) { const [x, y] = k.split(',').map(Number); if (!(x === S.x && y === S.y) && !f.pats.some(p => p.x === x && p.y === y)) piece(x, y, '*', s.t != null ? C.accent : C.money); }
   // SPAM's decoys (batch H6)
   if (f.spam) for (const [x, y] of f.spam.cells) piece(x, y, '@', rgba(C.accent, 0.55));
   // PAGER (batch E5, was EARS): a unit that came in or woke this turn (p.pageT) shows in its colors, wherever it is;
