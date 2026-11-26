@@ -1333,7 +1333,8 @@ each, in this order: each one leans on the ones before it.
     - **A BANK VAULT:** an extra vault with lots of loot, not only the payload; or extra loot vaults.
     - **A MAZE** for the weirder corps, more "virtual video gamey": a floor that's a maze of halls, lots of dead ends,
       a few rooms.
-  - [ ] **L5. Crowds** (Greg): extra NPCs that wander at random, block sight and don't raise the ALERT; you and the
+  - [x] **L5. Crowds** (done 2026-11-26: STAFF ☺, as the still AFK avatars; more in a CASINO, ARCADE, KITCHEN, ATRIUM,
+    BREAK ROOM; about half the floors, 4 or 5 a floor; to tune) (Greg): extra NPCs that wander at random, block sight and don't raise the ALERT; you and the
     patrols walk through them, and you can hide in them, as a plant that moves. (The AFK avatars, ☺, are the still
     kind.)
   - **Decided (Greg, 2026-11-26):** the CASINO's machines are open to anyone (no ROOT). The MAZE is a big floor feature:

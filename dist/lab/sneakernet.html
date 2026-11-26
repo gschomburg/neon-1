@@ -302,7 +302,7 @@ function room(f, x, y, w, h) {   // walls round it, floor in it (an existing flo
 function box(f, x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(f, i, j, i === x || j === y || i === x + w - 1 || j === y + h - 1 ? '#' : '.'); }
 const passable = (f, x, y) => !!T[at(f, x, y)].walk;
 // a closed door blocks sight (REAL DOORS, below); an open one doesn't
-const opaque = (f, x, y) => !T[at(f, x, y)].see || (at(f, x, y) === '+' && !(f.open && f.open.has(x + ',' + y))) || !!(f.smoke && f.smoke.get(x + ',' + y) > 0);   // (SMOKE: useGear)
+const opaque = (f, x, y) => !T[at(f, x, y)].see || (at(f, x, y) === '+' && !(f.open && f.open.has(x + ',' + y))) || !!(f.smoke && f.smoke.get(x + ',' + y) > 0) || !!(f.crowdAt && f.crowdAt.has(x + ',' + y));   // (SMOKE: useGear; a CROWD: batch L5)
 // LIGHT (Greg, 2026-11-23/24): a cell is lit if its room's lights are on (f.lit: a lit room's floor and the walls
 // round it; THE RING, F1, is lit all over) and the power's on. In the dark everyone (you, CAMs, patrols) sees only
 // DARK_SEE (by the same measure as the cones: across, and rows count double); in the light, as far as they can.
@@ -2389,7 +2389,7 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
       if (watched(f, way)) break;
     }
     placeGuard(f, rooms, r, way, first); ceoCam(f, rooms); placeTiles(f, r, way);
-    placeBoxes(f, rooms, way, seed); placeLocks(f, rooms, seed);   // (batch G: their own draws, so the seeds' floors don't change)
+    placeBoxes(f, rooms, way, seed); placeLocks(f, rooms, seed); placeCrowd(f, rooms, seed, bk);   // (batch G: their own draws, so the seeds' floors don't change)
     f.rooms = rooms; f.roomOf = new Map(); for (const o of rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
     return f;
   }
@@ -2559,7 +2559,7 @@ function inCone(f, x, y, a, half, range, tx, ty) {
   // (the angle on screen too: dy counts double, so a cone looks as wide up and down as across. Greg, 2026-11-24;
   // camSweeps does the same)
   let diff = Math.atan2(dy, dx) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-  if (T[at(f, tx, ty)].hide && !(S && S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden; a box you're walking in: not)
+  if ((T[at(f, tx, ty)].hide || (f.crowdAt && f.crowdAt.has(tx + ',' + ty))) && !(S && S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds, or a CROWD: hidden; a box you're walking in: not)
   return Math.abs(diff) <= half && losLow(f, x, y, tx, ty);
 }
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
@@ -2775,6 +2775,23 @@ function walkHome(f, p) {
   if (S.lastKO && S.lastKO.p === p) S.lastKO.p = q;
   if (S.vis[p.y][p.x]) say('the ' + unitName(p) + ' takes the stairs ' + (up ? 'up' : 'down') + '.', C.money);
   return true;
+}
+// ---------- batch L5: CROWDS (Greg, meat notes 2026-11-26) ----------
+// Staff who wander at random. They block sight (nothing sees past one: you neither), raise no alarm, and you and the
+// patrols walk through them; stand among them and you're hidden, as in a plant that moves. More in a CASINO, an ARCADE,
+// a KITCHEN, an ATRIUM. f.crowd: { x, y }; f.crowdAt: where they are (opaque, inCone).
+const CROWD_ODDS = { office: [0.6, 5], lab: [0.5, 3], data: [0.4, 3], industrial: [0.4, 3], datamine: [0.2, 2], maze: [0.3, 3] };   // [the chance, how many]
+function placeCrowd(f, rooms, seed, bk) {
+  f.crowd = []; f.crowdAt = new Set(); const r = rngFrom(hashStr(seed + ':crowd')), [p, n] = CROWD_ODDS[bk] || [0, 0];
+  const busy = rooms.filter(o => ['casino', 'arcade', 'kitchen', 'atrium', 'breakroom'].includes(o.type));
+  const pool = (busy.length && r() < 0.7 ? busy : rooms.filter(o => o.role !== 'closet' && o.role !== 'start' && o.type !== 'vault')).flatMap(o => o.cells).filter(([x, y]) => at(f, x, y) === '.' && !(f.stations && f.stations.get(x + ',' + y)));
+  if (r() > p && !busy.length) return;
+  for (const [x, y] of shuffled(pool, r).slice(0, busy.length ? n + 2 : n)) { f.crowd.push({ x, y }); f.crowdAt.add(x + ',' + y); }
+}
+function crowdStep(f) {
+  if (!f.crowd || !f.crowd.length) return;
+  for (const c of f.crowd) { if (Math.random() < 0.4) continue; const opts = D4.map(([i, j]) => [c.x + i, c.y + j]).filter(([x, y]) => at(f, x, y) === '.' && !f.crowdAt.has(x + ',' + y)); if (!opts.length) continue;
+    const [x, y] = opts[Math.floor(Math.random() * opts.length)]; f.crowdAt.delete(c.x + ',' + c.y); c.x = x; c.y = y; f.crowdAt.add(x + ',' + y); }
 }
 // ---------- batch G: KNOCK, locks, boxes ----------
 // KNOCK (batch G1): on a wall; the patrols and guards within its range (rows count double) go to look where it came
@@ -3019,7 +3036,7 @@ function tick() {
   if (!clockOff && S.heat > 0 && ++S.quiet >= HEAT_FADE) { S.heat--; S.quiet = 0; say('quiet a while: the ALERT drops to ' + S.heat + '/' + S.heatMax + '.', C.money); }
   if (f.smoke) for (const [k, t] of f.smoke) { if (t <= 1) f.smoke.delete(k); else f.smoke.set(k, t - 1); }   // (SMOKE clears)
   if (f.powerOff > 0 && !--f.powerOff) say('the power\'s back. lights on, belts running.', C.money);
-  beltsStep(f); fleasStep(f);
+  beltsStep(f); fleasStep(f); crowdStep(f);
   // the arm turns
   // the wall SCANNER (batch M2): a cell a turn, back and forth; caught in its beam: burned, as the spinning one
   for (const w of f.wscans || []) { if (w.off > 0) w.off--; else { w[w.ax] += w.d; if (w[w.ax] >= w.hi || w[w.ax] <= w.lo) w.d = -w.d;
@@ -3559,6 +3576,8 @@ function drawFrame() {
   if (f.holo) piece(f.holo.x, f.holo.y, '@', rgba(C.rep, 0.8));
   for (const b of f.bugs || []) if (!(b.x === S.x && b.y === S.y)) piece(b.x, b.y, 'b', C.green);
   if (f.snares) for (const [k, s] of f.snares) { const [x, y] = k.split(',').map(Number); if (!(x === S.x && y === S.y) && !f.pats.some(p => p.x === x && p.y === y)) piece(x, y, 's', s.t != null ? C.accent : C.money); }
+  // a CROWD (batch L5): staff, wandering
+  for (const c of f.crowd || []) if (S.vis[c.y][c.x] || (c.x === S.x && c.y === S.y)) { if (!(c.x === S.x && c.y === S.y)) piece(c.x, c.y, '☺', C.text); }
   // SPAM's decoys (batch H6)
   if (f.spam) for (const [x, y] of f.spam.cells) piece(x, y, '@', rgba(C.accent, 0.55));
   // PAGER (batch E5, was EARS): a unit that came in or woke this turn (p.pageT) shows in its colors, wherever it is;
@@ -3690,7 +3709,7 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
   ['H', 'HEAVY', C.danger], ['W', 'WATCHDOG', C.danger], ['▼', 'WALL SCAN', C.danger],
-  ['▭', 'BED **', C.text], ['7', 'SLOTS', C.money],
+  ['☺', 'STAFF **', C.text], ['▭', 'BED **', C.text], ['7', 'SLOTS', C.money],
   ['0', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES **', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['J', 'JUNCTION', C.money], ['[*]', 'TELEPORT', C.rare],
   ['┼', 'BOX **', C.bg, C.money], ['+', 'LOCKED', C.danger], ['b', 'YOUR BUG', C.green], ['s', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
 ];
@@ -3897,6 +3916,7 @@ function infoAt(f, x, y) {
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
   if (x === S.x && y === S.y) return { x, y, glyph: '@', name: 'YOU', text: S.inDuct ? 'in a duct: unseen. 2 turns a step.' : 'INT ' + S.int + '/' + S.intMax + '.' + (S.uniform > 0 ? ' in UNIFORM: ' + S.uniform + ' turns.' : '') };
   if (vis) {
+    if (f.crowdAt && f.crowdAt.has(x + ',' + y) && !(x === S.x && y === S.y)) return { x, y, glyph: '☺', name: 'STAFF', text: 'they wander. nothing sees past them. stand among them: hidden.' };
     const p = f.pats.find(p => p.x === x && p.y === y && !p.dead); if (p) return { x, y, unit: p, glyph: p.ko > 0 ? 'z' : unitGlyph(p), name: unitName(p), text: p.sysop ? 'SYSOP himself. seen by him: BANNED.' : p.ko > 0 ? 'out cold: ' + p.ko + ' turns.' : p.dumb && p.guard ? 'stares at a wall. take it down.' : p.blind > 0 ? 'blind: ' + p.blind + ' turns. take it from any side.' : p.stun > 0 ? 'frozen: ' + p.stun + ' turns. take it down from any side.' : p.mimic ? 'a loot node that bit back. slow; hits for 2.' : p.drone && !p.chase ? 'flies its loop round the roof. sees like a patrol.' : p.chase ? 'after you. break its line of sight.' : p.guard ? 'stands its post, looks about. from behind: take it down.' : 'walks its round. from behind: take it down.' };
     const c = f.cams.find(c => c.x === x && c.y === y && !c.dead); if (c) return { x, y, glyph: CAM_GLYPH, name: 'CAM', text: 'sweeps a cone. 2 turns in it: +1 ALERT.' };
     if (f.arm && f.arm.x === x && f.arm.y === y) return { x, y, glyph: ARM_GLYPH, name: 'SCANNER', text: 'a narrow beam. turns an eighth a turn.' };
