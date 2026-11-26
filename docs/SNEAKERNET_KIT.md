@@ -417,6 +417,14 @@ The `>>` notes above are Greg's sort. What came of talking them through:
       were and wakes there: knock out the guard by the exit on the way in and that's your way out, or swap a guard
       into a closet and it wakes up stuck there. Not broken, Greg: pulling a floor's patrols off one at a time costs a
       takedown each. No UNIFORM with it (Claude had one; too much with no limit).
+    - **Where a swapped unit goes when it wakes** (Greg, 2026-11-25; either way was fine): a **patrol walks back to
+      its round**, across floors too: to the stairs, up or down, then back on its route (the same as a unit coming
+      onto a floor for the reinforcements). Cheap to work out: the floors are small grids, one path to the stairs and
+      one from them. (Fallback if it's ever a problem: it makes a small new loop where it woke.) A **guard stays
+      where it wakes**: its post is wherever it stands (the closet joke). In practice the cross-floor swap is for
+      getting back to the way in; anything else is shenanigans.
+    - To fix when it's built: a patrol waking from a takedown has no way back yet (it never moved before); its next
+      step would jump it onto its route (patStep). Route it back, as after a BLINDER (`p.back`).
     - The other teleports: only one in a tree. A terminal you've used (once; HACK territory), a random swap (no plan),
       and **phones** (jump between any phones on the floor, once you're at one: Greg likes it better than the
       terminal; needs phones built first: later, gear or a TERM command). Dropped: a BEACON you place (you'd always put
