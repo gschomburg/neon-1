@@ -380,5 +380,30 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **1 pick;** ROOT makes it 2.
   - The training's and THE BBS's terminals are set by hand: none of this.
   - To watch: 6 is a lot to read on a phone. If it is, cap it and let the slots take turns.
+- **Greg's tree** (2026-11-25, laid out and wired in the mockup; now its defaults). Five trees, by their roots:
+  - **LOOP:** COOL HEAD → LOUD KNOCK → FADE → BOX WALK; LOW PROFILE → SHADOW → NIGHT EYES. STILL needs NIGHT EYES
+    and BOX WALK.
+  - **ECHO:** LOADING SCREEN → MAGPIE → SABOTEUR; TAGGED → PAGER → KEYHOLE. WIRETAP needs KEYHOLE and SABOTEUR.
+  - **TERM: SECURITY** (BASICS is the free starter, on its own): GLITCH → ADMIN and FACILITIES → REMOTE (which also
+    needs DECOY LOOT) → ROOTKIT.
+  - **HEAD START:** ROOT → DECOY LOOT (into REMOTE, and GEAR LOUD).
+  - **TOUGH:** HEAVY HANDS I → TURNCOAT → HEAVY HANDS II; LOCKPICK → LONG ARM → DODGE; KNEE PADS → SPRINTER → DUCT
+    RAT. BOUNCER needs HEAVY HANDS II, DODGE and DUCT RAT.
+  - **Two or more wires in: you need all of them** (Greg). The mockup already works that way.
+  - **The augments are in the tree now,** as steps on the way (FADE, SHADOW, GLITCH, TAGGED, SABOTEUR, TURNCOAT...).
+    So reaching one unlocks it for your loadout? Open (they were "off the tree" before).
+- **GEAR LVL 2 is an auto unlock,** not a buy (Greg): it comes by itself once you have what it's wired to. QUIET:
+  NIGHT EYES and KEYHOLE (the LOOP and ECHO trees). LOUD: DECOY LOOT and HEAVY HANDS II. Maybe by a level in a tree
+  instead of particular nodes.
+- **Gear unlocks as you go down a tree** (Greg's idea, 2026-11-25): you don't get every gear at once. Claude's take,
+  to pick from:
+  - Everyone starts with FLARE, NOISE and MED KIT.
+  - **LOOP** (hiding): SMOKE, then UNIFORM, then CLOAK; HOLO DECOY.
+  - **ECHO** (seeing): FLEA, then BUG.
+  - **SECURITY** (hacking): JAMMER, then EMP.
+  - **HEAD START** (getting out): ADRENALINE, then GRAPPLE, then ROPE or BEACON.
+  - **TOUGH** (hands): DARTS, then BLINDER and SNARE, then DRILL and CHARGE (was FRAG).
+  - How: AUTO nodes on the tree (you see them coming), or by how many buys you have in that tree (2, 4, 6: it
+    doesn't care how the tree's wired).
 - **The skill tree, roughed out:** the mockup `docs/mockups/sneakernet_tree.html`: drag the nodes about, hover for
   what each does, write notes, then COPY to hand back.

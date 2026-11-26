@@ -50,6 +50,8 @@ h1 b { color: var(--accent); }
 .node.k-term .n-kind { color: var(--rare); }
 .node.k-gear { border-color: var(--green); }
 .node.k-gear .n-kind { color: var(--green); }
+.node.k-auto { border: 1px dotted var(--leg); }   /* (AUTO: unlocks by itself once what it's wired to is had; not a buy) */
+.node.k-auto .n-kind { color: var(--leg); }
 .node.is-new .n-name::after { content: ' *'; color: var(--leg); }
 .node.locked { border-color: var(--dim); }
 .node.locked .n-name { color: var(--mid); }
@@ -141,7 +143,8 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
         <span class="sw" style="border-color:var(--accent)"></span><span><b style="color:var(--accent)">SKILL</b>: unlocked for good; always on.</span>
         <span class="sw" style="border:2px double var(--money)"></span><span><b style="color:var(--money)">AUGMENT</b>: slotted in a loadout (2 custom, 1 preset). off the tree for now (dashed): where they come from is open.</span>
         <span class="sw" style="border:1px dashed var(--rare)"></span><span><b style="color:var(--rare)">TERM PACK</b>: TERMINAL commands, a few a buy.</span>
-        <span class="sw" style="border:2px solid var(--green)"></span><span><b style="color:var(--green)">STARTER</b>: free, you start with it (a box on the picked node). GEAR LVL 2s are skills.</span>
+        <span class="sw" style="border:1px dotted var(--leg)"></span><span><b style="color:var(--leg)">AUTO</b>: unlocks by itself once you have what's wired into it. not a buy.</span>
+        <span class="sw" style="border:2px solid var(--green)"></span><span><b style="color:var(--green)">STARTER</b>: free, you start with it (a box on the picked node).</span>
         <span class="sw" style="border-color:var(--mid);border-width:1px 0 0"></span><span>wire with an arrow: the end it points at needs the other.</span>
         <span class="sw" style="border-color:var(--rep);border-style:dotted"></span><span>dotted line: a combo, not a need.</span>
       </div>
@@ -203,8 +206,8 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     { id: 'sprinter', name: 'SPRINTER', kind: 'aug', at: [8, 2], cost: 200, needs: ['kneepads'], text: 'every second step in a row is free.', from: 'NP4\'s second half. Greg: worthy of an augment. was RUNNER\'s passive.' },
     { id: 'longarm', name: 'LONG ARM', kind: 'aug', at: [9, 3], cost: 350, needs: ['decoy'], combo: ['sab'], text: 'take loot you can see from any distance (a cache, the payload). KNOCK from a distance. with SABOTEUR: wreck a CAM you can see, from anywhere.', from: 'NPG, built (epic). Greg: make it do more.' },
     // GEAR
-    { id: 'gquiet', name: 'GEAR LVL 2: QUIET', kind: 'skill', at: [10, 1], cost: 150, text: 'FLARE 10 turns. SMOKE 5x5. UNIFORM 25 turns. FLEA disarms PRESSURE TILES. JAMMER 20 turns. CLOAK 8 turns.', from: 'Greg: one or two buys, each for a set; mostly longer. the FLEA\'s disarm moves here.' },
-    { id: 'gloud', name: 'GEAR LVL 2: LOUD', kind: 'skill', at: [11, 3], cost: 250, needs: ['gquiet'], text: 'EMP reaches 10. DARTS 25 turns. BLINDER 15. NOISE thrown 10 cells. GRAPPLE goes up a chute.', from: 'the gear that hits or throws. EMP and GRAPPLE are new gear.', q: 'does LOUD need QUIET first, or are they side by side?' },
+    { id: 'gquiet', name: 'GEAR LVL 2: QUIET', kind: 'auto', at: [10, 1], cost: 0, text: 'unlocks by itself, not a buy, once you have what it\'s wired to. FLARE 10 turns. SMOKE 5x5. UNIFORM 25 turns. FLEA disarms PRESSURE TILES. JAMMER 20 turns. CLOAK 8 turns.', from: 'Greg: mostly longer; the FLEA\'s disarm moves here. 2026-11-25: an auto unlock (reach both branches), not a buy.' },
+    { id: 'gloud', name: 'GEAR LVL 2: LOUD', kind: 'auto', at: [11, 3], cost: 0, needs: ['gquiet'], text: 'unlocks by itself, not a buy, once you have what it\'s wired to. EMP reaches 10. DARTS 25 turns. BLINDER 15. NOISE thrown 10 cells. GRAPPLE goes up a chute.', from: 'the gear that hits or throws. EMP and GRAPPLE are new gear. 2026-11-25: an auto unlock, not a buy (Greg).' },
   ];
   const PRESETS = [
     { name: 'GHOST', aug: 'shadow', lend: ['loop', 'lowpro'], gear: 'UNIFORM x2, SMOKE x2' },
@@ -212,14 +215,21 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
     { name: 'BRUTE', aug: 'turncoat', lend: ['hh1', 'hh2'], gear: 'DARTS x3, MED KIT x1' },
     { name: 'RUNNER', aug: 'sprinter', lend: ['headstart', 'kneepads'], gear: 'NOISE x3, FLARE x2' },
   ];
+  // GREG'S LAYOUT (2026-11-25, from his COPY DATA): where the nodes sit and how they're wired. The defaults now: RESET
+  // LAYOUT and RESET WIRES come back to this. (n.at above is Claude's first rough.) A wire: [from, to, ports, kind].
+  const GREG = {
+    at: {"loop":[0,0],"lowpro":[1,2],"coolhead":[0,2],"knock":[0,3],"boxwalk":[0,5],"still":[1,7],"shadow":[1,3],"glitch":[5,2],"fade":[0,4],"nighteyes":[1,4],"magpie":[2,3],"keyhole":[3,4],"ears":[3,3],"echo":[2,0],"tagged":[3,2],"loading":[2,2],"wiretap":[3,7],"tbasic":[5,0],"tsec":[5,1],"root":[7,2],"tfac":[6,4],"sab":[2,4],"tadmin":[5,4],"remote":[6,7],"rootkit":[6,8],"hh1":[9,2],"tough":[10,0],"hh2":[9,4],"lockpick":[10,2],"turncoat":[9,3],"dodge":[10,4],"bouncer":[10,7],"kneepads":[11,2],"headstart":[7,1],"ductrat":[11,4],"decoy":[7,4],"sprinter":[11,3],"longarm":[10,3],"gquiet":[2,6],"gloud":[8,7]},
+    wires: [["loop","coolhead","bt","need"],["sab","longarm","rl","combo"],["sab","remote","rl","combo"],["tough","hh1","bt","need"],["tough","lockpick","bt","need"],["tough","kneepads","bt","need"],["kneepads","sprinter","bt","need"],["sprinter","ductrat","bt","need"],["lockpick","longarm","bt","need"],["longarm","dodge","bt","need"],["hh1","turncoat","bt","need"],["turncoat","hh2","bt","need"],["hh2","bouncer","bt","need"],["dodge","bouncer","bt","need"],["ductrat","bouncer","bt","need"],["tsec","glitch","bt","need"],["glitch","tadmin","bt","need"],["glitch","tfac","bt","need"],["tadmin","remote","bt","need"],["tfac","remote","bt","need"],["remote","rootkit","bt","need"],["decoy","gloud","bt","need"],["hh2","gloud","bt","need"],["decoy","remote","bt","need"],["headstart","root","bt","need"],["root","decoy","bt","need"],["loop","lowpro","bt","need"],["echo","loading","bt","need"],["echo","tagged","bt","need"],["tagged","ears","bt","need"],["loading","magpie","bt","need"],["magpie","sab","bt","need"],["ears","keyhole","bt","need"],["keyhole","wiretap","bt","need"],["sab","wiretap","bt","need"],["coolhead","knock","bt","need"],["lowpro","shadow","bt","need"],["shadow","nighteyes","bt","need"],["knock","fade","bt","need"],["fade","boxwalk","bt","need"],["nighteyes","still","bt","need"],["boxwalk","still","bt","need"],["nighteyes","gquiet","bt","need"],["keyhole","gquiet","bt","need"]],
+  };
   const byId = Object.fromEntries(N.map(n => [n.id, n]));
-  const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK', gear: 'GEAR LVL 2' };
+  const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK', gear: 'GEAR LVL 2', auto: 'AUTO UNLOCK' };
   const SIDES = ['t', 'r', 'b', 'l'];   // a node's ports: top, right, bottom, left
   // ---------- saved state ----------
   let S = { at: {}, notes: {}, bought: [] };
   try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) S = Object.assign(S, s); } catch (e) { /* private mode */ }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode / quota */ } };
-  const pos = (n) => S.at[n.id] || n.at;
+  const home = (n) => GREG.at[n.id] || n.at;   // (where RESET LAYOUT puts it)
+  const pos = (n) => S.at[n.id] || home(n);
   const bought = new Set(S.bought);
   let sel = null, lit = new Set();
   // ---------- layout ----------
@@ -247,7 +257,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
       + SIDES.map(s => '<i class="port p-' + s + '" data-side="' + s + '" title="drag to another node: it needs this one (Shift: a combo)"></i>').join('');
     e.querySelectorAll('.port').forEach(p => p.addEventListener('pointerdown', (ev) => startWire(ev, n, p.dataset.side)));
     e.querySelector('.n-name').textContent = n.name;
-    e.querySelector('.n-kind').textContent = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM', gear: 'GEAR+' }[n.kind];
+    e.querySelector('.n-kind').textContent = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM', gear: 'GEAR+', auto: 'AUTO' }[n.kind];
     e.querySelector('.n-cost').textContent = n.cost ? n.cost + ' REP' : 'FREE';
     e.addEventListener('mouseenter', () => { if (!drag) show(n); });
     e.addEventListener('mouseleave', () => { if (!drag) restore(); });
@@ -259,8 +269,9 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   // ---------- wires ----------
   // (Greg, 2026-11-25: rewire it by hand.) A wire runs from a port on one node to a port on another. 'need': the node
   // it points at needs the one it starts from (two in: it needs both). 'combo': dotted, no need. S.wires once touched;
-  // till then the defaults, from N's needs and combos (none to or from an augment: they're off the tree for now).
-  function defaultWires() {
+  // till then the defaults: Greg's (GREG.wires). claudeWires is the first rough, from N's needs and combos.
+  const defaultWires = () => GREG.wires.map(([from, to, p, type]) => ({ from, to, fp: p[0], tp: p[1], type }));
+  function claudeWires() {
     const w = [], seen = new Set();
     for (const n of N) {
       for (const id of n.needs || []) if (n.kind !== 'aug' && byId[id].kind !== 'aug') {
@@ -321,7 +332,7 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   const offTree = (n) => n.kind === 'aug' && !S.augTree;
   // STARTERS (Greg, 2026-11-25): free, you have them from the start: a box on the picked node. S.starter once touched;
   // till then the free ones (TERM: BASICS).
-  const starters = () => S.starter || N.filter(n => n.cost === 0).map(n => n.id);
+  const starters = () => S.starter || N.filter(n => n.cost === 0 && n.kind === 'term').map(n => n.id);
   const isStarter = (n) => starters().includes(n.id);
   const owned = (id) => (BUYING && bought.has(id)) || isStarter(byId[id]);
   const needsOf = (n) => wires().filter(w => w.type === 'need' && w.to === n.id).map(w => w.from);
@@ -337,11 +348,11 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
       e.classList.toggle('starter', isStarter(n));
       e.classList.toggle('off', offTree(n));
       e.classList.toggle('locked', BUYING && !offTree(n) && !owned(n.id) && !canBuy(n));
-      e.querySelector('.n-cost').textContent = isStarter(n) ? 'START' : offTree(n) ? '' : n.cost ? n.cost + ' REP' : 'FREE';
+      e.querySelector('.n-cost').textContent = isStarter(n) ? 'START' : offTree(n) || n.kind === 'auto' ? '' : n.cost ? n.cost + ' REP' : 'FREE';
       e.classList.toggle('sel', sel === n);
       e.classList.toggle('lit', lit.has(n.id));
       e.classList.toggle('has-note', !!S.notes[n.id]);
-      e.classList.toggle('faded', !shown.has(n.kind));
+      e.classList.toggle('faded', !shown.has(n.kind) && n.kind !== 'auto');   // (AUTO has no box: always shown)
     }
     $('spent').textContent = spent();
     links();
@@ -519,9 +530,9 @@ you drag <b>to</b> needs the one you drag <b>from</b>. Two wires in = it needs b
   $('b-copy').onclick = async () => {
     // plain text, so it pastes into a chat as it is: what moved, the notes, what was bought
     const lines = ['SNEAKERNET skill tree (from docs/mockups/sneakernet_tree.html)'];
-    const moved = N.filter(n => S.at[n.id] && (S.at[n.id][0] !== n.at[0] || S.at[n.id][1] !== n.at[1]));
-    lines.push('', 'MOVED (' + moved.length + '):');
-    for (const n of moved) { const [c, r] = S.at[n.id]; lines.push('- ' + n.name + ': ' + BRANCHES[Math.floor(n.at[0] / 2)] + ' T' + (n.at[1] + 1) + ' -> ' + BRANCHES[Math.floor(c / 2)] + ' T' + (r + 1) + ' (col ' + c + ')'); }
+    const moved = N.filter(n => S.at[n.id] && (S.at[n.id][0] !== home(n)[0] || S.at[n.id][1] !== home(n)[1]));
+    lines.push('', 'MOVED since the saved layout (' + moved.length + '):');
+    for (const n of moved) { const [c, r] = S.at[n.id], h = home(n); lines.push('- ' + n.name + ': col ' + h[0] + ' T' + (h[1] + 1) + ' -> col ' + c + ' T' + (r + 1)); }
     const notes = N.filter(n => S.notes[n.id]);
     lines.push('', 'NOTES (' + notes.length + '):');
     for (const n of notes) lines.push('- ' + n.name + ': ' + S.notes[n.id].replace(/\s*\n\s*/g, ' / '));
