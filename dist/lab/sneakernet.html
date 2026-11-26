@@ -1916,7 +1916,7 @@ function chooseStation(i) {
 }
 // can a CAM at (x, y) facing a see (tx, ty) as it sweeps (its cone plus its sweep: 90 degrees either way)?
 const camSweeps = (f, x, y, a, tx, ty) => { const d = Math.hypot(tx - x, (ty - y) * 2); if (d === 0 || d > (litAt(f, tx, ty) ? 14 : DARK_SEE)) return false;
-  let diff = Math.atan2((ty - y) * 2, tx - x) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); if (T[at(f, tx, ty)].hide && !(S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;
+  let diff = Math.atan2((ty - y) * 2, tx - x) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); if (T[at(f, tx, ty)].hide && !(S && S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;
   return Math.abs(diff) <= Math.PI / 2 && losLow(f, x, y, tx, ty); };
 // CAMs: in the goal first, then hubs, then rooms on the way through (the shortest walk), never the start. Each in an inside
 // corner, aimed at what matters in its room (the payload, or a door), and never one that sweeps over the stairs you arrive by.
@@ -2457,7 +2457,7 @@ function inCone(f, x, y, a, half, range, tx, ty) {
   // (the angle on screen too: dy counts double, so a cone looks as wide up and down as across. Greg, 2026-11-24;
   // camSweeps does the same)
   let diff = Math.atan2(dy, dx) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-  if (T[at(f, tx, ty)].hide && !(S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden; a box you're walking in: not)
+  if (T[at(f, tx, ty)].hide && !(S && S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds: hidden; a box you're walking in: not)
   return Math.abs(diff) <= half && losLow(f, x, y, tx, ty);
 }
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
