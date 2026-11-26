@@ -282,7 +282,7 @@ phone('p1', (a) => {
   }
   a.put(1, y, '* an augment: for your loadout', C.dim);
   // the tree's gear (Greg 2026-11-25: the first buy, then any second)
-  a.put(1, 22, 'GEAR', C.mid, true);
+  a.put(1, 22, 'TOOLS', C.mid, true);
   a.put(1, 23, (owned >= 1 ? '+ ' : '  ') + t.gear, owned >= 1 ? C.accent : C.dim);
   a.put(1, 24, (owned >= 2 ? '+ ' : '  ') + t.gear2, owned >= 2 ? C.accent : C.dim);
   a.put(1, 25, 'the first buy here, then the second.', C.dim);
@@ -405,7 +405,7 @@ phone('p4', (a) => {
     y += 4;
   }
   // gear: what the trees have given you
-  a.put(1, 24, 'GEAR YOU CAN TAKE', C.mid, true);
+  a.put(1, 24, 'TOOLS YOU CAN TAKE', C.mid, true);
   const got = ['FLARE', 'NOISE', 'MED KIT']; for (const t of TREES) { const n = [t.root, ...t.L, ...t.R, t.cap].filter(has).length; if (n >= 1) got.push(...t.gear.split(', ')); if (n >= 2) got.push(...t.gear2.split(', ')); }
   wrap(got.join(', '), 34).slice(0, 2).forEach((l, k) => a.put(1, 25 + k, l, C.text));
   card(a);

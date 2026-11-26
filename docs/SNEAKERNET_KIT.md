@@ -313,6 +313,10 @@ Write notes under any item, on its **Notes:** line.
   >> chute isn't a way out anymore. i think we're moving away from there being a bad exit or at least from the main propper exit is the one you came in. because there's still not enoguh time without special skills to get all the way back to the entry way.
 
 ## Decided from the notes pass (Greg, 2026-11-25)
+- **TOOLS, not gear** (Greg, 2026-11-25): what you carry in SNEAKERNET is TOOLS on screen. GEAR is the main game's, and
+  these don't cross over. Done in the demo the same day: only the words you see (the tray's `[⇄ TOOLS]`, the loadout's
+  TOOL 1 / TOOL 2, the stations); the code keeps its names (`S.gear`, `SNK_ITEMS`, `GEAR_SLOTS`). These docs still say
+  gear in places: read it as tools.
 The `>>` notes above are Greg's sort. What came of talking them through:
 - **Gear upgrades:** not a buy for each piece. One skill-tree buy levels up a set of gear, or two buys, each for a
   set. Level 2s from the notes: FLEA disarms PRESSURE TILES (its level 2, not its base); UNIFORM lasts longer; EMP
