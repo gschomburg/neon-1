@@ -1320,7 +1320,12 @@ each, in this order: each one leans on the ones before it.
     second starts the ALARM again from there; the end screen says 'with both'). F1 generated 3 runs in 4, THE RING the
     4th: your door where its stairs up would be, roof stairs in another room, a fire exit in an outside wall. The
     training's ALARM line: SECURITY comes when it runs out.
-  - [ ] **L4. Rooms** (Greg, meat notes 2026-11-26):
+  - [x] **L4. Rooms** (Greg, meat notes 2026-11-26). Done 2026-11-26: beds ▭ (hide in one); slot machines 7 (a pull:
+    nothing much, a tool, INT, a find, now and then a JACKPOT; loud, the patrols near come; open to anyone); the BANK
+    VAULT, a dead end with 3-4 rich caches, its door a CAPTCHA (the note elsewhere) or a lock; THE MAZE, maze walls in a
+    big room (long shallow ones too: maze halls), more than one way through, an edge corridor, the doors joined in;
+    and **THE MAZE building** (6 in 100: big rooms, two of them mazes; teleporters). Over 415 floors: ARCADE 38,
+    BARRACKS 25, BANK 27, MAZE 17, CASINO 5, ENGINEERING BAY 4, AUTO SHOP 2 (they want big rooms).
     - **THE BARRACKS:** rows of beds; hide in one (as a plant).
     - **THE AUTO SHOP / ENGINEERING BAY:** big blocks (cars on lifts, a pit), tool benches.
     - **THE CASINO / ARCADE** (the same layout): rows of machines. Gamble at one, as VENDING: a random reward. Loud:
