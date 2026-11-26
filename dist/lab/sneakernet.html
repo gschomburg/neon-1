@@ -1704,7 +1704,7 @@ const SNK_CHIPS = {
   NPK: ['GLITCH', 'snkp', 'rare', 1, 'CAMs never see you. patrols still do.', ['[/]', 'GLT'], 'CAMs can\'t see you.', {}],
   // (Greg, meat notes 2026-11-25: batch B)
   NPL: ['MAGPIE', 'snkp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
-  NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled letters, rooms and halls, not what\'s in them. and patrols within 5 cells show through walls, dimmed.', ['[?]', 'ECH'], 'the floor\'s shape; near patrols.', { range: 5 }],
+  NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled characters, walls and floors, not what\'s in them. in a duct too. and patrols within 5 cells show through walls, dimmed.', ['[?]', 'ECH'], 'the floor\'s shape; near patrols.', { range: 5 }],
   // (batch E: the splits. HEAD START was SPRINTER's longer ALARM; HEAVY HANDS II was HEAVY HANDS's front)
   NPN: ['HEAD START', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer before SECURITY comes.', ['[+]', 'HED'], 'ALARM +50%.', { alarm: 1.5 }],
   NPO: ['HEAVY HANDS II', 'snkp', 'rare', 1, 'take one down from the front too, if it hasn\'t seen you: no scuffle, no INT.', ['[#]', 'HH2'], 'takedowns from the front.', {}],
@@ -3547,7 +3547,15 @@ function machineGlyph(f, x, y) {
   if ((n || s0) && !(e && w)) return '│';
   return e || w ? '─' : '●';
 }
-const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
+// ECHO (NPM; Greg, 2026-11-26): what an unseen cell shows as. The run's seed, repeated along the rows (a step on each
+// row down), in upper and lower case; each turn about 1 in 4 of them scrambles to a digit. In a duct too.
+function echoGlyph(x, y) {
+  const s = String(S.seed || 'ECHO').replace(/[^A-Za-z0-9]/g, '') || 'ECHO', h = hashStr(x + ',' + y + ':' + S.turn);
+  const ch = (h & 7) < 2 ? String((h >>> 3) % 10) : s[(x + y * 3) % s.length];
+  return (h >>> 8) & 1 ? ch.toLowerCase() : ch.toUpperCase();
+}
+// its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter
+const echoCol = (f, x, y, c) => rgba(C.mid, WALLISH.includes(c) || f.halls.has(x + ',' + y) ? 0.6 : 0.13);
 const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']', 'k': '▭', '7': '7' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };
@@ -3619,8 +3627,8 @@ function drawFrame() {
   const trail = new Set(S.have ? f.trail.map(([x, y]) => x + ',' + y) : []);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
-    if (c !== ' ' && !vis && !seen && pass('NPM') && !S.inDuct && (WALLISH.includes(c) || f.halls.has(x + ',' + y))) {   // (walls, doors, halls: the outlines, not the rooms' insides)
-      put(x, MAP_Y + y, ECHO_GLYPHS[(hashStr(x + ',' + y + ':' + S.turn) >>> 3) % ECHO_GLYPHS.length], rgba(C.mid, 0.4)); continue; }   // (ECHO: the shape, not the thing)
+    if (c !== ' ' && !vis && !seen && pass('NPM')) {   // (ECHO: the shape, not the thing. walls, doors, halls brighter; the rooms' floors fainter)
+      put(x, MAP_Y + y, echoGlyph(x, y), echoCol(f, x, y, c)); continue; }
     if (c === ' ' || (!vis && !seen)) continue;
     const k0 = x + ',' + y;
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
@@ -3646,6 +3654,8 @@ function drawFrame() {
   }
   // the ducts: a known one is a tint on the floor; down in one, the world above dims and the ducts show as pipes
   if (S.inDuct) { g.fillStyle = rgba(C.bg, 0.6); g.fillRect(L.ox, L.oy + MAP_Y * L.ch, SW * L.cw, MH * L.ch); }
+  // (ECHO in a duct: over the dimming, or it'd all but vanish; the pipes go on top)
+  if (S.inDuct && pass('NPM')) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const c = at(f, x, y); if (c !== ' ' && !S.vis[y][x] && !f.seen[y][x]) put(x, MAP_Y + y, echoGlyph(x, y), echoCol(f, x, y, c)); }
   // (each cell once: where two ducts cross, the tint doesn't double up and look like one over the other; Greg)
   const ductCells = new Map(); for (const d of f.ducts) if (d.known || devReveal) for (const [x, y] of d.cells) ductCells.set(x + ',' + y, [x, y]);
   for (const [x, y] of ductCells.values()) {
@@ -3666,7 +3676,7 @@ function drawFrame() {
   }
   if (pass('NPL') && f.stations) for (const [k, st] of f.stations) if (st.kind === 'L' && !st.used && !st.mimic) { const [x, y] = k.split(',').map(Number); if (!S.vis[y][x]) piece(x, y, '£', C.money); }   // (MAGPIE: every cache, out of sight too)
   // ECHO (batch E4): patrols within its range show through walls, dimmed (the old EARS, shorter)
-  if (pass('NPM') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPM').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), C.mid);
+  if (pass('NPM')) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPM').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), C.mid);
   // WIRETAP (batch H4): patrols within its range, live, through walls
   if (pass('NPX') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPX').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), p.ko > 0 ? C.mid : C.danger, rgba(C.danger, 0.12));
   // the tools on the floor (batch I1): a HOLO, your BUGs, your SNAREs

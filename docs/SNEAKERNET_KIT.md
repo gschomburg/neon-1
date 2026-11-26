@@ -61,6 +61,9 @@ Write notes under any item, on its **Notes:** line.
   Notes:
   >> skill
 - **ECHO** (NPM, rare, built): the unseen floor's outlines (walls, doors, halls) show as scrambled letters.
+  **Changed (Greg, 2026-11-26; built):** it shows in a duct too, and fills the rooms' floors as well (fainter than the
+  walls and halls, so the shape still reads). The characters are the run's seed, repeated along the rows, in upper and
+  lower case, with about 1 in 4 scrambled to a digit each turn (`echoGlyph`).
   Notes:
   >> skill
 - **HEARTBEAT** (idea): before you take the stairs, see where the next floor's patrols are.
