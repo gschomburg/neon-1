@@ -1124,14 +1124,23 @@ each, in this order: each one leans on the ones before it.
   FLEA's tile disarm is LVL 2 now.
 
 **Batch J: the tree itself, in the demo.**
-- [ ] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev
+- [x] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev
   button for REP.
-- [ ] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`.
-- [ ] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
+- [~] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`.
+- [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
-- [ ] **J4. The presets:** a taste of one tree each, 1 augment plus skills they lend you (GHOST: LOOP, HACKER:
+- [x] **J4. The presets:** a taste of one tree each, 1 augment plus skills they lend you (GHOST: LOOP, HACKER:
   SECURITY, BRUTE: TOUGH, RUNNER: HEAD START, and a fifth for ECHO, SPOTTER?). The good and medium pairs go here.
+- **Batch J, done 2026-11-25** (one commit), but J2's look: the demo's SKILL TREE is a dev form, as its other
+  popups (dev panel: SKILL TREE, +100 REP, RESET TREE; the LOADOUT form has a SKILL TREE button too). The game's
+  screen waits on Greg's pick from `docs/mockups/skilltree_ui.html`. REP: a finished run pays 40 for a clean job, 25
+  seen, 5 empty handed (a placeholder), shown on the end screen; kept in `neon.sneakernet.tree`. Skills you own are
+  on in every run (not the training, which has its own kit). A kit: its augment, the skills it lends, its tools
+  (HACKER lends TERM: SECURITY). CUSTOM: 2 of your augments (or none), tools from what your trees unlocked. The
+  presets: GHOST (LOOP: SHADOW), HACKER (SECURITY: GLITCH), BRUTE (TOUGH: TURNCOAT), RUNNER (HEAD START: SPRINTER),
+  SPOTTER (ECHO: TAGGED). The packs come from the tree now (they were all yours before). DECOY LOOT (`NQ1`, +8
+  turns on the ALARM) was the one passive the tree needed that wasn't built.
 
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
