@@ -348,7 +348,8 @@ The `>>` notes above are Greg's sort. What came of talking them through:
     FACILITIES, so a first terminal is a real choice).
   - **Each pack you buy adds a slot,** always one of that pack's commands (picked at random inside it). You see what
     you paid for, and each pack's slot means something: SECURITY is the CAMs, ADMIN is the people.
-  - **Plus one random command** that isn't on the list already, from all of them, owned or not. Not only from packs
+  - **Plus one random command, always** (every stage, after ADMIN and with ROOTKIT too), that isn't on the list
+    already, from all of them, owned or not. So a buy only ever adds: ADMIN never costs you the random slot. Not only from packs
     you don't own: then buying the last pack would just swap the loaner for its slot and add nothing (Greg).
   - So: nothing bought, 3 to pick from; each pack +1 (4, 5, 6). **ROOTKIT:** every command you own, plus the random.
   - **1 pick;** ROOT makes it 2.
