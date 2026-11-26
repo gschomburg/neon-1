@@ -238,6 +238,7 @@ const newSeed = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ2
 // 'F' fire exit  'K' trash chute  'p' pillar  'v' vent (a hatch in a room's floor: the ducts are a layer under the floor,
 // f.ducts / f.under, not tiles)
 const T = {
+  'Z': { walk: 0, see: 1, station: 1 },   // (THE ORACLE's old chatbot: batch M4)
   // (batch K's rooms: glass / chain link: no way through, no hiding behind; pipes: go under, nothing sees through;
   // a stack of pallets; shelves; a junction box (a station, on the wall); a teleporter pad (a station you stand on))
   '|': { walk: 0, see: 1 }, '~': { walk: 1, see: 0 }, 'q': { walk: 0, see: 0 }, 'h': { walk: 0, see: 0 }, 'J': { walk: 0, see: 0, station: 1 }, 'O': { walk: 1, see: 1, station: 1 },
@@ -274,6 +275,7 @@ const INFO = {
   '|': ['GLASS', 'no way through it. and nothing\'s hidden behind it.'], '~': ['PIPES', 'duck under them. nothing sees through.'],
   'q': ['A STACK', 'pallets. nothing sees through: hide in the gaps.'], 'h': ['SHELVES', 'nothing sees through.'],
   'J': ['A JUNCTION BOX', 'set in the wall. USE beside it: the floor\'s power off, 25 turns. once.'], 'O': ['A TELEPORTER', 'USE on it: you\'re on the other pad.'],
+  'Z': ['THE ORACLE', 'an old chatbot. USE beside it: ask it one thing.'],
   'X': ['A CARDBOARD BOX', 'step in and stand still: full cover. (BOX WALK: walk in it; seen moving, you\'re seen.)'],
   'I': ['A SIGN', ''], 'S': ['A SUPPLY DROP', 'ACTIONS on or by it: tools to take.'], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
 };
@@ -741,6 +743,9 @@ const ROOM_TYPES = {   // what a type is called (the viewer's labels, a tap's in
   electrical: ['THE ELECTRICAL ROOM', 'a JUNCTION BOX: the floor\'s power.'],
   teleporter: ['A TELEPORTER ROOM', 'a pad. it goes to the other one.'],
   cleanroom: ['THE CLEAN ROOM', 'glass partitions: a maze you can see right through.'],
+  boardroom: ['THE BOARDROOM', 'a long table, the chairs round it. the loot at the head.'],
+  core: ['THE SERVER CORE', 'a ring of racks round a cache. one way in.'],
+  oracle: ['THE ORACLE', 'an old chatbot on a plinth. it knows things.'],
   mailroom: ['THE MAILROOM', 'pigeonholes. nothing sees through them.'],
   trash: ['THE TRASH', 'where the chutes land. junk, and now and then something good.'],
 };
@@ -907,7 +912,7 @@ function lab(f, rooms, r, p = 0.5) {
 }
 // a station against a room's wall (not by a door, not shutting the room off): for the set-piece rooms. f.stations.
 function wallStation(f, o, kind, r, extra = {}) {
-  const opts = shuffled(o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJO|'.includes(at(f, x + i, y + j)))), r);
+  const opts = shuffled(o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJOZ|'.includes(at(f, x + i, y + j)))), r);
   for (const [x, y] of opts) { set(f, x, y, kind); if (roomJoined(f, o)) { (f.stations = f.stations || new Map()).set(x + ',' + y, Object.assign({ kind, used: false }, extra)); return [x, y]; } set(f, x, y, '.'); }
   return null;
 }
@@ -935,6 +940,31 @@ function moreRooms(f, rooms, rr, bk) {
   placeScanners(f, rooms, rr, bk);   // (batch M2, M3)
 }
 const JBOX_CHANCE = 0.4;
+// SET ROOMS (Greg, 2026-11-25; batch M4): not whole floors, a room that's always the same shape and the same things,
+// stamped into a room with space for all of it (every cell of it on the room's plain floor), and only if the room
+// stays whole. One a floor, now and then. In a layout: '.' floor (it must be clear), and the tiles; 'L' a LOOT CACHE.
+const SET_ROOMS = {
+  boardroom: { b: ['office', 'data', 'lab'], rows: ['...........', '.=========.', '.ddddddddd.', '.=========.', '.....L.....'] },
+  core:      { b: ['data', 'datamine', 'lab', 'industrial'], rows: ['.......', '.rrrrr.', '.r...r.', '.r.L.r.', '.r...r.', '.rr.rr.', '.......'] },
+  oracle:    { b: ['office', 'data', 'lab', 'industrial', 'datamine'], rows: ['.......', '.=...=.', '...Z...', '.=...=.', '.......'] },
+};
+const SET_ROOM_CHANCE = 0.75;
+function placeSetRoom(f, rooms, rr, bk) {
+  const kinds = Object.keys(SET_ROOMS).filter(k => SET_ROOMS[k].b.includes(bk)); if (!kinds.length || rr() > SET_ROOM_CHANCE) return;
+  const k = kinds[Math.floor(rr() * kinds.length)], L = SET_ROOMS[k].rows, H = L.length, W = L[0].length;
+  for (const o of shuffled(rooms.filter(o => !o.type && o.role !== 'start' && o.role !== 'goal' && o.role !== 'closet' && o.w - 2 >= W && o.h - 2 >= H), rr)) {
+    const spots = []; for (let y0 = o.y + 1; y0 + H <= o.y + o.h - 1; y0++) for (let x0 = o.x + 1; x0 + W <= o.x + o.w - 1; x0++) spots.push([x0, y0]);
+    spots.sort((a, b) => Math.hypot(a[0] + W / 2 - o.mid.x, a[1] + H / 2 - o.mid.y) - Math.hypot(b[0] + W / 2 - o.mid.x, b[1] + H / 2 - o.mid.y));   // (the middle first)
+    for (const [x0, y0] of spots) {
+      let fits = true; for (let j = 0; j < H && fits; j++) for (let i = 0; i < W && fits; i++) if (!o.set.has((x0 + i) + ',' + (y0 + j)) || at(f, x0 + i, y0 + j) !== '.') fits = false;
+      if (!fits) continue;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (L[j][i] !== '.') set(f, x0 + i, y0 + j, L[j][i]);
+      if (!roomJoined(f, o)) { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) set(f, x0 + i, y0 + j, '.'); continue; }
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if ('LZ'.includes(L[j][i])) (f.stations = f.stations || new Map()).set((x0 + i) + ',' + (y0 + j), { kind: L[j][i], used: false });
+      o.type = k; return;
+    }
+  }
+}
 // SCANNERS IN ROOMS (Greg, 2026-11-25; batch M2, M3): only in a big room with things in it to get behind (4 or more
 // cells nothing sees through: racks, stacks, shelves, pillars, a machine), so it can be timed. The wall one: a head on
 // the room's top (or bottom) wall, sliding a cell a turn, its beam straight across. The spinning one: THE RING's, in a
@@ -1401,7 +1431,7 @@ function placeStations(f, rooms, r, st = { T: [1, 1], L: 0.3, R: 0.3, B: 0.3 }) 
     }
     for (let t = 0; t < 40 && !placed; t++) {
       const o = plain[Math.floor(r() * plain.length)];
-      const opts = o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJO|'.includes(at(f, x + i, y + j)) || (f.beltAt && f.beltAt.has((x + i) + ',' + (y + j)))));
+      const opts = o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJOZ|'.includes(at(f, x + i, y + j)) || (f.beltAt && f.beltAt.has((x + i) + ',' + (y + j)))));
       if (!opts.length) continue;
       const [x, y] = opts[Math.floor(r() * opts.length)];
       set(f, x, y, kind);
@@ -1756,6 +1786,14 @@ function stationMenu(kind, f, key) {
   if (kind === 'C') return { title: 'COFFEE', line: 'it\'s an old machine. it makes a racket.', opts: [['DRINK', '+1 INT. loud: +1 ALERT.', () => { S.int = Math.min(S.intMax, S.int + 1); heatUp(f, 'the coffee machine hisses. +1 INT.'); }]] };
   if (kind === 'L') { const st = f.stations.get(key), pick = st.finds || (st.finds = shuffled(st.rich ? CEO_FINDS : st.trash ? TRASH_FINDS : LOOT_FINDS, f.beltR).slice(0, 2));
     return { title: 'LOOT CACHE', line: 'room for one of them.', opts: pick.map(([n, v]) => [n, v + ' CR', () => { (S.loot = S.loot || []).push([n, v]); say('you take ' + n.toLowerCase() + ': ' + v + ' CR.', C.money); }]) }; }
+  // THE ORACLE (batch M4): ask it one thing (then it's done): where the payload is, everything for a moment, or the eyes
+  if (kind === 'Z') return { title: 'THE ORACLE', line: 'ASK ME ONE THING. ONE.', opts: [
+    ['WHERE IS IT?', 'the payload', () => { if (S.have) return say('ORACLE: "YOU HAVE IT. WHY ARE YOU STILL HERE."', C.rep); if (!f.payload) return say('ORACLE: "NOT ON THIS FLOOR. DEEPER. ALWAYS DEEPER."', C.rep);
+      const p = f.payload; for (let y = p.y - 2; y <= p.y + 2; y++) for (let x = p.x - 3; x <= p.x + 3; x++) if (inb(x, y)) f.seen[y][x] = true;
+      say('ORACLE: "IT WAITS ' + (Math.abs(p.x - S.x) > Math.abs(p.y - S.y) * 2 ? (p.x > S.x ? 'EAST' : 'WEST') : (p.y > S.y ? 'SOUTH' : 'NORTH')) + '. I HAVE MARKED IT."', C.rep); }],
+    ['SHOW ME.', 'everything, for a moment', () => { S.flare = Math.max(S.flare || 0, 2); say('ORACLE: "BEHOLD."', C.rep); }],
+    ['WHO WATCHES?', 'the eyes on this floor', () => { const n = f.cams.filter(c => !c.dead).length + (f.arm ? 1 : 0) + (f.wscan ? 1 : 0); for (const c of f.cams) if (!c.dead) f.seen[c.y][c.x] = true; say('ORACLE: "' + n + ' EYE' + (n === 1 ? '' : 'S') + '. ' + (n ? 'I HAVE SHOWN YOU WHERE THEY HANG.' : 'NONE. HOW RESTFUL.') + '"', C.rep); }],
+  ] };
   // (batch K) a JUNCTION BOX: the power, once; a TELEPORTER: to its other pad (not spent)
   if (kind === 'J') return { title: 'JUNCTION BOX', line: 'a fat red switch.', opts: [['POWER OFF', 'every room dark for 25 turns, the belts stopped.', () => { f.powerOff = 25; say('the JUNCTION BOX clunks. the power\'s out, 25 turns.', C.accent); }]] };
   if (kind === 'O') { const st = f.stations.get(key); return { title: 'TELEPORTER', line: 'it hums.', keep: true, opts: [['GO', 'to the other pad.', () => { const [x, y] = st.to.split(',').map(Number); S.x = x; S.y = y; S.slide = null; say('zap. the other pad.', C.rare); }]] }; }
@@ -2196,6 +2234,7 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
     // the seeds' floors changed with it, 2026-11-25)
     const rr2 = rngFrom(hashStr(seed + ':rooms2')), fills = shuffled([[serverFarm, B.servers], [cubicles, B.cubicles], [factory, B.factory], [lab, B.lab || 0], [atrium, B.atrium || 0], [warehouse, B.warehouse || 0]], r);
     for (const k of bigRoomsFor(bk, rr2)) fills.splice(Math.floor(rr2() * (fills.length + 1)), 0, [() => fillRoom(k, f, rooms, rr2), 1]);
+    fills.splice(Math.floor(rr2() * (fills.length + 1)), 0, [() => placeSetRoom(f, rooms, rr2, bk), 1]);   // (batch M4: a set room takes its turn too)
     for (const [fill, p] of fills) fill(f, rooms, r, p);
     lab(f, rooms, r, B.lab2 || 0);   // (a LAB building's second)
     serverFarm(f, rooms, r, B.servers2 || 0, 8, 6); serverFarm(f, rooms, r, B.servers3 || 0, 8, 6);   // (a data center's second and third)
@@ -2996,7 +3035,7 @@ function use() {
 // [label, note, do it, short label]: what you stand on (stairs, a way out, a vent), a station or an open door beside
 // you, a PEEK each way there's an edge to lean round (peekDirs, worked out in look()), a CAM or the SCANNER beside you
 // to wreck (SABOTEUR). One: the button is that thing. More: it opens a menu of them (a plain popup).
-const STATION_NAME = { J: 'JUNCTION', O: 'TELEPORT', S: 'SUPPLY', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
+const STATION_NAME = { Z: 'ORACLE', J: 'JUNCTION', O: 'TELEPORT', S: 'SUPPLY', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
 const ARROW = (dx, dy) => dx > 0 ? '►' : dx < 0 ? '◄' : dy > 0 ? '▼' : '▲';
 function actions() {
   if (!S || S.over) return [];
@@ -3266,9 +3305,9 @@ function machineGlyph(f, x, y) {
   return e || w ? '─' : '●';
 }
 const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': '±', 'O': '○' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': '±', 'O': '○', 'Z': 'Ø' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare' };
+const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep' };
 
 // LOADING SCREEN (batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
@@ -3520,7 +3559,7 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['T', 'TERMINAL', C.accent], ['L', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['◊', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
-  ['¦', 'GLASS', C.rare], ['≈', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['±', 'JUNCTION', C.money], ['○', 'TELEPORT', C.rare],
+  ['Ø', 'ORACLE', C.rep], ['¦', 'GLASS', C.rare], ['≈', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['±', 'JUNCTION', C.money], ['○', 'TELEPORT', C.rare],
   ['□', 'BOX **', C.money], ['+', 'LOCKED', C.danger], ['ø', 'YOUR BUG', C.green], ['*', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
 ];
 // THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys

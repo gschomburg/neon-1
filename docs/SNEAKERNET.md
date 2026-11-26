@@ -1325,6 +1325,10 @@ each, in this order: each one leans on the ones before it.
   - [x] **M4. Set rooms** (Greg): not whole floors, a room that's always the same shape and the same things, dropped into
     a floor that has room for it: THE BOARDROOM, THE ORACLE (an old chatbot: ask it one thing a floor), THE SERVER
     CORE (a ring of racks round a cache, one gap).
+  - **How often, over 160 floors:** wall SCANNERs 25, spinning 11; set rooms 18 (ORACLE 10, SERVER CORE 5,
+    BOARDROOM 3: they want a room bigger than their layout, all plain floor). The set rooms take their turn with the big
+    rooms. THE ORACLE: WHERE IS IT? (marks the payload), SHOW ME. (everything for 2 turns), WHO WATCHES? (the CAMs);
+    one question, then it's done.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
 
 ## Rewards
