@@ -238,6 +238,9 @@ const newSeed = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ2
 // 'F' fire exit  'K' trash chute  'p' pillar  'v' vent (a hatch in a room's floor: the ducts are a layer under the floor,
 // f.ducts / f.under, not tiles)
 const T = {
+  // (batch K's rooms: glass / chain link: no way through, no hiding behind; pipes: go under, nothing sees through;
+  // a stack of pallets; shelves; a junction box (a station, on the wall); a teleporter pad (a station you stand on))
+  '|': { walk: 0, see: 1 }, '~': { walk: 1, see: 0 }, 'q': { walk: 0, see: 0 }, 'h': { walk: 0, see: 0 }, 'J': { walk: 0, see: 0, station: 1 }, 'O': { walk: 1, see: 1, station: 1 },
   'X': { walk: 1, see: 1, hide: 1 },   // (a CARDBOARD BOX, batch G2: step in to hide, as a plant; BOX WALK carries it)
   ' ': { walk: 0, see: 0 }, '#': { walk: 0, see: 0 }, '.': { walk: 1, see: 1 }, '+': { walk: 1, see: 1 }, '<': { walk: 1, see: 1 },
   '>': { walk: 1, see: 1 }, 'E': { walk: 1, see: 1 }, 'F': { walk: 1, see: 1 }, 'K': { walk: 1, see: 1 }, 'p': { walk: 0, see: 0 },
@@ -268,6 +271,9 @@ const INFO = {
   'V': ['A VENDING MACHINE', 'USE beside it: +1 of a tool you carry. it takes ROOT.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT. it takes ROOT.'],
   'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
+  '|': ['GLASS', 'no way through it. and nothing\'s hidden behind it.'], '~': ['PIPES', 'duck under them. nothing sees through.'],
+  'q': ['A STACK', 'pallets. nothing sees through: hide in the gaps.'], 'h': ['SHELVES', 'nothing sees through.'],
+  'J': ['A JUNCTION BOX', 'USE beside it: the floor\'s power off, 25 turns. once.'], 'O': ['A TELEPORTER', 'USE on it: you\'re on the other pad.'],
   'X': ['A CARDBOARD BOX', 'step in and stand still: full cover. (BOX WALK: walk in it; seen moving, you\'re seen.)'],
   'I': ['A SIGN', ''], 'S': ['A SUPPLY DROP', 'ACTIONS on or by it: tools to take.'], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
 };
@@ -725,6 +731,17 @@ const ROOM_TYPES = {   // what a type is called (the viewer's labels, a tap's in
   ceo: ['THE CEO\'S OFFICE', 'the best loot on the floor. watched.'],
   shed: ['A SHED', 'a little room on the roof. something inside.'],
   node: ['A NODE', 'one of the layer\'s nodes. one of them holds the payload.'],
+  // (batch K)
+  stacks: ['THE STACKS', 'pallets in rows, blocks sticking off them: little places to hide.'],
+  archive: ['THE ARCHIVE', 'rows of shelves. nothing sees through.'],
+  pipeworks: ['THE PIPEWORKS', 'machines and pipes. duck under a pipe: nothing sees through.'],
+  fishbowl: ['THE FISHBOWL', 'a glass office. everyone sees in.'],
+  kitchen: ['THE KITCHEN', 'counters: low cover.'],
+  cage: ['THE CAGE', 'a chain-link pen, one way in. it hides nothing.'],
+  electrical: ['THE ELECTRICAL ROOM', 'a JUNCTION BOX: the floor\'s power.'],
+  teleporter: ['A TELEPORTER ROOM', 'a pad. it goes to the other one.'],
+  cleanroom: ['THE CLEAN ROOM', 'glass partitions: a maze you can see right through.'],
+  mailroom: ['THE MAILROOM', 'pigeonholes. nothing sees through them.'],
   trash: ['THE TRASH', 'where the chutes land. junk, and now and then something good.'],
 };
 function roomDoors(f, o) { const out = [], seen = new Set(); for (const [x, y] of o.cells) for (const [i, j] of D4) { const k = (x + i) + ',' + (y + j); if (at(f, x + i, y + j) === '+' && !seen.has(k)) { seen.add(k); out.push({ x: x + i, y: y + j }); } } return out; }
@@ -890,10 +907,89 @@ function lab(f, rooms, r, p = 0.5) {
 }
 // a station against a room's wall (not by a door, not shutting the room off): for the set-piece rooms. f.stations.
 function wallStation(f, o, kind, r, extra = {}) {
-  const opts = shuffled(o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCN'.includes(at(f, x + i, y + j)))), r);
+  const opts = shuffled(o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJO|'.includes(at(f, x + i, y + j)))), r);
   for (const [x, y] of opts) { set(f, x, y, kind); if (roomJoined(f, o)) { (f.stations = f.stations || new Map()).set(x + ',' + y, Object.assign({ kind, used: false }, extra)); return [x, y]; } set(f, x, y, '.'); }
   return null;
 }
+// ---------- BATCH K: TEN MORE ROOMS (Greg, 2026-11-25; SNEAKERNET.md "More rooms") ----------
+// Room types the corps share, each with its odds by building (ROOM_ODDS), in a shuffled order, from their own draws
+// (rr). Each takes an untyped room that fits, puts its things only where the room's floor is all round (so a door or
+// a gap is never blocked), and gives back anything that cuts the room up (roomJoined).
+const ROOM_ODDS = {
+  office:     { archive: 0.4, fishbowl: 0.5, kitchen: 0.35, mailroom: 0.4, electrical: 0.3 },
+  industrial: { stacks: 0.75, pipeworks: 0.65, cage: 0.4, kitchen: 0.25, electrical: 0.5 },
+  data:       { fishbowl: 0.3, electrical: 0.5, cage: 0.3, teleporter: 0.3, archive: 0.25 },
+  lab:        { cleanroom: 0.65, fishbowl: 0.4, teleporter: 0.45, electrical: 0.3, kitchen: 0.15 },
+  datamine:   { stacks: 0.45, pipeworks: 0.45, cage: 0.3, electrical: 0.5, teleporter: 0.2 },
+};
+const BIG_ROOMS = ['stacks', 'archive', 'pipeworks', 'fishbowl', 'cage', 'cleanroom'];   // (they want a big room: they take turns with the old big ones)
+// a fill, then: a room it named but put nothing in is a plain room again
+function fillRoom(k, f, rooms, rr) { ROOM_FILL[k](f, rooms, rr); for (const o of rooms) if (o.type === k && !o.cells.some(([x, y]) => 'q|h~mdJO'.includes(at(f, x, y)))) o.type = null; }
+const bigRoomsFor = (bk, rr) => { const odds = ROOM_ODDS[bk] || {}; return shuffled(Object.keys(odds).filter(k => BIG_ROOMS.includes(k)), rr).filter(k => rr() < odds[k]); };
+function moreRooms(f, rooms, rr, bk) {
+  const odds = ROOM_ODDS[bk] || {};
+  for (const k of shuffled(Object.keys(odds).filter(k => !BIG_ROOMS.includes(k)), rr)) if (rr() < odds[k]) fillRoom(k, f, rooms, rr);
+}
+// a room for a type: untyped, not the start, the goal or a closet, a box (or cut) at least w x h; the biggest, or any
+// (any: an L, a split or a cross too: putIn's checks keep it whole. Not for the glass boxes, which want a rectangle)
+function roomFor(rooms, rr, w, h, big = true, maxW = 99, maxH = 99, any = true) {
+  const opts = rooms.filter(o => !o.type && o.role !== 'start' && o.role !== 'goal' && o.role !== 'closet' && (o.shape === 'box' || o.shape === 'cut' || (any && o.shape !== 'ring' && o.shape !== 'gallery')) && o.w >= w && o.h >= h && o.w <= maxW && o.h <= maxH);
+  if (!opts.length) return null;
+  return big ? opts.sort((a, b) => b.w * b.h - a.w * a.h)[0] : opts[Math.floor(rr() * opts.length)];
+}
+// put c at (x, y) if the room's floor is all round it and it's plain floor; give it back if it cuts the room up
+function putIn(f, o, x, y, c, check = true) {
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!o.set.has((x + i) + ',' + (y + j))) return false;
+  if (at(f, x, y) !== '.') return false;
+  set(f, x, y, c); if (check && !roomJoined(f, o)) { set(f, x, y, '.'); return false; } return true;
+}
+const ROOM_FILL = {
+  // THE STACKS: rows of pallets (spines), a block sticking off every few cells, up then down: little nooks
+  stacks(f, rooms, rr) { const o = roomFor(rooms, rr, 9, 7); if (!o) return; o.type = 'stacks';
+    for (let y = o.y + 3; y < o.y + o.h - 2; y += 4) for (let x = o.x + 2; x < o.x + o.w - 2; x++) {
+      if ((x - o.x - 2) % 7 === 6) continue;   // (a gap in the row, to cross)
+      putIn(f, o, x, y, 'q'); const k = x - o.x - 2; if (k % 3 === 1) putIn(f, o, x, y + (k % 6 === 1 ? -1 : 1), 'q'); } },
+  // THE ARCHIVE: rows of shelves, a gap in the middle of a long one
+  archive(f, rooms, rr) { const o = roomFor(rooms, rr, 7, 5, false); if (!o) return; o.type = 'archive'; const mid = o.x + Math.floor(o.w / 2);
+    for (let y = o.y + 2; y < o.y + o.h - 2; y += 2) for (let x = o.x + 2; x < o.x + o.w - 2; x++) if (!(o.w > 12 && Math.abs(x - mid) <= 0)) putIn(f, o, x, y, 'h'); },
+  // THE PIPEWORKS: a machine or two (a rounded box: 'm'), piped to the nearest side wall and to each other
+  pipeworks(f, rooms, rr) { const o = roomFor(rooms, rr, 9, 6); if (!o) return; o.type = 'pipeworks';
+    const cy = o.y + Math.floor(o.h / 2), xs = o.w >= 16 ? [o.x + 3, o.x + o.w - 6] : [o.x + Math.floor(o.w / 2) - 1];
+    let n = 0; for (const x0 of xs) for (let y = cy - 1; y <= cy; y++) for (let x = x0; x < x0 + 3; x++) if (putIn(f, o, x, y, 'm')) n++;
+    if (n < 4) { for (const [x, y] of o.cells) if (at(f, x, y) === 'm') set(f, x, y, '.'); o.type = null; return; }   // (no room for a machine: not a pipeworks)
+    const pipe = (a, b, y) => { for (let x = Math.min(a, b); x <= Math.max(a, b); x++) if (at(f, x, y) === '.' && o.set.has(x + ',' + y)) set(f, x, y, '~'); };
+    pipe(o.x + 1, xs[0] - 1, cy - 1); pipe(xs[xs.length - 1] + 3, o.x + o.w - 2, cy); if (xs.length > 1) pipe(xs[0] + 3, xs[1] - 1, cy + 1 - 1);
+    for (let x = xs[0]; x < xs[0] + 3; x++) if (at(f, x, cy - 2) === '.' && rr() < 0.5) set(f, x, cy - 2, '~'); },
+  // THE FISHBOWL: a glass box in the room, a door gap in its side
+  fishbowl(f, rooms, rr) { const o = roomFor(rooms, rr, 9, 7, true, 99, 99, false); if (!o) return; o.type = 'fishbowl';
+    const x0 = o.x + 3, x1 = o.x + o.w - 4, y0 = o.y + 2, y1 = o.y + o.h - 3, gap = rr() < 0.5 ? [x0, Math.floor((y0 + y1) / 2)] : [x1, Math.floor((y0 + y1) / 2)];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x === x0 || x === x1 || y === y0 || y === y1) && !(x === gap[0] && y === gap[1])) putIn(f, o, x, y, '|', false);
+    if (!roomJoined(f, o)) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (at(f, x, y) === '|') set(f, x, y, '.'); },
+  // THE KITCHEN: counter islands (low cover), 4 long, in rows
+  kitchen(f, rooms, rr) { const o = roomFor(rooms, rr, 7, 5, false, 16, 10); if (!o) return; o.type = 'kitchen';
+    for (let y = o.y + 2; y < o.y + o.h - 2; y += 3) for (let x = o.x + 2; x < o.x + o.w - 2; x++) if ((x - o.x - 2) % 6 < 4) putIn(f, o, x, y, 'd'); },
+  // THE CAGE: a chain-link pen (as glass) in a corner, stacks inside, one way in
+  cage(f, rooms, rr) { const o = roomFor(rooms, rr, 10, 8, true, 99, 99, false); if (!o) return; o.type = 'cage';
+    const w = Math.min(7, o.w - 5), hh = Math.min(5, o.h - 4), right = rr() < 0.5, x0 = right ? o.x + o.w - 2 - w : o.x + 2, y0 = o.y + 2, x1 = x0 + w - 1, y1 = y0 + hh - 1, gx = right ? x0 : x1, gy = y0 + Math.floor(hh / 2);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x === x0 || x === x1 || y === y0 || y === y1) && !(x === gx && y === gy)) putIn(f, o, x, y, '|', false);
+    if (!roomJoined(f, o)) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (at(f, x, y) === '|') set(f, x, y, '.'); return; }
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if ((x + y) % 3 === 0 && Math.abs(x - gx) + Math.abs(y - gy) > 1) putIn(f, o, x, y, 'q'); },   // (each stack only if the pen stays reachable)
+  // THE ELECTRICAL ROOM: a JUNCTION BOX on a wall, pipes along another
+  electrical(f, rooms, rr) { const o = roomFor(rooms, rr, 6, 5, false, 12, 8); if (!o) return; o.type = 'electrical';
+    if (!wallStation(f, o, 'J', rr)) { o.type = null; return; }
+    for (let x = o.x + 1; x < o.x + o.w - 1; x++) { const y = o.y + 1; if (at(f, x, y) === '.' && rr() < 0.7) set(f, x, y, '~'); } },
+  // TELEPORTERS: a pad in each of two rooms (any two that fit), each to the other
+  teleporter(f, rooms, rr) { const a = roomFor(rooms, rr, 5, 4, false); if (!a) return; a.type = 'teleporter'; const b = roomFor(rooms, rr, 5, 4, false); if (!b) { a.type = null; return; } b.type = 'teleporter';
+    const pad = o => { const c = shuffled(o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.every(([i, j]) => T[at(f, x + i, y + j)].walk)), rr)[0]; if (c) set(f, c[0], c[1], 'O'); return c; };
+    const p = pad(a), q = pad(b); if (!p || !q) { if (p) set(f, p[0], p[1], '.'); if (q) set(f, q[0], q[1], '.'); a.type = b.type = null; return; }
+    (f.stations = f.stations || new Map()).set(p + '', { kind: 'O', used: false, to: q + '' }); f.stations.set(q + '', { kind: 'O', used: false, to: p + '' }); },
+  // THE CLEAN ROOM: glass partitions every 4 columns, the gap at the top, then the bottom: a see-through maze
+  cleanroom(f, rooms, rr) { const o = roomFor(rooms, rr, 9, 6); if (!o) return; o.type = 'cleanroom'; let k = 0;
+    for (let x = o.x + 4; x < o.x + o.w - 3; x += 4, k++) for (let y = o.y + 1; y < o.y + o.h - 1; y++) if (k % 2 ? y !== o.y + o.h - 2 : y !== o.y + 1) putIn(f, o, x, y, '|'); },
+  // THE MAILROOM: pigeonholes: shelves 2 long in a grid
+  mailroom(f, rooms, rr) { const o = roomFor(rooms, rr, 6, 5, false, 14, 10); if (!o) return; o.type = 'mailroom';
+    for (let y = o.y + 2; y < o.y + o.h - 2; y += 2) for (let x = o.x + 2; x < o.x + o.w - 2; x++) if ((x - o.x - 2) % 3 < 2) putIn(f, o, x, y, 'h'); },
+};
 // THE BREAK ROOM (Greg, 2026-11-24): a mid-size room off the way (a side room if it can be): a VENDING machine (trade
 // loot CR for gear, as often as you can pay) and a COFFEE machine (+1 INT, but loud: +1 ALERT), a table in the middle.
 // About 1 floor in 3 (B.breakroom).
@@ -1261,7 +1357,7 @@ function placeStations(f, rooms, r, st = { T: [1, 1], L: 0.3, R: 0.3, B: 0.3 }) 
     }
     for (let t = 0; t < 40 && !placed; t++) {
       const o = plain[Math.floor(r() * plain.length)];
-      const opts = o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCN'.includes(at(f, x + i, y + j)) || (f.beltAt && f.beltAt.has((x + i) + ',' + (y + j)))));
+      const opts = o.cells.filter(([x, y]) => at(f, x, y) === '.' && D4.some(([i, j]) => at(f, x + i, y + j) === '#') && !D4.some(([i, j]) => '+<>EFKvTLRBQVCNJO|'.includes(at(f, x + i, y + j)) || (f.beltAt && f.beltAt.has((x + i) + ',' + (y + j)))));
       if (!opts.length) continue;
       const [x, y] = opts[Math.floor(r() * opts.length)];
       set(f, x, y, kind);
@@ -1613,6 +1709,9 @@ function stationMenu(kind, f, key) {
   if (kind === 'C') return { title: 'COFFEE', line: 'it\'s an old machine. it makes a racket.', opts: [['DRINK', '+1 INT. loud: +1 ALERT.', () => { S.int = Math.min(S.intMax, S.int + 1); heatUp(f, 'the coffee machine hisses. +1 INT.'); }]] };
   if (kind === 'L') { const st = f.stations.get(key), pick = st.finds || (st.finds = shuffled(st.rich ? CEO_FINDS : st.trash ? TRASH_FINDS : LOOT_FINDS, f.beltR).slice(0, 2));
     return { title: 'LOOT CACHE', line: 'room for one of them.', opts: pick.map(([n, v]) => [n, v + ' CR', () => { (S.loot = S.loot || []).push([n, v]); say('you take ' + n.toLowerCase() + ': ' + v + ' CR.', C.money); }]) }; }
+  // (batch K) a JUNCTION BOX: the power, once; a TELEPORTER: to its other pad (not spent)
+  if (kind === 'J') return { title: 'JUNCTION BOX', line: 'a fat red switch.', opts: [['POWER OFF', 'every room dark for 25 turns, the belts stopped.', () => { f.powerOff = 25; say('the JUNCTION BOX clunks. the power\'s out, 25 turns.', C.accent); }]] };
+  if (kind === 'O') { const st = f.stations.get(key); return { title: 'TELEPORTER', line: 'it hums.', keep: true, opts: [['GO', 'to the other pad.', () => { const [x, y] = st.to.split(',').map(Number); S.x = x; S.y = y; S.slide = null; say('zap. the other pad.', C.rare); }]] }; }
   if (kind === 'R') return { title: 'RE-UP', line: 'one of these.', opts: [
     ['+1 INT', 'INT ' + S.int + '/' + S.intMax, () => { S.int = Math.min(S.intMax, S.int + 1); say('RE-UP: +1 INT.', C.green); }],
     ...S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, 'you have ' + gear(k).n, () => { gear(k).n++; say('RE-UP: +1 ' + SNK_ITEMS[k].name + '.', C.green); }])] };
@@ -2046,10 +2145,15 @@ function floorGen(seed, n, last, bk0 = null, depth = 0) {
     f.halls = halls; f.junc = junctions(f, halls);
     // (the big-room types take turns going first: one floor's best room is a server farm, another's the cubicles or
     // the factory)
-    for (const [fill, p] of shuffled([[serverFarm, B.servers], [cubicles, B.cubicles], [factory, B.factory], [lab, B.lab || 0], [atrium, B.atrium || 0], [warehouse, B.warehouse || 0]], r)) fill(f, rooms, r, p);
+    // (batch K: the big new rooms take turns with these, at random places in the order, from their own draws (rr2):
+    // the seeds' floors changed with it, 2026-11-25)
+    const rr2 = rngFrom(hashStr(seed + ':rooms2')), fills = shuffled([[serverFarm, B.servers], [cubicles, B.cubicles], [factory, B.factory], [lab, B.lab || 0], [atrium, B.atrium || 0], [warehouse, B.warehouse || 0]], r);
+    for (const k of bigRoomsFor(bk, rr2)) fills.splice(Math.floor(rr2() * (fills.length + 1)), 0, [() => fillRoom(k, f, rooms, rr2), 1]);
+    for (const [fill, p] of fills) fill(f, rooms, r, p);
     lab(f, rooms, r, B.lab2 || 0);   // (a LAB building's second)
     serverFarm(f, rooms, r, B.servers2 || 0, 8, 6); serverFarm(f, rooms, r, B.servers3 || 0, 8, 6);   // (a data center's second and third)
     restroom(f, rooms, r, B.restroom); breakRoom(f, rooms, r, B.breakroom ?? 0.35); ceoOffice(f, rooms, r, B.ceo ?? 0.25); if (last) trashRoom(f, rooms, r); decor(f, rooms, r, B);
+    moreRooms(f, rooms, rr2, bk);   // (batch K's small rooms: after the rest)
     // pillars in the big rooms (not in a room with a type: it has its own things)
     // (only where the room's floor is all round it: a pillar never closes a gap or a corner; and never one that, with a
     // plant already in the corner, shuts a cell in: R75 F2)
@@ -2808,7 +2912,7 @@ function use() {
 // [label, note, do it, short label]: what you stand on (stairs, a way out, a vent), a station or an open door beside
 // you, a PEEK each way there's an edge to lean round (peekDirs, worked out in look()), a CAM or the SCANNER beside you
 // to wreck (SABOTEUR). One: the button is that thing. More: it opens a menu of them (a plain popup).
-const STATION_NAME = { S: 'SUPPLY', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
+const STATION_NAME = { J: 'JUNCTION', O: 'TELEPORT', S: 'SUPPLY', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
 const ARROW = (dx, dy) => dx > 0 ? '►' : dx < 0 ? '◄' : dy > 0 ? '▼' : '▲';
 function actions() {
   if (!S || S.over) return [];
@@ -3074,9 +3178,9 @@ function machineGlyph(f, x, y) {
   return e || w ? '─' : '●';
 }
 const ECHO_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';   // (ECHO, NPM: what an unseen cell shows as, scrambled)
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': 'L', 'R': 'R', 'B': 'B', 'Q': '◊', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': '±', 'O': '○' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money' };
+const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare' };
 
 // LOADING SCREEN (batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
@@ -3326,6 +3430,7 @@ const LEGEND = () => [   // (three columns of 12: a name 9 at most)
   ['T', 'TERMINAL', C.accent], ['L', 'LOOT', C.money], ['R', 'RE-UP', C.green], ['◊', 'CHIP RACK', C.rare], ['V', 'VENDING', C.money], ['c', 'COFFEE', C.rare], ['n', 'STICKY NOTE', C.money], ['%', 'JUNK *', C.mid], ['H', 'HOVERPAD', C.accent], ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid],
   ['▄', 'DESK *', C.mid], ['Y', 'PLANT **', C.green], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['=', 'BENCH *', C.mid], ['"', 'BEDS **', C.green], ['>', 'BELT', C.mid], ['X', 'PRESS', C.danger], ['a', 'CRATE', C.bg, C.leg],
   // (batches G-I: a box, a locked door, the tools you leave on the floor, a knocked-out unit)
+  ['¦', 'GLASS', C.rare], ['≈', 'PIPES', C.mid], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['±', 'JUNCTION', C.money], ['○', 'TELEPORT', C.rare],
   ['□', 'BOX **', C.money], ['+', 'LOCKED', C.danger], ['ø', 'YOUR BUG', C.green], ['*', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
 ];
 // THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys

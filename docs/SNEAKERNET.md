@@ -1273,7 +1273,42 @@ each, in this order: each one leans on the ones before it.
   - Claude's ideas: DIALUP briefs you by BEEPER in FORTY DOLLARS (a number to call back, then the phone); a gear that
     beeps loudly when a patrol is near (a decoy that goes off by itself?); or an ad (a 2-way BEEPER, "now 1-way").
 
+### More rooms, and what's left (Greg, 2026-11-25)
+- **Decided:** **two payloads** are a random add-on, some maps, not every one. **F1 shouldn't always be the same**
+  (it's THE RING, by hand, now). **More random rooms, not more set pieces:** room types the corps can share (a
+  KITCHEN fits BURGERTRON and others). In the game, a corp's palette goes on its SNEAKERNET (already a big change);
+  **music** maybe a track per kind of building (INDUSTRIAL, LAB...), not per corp, the corp choosing the kind (MEDIX:
+  a LAB). Most of that comes with the merge.
+- **Rewards (decided):** the normal breach rewards, plus bonus REP for getting out: more for going all the way out
+  your door, more for not being seen or raising the alarm much. You still cash out at an UPLINK.
+- **Batch K: ten room types** (Greg's ideas, Claude's takes; built in the demo the same day, each with its own odds by
+  building, from their own seeded draws so the seeds' other rooms don't change):
+  - [x] **THE STACKS** (industrial, data mine): spines of pallets with blocks sticking off them, like stacked I's: lots
+    of little places to hide.
+  - [x] **THE ARCHIVE** (office, data): rows of shelves (works for shop aisles: MEGAMART).
+  - [x] **THE PIPEWORKS** (industrial, data mine): machines piped to each other and the walls. Pipes: you go under
+    them, nothing sees through.
+  - [x] **THE FISHBOWL** (office, lab): a glass box in the middle of a room. Glass: you can't get through, but
+    everything sees through it.
+  - [x] **THE KITCHEN** (office, industrial: BURGERTRON's): counter islands, low cover.
+  - [x] **THE CAGE** (industrial, data): a chain-link pen of stacks, one way in. Chain link works as glass.
+  - [x] **THE ELECTRICAL ROOM** (any): a JUNCTION BOX (USE: the floor's power off 25 turns, once; another way to LIGHTS
+    OUT) and pipes.
+  - [x] **TELEPORTERS** (lab, data): a pad in each of two rooms; USE one, you're on the other (Greg: something fun, like
+    the belts).
+  - [x] **THE CLEAN ROOM** (lab: MEDIX's): glass partitions, a see-through maze.
+  - [x] **THE MAILROOM** (office): pigeonholes (a PIGEON somewhere at last), short shelves in a grid.
+  - How often, over 240 floors: ELECTRICAL 52, ARCHIVE 38, TELEPORTERS 34 (pairs), KITCHEN 22, MAILROOM 17,
+    PIPEWORKS 16, STACKS 13, FISHBOWL 13, CLEAN ROOM 10, CAGE 3. The big ones (STACKS, ARCHIVE, PIPEWORKS, FISHBOWL,
+    CAGE, CLEAN ROOM) take turns with the old big rooms (servers, cubicles, factory...), so **the seeds' floors
+    changed** (2026-11-25); the small ones come after. A room a type names but can't fit anything in stays plain.
+  - Tiles: glass '¦' (no way through, sees through), pipes '≈' (walk under, blocks sight), a stack '■', shelves
+    '▬', a JUNCTION BOX '±', a TELEPORTER pad '○'. In the legend too.
+- **Batch L, next:** two payloads (some maps); F1 from the generator, not always THE RING.
+
 ## Rewards
+- **Decided (Greg, 2026-11-25): the normal breach rewards, plus bonus REP for getting out** (more for your own door,
+  more for being seen little). Cash out at an UPLINK as ever. (What's below was the first take.)
 - **The corp counts as beaten**, as if you'd breached it: the map, the codex and the sector all treat it the same.
 - **No boss mod.** Instead, you get the payload, and the payload is the point:
   - **Chips for THE DECK** (docs/DECK.md). The subnet is a natural chip source: you're stealing hardware secrets.
