@@ -1722,7 +1722,7 @@ const SNK_CHIPS = {
   NPW: ['LOADING SCREEN', 'snkp', 'epic', 2, 'as you come onto a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw.', ['[▒]', 'LDS'], 'a floor flashes in.', { ms: 1600 }],
   NPX: ['WIRETAP', 'snkp', 'epic', 2, 'every patrol within 9 cells shows through walls, live.', ['[)]', 'WIR'], 'patrols within 9, live.', { range: 9 }],
   NPY: ['BOUNCER', 'snkp', 'epic', 2, 'a patrol that walks into you goes down instead: no INT lost, and it\'s out as a takedown.', ['[#]', 'BNC'], 'walked into: it drops.', {}],
-  NPZ: ['SPAM', 'snkp', 'epic', 2, 'once a floor (ACTIONS): 6 fake you\'s pop up round the floor for 8 turns. anything that sees one goes after it. they don\'t raise the ALERT.', ['[@]', 'SPM'], 'fake @s, once a floor.', { decoys: 6, turns: 8 }],
+  NPZ: ['SPAM', 'snkp', 'epic', 2, 'ACTIONS: 6 fake you\'s pop up round the floor for 8 turns. anything that sees one goes after it. they don\'t raise the ALERT. then 40 turns to charge again.', ['[@]', 'SPM'], 'fake @s; 40 to charge.', { decoys: 6, turns: 8, recharge: 40 }],
   NP0: ['SOCK PUPPET', 'snkp', 'legendary', 3, 'swap places with the last patrol or guard you knocked out, on any floor (ACTIONS). as often as you like: each swap costs a takedown. it stays out where you were, and wakes there.', ['[&]', 'SOK'], 'swap with your last KO.', {}],
   // (batch J: DECOY LOOT, the one the tree needed)
   NQ1: ['DECOY LOOT', 'snkp', 'rare', 1, 'take the payload and the ALARM waits: 8 more turns before SECURITY.', ['[$]', 'DCY'], 'ALARM: +8 turns.', { wait: 8 }],
@@ -2839,7 +2839,7 @@ function knockedOut(f, p, ko) {
 function spam(f) {
   const it = pass('NPZ'), cells = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(f, x, y) === '.' && Math.hypot(x - S.x, (y - S.y) * 2) > 10) cells.push([x, y]);
-  f.spam = { cells: shuffled(cells, Math.random).slice(0, it.decoys), t: it.turns + 1 }; f.spamUsed = true;
+  f.spam = { cells: shuffled(cells, Math.random).slice(0, it.decoys), t: it.turns + 1 }; S.spamCd = it.recharge + 1;   // (+1: this turn's tick)
   say('SPAM: you, everywhere. ' + it.turns + ' turns.', C.accent); tick(); look(); draw();
 }
 // SOCK PUPPET (batch H7): you and your last KO trade places, floors too. It stays out where you stood and wakes
@@ -3118,6 +3118,7 @@ function tick() {
   if (S.cloak > 0 && !--S.cloak) say('the CLOAK is off. they can see you.', C.money);
   if (S.fade > 0 && !--S.fade) say('FADE is over. you\'re back. (charging: ' + S.fadeCd + ' turns)', C.money);
   if (S.fadeCd > 0 && !--S.fadeCd && pass('NPH')) say('FADE is charged.', C.rare);
+  if (S.spamCd > 0 && !--S.spamCd && pass('NPZ')) say('SPAM is charged.', C.accent);
   if (clockOff) { /* (paused: no countdown, no trace) */ }
   // THE WAY OUT (Greg, 2026-11-25; SNEAKERNET.md batch D): the ALARM running out doesn't hurt you, it brings security:
   // a patrol in by the way in (reinforce), and another every REINF_EVERY turns (S.alarm counts to the next one; ALARM
@@ -3294,8 +3295,9 @@ function actions() {
   const d = doorBeside(f); if (d) out.push(['CLOSE DOOR', pass('NPR') ? 'shut it and bolt it: 5 turns for anyone after you' : 'shut it: nothing sees through', () => { f.open.delete(d + ''); if (pass('NPR')) (f.bolts = f.bolts || new Map()).set(d + '', pass('NPR').turns); say(pass('NPR') ? 'you shut the door and bolt it. DEADBOLT.' : 'you close the door.', C.text); tick(); look(); draw(); }, 'CLOSE']);   // (DEADBOLT: batch G4)
   // DUCT RAT (batch H2): over a duct, not at a vent: drop in
   if (pass('NPV') && !S.inDuct && at(f, S.x, S.y) !== 'v' && (f.under.get(S.x + ',' + S.y) || []).length) out.push(['DROP IN', 'into the duct under you (out at a vent)', () => { S.inDuct = true; say('DUCT RAT: you pry up the floor and drop in.', C.rare); tick(); look(); draw(); }, 'DROP IN']);
-  // SPAM (batch H6): once a floor
-  if (pass('NPZ') && !f.spamUsed && !S.inDuct && !S.training) out.push(['SPAM', 'once a floor: fake @s all over it, ' + pass('NPZ').turns + ' turns', () => spam(f), 'SPAM']);
+  // SPAM (batch H6): a recharge, not once a floor (Greg, 2026-11-26). Charging, it's still on the list, and says how long
+  if (pass('NPZ') && !S.inDuct && !S.training) out.push(S.spamCd > 0 ? ['SPAM', 'charging: ' + S.spamCd + ' turns', () => { say('SPAM is charging: ' + S.spamCd + ' turns.', C.mid); draw(); }, 'SPAM ' + S.spamCd]
+    : ['SPAM', 'fake @s all over the floor, ' + pass('NPZ').turns + ' turns. then ' + pass('NPZ').recharge + ' to charge', () => spam(f), 'SPAM']);
   // SOCK PUPPET (batch H7): the last one you knocked out, while it's out, on any floor
   if (pass('NP0') && S.lastKO && !S.lastKO.p.dead && S.lastKO.p.ko > 0 && !S.inDuct && !S.onRoof && !S.training) out.push(['SOCK PUPPET', 'swap with the ' + unitName(S.lastKO.p) + ' you knocked out' + (S.lastKO.fi !== S.fi ? ' (F' + (S.lastKO.fi + 1) + ')' : ''), sockPuppet, 'SWAP']);
   // ROOT (Greg, 2026-11-26, as the machines): on or by a belt, run it the other way (that belt; a turn; any number of times)

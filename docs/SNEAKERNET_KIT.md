@@ -420,7 +420,8 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **HEAD START:** KNEE PADS → SPRINTER → DECOY LOOT | LOUD KNOCK → SPAM → DEADBOLT | SOCK PUPPET. The getting-out
     tree: run fast, buy time, send them after ghosts, walk out as one of them. **Decided (Greg, 2026-11-25):**
     - **SPAM** (augment; Greg's super decoys): once a floor, fake @s all over the floor for 8 turns; anything that sees
-      one goes after it; they don't raise the ALERT.
+      one goes after it; they don't raise the ALERT. **Changed (Greg, 2026-11-26; built): not once a floor, a
+      recharge of 40 turns** (counted across floors, as FADE's). Charging, ACTIONS still lists it, with the turns left.
     - **DEADBOLT** (skill; Greg's door idea): a door you close behind you is locked; anything after you takes 5 turns
       to get through it.
     - **SOCK PUPPET** (capstone; Greg's Agent Smith take-over): swap places with the last patrol or guard you knocked
