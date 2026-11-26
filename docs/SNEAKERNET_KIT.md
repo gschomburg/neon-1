@@ -434,6 +434,15 @@ The `>>` notes above are Greg's sort. What came of talking them through:
     (seeing ducts), LOUD KNOCK to HEAD START (a lure for getting out), SABOTEUR to SECURITY; REMOTE is SECURITY's
     capstone. Prices by depth: 10, 15, 70, 25, then 100; 330 a tree, about 1,650 in all.
   - A same-shape tree is one screen layout for all five in the neon UI, too.
+- **Decided (Greg, 2026-11-25): GEAR LVL 2 unlocks in either tree** (option A): QUIET the first time you buy a
+  last-row skill (row 4, above the capstone) in LOOP or ECHO; LOUD the same in TOUGH or HEAD START. Not wired to
+  particular nodes. (Dropped: B, each tree leveling its own gear.)
+- **The tree in the game's screen, round 1:** `docs/mockups/skilltree_ui.html`, five takes at 36 x 38, full screen
+  (no header or tray), each ending in the same card (the picked skill, BUY): 1 TABS + a list (a sub-tab a tree), 2
+  THE WEB (Path of Exile, simpler: the trees reach out from you; drag both ways; zoom out to 3-letter codes), 3 THE
+  CLIMB (the sector map: each tree a climb, all five stacked), 4 THE CHIP RACK (all 40 on one screen as the deck's
+  chips), 5 C:\SKILLS> (a DOS TREE listing). Colors: rows 1-2 rare, 3-4 epic, the capstone legendary (Greg: just a
+  look). Tab names cut to fit: SECURITY is HACK, HEAD START is EXIT.
 - **GEAR LVL 2 is an auto unlock,** not a buy (Greg): it comes by itself once you have what it's wired to. QUIET:
   NIGHT EYES and KEYHOLE (the LOOP and ECHO trees). LOUD: DECOY LOOT and HEAVY HANDS II. Maybe by a level in a tree
   instead of particular nodes.

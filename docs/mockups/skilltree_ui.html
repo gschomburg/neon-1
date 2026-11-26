@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNEAKERNET Skill Screens</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* SNEAKERNET's skill tree in the game's own screen, round 1 (Claude, 2026-11-25, from Greg): five ways to fit the
+   symmetric tree (docs/mockups/sneakernet_tree.html, docs/SNEAKERNET_KIT.md) into the 36 x 38 grid. Full screen, no
+   header or tray: [< BACK] top left, REP top right, the picked skill's card at the bottom (docs/LAYOUT.md: tabs, the
+   list, then the details). All five share one save: buy in one and it shows in all. Colors: rows 1-2 rare, 3-4 epic,
+   the capstone legendary (Greg: no real rarity here, it's just a look). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+:focus-visible { outline: 2px solid var(--money); outline-offset: 2px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--accent); }
+h2 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h2 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 95ch; }
+.intro { margin: 0 0 28px; }
+.intro b { color: var(--bright); }
+.row { display: flex; flex-wrap: wrap; gap: 28px; }
+.opt { width: 390px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.opt p { font-size: 12px; color: var(--mid); }
+.opt p b { color: var(--text); font-weight: 400; }
+.phone { position: relative; width: 390px; max-width: 100%; height: 780px; border: 1px solid var(--dim); background: var(--bg); overflow: hidden; touch-action: none; user-select: none; }
+.phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tools { display: flex; gap: 8px; align-items: center; margin: 0 0 20px; }
+.tools button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>SNEAKERNET <b>SKILL SCREENS</b></h1>
+<div class="intro">
+  <p>Five ways to put the skill tree in the game's screen (36 x 38, full screen: no header, no tray). Every one ends in the
+  same <b>card</b> at the bottom: the picked skill, what it does, what it needs, and BUY. Tap a node to pick it, then BUY.
+  All five share one save, so a buy in one shows in all of them.</p>
+  <p>Colors: rows 1-2 <b style="color:#7fb6ff">rare</b>, rows 3-4 <b style="color:#c99bff">epic</b>, the capstone
+  <b style="color:#ff8a4a">legendary</b>. Owned: filled. Can buy: bright. Locked: dim. The tab names are cut to fit 36
+  wide: SECURITY is <b>HACK</b> and HEAD START is <b>EXIT</b> on a tab.</p>
+</div>
+<div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
+<div class="row">
+  <div class="opt"><h2>1. TABS <span>+ a list</span></h2><p>A sub-tab for each tree; under it the tree as a list, <b>├ └</b> lines for the branches, its gear under it. THE BOARD's way, Greg's first idea.</p><div class="phone" id="p1"><canvas></canvas></div></div>
+  <div class="opt"><h2>2. THE WEB <span>(Path of Exile, simpler)</span></h2><p>The five trees reach out from you in the middle. <b>Drag</b> to look around (both ways); <b>[ - ]</b> zooms out to 3-letter codes, <b>[ + ]</b> back to names.</p><div class="phone" id="p2"><canvas></canvas></div></div>
+  <div class="opt"><h2>3. THE CLIMB <span>(the sector map)</span></h2><p>Each tree is a climb like a sector: the root at the bottom, the capstone at the top, the map's <b>[XXX]</b> nodes and dotted links. All five stacked; it scrolls (drag, the wheel, or the more rows).</p><div class="phone" id="p3"><canvas></canvas></div></div>
+  <div class="opt"><h2>4. THE CHIP RACK <span>(the deck's chips)</span></h2><p>All 40 on one screen, no scrolling: a row per tree, each skill a 3-letter chip in its rarity, the branches splitting and meeting. The deck's look.</p><div class="phone" id="p4"><canvas></canvas></div></div>
+  <div class="opt"><h2>5. C:\SKILLS&gt; <span>(OFFICEVERSE, 1994)</span></h2><p>The trees as folders in a DOS <b>TREE</b> listing: tap a folder to open or close it, a skill to read it, INSTALL to buy. Old tech, like the BBS.</p><div class="phone" id="p5"><canvas></canvas></div></div>
+</div>
+<script>
+(() => {
+'use strict';
+// ---------- the tree (docs/mockups/sneakernet_tree.html, SYMMETRIC: its node texts, cut down for the card) ----------
+const css = getComputedStyle(document.documentElement), V = n => css.getPropertyValue('--' + n).trim();
+const C = {}; for (const k of ['bg', 'dim', 'mid', 'text', 'bright', 'accent', 'danger', 'money', 'rep']) C[k] = V(k);
+// rarity chips: [text, background], the game's (dist/data/palettes.js chips; docs/mockups/deck_v4.html)
+const RAR = { rare: ['#0b2a55', '#7fb6ff'], epic: ['#2d0a4e', '#c99bff'], legendary: ['#4a1300', '#ff8a4a'] };
+const NODES = {
+  loop: ['LOOP', 'LOP', 'skill', 'a CAM needs 3 turns on you for a good look, not 2.'],
+  coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
+  fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
+  boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
+  lowpro: ['LOW PROFILE', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
+  nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
+  still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
+  echo: ['ECHO', 'ECH', 'skill', 'the unseen floor shows as scrambled outlines, and patrols within 5 show through walls.'],
+  magpie: ['MAGPIE', 'MAG', 'skill', 'every LOOT CACHE on the floor shows when you arrive.'],
+  loading: ['LOADING SCREEN', 'LDS', 'aug', 'as you arrive on a floor, all of it wipes in for a moment. remember what you saw.'],
+  keyhole: ['KEYHOLE', 'KEY', 'skill', 'PEEK at a door: see the room behind it.'],
+  ears: ['PAGER', 'PGR', 'skill', 'anything that spawns, arrives or wakes up shows for a turn, wherever it is.'],
+  tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
+  ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
+  wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
+  tsec: ['TERM: SECURITY', 'SEC', 'term', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'],
+  root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
+  sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
+  tfac: ['TERM: FACILITIES', 'FAC', 'term', 'a TERMINAL slot: LIGHTS OUT or FIRE DRILL.'],
+  tadmin: ['TERM: ADMIN', 'ADM', 'term', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'],
+  glitch: ['GLITCH', 'GLT', 'aug', 'CAMs never see you. patrols still do.'],
+  rootkit: ['ROOTKIT', 'RKT', 'skill', 'every TERMINAL offers every command you own.'],
+  remote: ['REMOTE', 'RMT', 'aug', 'hack any TERMINAL you\'ve seen, from anywhere on the floor.'],
+  tough: ['TOUGH', 'TUF', 'skill', '+1 INT: you go in with 5, not 4.'],
+  hh1: ['HEAVY HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
+  turncoat: ['TURNCOAT', 'TRN', 'aug', 'every patrol you take down by hand gives you its UNIFORM.'],
+  hh2: ['HEAVY HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
+  lockpick: ['LOCKPICK', 'LCK', 'skill', 'open a locked door: 3 turns beside it.'],
+  longarm: ['LONG ARM', 'LNG', 'aug', 'take loot you can see from any distance. KNOCK from a distance too.'],
+  dodge: ['DODGE', 'DDG', 'skill', 'half the time, a grab or the SCANNER\'s beam misses you.'],
+  bouncer: ['BOUNCER', 'BNC', 'aug', 'a patrol that walks into you goes down instead.'],
+  headstart: ['HEAD START', 'HED', 'skill', 'the ALARM runs 50% longer before the reinforcements come.'],
+  kneepads: ['KNEE PADS', 'KNE', 'skill', 'a step in a duct costs 1 turn, not 2.'],
+  sprinter: ['SPRINTER', 'SPR', 'aug', 'every second step in a row is free.'],
+  decoy: ['DECOY LOOT', 'DCY', 'skill', 'take the payload: the ALARM waits a few turns before it starts.'],
+  knock: ['LOUD KNOCK', 'KNK', 'skill', 'your KNOCK carries farther: more of them come to look.'],
+  hsaug: ['SPAM', 'SPM', 'aug', 'once a floor: fake @s all over it for 8 turns. they chase them.'],
+  hsskill: ['DEADBOLT', 'DBT', 'skill', 'a door you close behind you takes them 5 turns to get through.'],
+  hscap: ['SOCK PUPPET', 'SOK', 'aug', 'swap places with the last one you knocked out, on any floor.'],
+};
+const TREES = [
+  { id: 'loop', tab: 'LOOP', name: 'LOOP', root: 'loop', L: ['coolhead', 'fade', 'boxwalk'], R: ['lowpro', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },
+  { id: 'echo', tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap', gear: 'FLEA', gear2: 'BUG' },
+  { id: 'sec', tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
+  { id: 'tough', tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer', gear: 'DARTS, BLINDER', gear2: 'DRILL, CHARGE' },
+  { id: 'exit', tab: 'EXIT', name: 'HEAD START', root: 'headstart', L: ['kneepads', 'sprinter', 'decoy'], R: ['knock', 'hsaug', 'hsskill'], cap: 'hscap', gear: 'ADRENALINE, GRAPPLE', gear2: 'ROPE, LAG' },
+];
+// each node's tree, tier (0 root .. 4 capstone), needs, cost and rarity
+const INFO = {};
+for (const t of TREES) {
+  INFO[t.root] = { tree: t, tier: 0, needs: [] };
+  for (const B of [t.L, t.R]) B.forEach((id, k) => { INFO[id] = { tree: t, tier: k + 1, needs: [k ? B[k - 1] : t.root], side: B === t.L ? 'L' : 'R' }; });
+  INFO[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
+}
+for (const [id, n] of Object.entries(NODES)) {
+  const i = INFO[id], kind = n[2];
+  i.id = id; i.name = n[0]; i.ab = n[1]; i.kind = kind; i.text = n[3];
+  i.cost = i.tier === 4 ? 100 : kind === 'aug' ? 70 : [10, 15, 20, 25][i.tier];
+  i.rar = i.tier <= 1 ? 'rare' : i.tier <= 3 ? 'epic' : 'legendary';
+}
+const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK' };
+// ---------- the shared save ----------
+const START = ['loop', 'coolhead', 'lowpro', 'fade', 'echo', 'ears', 'tough', 'hh1', 'lockpick'];
+const S = { rep: 120, owned: new Set(START), sel: 'coolhead', msg: null };
+const has = (id) => S.owned.has(id);
+const canBuy = (id) => !has(id) && INFO[id].needs.every(has);
+const stateOf = (id) => has(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
+function buy(id) {
+  const i = INFO[id];
+  if (has(id)) return;
+  if (!canBuy(id)) { S.msg = { t: 'needs ' + i.needs.filter(n => !has(n)).map(n => INFO[n].name).join(' + '), col: C.danger, at: performance.now() }; return; }
+  if (S.rep < i.cost) { S.msg = { t: 'not enough REP: ' + i.cost + ' needed.', col: C.danger, at: performance.now() }; return; }
+  S.rep -= i.cost; S.owned.add(id); S.msg = { t: i.name + ': yours.', col: C.accent, at: performance.now() };
+}
+document.getElementById('b-reset').onclick = () => { S.rep = 120; S.owned = new Set(START); S.sel = 'coolhead'; S.msg = null; };
+document.getElementById('b-rich').onclick = () => { S.rep += 500; };
+const wrap = (s, w) => { const out = []; let line = ''; for (const word of s.split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- a phone: the grid, its hits, its pointer ----------
+const W = 36, H = 38, LINE_H = 1.22, FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';
+const MORE_UP = '[ ^ ^ ^  more  ^ ^ ^ ]', MORE_DN = '[ v v v  more  v v v ]';   // engine/codex.js scrollArea's rows
+const CARD_Y = 28;   // the card: rows 28-35 (a SEP rule on 27), the footer on 37
+const phones = [];
+function phone(id, draw, opts = {}) {
+  const el = document.getElementById(id), cv = el.querySelector('canvas'), g = cv.getContext('2d');
+  const P = { el, cv, g, draw, opts, L: null, mc: null, hits: [], drag: null };
+  const layout = () => {
+    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = '400 100px ' + FONT; const ratio = (g.measureText('M').width / 100) || 0.6;
+    const fs = Math.min((r.width - 10) / (W * ratio), (r.height - 10) / (H * LINE_H));
+    P.L = { fs, cw: fs * ratio, ch: fs * LINE_H, ox: 0, oy: 0 };
+    P.L.ox = Math.round((r.width - W * P.L.cw) / 2); P.L.oy = Math.round((r.height - H * P.L.ch) / 2);
+  };
+  P.layout = layout;
+  const cell = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - P.L.ox) / P.L.cw), Math.floor((e.clientY - r.top - P.L.oy) / P.L.ch)]; };
+  cv.addEventListener('pointermove', (e) => {
+    P.mc = cell(e);
+    if (P.drag) { const dx = e.clientX - P.drag.x, dy = e.clientY - P.drag.y; if (Math.hypot(dx, dy) > 6) P.drag.moved = true;
+      if (P.drag.moved && opts.onDrag) opts.onDrag(dx / P.L.cw, dy / P.L.ch, P.drag); }
+  });
+  cv.addEventListener('pointerleave', () => { P.mc = null; });
+  cv.addEventListener('pointerdown', (e) => { try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } P.drag = { x: e.clientX, y: e.clientY, moved: false, c: cell(e) }; if (opts.onDragStart) opts.onDragStart(P.drag); });
+  cv.addEventListener('pointerup', (e) => {
+    const d = P.drag; P.drag = null; if (!d || d.moved) return;
+    const [x, y] = cell(e); const h = [...P.hits].reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h); if (h) h.fn();
+  });
+  cv.addEventListener('wheel', (e) => { if (opts.onWheel) { e.preventDefault(); opts.onWheel(e.deltaX / 30, e.deltaY / 30); } }, { passive: false });
+  phones.push(P);
+  return P;
+}
+function render(P, now) {
+  if (!P.L) P.layout();
+  const grid = new Array(W * H).fill(null), bgs = [], hits = [];
+  const inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+  const api = {
+    now,
+    put: (x, y, s, col, bold) => { s = String(s); for (let i = 0; i < s.length; i++) { const xx = Math.round(x) + i, yy = Math.round(y); if (s[i] === ' ' || !inside(xx, yy)) continue; grid[yy * W + xx] = { ch: s[i], col, bold }; } },
+    bg: (x, y, w, h, col, a = 1) => bgs.push({ x: Math.round(x), y: Math.round(y), w, h, col, a }),
+    clr: (x, y, w, h) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (inside(xx, yy)) grid[yy * W + xx] = null; },
+    hover: (x, y, w, h) => !!P.mc && P.mc[0] >= x && P.mc[0] < x + w && P.mc[1] >= y && P.mc[1] < y + h,
+    hit: (x, y, w, h, fn) => { hits.push({ x: Math.round(x), y: Math.round(y), w, h, fn }); if (api.hover(Math.round(x), Math.round(y), w, h)) api.bg(x, y, w, h, C.accent, 0.16); },
+    btn: (x, y, s, col, fn) => { api.put(x, y, s, col); api.hit(x, y, s.length, 1, fn); },
+  };
+  P.draw(api, now);
+  P.hits = hits;
+  const { g, L } = P, r = P.el.getBoundingClientRect();
+  g.fillStyle = C.bg; g.fillRect(0, 0, r.width, r.height);
+  for (const b of bgs) { g.globalAlpha = b.a; g.fillStyle = b.col; g.fillRect(L.ox + b.x * L.cw, L.oy + b.y * L.ch, b.w * L.cw, b.h * L.ch); }
+  g.globalAlpha = 1; g.textBaseline = 'middle';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = grid[y * W + x]; if (!c) continue; g.font = (c.bold ? '700 ' : '400 ') + L.fs + 'px ' + FONT; g.fillStyle = c.col; g.fillText(c.ch, L.ox + x * L.cw, L.oy + y * L.ch + L.ch / 2); }
+}
+addEventListener('resize', () => phones.forEach(P => P.layout()));
+const loop = (now) => { for (const P of phones) render(P, now); requestAnimationFrame(loop); };
+
+// ---------- the parts every option shares ----------
+const SEP = '- '.repeat(18).trim();
+// row 0: [< BACK] and your REP; row 1: the screen's name
+function top(a, title) {
+  a.btn(0, 0, '[< BACK]', C.accent, () => { S.msg = { t: '(back to THE BOARD)', col: C.mid, at: a.now }; });
+  const rep = 'REP ' + S.rep; a.put(W - rep.length, 0, rep, C.rep, true);
+  if (title) a.put(Math.floor((W - title.length) / 2), 1, title, C.bright, true);
+}
+// a node in the look of its state: owned, filled with its rarity; can buy, its rarity bright on the dark; locked, dim
+function nodeCols(id) {
+  const [fg, bgc] = RAR[INFO[id].rar], st = stateOf(id);
+  return st === 'own' ? { fg, bg: bgc, text: bgc } : st === 'can' ? { fg: bgc, bg: null, text: C.bright } : { fg: C.dim, bg: null, text: C.mid };
+}
+function chip(a, x, y, id, label) {
+  const c = nodeCols(id), s = label || INFO[id].ab;
+  if (c.bg) a.bg(x, y, s.length, 1, c.bg); a.put(x, y, s, c.bg ? c.fg : c.fg, true);
+  if (S.sel === id) a.bg(x - 1, y, s.length + 2, 1, C.money, 0.22);
+}
+// the card: the picked skill (rows 27-35)
+function card(a, y0 = CARD_Y) {
+  a.put(0, y0 - 1, SEP, C.dim);
+  const i = INFO[S.sel]; if (!i) return;
+  const [fg, bgc] = RAR[i.rar], rl = ' ' + i.rar.toUpperCase() + ' ';
+  a.put(1, y0, i.name, C.bright, true);
+  a.bg(W - 1 - rl.length, y0, rl.length, 1, bgc); a.put(W - 1 - rl.length, y0, rl, fg, true);
+  a.put(1, y0 + 1, KIND[i.kind] + ' · ' + i.tree.name + (i.tier === 4 ? ' · CAPSTONE' : ''), C.mid);
+  wrap(i.text, 34).slice(0, 3).forEach((l, k) => a.put(1, y0 + 2 + k, l, C.text));
+  const need = i.needs.filter(n => !has(n));
+  if (i.needs.length) a.put(1, y0 + 5, 'needs ' + i.needs.map(n => INFO[n].name).join(' + '), need.length ? C.danger : C.mid);
+  const m = S.msg && a.now - S.msg.at < 2500 ? S.msg : null;
+  let label, col;
+  if (has(S.sel)) { label = '[  OWNED  ]'; col = C.mid; }
+  else if (need.length) { label = '[ LOCKED ]'; col = C.dim; }
+  else { label = '[ BUY  ' + i.cost + ' REP ]'; col = S.rep >= i.cost ? C.money : C.dim; }
+  const bx = Math.floor((W - label.length) / 2);
+  if (m) a.put(Math.floor((W - m.t.length) / 2), y0 + 7, m.t.slice(0, W), m.col);
+  else a.btn(bx, y0 + 7, label, col, () => buy(S.sel));
+  a.put(0, 36, SEP, C.dim);
+  const f = 'neon+1 v16.02 [?]'; a.put(W - f.length, 37, f, C.dim);
+}
+const pick = (id) => () => { S.sel = id; S.msg = null; };
+// the "more" rows: an inverted bar, nothing when there's no more that way
+function more(a, y, up, can, fn) {
+  if (!can) return; const s = up ? MORE_UP : MORE_DN, x = Math.floor((W - s.length) / 2);
+  a.bg(x, y, s.length, 1, a.hover(x, y, s.length, 1) ? C.accent : C.text); a.put(x, y, s, C.bg, true); a.hit(x, y, s.length, 1, fn);
+}
+
+// ---------- 1. TABS + a list ----------
+const o1 = { tab: 0 };
+phone('p1', (a) => {
+  top(a);
+  // sub-tabs: a strip, no brackets, the one you're on filled (textboard.js drawSubTabs)
+  let x = 0; const tabs = TREES.map(t => ' ' + t.tab + ' '), total = tabs.reduce((n, s) => n + s.length, 0) + tabs.length - 1; x = Math.floor((W - total) / 2);
+  a.bg(0, 2, W, 1, C.dim, 0.35);
+  tabs.forEach((s, k) => { if (k === o1.tab) { a.bg(x, 2, s.length, 1, C.accent); a.put(x, 2, s, C.bg, true); } else a.put(x, 2, s, C.mid); a.hit(x, 2, s.length, 1, () => { o1.tab = k; S.sel = TREES[k].root; }); x += s.length + 1; });
+  const t = TREES[o1.tab];
+  const owned = [t.root, ...t.L, ...t.R, t.cap].filter(has).length;
+  a.put(1, 4, t.name, C.bright, true); a.put(W - 1 - (owned + '/8').length, 4, owned + '/8', C.mid);
+  // the tree as a list: the root, each branch (├ ... └), the capstone
+  const rows = [[t.root, '']];
+  t.L.forEach((id, k) => rows.push([id, k === 0 ? '├─' : '│  ' + (k === 1 ? '└─' : '   └─')]));
+  t.R.forEach((id, k) => rows.push([id, k === 0 ? '├─' : '│  ' + (k === 1 ? '└─' : '   └─')]));
+  rows.push([t.cap, '└─']);
+  // the branch lines: fix up the right branch's bar (it's the last branch before the capstone)
+  let y = 6;
+  for (const [id, pre0] of rows) {
+    const i = INFO[id], pre = i.side === 'R' && i.tier > 1 ? '│  ' + (i.tier === 2 ? '└─' : '   └─') : pre0;
+    const st = stateOf(id), cost = st === 'own' ? 'OWNED' : i.cost + ' REP', cc = st === 'own' ? C.mid : st === 'can' ? C.money : C.dim;
+    a.put(1, y, pre, C.dim);
+    const nx = 1 + pre.length + (pre ? 1 : 0);
+    chip(a, nx, y, id);
+    a.put(nx + 4, y, i.name + (i.kind === 'aug' ? ' *' : ''), st === 'lock' ? C.mid : C.bright);
+    a.put(W - 1 - cost.length, y, cost, cc);
+    a.hit(0, y, W, 1, pick(id));
+    if (S.sel === id) a.bg(0, y, W, 1, C.money, 0.1);
+    y += i.tier === 3 || i.tier === 0 ? 2 : 1;
+  }
+  a.put(1, y, '* an augment: for your loadout', C.dim);
+  // the tree's gear (Greg 2026-11-25: the first buy, then any second)
+  a.put(1, 22, 'GEAR', C.mid, true);
+  a.put(1, 23, (owned >= 1 ? '+ ' : '  ') + t.gear, owned >= 1 ? C.accent : C.dim);
+  a.put(1, 24, (owned >= 2 ? '+ ' : '  ') + t.gear2, owned >= 2 ? C.accent : C.dim);
+  a.put(1, 25, 'the first buy here, then the second.', C.dim);
+  card(a);
+});
+
+// ---------- 2. THE WEB ----------
+// World units are cells. The five trees reach out from you at the middle; zoom 1: names, zoom 0: 3-letter codes.
+const o2 = { cx: 0, cy: 0, zoom: 0, drag0: null };
+function webPos(id, zoom) {
+  const i = INFO[id], k = TREES.indexOf(i.tree), ang = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+  const step = zoom ? 11 : 7, r = (i.tier + 1) * step, spread = zoom ? 18 : 11;
+  const side = i.tier === 0 || i.tier === 4 ? 0 : i.side === 'L' ? -1 : 1;
+  const px = Math.cos(ang) * r - Math.sin(ang) * side * spread * 0.5, py = Math.sin(ang) * r + Math.cos(ang) * side * spread * 0.5;
+  return [px * 1.6, py * 0.62];   // (a cell is twice as tall as wide: squash y; spread x)
+}
+phone('p2', (a) => {
+  top(a, 'S K I L L S');
+  const VY0 = 3, VY1 = 24, cx = W / 2 + o2.cx, cy = (VY0 + VY1) / 2 + o2.cy, z = o2.zoom;
+  const inV = (x, y) => y >= VY0 && y <= VY1 && x >= 0 && x < W;
+  const pos = (id) => { const [x, y] = webPos(id, z); return [cx + x, cy + y]; };
+  // links: dots along each need (as the map's links)
+  for (const id of Object.keys(INFO)) for (const n of INFO[id].needs) {
+    const [x1, y1] = pos(n), [x2, y2] = pos(id), d = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1) * 2), steps = Math.ceil(d / 2);
+    const lit = has(id) && has(n);
+    for (let k = 1; k < steps; k++) { const x = Math.round(x1 + (x2 - x1) * k / steps), y = Math.round(y1 + (y2 - y1) * k / steps); if (inV(x, y)) a.put(x, y, '·', lit ? C.accent : C.dim); }
+  }
+  // the roots join you in the middle
+  for (const t of TREES) { const [x2, y2] = pos(t.root), steps = 6; for (let k = 1; k < steps; k++) { const x = Math.round(cx + (x2 - cx) * k / steps), y = Math.round(cy + (y2 - cy) * k / steps); if (inV(x, y)) a.put(x, y, '·', C.dim); } }
+  // the nodes: [ABC] zoomed out, [NAME] zoomed in, cleared under them
+  for (const id of Object.keys(INFO)) {
+    const [x, y] = pos(id), s = z ? INFO[id].name : INFO[id].ab, w = s.length + 2, x0 = Math.round(x - w / 2), y0 = Math.round(y);
+    if (y0 < VY0 || y0 > VY1 || x0 + w < 0 || x0 >= W) continue;
+    a.clr(x0, y0, w, 1);
+    const c = nodeCols(id);
+    a.put(x0, y0, '[', c.fg); a.put(x0 + w - 1, y0, ']', c.fg);
+    if (c.bg) a.bg(x0 + 1, y0, s.length, 1, c.bg);
+    a.put(x0 + 1, y0, s, c.bg ? c.fg : c.fg, true);
+    if (S.sel === id) a.bg(x0, y0, w, 1, C.money, 0.25);
+    a.hit(x0, y0, w, 1, pick(id));
+  }
+  // you, and the trees' names out past their capstones
+  { const x = Math.round(cx), y = Math.round(cy); if (inV(x, y)) { a.clr(x - 1, y, 3, 1); a.put(x - 1, y, '(@)', C.accent, true); } }
+  for (const t of TREES) { const [x, y] = pos(t.root), nx = Math.round(x - t.name.length / 2), ny = Math.round(y) + 1; if (inV(nx, ny)) { a.clr(nx, ny, t.name.length, 1); a.put(nx, ny, t.name, C.rep, true); } }   // (each tree's name under its root)
+  // the frame of the scroll area, and zoom
+  a.put(0, VY0 - 1, '- '.repeat(18).trim(), C.dim); a.put(0, VY1 + 1, '- '.repeat(18).trim(), C.dim);
+  a.btn(0, 27 - 1, '[ - ]', z ? C.accent : C.dim, () => { if (z) { o2.zoom = 0; o2.cx /= 1.5; o2.cy /= 1.5; } });
+  a.btn(6, 26, '[ + ]', z ? C.dim : C.accent, () => { if (!z) { o2.zoom = 1; o2.cx *= 1.5; o2.cy *= 1.5; } });
+  a.btn(12, 26, '[ YOU ]', C.mid, () => { o2.cx = 0; o2.cy = 0; });
+  a.put(W - 10, 26, 'drag: look', C.dim);
+  card(a);
+}, { onDragStart: () => { o2.drag0 = [o2.cx, o2.cy]; }, onDrag: (dx, dy) => { o2.cx = clamp(o2.drag0[0] + dx, -60, 60); o2.cy = clamp(o2.drag0[1] + dy, -40, 40); }, onWheel: (dx, dy) => { o2.cx = clamp(o2.cx - dx, -60, 60); o2.cy = clamp(o2.cy - dy, -40, 40); } });
+
+// ---------- 3. THE CLIMB ----------
+// Each tree is a climb, root at the bottom: rows of 3 (the map's step). Lanes: the middle, and 9 either side.
+const o3 = { top: Infinity, drag0: 0 };   // (Infinity: start at the bottom, where a climb starts)
+const CLIMB = (() => {
+  const rows = []; let y = 0;
+  // top of the board is the last tree's capstone: draw from the top down, each tree its capstone first
+  for (const t of [...TREES].reverse()) {
+    const base = y;
+    rows.push({ y: base, label: t });
+    const ny = (tier) => base + 2 + (4 - tier) * 3;
+    const at = { [t.cap]: [18, ny(4)], [t.root]: [18, ny(0)] };
+    t.L.forEach((id, k) => { at[id] = [9, ny(k + 1)]; }); t.R.forEach((id, k) => { at[id] = [27, ny(k + 1)]; });
+    rows.push({ tree: t, at });
+    y = ny(0) + 3;
+  }
+  return { h: y, rows };
+})();
+phone('p3', (a) => {
+  top(a, 'S K I L L S');
+  const VY0 = 3, VH = 23, inner = VH - 2, max = Math.max(0, CLIMB.h - inner);
+  o3.top = clamp(Math.round(o3.top), 0, max);
+  const sy = (by) => VY0 + 1 + by - o3.top, inV = (by) => by >= o3.top && by < o3.top + inner;
+  for (const r of CLIMB.rows) {
+    if (r.label) { if (inV(r.y)) { const s = '== ' + r.label.name + ' =='; a.put(Math.floor((W - s.length) / 2), sy(r.y), s, C.rep, true); } continue; }
+    const at = r.at;
+    // dotted links, as the map's (5 dots between)
+    for (const id of Object.keys(at)) for (const n of INFO[id].needs) {
+      const [x1, y1] = at[n], [x2, y2] = at[id], lit = has(id) && has(n);
+      for (let k = 1; k < 6; k++) { const t = k / 6, x = Math.round(x1 + (x2 - x1) * t), by = Math.round(y1 + (y2 - y1) * t); if (inV(by) && by !== y1 && by !== y2) a.put(x, sy(by), '.', lit ? C.accent : C.dim); }
+    }
+    for (const [id, [x, by]] of Object.entries(at)) {
+      if (!inV(by)) continue;
+      const c = nodeCols(id), y = sy(by), s = INFO[id].ab;
+      a.put(x - 2, y, '[', c.fg); a.put(x + 2, y, ']', c.fg);
+      if (c.bg) a.bg(x - 1, y, 3, 1, c.bg); a.put(x - 1, y, s, c.fg, true);
+      if (S.sel === id) a.bg(x - 2, y, 5, 1, C.money, 0.25);
+      a.hit(x - 2, y, 5, 1, pick(id));
+    }
+  }
+  more(a, VY0, true, o3.top > 0, () => { o3.top = Math.max(0, o3.top - 6); });
+  more(a, VY0 + VH - 1, false, o3.top < max, () => { o3.top = Math.min(max, o3.top + 6); });
+  card(a);
+}, { onDragStart: () => { o3.drag0 = o3.top; }, onDrag: (dx, dy) => { o3.top = o3.drag0 - dy; }, onWheel: (dx, dy) => { o3.top += dy; } });
+
+// ---------- 4. THE CHIP RACK ----------
+phone('p4', (a) => {
+  top(a, 'S K I L L S');
+  // a row per tree: ROOT then two lanes of three (top and bottom), meeting at the capstone
+  //  LOOP  [LOP]┬[COL]─[FAD]─[BOX]┬[STL]
+  //             └[LOW]─[SHD]─[NGT]┘
+  let y = 4;
+  for (const t of TREES) {
+    const owned = [t.root, ...t.L, ...t.R, t.cap].filter(has).length;
+    a.put(1, y, t.name, C.rep, true); a.put(W - 5, y, owned + '/8', C.mid);
+    const y1 = y + 1, y2 = y + 2, x0 = 1;
+    chip(a, x0, y1 + 0.5 > y1 ? y1 : y1, t.root, ' ' + INFO[t.root].ab + ' ');
+    a.hit(x0, y1, 5, 1, pick(t.root));
+    a.put(x0 + 5, y1, '┬', C.dim); a.put(x0 + 5, y2, '└', C.dim);
+    let x = x0 + 6;
+    for (let k = 0; k < 3; k++) {
+      for (const [B, yy] of [[t.L, y1], [t.R, y2]]) { chip(a, x, yy, B[k], ' ' + INFO[B[k]].ab + ' '); a.hit(x, yy, 5, 1, pick(B[k])); a.put(x + 5, yy, k < 2 ? '─' : yy === y1 ? '┐' : '┘', C.dim); }
+      x += 6;
+    }
+    a.put(x - 1, y2 - 0, '┘', C.dim); a.put(x - 1, y1, '┬', C.dim);
+    chip(a, x, y1, t.cap, ' ' + INFO[t.cap].ab + ' '); a.hit(x, y1, 5, 1, pick(t.cap));
+    a.put(x, y2, 'CAP', C.dim);
+    y += 4;
+  }
+  // gear: what the trees have given you
+  a.put(1, 24, 'GEAR YOU CAN TAKE', C.mid, true);
+  const got = ['FLARE', 'NOISE', 'MED KIT']; for (const t of TREES) { const n = [t.root, ...t.L, ...t.R, t.cap].filter(has).length; if (n >= 1) got.push(...t.gear.split(', ')); if (n >= 2) got.push(...t.gear2.split(', ')); }
+  wrap(got.join(', '), 34).slice(0, 2).forEach((l, k) => a.put(1, 25 + k, l, C.text));
+  card(a);
+});
+
+// ---------- 5. C:\SKILLS> ----------
+const o5 = { open: new Set(['loop']), top: 0, drag0: 0 };
+phone('p5', (a) => {
+  top(a);
+  a.put(0, 2, 'C:\\SKILLS>tree', C.text);
+  // the listing: a folder per tree, its skills as files (.EXE a skill, .COM an augment, .SYS the capstone)
+  const lines = [];
+  for (const t of TREES) {
+    const open = o5.open.has(t.id), n = [t.root, ...t.L, ...t.R, t.cap].filter(has).length;
+    lines.push({ folder: t, text: (open ? '[-] ' : '[+] ') + t.name.replace(' ', '_') + '\\', right: n + '/8' });
+    if (!open) continue;
+    const file = (id) => { const i = INFO[id]; return (i.name.replace(/[^A-Z0-9]/g, '').slice(0, 8) + (i.tier === 4 ? '.SYS' : i.kind === 'aug' ? '.COM' : '.EXE')); };
+    lines.push({ id: t.root, pre: '│ ', text: file(t.root) });
+    t.L.forEach((id, k) => lines.push({ id, pre: k ? '│ │ ' : '│ ├ ', text: file(id) }));
+    t.R.forEach((id, k) => lines.push({ id, pre: k ? '│ │ ' : '│ ├ ', text: file(id) }));
+    lines.push({ id: t.cap, pre: '│ └ ', text: file(t.cap) });
+  }
+  const VY0 = 3, VH = 23, inner = VH - 2, max = Math.max(0, lines.length - inner);
+  o5.top = clamp(Math.round(o5.top), 0, max);
+  const fit = lines.length <= VH;
+  const shown = fit ? lines : lines.slice(o5.top, o5.top + inner), y0 = fit ? VY0 : VY0 + 1;
+  shown.forEach((l, k) => {
+    const y = y0 + k;
+    if (l.folder) { a.put(0, y, l.text, C.accent); a.put(W - 1 - l.right.length, y, l.right, C.mid); a.hit(0, y, W, 1, () => { o5.open.has(l.folder.id) ? o5.open.delete(l.folder.id) : o5.open.add(l.folder.id); }); return; }
+    const i = INFO[l.id], st = stateOf(l.id);
+    a.put(0, y, l.pre, C.dim);
+    const c = nodeCols(l.id); const x = l.pre.length;
+    a.put(x, y, l.text, st === 'own' ? RAR[i.rar][1] : st === 'can' ? C.bright : C.mid, st !== 'lock');
+    const right = st === 'own' ? '<INSTALLED>' : st === 'can' ? i.cost + ' REP' : '<LOCKED>';
+    a.put(W - 1 - right.length, y, right, st === 'own' ? RAR[i.rar][1] : st === 'can' ? C.money : C.dim);
+    a.hit(0, y, W, 1, pick(l.id));
+    if (S.sel === l.id) a.bg(0, y, W, 1, C.money, 0.12);
+  });
+  if (!fit) { more(a, VY0, true, o5.top > 0, () => { o5.top = Math.max(0, o5.top - 5); }); more(a, VY0 + VH - 1, false, o5.top < max, () => { o5.top = Math.min(max, o5.top + 5); }); }
+  // the card, as the DOS TYPE of the file; the cursor blinks on the prompt
+  const i = INFO[S.sel];
+  card(a);
+  a.put(0, 26, 'C:\\SKILLS>type ' + i.tree.name.replace(' ', '_') + '\\' + i.ab + '.TXT' + (Math.floor(a.now / 500) % 2 ? '_' : ''), C.text);
+}, { onDragStart: () => { o5.drag0 = o5.top; }, onDrag: (dx, dy) => { o5.top = o5.drag0 - dy; }, onWheel: (dx, dy) => { o5.top += dy; } });
+
+document.fonts && document.fonts.ready.then(() => phones.forEach(P => P.layout()));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
