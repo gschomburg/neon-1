@@ -1121,8 +1121,10 @@ each, in this order: each one leans on the ones before it.
 - **Batch H, done 2026-11-25** (one commit). TOUGH `NPU` (the INT max is `S.intMax` now); DUCT RAT `NPV` (ducts within
   5 known; DROP IN from ACTIONS over one; out only at a vent); LOADING SCREEN `NPW` (the floor wipes in and out over
   1.6s as you arrive: draw only, nothing's marked seen. **Changed (Greg, 2026-11-26; built): it wanted more as an epic
-  augment.** Every stairs on the floor (up, down, to THE ROOF) is now a live camera too: all round, as far as a lit
-  room, stopped by walls, so the rooms with stairs stay in view the whole time, units and all. The other ideas, kept
+  augment.** A stairs you've seen (up, down, to THE ROOF) is now a live camera too: all round, as far as a lit
+  room, stopped by walls, so its room stays in view the whole time, units and all. Good for scouting your way back
+  out. **Changed the same day (Greg):** every stairs on the floor was too much; only ones you've seen, any way that
+  marks the map (you, a FLEA, a BUG, a PEEK, a friendly CAM). The flash doesn't count (it marks nothing). The other ideas, kept
   for later: the units you saw in the flash leave a dim ghost; or ACTIONS: RELOAD, once a floor, flashes it again);
   WIRETAP `NPX` (9, live, red); BOUNCER `NPY`; SPAM `NPZ`
   (ACTIONS, once a floor: 6 decoys, 8 turns); SOCK PUPPET `NP0` (ACTIONS: your last KO, from a takedown, DARTS or

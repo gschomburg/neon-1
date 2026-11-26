@@ -1783,7 +1783,7 @@ const SNK_CHIPS = {
   // (batch H: the new skills and augments)
   NPU: ['TOUGH', 'snkp', 'rare', 1, '+1 INT: you go in with 5, not 4.', ['[+]', 'TUF'], 'INT 5.', { int: 1 }],
   NPV: ['DUCT RAT', 'snkp', 'rare', 1, 'the ducts within 5 of you show, found or not, and you can drop into one from anywhere over it (ACTIONS). out only at a vent.', ['[▫]', 'RAT'], 'see ducts; drop in anywhere.', { range: 5 }],
-  NPW: ['LOADING SCREEN', 'snkp', 'epic', 2, 'as you come onto a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw. and every stairs is a live camera: its room stays in view.', ['[▒]', 'LDS'], 'a floor flashes in; the stairs on camera.', { ms: 1600 }],
+  NPW: ['LOADING SCREEN', 'snkp', 'epic', 2, 'as you come onto a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw. and a stairs you\'ve seen is a live camera: its room stays in view.', ['[▒]', 'LDS'], 'a floor flashes in; stairs seen, on camera.', { ms: 1600 }],
   NPX: ['WIRETAP', 'snkp', 'epic', 2, 'every patrol within 9 cells shows through walls, live.', ['[)]', 'WIR'], 'patrols within 9, live.', { range: 9 }],
   NPY: ['BOUNCER', 'snkp', 'epic', 2, 'a patrol that walks into you goes down instead: no INT lost, and it\'s out as a takedown.', ['[#]', 'BNC'], 'walked into: it drops.', {}],
   NPZ: ['SPAM', 'snkp', 'epic', 2, 'ACTIONS: 6 fake you\'s pop up round the floor for 8 turns. anything that sees one goes after it. they don\'t raise the ALERT. then 40 turns to charge again.', ['[@]', 'SPM'], 'fake @s; 40 to charge.', { decoys: 6, turns: 8, recharge: 40 }],
@@ -3096,13 +3096,15 @@ function look() {
   // FLEAs: what each sees (its sight, less in the dark), from where it is
   for (const fl of f.fleas || []) { const it = SNK_ITEMS.flea;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - fl.x, (y - fl.y) * 2) <= (litAt(f, x, y) ? it.sight : DARK_SEE) && los(f, fl.x, fl.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; } }
-  // LOADING SCREEN (Greg, 2026-11-26: it wanted more): every stairs (up, down, to THE ROOF) is a live camera, all
-  // round, as far as you'd see in a lit room, stopped by walls: its room stays in view, units and all
-  if (pass('NPW')) for (let sy = 0; sy < MH; sy++) for (let sx = 0; sx < MW; sx++) if (at(f, sx, sy) === '<' || at(f, sx, sy) === '>')
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - sx, (y - sy) * 2) <= 15 && los(f, sx, sy, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   // PEEK: what you see from the cell you're leaning into, too
   if (S.peek && !S.inDuct) { const { x: px, y: py } = S.peek;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - px, (y - py) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, px, py, x, y)) { vis[y][x] = true; f.seen[y][x] = true; } }
+  // LOADING SCREEN (Greg, 2026-11-26: it wanted more): a stairs (up, down, to THE ROOF) you've seen is a live camera,
+  // all round, as far as you'd see in a lit room, stopped by walls: its room stays in view, units and all. Seen any
+  // way that marks the map (you, a FLEA, a BUG, a PEEK, a friendly CAM); not the flash, which marks nothing. (Every
+  // stairs on the floor was too much.) After the others, so a stairs seen this turn counts this turn.
+  if (pass('NPW')) for (let sy = 0; sy < MH; sy++) for (let sx = 0; sx < MW; sx++) if ((at(f, sx, sy) === '<' || at(f, sx, sy) === '>') && f.seen[sy][sx])
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - sx, (y - sy) * 2) <= 15 && los(f, sx, sy, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   if (pass('NPV')) for (const d of f.ducts) if (!d.known && d.cells.some(([x, y]) => Math.max(Math.abs(x - S.x), Math.abs(y - S.y)) <= pass('NPV').range)) d.known = true;   // (DUCT RAT: batch H2)
   for (const d of f.ducts) if (!d.known) { const [a, b] = [d.cells[0], d.cells[d.cells.length - 1]]; if (vis[a[1]][a[0]] || vis[b[1]][b[0]]) d.known = true; }
   S.vis = devReveal ? vis.map(row => row.map(() => true)) : vis;

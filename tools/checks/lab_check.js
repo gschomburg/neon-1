@@ -83,9 +83,12 @@ const driver = `<script>
         if (!l2) done = true;
       }
       if (!done) out.fails.push('grapple: no seed with THE TRASH and a chute above'); }
-    // LOADING SCREEN (Greg, 2026-11-26): every stairs is a live camera; F2's stairs down are in view from its stairs up
+    // LOADING SCREEN (Greg, 2026-11-26): a stairs you've seen is a live camera. From F2's stairs up, its stairs down
+    // are out of view till seen (as a FLEA would see them); seen, in view with it, not without
     for (const on of [true, false]) { D.newRun('LABLOAD'); D.pickLoadout(); D.goFloor(1); D.givePassives(on ? ['NPW'] : []); const f = D.S.floors[1];
-      if (!!D.S.vis[f.down.y][f.down.x] !== on) out.fails.push('loading screen ' + (on ? 'on: the stairs down out of view' : 'off: the stairs down in view')); }
+      if (D.S.vis[f.down.y][f.down.x]) { out.fails.push('loading screen: the stairs down of LABLOAD in sight from the start (pick another seed)'); break; }
+      f.seen[f.down.y][f.down.x] = true; D.givePassives(on ? ['NPW'] : []);
+      if (!!D.S.vis[f.down.y][f.down.x] !== on) out.fails.push('loading screen ' + (on ? 'on: a seen stairs out of view' : 'off: a seen stairs in view')); }
     // GLITCH: a PRESSURE TILE doesn't feel you (no ALERT, still armed); without it, it clicks
     for (const g of [true, false]) { D.newRun('LABTILE'); D.pickLoadout(); D.givePassives(g ? ['NPK'] : []); const f = D.S.floors[D.S.fi];
       const d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => f.t[D.S.y + j] && f.t[D.S.y + j][D.S.x + i] === '.');
