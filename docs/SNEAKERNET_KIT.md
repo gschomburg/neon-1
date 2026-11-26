@@ -355,6 +355,9 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   them (in the demo the FLEA already does, as friendly CAMs do). **KNOWING** is TAGGED, WIRETAP, ECHO and PAGER: they
   show you where things are, but you can't act through them. TAGGED as sight would be too strong (one tag and LONG
   ARM, BLINDER and SABOTEUR reach across the floor).
+- **SABOTEUR takes PRESSURE TILES too** (Greg, 2026-11-25; built in the demo the same day): one you've found, WRECK
+  it from beside it (ACTIONS). Stepping on one still sets it off. (The other ways to kill tiles: TILES OFF, a JAMMER,
+  a FLEA crossing it.)
 - **SABOTEUR with REMOTE:** "through a terminal" was wrong (Greg). Open: with REMOTE, wreck any CAM you've ever seen
   on the floor from anywhere (the CAMs are networked; not the SCANNER), against LONG ARM's anything you can see now,
   CAMs and the SCANNER; or drop the REMOTE combo.

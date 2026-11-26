@@ -1288,7 +1288,7 @@ const SNK_CHIPS = {
   NPB: ['COOL HEAD', 'snkp', 'rare', 1, 'the ALERT meter holds 5, not 3, before the alarm trips.', ['[■]', 'CLH'], 'ALERT meter 5.', { meter: 5 }],
   NPC: ['TAGGED', 'snkp', 'rare', 1, 'tap a patrol, guard or drone you can see, then TAG: you see where it is from then on, through walls, and the way it faces (3 at once). CAMs you\'ve seen stay marked.', ['[¢]', 'TAG'], 'tag units: see them live.', { max: 3 }],
   NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
-  NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS).', ['[x]', 'SAB'], 'wreck CAMs, the SCANNER.', {}],
+  NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM or the SCANNER for good: step into it, or WRECK it from beside it (ACTIONS). a PRESSURE TILE you\'ve found too, from beside it.', ['[x]', 'SAB'], 'wreck CAMs, SCANNER, tiles.', {}],
   NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers all its commands, not just a few. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: every command.', {}],
   NPG: ['LONG ARM', 'snkp', 'epic', 2, 'take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE, or the payload itself. tap it, then GRAB.', ['[$]', 'LNG'], 'grab loot you can see.', {}],
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
@@ -1346,16 +1346,19 @@ function tagUnit(f, p) {
 const unseen = () => S.cloak > 0 || S.fade > 0;   // (the @ shows it)
 // DODGE: does this hit miss?
 const dodged = () => !!pass('NPA') && Math.random() < pass('NPA').chance;
-// SABOTEUR: the CAMs and the SCANNER right beside you (8 ways: CAMs sit in the walls)
+// SABOTEUR: the CAMs, the SCANNER and the PRESSURE TILES you've found right beside you (8 ways: CAMs sit in the walls).
+// (The tiles: Greg, 2026-11-25. Only from beside one: stepping on it still sets it off.)
 function sabotageTargets(f) {
   if (!pass('NPE') || S.inDuct) return [];
   const near = (x, y) => Math.max(Math.abs(x - S.x), Math.abs(y - S.y)) === 1, out = [];
   for (const c of f.cams) if (!c.dead && near(c.x, c.y)) out.push({ name: 'CAM', cam: c });
   if (f.arm && near(f.arm.x, f.arm.y)) out.push({ name: 'SCANNER', arm: true });
+  for (const [k, t] of f.ptiles || []) { const [x, y] = k.split(',').map(Number); if (t.known && t.armed && near(x, y)) out.push({ name: 'TILE', tile: t }); }
   return out;
 }
 function wreck(f, a) {
-  if (a.cam) { a.cam.dead = true; say('you wreck the CAM. for good.', C.accent); }
+  if (a.tile) { a.tile.armed = false; say('you pry up the PRESSURE TILE and cut its wire. dead.', C.accent); }
+  else if (a.cam) { a.cam.dead = true; say('you wreck the CAM. for good.', C.accent); }
   else { f.arm = null; say('you wreck the SCANNER. for good.', C.accent); }
   tick(); look(); draw();
 }
@@ -2305,7 +2308,7 @@ function act(dx, dy) {
     const nx = S.x + dx, ny = S.y + dy, c = at(f, nx, ny);
     if (S.inDuct) { if (!ductLink(f, S.x, S.y, nx, ny)) { say('the duct doesn\'t go that way.', C.mid); return draw(); } }
     else if (c === 'o') { S.x = nx; S.y = ny; S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
-    else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : true));   // (SABOTEUR: step into it)
+    else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
     else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
     else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); return draw(); }   // (no turn: you just found it's locked)
