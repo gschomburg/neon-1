@@ -1022,6 +1022,82 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - [x] **PEOPLE MOVER:** ride belts 50 cells, all told.
 - [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
+### The kit and the tree: the build batches (2026-11-25)
+From the kit talk (`docs/SNEAKERNET_KIT.md`: the decisions; `docs/mockups/sneakernet_tree.html`: the tree, SYMMETRIC;
+`docs/mockups/skilltree_ui.html`: the screen). All in the demo first. Claude builds a batch when Greg says, one commit
+each, in this order: each one leans on the ones before it.
+
+**Batch D: the way out (the reinforcement alarm).** Six skills lean on it, so it goes first.
+- [ ] **D1. The ALARM brings security, it doesn't kill you.** The clock stays; when it runs out, nothing hurts you.
+  Instead, every 10 turns after you take the payload a new patrol or guard comes onto your floor. Maybe a new unit
+  that comes in and heads for the vault, then after you (Greg's idea).
+- [ ] **D2. Units come onto a floor by the stairs** (D1's reinforcements; later SOCK PUPPET, PAGER). A unit can move
+  between floors: walks to the stairs, takes them, carries on. A patrol that ends up off its round walks back to it,
+  across floors too; a guard stays where it is.
+- [ ] **D3. The FIRE EXIT's pay cut goes** (Greg: don't punish the only exit that works; hurting, it's the sensible
+  way out).
+- [ ] **D4. ALARM DELAY** (the TERMINAL command) holds off the next reinforcements.
+- [ ] **D5. Play it, then tune:** is getting back to your door now reasonable? (The reason for all of D.)
+
+**Batch E: the passives that are built, brought in line.**
+- [x] **E1. NIGHT EYES:** its full 11 in the dark at once. Done 2026-11-25.
+- [x] **E2. SABOTEUR:** wrecks a PRESSURE TILE you've found, from beside it. Done 2026-11-25.
+- [ ] **E3. STILL:** anywhere, after 3 turns still (was the dark only, after 2).
+- [ ] **E4. ECHO:** also patrols within 5 cells, through walls, dimmed (the old EARS, shorter).
+- [ ] **E5. EARS becomes PAGER:** a unit that spawns, comes onto your floor or wakes shows in its colors for 1 turn,
+  wherever it is, then greys out (needs D for the spawns).
+- [ ] **E6. TAGGED:** no limit; a tagged unit that's out shows its z; every one you knock out is tagged by itself.
+- [ ] **E7. SPRINTER splits:** the free second step stays SPRINTER (an augment); the longer alarm is HEAD START (a
+  skill).
+- [ ] **E8. HEAVY HANDS splits:** I, takedowns last 60; II, from the front if it hasn't seen you.
+- [ ] **E9. LONG ARM:** KNOCK from a distance too (after G1), and with SABOTEUR wreck anything you can see.
+
+**Batch F: the TERMINAL, in packs.**
+- [ ] **F1. Slots:** BASICS (free: MAP, ALARM DELAY, PHONE RING) gives 2; each pack you own (SECURITY, FACILITIES,
+  ADMIN) gives 1 of its own; plus the BONUS, 1 random command not on the list, owned or not, always.
+- [ ] **F2. ROOT** 2 picks (as now). **ROOTKIT:** every command you own, plus the BONUS.
+- [ ] **F3. FACILITIES** is down to LIGHTS OUT and FIRE DRILL (PHONE RING went to BASICS): a third command, later?
+
+**Batch G: new things to do, and on the map.**
+- [ ] **G1. KNOCK** (an action anyone has): beside a wall, like PEEK; patrols near come to look. **LOUD KNOCK:** it
+  carries farther.
+- [ ] **G2. CARDBOARD BOXES** on the map: anyone hides in one, like a plant. **BOX WALK:** walk in it (seen moving:
+  caught). The box feat (Batch C) can go in.
+- [ ] **G3. Locked doors** past the CAPTCHA, always with a way through. **LOCKPICK:** 3 turns beside one.
+- [ ] **G4. DEADBOLT:** a door you close behind you takes them 5 turns to get through.
+- [ ] **G5. KEYHOLE:** PEEK at a door shows the room behind it only with this skill (the demo does it for everyone
+  now).
+
+**Batch H: the new skills and augments.**
+- [ ] **H1. TOUGH:** +1 INT (5).
+- [ ] **H2. DUCT RAT:** the ducts within 5 show; drop into one from anywhere over it (out only at a vent? open).
+- [ ] **H3. LOADING SCREEN:** the whole floor wipes in for a moment as you arrive.
+- [ ] **H4. WIRETAP:** every patrol within 9, live, through walls.
+- [ ] **H5. BOUNCER:** a patrol that walks into you goes down instead (no INT). The STILL + BOUNCER combo.
+- [ ] **H6. SPAM:** once a floor, fake @s all over it for 8 turns; anything that sees one goes after it.
+- [ ] **H7. SOCK PUPPET:** swap places with the last unit you knocked out, any floor, no limit (needs D2). A patrol
+  waking from a takedown needs a way back to its round (it would jump there now: `patStep`).
+
+**Batch I: gear.**
+- [ ] **I1. New:** HOLO DECOY, BUG (sight, as a FLEA's), SNARE (catches all that walk in, a few turns), EMP, ADRENALINE,
+  GRAPPLE, ROPE (a hole to the floor below, the nearest good spot; the bottom floor: a sewer?), DRILL (a line of 5
+  through walls; was BREACH).
+- [ ] **I2. FRAG becomes CHARGE** (FRAG is the game's gear).
+- [ ] **I3. LAG** (HEAD START's second gear, in BEACON's place): everything else moves every other turn, 6 turns.
+  Claude's pick: Greg to say.
+- [ ] **I4. GEAR LVL 2,** two sets: QUIET (FLARE, SMOKE, UNIFORM, FLEA, JAMMER, CLOAK) and LOUD (EMP, DARTS, BLINDER,
+  NOISE, GRAPPLE).
+
+**Batch J: the tree itself, in the demo.**
+- [ ] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev
+  button for REP.
+- [ ] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`.
+- [ ] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
+  unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
+  first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
+- [ ] **J4. The presets:** a taste of one tree each, 1 augment plus skills they lend you (GHOST: LOOP, HACKER:
+  SECURITY, BRUTE: TOUGH, RUNNER: HEAD START, and a fifth for ECHO, SPOTTER?). The good and medium pairs go here.
+
 **For discussion (not batched):**
 - **SNEAKERNET from inside a corp's layer.** This is how you'd get the glyph maps (THE LAYER floor): trigger a
   SNEAKERNET run right there, on a layer, and you get its glyph floor to dig through. Maybe every layer is a floor, so the
