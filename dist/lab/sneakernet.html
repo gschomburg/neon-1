@@ -3193,6 +3193,14 @@ function drawFrame() {
     else if (p.pageAt && S.turn - p.pageT <= pass('NP9').ghost && !S.vis[p.pageAt[1]][p.pageAt[0]]) piece(p.pageAt[0], p.pageAt[1], unitGlyph(p), C.dim);
   }
   for (const c of f.cams) if (S.vis[c.y][c.x]) piece(c.x, c.y, c.dead ? 'x' : CAM_GLYPH, c.dead || c.off > 0 ? C.dim : f.friendly ? C.green : c.seen ? C.money : C.danger);
+  // a knocked-out one you saw stays a z where you last saw it, out of sight too, till you see that spot again: then
+  // it's there or it isn't (Greg, 2026-11-25). p.zAt: where you saw it out.
+  for (const p of f.pats) {
+    if (p.dead) { p.zAt = null; continue; }
+    if (S.vis[p.y][p.x] && p.ko > 0) p.zAt = [p.x, p.y];
+    else if (p.zAt && S.vis[p.zAt[1]][p.zAt[0]]) p.zAt = null;
+    if (p.zAt && !S.vis[p.zAt[1]][p.zAt[0]]) piece(p.zAt[0], p.zAt[1], 'z', C.dim);
+  }
   // patrols P, guards G: a z knocked out (Greg, 2026-11-25: a dim P read as awake), mid stunned (LOCKDOWN too), rare blind
   for (const p of f.pats) if (S.vis[p.y][p.x]) piece(p.x, p.y, p.dead ? 'x' : p.ko > 0 ? 'z' : unitGlyph(p), p.dead || p.ko > 0 ? C.dim : p.blind > 0 ? C.rare : p.stun ? C.mid : C.danger, p.chase && !(p.ko > 0) ? rgba(C.danger, 0.25) : p.tagged && !p.dead ? rgba(C.rare, 0.25) : null);   // (TAGGED: a blue wash)
   // the TURN WARNING (Greg, 2026-11-24): a ? over a patrol the turn before it turns round at the end of its round
