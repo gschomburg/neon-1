@@ -1381,6 +1381,10 @@ each, in this order: each one leans on the ones before it.
   - For later: more units (SPIDER, TRACER, PAPERCLIP, RIVALS), and the corp twists (a lot, corp by corp).
   - **THE PUSH ROOM** (Greg's Sokoban, mockup 3): not now (Greg, 2026-11-25): a later task, or just inspiration.
     It would be a set room (a fixed layout, so it always works out): crates to push, ports, a door that opens.
+  - [ ] **Sort the [?] legend** (Greg, 2026-11-26; not built). Group what's already there by position only, with
+    no headings: the ways through first (doors, stairs, ducts and vents, the exits), then units and other enemy
+    things (patrols, CAMs, SCANNERS...), then the things you hide in (plants, beds, pipes, the box...). The rest
+    after. The list is `LEGEND` in `dist/lab/sneakernet.html` (the help popup).
 
 ### THE RING from the seed, and the break room's machines (Greg, 2026-11-26; built the same day)
 - **THE RING varies now** (`floorRing(seed)`, its own draws). The three rings stay; the rest comes from the seed:
