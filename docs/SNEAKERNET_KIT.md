@@ -390,8 +390,15 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   - **TOUGH:** HEAVY HANDS I → TURNCOAT → HEAVY HANDS II; LOCKPICK → LONG ARM → DODGE; KNEE PADS → SPRINTER → DUCT
     RAT. BOUNCER needs HEAVY HANDS II, DODGE and DUCT RAT.
   - **Two or more wires in: you need all of them** (Greg). The mockup already works that way.
-  - **The augments are in the tree now,** as steps on the way (FADE, SHADOW, GLITCH, TAGGED, SABOTEUR, TURNCOAT...).
-    So reaching one unlocks it for your loadout? Open (they were "off the tree" before).
+  - **Decided (Greg, 2026-11-25): augments are bought on the tree,** steps on the way down. Buying one unlocks it for
+    your loadout.
+  - **Prices, weighted** (Greg): skills start at 10 and go up a little as you go down (10, 15, 20, 25, 30); augments
+    50 to 100 (50, then +10 a step); a capstone (nothing below it) about 100: STILL, WIRETAP, BOUNCER, ROOTKIT. TERM
+    packs price as skills; BASICS is free; GEAR LVL 2 is an auto unlock. The whole tree: about 1,500 REP. (The
+    mockup's prices are worked out from depth in Greg's wiring.)
+  - **Combos: cleared** (Greg). They exist, but mostly that's LONG ARM being strong: it goes with a lot. SABOTEUR with
+    REMOTE is dropped. The one kept, for fun: **STILL + BOUNCER** (stand still, unseen; they walk into you and drop).
+    The presets get the good pairs, maybe the medium ones, so there's a reason to unlock things yourself.
 - **GEAR LVL 2 is an auto unlock,** not a buy (Greg): it comes by itself once you have what it's wired to. QUIET:
   NIGHT EYES and KEYHOLE (the LOOP and ECHO trees). LOUD: DECOY LOOT and HEAVY HANDS II. Maybe by a level in a tree
   instead of particular nodes.
