@@ -1172,6 +1172,12 @@ each, in this order: each one leans on the ones before it.
     zooms), B THE HIVE (a honeycomb: the cells touching are the links), C THE CUBE (the map on top), D THE SHAFT (up a
     lift shaft, a tree on each wall, a floor per tier), E THE GLOBE (five lands, you at the pole). Each tree has its
     color and an icon (5 by 2 up close, one glyph far off: ∞ ◎ ⌘ ♦ »); links are dots, • lit.
+    `asxii_art/skilltree_web_v01.asxii.json`: A at its names zoom, for Greg to work on (links, nodes, icons layers).
+  - **Round 4 (Greg, 2026-11-27):** THE WEB looks too much like a leaf; other systems with five parts? He liked the org
+    chart and the network diagram ideas. `docs/mockups/skilltree_layouts_v4.html`, layouts only, drawn whole: A THE
+    ORG CHART (you the CEO, departments, the capstone the corner office), B THE NETWORK (you the router; switch, two
+    racks, a mainframe), C THE FLOOR PLAN (a wing per tree off the lobby, rooms down a corridor, doors open once
+    owned), D THE DIAL (a safe's dial, rings per tier), E THE STAR (a pentagram, its lines the links).
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).

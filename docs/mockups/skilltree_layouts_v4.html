@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNEAKERNET Skill Layouts v4</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* SNEAKERNET's skill tree, round 4 (Claude, 2026-11-27): layouts only, no screen round them. Greg: THE WEB looks too much
+   like a leaf; try other systems with five parts. He liked the org chart and the network diagram ideas. Here: A THE ORG
+   CHART, B THE NETWORK, C THE FLOOR PLAN, D THE DIAL, E THE STAR. Each is drawn whole, at full size, to judge the idea
+   before it's fit to the phone (docs/LAYOUT.md's 36 x 38 comes after). The tree and its colors are round 3's
+   (docs/mockups/skilltree_ui_v3.html). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --green: #58d68d;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+:focus-visible { outline: 2px solid var(--money); outline-offset: 2px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--accent); }
+h2 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h2 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 100ch; }
+.intro { margin: 0 0 20px; }
+.intro b, .opt p b { color: var(--bright); font-weight: 400; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 24px; }
+.tools button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+.opt { margin: 0 0 40px; }
+.opt p { color: var(--mid); font-size: 12px; }
+.board { overflow-x: auto; border: 1px solid var(--dim); padding: 12px; }
+.board pre { display: inline-block; margin: 0; padding: 0; font: 400 13px/1.15 var(--mono); cursor: pointer; white-space: pre; }
+.info { min-height: 1.45em; margin-top: 6px; font-size: 12px; color: var(--text); }
+.info b { color: var(--bright); }
+</style>
+</head>
+<body>
+<h1>SNEAKERNET <b>SKILL LAYOUTS</b> v4</h1>
+<div class="intro">
+  <p>Round 4: other systems with five parts, so the tree stops looking like a leaf. Layouts only, each drawn whole at
+  full size; fitting the chosen one to the phone comes next. Same tree as round 3, same colors and icons. <b>●</b>
+  owned, <b>○</b> can buy, <b>·</b> locked. A link is lit in its tree's color once both ends are owned.</p>
+  <p><b>Click a node</b> to pick it: its name and text show under the board (the dial and the star show codes). <b>Click
+  it again</b> to own it or give it back: no REP, no rules, it's for seeing the looks. The buttons set a few saves.</p>
+</div>
+<div class="tools"><button type="button" id="b-start">THE START (a few owned)</button><button type="button" id="b-none">NOTHING OWNED</button><button type="button" id="b-half">ABOUT HALF</button><button type="button" id="b-all">ALL OWNED</button></div>
+<div class="opt"><h2>A. THE ORG CHART <span>(the company)</span></h2><p>You're the CEO; the five trees are departments. The department head is the root, its two teams are the branches (each hire reports to the last), and both teams answer to the capstone, the <b>corner office</b>. Straight lines and right angles only, like an old intranet.</p><div class="board"><pre id="pa"></pre></div><div class="info" id="ia"></div></div>
+<div class="opt"><h2>B. THE NETWORK <span>(SNEAKERNET's own wiring)</span></h2><p>You're the router. Each tree is a cluster: its root is the <b>switch</b>, the branches are two <b>racks</b> of three units each (the first one nearest the switch), and both racks cable up to the capstone, the <b>mainframe</b>. Cables are double lines; three clusters above you, two below, the bottom ones upside down.</p><div class="board"><pre id="pb"></pre></div><div class="info" id="ib"></div></div>
+<div class="opt"><h2>C. THE FLOOR PLAN <span>(the office, from above)</span></h2><p>You come in the front door into the LOBBY, a long hall. Each tree is a wing off it: the root at the wing's mouth, a corridor up the middle, the branch rooms down either side (a door each, open once you own it), and the capstone room across the end. Three wings up, two down. Drawn in the game's own walls.</p><div class="board"><pre id="pc"></pre></div><div class="info" id="ic"></div></div>
+<div class="opt"><h2>D. THE DIAL <span>(the safe you're cracking)</span></h2><p>A safe's combination dial, from the front. The tiers are rings out from the knob in the middle (you); each tree is a fifth of the dial, its icon in the middle of it. The numbers run round the rim; the mark at the top is where the dial's set.</p><div class="board"><pre id="pd"></pre></div><div class="info" id="id"></div></div>
+<div class="opt"><h2>E. THE STAR <span>(a pentagram, drawn in dots)</span></h2><p>A five-pointed star. You're in the pentagon in the middle; each tree is a point: the root on the pentagon's edge, the branches up the point's two sides, the capstone at the tip. The star's own lines are the links.</p><div class="board"><pre id="pe"></pre></div><div class="info" id="ie"></div></div>
+<script>
+(() => {
+'use strict';
+// ---------- the tree (round 3's: docs/mockups/skilltree_ui_v3.html) ----------
+const css = getComputedStyle(document.documentElement), V = n => css.getPropertyValue('--' + n).trim();
+const C = {}; for (const k of ['bg', 'dim', 'mid', 'text', 'bright', 'accent', 'danger', 'money', 'rep', 'green']) C[k] = V(k);
+const NODES = {
+  loop: ['LOOP', 'LOP', 'skill', 'a CAM needs 3 turns on you for a good look, not 2.'],
+  coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
+  fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
+  boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
+  lowpro: ['LOW PROFILE', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
+  nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
+  still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
+  echo: ['ECHO', 'ECH', 'skill', 'the unseen floor shows as scrambled outlines, and patrols within 5 show through walls.'],
+  magpie: ['MAGPIE', 'MAG', 'skill', 'every LOOT CACHE on the floor shows when you arrive.'],
+  loading: ['LOADING SCREEN', 'LDS', 'aug', 'the floor wipes in as you arrive, and a stairs you\'ve seen is a live camera.'],
+  keyhole: ['KEYHOLE', 'KEY', 'skill', 'PEEK at a door: see the room behind it.'],
+  ears: ['PAGER', 'PGR', 'skill', 'anything that spawns, arrives or wakes up shows for a turn, wherever it is.'],
+  tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
+  ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
+  wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
+  tsec: ['TERM: SECURITY', 'SEC', 'term', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'],
+  root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
+  sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
+  tfac: ['TERM: FACILITIES', 'FAC', 'term', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'],
+  tadmin: ['TERM: ADMIN', 'ADM', 'term', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'],
+  glitch: ['GLITCH', 'GLT', 'aug', 'CAMs never see you. patrols still do.'],
+  rootkit: ['ROOTKIT', 'RKT', 'skill', 'every TERMINAL offers every command you own.'],
+  remote: ['REMOTE', 'RMT', 'aug', 'hack any TERMINAL you\'ve seen, from anywhere on the floor.'],
+  tough: ['TOUGH', 'TUF', 'skill', '+1 INT: you go in with 5, not 4.'],
+  hh1: ['HEAVY HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
+  turncoat: ['TURNCOAT', 'TRN', 'aug', 'every patrol you take down by hand gives you its UNIFORM.'],
+  hh2: ['HEAVY HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
+  lockpick: ['LOCKPICK', 'LCK', 'skill', 'open a locked door: 3 turns beside it.'],
+  longarm: ['LONG ARM', 'LNG', 'aug', 'take loot you can see from any distance. KNOCK from a distance too.'],
+  dodge: ['DODGE', 'DDG', 'skill', 'half the time, a grab or the SCANNER\'s beam misses you.'],
+  bouncer: ['BOUNCER', 'BNC', 'aug', 'a patrol that walks into you goes down instead.'],
+  headstart: ['HEAD START', 'HED', 'skill', 'the ALARM runs 50% longer before the reinforcements come.'],
+  kneepads: ['KNEE PADS', 'KNE', 'skill', 'a step in a duct costs 1 turn, not 2.'],
+  sprinter: ['SPRINTER', 'SPR', 'aug', 'every second step in a row is free.'],
+  decoy: ['DECOY LOOT', 'DCY', 'skill', 'take the payload: the ALARM waits a few turns before it starts.'],
+  knock: ['LOUD KNOCK', 'KNK', 'skill', 'your KNOCK carries farther: more of them come to look.'],
+  hsaug: ['SPAM', 'SPM', 'aug', 'fake @s all over the floor for 8 turns; they chase them. 40 turns to charge.'],
+  hsskill: ['DEADBOLT', 'DBT', 'skill', 'a door you close behind you takes them 5 turns to get through.'],
+  hscap: ['SOCK PUPPET', 'SOK', 'aug', 'swap places with the last one you knocked out, on any floor, even once it\'s up.'],
+};
+const TREES = [
+  { tab: 'LOOP', name: 'LOOP', root: 'loop', L: ['coolhead', 'fade', 'boxwalk'], R: ['lowpro', 'shadow', 'nighteyes'], cap: 'still' },
+  { tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap' },
+  { tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote' },
+  { tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer' },
+  { tab: 'EXIT', name: 'HEAD START', root: 'headstart', L: ['kneepads', 'sprinter', 'decoy'], R: ['knock', 'hsaug', 'hsskill'], cap: 'hscap' },
+];
+const INFO = {};
+for (const t of TREES) {
+  INFO[t.root] = { tree: t, tier: 0, needs: [] };
+  for (const B of [t.L, t.R]) B.forEach((id, k) => { INFO[id] = { tree: t, tier: k + 1, needs: [k ? B[k - 1] : t.root], side: B === t.L ? 'L' : 'R' }; });
+  INFO[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
+}
+for (const [id, n] of Object.entries(NODES)) {
+  const i = INFO[id]; i.id = id; i.name = n[0]; i.ab = n[1]; i.kind = n[2]; i.text = n[3];
+  i.cost = i.tier === 4 ? 100 : i.kind === 'aug' ? 70 : [10, 15, 20, 25][i.tier];
+}
+const IDS = Object.keys(INFO);
+const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK' };
+const treeIds = (t) => [t.root, ...t.L, ...t.R, t.cap];
+// round 3's colors and icons (skilltree_ui_v3.html TCOL, GLYPH, ICON)
+const TCOL = [C.accent, C.money, C.rep, C.danger, C.green];
+const GLYPH = ['∞', '◎', '⌘', '♦', '»'];
+const ICON = [['╭◉─◉╮', '╰─∞─╯'], ['╲ │ ╱', '─(◎)─'], ['┌>_─┐', '└┬─┬┘'], ['▄   ▄', '█▬▬▬█'], ['  ▄▟▙', '▀▀▀▀▀']];
+const kOf = (id) => TREES.indexOf(INFO[id].tree);
+
+// ---------- the save: what's owned (clicking toggles; no rules, it's for the looks) ----------
+const START = ['loop', 'coolhead', 'lowpro', 'fade', 'echo', 'ears', 'tough', 'hh1', 'lockpick'];
+const HALF = [...START, 'boxwalk', 'shadow', 'magpie', 'tagged', 'tsec', 'root', 'tadmin', 'sab', 'turncoat', 'longarm', 'headstart', 'kneepads', 'knock', 'sprinter'];
+let owned = new Set(START), sel = null;
+const has = (id) => owned.has(id);
+const canBuy = (id) => !has(id) && INFO[id].needs.every(has);
+const stateOf = (id) => has(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
+const alpha = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+const markOf = (id) => ({ own: '●', can: '○', lock: '·' })[stateOf(id)];
+// a node's text: owned, its tree's color, bold; can buy, bright; locked, mid
+const nodeCol = (id) => ({ own: TCOL[kOf(id)], can: C.bright, lock: C.mid })[stateOf(id)];
+// a link: lit (its tree's color) once both ends are owned; half when the far end can be bought; else faint
+const linkCol = (from, to, k) => (from ? has(from) && has(to) : has(to)) ? TCOL[k] : canBuy(to) ? alpha(TCOL[k], 0.55) : alpha(TCOL[k], 0.22);
+
+// ---------- the sheet: cells, backgrounds and click spots, drawn out as one <pre> ----------
+function Sheet() {
+  const cells = new Map(), bgs = new Map(), hits = new Map();
+  const sh = {
+    put(x, y, s, col, bold) { s = String(s); for (let i = 0; i < s.length; i++) if (s[i] !== ' ') cells.set((x + i) + ',' + y, { ch: s[i], col, bold }); },
+    clr(x, y, w, h = 1) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) cells.delete(xx + ',' + yy); },
+    bg(x, y, w, h, col) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) bgs.set(xx + ',' + yy, col); },
+    hit(x, y, w, h, id) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) hits.set(xx + ',' + yy, id); },
+    at: (x, y) => cells.get(x + ',' + y),
+    // a node: its mark, then its label, in its state's look; a click spot over both; the picked one underlined in gold
+    node(x, y, id, label, markFirst = true) {
+      const s = label == null ? INFO[id].name : label, full = markFirst ? markOf(id) + ' ' + s : s;
+      sh.clr(x, y, full.length);
+      if (markFirst) { sh.put(x, y, markOf(id), nodeCol(id), true); sh.put(x + 2, y, s, nodeCol(id), stateOf(id) !== 'lock'); }
+      else sh.put(x, y, s, nodeCol(id), stateOf(id) !== 'lock');
+      if (sel === id) sh.bg(x, y, full.length, 1, alpha(C.money, 0.25));
+      sh.hit(x, y, full.length, 1, id);
+      return full.length;
+    },
+    icon(x, y, k) { ICON[k].forEach((l, j) => { sh.clr(x, y + j, 5); sh.put(x, y + j, l, TCOL[k], true); }); },
+    html(pre) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const k of [...cells.keys(), ...bgs.keys()]) { const [x, y] = k.split(',').map(Number); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      const esc = (c) => c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
+      const out = [];
+      for (let y = y0; y <= y1; y++) {
+        let line = '', run = null, txt = '';
+        const flush = () => { if (!txt) return; line += run ? '<span style="' + run + '">' + txt + '</span>' : txt; txt = ''; };
+        for (let x = x0; x <= x1; x++) {
+          const c = cells.get(x + ',' + y), b = bgs.get(x + ',' + y);
+          const st = (c ? 'color:' + c.col + ';' + (c.bold ? 'font-weight:700;' : '') : '') + (b ? 'background:' + b + ';' : '');
+          if (st !== run) { flush(); run = st; }
+          txt += c ? esc(c.ch) : ' ';
+        }
+        flush(); out.push(line);
+      }
+      pre.innerHTML = out.join('\n');
+      pre.dataset.x0 = x0; pre.dataset.y0 = y0; pre.dataset.w = x1 - x0 + 1; pre.dataset.h = y1 - y0 + 1;
+      pre._hits = hits;
+    },
+  };
+  return sh;
+}
+// walls and wiring in box lines: each cell keeps which ways it joins (up 1, right 2, down 4, left 8), then gets the
+// character for that, so crossings and tees come out right however the boxes overlap
+const JOIN = { 1: '│', 4: '│', 5: '│', 2: '─', 8: '─', 10: '─', 3: '└', 6: '┌', 12: '┐', 9: '┘', 7: '├', 13: '┤', 14: '┬', 11: '┴', 15: '┼' };
+function Lines() {
+  const bits = new Map(), cols = new Map(), gaps = new Set();
+  const add = (x, y, b, col) => { const k = x + ',' + y; bits.set(k, (bits.get(k) || 0) | b); if (col) cols.set(k, col); };
+  const L = {
+    h(x1, x2, y, col) { for (let x = x1; x <= x2; x++) add(x, y, (x > x1 ? 8 : 0) | (x < x2 ? 2 : 0), col); },
+    v(x, y1, y2, col) { for (let y = y1; y <= y2; y++) add(x, y, (y > y1 ? 1 : 0) | (y < y2 ? 4 : 0), col); },
+    box(x1, y1, x2, y2, col) { L.h(x1, x2, y1, col); L.h(x1, x2, y2, col); L.v(x1, y1, y2, col); L.v(x2, y1, y2, col); },
+    gap(x, y, w = 1) { for (let i = 0; i < w; i++) gaps.add((x + i) + ',' + y); },
+    color(x, y, col) { cols.set(x + ',' + y, col); },
+    draw(sh, col0) {
+      for (const [k, b0] of bits) {
+        if (gaps.has(k)) continue;
+        const [x, y] = k.split(',').map(Number), open = (xx, yy) => !gaps.has(xx + ',' + yy);
+        if (sh.at(x, y)) continue;   // (text already there wins: a label on a box's edge, a mark on a line)
+        const b = b0 & ((open(x, y - 1) ? 1 : 0) | (open(x + 1, y) ? 2 : 0) | (open(x, y + 1) ? 4 : 0) | (open(x - 1, y) ? 8 : 0));   // (a side into a gap, a door, drops)
+        sh.put(x, y, JOIN[b] || JOIN[b0] || '·', cols.get(k) || col0);
+      }
+    },
+  };
+  return L;
+}
+// a dotted link between two cells: a dot every row, every other column (a cell is about twice as tall as it's wide)
+function dots(sh, x1, y1, x2, y2, col, ch = '·') {
+  const n = Math.max(Math.ceil(Math.abs(x2 - x1) / 2), Math.abs(y2 - y1));
+  for (let s = 1; s < n; s++) { const x = Math.round(x1 + (x2 - x1) * s / n), y = Math.round(y1 + (y2 - y1) * s / n); if (!sh.at(x, y)) sh.put(x, y, ch, col); }
+}
+const lit = (from, to) => from ? has(from) && has(to) : has(to);
+
+// ---------- A. THE ORG CHART ----------
+// Each department: its head's box (the root, with the tree's icon), then a tree of reports under it, each indented
+// 2 from the one it answers to: the L team, then the R team. A bracket down the right gathers both teams' last hires
+// into the corner office (the capstone) at the bottom. The CEO's box on top, a bus line along to each department.
+function drawOrg() {
+  const sh = Sheet(), L = Lines(), heads = [];
+  let x0 = 0;
+  TREES.forEach((t, k) => {
+    const col = TCOL[k];
+    // (the last hires' marks sit at x0 + 9, their names from x0 + 11: lend / rend are where the names end)
+    const lend = 10 + INFO[t.L[2]].name.length, rend = 10 + INFO[t.R[2]].name.length, bx = x0 + Math.max(lend, rend) + 4;
+    const w = Math.max(24, bx - x0 + 1), cx = x0 + 11;
+    heads.push(cx);
+    // the head's box: the department (and how many of 8 you own), the root under it
+    L.box(x0, 4, x0 + 23, 7, alpha(col, 0.8));
+    sh.icon(x0 + 1, 5, k);
+    sh.put(x0 + 7, 5, t.name, col, true); sh.put(x0 + 8 + t.name.length, 5, '· ' + treeIds(t).filter(has).length + '/8', alpha(col, 0.7));
+    sh.node(x0 + 7, 6, t.root);
+    // the reports: L at rows 8-10, R at 11-13, each a └─ (├─ for the first, the trunk goes on to R)
+    const tx = x0 + 3;
+    L.v(tx, 7, 11, linkCol(t.root, t.R[0], k)); L.h(tx, tx + 1, 8, linkCol(t.root, t.L[0], k)); L.h(tx, tx + 1, 11, linkCol(t.root, t.R[0], k));
+    [[t.L, 8], [t.R, 11]].forEach(([B, y]) => B.forEach((id, j) => {
+      const x = tx + 2 + 2 * j;   // (its mark)
+      if (j) { L.v(x - 2, y + j - 1, y + j, linkCol(B[j - 1], id, k)); L.h(x - 2, x - 1, y + j, linkCol(B[j - 1], id, k)); }
+      sh.node(x, y + j, id);
+    }));
+    // the bracket: both teams' last hires, down to the corner office
+    const lc = linkCol(t.L[2], t.cap, k), rc = linkCol(t.R[2], t.cap, k);
+    L.h(x0 + lend + 2, bx, 10, lc); L.v(bx, 10, 13, lc); L.h(x0 + rend + 2, bx, 13, rc); L.v(bx, 13, 15, rc);
+    const cw = sh.node(tx + 2, 15, t.cap); sh.put(tx + 4, 16, 'the corner office', C.dim);
+    L.h(tx + 3 + cw, bx, 15, rc);
+    x0 += w + 4;
+  });
+  // the CEO: you, and the bus line along to the departments
+  const mid = Math.round((heads[0] + heads[4]) / 2);
+  L.box(mid - 11, 0, mid + 11, 2, C.mid);
+  sh.put(mid - 8, 1, '@  Y O U  ·  C E O', C.bright, true);
+  L.v(mid, 2, 3, C.mid); L.h(heads[0], heads[4], 3, C.mid);
+  heads.forEach((x, k) => L.v(x, 3, 4, linkCol(null, TREES[k].root, k)));
+  L.draw(sh, C.mid);
+  return sh;
+}
+
+// ---------- B. THE NETWORK ----------
+// A cluster per tree, 47 across: the mainframe (the capstone) across the top, two racks under it (the branches, three
+// units each, the first nearest the switch), and the switch (the root) under them, with an uplink down to you. The
+// bottom clusters are upside down, so every uplink points at the router in the middle.
+const CORNER2 = { '1,0>0,1': '╗', '1,0>0,-1': '╝', '-1,0>0,1': '╔', '-1,0>0,-1': '╚', '0,1>1,0': '╚', '0,1>-1,0': '╝', '0,-1>1,0': '╔', '0,-1>-1,0': '╗' };
+function cable(sh, pts, col) {   // a double line through the points (straight legs only), corners turned
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [qx, qy] = pts[i + 1], dx = Math.sign(qx - px), dy = Math.sign(qy - py), n = Math.abs(qx - px) + Math.abs(qy - py);
+    for (let s = i ? 1 : 0; s <= n; s++) out.push({ x: px + dx * s, y: py + dy * s, d: [dx, dy], end: s === n });
+  }
+  out.forEach((c, j) => { const nx = out[j + 1]; sh.put(c.x, c.y, c.end && nx ? CORNER2[c.d.join(',') + '>' + nx.d.join(',')] || '═' : c.d[0] ? '═' : '║', col); });
+}
+const RW = 24;   // (a rack's width: TERM: FACILITIES and its cost)
+const NB = (s) => s.replace(/ /g, ' ');   // (a label's spaces as no-break ones: they hold their cells, so a box's edge doesn't run through them)
+function cluster(sh, L, k, cx, y0, flip) {
+  const t = TREES[k], col = TCOL[k], Y = (r) => flip ? y0 + 12 - r : y0 + r, box = alpha(col, 0.75);
+  const rack = [[t.L, cx - 3 - RW], [t.R, cx + 4]];
+  // cables first, under the boxes: switch to each rack, each rack to the mainframe
+  rack.forEach(([B, x]) => {
+    const rx = x + RW / 2;
+    cable(sh, [[rx, Y(9)], [rx, Y(9)]], linkCol(t.root, B[0], k));
+    cable(sh, [[rx, Y(3)], [rx, Y(3)]], linkCol(B[2], t.cap, k));
+  });
+  // the mainframe (rows 0-2) and the switch (rows 10-12), each with its label on its outer edge
+  for (const [id, r, label] of [[t.cap, 0, 'MAINFRAME'], [t.root, 10, 'SWITCH · ' + t.name]]) {
+    const top = Math.min(Y(r), Y(r + 2));
+    L.box(cx - 20, top, cx + 20, top + 2, box);
+    sh.put(cx - 18, (r === 0) !== flip ? top : top + 2, NB(' ' + label + ' '), alpha(col, 0.9), r === 10);
+    sh.node(cx - 17, top + 1, id); if (!has(id)) { const c = String(INFO[id].cost); sh.put(cx + 18 - c.length, top + 1, c, C.money); }
+  }
+  // the racks (rows 4-8): three units, the first nearest the switch
+  rack.forEach(([B, x], j) => {
+    const top = Math.min(Y(4), Y(8));
+    L.box(x, top, x + RW - 1, top + 4, box);
+    sh.put(x + 2, flip ? top + 4 : top, NB(' ' + t.tab + '-' + 'AB'[j] + ' '), alpha(col, 0.9));
+    B.forEach((id, u) => { const y = Y(7 - u); sh.node(x + 2, y, id); if (!has(id)) { const c = String(INFO[id].cost); sh.put(x + RW - 1 - c.length, y, c, alpha(C.money, 0.8)); } });
+  });
+  // the icon between the racks, how many of 8 you own under it
+  const iy = Math.min(Y(5), Y(6)); sh.icon(cx - 2, iy, k);
+  sh.put(cx - 1, iy + 2, treeIds(t).filter(has).length + '/8', alpha(col, 0.8));
+}
+function drawNet() {
+  const sh = Sheet(), L = Lines(), P = 2 * RW + 12;   // (P: one cluster to the next; even, so the bottom two land on whole cells)
+  const MID = 30 + P, SPOT = [[30, 0, false], [MID, 0, false], [30 + 2 * P, 0, false], [MID - P / 2, 23, true], [MID + P / 2, 23, true]];
+  const RX0 = MID - 11, RX1 = MID + 11, RY = 16;   // the router: rows 16-20
+  // uplinks: down (or up) from each switch, then along into the router's side (the middle one straight in)
+  SPOT.forEach(([cx, y0, flip], k) => {
+    const col = linkCol(null, TREES[k].root, k), y = flip ? y0 - 1 : y0 + 13, row = flip ? RY + 3 : RY + 1;
+    if (cx === MID) cable(sh, [[cx, y], [cx, RY - 1]], col);
+    else cable(sh, [[cx, y], [cx, row], [cx < MID ? RX0 - 1 : RX1 + 1, row]], col);
+  });
+  SPOT.forEach(([cx, y0, flip], k) => cluster(sh, L, k, cx, y0, flip));
+  L.draw(sh, C.mid);
+  // the router: you (double walls, like the cables)
+  const W = RX1 - RX0;
+  sh.put(RX0, RY, '╔' + '═'.repeat(W - 1) + '╗', C.bright); sh.put(RX0, RY + 4, '╚' + '═'.repeat(W - 1) + '╝', C.bright);
+  for (let y = RY + 1; y < RY + 4; y++) { sh.put(RX0, y, '║', C.bright); sh.put(RX1, y, '║', C.bright); }
+  sh.put(RX0 + 6, RY + 1, '@  Y O U', C.bright, true); sh.put(RX0 + 4, RY + 2, 'THE  ROUTER', C.mid); sh.put(RX0 + 3, RY + 3, '· · · · · · ·', C.accent);
+  return sh;
+}
+
+// ---------- C. THE FLOOR PLAN ----------
+// A wing is 35 across: a room 15 wide each side (walls shared), a corridor 5 wide up the middle, rooms 4 rows apart.
+// Up wings sit on the hall's top wall, down wings on its bottom one; each tier's rooms further from the hall. A room's
+// door is on the corridor wall, open (a gap) once you own it. The capstone room spans the wing's far end.
+const wrapName = (s, w) => { if (s.length <= w) return [s]; const i = s.lastIndexOf(' ', w); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s.slice(0, w), s.slice(w)]; };
+function room(sh, L, x1, y1, x2, y2, id, k, doorX, doorY) {
+  const st = stateOf(id), col = TCOL[k];
+  L.box(x1, y1, x2, y2);
+  sh.bg(x1 + 1, y1 + 1, x2 - x1 - 1, y2 - y1 - 1, alpha(col, st === 'own' ? 0.22 : st === 'can' ? 0.08 : 0.02));
+  const lines = wrapName(INFO[id].name, x2 - x1 - 4);
+  sh.node(x1 + 2, y1 + 1, id, lines[0]);
+  if (lines[1]) { sh.put(x1 + 4, y1 + 2, lines[1], nodeCol(id), st !== 'lock'); sh.hit(x1 + 4, y1 + 2, lines[1].length, 1, id); }
+  const foot = st === 'own' ? 'OWN' : INFO[id].cost + ' REP'; sh.put(x2 - 1 - foot.length, y2 - 1, foot, st === 'own' ? alpha(col, 0.8) : st === 'can' ? C.money : C.dim);
+  // the door: open once it's yours; else a dashed one, in the look of the link into it
+  if (st === 'own') L.gap(doorX, doorY); else L.color(doorX, doorY, linkCol(INFO[id].needs[0], id, k));
+  return [doorX, doorY, st];
+}
+function drawPlan() {
+  const sh = Sheet(), L = Lines(), HY = 18, doors = [];   // (the hall's walls on rows 18 and 22)
+  const WINGS = [[0, -1], [40, -1], [80, -1], [20, 1], [60, 1]];   // (x of each wing's left wall, and which way it goes)
+  const HX0 = -6, HX1 = 120;
+  L.h(HX0, HX1, HY, null); L.h(HX0, HX1, HY + 4, null); L.v(HX0, HY, HY + 4, null); L.v(HX1, HY, HY + 4, null);
+  L.gap(HX0, HY + 2);   // (the front door)
+  WINGS.forEach(([x0, dir], k) => {
+    const t = TREES[k], col = TCOL[k], base = dir < 0 ? HY : HY + 4, Yr = (j) => base + dir * 4 * j;   // (the wall between tier j and j + 1)
+    const cxL = x0 + 15, cxR = x0 + 19, ccx = x0 + 17;   // (the corridor's inside, and its middle)
+    for (let j = 1; j <= 3; j++) {
+      const a = Math.min(Yr(j - 1), Yr(j)), b = Math.max(Yr(j - 1), Yr(j));
+      doors.push(room(sh, L, x0, a, x0 + 14, b, t.L[j - 1], k, x0 + 14, a + 2));
+      doors.push(room(sh, L, x0 + 20, a, x0 + 34, b, t.R[j - 1], k, x0 + 20, a + 2));
+    }
+    // the corridor: a faint floor; the root at its mouth, the icon halfway up
+    const ya = Math.min(Yr(0), Yr(3)), yb = Math.max(Yr(0), Yr(3));
+    sh.bg(cxL, ya + 1, 5, yb - ya - 1, alpha(col, 0.06));
+    for (let y = ya + 1; y < yb; y++) for (let x = cxL + (y % 2); x <= cxR; x += 2) sh.put(x, y, '·', alpha(col, 0.18));
+    L.gap(cxL, base, 5);   // (the wing opens onto the hall)
+    const ry = base + dir * 1, iy = Yr(dir < 0 ? 2 : 1) + (dir < 0 ? 1 : 1);
+    sh.clr(cxL - 0, ry, 5); sh.node(cxL, ry, t.root, INFO[t.root].ab);
+    sh.icon(cxL, iy, k);
+    // the capstone room across the far end, its door from the corridor
+    const ca = Math.min(Yr(3), Yr(4)), cb = Math.max(Yr(3), Yr(4));
+    doors.push(room(sh, L, x0, ca, x0 + 34, cb, t.cap, k, ccx, dir < 0 ? cb : ca));
+    sh.put(x0 + 16, ca + 1, 'the corner office', C.dim);
+    // the wing's name on the hall floor, by its mouth
+    const s = t.name + ' WING', ny = dir < 0 ? HY + 1 : HY + 3; sh.put(ccx - Math.floor(s.length / 2), ny, s, alpha(col, 0.85), true);
+  });
+  L.draw(sh, C.mid);
+  // closed doors: a dashed one (Lines drew a wall there; this marks it)
+  for (const [x, y, st] of doors) if (st !== 'own') { const c = sh.at(x, y); if (c) sh.put(x, y, c.ch === '─' ? '╌' : '╎', c.col); }
+  sh.put(HX0 - 7, HY + 2, '@ YOU ►', C.bright, true);
+  sh.put(HX0 + 2, HY + 2, 'THE LOBBY', C.mid);
+  return sh;
+}
+
+// ---------- D. THE DIAL ----------
+// Rings out from the knob, one per tier (rows 4, 8, 12, 16, 20 out; across, about twice that). Each tree is a fifth of
+// the dial: the root and capstone on its middle line, the branches either side, about 9 cells apart on every ring.
+// Faint rings and spokes between the trees, the rim with its numbers. Codes on the dial; a click shows the name.
+const XS = 2.1, RING = [4, 8, 12, 16, 20];
+const polar = (r, deg) => [Math.round(Math.cos(deg * Math.PI / 180) * r * XS), Math.round(Math.sin(deg * Math.PI / 180) * r)];
+function ring(sh, r, col, step, ch = '·') { const n = Math.round(r * 2 * Math.PI * 1.4); for (let s = 0; s < n; s += step) { const [x, y] = polar(r, s / n * 360); if (!sh.at(x, y)) sh.put(x, y, ch, col); } }
+// a node by its point: its mark there, its code beside (dx: which way, -1 left, 1 right; 0 above or below by dy)
+function pin(sh, x, y, id, dx, dy) {
+  const s = INFO[id].ab;
+  sh.clr(x, y, 1); sh.put(x, y, markOf(id), nodeCol(id), true); sh.hit(x, y, 1, 1, id);
+  if (sel === id) sh.bg(x, y, 1, 1, alpha(C.money, 0.35));
+  const lx = dx > 0 ? x + 2 : dx < 0 ? x - 1 - s.length : x - 1, ly = dx ? y : y + dy;
+  sh.node(lx, ly, id, s, false);
+}
+function drawDial() {
+  const sh = Sheet(), ang = (k) => -90 + k * 72, side = (r) => 220 / (r * XS);   // (a branch's angle off the middle, in degrees)
+  const at = (id) => { const i = INFO[id], r = RING[i.tier]; return ang(kOf(id)) + (i.side === 'L' ? -side(r) : i.side === 'R' ? side(r) : 0); };
+  const spot = (id) => polar(RING[INFO[id].tier], at(id));
+  // the face, under everything: faint rings, spokes between the trees, the rim and its numbers
+  RING.forEach((r) => ring(sh, r, '#1a2e2b', 4));
+  for (let k = 0; k < 5; k++) for (let r = 3; r <= 21.5; r += 1) { const [x, y] = polar(r, ang(k) + 36); if (!sh.at(x, y)) sh.put(x, y, '·', '#24403b'); }
+  ring(sh, 23, C.mid, 1, '•');
+  for (let n = 0; n < 100; n += 5) { const [x, y] = polar(25, -90 + n * 3.6), s = String(n); sh.put(x - Math.floor(s.length / 2), y, s, n % 10 ? C.dim : C.mid); }
+  sh.put(0, -27, '▼', C.money, true);
+  // links: dotted, along each branch
+  TREES.forEach((t, k) => {
+    for (const id of treeIds(t)) for (const n of INFO[id].needs) { const [ax, ay] = spot(n), [bx, by] = spot(id); dots(sh, ax, ay, bx, by, linkCol(n, id, k), lit(n, id) ? '•' : '·'); }
+  });
+  // the nodes, their codes set off to the outside of the branch (the root's and capstone's on the middle line)
+  TREES.forEach((t, k) => {
+    for (const id of treeIds(t)) {
+      const i = INFO[id], [x, y] = spot(id), a = at(id) * Math.PI / 180;
+      const off = i.side === 'L' ? -1 : i.side === 'R' ? 1 : 0, nx = -Math.sin(a) * off, ny = Math.cos(a) * off;   // (the way away from the middle line)
+      if (!off) pin(sh, x, y, id, Math.abs(Math.cos(a)) > 0.5 ? Math.sign(Math.cos(a)) : 0, Math.sign(Math.sin(a)) || 1);
+      else pin(sh, x, y, id, Math.abs(nx) > 0.5 ? Math.sign(nx) : 0, Math.sign(ny) || 1);
+    }
+    const [ix, iy] = polar(10, ang(k)), s = t.name;
+    sh.icon(ix - 2, iy - 1, k);
+    sh.clr(ix - Math.floor(s.length / 2), iy + 1, s.length); sh.put(ix - Math.floor(s.length / 2), iy + 1, s, alpha(TCOL[k], 0.9), true);
+  });
+  // the knob: you
+  sh.clr(-5, -1, 11, 3);
+  sh.put(-4, -1, '╭───────╮', C.mid); sh.put(-4, 0, '│ ( @ ) │', C.bright, true); sh.put(-4, 1, '╰───────╯', C.mid);
+  return sh;
+}
+
+// ---------- E. THE STAR ----------
+// A pentagram: the tips 20 rows out, the pentagon inside it 7.6. Point k: its tip at the tree's angle, its base the
+// pentagon's edge between the corners either side. The root's on that edge, the branches a quarter, a half and three
+// quarters up the point's two sides, the capstone at the tip. The star's own lines are the links, dotted, each stretch
+// lit in its tree's color once both its ends are owned. Codes, set off to the outside; a click shows the name.
+function drawStar() {
+  const sh = Sheet(), R = 20, RI = R * 0.382, ang = (k) => -90 + k * 72;
+  const lerp = (a, b, f) => [Math.round(a[0] + (b[0] - a[0]) * f), Math.round(a[1] + (b[1] - a[1]) * f)];
+  const tip = (k) => polar(R, ang(k)), inner = (k, s) => polar(RI, ang(k) + s * 36);   // (s: -1 the corner left of point k, +1 right)
+  const spots = {};
+  TREES.forEach((t, k) => {
+    const T = tip(k), A = inner(k, -1), B = inner(k, 1);
+    spots[t.root] = lerp(A, B, 0.5); spots[t.cap] = T;
+    t.L.forEach((id, j) => { spots[id] = lerp(A, T, 0.25 + 0.25 * j); }); t.R.forEach((id, j) => { spots[id] = lerp(B, T, 0.25 + 0.25 * j); });
+  });
+  // the lines: each point's sides in four stretches, its base in two (the root out to each corner)
+  TREES.forEach((t, k) => {
+    const P = spots;
+    for (const [Bn, C0] of [[t.L, inner(k, -1)], [t.R, inner(k, 1)]]) {
+      const seg = (a, b, from, to) => dots(sh, a[0], a[1], b[0], b[1], linkCol(from, to, k), lit(from, to) ? '•' : '·');
+      seg(P[t.root], C0, t.root, Bn[0]); seg(C0, P[Bn[0]], t.root, Bn[0]); sh.put(C0[0], C0[1], lit(t.root, Bn[0]) ? '•' : '·', linkCol(t.root, Bn[0], k));
+      seg(P[Bn[0]], P[Bn[1]], Bn[0], Bn[1]); seg(P[Bn[1]], P[Bn[2]], Bn[1], Bn[2]); seg(P[Bn[2]], P[t.cap], Bn[2], t.cap);
+    }
+  });
+  // the nodes: the branches' codes off the outside of their side, the root's in toward you, the capstone's past the tip
+  TREES.forEach((t, k) => {
+    const a = ang(k) * Math.PI / 180, d = [Math.cos(a), Math.sin(a)];
+    for (const id of treeIds(t)) {
+      const i = INFO[id], [x, y] = spots[id];
+      const n = i.side === 'L' ? [d[1], -d[0]] : i.side === 'R' ? [-d[1], d[0]] : i.tier === 0 ? [-d[0], -d[1]] : d;
+      pin(sh, x, y, id, Math.abs(n[0]) > 0.5 ? Math.sign(n[0]) : 0, Math.sign(n[1]) || 1);
+    }
+    const [ix, iy] = lerp(polar(RI, ang(k)), tip(k), 0.3), s = t.name;
+    sh.icon(ix - 2, iy - 1, k);
+    sh.clr(ix - Math.floor(s.length / 2), iy + 1, s.length); sh.put(ix - Math.floor(s.length / 2), iy + 1, s, alpha(TCOL[k], 0.9), true);
+  });
+  sh.clr(-1, 0, 3); sh.put(-1, 0, '(@)', C.bright, true);
+  return sh;
+}
+
+
+// ---------- the boards ----------
+const BOARDS = [['pa', 'ia', drawOrg], ['pb', 'ib', drawNet], ['pc', 'ic', drawPlan], ['pd', 'id', drawDial], ['pe', 'ie', drawStar]];
+function info(el, id) { if (!id) { el.textContent = ''; return; } const i = INFO[id]; el.innerHTML = '<b>' + i.name + '</b> · ' + KIND[i.kind] + ' · ' + i.tree.name + (i.tier === 4 ? ' · CAPSTONE' : '') + ' · ' + i.cost + ' REP · ' + (has(id) ? 'owned' : canBuy(id) ? 'can buy' : 'locked') + ': ' + i.text; }
+function drawAll() { for (const [p, inf, fn] of BOARDS) { fn().html(document.getElementById(p)); info(document.getElementById(inf), sel); } }
+for (const [p] of BOARDS) {
+  const pre = document.getElementById(p);
+  pre.addEventListener('click', (e) => {
+    const r = pre.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / (r.width / +pre.dataset.w)) + +pre.dataset.x0, y = Math.floor((e.clientY - r.top) / (r.height / +pre.dataset.h)) + +pre.dataset.y0;
+    const id = pre._hits.get(x + ',' + y); if (!id) return;
+    if (sel === id) { if (has(id)) owned.delete(id); else owned.add(id); } else sel = id;
+    drawAll();
+  });
+}
+const set = (ids) => () => { owned = new Set(ids); drawAll(); };
+document.getElementById('b-start').onclick = set(START); document.getElementById('b-none').onclick = set([]);
+document.getElementById('b-half').onclick = set(HALF); document.getElementById('b-all').onclick = set(IDS);
+drawAll();
+document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+</body>
+</html>
