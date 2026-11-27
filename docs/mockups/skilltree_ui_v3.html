@@ -388,7 +388,7 @@ const midText = (a, y, s, col) => a.put(Math.floor((W - s.length) / 2), y, s, co
 // zooms, each its own sheet: one cell a node (the whole web on one screen), codes, names. The links are dots in the
 // tree's color, so they can't jag. A zoom keeps the middle of the view where it was.
 const SHAPE = [[1.3, 0], [2.2, 0.95], [3.1, 1.15], [4.0, 0.95], [4.9, 0]];   // (each tier: out from you, off to the side)
-const ZOOM_A = [{ sx: 3.4, sy: 2 }, { sx: 6.4, sy: 3.4 }, { sx: 9.6, sy: 4.6 }];
+const ZOOM_A = [{ sx: 3.4, sy: 2 }, { sx: 6.4, sy: 3.4 }, { sx: 12.5, sy: 5.2 }];
 const oA = { z: 1 };
 function webAt(r, side, k, z) {
   const ang = -Math.PI / 2 + k * (Math.PI * 2 / 5), Z = ZOOM_A[z];
