@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNEAKERNET Skill Drum v6</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* SNEAKERNET's skill tree, round 6 (Claude, 2026-11-27, from Greg's notes on round 5, docs/mockups/skilltree_dial_v5.html):
+   Greg picked C THE DRUM, turned round: the capstone at the bottom, the root at the top, and the trees' buttons up top
+   too. The buttons are now the trees' names, which are their roots' names: the tree you're on isn't in the list, its
+   root drops out of it into place at the top of the tree (and goes back up as you turn off it). Every node in a tree
+   takes the tree's color; the rarity colors are gone. Shorter roots: TERM: SECURITY is SECURITY, HEAD START is QUICK.
+   The tree, the save and the sheet are round 3's (docs/mockups/skilltree_ui_v3.html). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --green: #58d68d;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+:focus-visible { outline: 2px solid var(--money); outline-offset: 2px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--accent); }
+h2 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h2 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 95ch; }
+.intro { margin: 0 0 28px; }
+.intro b { color: var(--bright); }
+.row { display: flex; flex-wrap: wrap; gap: 28px; }
+.opt { width: 390px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.opt p { font-size: 12px; color: var(--mid); }
+.opt p b { color: var(--text); font-weight: 400; }
+.phone { position: relative; width: 390px; max-width: 100%; height: 780px; border: 1px solid var(--dim); background: var(--bg); overflow: hidden; touch-action: none; user-select: none; }
+.phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tools { display: flex; gap: 8px; align-items: center; margin: 0 0 20px; }
+.tools button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>SNEAKERNET <b>SKILL DRUM</b> v6</h1>
+<div class="intro">
+  <p>Round 6, from Greg's notes on round 5 (<b>docs/mockups/skilltree_dial_v5.html</b>): THE DRUM, turned round. The
+  root's at the top, the capstone at the bottom. The other trees are listed across the top by name (a tree's name is
+  its root's), in dial order either side of the gap where yours was. Turn the drum and the tree's root goes back up
+  into the list as the next one's root drops out of it into place.</p>
+  <p>Every node is its tree's color: owned, filled; can buy, bright; locked, dim. <b>Drag sideways</b> to turn it (it
+  locks onto a tree when you let go), or <b>tap a name</b> to spin there. Tap a node to see it, then BUY.</p>
+</div>
+<div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
+<div class="row">
+  <div class="opt"><h2>THE DRUM <span>(turned round)</span></h2><p>Root at the top, under the list it came from; capstone at the bottom.</p><div class="phone" id="pa"><canvas></canvas></div></div>
+</div>
+<script>
+(() => {
+'use strict';
+// ---------- the tree (round 1's: docs/mockups/sneakernet_tree.html, SYMMETRIC; texts brought up to the demo's) ----------
+const css = getComputedStyle(document.documentElement), V = n => css.getPropertyValue('--' + n).trim();
+const C = {}; for (const k of ['bg', 'dim', 'mid', 'text', 'bright', 'accent', 'danger', 'money', 'rep', 'green']) C[k] = V(k);
+// rarity chips: [text, background], the game's (dist/data/palettes.js chips; docs/mockups/deck_v4.html)
+const RAR = { rare: ['#0b2a55', '#7fb6ff'], epic: ['#2d0a4e', '#c99bff'], legendary: ['#4a1300', '#ff8a4a'] };
+const NODES = {
+  loop: ['LOOP', 'LOP', 'skill', 'a CAM needs 3 turns on you for a good look, not 2.'],
+  coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
+  fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
+  boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
+  lowpro: ['LOW PROFILE', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
+  nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
+  still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
+  echo: ['ECHO', 'ECH', 'skill', 'the unseen floor shows as scrambled outlines, and patrols within 5 show through walls.'],
+  magpie: ['MAGPIE', 'MAG', 'skill', 'every LOOT CACHE on the floor shows when you arrive.'],
+  loading: ['LOADING SCREEN', 'LDS', 'aug', 'the floor wipes in as you arrive, and a stairs you\'ve seen is a live camera.'],
+  keyhole: ['KEYHOLE', 'KEY', 'skill', 'PEEK at a door: see the room behind it.'],
+  ears: ['PAGER', 'PGR', 'skill', 'anything that spawns, arrives or wakes up shows for a turn, wherever it is.'],
+  tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
+  ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
+  wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
+  tsec: ['SECURITY', 'SEC', 'term', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'],
+  root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
+  sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
+  tfac: ['TERM: FACILITIES', 'FAC', 'term', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'],
+  tadmin: ['TERM: ADMIN', 'ADM', 'term', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'],
+  glitch: ['GLITCH', 'GLT', 'aug', 'CAMs never see you. patrols still do.'],
+  rootkit: ['ROOTKIT', 'RKT', 'skill', 'every TERMINAL offers every command you own.'],
+  remote: ['REMOTE', 'RMT', 'aug', 'hack any TERMINAL you\'ve seen, from anywhere on the floor.'],
+  tough: ['TOUGH', 'TUF', 'skill', '+1 INT: you go in with 5, not 4.'],
+  hh1: ['HEAVY HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
+  turncoat: ['TURNCOAT', 'TRN', 'aug', 'every patrol you take down by hand gives you its UNIFORM.'],
+  hh2: ['HEAVY HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
+  lockpick: ['LOCKPICK', 'LCK', 'skill', 'open a locked door: 3 turns beside it.'],
+  longarm: ['LONG ARM', 'LNG', 'aug', 'take loot you can see from any distance. KNOCK from a distance too.'],
+  dodge: ['DODGE', 'DDG', 'skill', 'half the time, a grab or the SCANNER\'s beam misses you.'],
+  bouncer: ['BOUNCER', 'BNC', 'aug', 'a patrol that walks into you goes down instead.'],
+  headstart: ['QUICK', 'QIK', 'skill', 'the ALARM runs 50% longer before the reinforcements come.'],
+  kneepads: ['KNEE PADS', 'KNE', 'skill', 'a step in a duct costs 1 turn, not 2.'],
+  sprinter: ['SPRINTER', 'SPR', 'aug', 'every second step in a row is free.'],
+  decoy: ['DECOY LOOT', 'DCY', 'skill', 'take the payload: the ALARM waits a few turns before it starts.'],
+  knock: ['LOUD KNOCK', 'KNK', 'skill', 'your KNOCK carries farther: more of them come to look.'],
+  hsaug: ['SPAM', 'SPM', 'aug', 'fake @s all over the floor for 8 turns; they chase them. 40 turns to charge.'],
+  hsskill: ['DEADBOLT', 'DBT', 'skill', 'a door you close behind you takes them 5 turns to get through.'],
+  hscap: ['SOCK PUPPET', 'SOK', 'aug', 'swap places with the last one you knocked out, on any floor, even once it\'s up.'],
+};
+const TREES = [
+  { id: 'loop', tab: 'LOOP', name: 'LOOP', root: 'loop', L: ['coolhead', 'fade', 'boxwalk'], R: ['lowpro', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },
+  { id: 'echo', tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap', gear: 'FLEA', gear2: 'BUG' },
+  { id: 'sec', tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
+  { id: 'tough', tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer', gear: 'DARTS, BLINDER', gear2: 'DRILL, CHARGE' },
+  { id: 'exit', tab: 'EXIT', name: 'QUICK', root: 'headstart', L: ['kneepads', 'sprinter', 'decoy'], R: ['knock', 'hsaug', 'hsskill'], cap: 'hscap', gear: 'ADRENALINE, GRAPPLE', gear2: 'ROPE, LAG' },
+];
+const INFO = {};
+for (const t of TREES) {
+  INFO[t.root] = { tree: t, tier: 0, needs: [] };
+  for (const B of [t.L, t.R]) B.forEach((id, k) => { INFO[id] = { tree: t, tier: k + 1, needs: [k ? B[k - 1] : t.root], side: B === t.L ? 'L' : 'R' }; });
+  INFO[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
+}
+for (const [id, n] of Object.entries(NODES)) {
+  const i = INFO[id], kind = n[2];
+  i.id = id; i.name = n[0]; i.ab = n[1]; i.kind = kind; i.text = n[3];
+  i.cost = i.tier === 4 ? 100 : kind === 'aug' ? 70 : [10, 15, 20, 25][i.tier];
+  i.rar = i.tier <= 1 ? 'rare' : i.tier <= 3 ? 'epic' : 'legendary';
+}
+const IDS = Object.keys(INFO);
+const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK' };
+const treeIds = (t) => [t.root, ...t.L, ...t.R, t.cap];
+// ---------- the shared save ----------
+const START = ['loop', 'coolhead', 'lowpro', 'fade', 'echo', 'ears', 'tough', 'hh1', 'lockpick'];
+const S = { rep: 120, owned: new Set(START), sel: 'coolhead', msg: null };
+const has = (id) => S.owned.has(id);
+const canBuy = (id) => !has(id) && INFO[id].needs.every(has);
+const stateOf = (id) => has(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
+function buy(id) {
+  const i = INFO[id];
+  if (has(id)) return;
+  if (!canBuy(id)) { S.msg = { t: 'needs ' + i.needs.filter(n => !has(n)).map(n => INFO[n].name).join(' + '), col: C.danger, at: performance.now() }; return; }
+  if (S.rep < i.cost) { S.msg = { t: 'not enough REP: ' + i.cost + ' needed.', col: C.danger, at: performance.now() }; return; }
+  S.rep -= i.cost; S.owned.add(id); S.msg = { t: i.name + ': yours.', col: C.accent, at: performance.now() };
+}
+document.getElementById('b-reset').onclick = () => { S.rep = 120; S.owned = new Set(START); S.sel = 'coolhead'; S.msg = null; };
+document.getElementById('b-rich').onclick = () => { S.rep += 500; };
+const wrap = (s, w) => { const out = []; let line = ''; for (const word of s.split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rngFrom = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const alpha = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+
+// ---------- a phone: the grid, its hits, its pointer (round 1's) ----------
+const W = 36, H = 38, LINE_H = 1.22, FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';
+const CARD_Y = 28;   // the card: rows 28-35 (a rule on 27), the footer on 37
+const VY0 = 3, VH = 23;   // the view: rows 3-25 (a rule on 2): the list on 3, the tree on 5-21; a hint on 26
+const phones = [];
+function phone(id, draw, opts = {}) {
+  const el = document.getElementById(id), cv = el.querySelector('canvas'), g = cv.getContext('2d');
+  const P = { el, cv, g, draw, opts, L: null, mc: null, hits: [], drag: null };
+  P.layout = () => {
+    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = '400 100px ' + FONT; const ratio = (g.measureText('M').width / 100) || 0.6;
+    const fs = Math.min((r.width - 10) / (W * ratio), (r.height - 10) / (H * LINE_H));
+    P.L = { fs, cw: fs * ratio, ch: fs * LINE_H, ox: 0, oy: 0 };
+    P.L.ox = Math.round((r.width - W * P.L.cw) / 2); P.L.oy = Math.round((r.height - H * P.L.ch) / 2);
+  };
+  const cell = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - P.L.ox) / P.L.cw), Math.floor((e.clientY - r.top - P.L.oy) / P.L.ch)]; };
+  cv.addEventListener('pointermove', (e) => {
+    P.mc = cell(e);
+    if (P.drag) { const dx = e.clientX - P.drag.x, dy = e.clientY - P.drag.y; if (Math.hypot(dx, dy) > 6) P.drag.moved = true;
+      if (P.drag.moved && opts.onDrag) opts.onDrag(dx / P.L.cw, dy / P.L.ch, P.drag); }
+  });
+  cv.addEventListener('pointerleave', () => { P.mc = null; });
+  cv.addEventListener('pointerdown', (e) => { try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } P.drag = { x: e.clientX, y: e.clientY, moved: false, c: cell(e) }; if (opts.onDragStart) opts.onDragStart(P.drag); });
+  cv.addEventListener('pointerup', (e) => {
+    const d = P.drag; P.drag = null; if (!d || d.moved) return;
+    const [x, y] = cell(e); const h = [...P.hits].reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h); if (h) h.fn();
+  });
+  cv.addEventListener('wheel', (e) => { if (opts.onWheel) { e.preventDefault(); opts.onWheel(e.deltaX / 30, e.deltaY / 30); } }, { passive: false });
+  phones.push(P);
+  return P;
+}
+function render(P, now) {
+  if (!P.L) P.layout();
+  const grid = new Array(W * H).fill(null), bgs = [], hits = [];
+  const inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+  const api = {
+    now,
+    put: (x, y, s, col, bold) => { s = String(s); for (let i = 0; i < s.length; i++) { const xx = Math.round(x) + i, yy = Math.round(y); if (s[i] === ' ' || !inside(xx, yy)) continue; grid[yy * W + xx] = { ch: s[i], col, bold }; } },
+    bg: (x, y, w, h, col, a = 1) => bgs.push({ x: Math.round(x), y: Math.round(y), w, h, col, a }),
+    clr: (x, y, w, h) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (inside(xx, yy)) grid[yy * W + xx] = null; },
+    hover: (x, y, w, h) => !!P.mc && P.mc[0] >= x && P.mc[0] < x + w && P.mc[1] >= y && P.mc[1] < y + h,
+    hit: (x, y, w, h, fn) => { hits.push({ x: Math.round(x), y: Math.round(y), w, h, fn }); if (api.hover(Math.round(x), Math.round(y), w, h)) api.bg(x, y, w, h, C.accent, 0.16); },
+    btn: (x, y, s, col, fn) => { api.put(x, y, s, col); api.hit(x, y, s.length, 1, fn); },
+  };
+  P.draw(api, now, P);
+  P.hits = hits;
+  const { g, L } = P, r = P.el.getBoundingClientRect();
+  g.fillStyle = C.bg; g.fillRect(0, 0, r.width, r.height);
+  for (const b of bgs) { g.globalAlpha = b.a; g.fillStyle = b.col; g.fillRect(L.ox + b.x * L.cw, L.oy + b.y * L.ch, b.w * L.cw, b.h * L.ch); }
+  g.globalAlpha = 1; g.textBaseline = 'middle';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = grid[y * W + x]; if (!c) continue; g.font = (c.bold ? '700 ' : '400 ') + L.fs + 'px ' + FONT; g.fillStyle = c.col; g.fillText(c.ch, L.ox + x * L.cw, L.oy + y * L.ch + L.ch / 2); }
+}
+addEventListener('resize', () => phones.forEach(P => P.layout()));
+const loop = (now) => { for (const P of phones) render(P, now); requestAnimationFrame(loop); };
+
+// ---------- the parts every option shares ----------
+const SEP = '- '.repeat(18).trim();
+function top(a, title, col = C.bright) {
+  a.btn(0, 0, '[< BACK]', C.accent, () => { S.msg = { t: '(back to THE BOARD)', col: C.mid, at: a.now }; });
+  const rep = 'REP ' + S.rep; a.put(W - rep.length, 0, rep, C.rep, true);
+  if (title) a.put(Math.floor((W - title.length) / 2), 1, title, col, true);
+}
+// a link's color: both ends owned, lit; the far end buyable, mid; else dim
+const linkCol = (from, to) => has(from) && has(to) ? C.accent : canBuy(to) ? C.mid : C.dim;
+function card(a, y0 = CARD_Y) {
+  a.put(0, y0 - 1, SEP, C.dim);
+  const i = INFO[S.sel]; if (!i) return;
+  const tc = TCOL[TREES.indexOf(i.tree)], rl = ' ' + i.tree.name + ' ';   // (the tree's tag, in its color: round 6 has no rarity colors)
+  a.put(1, y0, i.name, C.bright, true);
+  a.bg(W - 1 - rl.length, y0, rl.length, 1, tc); a.put(W - 1 - rl.length, y0, rl, C.bg, true);
+  a.put(1, y0 + 1, KIND[i.kind] + ' · ' + ['ROOT', 'ROW 1', 'ROW 2', 'ROW 3', 'CAPSTONE'][i.tier], C.mid);
+  wrap(i.text, 34).slice(0, 3).forEach((l, k) => a.put(1, y0 + 2 + k, l, C.text));
+  const need = i.needs.filter(n => !has(n));
+  if (i.needs.length) a.put(1, y0 + 5, 'needs ' + i.needs.map(n => INFO[n].name).join(' + '), need.length ? C.danger : C.mid);
+  const m = S.msg && a.now - S.msg.at < 2500 ? S.msg : null;
+  let label, col;
+  if (has(S.sel)) { label = '[  OWNED  ]'; col = C.mid; }
+  else if (need.length) { label = '[ LOCKED ]'; col = C.dim; }
+  else { label = '[ BUY  ' + i.cost + ' REP ]'; col = S.rep >= i.cost ? C.money : C.dim; }
+  const bx = Math.floor((W - label.length) / 2);
+  if (m) a.put(Math.floor((W - m.t.length) / 2), y0 + 7, m.t.slice(0, W), m.col);
+  else a.btn(bx, y0 + 7, label, col, () => buy(S.sel));
+  a.put(0, 36, SEP, C.dim);
+  const f = 'neon+1 v16.02 [?]'; a.put(W - f.length, 37, f, C.dim);
+}
+const pick = (id) => () => { S.sel = id; S.msg = null; };
+
+// ---------- the sheet: a layout drawn once in whole cells, then shown through the scroll area ----------
+// Everything goes on the sheet at fixed cells; the view moves by whole cells (one rounding, for the lot), so nothing
+// slides against anything else. (Round 1's web placed each node and link dot from the scroll, each rounded on its own.)
+function Sheet() {
+  const cells = new Map(), bgs = [], hits = [];
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const grow = (x, y) => { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); };
+  const sh = {
+    b, cells,
+    put(x, y, s, col, bold) { s = String(s); for (let i = 0; i < s.length; i++) { if (s[i] === ' ') continue; cells.set((x + i) + ',' + y, { ch: s[i], col, bold }); grow(x + i, y); } },
+    clr(x, y, w, h = 1) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) cells.delete(xx + ',' + yy); },
+    bg(x, y, w, h, col, a = 1) { bgs.push({ x, y, w, h, col, a }); },
+    hit(x, y, w, h, fn) { hits.push({ x, y, w, h, fn }); },
+    at: (x, y) => cells.get(x + ',' + y),
+    // show it: (ox, oy) is the sheet's cell at the view's top left, already whole
+    show(a, ox, oy, vx = 0, vy = VY0, vw = W, vh = VH) {
+      for (const g of bgs) { const x0 = Math.max(g.x - ox, 0), y0 = Math.max(g.y - oy, 0), x1 = Math.min(g.x + g.w - ox, vw), y1 = Math.min(g.y + g.h - oy, vh); if (x1 > x0 && y1 > y0) a.bg(vx + x0, vy + y0, x1 - x0, y1 - y0, g.col, g.a); }
+      for (const [k, c] of cells) { const [x, y] = k.split(',').map(Number), sx = x - ox, sy = y - oy; if (sx >= 0 && sx < vw && sy >= 0 && sy < vh) a.put(vx + sx, vy + sy, c.ch, c.col, c.bold); }
+      for (const h of hits) { const x0 = Math.max(h.x - ox, 0), y0 = Math.max(h.y - oy, 0), x1 = Math.min(h.x + h.w - ox, vw), y1 = Math.min(h.y + h.h - oy, vh); if (x1 > x0 && y1 > y0) a.hit(vx + x0, vy + y0, x1 - x0, y1 - y0, h.fn); }
+    },
+  };
+  return sh;
+}
+// a line through points, each leg straight across, straight down, or a true diagonal (as many across as down); the
+// bends rounded (╭╮╰╯) where both legs are straight. The points themselves are left off: the nodes sit there.
+const CORNER = { '1,0>0,1': '╮', '1,0>0,-1': '╯', '-1,0>0,1': '╭', '-1,0>0,-1': '╰', '0,1>1,0': '╰', '0,1>-1,0': '╯', '0,-1>1,0': '╭', '0,-1>-1,0': '╮' };
+function trace(sh, pts, col, opt = {}) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [qx, qy] = pts[i + 1], dx = Math.sign(qx - px), dy = Math.sign(qy - py), n = Math.max(Math.abs(qx - px), Math.abs(qy - py));
+    for (let s = 1; s <= n; s++) out.push({ x: px + dx * s, y: py + dy * s, ch: dx && dy ? (dx * dy > 0 ? '╲' : '╱') : dx ? '─' : '│', d: [dx, dy], end: s === n, leg: i });
+  }
+  out.forEach((c, k) => {
+    if (c.end && k + 1 < out.length) { const nx = out[k + 1], key = c.d.join(',') + '>' + nx.d.join(','); c.ch = CORNER[key] || (c.d[0] && c.d[1] && nx.d[0] && nx.d[1] ? opt.vee || '·' : c.ch); }
+  });
+  for (let k = 0; k < out.length - (opt.keepEnd ? 0 : 1); k++) { const c = out[k]; if (opt.under && sh.at(c.x, c.y)) continue; sh.put(c.x, c.y, c.ch, col); }
+  return out;
+}
+// a line between two cells, by its steps (Bresenham): ─ across, │ down, ╱ ╲ both; the ends left off
+function ray(sh, x1, y1, x2, y2, col, every = 1) {
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+  let err = dx - dy, x = x1, y = y1, k = 0;
+  while (!(x === x2 && y === y2)) {
+    const e2 = 2 * err; let mx = 0, my = 0;
+    if (e2 > -dy) { err -= dy; x += sx; mx = sx; }
+    if (e2 < dx) { err += dx; y += sy; my = sy; }
+    if (x === x2 && y === y2) break;
+    if (k++ % every === 0) sh.put(x, y, mx && my ? (mx * my > 0 ? '╲' : '╱') : mx ? '─' : '│', col);
+  }
+}
+// a view of a sheet that scrolls both ways: drag, the wheel; [ YOU ] goes back to the start; arrows at the edges
+// show there's more that way
+function scroller(home) {
+  const v = { x: home[0], y: home[1], d0: null, home };
+  v.clampTo = (sh) => { const b = sh.b, pad = 3; v.x = clamp(v.x, b.x0 - pad, Math.max(b.x0 - pad, b.x1 + pad - W + 1)); v.y = clamp(v.y, b.y0 - pad, Math.max(b.y0 - pad, b.y1 + pad - VH + 1)); };
+  v.show = (a, sh) => {
+    v.clampTo(sh);
+    const ox = Math.round(v.x), oy = Math.round(v.y);   // (the one rounding: the whole sheet moves together)
+    sh.show(a, ox, oy);
+    const b = sh.b, mid = VY0 + Math.floor(VH / 2);
+    if (ox > b.x0) a.put(0, mid, '◄', C.mid); if (ox + W - 1 < b.x1) a.put(W - 1, mid, '►', C.mid);
+    if (oy > b.y0) a.put(W / 2, VY0, '▲', C.mid); if (oy + VH - 1 < b.y1) a.put(W / 2, VY0 + VH - 1, '▼', C.mid);
+    a.put(0, VY0 - 1, SEP, C.dim); a.put(0, VY0 + VH, SEP, C.dim);
+  };
+  v.opts = {
+    onDragStart: () => { v.d0 = [v.x, v.y]; },
+    onDrag: (dx, dy) => { v.x = v.d0[0] - dx; v.y = v.d0[1] - dy; },
+    onWheel: (dx, dy) => { v.x += dx; v.y += dy; },
+  };
+  v.homeBtn = (a, x, y) => a.btn(x, y, '[ YOU ]', C.mid, () => { v.x = v.home[0]; v.y = v.home[1]; });
+  return v;
+}
+// the five trees out from the middle (round 1's web), each node's cell; rnd: how much to scatter them
+function radial(step, spread, sx, sy, rnd, seed, base = 0) {   // (base: how far out the roots start, past the middle)
+  const r = rngFrom(seed), pos = {};
+  for (const id of IDS) {
+    const i = INFO[id], k = TREES.indexOf(i.tree), ang = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+    const rr = (i.tier + 1) * step + base, side = i.tier === 0 || i.tier === 4 ? 0 : i.side === 'L' ? -1 : 1;
+    const px = Math.cos(ang) * rr - Math.sin(ang) * side * spread * 0.5, py = Math.sin(ang) * rr + Math.cos(ang) * side * spread * 0.5;
+    pos[id] = [Math.round(px * sx + (r() - 0.5) * 2 * rnd), Math.round(py * sy + (r() - 0.5) * rnd)];
+  }
+  return pos;
+}
+// nudge nodes on one row apart (w: a node's width), a row up or down till they're clear
+function unclash(pos, w) {
+  const ids = Object.keys(pos);
+  for (let pass = 0; pass < 6; pass++) for (let i = 0; i < ids.length; i++) for (let j = 0; j < i; j++) {
+    const a = pos[ids[i]], b = pos[ids[j]]; if (a[1] === b[1] && Math.abs(a[0] - b[0]) < w + 1) a[1] += (pass + i) % 2 ? 1 : -1;
+  }
+  return pos;
+}
+// a chip [ABC] at (x, y): centered on x, in its state's look; the picked one has a gold glow
+function chipOn(sh, x, y, id, label) {
+  const s = label || INFO[id].ab, w = s.length + 2, x0 = x - Math.floor(w / 2), c = nodeCols(id);
+  sh.clr(x0, y, w);
+  sh.put(x0, y, '[', c.line); sh.put(x0 + w - 1, y, ']', c.line);
+  if (c.bg) sh.bg(x0 + 1, y, s.length, 1, c.bg);
+  sh.put(x0 + 1, y, s, c.fg, true);
+  if (S.sel === id) sh.bg(x0, y, w, 1, C.money, 0.28);
+  sh.hit(x0, y, w, 1, pick(id));
+  return [x0, w];
+}
+
+// ---------- round 3's shared parts: each tree's color, glyph and icon; dotted links; 3D ----------
+const TCOL = [C.accent, C.money, C.rep, C.danger, C.green];   // (a tree's color, as THE LINES had them)
+const GLYPH = ['∞', '◎', '⌘', '♦', '»'];   // (a tree in one cell: the far zoom, a face turned away)
+const ICON = [
+  ['╭◉─◉╮', '╰─∞─╯'],   // LOOP: a tape, on a loop
+  ['╲ │ ╱', '─(◎)─'],   // ECHO: a ping
+  ['┌>_─┐', '└┬─┬┘'],   // HACK: a terminal
+  ['▄   ▄', '█▬▬▬█'],   // TOUGH: a barbell
+  ['  ▄▟▙', '▀▀▀▀▀'],   // EXIT: a sneaker
+];
+function iconOn(sh, x, y, k, col) { ICON[k].forEach((l, j) => { sh.clr(x - 2, y + j, 5); sh.put(x - 2, y + j, l, col, true); }); }
+// a dotted link between two cells: a dot every row down, every other column across (a cell is about twice as tall as
+// it's wide), so it's one even line at any angle, with no corners or slants to jump about. The ends are left off.
+function dots(sh, x1, y1, x2, y2, col, ch = '·') {
+  const n = Math.max(Math.ceil(Math.abs(x2 - x1) / 2), Math.abs(y2 - y1));
+  for (let s = 1; s < n; s++) sh.put(Math.round(x1 + (x2 - x1) * s / n), Math.round(y1 + (y2 - y1) * s / n), ch, col);
+}
+// a link's look, in its tree's color: both ends owned, lit (•); the far end buyable, half; else faint
+function linkLook(from, to, col) { const lit = from ? has(from) && has(to) : has(to); return lit ? [col, '•'] : canBuy(to) ? [alpha(col, 0.6), '·'] : [alpha(col, 0.25), '·']; }
+const markOf = (id) => ({ own: '●', can: '○', lock: '·' })[stateOf(id)];
+const markCol = (id, col) => ({ own: col, can: C.bright, lock: C.mid })[stateOf(id)];
+const ownedIn = (t) => treeIds(t).filter(has).length;
+// 3D: turn a point about the up axis (yaw), then tip it toward you (pitch); then perspective onto the scroll area
+function rot3(p, yaw, pitch) {
+  const [x, y, z] = p, c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), x1 = x * c + z * s, z1 = -x * s + z * c;
+  return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+}
+const XS = 2.05;   // (a cell's about half as wide as it's tall: x gets this much more)
+function proj3(q, cam, f, xs = XS) { const d = cam - q[2]; return [Math.round(W / 2 + q[0] * f * xs / d), Math.round(VY0 + VH / 2 - q[1] * f / d)]; }
+const nearAng = (a, from, turn) => a + Math.round((from - a) / turn) * turn;   // (a, or a whole number of turns from it: the one nearest from)
+// a 3D view with no scroll: the sheet is the screen, drawn fresh as it turns; the rules above and below
+function show3(a, sh) { sh.show(a, 0, VY0, 0, VY0, W, VH); a.put(0, VY0 - 1, SEP, C.dim); a.put(0, VY0 + VH, SEP, C.dim); }
+const settle = (o, k, t) => { o[k] += (o[t] - o[k]) * 0.18; if (Math.abs(o[t] - o[k]) < 0.001) o[k] = o[t]; };
+const midText = (a, y, s, col) => a.put(Math.floor((W - s.length) / 2), y, s, col, true);
+
+
+// ---------- round 6: the drum, turned round ----------
+// The screen: the list of the other trees on row 3, the tree under it (the root at the top, the capstone
+// at the bottom, the icon in the middle), the card. (Rows 5-24, the tree; 26, a hint.) The drum's p is how far it's turned, in trees; tree k is d = k - p
+// round from you (the short way, -2.5 to 2.5): 0 the one you're on, +1 the next, round to the right.
+const MIDX = W / 2, LIST_Y = VY0;
+const REST = { root: [0, 5], cap: [0, 24], L: [[-9, 10], [-9, 15], [-9, 20]], R: [[9, 10], [9, 15], [9, 20]], icon: [0, 12] };
+function restOf(id) { const i = INFO[id]; return i.tier === 0 ? REST.root : i.tier === 4 ? REST.cap : REST[i.side][i.tier - 1]; }
+const roundOf = (k, p) => { let d = ((k - p) % 5 + 5) % 5; if (d >= 2.5) d -= 5; return d; };
+const treeAt = (p) => ((Math.round(p) % 5) + 5) % 5;
+// how much a node shows as its face turns off: its name, its code, its mark, a faint dot
+const LOD = [0.1, 0.3, 0.62];
+const lodOf = (d) => { const a = Math.abs(d); return a < LOD[0] ? 0 : a < LOD[1] ? 1 : a < LOD[2] ? 2 : 3; };
+const lerp = (a, b, f) => a + (b - a) * f;
+const smooth = (f) => f * f * (3 - 2 * f);
+
+// the drum: the trees on its faces a quarter turn apart, so the ones either side are edge-on (off) at rest. Seen in
+// perspective from in front: the face going off squeezes and turns away, the next comes round from behind.
+const TURN = Math.PI / 2, CAM = 3.4, F = 15.2, FACE_MID = 14.5;
+function place(x, y, d) {
+  const th = d * TURN, u = x / 13, Y3 = (FACE_MID - y) / 6.33;   // (the face: a half-width of 0.7, 3 high)
+  const X3 = Math.sin(th) + u * Math.cos(th), Z3 = Math.cos(th) - u * Math.sin(th);
+  if (Math.cos(th) < 0.08) return null;   // (turned away)
+  const dep = CAM - Z3, X = MIDX + X3 * F * XS / dep, Y = FACE_MID - Y3 * F / dep;
+  return X > -6 && X < W + 6 ? [X, Y] : null;
+}
+
+// the list: at rest on tree c, the two before it on the left (ending at column 14), the two after on the right
+// (from column 21), the gap between them over the root. Between two trees, each name slides from its spot in the
+// one to its spot in the other; the one that goes round the back slides off its end and on at the other.
+const GAP = 2, LEFT_END = 14, RIGHT_AT = 21;
+function listAt(c) {   // (each tree's name's middle column, at rest on c; the tree you're on, the gap's middle)
+  const out = {}, nm = (k) => TREES[(k % 5 + 5) % 5].name.length;
+  let x = LEFT_END + 1; for (const j of [c - 1, c - 2]) { x -= nm(j); out[(j % 5 + 5) % 5] = x + nm(j) / 2; x -= GAP; }
+  x = RIGHT_AT; for (const j of [c + 1, c + 2]) { out[(j % 5 + 5) % 5] = x + nm(j) / 2; x += nm(j) + GAP; }
+  out[(c % 5 + 5) % 5] = MIDX;
+  return out;
+}
+function listX(k, p) {
+  const c0 = Math.floor(p), f = p - c0, a = listAt(c0)[k], b = listAt(c0 + 1)[k];
+  const sa = Math.sign(roundOf(k, c0)), sb = Math.sign(roundOf(k, c0 + 1));
+  if (sa && sb && sa !== sb) return f < 0.5 ? a + sa * f * 2 * 22 : b + sb * (1 - f) * 2 * 22;   // (round the back)
+  return lerp(a, b, f);
+}
+
+// every node in its tree's color: owned, filled; can buy, bright; locked, dim (the round 3 chip, recolored)
+const treeCol = (id) => TCOL[TREES.indexOf(INFO[id].tree)];
+function nodeCols(id) {
+  const col = treeCol(id), st = stateOf(id);
+  return st === 'own' ? { fg: C.bg, bg: col, line: col, text: col } : st === 'can' ? { fg: col, bg: null, line: alpha(col, 0.7), text: col } : { fg: alpha(col, 0.42), bg: null, line: alpha(col, 0.25), text: alpha(col, 0.42) };
+}
+const markCol6 = (id) => ({ own: treeCol(id), can: treeCol(id), lock: alpha(treeCol(id), 0.4) })[stateOf(id)];
+
+const o = { p: 0, tp: 0, d0: 0 };
+const goTo = (k) => { o.tp = o.tp + roundOf(k, o.tp); };
+// a tree's root: in the list when its face is off, dropping into place as it comes round (and back up as it goes)
+function rootAt(k) {
+  const d = roundOf(k, o.p), L = [listX(k, o.p), LIST_Y], D = place(...REST.root, d), w = smooth(clamp(1 - Math.abs(d) * 1.4, 0, 1));
+  return { w, x: D ? lerp(L[0], D[0], w) : L[0], y: D ? lerp(L[1], D[1], w) : L[1] };
+}
+function drawFace(sh, k, d) {
+  const t = TREES[k], col = TCOL[k], lod = lodOf(d), r = rootAt(k);
+  const pt = (id) => { if (id === t.root) return [Math.round(r.x), Math.round(r.y)]; const q = place(...restOf(id), d); return q && [Math.round(q[0]), Math.round(q[1])]; };
+  for (const id of treeIds(t)) for (const n of INFO[id].needs) { const a = pt(n), b = pt(id); if (a && b && (n !== t.root || r.w > 0.3)) dots(sh, a[0], a[1], b[0], b[1], ...linkLook(n, id, col)); }
+  { const g = place(...REST.icon, d); if (g) { const gx = Math.round(g[0]), gy = Math.round(g[1]); if (lod < 2) { iconOn(sh, gx, gy, k, col); const s = ownedIn(t) + '/8'; sh.clr(gx - 1, gy + 2, s.length); sh.put(gx - 1, gy + 2, s, alpha(col, 0.8)); } else { sh.clr(gx, gy, 1); sh.put(gx, gy, GLYPH[k], col, true); } } }
+  for (const id of treeIds(t)) {
+    if (id === t.root) continue;
+    const p = pt(id); if (!p) continue;
+    const [x, y] = p, turnTo = () => { goTo(k); pick(id)(); };
+    if (lod === 0) chipOn(sh, x, y, id, INFO[id].name);
+    else if (lod === 1) { chipOn(sh, x, y, id); sh.hit(x - 2, y, 5, 1, turnTo); }
+    else if (lod === 2) { sh.clr(x, y, 1); sh.put(x, y, markOf(id), markCol6(id), true); sh.hit(x - 1, y, 3, 1, turnTo); }
+    else sh.put(x, y, '·', alpha(col, 0.4));
+  }
+}
+function drawRoot(sh, k) {
+  const t = TREES[k], r = rootAt(k), x = Math.round(r.x), y = Math.round(r.y), s = t.name;
+  if (r.w > 0.5) { chipOn(sh, x, y, t.root, INFO[t.root].name); return; }
+  const x0 = Math.round(r.x - s.length / 2);   // (in the list: the name, in the tree's color; a tap turns there)
+  sh.clr(x0, y, s.length); sh.put(x0, y, s, alpha(TCOL[k], 0.85), true);
+  sh.hit(x0, y, s.length, 1, () => goTo(k));
+}
+phone('pa', (a, now, P) => {
+  top(a, 'S K I L L S');
+  if (!P.drag) settle(o, 'p', 'tp');
+  const sh = Sheet(), near = [0, 1, 2, 3, 4].map(k => ({ k, d: roundOf(k, o.p) })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  for (const { k, d } of near) if (Math.abs(d) < 1.2) drawFace(sh, k, d);
+  for (const { k } of near) drawRoot(sh, k);   // (the roots last, over the faces: the one you're on on top)
+  sh.show(a, 0, VY0, 0, VY0, W, VH);
+  a.put(0, VY0 - 1, SEP, C.dim);
+  midText(a, 26, '◄  drag to turn  ►', C.dim);
+  card(a);
+}, {
+  onDragStart: () => { o.d0 = o.p; },
+  onDrag: (dx) => { o.p = o.d0 - dx / 20; o.tp = Math.round(o.p); },   // (20 cells of drag: one tree)
+  onWheel: (dx, dy) => { o.tp = Math.round(o.tp) + Math.sign(dx || dy); },
+});
+
+document.fonts && document.fonts.ready.then(() => phones.forEach(P => P.layout()));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1185,6 +1185,12 @@ each, in this order: each one leans on the ones before it.
     turns. Not really a dial underneath: a sideways scroll with an effect. `docs/mockups/skilltree_dial_v5.html`,
     three takes on the effect: A THE DIAL (turns round a middle under the screen), B THE SLIDE (a scroll, the top
     leading, the pieces sinking in), C THE DRUM (the tower's turn, a face at a time).
+  - **Round 6 (Greg, 2026-11-27):** THE DRUM, turned round: capstone at the bottom, root at the top, the trees' buttons
+    up top too, as names (a tree's name is its root's). The tree you're on isn't in the list: its root drops out of
+    it into place, and goes back up as you turn off. Every node in its tree's color; the rarity colors aren't
+    important. Shorter roots: TERM: SECURITY and HEAD START are long; maybe QUICK, and TERMINAL or SECURITY.
+    `docs/mockups/skilltree_drum_v6.html` uses SECURITY and QUICK (tree and root both). The demo and the game still
+    have the old names: open, waiting on Greg's pick.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
