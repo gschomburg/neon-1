@@ -1178,6 +1178,13 @@ each, in this order: each one leans on the ones before it.
     ORG CHART (you the CEO, departments, the capstone the corner office), B THE NETWORK (you the router; switch, two
     racks, a mainframe), C THE FLOOR PLAN (a wing per tree off the lobby, rooms down a corridor, doors open once
     owned), D THE DIAL (a safe's dial, rings per tier), E THE STAR (a pentagram, its lines the links).
+  - **Round 5 (Greg, 2026-11-27):** he liked THE DIAL. One tree on screen at a time, laid out like a branch of the
+    climb (root at the bottom, branches up either side, capstone at the top), the top of a dial whose middle is off the
+    bottom of the screen. Drag sideways to turn it: the tree swings off, its nodes shrinking as in the tower, the next
+    swings on, and it locks onto a tree when you let go. All five trees are buttons along the bottom, sliding as it
+    turns. Not really a dial underneath: a sideways scroll with an effect. `docs/mockups/skilltree_dial_v5.html`,
+    three takes on the effect: A THE DIAL (turns round a middle under the screen), B THE SLIDE (a scroll, the top
+    leading, the pieces sinking in), C THE DRUM (the tower's turn, a face at a time).
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNEAKERNET Skill Dial v5</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* SNEAKERNET's skill tree, round 5 (Claude, 2026-11-27, from Greg's notes on round 4, docs/mockups/skilltree_layouts_v4.html):
+   Greg liked THE DIAL. His idea: you only ever see one tree, laid out like a branch of the climb (the root at the
+   bottom, the two branches up either side, the capstone at the top), as if it's the top of a dial whose middle is
+   off the bottom of the screen. Drag sideways and the dial turns: the tree swings off, its nodes shrinking the way the
+   tower's did, and the next one swings on. A tree that's off the screen is a button at the bottom; all five are down
+   there, sliding along as the dial turns. Let go and it locks onto a tree. It isn't really a dial underneath, just a
+   sideways scroll with an effect as the pieces come in, so here are three takes on that effect: A THE DIAL (turning
+   round a middle under the screen), B THE SLIDE (a plain scroll, the pieces trailing and sinking) and C THE DRUM (the
+   tower's turn). The tree, the save, the card and the sheet are round 3's (docs/mockups/skilltree_ui_v3.html). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --green: #58d68d;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+:focus-visible { outline: 2px solid var(--money); outline-offset: 2px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--accent); }
+h2 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h2 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 95ch; }
+.intro { margin: 0 0 28px; }
+.intro b { color: var(--bright); }
+.row { display: flex; flex-wrap: wrap; gap: 28px; }
+.opt { width: 390px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.opt p { font-size: 12px; color: var(--mid); }
+.opt p b { color: var(--text); font-weight: 400; }
+.phone { position: relative; width: 390px; max-width: 100%; height: 780px; border: 1px solid var(--dim); background: var(--bg); overflow: hidden; touch-action: none; user-select: none; }
+.phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tools { display: flex; gap: 8px; align-items: center; margin: 0 0 20px; }
+.tools button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>SNEAKERNET <b>SKILL DIAL</b> v5</h1>
+<div class="intro">
+  <p>Round 5, from Greg's notes on round 4 (<b>docs/mockups/skilltree_layouts_v4.html</b>): THE DIAL, one tree at a
+  time. The tree stands up like a branch of the climb: the root at the bottom, the two branches up either side, the
+  capstone at the top, its icon in the middle. <b>Drag sideways</b> and the dial turns: the tree swings off, its nodes
+  shrinking (names, then codes, then marks), and the next swings on. Let go and it locks onto the nearest tree.</p>
+  <p>The five buttons along the bottom are the dial: the tree you're on in the middle, lit, the others either side in
+  dial order, sliding along as it turns. <b>Tap one</b> to spin to it. Three takes on the turn, same everything else:
+  <b>A</b> turns round a middle under the screen, <b>B</b> is a plain scroll with the pieces trailing, <b>C</b> is the
+  tower's turn. One save for all three.</p>
+</div>
+<div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
+<div class="row">
+  <div class="opt"><h2>A. THE DIAL <span>(turning round you)</span></h2><p>The dial's middle is you, off the bottom of the screen. The tree is its top fifth; a turn swings it round that middle, so the capstone sweeps off first and the root last, and the next tree rises in on the far side.</p><div class="phone" id="pa"><canvas></canvas></div></div>
+  <div class="opt"><h2>B. THE SLIDE <span>(a scroll, the pieces trailing)</span></h2><p>No dial underneath: a sideways scroll. The pieces don't move together: the top leads and the bottom trails, and they sink and draw in toward the middle as they go, so it still reads as a turn.</p><div class="phone" id="pb"><canvas></canvas></div></div>
+  <div class="opt"><h2>C. THE DRUM <span>(the tower's turn)</span></h2><p>The tree's on the face of a drum that turns about an upright: the face going off squeezes in and turns away, the next comes round from behind. Like THE TOWER, but only one face at a time; the rest are the buttons.</p><div class="phone" id="pc"><canvas></canvas></div></div>
+</div>
+<script>
+(() => {
+'use strict';
+// ---------- the tree (round 1's: docs/mockups/sneakernet_tree.html, SYMMETRIC; texts brought up to the demo's) ----------
+const css = getComputedStyle(document.documentElement), V = n => css.getPropertyValue('--' + n).trim();
+const C = {}; for (const k of ['bg', 'dim', 'mid', 'text', 'bright', 'accent', 'danger', 'money', 'rep', 'green']) C[k] = V(k);
+// rarity chips: [text, background], the game's (dist/data/palettes.js chips; docs/mockups/deck_v4.html)
+const RAR = { rare: ['#0b2a55', '#7fb6ff'], epic: ['#2d0a4e', '#c99bff'], legendary: ['#4a1300', '#ff8a4a'] };
+const NODES = {
+  loop: ['LOOP', 'LOP', 'skill', 'a CAM needs 3 turns on you for a good look, not 2.'],
+  coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
+  fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
+  boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
+  lowpro: ['LOW PROFILE', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
+  nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
+  still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
+  echo: ['ECHO', 'ECH', 'skill', 'the unseen floor shows as scrambled outlines, and patrols within 5 show through walls.'],
+  magpie: ['MAGPIE', 'MAG', 'skill', 'every LOOT CACHE on the floor shows when you arrive.'],
+  loading: ['LOADING SCREEN', 'LDS', 'aug', 'the floor wipes in as you arrive, and a stairs you\'ve seen is a live camera.'],
+  keyhole: ['KEYHOLE', 'KEY', 'skill', 'PEEK at a door: see the room behind it.'],
+  ears: ['PAGER', 'PGR', 'skill', 'anything that spawns, arrives or wakes up shows for a turn, wherever it is.'],
+  tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
+  ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
+  wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
+  tsec: ['TERM: SECURITY', 'SEC', 'term', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'],
+  root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
+  sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
+  tfac: ['TERM: FACILITIES', 'FAC', 'term', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'],
+  tadmin: ['TERM: ADMIN', 'ADM', 'term', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'],
+  glitch: ['GLITCH', 'GLT', 'aug', 'CAMs never see you. patrols still do.'],
+  rootkit: ['ROOTKIT', 'RKT', 'skill', 'every TERMINAL offers every command you own.'],
+  remote: ['REMOTE', 'RMT', 'aug', 'hack any TERMINAL you\'ve seen, from anywhere on the floor.'],
+  tough: ['TOUGH', 'TUF', 'skill', '+1 INT: you go in with 5, not 4.'],
+  hh1: ['HEAVY HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
+  turncoat: ['TURNCOAT', 'TRN', 'aug', 'every patrol you take down by hand gives you its UNIFORM.'],
+  hh2: ['HEAVY HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
+  lockpick: ['LOCKPICK', 'LCK', 'skill', 'open a locked door: 3 turns beside it.'],
+  longarm: ['LONG ARM', 'LNG', 'aug', 'take loot you can see from any distance. KNOCK from a distance too.'],
+  dodge: ['DODGE', 'DDG', 'skill', 'half the time, a grab or the SCANNER\'s beam misses you.'],
+  bouncer: ['BOUNCER', 'BNC', 'aug', 'a patrol that walks into you goes down instead.'],
+  headstart: ['HEAD START', 'HED', 'skill', 'the ALARM runs 50% longer before the reinforcements come.'],
+  kneepads: ['KNEE PADS', 'KNE', 'skill', 'a step in a duct costs 1 turn, not 2.'],
+  sprinter: ['SPRINTER', 'SPR', 'aug', 'every second step in a row is free.'],
+  decoy: ['DECOY LOOT', 'DCY', 'skill', 'take the payload: the ALARM waits a few turns before it starts.'],
+  knock: ['LOUD KNOCK', 'KNK', 'skill', 'your KNOCK carries farther: more of them come to look.'],
+  hsaug: ['SPAM', 'SPM', 'aug', 'fake @s all over the floor for 8 turns; they chase them. 40 turns to charge.'],
+  hsskill: ['DEADBOLT', 'DBT', 'skill', 'a door you close behind you takes them 5 turns to get through.'],
+  hscap: ['SOCK PUPPET', 'SOK', 'aug', 'swap places with the last one you knocked out, on any floor, even once it\'s up.'],
+};
+const TREES = [
+  { id: 'loop', tab: 'LOOP', name: 'LOOP', root: 'loop', L: ['coolhead', 'fade', 'boxwalk'], R: ['lowpro', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },
+  { id: 'echo', tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap', gear: 'FLEA', gear2: 'BUG' },
+  { id: 'sec', tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
+  { id: 'tough', tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer', gear: 'DARTS, BLINDER', gear2: 'DRILL, CHARGE' },
+  { id: 'exit', tab: 'EXIT', name: 'HEAD START', root: 'headstart', L: ['kneepads', 'sprinter', 'decoy'], R: ['knock', 'hsaug', 'hsskill'], cap: 'hscap', gear: 'ADRENALINE, GRAPPLE', gear2: 'ROPE, LAG' },
+];
+const INFO = {};
+for (const t of TREES) {
+  INFO[t.root] = { tree: t, tier: 0, needs: [] };
+  for (const B of [t.L, t.R]) B.forEach((id, k) => { INFO[id] = { tree: t, tier: k + 1, needs: [k ? B[k - 1] : t.root], side: B === t.L ? 'L' : 'R' }; });
+  INFO[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
+}
+for (const [id, n] of Object.entries(NODES)) {
+  const i = INFO[id], kind = n[2];
+  i.id = id; i.name = n[0]; i.ab = n[1]; i.kind = kind; i.text = n[3];
+  i.cost = i.tier === 4 ? 100 : kind === 'aug' ? 70 : [10, 15, 20, 25][i.tier];
+  i.rar = i.tier <= 1 ? 'rare' : i.tier <= 3 ? 'epic' : 'legendary';
+}
+const IDS = Object.keys(INFO);
+const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK' };
+const treeIds = (t) => [t.root, ...t.L, ...t.R, t.cap];
+// ---------- the shared save ----------
+const START = ['loop', 'coolhead', 'lowpro', 'fade', 'echo', 'ears', 'tough', 'hh1', 'lockpick'];
+const S = { rep: 120, owned: new Set(START), sel: 'coolhead', msg: null };
+const has = (id) => S.owned.has(id);
+const canBuy = (id) => !has(id) && INFO[id].needs.every(has);
+const stateOf = (id) => has(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
+function buy(id) {
+  const i = INFO[id];
+  if (has(id)) return;
+  if (!canBuy(id)) { S.msg = { t: 'needs ' + i.needs.filter(n => !has(n)).map(n => INFO[n].name).join(' + '), col: C.danger, at: performance.now() }; return; }
+  if (S.rep < i.cost) { S.msg = { t: 'not enough REP: ' + i.cost + ' needed.', col: C.danger, at: performance.now() }; return; }
+  S.rep -= i.cost; S.owned.add(id); S.msg = { t: i.name + ': yours.', col: C.accent, at: performance.now() };
+}
+document.getElementById('b-reset').onclick = () => { S.rep = 120; S.owned = new Set(START); S.sel = 'coolhead'; S.msg = null; };
+document.getElementById('b-rich').onclick = () => { S.rep += 500; };
+const wrap = (s, w) => { const out = []; let line = ''; for (const word of s.split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rngFrom = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const alpha = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+
+// ---------- a phone: the grid, its hits, its pointer (round 1's) ----------
+const W = 36, H = 38, LINE_H = 1.22, FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';
+const CARD_Y = 28;   // the card: rows 28-35 (a rule on 27), the footer on 37
+const VY0 = 3, VH = 21;   // the view: rows 3-23 (a rule on 2), the dial's buttons on 24-25, the tree's name on 26
+const phones = [];
+function phone(id, draw, opts = {}) {
+  const el = document.getElementById(id), cv = el.querySelector('canvas'), g = cv.getContext('2d');
+  const P = { el, cv, g, draw, opts, L: null, mc: null, hits: [], drag: null };
+  P.layout = () => {
+    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 3);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = '400 100px ' + FONT; const ratio = (g.measureText('M').width / 100) || 0.6;
+    const fs = Math.min((r.width - 10) / (W * ratio), (r.height - 10) / (H * LINE_H));
+    P.L = { fs, cw: fs * ratio, ch: fs * LINE_H, ox: 0, oy: 0 };
+    P.L.ox = Math.round((r.width - W * P.L.cw) / 2); P.L.oy = Math.round((r.height - H * P.L.ch) / 2);
+  };
+  const cell = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - P.L.ox) / P.L.cw), Math.floor((e.clientY - r.top - P.L.oy) / P.L.ch)]; };
+  cv.addEventListener('pointermove', (e) => {
+    P.mc = cell(e);
+    if (P.drag) { const dx = e.clientX - P.drag.x, dy = e.clientY - P.drag.y; if (Math.hypot(dx, dy) > 6) P.drag.moved = true;
+      if (P.drag.moved && opts.onDrag) opts.onDrag(dx / P.L.cw, dy / P.L.ch, P.drag); }
+  });
+  cv.addEventListener('pointerleave', () => { P.mc = null; });
+  cv.addEventListener('pointerdown', (e) => { try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } P.drag = { x: e.clientX, y: e.clientY, moved: false, c: cell(e) }; if (opts.onDragStart) opts.onDragStart(P.drag); });
+  cv.addEventListener('pointerup', (e) => {
+    const d = P.drag; P.drag = null; if (!d || d.moved) return;
+    const [x, y] = cell(e); const h = [...P.hits].reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h); if (h) h.fn();
+  });
+  cv.addEventListener('wheel', (e) => { if (opts.onWheel) { e.preventDefault(); opts.onWheel(e.deltaX / 30, e.deltaY / 30); } }, { passive: false });
+  phones.push(P);
+  return P;
+}
+function render(P, now) {
+  if (!P.L) P.layout();
+  const grid = new Array(W * H).fill(null), bgs = [], hits = [];
+  const inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
+  const api = {
+    now,
+    put: (x, y, s, col, bold) => { s = String(s); for (let i = 0; i < s.length; i++) { const xx = Math.round(x) + i, yy = Math.round(y); if (s[i] === ' ' || !inside(xx, yy)) continue; grid[yy * W + xx] = { ch: s[i], col, bold }; } },
+    bg: (x, y, w, h, col, a = 1) => bgs.push({ x: Math.round(x), y: Math.round(y), w, h, col, a }),
+    clr: (x, y, w, h) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (inside(xx, yy)) grid[yy * W + xx] = null; },
+    hover: (x, y, w, h) => !!P.mc && P.mc[0] >= x && P.mc[0] < x + w && P.mc[1] >= y && P.mc[1] < y + h,
+    hit: (x, y, w, h, fn) => { hits.push({ x: Math.round(x), y: Math.round(y), w, h, fn }); if (api.hover(Math.round(x), Math.round(y), w, h)) api.bg(x, y, w, h, C.accent, 0.16); },
+    btn: (x, y, s, col, fn) => { api.put(x, y, s, col); api.hit(x, y, s.length, 1, fn); },
+  };
+  P.draw(api, now, P);
+  P.hits = hits;
+  const { g, L } = P, r = P.el.getBoundingClientRect();
+  g.fillStyle = C.bg; g.fillRect(0, 0, r.width, r.height);
+  for (const b of bgs) { g.globalAlpha = b.a; g.fillStyle = b.col; g.fillRect(L.ox + b.x * L.cw, L.oy + b.y * L.ch, b.w * L.cw, b.h * L.ch); }
+  g.globalAlpha = 1; g.textBaseline = 'middle';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = grid[y * W + x]; if (!c) continue; g.font = (c.bold ? '700 ' : '400 ') + L.fs + 'px ' + FONT; g.fillStyle = c.col; g.fillText(c.ch, L.ox + x * L.cw, L.oy + y * L.ch + L.ch / 2); }
+}
+addEventListener('resize', () => phones.forEach(P => P.layout()));
+const loop = (now) => { for (const P of phones) render(P, now); requestAnimationFrame(loop); };
+
+// ---------- the parts every option shares ----------
+const SEP = '- '.repeat(18).trim();
+function top(a, title, col = C.bright) {
+  a.btn(0, 0, '[< BACK]', C.accent, () => { S.msg = { t: '(back to THE BOARD)', col: C.mid, at: a.now }; });
+  const rep = 'REP ' + S.rep; a.put(W - rep.length, 0, rep, C.rep, true);
+  if (title) a.put(Math.floor((W - title.length) / 2), 1, title, col, true);
+}
+// a node in the look of its state: owned, filled with its rarity; can buy, its rarity bright on the dark; locked, dim
+function nodeCols(id) {
+  const [fg, bgc] = RAR[INFO[id].rar], st = stateOf(id);
+  return st === 'own' ? { fg, bg: bgc, line: bgc, text: bgc } : st === 'can' ? { fg: bgc, bg: null, line: bgc, text: C.bright } : { fg: C.mid, bg: null, line: C.dim, text: C.mid };
+}
+// a link's color: both ends owned, lit; the far end buyable, mid; else dim
+const linkCol = (from, to) => has(from) && has(to) ? C.accent : canBuy(to) ? C.mid : C.dim;
+function card(a, y0 = CARD_Y) {
+  a.put(0, y0 - 1, SEP, C.dim);
+  const i = INFO[S.sel]; if (!i) return;
+  const [fg, bgc] = RAR[i.rar], rl = ' ' + i.rar.toUpperCase() + ' ';
+  a.put(1, y0, i.name, C.bright, true);
+  a.bg(W - 1 - rl.length, y0, rl.length, 1, bgc); a.put(W - 1 - rl.length, y0, rl, fg, true);
+  a.put(1, y0 + 1, KIND[i.kind] + ' · ' + i.tree.name + (i.tier === 4 ? ' · CAPSTONE' : ''), C.mid);
+  wrap(i.text, 34).slice(0, 3).forEach((l, k) => a.put(1, y0 + 2 + k, l, C.text));
+  const need = i.needs.filter(n => !has(n));
+  if (i.needs.length) a.put(1, y0 + 5, 'needs ' + i.needs.map(n => INFO[n].name).join(' + '), need.length ? C.danger : C.mid);
+  const m = S.msg && a.now - S.msg.at < 2500 ? S.msg : null;
+  let label, col;
+  if (has(S.sel)) { label = '[  OWNED  ]'; col = C.mid; }
+  else if (need.length) { label = '[ LOCKED ]'; col = C.dim; }
+  else { label = '[ BUY  ' + i.cost + ' REP ]'; col = S.rep >= i.cost ? C.money : C.dim; }
+  const bx = Math.floor((W - label.length) / 2);
+  if (m) a.put(Math.floor((W - m.t.length) / 2), y0 + 7, m.t.slice(0, W), m.col);
+  else a.btn(bx, y0 + 7, label, col, () => buy(S.sel));
+  a.put(0, 36, SEP, C.dim);
+  const f = 'neon+1 v16.02 [?]'; a.put(W - f.length, 37, f, C.dim);
+}
+const pick = (id) => () => { S.sel = id; S.msg = null; };
+
+// ---------- the sheet: a layout drawn once in whole cells, then shown through the scroll area ----------
+// Everything goes on the sheet at fixed cells; the view moves by whole cells (one rounding, for the lot), so nothing
+// slides against anything else. (Round 1's web placed each node and link dot from the scroll, each rounded on its own.)
+function Sheet() {
+  const cells = new Map(), bgs = [], hits = [];
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const grow = (x, y) => { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); };
+  const sh = {
+    b, cells,
+    put(x, y, s, col, bold) { s = String(s); for (let i = 0; i < s.length; i++) { if (s[i] === ' ') continue; cells.set((x + i) + ',' + y, { ch: s[i], col, bold }); grow(x + i, y); } },
+    clr(x, y, w, h = 1) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) cells.delete(xx + ',' + yy); },
+    bg(x, y, w, h, col, a = 1) { bgs.push({ x, y, w, h, col, a }); },
+    hit(x, y, w, h, fn) { hits.push({ x, y, w, h, fn }); },
+    at: (x, y) => cells.get(x + ',' + y),
+    // show it: (ox, oy) is the sheet's cell at the view's top left, already whole
+    show(a, ox, oy, vx = 0, vy = VY0, vw = W, vh = VH) {
+      for (const g of bgs) { const x0 = Math.max(g.x - ox, 0), y0 = Math.max(g.y - oy, 0), x1 = Math.min(g.x + g.w - ox, vw), y1 = Math.min(g.y + g.h - oy, vh); if (x1 > x0 && y1 > y0) a.bg(vx + x0, vy + y0, x1 - x0, y1 - y0, g.col, g.a); }
+      for (const [k, c] of cells) { const [x, y] = k.split(',').map(Number), sx = x - ox, sy = y - oy; if (sx >= 0 && sx < vw && sy >= 0 && sy < vh) a.put(vx + sx, vy + sy, c.ch, c.col, c.bold); }
+      for (const h of hits) { const x0 = Math.max(h.x - ox, 0), y0 = Math.max(h.y - oy, 0), x1 = Math.min(h.x + h.w - ox, vw), y1 = Math.min(h.y + h.h - oy, vh); if (x1 > x0 && y1 > y0) a.hit(vx + x0, vy + y0, x1 - x0, y1 - y0, h.fn); }
+    },
+  };
+  return sh;
+}
+// a line through points, each leg straight across, straight down, or a true diagonal (as many across as down); the
+// bends rounded (╭╮╰╯) where both legs are straight. The points themselves are left off: the nodes sit there.
+const CORNER = { '1,0>0,1': '╮', '1,0>0,-1': '╯', '-1,0>0,1': '╭', '-1,0>0,-1': '╰', '0,1>1,0': '╰', '0,1>-1,0': '╯', '0,-1>1,0': '╭', '0,-1>-1,0': '╮' };
+function trace(sh, pts, col, opt = {}) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [qx, qy] = pts[i + 1], dx = Math.sign(qx - px), dy = Math.sign(qy - py), n = Math.max(Math.abs(qx - px), Math.abs(qy - py));
+    for (let s = 1; s <= n; s++) out.push({ x: px + dx * s, y: py + dy * s, ch: dx && dy ? (dx * dy > 0 ? '╲' : '╱') : dx ? '─' : '│', d: [dx, dy], end: s === n, leg: i });
+  }
+  out.forEach((c, k) => {
+    if (c.end && k + 1 < out.length) { const nx = out[k + 1], key = c.d.join(',') + '>' + nx.d.join(','); c.ch = CORNER[key] || (c.d[0] && c.d[1] && nx.d[0] && nx.d[1] ? opt.vee || '·' : c.ch); }
+  });
+  for (let k = 0; k < out.length - (opt.keepEnd ? 0 : 1); k++) { const c = out[k]; if (opt.under && sh.at(c.x, c.y)) continue; sh.put(c.x, c.y, c.ch, col); }
+  return out;
+}
+// a line between two cells, by its steps (Bresenham): ─ across, │ down, ╱ ╲ both; the ends left off
+function ray(sh, x1, y1, x2, y2, col, every = 1) {
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+  let err = dx - dy, x = x1, y = y1, k = 0;
+  while (!(x === x2 && y === y2)) {
+    const e2 = 2 * err; let mx = 0, my = 0;
+    if (e2 > -dy) { err -= dy; x += sx; mx = sx; }
+    if (e2 < dx) { err += dx; y += sy; my = sy; }
+    if (x === x2 && y === y2) break;
+    if (k++ % every === 0) sh.put(x, y, mx && my ? (mx * my > 0 ? '╲' : '╱') : mx ? '─' : '│', col);
+  }
+}
+// a view of a sheet that scrolls both ways: drag, the wheel; [ YOU ] goes back to the start; arrows at the edges
+// show there's more that way
+function scroller(home) {
+  const v = { x: home[0], y: home[1], d0: null, home };
+  v.clampTo = (sh) => { const b = sh.b, pad = 3; v.x = clamp(v.x, b.x0 - pad, Math.max(b.x0 - pad, b.x1 + pad - W + 1)); v.y = clamp(v.y, b.y0 - pad, Math.max(b.y0 - pad, b.y1 + pad - VH + 1)); };
+  v.show = (a, sh) => {
+    v.clampTo(sh);
+    const ox = Math.round(v.x), oy = Math.round(v.y);   // (the one rounding: the whole sheet moves together)
+    sh.show(a, ox, oy);
+    const b = sh.b, mid = VY0 + Math.floor(VH / 2);
+    if (ox > b.x0) a.put(0, mid, '◄', C.mid); if (ox + W - 1 < b.x1) a.put(W - 1, mid, '►', C.mid);
+    if (oy > b.y0) a.put(W / 2, VY0, '▲', C.mid); if (oy + VH - 1 < b.y1) a.put(W / 2, VY0 + VH - 1, '▼', C.mid);
+    a.put(0, VY0 - 1, SEP, C.dim); a.put(0, VY0 + VH, SEP, C.dim);
+  };
+  v.opts = {
+    onDragStart: () => { v.d0 = [v.x, v.y]; },
+    onDrag: (dx, dy) => { v.x = v.d0[0] - dx; v.y = v.d0[1] - dy; },
+    onWheel: (dx, dy) => { v.x += dx; v.y += dy; },
+  };
+  v.homeBtn = (a, x, y) => a.btn(x, y, '[ YOU ]', C.mid, () => { v.x = v.home[0]; v.y = v.home[1]; });
+  return v;
+}
+// the five trees out from the middle (round 1's web), each node's cell; rnd: how much to scatter them
+function radial(step, spread, sx, sy, rnd, seed, base = 0) {   // (base: how far out the roots start, past the middle)
+  const r = rngFrom(seed), pos = {};
+  for (const id of IDS) {
+    const i = INFO[id], k = TREES.indexOf(i.tree), ang = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+    const rr = (i.tier + 1) * step + base, side = i.tier === 0 || i.tier === 4 ? 0 : i.side === 'L' ? -1 : 1;
+    const px = Math.cos(ang) * rr - Math.sin(ang) * side * spread * 0.5, py = Math.sin(ang) * rr + Math.cos(ang) * side * spread * 0.5;
+    pos[id] = [Math.round(px * sx + (r() - 0.5) * 2 * rnd), Math.round(py * sy + (r() - 0.5) * rnd)];
+  }
+  return pos;
+}
+// nudge nodes on one row apart (w: a node's width), a row up or down till they're clear
+function unclash(pos, w) {
+  const ids = Object.keys(pos);
+  for (let pass = 0; pass < 6; pass++) for (let i = 0; i < ids.length; i++) for (let j = 0; j < i; j++) {
+    const a = pos[ids[i]], b = pos[ids[j]]; if (a[1] === b[1] && Math.abs(a[0] - b[0]) < w + 1) a[1] += (pass + i) % 2 ? 1 : -1;
+  }
+  return pos;
+}
+// a chip [ABC] at (x, y): centered on x, in its state's look; the picked one has a gold glow
+function chipOn(sh, x, y, id, label) {
+  const s = label || INFO[id].ab, w = s.length + 2, x0 = x - Math.floor(w / 2), c = nodeCols(id);
+  sh.clr(x0, y, w);
+  sh.put(x0, y, '[', c.line); sh.put(x0 + w - 1, y, ']', c.line);
+  if (c.bg) sh.bg(x0 + 1, y, s.length, 1, c.bg);
+  sh.put(x0 + 1, y, s, c.fg, true);
+  if (S.sel === id) sh.bg(x0, y, w, 1, C.money, 0.28);
+  sh.hit(x0, y, w, 1, pick(id));
+  return [x0, w];
+}
+
+// ---------- round 3's shared parts: each tree's color, glyph and icon; dotted links; 3D ----------
+const TCOL = [C.accent, C.money, C.rep, C.danger, C.green];   // (a tree's color, as THE LINES had them)
+const GLYPH = ['∞', '◎', '⌘', '♦', '»'];   // (a tree in one cell: the far zoom, a face turned away)
+const ICON = [
+  ['╭◉─◉╮', '╰─∞─╯'],   // LOOP: a tape, on a loop
+  ['╲ │ ╱', '─(◎)─'],   // ECHO: a ping
+  ['┌>_─┐', '└┬─┬┘'],   // HACK: a terminal
+  ['▄   ▄', '█▬▬▬█'],   // TOUGH: a barbell
+  ['  ▄▟▙', '▀▀▀▀▀'],   // EXIT: a sneaker
+];
+function iconOn(sh, x, y, k, col) { ICON[k].forEach((l, j) => { sh.clr(x - 2, y + j, 5); sh.put(x - 2, y + j, l, col, true); }); }
+// a dotted link between two cells: a dot every row down, every other column across (a cell is about twice as tall as
+// it's wide), so it's one even line at any angle, with no corners or slants to jump about. The ends are left off.
+function dots(sh, x1, y1, x2, y2, col, ch = '·') {
+  const n = Math.max(Math.ceil(Math.abs(x2 - x1) / 2), Math.abs(y2 - y1));
+  for (let s = 1; s < n; s++) sh.put(Math.round(x1 + (x2 - x1) * s / n), Math.round(y1 + (y2 - y1) * s / n), ch, col);
+}
+// a link's look, in its tree's color: both ends owned, lit (•); the far end buyable, half; else faint
+function linkLook(from, to, col) { const lit = from ? has(from) && has(to) : has(to); return lit ? [col, '•'] : canBuy(to) ? [alpha(col, 0.6), '·'] : [alpha(col, 0.25), '·']; }
+const markOf = (id) => ({ own: '●', can: '○', lock: '·' })[stateOf(id)];
+const markCol = (id, col) => ({ own: col, can: C.bright, lock: C.mid })[stateOf(id)];
+const ownedIn = (t) => treeIds(t).filter(has).length;
+// 3D: turn a point about the up axis (yaw), then tip it toward you (pitch); then perspective onto the scroll area
+function rot3(p, yaw, pitch) {
+  const [x, y, z] = p, c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), x1 = x * c + z * s, z1 = -x * s + z * c;
+  return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+}
+const XS = 2.05;   // (a cell's about half as wide as it's tall: x gets this much more)
+function proj3(q, cam, f, xs = XS) { const d = cam - q[2]; return [Math.round(W / 2 + q[0] * f * xs / d), Math.round(VY0 + VH / 2 - q[1] * f / d)]; }
+const nearAng = (a, from, turn) => a + Math.round((from - a) / turn) * turn;   // (a, or a whole number of turns from it: the one nearest from)
+// a 3D view with no scroll: the sheet is the screen, drawn fresh as it turns; the rules above and below
+function show3(a, sh) { sh.show(a, 0, VY0, 0, VY0, W, VH); a.put(0, VY0 - 1, SEP, C.dim); a.put(0, VY0 + VH, SEP, C.dim); }
+const settle = (o, k, t) => { o[k] += (o[t] - o[k]) * 0.18; if (Math.abs(o[t] - o[k]) < 0.001) o[k] = o[t]; };
+const midText = (a, y, s, col) => a.put(Math.floor((W - s.length) / 2), y, s, col, true);
+
+// ---------- round 5: one tree at a time, on a dial ----------
+// Every option here is the same screen: the view (rows 3-23) shows the tree you're on, the dial's five buttons below
+// it (rows 24-25), the tree's name under them (26), the card. What differs is how a tree moves as the dial turns: each
+// option is a function from a node's spot at rest and how far round it is (d: 0 the one you're on, +1 the next, off to
+// the right, -1 the last) to where it is on the screen.
+// The tree at rest, like a branch of the climb: the root at the bottom, the branches up either side, the capstone at
+// the top, the icon in the middle. (x: across from the middle column; y: the screen row.)
+const MIDX = W / 2, BOT = VY0 + VH - 1;   // (the middle column; the view's last row)
+const REST = { root: [0, 22], cap: [0, 6], L: [[-9, 18], [-9, 14], [-9, 10]], R: [[9, 18], [9, 14], [9, 10]], icon: [0, 11], name: [0, 4] };
+function restOf(id) { const i = INFO[id]; return i.tier === 0 ? REST.root : i.tier === 4 ? REST.cap : REST[i.side][i.tier - 1]; }
+// how far round tree k is from p (the dial's turn, in trees), the short way: -2.5 to 2.5
+const roundOf = (k, p) => { let d = ((k - p) % 5 + 5) % 5; if (d >= 2.5) d -= 5; return d; };
+const treeAt = (p) => ((Math.round(p) % 5) + 5) % 5;
+// how much a node shows, by how far round it is: its name, its code, its mark, a faint dot (as the tower did)
+const LOD = [0.1, 0.3, 0.62];
+const lodOf = (d) => { const a = Math.abs(d); return a < LOD[0] ? 0 : a < LOD[1] ? 1 : a < LOD[2] ? 2 : 3; };
+// A dial: its state, its drag and its settle. p is the turn, in trees; let go and it heads for the nearest whole one.
+function Dial() {
+  const o = { p: 0, tp: 0, d0: 0 };
+  o.opts = {
+    onDragStart: () => { o.d0 = o.p; },
+    onDrag: (dx) => { o.p = o.d0 - dx / 20; o.tp = Math.round(o.p); },   // (20 cells of drag: one tree)
+    onWheel: (dx, dy) => { o.tp = Math.round(o.tp) + Math.sign(dx || dy); },
+  };
+  o.goTo = (k) => { o.tp = o.tp + roundOf(k, o.tp); };   // (the short way round)
+  o.step = (P) => { if (!P.drag) settle(o, 'p', 'tp'); };
+  return o;
+}
+// draw tree k at turn d through place(x, y, d, tier): [screen x, y] or null (off). The links first, then the nodes.
+function drawTree(sh, o, k, d, place) {
+  const t = TREES[k], col = TCOL[k], lod = lodOf(d), pt = (id) => { const [x, y] = restOf(id); return place(x, y, d, INFO[id].tier); };
+  // the spoke down to you, under the screen, then the links
+  { const a = pt(t.root), b = place(0, BOT + 6, d, -1.5); if (a && b) dots(sh, a[0], a[1], b[0], b[1], ...linkLook(null, t.root, col)); }
+  for (const id of treeIds(t)) for (const n of INFO[id].needs) { const a = pt(n), b = pt(id); if (a && b) dots(sh, a[0], a[1], b[0], b[1], ...linkLook(n, id, col)); }
+  // the icon (one cell, once it's turning) and the tree's name over the capstone
+  { const g = place(...REST.icon, d, 2.5); if (g) { if (lod < 2) { iconOn(sh, g[0], g[1], k, col); const s = ownedIn(t) + '/8'; sh.clr(g[0] - 1, g[1] + 2, s.length); sh.put(g[0] - 1, g[1] + 2, s, alpha(col, 0.8)); } else { sh.clr(g[0], g[1], 1); sh.put(g[0], g[1], GLYPH[k], col, true); } } }
+  { const g = place(...REST.name, d, 5); if (g && lod < 2) { const s = '== ' + t.name + ' ==', x0 = g[0] - Math.floor(s.length / 2); sh.clr(x0, g[1], s.length); sh.put(x0, g[1], s, lod ? alpha(col, 0.6) : col, true); } }
+  for (const id of treeIds(t)) {
+    const p = pt(id); if (!p) continue;
+    const [x, y] = p, turnTo = () => { o.goTo(k); pick(id)(); };
+    if (lod === 0) chipOn(sh, x, y, id, INFO[id].name);
+    else if (lod === 1) { chipOn(sh, x, y, id); sh.hit(x - 2, y, 5, 1, turnTo); }
+    else if (lod === 2) { sh.clr(x, y, 1); sh.put(x, y, markOf(id), markCol(id, col), true); sh.hit(x - 1, y, 3, 1, turnTo); }
+    else sh.put(x, y, '·', alpha(col, 0.4));
+  }
+}
+// the dial's buttons: all five icons, the one you're on in the middle, the others either side in dial order. They
+// slide as it turns; the one going off one end comes back on the other.
+const SLOT = 7, BAR_Y = VY0 + VH;
+function dialBar(a, o) {
+  const p = o.p;
+  TREES.forEach((t, k) => {
+    const d = roundOf(k, p), x = Math.round(MIDX + d * SLOT); if (Math.abs(d) > 2.3) return;
+    const on = Math.abs(d) < 0.5, col = on ? TCOL[k] : alpha(TCOL[k], 0.55);
+    if (on) a.bg(x - 3, BAR_Y, 7, 2, TCOL[k], 0.14);
+    ICON[k].forEach((l, j) => a.put(x - 2, BAR_Y + j, l, col, on));
+    a.hit(x - 3, BAR_Y, 7, 2, () => o.goTo(k));
+  });
+  const k = treeAt(o.tp), s = TREES[k].name + '  ' + ownedIn(TREES[k]) + '/8', x0 = Math.floor((W - s.length) / 2);
+  a.put(x0, BAR_Y + 2, s, TCOL[k], true);
+  a.btn(x0 - 5, BAR_Y + 2, '[◄]', C.accent, () => { o.tp = Math.round(o.tp) - 1; });
+  a.btn(x0 + s.length + 2, BAR_Y + 2, '[►]', C.accent, () => { o.tp = Math.round(o.tp) + 1; });
+}
+// one phone: the trees near enough to show, the far one first, the one you're on last (on top)
+function dialPhone(id, title, place, o) {
+  phone(id, (a, now, P) => {
+    top(a, title);
+    o.step(P);
+    const sh = Sheet(), near = [0, 1, 2, 3, 4].map(k => ({ k, d: roundOf(k, o.p) })).filter(q => Math.abs(q.d) < 1.2).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    for (const { k, d } of near) drawTree(sh, o, k, d, place);
+    sh.show(a, 0, VY0, 0, VY0, W, VH);
+    a.put(0, VY0 - 1, SEP, C.dim);
+    dialBar(a, o);
+    card(a);
+  }, o.opts);
+}
+const onView = (x, y) => x > -6 && x < W + 6 && y >= VY0 - 1 && y <= BOT + 8;
+
+// ---------- A. THE DIAL (turning round a middle under the screen) ----------
+// The middle is PIV rows down, under the card: a node's spot is turned round it by d trees' worth (TURN_A each). The
+// far-out nodes (the capstone) sweep the farthest, so it swings off top first.
+const PIV = 40, TURN_A = 40 * Math.PI / 180;
+const oA = Dial();
+function placeA(x, y, d) {
+  const u = x / XS, v = PIV - y, th = d * TURN_A, c = Math.cos(th), s = Math.sin(th);
+  const X = MIDX + (u * c + v * s) * XS, Y = PIV - (-u * s + v * c);
+  return onView(X, Y) ? [Math.round(X), Math.round(Y)] : null;
+}
+dialPhone('pa', 'S K I L L S', placeA, oA);
+
+// ---------- B. THE SLIDE (a scroll, the pieces trailing and sinking) ----------
+// A plain scroll, a screen and a bit for each tree, but each row is a little behind the one above it: the capstone
+// leads, the root trails. As a piece goes it sinks and draws in toward the middle column.
+const SLIDE = W + 6;
+const oB = Dial();
+function placeB(x, y, d, tier) {
+  const e = d * (1 + 0.16 * (tier - 2)), a = Math.min(Math.abs(e), 1.5);   // (tier: the row's lead; the top's ahead)
+  const X = MIDX + x * (1 - 0.45 * a) + e * SLIDE, Y = y + 5 * a * a;
+  return onView(X, Y) ? [Math.round(X), Math.round(Y)] : null;
+}
+dialPhone('pb', 'S K I L L S', placeB, oB);
+
+// ---------- C. THE DRUM (the tower's turn) ----------
+// The trees on the faces of a drum standing up, a quarter turn apart, so the ones either side are edge-on (off) at
+// rest. In perspective from in front: the face going off squeezes and turns away, the next comes round from behind.
+const TURN_C = Math.PI / 2, CAM_C = 3.4, F_C = 15.2;
+const oC = Dial();
+function placeC(x, y, d) {
+  const th = d * TURN_C, u = x / 13, Y3 = (13 - y) / 6.33;   // (the face: a half-width of 0.7, 2.2 high, either way of the middle)
+  const X3 = Math.sin(th) + u * Math.cos(th), Z3 = Math.cos(th) - u * Math.sin(th);
+  if (Math.cos(th) < 0.08) return null;   // (turned away)
+  const dep = CAM_C - Z3, X = MIDX + X3 * F_C * XS / dep, Y = 13 - Y3 * F_C / dep;
+  return onView(X, Y) ? [Math.round(X), Math.round(Y)] : null;
+}
+dialPhone('pc', 'S K I L L S', placeC, oC);
+
+document.fonts && document.fonts.ready.then(() => phones.forEach(P => P.layout()));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
