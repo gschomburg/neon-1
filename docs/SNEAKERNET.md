@@ -1165,6 +1165,13 @@ each, in this order: each one leans on the ones before it.
     one far out (E THE TOWER: a 3D wireframe tower in OFFICEVERSE 3D, a tree on each face). Greg's note on round 1:
     the web's links slid against its nodes as it scrolled (each placed from the scroll, rounded on its own); in round 2
     each layout is drawn once on a sheet and the view moves by whole cells. Rounded corners and ╱ ╲ in the links.
+  - **Round 3 (Greg, 2026-11-26):** the tower is "super cool"; he likes THE LINES' color coding; not a fan of the lines
+    in most (THE SKY too jagged, THE BOARD too smooth). Asked for: a glyph-sized bit of art per tree, in its middle;
+    THE WEB again with a third zoom (a node in one cell) and links that don't jump about (dots, or `*`); more 3D, like
+    a cube with a tree on five sides and a map on the sixth. `docs/mockups/skilltree_ui_v3.html`: A THE WEB (three
+    zooms), B THE HIVE (a honeycomb: the cells touching are the links), C THE CUBE (the map on top), D THE SHAFT (up a
+    lift shaft, a tree on each wall, a floor per tier), E THE GLOBE (five lands, you at the pole). Each tree has its
+    color and an icon (5 by 2 up close, one glyph far off: ∞ ◎ ⌘ ♦ »); links are dots, • lit.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
