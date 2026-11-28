@@ -150,7 +150,7 @@ neon-1/
 │   ├── sneakernet/         SNEAKERNET, the heist mode, kept apart from the game's code: sneakernet.js (one global, SNK)
 │   │   ├── dom.js          its own markup and CSS (a root of its own, #snk, so none of it reaches the game)
 │   │   └── data/           its tools, passives and kits, trees, feats (SNK.ITEMS, SNK.CHIPS, SNK.TREES, SNK.FEATS)
-│   └── lab/                pages that aren't the game, uploaded with it (not linked): sneakernet.html, the SNEAKERNET demo
+│   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html
 ├── tools/                  dev scripts and editors (not deployed)
 │   ├── bump.js             change the build number everywhere
 │   ├── test.js             every automatic check in one go (exit 1 on a failure)

@@ -1,9 +1,10 @@
-// NeoN+1 sneakernet/sneakernet.js: SNEAKERNET, the heist mode (docs/SNEAKERNET.md). Moved here from
-// dist/lab/sneakernet.html (the demo) as it was, the first step of the merge ("The merge plan"). Kept apart from the
-// game's code: one global, SNK, and nothing runs till SNK.boot(host) is called. host: what it takes from the game
-// (for now the demo page's GAME: the palette C, PALETTES, CHIPS, applyPalette, mixHex, FX). Needs the game's
-// data/palettes.js, engine/core.js, data/fx.js and engine/fx.js loaded first, its own sneakernet/data/ (items, chips,
-// trees, feats: SNK.ITEMS...), and the demo page's DOM (for now).
+// NeoN+1 sneakernet/sneakernet.js: SNEAKERNET, the heist mode (docs/SNEAKERNET.md). Moved here from the demo page
+// (dist/lab/sneakernet.html, retired: the merge's step 6) as it was, the first step of the merge ("The merge plan"). Kept
+// apart from the game's code: one global, SNK, and nothing runs till SNK.boot(host) is called. host: what it takes from
+// the game (engine/snk_host.js snkHost: the palette, the effects, the canvas and grid, its save, REP, the record). Needs
+// the game's data/palettes.js, engine/core.js, data/fx.js and engine/fx.js loaded first, its own sneakernet/data/
+// (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
+// snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
 NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.02']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
@@ -4290,5 +4291,5 @@ SNK.result = () => { if (!S) return null; const o = S.over;
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
   return { heat: S.heatMax ? Math.min(1, (S.heat || 0) / S.heatMax) : 0, chase: !!(f && (f.pats || []).some(p => p.chase > 0 && !(p.ko > 0) && !p.dead)), alarm: !!(S.have || (f && f.trip > 0)), over: !!S.over }; };
-window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

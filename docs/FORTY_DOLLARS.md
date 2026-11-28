@@ -18,7 +18,7 @@ differs:
   corp as it is. One try a run; it's back next run.
 - **The rewards:** DIALUP LVL 2, and `save.snkOpen` (SNEAKERNET nodes, the merge's step 4). Not yet: SYSOP's post THE
   OLD BOARD, the deck's kit band (step 5), a new account name each ban (NEW_USER2...), the scenes' art (asXii).
-**To test (Greg, 2026-11-25), in the SNEAKERNET demo** (`dist/lab/sneakernet.html`, its own thing, plain web dialogs):
+**To test (Greg, 2026-11-25), in the SNEAKERNET demo** (then `dist/lab/sneakernet.html`; retired 2026-11-28, now the game's dev menu: `[training]`, `[the BBS]`, `[40 dollars: ...]`):
 - **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
   - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on
     the way.

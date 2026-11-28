@@ -1669,7 +1669,12 @@ each, in this order: each one leans on the ones before it.
    - Checked: `tools/checks/tests/snk_meta.js`.
    - **A gap:** SNEAKERNET reads its save when it boots (once a session); a progress wipe mid-session leaves it the old
      tree till a reload.
-6. **Retire the demo page;** its checks live in the game's tests.
+6. [x] **Retire the demo page;** its checks live in the game's tests. Done (2026-11-28): `dist/lab/sneakernet.html` is in
+   `_trash/`; its checks (`lab_check.js`) are `tools/checks/snk_check.js`, run in the game (SNEAKERNET opened with
+   `snkOpen`, the same seeds, tools, passives, room viewer and palettes, and the floors still the same in Node). Ways in
+   for testing: the dev menu (`[sneakernet] [training] [the BBS]`, `[40 dollars: ...]`, `[ways in]`) and
+   `index.html?snk=SEED`. SNEAKERNET's DEV panel (the floor viewer, its settings) is still there inside it. The code
+   that let it run without the game (its own canvas and save) stays for the Node build in snk_check.js.
 7. **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
    tool.
 

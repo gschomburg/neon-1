@@ -1,21 +1,26 @@
-// tools/checks/lab_check.js: the lab pages (dist/lab/) load a few of the game's files (palettes, core, fx). This runs
-// dist/lab/sneakernet.html headless and checks that it starts with no errors, builds floors for a run of seeds, plays
-// some turns, and draws in every palette. A change to a shared game file that breaks the lab page shows up here.
-// It also builds a few seeds' floors in Node and checks Chrome built the same: a seed has to mean one floor anywhere
-// (a random sort comparator once made them differ, so the Node stats and text dumps didn't match the browser).
-// Run by tools/test.js; on its own: node tools/checks/lab_check.js
+// tools/checks/snk_check.js: SNEAKERNET's own checks (dist/sneakernet/), in the game. It opens the game headless, opens
+// SNEAKERNET in it (engine/snk_host.js snkOpen), and checks that it builds floors for a run of seeds, plays some turns,
+// its tools and passives, its room viewer, and paints in every palette (in the game's frame: snkPaint). It also builds a
+// few seeds' floors in Node and checks Chrome built the same: a seed has to mean one floor anywhere (a random sort
+// comparator once made them differ, so the Node stats and text dumps didn't match the browser).
+// (Was lab_check.js, on the demo page dist/lab/sneakernet.html, till the merge retired it: step 6, 2026-11-28.)
+// Run by tools/test.js; on its own: node tools/checks/snk_check.js
 'use strict';
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/lab_check.js   (runs dist/lab/sneakernet.html headless; prints "lab ok" or what failed)'); process.exit(0); }
+if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/snk_check.js   (SNEAKERNET in the game, headless; prints "snk ok" or what failed)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), vm = require('vm'), H = require('./harness.js');
-const LAB = path.join(__dirname, '..', '..', 'dist', 'lab');
+const DIST = path.join(__dirname, '..', '..', 'dist');
 // the seeds built in both Chrome and Node, and compared: their F2 and F3, as text
 const SAME = ['SAME0', 'SAME1', 'MNHDB4', '9DM432', 'H3SDQ4'];
 const floorsOf = D => SAME.map(sd => { D.newRun(sd); return D.S.floors.slice(1).map(fl => fl.t.map(row => row.join('')).join('\n')).join('\n--\n'); });
 
-const driver = `<script>
+const driver = `
 (async () => {
   const out = { fails: [], log: [] };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // the game boots, then SNEAKERNET opens in it (no run of the game's needed)
+  for (let i = 0; i < 200 && !(window.__br && typeof snkOpen === 'function'); i++) await sleep(50);
+  await sleep(600);
+  snkOpen('LAB');
   for (let i = 0; i < 200 && !window.__demo; i++) await sleep(50);
   const D = window.__demo;
   if (!D) out.fails.push('the page never started');
@@ -172,18 +177,18 @@ const driver = `<script>
     const SAME = ${JSON.stringify(SAME)};
     out.same = (${floorsOf.toString()})(D);
     // every palette draws
-    for (let p = 0; p < D.PALS.length; p++) { D.setPal(p); D.draw(); }
+    for (let p = 0; p < D.PALS.length; p++) { D.setPal(p); snkPaint(); }   // (in the game it paints in the game's frame)
     out.log.push(D.PALS.length + ' palettes');
   } catch (e) { out.fails.push('threw: ' + (e.stack || e.message)); }
   out.errors = (window.__errs || []).slice(0, 10);
   const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
 })();
-</script>`;
+`;
 
-// SNEAKERNET's code (dist/sneakernet/sneakernet.js, booted as the page boots it) run in Node, with stand-ins for the
-// screen, to build the same seeds.
+// SNEAKERNET's code (dist/sneakernet/, booted with a small host) run in Node, with stand-ins for the screen, to build
+// the same seeds.
 function nodeFloors() {
-  const snk = path.join(LAB, '..', 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'dom.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
+  const snk = path.join(DIST, 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'dom.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
@@ -191,7 +196,7 @@ function nodeFloors() {
     window: global, innerWidth: 390, innerHeight: 844, addEventListener: noop, location: { search: '' },
     localStorage: { getItem: () => 'seen', setItem: noop }, requestAnimationFrame: noop, NEON_FILES: [],
   });
-  const dist = path.join(LAB, '..');
+  const dist = DIST;
   for (const p of ['data/palettes.js', 'engine/core.js', 'data/fx.js', 'engine/fx.js']) vm.runInThisContext(fs.readFileSync(path.join(dist, p), 'utf8'));
   vm.runInThisContext('var GAME = { get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX }; window.hkInk = () => C.text;');
   vm.runInThisContext(js);
@@ -199,14 +204,9 @@ function nodeFloors() {
 }
 
 (async () => {
-  let html = fs.readFileSync(path.join(LAB, 'sneakernet.html'), 'utf8');
-  // (runPage writes the page to a temp folder: a <base> points its ../data/... links back at dist/lab/)
-  const base = 'file:///' + LAB.replace(/\\/g, '/') + '/';
-  html = html.replace('<head>', `<head><base href="${base}"><script>window.__errs = []; addEventListener('error', e => window.__errs.push(e.message + ' @' + e.lineno));</script>`)
-    .replace('</body>', driver + '\n</body>');
-  const r = await H.runPage(html, { ms: 60000, size: '390,844' });
+  const r = await H.runPage(H.testPage(H.GAME, driver, { key: 'snkcheck' }), { ms: 90000, size: '390,844' });
   const bad = r.error ? [r.error] : r.fails.concat(r.errors);
   if (!r.error) { const mine = nodeFloors(); SAME.forEach((sd, i) => { if (mine[i] !== (r.same || [])[i]) bad.push('seed ' + sd + ': Chrome and Node built different floors'); }); }
-  if (bad.length) { console.log('lab FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-  console.log('lab ok: sneakernet.html, 25 seeds, ' + r.log.join(', '));
+  if (bad.length) { console.log('snk FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
+  console.log('snk ok: in the game, 25 seeds, ' + r.log.join(', '));
 })();
