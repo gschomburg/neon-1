@@ -601,7 +601,10 @@ function card6(a) {
   midText(a, y0 + 7, on ? '[ UNLOCKED ]' : '[ LOCKED ]', on ? TCOL[k] : C.dim);
 }
 let tab = 'skills';
-const setTab = (id) => { tab = id; o.cur = treeAt(o.tp); S.sel = 'tree:' + o.cur; S.msg = null; };   // (either way: the tree you're on, on the card)
+const setTab = (id) => {   // (onto TOOLS: the tree you're on, on the card, its root lit. Back to SKILLS: what you had, unless it was a tool)
+  tab = id; o.cur = treeAt(o.tp);
+  if (id === 'tools' || (S.sel || '').startsWith('tool:')) { S.sel = 'tree:' + o.cur; S.msg = null; }
+};
 function tabs(a) {
   const B = [['skills', '[ SKILLS ]'], ['tools', '[ TOOLS ]']], x0 = Math.floor((W - 23) / 2);
   B.forEach(([id, s], j) => { const x = x0 + j * 13, on = tab === id; if (on) a.bg(x, 1, s.length, 1, C.bright, 0.12); a.btn(x, 1, s, on ? C.bright : C.mid, () => setTab(id)); });
