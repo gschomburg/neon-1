@@ -112,6 +112,7 @@
   body.mode-pal #panel { display: flex; }
   body.mode-music #music { display: flex; }
   body.mode-items #items { display: flex; }
+  body.mode-snk #snk { display: flex; }
   body.mode-art #art { display: flex; }
   body.mode-tut #tut { display: flex; }
   body.mode-econ #econ { display: flex; }
@@ -329,6 +330,15 @@
   #aDetail .afields { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; }
   #aDetail .af { display: inline-flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--mid); }
   #aDetail .af textarea { min-height: 0; }
+
+  /* sneakernet: its floor viewer (dist/sneakernet/gen.js, look.js) */
+  #snk { flex-direction: column; }
+  #sBar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #sSeed { font-family: "JetBrains Mono", Consolas, monospace; text-transform: uppercase; }
+  #sPick { max-width: 230px; }
+  #sStage { flex: 1; min-height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
+  #sCap { padding: 8px 12px; border-top: 1px solid var(--line); color: var(--mid); font-size: 12px; line-height: 1.5; }
+  #sCap b { color: var(--hi); font-weight: normal; }
 
   /* items & mods: read the copy and the rarity steps (from dist/data/mods.js) */
   #items { flex-direction: column; }

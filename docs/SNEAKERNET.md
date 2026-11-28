@@ -1688,7 +1688,12 @@ each, in this order: each one leans on the ones before it.
    `index.html?snk=SEED`. SNEAKERNET's DEV panel (the floor viewer, its settings) is still there inside it. The code
    that let it run without the game (its own canvas and save) stays for the Node build in snk_check.js.
 7. [~] **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
-   tool. **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
+   tool. **The floor viewer as an editor tab: in (2026-11-28):** the neon editor's SNEAKERNET FLOORS tab (under "look
+   up"; `tools/editor/sneakernet.js`): the in-game viewer's picks (`VIEW_PICKS`, `viewFloor`: gen.js) built and drawn with
+   no game running (gen.js, look.js; any of the game's palettes, `SNK.palOf`), seeds stepped with < > or the arrows,
+   a building forced, labels; PLAY IT opens the seed in SNEAKERNET in the game frame (engine/editor.js `TEST.snk`).
+   Checked: `tools/checks/editor_check.js` (every pick on two seeds, PLAY IT). The in-game viewer stays in SNEAKERNET's
+   DEV panel. **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
    on SNEAKERNET's real data:
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js
      draws in place of a run (`SCREEN`), in the game's frame, in the skill tree's own palette (`SNK.TREE_PAL`, with

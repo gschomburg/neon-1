@@ -173,6 +173,8 @@ neon-1/
 │   │   ├── econsim.js      play whole runs headless and report the credits (docs/ECONOMY.md)
 │   │   ├── tell_odds.js    how much each corp's tell helps
 │   │   ├── music_view_check.js   proves Music View's resolver matches the engine
+│   │   ├── snk_check.js    SNEAKERNET's own checks, in the game (and its floors the same in Node, and from gen.js alone)
+│   │   ├── editor_check.js the editor headless: its sneakernet floors tab draws every pick, PLAY IT reaches the game
 │   │   └── out/            saved fingerprints and recordings (gitignored)
 │   ├── data/               readers and writers for the game's data files
 │   │   ├── *_file.js       art, economy, tutorial, fx, palette: the editor saves with them, and
@@ -183,6 +185,7 @@ neon-1/
 │   └── editor/             the editor's code: one file per tab, and what they share
 │       ├── common.js       helpers every tab uses (NEON_ED): the game frame, toasts, IndexedDB, saving a data file
 │       ├── editor.css      the editor's styles
+│       ├── sneakernet.js   the SNEAKERNET FLOORS tab: its floor viewer, no game running (dist/sneakernet/gen.js, look.js)
 │       ├── palette.js      the game frame and its scene buttons, and the PALETTE tab (loads first)
 │       ├── music.js        the MUSIC tab
 │       ├── demos.js        the music tool's engine demo tracks

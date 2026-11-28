@@ -155,8 +155,7 @@ SNK.HTML = `<canvas id="cv"></canvas>
 <div id="viewer" hidden>
   <div class="v-bar">
     <b id="v-title">FLOOR VIEWER</b>
-    <select id="v-floor"><option value="1">F1 THE LOBBY</option><option value="2">F2 THE STACKS</option><option value="3">F3 THE VAULT</option><option value="4">THE ROOF</option>
-      <option value="ep1a">TRAINING: F1 THE LOBBY</option><option value="ep1b">TRAINING: F2 THE FILE AREAS</option><option value="mall">THE BBS: F1 THE MALL</option><option value="office">THE BBS: F2 THE BACK OFFICE</option></select>
+    <select id="v-floor"></select>
     <select id="v-bld" title="the building type (AUTO: the seed picks)"></select>
     <select id="v-count" title="how many of the room (AUTO: as many as fit)" hidden><option value="auto">AUTO</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="9">9</option></select>
     <button id="v-reroll" type="button" title="a new seed for this floor (R)">REROLL</button>

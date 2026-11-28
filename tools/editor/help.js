@@ -159,6 +159,16 @@
 <li>Bars (<code>{bar}</code>) are drawn half full here; in the game they fill while the screen is up.</li>
 <li>How often ads come up: ${F('dist/engine/ads.js')} (AD_CFG). The ideas list: ${F('docs/ADS.md')}.</li>
 </ul>` },
+    snk: { name: 'sneakernet floors', html: `
+<h1>SNEAKERNET floors</h1>
+<p class="lead">SNEAKERNET's floor viewer, with no game running: the generator (${F('dist/sneakernet/gen.js')}) builds a floor and ${F('dist/sneakernet/look.js')} draws it, as the viewer in SNEAKERNET's DEV panel does. Read-only.</p>
+<ul>
+<li><b>&lt; &gt;</b> (or the arrow keys) step through seeds; past the last there's a new one. Type a seed and Enter to look at that one. <b>new</b>: a new seed.</li>
+<li>The list: F1, F2, F3 and THE ROOF of the seed; the set floors (the training, THE BBS: the same every time); the set pieces (THE RING, THE LAYER, THE MAZE, THE SORTING HUB); every room type and room shape, as many copies as fit (or 1 to 9).</li>
+<li>The building: AUTO (the seed picks), or one forced. The palette: any of the game's. <b>labels</b>: each room's type (gold) or role (grey).</li>
+<li>On the floor: the way through (the accent), a patrol's walk and a CAM's view (red), ducts (blue), lit rooms (a warm wash), every unit at its start.</li>
+<li><b>play it</b>: opens that seed in SNEAKERNET in the game frame (its building too); a set floor plays its set run.</li>
+</ul>` },
     hack: { name: 'hackers', html: `
 <h1>Hackers</h1>
 <p class="lead">The hacker cast in ${F('dist/data/hackers.js')}: who they are and how each one's AI should play. None of them play yet (RIVAL is the only hacker in the game; it becomes D0PPEL). Read-only here: ask Claude to change them.</p>

@@ -1778,7 +1778,31 @@ function roomSheet(seed, key, count = 'auto') {
   f.took = rooms.filter(o => kind === 'shape' ? o.shape === k : o.type === k).length;
   return f;
 }
+// ---------- the floor viewer's picks (the in-game viewer, sneakernet.js; the neon editor's tab, tools/editor/sneakernet.js) ----------
+// VIEW_PICKS: [group, [[pick, label]...]]. A pick: '1'..'4' (F1, F2, F3, THE ROOF), a set floor (SET_FLOORS), 'ring',
+// a set piece that's a building (SET_BLD), 'room:<type>', 'shape:<shape>'. viewFloor(seed, pick, count): its floor, as
+// a run builds it (F2: its second payload now and then; a building's piece: that building forced for the one floor).
+const SET_BLD = { layer: 'layer', mazeb: 'maze', sortb: 'sorting' };   // (the set pieces that are a building: the viewer forces it; layer's a vault floor, F3)
+const VIEW_NOT = ['vault', 'closet', 'nook', 'shed', 'node'];   // (room types the room viewer leaves out)
+const VIEW_PICKS = [
+  ['FLOORS', [['1', 'F1 THE LOBBY'], ['2', 'F2 THE STACKS'], ['3', 'F3 THE VAULT'], ['4', 'THE ROOF'], ['ep1a', 'TRAINING: F1 THE LOBBY'], ['ep1b', 'TRAINING: F2 THE FILE AREAS'], ['mall', 'THE BBS: F1 THE MALL'], ['office', 'THE BBS: F2 THE BACK OFFICE']]],
+  ['SET PIECES', [['ring', 'THE RING (F1, 1 run in 4)'], ['layer', 'THE LAYER (a vault floor)'], ['mazeb', 'THE MAZE (a building)'], ['sortb', 'THE SORTING HUB (a building)']]],
+  ['ROOMS', Object.keys(ROOM_TYPES).filter(k => !VIEW_NOT.includes(k) && VIEW_ROOMS[k]).map(k => ['room:' + k, 'ROOM: ' + ROOM_TYPES[k][0]])],
+  ['SHAPES', Object.keys(VIEW_SHAPES).map(k => ['shape:' + k, 'SHAPE: ' + k])],
+];
+function viewFloor(seed, v, count = 'auto') {
+  const n = +v, setF = SET_FLOORS[v];
+  if (/^(room|shape):/.test(v)) return roomSheet(seed, v, count);
+  if (setF) return setF();
+  if (v === 'ring') return floorRing(seed);
+  let fl;
+  if (SET_BLD[v]) { const was = buildingPick; buildingPick = SET_BLD[v]; try { fl = v === 'layer' ? floorGen(seed, 3, true) : floorGen(seed, 2, false); } finally { buildingPick = was; } }
+  else fl = n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3);
+  if (n === 2 || (SET_BLD[v] && v !== 'layer')) secondPayload(seed, fl);   // (as newRun does)
+  return fl;
+}
+
 // the dev settings (the DEV panel's and the viewer's)
 const setBuilding = v => { buildingPick = v; }, setRingPick = v => { ringPick = v; };
-return { inCone, SET_FLOORS, VIEW_SHAPES, LINE_H, CHAR_W, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, ringPick, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, buildingPick, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU, setBuilding, setRingPick, get buildingPick() { return buildingPick; }, get ringPick() { return ringPick; } };
+return { SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, VIEW_SHAPES, LINE_H, CHAR_W, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, ringPick, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, buildingPick, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU, setBuilding, setRingPick, get buildingPick() { return buildingPick; }, get ringPick() { return ringPick; } };
 };

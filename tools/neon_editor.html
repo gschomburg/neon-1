@@ -36,6 +36,12 @@
 <script src="../dist/data/art/faces.js"></script>
 <script src="../dist/data/art/root.js"></script>
 <script src="../dist/data/art/worldmap.js"></script>
+<!-- SNEAKERNET's data, its floor generator and how floors look (the snk tab: editor/sneakernet.js) -->
+<script src="../dist/sneakernet/data/items.js"></script>
+<script src="../dist/sneakernet/data/chips.js"></script>
+<script src="../dist/sneakernet/data/trees.js"></script>
+<script src="../dist/sneakernet/gen.js"></script>
+<script src="../dist/sneakernet/look.js"></script>
 <script src="data/data_file_core.js"></script>
 <script src="data/palette_file.js"></script>
 <script src="data/art_file.js"></script>
@@ -383,6 +389,20 @@
   </div>
   <div id="fxList"></div>
 </section>
+<section id="snk" class="mode">
+  <div id="sBar">
+    <button id="sPrev" title="the seed before (left arrow)">&lt;</button><input id="sSeed" type="text" size="9" title="the seed: type one and Enter"><button id="sNext" title="the next seed, a new one past the last (right arrow)">&gt;</button>
+    <button id="sNew" title="a new seed">new</button>
+    <select id="sPick" title="what to show: a floor of the seed, a set floor, a set piece, a room type or a room shape"></select>
+    <select id="sBld" title="the building (AUTO: the seed picks)"></select>
+    <select id="sCount" title="how many copies of the room" hidden></select>
+    <select id="sPal" title="the palette to draw it in"></select>
+    <label title="each room's type or role, over its corner"><input type="checkbox" id="sLabels"> labels</label>
+    <button id="sPlay" title="open this seed in SNEAKERNET, in the game">play it</button>
+  </div>
+  <div id="sStage"><canvas id="sCvs"></canvas></div>
+  <div id="sCap"></div>
+</section>
 <section id="items" class="mode">
   <div id="iBar">
     <span class="seg" id="iView"><button data-v="cards" class="on">cards</button><button data-v="ladder">ladder</button></span>
@@ -572,6 +592,7 @@
 <script src="editor/g0d.js"></script>
 <script src="editor/testing.js"></script>
 <script src="editor/items.js"></script>
+<script src="editor/sneakernet.js"></script>
 <script src="editor/art.js"></script>
 <script src="editor/training.js"></script>
 <script src="editor/economy.js"></script>

@@ -11,7 +11,7 @@ var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says t
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
 const GEN = SNK.makeGen({ state: () => S });
-const { inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
+const { SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
 const LOOK = SNK.makeLook(GEN);   // (how floors look: sneakernet/look.js)
 const { JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, wscanBeam, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL } = LOOK;
 // the floor viewer's picture: the game's palette, V.labels, the caption's size
@@ -34,7 +34,7 @@ function setPal(i) {
   pal = (i + PALS.length) % PALS.length; GAME.applyPalette(PALS[pal], true);
   const P = GAME.C, was = Object.assign({}, C);
   Object.assign(C, { bg: P.bg, dim: P.dim, mid: P.mid, text: P.text, bright: P.bright, accent: P.accent, danger: P.danger, money: P.money, rep: P.rep,
-    rare: P.rare, green: P.common, leg: GAME.CHIPS.legendary.bg, seen: GAME.mixHex(P.bg, P.dim, 0.45) });
+    rare: P.rare, green: P.common, leg: GAME.CHIPS.legendary.bg, seen: GAME.mixHex(P.bg, P.dim, 0.45) });   // (the editor makes the same: look.js SNK.palOf. Change both together)
   // (the message keeps a color, not a slot: move it to the same slot in the new palette)
   try { if (S && S.msgCol) { const k = Object.keys(was).find(k => was[k] === S.msgCol); if (k) S.msgCol = C[k]; } } catch (e) { /* (the first call: S isn't there yet) */ }
   try { localStorage.setItem('neon.sneakernet.pal', PALS[pal]); } catch (e) { /* private mode */ }
@@ -2359,26 +2359,15 @@ function toggleLabels() {
 }
 // the shapes, bare (shapeRoom with want): the smallest that fits each (SHAPE_FITS, walls in)
 // the viewer's list: the floors (in the page), then the set pieces, the rooms and the shapes
-const SET_BLD = { layer: 'layer', mazeb: 'maze', sortb: 'sorting' };   // (the set pieces that are a building: the viewer forces it; layer's a vault floor, F3)
-{ const NOT = ['vault', 'closet', 'nook', 'shed', 'node'], og = (label, opts) => '<optgroup label="' + label + '">' + opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</optgroup>';
-  $('v-floor').innerHTML += og('SET PIECES', [['ring', 'THE RING (F1, 1 run in 4)'], ['layer', 'THE LAYER (a vault floor)'], ['mazeb', 'THE MAZE (a building)'], ['sortb', 'THE SORTING HUB (a building)']]) +
-    og('ROOMS', Object.keys(ROOM_TYPES).filter(k => !NOT.includes(k) && VIEW_ROOMS[k]).map(k => ['room:' + k, 'ROOM: ' + ROOM_TYPES[k][0]])) +
-    og('SHAPES', Object.keys(VIEW_SHAPES).map(k => ['shape:' + k, 'SHAPE: ' + k])); }
+{ const og = (label, opts) => '<optgroup label="' + label + '">' + opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') + '</optgroup>';   // (the picks: gen.js VIEW_PICKS)
+  $('v-floor').innerHTML = VIEW_PICKS.map(([label, opts]) => label === 'FLOORS' ? opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('') : og(label, opts)).join(''); }
 function viewerShow() {
   const v = $('v-floor').value, n = +v, setF = SET_FLOORS[v];   // (a set floor: the same every time, no seed)
   const rk = /^(room|shape):/.test(v) ? v : null;   // (the room viewer)
   $('v-title').textContent = rk ? 'ROOM VIEWER' : 'FLOOR VIEWER'; $('v-count').hidden = !rk; $('v-bld').hidden = !!rk || v === 'ring' || !!SET_BLD[v]; $('v-play').disabled = !!rk;
   while (V.i >= V.seeds.length) V.seeds.push(newSeed());   // (past the last: a new one)
   const seed = V.seeds[V.i], stage = document.querySelector('#viewer .v-stage');
-  let fl;
-  if (rk) fl = roomSheet(seed, rk, $('v-count').value);
-  else if (setF) fl = setF();
-  else if (v === 'ring') fl = floorRing(seed);
-  else if (SET_BLD[v]) {   // (as a run with that building picks it: PLAY IT sets the building, so the same seed is the same floor)
-    const was = GEN.buildingPick; GEN.setBuilding(SET_BLD[v]);
-    try { fl = v === 'layer' ? floorGen(seed, 3, true) : floorGen(seed, 2, false); } finally { GEN.setBuilding(was); }
-  } else fl = n === 4 ? floorRoof(seed) : n === 1 ? floorOne(seed) : floorGen(seed, n, n === 3);
-  if (!setF && !rk && v !== 'ring' && (n === 2 || (SET_BLD[v] && v !== 'layer'))) secondPayload(seed, fl);   // (as newRun does: batch L1, its second payload now and then)
+  const fl = viewFloor(seed, v, $('v-count').value);   // (gen.js: as a run builds it; a building's piece, that building)
   // as big as fits: the stage less the two arrows
   const w = stage.clientWidth - 2 * 46 - 12, h = stage.clientHeight - 12;
   drawFloorCard($('v-cvs'), fl, Math.max(6, Math.min(w / (MW * CHAR_W), h / (MH * LINE_H))));

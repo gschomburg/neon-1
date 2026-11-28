@@ -30,6 +30,8 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
     { const r = node('checks/music_view_check.js'); ok(r.ok && /all match/.test(r.out), 'music_view_check.js: ' + last(r.out)); }
     // SNEAKERNET's own checks, in the game (and its floors the same in Node)
     { const r = node('checks/snk_check.js'); ok(r.ok, 'snk_check.js: ' + last(r.out)); }
+    // the neon editor: its sneakernet floors tab (the generator and the look, with no game running), PLAY IT
+    { const r = node('checks/editor_check.js'); ok(r.ok, 'editor_check.js: ' + last(r.out)); }
     // 2. the golden fingerprint
     const c = node('checks/check.js');
     ok(c.ok, 'check.js: ' + last(c.out));
