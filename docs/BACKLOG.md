@@ -693,6 +693,13 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   screens; the header menu button right-aligned?; the palette warnings (40 palettes; MOCHI MOCHI is hard to read,
   the user will probably change it).
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
+  - **Mini UIs from the skill tree mockups (Greg, 2026-11-28: "pretty neat ideas that give me some ideas for other
+    types of mini UI to try and mix in"; nothing now).** He liked a lot of the UI ideas across the rounds, THE DRUM
+    being the one picked. Called out: **THE SHAFT** (up a five-sided lift shaft, a tree on each wall, a floor per tier;
+    drag up and down to ride it, sideways to turn it) and **THE GLOBE** (five lands on a little world, you at the pole;
+    drag to spin and tip it, a satellite going round). Both in `docs/mockups/skilltree_ui_v3.html`; the other rounds:
+    `skilltree_ui.html`, `_v2` (THE WEB, THE CHIP RACK...), `_v3` (THE HIVE, THE CUBE), `skilltree_layouts_v4.html`,
+    `skilltree_dial_v5.html`, `skilltree_drum_v6.html`. Look through them when a screen wants something more than a list.
   - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, a run of little z's drifting up in the cell,
     maybe flowing out of it a little (moved here from docs/SNEAKERNET.md's takedown notes, 2026-11-26).
   - SNEAKERNET's ECHO (Greg, 2026-11-26): its letters (the run's seed, in the walls) can read as real things (a T,
