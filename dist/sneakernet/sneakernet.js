@@ -223,14 +223,8 @@ function tutCheck() {
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
   }
 }
-// the task line: small, over the top of the map, blocking nothing (an HTML line, as the dev popups)
+// the task: DIALUP's small callout on the message line, blocking nothing (coDraw)
 const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && !S.popup && !S.form && b.done && !b.done(F())); };
-function syncTask() {
-  const b = tutBeat(), on = taskOn();
-  const el = $('tut-task'); el.hidden = !on; if (!on) return;
-  const txt = 'DIALUP: ' + b.act; if (el.textContent !== txt) el.textContent = txt;
-  el.style.left = L.ox + 'px'; el.style.top = (L.oy + MAP_Y * L.ch) + 'px'; el.style.width = (SW * L.cw) + 'px';
-}
 // the boxes (Greg, 2026-11-25: a border round the thing, not an arrow): the beat in hand's cells you've seen, a screen
 // rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in hits, so draw() calls this after the tray)
 // (Greg, 2026-11-25: they breathe, as the game's trainings pulse what they point at: the box grows a little and fades
@@ -761,7 +755,7 @@ function stationsBeside(f) {
 function openKit() {
   S.popup = { title: 'YOUR KIT: ' + kitName(), line: 'what you have on you. (CHIP RACKS, S, add passives.)', info: true,
     opts: S.passives.map(k => ['PASSIVE: ' + SNK_CHIPS[k][0], SNK_CHIPS[k][4]]).concat(S.gear.map(g => [itemName(SNK_ITEMS[g.key]) + ' x' + g.n, itemDesc(SNK_ITEMS[g.key])]))
-      .concat(SNK_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
+      .concat(GAME.tally ? [] : SNK_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
   draw();
 }
 // A LOOT CACHE (Greg, 2026-11-25): no choosing; you find what's in it. Its value counts only if you get out (the end
@@ -1042,6 +1036,7 @@ function newRun(seed, opts = {}) {
   if (S.training) {   // (no loadout to pick: the gear and a passive come on the way. GHOST under the hood, not remembered as your pick)
     S.kit = 'NK1'; S.passives = []; setPassives(); S.gear = [];   // (round 2: nothing to start; a FLARE, a passive and DARTS come on the way)
     S.tut = { i: 0, said: false, done: new Set() }; S.cp = { fi: 0, x: S.x, y: S.y };
+    helpOpen = false;   // (DIALUP does the telling here: the help doesn't open on its own)
     $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
   } else {
     let kit = KITS[0]; try { const k = STORE ? STORE.kit : localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
@@ -1066,8 +1061,7 @@ const SHAKE_MS = 300;
 let shakeT = -1e9;
 function deny(text) {
   shakeT = flashT = performance.now(); if (text) say(text, C.danger);
-  const pop = $('pop'), box = pop && pop.firstElementChild;
-  if (box && box.classList && !pop.hidden) { box.classList.remove('denied'); void box.offsetWidth; box.classList.add('denied'); }
+  CO.nudge = performance.now();   // (DIALUP's callout shakes too: the game's T.nudge)
   draw();
 }
 
@@ -1946,8 +1940,9 @@ function drawFrame() {
       g.fillStyle = rgba(C.accent, 0.45); g.beginPath(); g.arc(G.cx, G.cy, L.cw * 0.9, 0, Math.PI * 2); g.fill();
     }
   }
+  boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
   g.restore();   // (the shake)
-  syncPopup(); syncHelp(); syncTask();   // (HTML popups over the canvas)
+  coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
   if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < 500) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
@@ -1970,25 +1965,104 @@ const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this or
   ['f', 'YOUR FLEA', C.accent], ['b', 'YOUR BUG', C.green], ['s', 'SNARE', C.money], ['z', 'OUT COLD', C.dim],
   ['▪', 'PILLAR', C.mid], ['▒', 'RACKS', C.mid], ['&', 'STATUE', C.bright], ['░', 'TANK', C.mid], ['¦', 'GLASS', C.rare], ['■', 'STACK', C.mid], ['▬', 'SHELVES', C.mid], ['▓', 'PARAPET', C.dim], ['a', 'CRATE', C.bg, C.leg],
 ];
-// THE HELP, as a dev popup (HTML): the legend in the game's colors, how the controls work, the keys
-let helpShown = null;
-function syncHelp() {
-  $('help-pop').hidden = !helpOpen; if (!helpOpen) { helpShown = null; return; }
-  const key = ui + ':' + pal; if (helpShown === key) return; helpShown = key;
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  $('help-legend').innerHTML = LEGEND().map(([ch, name, col, bg]) => '<div><i style="color:' + col + (bg ? ';background:' + bg : '') + '">' + esc(ch) + '</i>' + esc(name) + '</div>').join('');
-  $('help-ui').textContent = 'CONTROLS: ' + UIS[ui].name; $('help-hint').textContent = UIS[ui].hint;
+// ---------- the popups, drawn in the frame (Greg, 2026-11-28: NEON's UI, not the demo's HTML) ----------
+// DIALUP's training lines (S.popup titled DIALUP): the game's callouts (host.callout: engine/callouts.js, as POPS's
+// trainings and b0y's hint), in his colors with his face, the arrow on the beat's first thing; a tap or a key: on (NEXT /
+// OK). His task (taskOn): the small callout, his face and "> do this" on the message line, blocking nothing.
+// Any other popup (a station's, ACTIONS, YOUR KIT, the training's kit pick) and the [?] help: a framed box over the
+// board: its title, its line, its rows numbered (1-9: pick; a tap; up / down and Enter), [ CLOSE ] (Esc); too many rows:
+// it scrolls (the wheel, the more rows).
+const DIALUP_CALLOUT = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };   // (his style: the game's data/hackers.js dialup)
+const CO = { pop: null, leaving: null, nudge: 0, src: null };   // (the callouts' holder: host.callout draws from it)
+const CO_PILL = 25;   // (the most a task's pill shows at once, beside his face, inside the screen)
+const isLine = p => !!(p && p.title === 'DIALUP');
+// the beat's first thing, in cells (the callout's arrow): a map cell you've seen, a button, a HUD row
+function coRect() {
+  const b = tutBeat(), f = F(), t = b && b.hl ? (b.hl(f) || [])[0] : null; if (!t) return null;
+  if (Array.isArray(t)) return f.seen[t[1]] && f.seen[t[1]][t[0]] ? { x: t[0], y: MAP_Y + t[1], w: 1, h: 1 } : null;
+  if (t.hit) { const h = hits.find(h => h.id === t.hit); return h ? { x: h.x, y: h.y, w: h.w, h: h.h || 1 } : null; }
+  if (t.sx != null) return { x: t.sx, y: t.sy, w: t.w, h: 1 };
+  return null;
 }
-// A STATION'S POPUP (and the ACTIONS menu), as a dev popup (HTML): its title, a line, its choices (1, 2, 3... or a tap),
-// and CLOSE (nothing spent). Built again when what's in it changes (ROOT takes one out).
-let popShown = '';
-function syncPopup() {
-  const p = S && S.popup; $('pop').hidden = !p;
-  if (!p) { popShown = ''; return; }
-  const key = p.title + '|' + p.line + '|' + p.opts.map(o => o[0]).join('|'); if (key === popShown) return; popShown = key;
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  $('pop-title').textContent = p.title; $('pop-line').textContent = p.line;
-  $('pop-opts').innerHTML = p.opts.map(([label, note], i) => '<button type="button" class="pop-opt" data-i="' + i + '"><b>' + (i + 1) + '. ' + esc(label) + '</b><span>' + esc(note) + '</span></button>').join('');
+function coDraw(now) {
+  const CA = GAME.callout; if (!CA || !S) return;
+  const b = tutBeat(), line = isLine(S.popup) ? S.popup : null, task = !line && !helpOpen && taskOn() ? b : null, src = line || (task ? 'task:' + b.id : null);
+  if (src !== CO.src) {   // (a new one: the last one folds away as it comes in)
+    if (CO.pop && CO.pop.lay) CO.leaving = { pop: CO.pop, t0: now };
+    CO.pop = !src ? null : line ? Object.assign({ t0: now, ok: true, text: line.line }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: b.act }, DIALUP_CALLOUT);
+    CO.src = src;
+  }
+  if (CO.leaving) { const te = now - CO.leaving.t0; if (te > CA.exitMs(CO.leaving.pop)) CO.leaving = null; else CA.draw(CO, CO.leaving.pop, now, te); }
+  if (CO.pop) {
+    if (CO.pop.mini && task && task.act.length > CO_PILL) CO.pop.act = GAME.FX.ticker(task.act, CO_PILL, CO.pop.t0, now);   // (a long task: it scrolls in the pill, as the game's long lines)
+    CO.pop.lay = CA.layout(CO.pop, CO.pop.mini ? null : coRect()); CA.draw(CO, CO.pop, now, -1);
+  }
+}
+// a tap or a key while a line's up: the whole line first (still coming in), then on
+function coOn() {
+  const p = CO.pop, CA = GAME.callout; if (!isLine(S.popup)) return false;
+  if (p && CA && p.lay) { const now = performance.now(); if (CA.skip(p, now)) return true; if (now - p.t0 - CA.times(p).done < 250) return true; }   // (no double-tap skips: the game's okDelay)
+  chooseStation(0); return true;
+}
+// ---- the box: rows of parts ([x, text, col, bold, bg]); a row may be an option (i) ----
+const BOX = { x: 1, w: 34, y0: MAP_Y, y1: MAP_Y + MH - 1 };   // (over the board)
+const POP = { key: null, focus: -1, top: 0, rows: 0, max: 0 };
+let MOUSE = null;   // (a mouse's cell: hover)
+function boxRows(p) {
+  const rows = [], W = BOX.w - 4, X = BOX.x + 2, T = s => wrap(String(s || ''), W);
+  if (p.help) {   // the [?] help: the controls, then the legend in two columns
+    rows.push({ parts: [[X, 'CONTROLS: ' + UIS[ui].name, C.accent, true]] });
+    for (const l of T(UIS[ui].hint)) rows.push({ parts: [[X, l, C.text]] });
+    rows.push({ parts: [] }, { parts: [[X, 'WHAT YOU SEE', C.accent, true]] });
+    const lg = LEGEND();
+    for (let i = 0; i < lg.length; i += 2) rows.push({ parts: [lg[i], lg[i + 1]].filter(Boolean).flatMap(([ch, name, col, bg], j) => { const x = X + j * 16; return [[x, ch, col, true, bg], [x + Math.max(2, [...ch].length + 1), name.slice(0, 13), C.mid]]; }) });
+    rows.push({ parts: [] }, { parts: [[X, '** hide in it.  * hide behind it.', C.dim]] });
+    for (const l of T('keys: wasd / arrows step, space waits, enter: actions, 1-4 tools, ? help.')) rows.push({ parts: [[X, l, C.dim]] });
+    return rows;
+  }
+  p.opts.forEach(([label, note], i) => {
+    if (i) rows.push({ parts: [], i: -1 });
+    rows.push({ parts: [[X, (p.info ? '' : (i + 1) + '. ') + label, p.info ? C.bright : C.accent, true]], i: p.info ? -1 : i });
+    for (const l of p.info ? T(note) : wrap(String(note || ''), W - 3).slice(0, 4)) rows.push({ parts: [[X + (p.info ? 0 : 3), l, C.mid]], i: p.info ? -1 : i });   // (a pick's note: 4 lines at most; YOUR KIT's: all of it, it scrolls)
+  });
+  return rows;
+}
+function boxDraw(now) {
+  const p = S.popup && !isLine(S.popup) ? S.popup : helpOpen ? { title: 'HOW TO PLAY', line: '', help: true, opts: [] } : null;
+  if (!p) { POP.key = null; return; }
+  const key = p.title + '|' + p.line + '|' + p.opts.map(o => o[0]).join('|');
+  if (POP.key !== key) { POP.key = key; POP.focus = -1; POP.top = 0; }
+  const W = BOX.w - 4, X = BOX.x + 2, head = wrap(String(p.line || ''), W).slice(0, 5), rows = boxRows(p);
+  // the box's height: the head, the rows (as many as fit: then it scrolls), [ CLOSE ]
+  const fixed = 2 + 1 + (head.length ? head.length + 1 : 0) + 2, room = BOX.y1 - BOX.y0 + 1 - fixed, scroll = rows.length > room;
+  const shown = scroll ? room - 2 : rows.length; POP.rows = rows.length; POP.max = Math.max(0, rows.length - shown); POP.top = Math.max(0, Math.min(POP.top, POP.max));
+  const h = fixed + shown + (scroll ? 2 : 0), y0 = BOX.y0 + Math.max(0, Math.floor((BOX.y1 - BOX.y0 + 1 - h) / 2)), x0 = BOX.x, w = BOX.w;
+  // the board behind it dims; the box: the palette's ground, a frame in its mid color (as the game's plain popups)
+  g.fillStyle = rgba(C.bg, 0.6); g.fillRect(L.ox, L.oy + BOX.y0 * L.ch, SW * L.cw, (BOX.y1 - BOX.y0 + 1) * L.ch);
+  g.fillStyle = C.bg; g.fillRect(L.ox + x0 * L.cw, L.oy + y0 * L.ch, w * L.cw, h * L.ch);
+  put(x0, y0, '+' + '-'.repeat(w - 2) + '+', C.mid); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.mid);
+  for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', C.mid); put(x0 + w - 1, y, '|', C.mid); }
+  let y = y0 + 1;
+  put(X, y++, p.title, C.bright, true);
+  if (head.length) { for (const l of head) put(X, y++, l, C.text); y++; }
+  const hit = (yy, i) => { if (i == null || i < 0) return; const on = POP.focus === i, hv = MOUSE && MOUSE.y === yy && MOUSE.x > x0 && MOUSE.x < x0 + w - 1;
+    if (on || hv) { g.fillStyle = rgba(C.accent, on ? 0.3 : 0.14); g.fillRect(L.ox + (x0 + 1) * L.cw, L.oy + yy * L.ch, (w - 2) * L.cw, L.ch); }
+    hits.push({ x: x0 + 1, y: yy, w: w - 2, h: 1, id: 'pop' + i, fn: () => chooseStation(i) }); };
+  if (scroll) { btn(X, y, POP.top > 0 ? '[ ^ more ^ ]' : '', 'popup', () => { POP.top = Math.max(0, POP.top - 3); draw(); }, C.mid); y++; }
+  for (const r of rows.slice(POP.top, POP.top + shown)) { hit(y, r.i); for (const [x, t, col, bold, bg] of r.parts) put(x, y, t, col, !!bold, bg || null); y++; }
+  if (scroll) { btn(X, y, POP.top < POP.max ? '[ v more v ]' : '', 'popdn', () => { POP.top = Math.min(POP.max, POP.top + 3); draw(); }, C.mid); y++; }
+  y++;
+  const close = p.help || p.info ? '[ OK ]' : '[ CLOSE ]';
+  btn(x0 + w - 2 - close.length, y, close, 'popclose', () => p.help ? toggleHelp() : popClose(), C.accent);
+  hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (p.help) toggleHelp(); } });   // (behind it: the help closes; a popup stays: as before)
+}
+// up / down: the focus through its rows; Enter: that one
+function boxKey(k) {
+  const p = S.popup; if (!p || isLine(p) || p.info) return false;
+  const n = p.opts.length;
+  if (k === 'arrowdown' || k === 'arrowup') { POP.focus = POP.focus < 0 ? (k === 'arrowdown' ? 0 : n - 1) : (POP.focus + (k === 'arrowdown' ? 1 : n - 1)) % n; draw(); return true; }
+  if ((k === 'enter' || k === ' ') && POP.focus >= 0) { chooseStation(POP.focus); return true; }
+  return false;
 }
 const wrap = (s, w) => { const out = []; let l = ''; for (const word of s.split(' ')) { if ((l + ' ' + word).trim().length > w) { out.push(l); l = word; } else l = (l + ' ' + word).trim(); } if (l) out.push(l); return out; };
 
@@ -2124,6 +2198,7 @@ function zoneDir(ev) {   // the wedge under the finger; the middle is a wait
 }
 IN.addEventListener('pointerdown', ev => { if (!mine()) return;
   if (SCREEN) return screenDown(ev);
+  if (S && isLine(S.popup)) { coOn(); return draw(); }   // (DIALUP's line: a tap anywhere is NEXT / OK)
   const c = cellAt(ev);
   const h = hits.find(h => h.fn && c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w);
   if (h) { if (ev.pointerType !== 'mouse') ev.preventDefault(); return h.fn(ev); }
@@ -2140,6 +2215,7 @@ IN.addEventListener('pointerdown', ev => { if (!mine()) return;
 });
 IN.addEventListener('pointermove', ev => { if (!mine()) return;
   if (SCREEN) return screenMove(ev);
+  if (ev.pointerType === 'mouse' && !G) { const c = cellAt(ev); if (!MOUSE || c.x !== MOUSE.x || c.y !== MOUSE.y) { MOUSE = c; if (S && (S.popup || helpOpen)) draw(); } }   // (the hover on a box's rows)
   if (!G || ev.pointerId !== G.id) return;
   G.cx = ev.clientX; G.cy = ev.clientY;
   const u = UIS[ui].key;
@@ -2171,7 +2247,7 @@ IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
 for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
 IN.addEventListener('pointerup', ev => { if (!mine()) return; if (SCREEN) return screenUp(ev); liftFinger(ev, false); });
 IN.addEventListener('pointerleave', ev => { if (SCREEN && SCR && SCR.hover) SCR.hover(null); });   // (the mouse off the screen: no hover)
-IN.addEventListener('wheel', ev => { if (mine() && SCREEN && SCR.wheel) SCR.wheel(ev.deltaY || ev.deltaX); });   // (THE DRUM: a notch, a tree)
+IN.addEventListener('wheel', ev => { if (!mine()) return; if (SCREEN && SCR.wheel) return SCR.wheel(ev.deltaY || ev.deltaX); if (S && (S.popup || helpOpen) && POP.max) { POP.top = Math.max(0, Math.min(POP.max, POP.top + Math.sign(ev.deltaY))); draw(); } });   // (a box that scrolls: a notch, a row)   // (THE DRUM: a notch, a tree)
 IN.addEventListener('pointercancel', ev => { if (SNK.on) liftFinger(ev, true); });
 function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
@@ -2213,6 +2289,9 @@ addEventListener('keydown', ev => {
   if (k === '?' || k === '/') return toggleHelp();
   if (S.form) { if (k === 'escape') closeLoadouts(); else if (kitTabNow === 'pre' && ev.target.tagName !== 'SELECT' && /^[1-9]$/.test(k) && KITS[+k - 1]) closeLoadouts(KITS[+k - 1]); return; }   // (the loadout form: its own keys)
   if (helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
+  if (S.popup && isLine(S.popup)) { ev.preventDefault(); if (k === 'escape' || k === 'enter' || k === ' ' || k.length === 1) coOn(); return draw(); }   // (DIALUP's line: on)
+  if (S.popup && boxKey(k)) { ev.preventDefault(); return; }
+  if (helpOpen && POP.max && (k === 'arrowdown' || k === 'arrowup')) { ev.preventDefault(); POP.top = Math.max(0, Math.min(POP.max, POP.top + (k === 'arrowdown' ? 1 : -1))); return draw(); }
   if (S.popup) { if (k === 'escape') { popClose(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) deny('DIALUP: "read it first."'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
   const mv = { arrowup: [0, -1], w: [0, -1], k: [0, -1], arrowdown: [0, 1], s: [0, 1], j: [0, 1], arrowleft: [-1, 0], a: [-1, 0], h: [-1, 0], arrowright: [1, 0], d: [1, 0], l: [1, 0] }[k];
   if (mv) { ev.preventDefault(); return act(mv[0], mv[1]); }
@@ -2268,7 +2347,6 @@ $('dev-clock').addEventListener('change', () => toggleClock());
 $('dev-timed').addEventListener('change', () => toggleTimed());
 $('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[data-kit]'); if (b) closeLoadouts(b.dataset.kit); });
 $('kit-close').addEventListener('click', () => closeLoadouts());
-$('pop-opts').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b) chooseStation(+b.dataset.i); });
 // CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
 // supply drop, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
 function popClose() {
@@ -2277,10 +2355,6 @@ function popClose() {
   if (p && S.tut && (p.kit || ['SUPPLY DROP', 'CHIP RACK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
   S.popup = null; draw();
 }
-$('pop-close').addEventListener('click', popClose);
-$('pop').addEventListener('pointerdown', ev => { if (ev.target === $('pop') && S.tut) deny('DIALUP: "read it first."'); });   // (the training: a tap off the popup, said so)
-$('help-close').addEventListener('click', () => toggleHelp());
-$('help-pop').addEventListener('click', ev => { if (ev.target === $('help-pop')) toggleHelp(); });   // (a tap outside the box closes it, as before)
 for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));
 for (const [w, i] of [['p', 0], ['p', 1], ['g', 0], ['g', 1]]) $('kc-' + w + i).addEventListener('change', e => customPick(w, i, e.target.value));
 $('kc-use').addEventListener('click', () => closeLoadouts('CUSTOM'));
@@ -2404,5 +2478,5 @@ SNK.result = () => { if (!S) return null; const o = S.over;
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
   return { heat: S.heatMax ? Math.min(1, (S.heat || 0) / S.heatMax) : 0, chase: !!(f && (f.pats || []).some(p => p.chase > 0 && !(p.ko > 0) && !p.dead)), alarm: !!(S.have || (f && f.trip > 0)), over: !!S.over }; };
-window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

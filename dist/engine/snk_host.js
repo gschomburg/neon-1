@@ -21,6 +21,11 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   rep: { have: () => save.rep || 0, spend: n => { if ((save.rep || 0) < n) return false; save.rep -= n; persist(); return true; } },
   tally: (stat, v, isBest) => isBest ? best('snk:' + stat, v) : tally('snk:' + stat, v),
   sound: k => { if (Sound[k]) Sound[k](); },   // (THE DRUM's BUY: buy / deny)
+  // the game's callouts (engine/callouts.js: POPS's training tags, b0y's hint), lent so DIALUP's training lines and his
+  // "do this" pill look the game's way, in his colors (SNEAKERNET keeps their state: holder { pop, leaving, nudge }).
+  // rect: the target in cells, or null.
+  callout: { layout: (p, rect) => p.mini ? tutMiniLayout(p, rect, []) : tutLayout(p, rect), draw: (holder, p, now, te) => drawTutPop(holder, p, now, te),
+    times: p => tutTimes(p), exitMs: p => tutExitMs(p), skip: (p, now) => tutSkip(p, now) },
 });
 const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:

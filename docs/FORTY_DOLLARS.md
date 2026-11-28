@@ -33,7 +33,7 @@ differs:
 - **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
   - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on
     the way.
-  - DIALUP's lines come as the game's trainings do them. First a popup that blocks till you OK it. Then a small task
+  - DIALUP's lines come as the game's trainings do them (in the game, 2026-11-28: the game's callouts, in DIALUP's colors and face, not POPS's). First a popup that blocks till you OK it. Then a small task
     line over the map that blocks nothing and stays till you've done the task, with a gold box round what it's
     about.
   - Some doors are locked (red) till the task before them is done. The stairs wait for the chip rack.

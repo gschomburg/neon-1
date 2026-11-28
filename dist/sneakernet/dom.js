@@ -112,23 +112,9 @@ SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Live
 .devpop h3 { margin: 12px 0 4px; font-size: 15px; color: var(--bright); }
 .devpop p { margin: 0 0 8px; }
 [hidden] { display: none !important; }
-/* the training's task line: small, over the top of the map, blocking nothing (syncTask) */
-#pop-line { white-space: pre-line; }   /* (DIALUP's lines: a blank line between thoughts) */
-#tut-task { position: fixed; z-index: 4; box-sizing: border-box; padding: 4px 8px; pointer-events: none; font: 13px/1.35 "JetBrains Mono", Consolas, monospace; color: var(--money); background: rgba(0, 0, 0, 0.78); border: 1px solid var(--money); }
 `;
 SNK.HTML = `<canvas id="cv"></canvas>
 <button id="dev-btn" type="button" title="the dev panel">DEV</button>
-<div id="tut-task" hidden></div>
-<div id="pop" class="devpop" hidden>
-  <div class="kit-box"><h2 id="pop-title"></h2><p class="kit-note" id="pop-line"></p><div id="pop-opts"></div>
-    <button class="kit-close" id="pop-close" type="button">CLOSE</button></div>
-</div>
-<div id="help-pop" class="devpop" hidden>
-  <div class="kit-box"><h2>WHAT YOU SEE</h2><div class="legend" id="help-legend"></div><p class="kit-note">* hide behind it. ** hide in it.</p>
-    <h3 id="help-ui"></h3><p id="help-hint"></p>
-    <p class="kit-note">keys: wasd/arrows step, space waits, enter: actions, 1-4 tools, ? help.</p>
-    <button class="kit-close" id="help-close" type="button">GOT IT</button></div>
-</div>
 <div id="kit-form" hidden>
   <div class="kit-box">
     <h2>LOADOUT</h2>

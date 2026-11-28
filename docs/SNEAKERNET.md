@@ -1706,7 +1706,17 @@ each, in this order: each one leans on the ones before it.
    text, kind, row, cost, needs; the first and second buys' tools; a row 3 node's LVL 2), a tool's (LVL 1, LVL 2, what
    unlocks each). Read straight from `dist/sneakernet/data/` (trees, chips, items), in the skill tree's colors.
    Dropped: the plain-dev-style mockup as its own page in `tools/` (`docs/mockups/sneakernet_tree.html`), because the
-   editor tab does the job and reads the live data. **Step 7 is done.** **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
+   editor tab does the job and reads the live data. **Step 7 is done.**
+   **Then the popups, in NEON's UI (Greg, 2026-11-28: "the popups for the sneak training should be in dialup's style,
+   not pops"):** nothing in a run is HTML now.
+   - DIALUP's training lines are the game's callouts (engine/callouts.js, lent through the host's `callout`): his green
+     tag (`#9dff3c` on `#0a1a0a`), his face, his name; each line comes in a row at a time, its arrow on the beat's first
+     thing; a tap anywhere or a key goes on; DENY shakes it. His task: the small callout on the message line, his face
+     and "> do this" (a long one scrolls, as the game's tickers); it blocks nothing. The gold boxes stay.
+   - Every other popup (a station's, ACTIONS, YOUR KIT, the training's kit pick) and the [?] help: a NEON box drawn over
+     the board (its title, its line, numbered rows with their notes, [ CLOSE ]; up / down and Enter, 1-9, Esc; it
+     scrolls when it's long). The help no longer opens on its own in the training (DIALUP does the telling).
+   - Checked: `tools/checks/tests/snk_training.js`. **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
    on SNEAKERNET's real data:
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js
      draws in place of a run (`SCREEN`), in the game's frame, in the skill tree's own palette (`SNK.TREE_PAL`, with
