@@ -11,7 +11,7 @@ module.exports = { name: 'snk_menu', body: `
   tapAt(2, 0); await sleep(80);
   check(st.pause === true && st.snk, 'NeoN+1: the game menu, over SNEAKERNET');
   const pl = pauseLines().map(l => l.text || '').join('|');
-  check(/SNEAKERNET/.test(pl) && /LEAVE SNEAKERNET/.test(pl) && !/ABANDON/.test(pl) && !/SHELL/.test(pl), 'its lines: SNEAKERNET, LEAVE, no ABANDON RUN');
+  check(/SNEAKERNET/.test(pl) && /LEAVE SNEAKERNET/.test(pl) && !/ABANDON/.test(pl), 'its lines: SNEAKERNET, LEAVE, no ABANDON RUN');
   const t0 = D().S.turn; kd('ArrowLeft'); kd('ArrowUp'); await sleep(60);
   check(D().S.turn === t0 && st.pause === true, 'the run under it takes no keys');
   kd('Escape'); await sleep(60);

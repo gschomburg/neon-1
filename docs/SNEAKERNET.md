@@ -1730,6 +1730,20 @@ each, in this order: each one leans on the ones before it.
    - Also in: SNEAKERNET follows a palette changed in the menu; reduced effects: no DENY shake; DENY plays the game's
      deny sound; P (the clock) and T (TIMED), the demo's aids, only on a run with no job (the dev menu's).
    - Checked: `tools/checks/tests/snk_menu.js`.
+   **Then sounds, stats, the help, THE SHELL (Greg, 2026-11-28: "we will want sounds, if you want to do an initial
+   pass you can... quick analytics might be nice. first run fix sounds good. also... if the shell works"):**
+   - Sounds, a first pass to tune: `sneakernet/sound.js` (`SNK.makeSound(host)`), on the game's own voices
+     (`host.synth`: engine/sound.js `Sound.synth`, tone and noise on its bus, so volume and mute hold). It watches
+     a snapshot of the run each draw (sneakernet.js `snkSnap`) and plays what changed: a step (soft; muffled in a
+     duct), a door, stairs, a vent, seen (!), the ALERT meter up, the alarm, hurt, the payload, a find, a takedown, a
+     tool used, a TERMINAL or station, the end (win, out, lost), DIALUP's lines, a box and its rows. A wall bump and a
+     locked door are played where they happen. One big sound a turn at most.
+   - Stats (greglytics, engine/stats.js): `snk_end` when it closes on a job (the result, left partway too, exit, seen,
+     turns, secs, floors, kit, CR) and `snk_buy` on THE DRUM. Not the dev menu's free runs, not a cheated run.
+   - The help's "seen" is in the save now (`save.snk.help`), not this browser's; it opens on the first run that isn't
+     the training (it never did after the training before).
+   - THE SHELL: opens in SNEAKERNET, and has a sneakernet group (docs/SHELL.md).
+   - Checked: `tools/checks/tests/snk_extras.js`.
    **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
    on SNEAKERNET's real data:
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js

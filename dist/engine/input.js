@@ -321,7 +321,8 @@ cv.addEventListener('wheel', e => {
 }, { passive: false });
 
 document.addEventListener('keydown', e => {
-  if (st.snk && TABS.away) e.stopPropagation();   // (another tab has the game: SNEAKERNET gets none of it either)
+  if (st.snk && (TABS.away || st.shell)) e.stopPropagation();   // (another tab has the game, or THE SHELL's open: SNEAKERNET gets none of it)
+  if (st.snk && st.shell) return;   // (THE SHELL's keys are its own: engine/shell.js)
   if (st.snk && !TABS.away) {   // SNEAKERNET is open: its keys (engine/snk_host.js; its listener is on window, after this one), but the game's
     // menu and overlays take theirs (and it doesn't get them), and M / N still mute and stop the music
     const k0 = e.key.toLowerCase(), typing = e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);

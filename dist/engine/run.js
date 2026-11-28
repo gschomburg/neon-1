@@ -22,6 +22,7 @@ function rerollSeed() {
 
 async function startRun(seed, practice, opts = {}) {
   if (st.transitioning) return;
+  if (st.snk) snkQuiet();   // (a run started under SNEAKERNET, THE SHELL's: it shuts, its job dropped: engine/snk_host.js)
   st.transitioning = true;
   Sound.ui();
   await wipeOut(0);

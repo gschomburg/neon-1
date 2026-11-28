@@ -45,6 +45,8 @@ setPal(pal);
 const cv = document.getElementById('cv'); let g = cv.getContext('2d');
 const IN = GAME.canvas || cv;   // (where its taps come from)
 const mine = () => SNK.on && !(GAME.blocked && GAME.blocked());   // (hosted: not while the game's menu or an overlay is up)
+// its sounds (sneakernet/sound.js: on the game's voices, host.synth; none without them). draw() hands it snkSnap.
+const SND = SNK.makeSound ? SNK.makeSound(GAME) : { watch() {}, play() {}, reset() {} };
 let L = {};
 function layout() {
   if (GAME.layout) { const G0 = GAME.layout(); L = { fs: G0.fs, cw: G0.cw, ch: G0.chh, ox: G0.ox, oy: G0.oy }; return; }   // (hosted: the game's grid)
@@ -245,7 +247,7 @@ function trainingCaught(why) {
   const cp = S.cp || { fi: 0, ...F().start };
   S.fi = cp.fi; S.x = cp.x; S.y = cp.y; S.inDuct = false; S.peek = null; S.heat = 0; S.slide = null;
   for (const f of S.floors) { f.trip = 0; for (const p of f.pats) { p.chase = 0; p.stun = 0; p.back = p.path && route(f, p.x, p.y, p.path[p.i][0], p.path[p.i][1]); } }
-  say(why + ' back you go.', C.danger); flashT = performance.now();
+  say(why + ' back you go.', C.danger); flashT = performance.now(); SND.play('hurt'); S.caughtN = (S.caughtN || 0) + 1;   // (caughtN: sound.js skips the step back)
 }
 // THE BBS: SYSOP saw you (or you walked into him), or your INT ran out. Banned.
 function banned(line) {
@@ -516,7 +518,7 @@ function buyNode(id) {
   if (!canBuy(id)) return 'needs ' + n.needs.filter(k => !owns(k)).map(k => NODES[k].name).join(' + ') + '.';
   if (GAME.rep) { if (!GAME.rep.spend(n.cost)) return 'not enough REP: ' + n.cost + ' (you have ' + GAME.rep.have() + ').'; }   // (the game's REP)
   else { if (TREE.rep < n.cost) return 'not enough REP: ' + n.cost + '.'; TREE.rep -= n.cost; }
-  TREE.owned.push(id); saveTree(); return n.name + ': yours.';
+  TREE.owned.push(id); saveTree(); if (GAME.bought) GAME.bought(id, n.cost, TREE.owned.length); return n.name + ': yours.';   // (bought: the game's stats)
 }
 // a run's REP (finished, not the training or THE BBS): a placeholder, to tune
 const runRep = () => S.have ? (S.alerts ? 25 : 40) : 5;
@@ -1011,6 +1013,7 @@ REC.stats = REC.stats || {}; REC.done = REC.done || [];
 // add to a number (or, best: keep the higher), then any feat it finishes: done, and said
 function tally(stat, v = 1, best = false) {
   if (S && S.training && stat !== 'infTrained') return;
+  if (S && S.cheat) return;   // (THE SHELL's cheats, SNK.dev: the run counts for nothing)
   if (GAME.tally) return GAME.tally(stat, v, best);   // (in the game: its record and its feats, THE BOARD's: engine/snk_host.js)
   const was = REC.stats[stat] || 0, now = best ? Math.max(was, v) : was + v;
   if (now === was) return;
@@ -1021,6 +1024,7 @@ function tally(stat, v = 1, best = false) {
   }
   try { localStorage.setItem('neon.sneakernet.record', JSON.stringify(REC)); } catch (e) { /* private mode */ }
 }
+let runCount = 0;
 function newRun(seed, opts = {}) {
   // (a set run: EP1, the training; BBS, the real heist. Their floors are made by hand: SET_RUNS)
   // opts.floors: how many (2 to 4; default 3: a corp's building, by its level: engine/snk_nodes.js). The last has the
@@ -1032,6 +1036,7 @@ function newRun(seed, opts = {}) {
     msg: sr ? sr.msg : (opts.name ? opts.name + '. ' : 'SNEAKERNET. ') + 'in by the door. the payload is on F' + floors.length + '.' + (floors.length > 2 && floors[1].payload ? ' and one on F2.' : ''), msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
     gear: [], heat: 0, heatMax: HEAT_MAX, quiet: 0, flare: 0, uniform: 0, over: null, vis: null, inDuct: false,
     training: seed === 'TRAINING', bbs: seed === 'BBS', envelope: seed === 'BBS', account: opts.account || 'NEW_USER' };   // (account: THE BBS's sock puppet, NEW_USER2 after a ban: engine/forty.js)
+  S.runN = ++runCount;   // (a run of its own, the same seed again too: sound.js starts fresh)
   if (S.bbs && S.account !== 'NEW_USER') S.msg += ' (you: ' + S.account + '. the old one got banned.)';
   if (S.training) {   // (no loadout to pick: the gear and a passive come on the way. GHOST under the hood, not remembered as your pick)
     S.kit = 'NK1'; S.passives = []; setPassives(); S.gear = [];   // (round 2: nothing to start; a FLARE, a passive and DARTS come on the way)
@@ -1039,6 +1044,7 @@ function newRun(seed, opts = {}) {
     helpOpen = false;   // (DIALUP does the telling here: the help doesn't open on its own)
     $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
   } else {
+    helpOpen = !helpSeen();   // (the first run that isn't the training: the help, once it's dived into)
     let kit = KITS[0]; try { const k = STORE ? STORE.kit : localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
     setLoadout(kit); if (GAME.canvas) openScreen('loadout'); else openLoadouts();   // (in the game: THE LOADOUT; the demo's form in Node)
   }
@@ -1128,10 +1134,10 @@ function act(dx, dy) {
     else if (c === 'o' && edgeTool()) { const k = edgeTool(); spend(k); S.x = nx; S.y = ny; return roofOut('down the side on your ' + SNK_ITEMS[k].name); }   // (ROPE or GRAPPLE at LVL 2: Greg, 2026-11-27)
     else if (c === 'o') { S.x = nx; S.y = ny; fellNow(); S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
     else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
-    else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
+    else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); SND.play('bump'); return draw(); }
     else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
-    else if (c === '+' && !doorOpen(f, nx, ny) && lockAt(f, nx, ny)) { const l = lockAt(f, nx, ny); if (l.room.has(S.x + ',' + S.y)) { unlock(f, nx, ny); say('it opens from this side.', C.text); tick(); look(); return draw(); } say('locked.' + (pass('NPT') ? ' ACTIONS: PICK LOCK.' : ' a LOCKPICK would do it.'), C.money); return draw(); }   // (batch G3: from inside, it opens)
-    else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); return draw(); }   // (no turn: you just found it's locked)
+    else if (c === '+' && !doorOpen(f, nx, ny) && lockAt(f, nx, ny)) { const l = lockAt(f, nx, ny); if (l.room.has(S.x + ',' + S.y)) { unlock(f, nx, ny); say('it opens from this side.', C.text); tick(); look(); return draw(); } say('locked.' + (pass('NPT') ? ' ACTIONS: PICK LOCK.' : ' a LOCKPICK would do it.'), C.money); SND.play('locked'); return draw(); }   // (batch G3: from inside, it opens)
+    else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); SND.play('locked'); return draw(); }   // (no turn: you just found it's locked)
     else if (c === '+' && !doorOpen(f, nx, ny)) { (f.open = f.open || new Set()).add(nx + ',' + ny); say('you open the door.', C.text); tick(); look(); return draw(); }   // (opening it is your turn)
     // TAKEDOWN: stepping into a patrol is the shortcut for ACTIONS' TAKE DOWN (takeDown, below).
     { const p = !S.inDuct && f.pats.find(q => !q.dead && !(q.ko > 0) && q.x === nx && q.y === ny);
@@ -1693,10 +1699,20 @@ const echoCol = (f, x, y, c) => rgba(mixHex(C.mid, C.accent, 0.4), WALLISH.inclu
 
 // LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
+// what sneakernet/sound.js watches (its watch() says what each is): the run, boiled down to numbers and flags
+function snkSnap() {
+  const f = F(), sts = f.stations ? [...f.stations.values()] : [], box = S.popup && !isLine(S.popup) ? S.popup.title : helpOpen ? 'HELP' : null;
+  return { seed: S.seed + ':' + (S.runN || 0) + ':' + (S.caughtN || 0), fi: S.fi, roof: !!S.onRoof, x: S.x, y: S.y, duct: !!S.inDuct, alerts: S.alerts || 0, heat: S.heat || 0, trip: f.trip || 0,
+    int: S.int, payN: S.payN || 0, loot: (S.loot || []).length, chips: (S.passives || []).length, ko: f.pats.filter(p => p.dead || p.ko > 0).length,
+    gear: S.gear.reduce((n, g) => n + g.n, 0), doors: f.open ? f.open.size : 0, used: sts.filter(s => s.used).length,
+    over: S.over ? S.over.head : null, win: !!(S.over && S.over.win), out: !!(S.over && S.over.out),
+    line: S.popup && isLine(S.popup) ? S.popup.line : null, box, focus: box ? POP.focus : null };
+}
 function draw() {
   if (SCREEN && SCR) { if (GAME.canvas && !SNK.painting) return; return drawScreen(); }   // (THE DRUM, THE LOADOUT)
   if (!S) return;
   if (GAME.canvas && !SNK.painting) return;   // (hosted: it draws when the game paints its frame, SNK.paint)
+  SND.watch(snkSnap());   // (a sound for what changed since the last frame: sneakernet/sound.js)
   const now = performance.now(), fk = S.fi + (S.onRoof ? 'r' : '');
   if (S.floorKey !== fk) { S.floorKey = fk; S.loadT = now; }
   const it = pass('NPW'), k = it && !S.inDuct && S.vis ? (now - (S.loadT || 0)) / it.ms : 1;
@@ -1949,9 +1965,12 @@ function drawFrame() {
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
+// Seen once, kept: in the game, in its save (host.store: save.snk.help, Greg 2026-11-28: a new save shows it again;
+// it was this browser's); the demo, this browser's. Asked at each run's start (newRun), not the training's.
 let helpOpen = false;
-try { helpOpen = localStorage.getItem('neon.sneakernet.help') !== 'seen'; } catch (e) { helpOpen = true; }
-function toggleHelp() { helpOpen = !helpOpen; try { localStorage.setItem('neon.sneakernet.help', 'seen'); } catch (e) { /* private mode */ } draw(); }
+const helpSeen = () => { if (STORE) return !!STORE.help; try { return localStorage.getItem('neon.sneakernet.help') === 'seen'; } catch (e) { return false; } };
+function markHelp() { if (STORE) { if (!STORE.help) { STORE.help = 1; storeSave(); } return; } try { localStorage.setItem('neon.sneakernet.help', 'seen'); } catch (e) { /* private mode */ } }
+function toggleHelp() { helpOpen = !helpOpen; markHelp(); draw(); }
 const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this order is the reading order)
   // Sorted by kind, no headings (Greg, 2026-11-26): you, then the ways through, then units and other enemy things,
   // then what you hide in (** in it, * behind it), then the rest.
@@ -2478,10 +2497,29 @@ SNK.stop = () => { closeScreen(); if (!SNK.on) return; const r = SNK.result(), j
 SNK.result = () => { if (!S) return null; const o = S.over;
   return { seed: S.seed, over: !!o, win: !!(o && o.win), banned: !!(o && o.head === 'B A N N E D'), sysop: !!(o && o.sysop), dropped: !!S.dropped,
     seen: S.alerts || 0, turns: S.turn, training: !!S.training, bbs: !!S.bbs,
-    out: !!(o && o.out), exit: o && o.out ? S.exitBy || null : null, cr: o && o.out ? S.lootCr || 0 : 0 }; };   // (out: got out, payload or not; exit: door, fire, roof; cr: the loot you carried out)
+    out: !!(o && o.out), exit: o && o.out ? S.exitBy || null : null, cr: o && o.out ? S.lootCr || 0 : 0,
+    head: o ? o.head : null, floors: S.floors.length, kit: S.kit || null, cheat: !!S.cheat }; };   // (head: the end screen's; floors, kit: for the game's stats, engine/stats.js statSnkEnd)   // (out: got out, payload or not; exit: door, fire, roof; cr: the loot you carried out)
 // SNK.mood(): how tense the run is, for the host's music (engine/boot.js musicState): heat 0..1 (the ALERT meter), chase
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
   return { heat: S.heatMax ? Math.min(1, (S.heat || 0) / S.heatMax) : 0, chase: !!(f && (f.pats || []).some(p => p.chase > 0 && !(p.ko > 0) && !p.dead)), alarm: !!(S.have || (f && f.trip > 0)), over: !!S.over }; };
+// SNK.dev: the dev side, for the game's SHELL (engine/shell.js, its sneakernet group). Each needs a run up (else it
+// throws, which the shell prints in red) and returns a line to print. Cheats, so the run's record goes quiet: S.cheat.
+const devRun = () => { if (!SNK.on || !S || SCREEN) throw new Error('no SNEAKERNET run up'); if (S.over) throw new Error('the run is over'); S.cheat = true; return S; };
+SNK.dev = {
+  reveal: on => { devRun(); devReveal = on == null ? !devReveal : on; look(); draw(); return 'show all: ' + (devReveal ? 'ON' : 'OFF'); },
+  floor: n => { devRun(); if (n === 'roof' || n === 'r') { if (!S.roof) throw new Error('no roof on this run'); goRoof(); return 'THE ROOF'; }
+    const i = Math.round(+n) - 1; if (!(i >= 0 && i < S.floors.length)) throw new Error('floors: 1-' + S.floors.length + (S.roof ? ', or roof' : '')); goFloor(i); return 'F' + (i + 1); },
+  payload: () => { devRun(); const i = S.floors.findIndex(g => g.payload); if (i < 0) throw new Error('no payload left'); if (i !== S.fi || S.onRoof) goFloor(i); takePayload(F()); look(); draw(); return 'yours. the ALARM is on.'; },
+  win: () => { devRun(); if (!S.have && S.floors.some(g => g.payload)) { const i = S.floors.findIndex(g => g.payload); const f = S.floors[i]; f.payload && takePayload(f); }
+    leaveBy('door', 'C L E A N   J O B', 'out the door, with it. (dev)'); return 'out.'; },
+  int: n => { devRun(); S.intMax = Math.max(S.intMax || MAX_INT, Math.round(n)); S.int = Math.max(1, Math.round(n)); draw(); return 'INT ' + S.int + '/' + S.intMax; },
+  calm: () => { devRun(); const f = F(); S.heat = 0; f.trip = 0; S.alarm = S.have ? Math.max(S.alarm, 99) : S.alarm; for (const p of f.pats) p.chase = 0; say('(dev) all calm.', C.money); draw(); return 'ALERT 0, no chase, no trip.'; },
+  clock: () => { devRun(); toggleClock(); return 'clock: ' + (clockOff ? 'stopped' : 'running'); },
+  gear: (k, n) => { devRun(); if (!SNK_ITEMS[k]) throw new Error('no such tool: ' + k); const it = SNK_ITEMS[k], c = Math.max(1, Math.round(n || it.stack || 1)), g = S.gear.find(x => x.key === k);
+    if (g) g.n += c; else if (S.gear.length < 4) S.gear.push({ key: k, n: c }); else S.gear[3] = { key: k, n: c };   // (the tray is four across)
+    draw(); return itemName(it) + ' x' + (g ? g.n : c); },
+  tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
+};
 window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

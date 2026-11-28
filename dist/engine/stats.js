@@ -11,6 +11,10 @@
 //   run_end    end (cashout / died), layers, corps, sector, sectors, mods, tiers, items, loot, credits, earned,
 //              rep, mins, ice, perfects, reroutes, resumes, at (where you died: corp + layer)
 //   run_quit   abandoned from the menu: layers, sector, at
+//   snk_end    SNEAKERNET closed (engine/snk_host.js snkClosed): job (corp / bbs / ep1 / none), result (win, out,
+//              banned, traced, fell, left: closed partway), exit, seen, turns, secs, floors, kit, cr, layers (no rid
+//              outside a run: THE BOARD's training)
+//   snk_buy    a skill bought on THE DRUM: node, cost, owned (how many now)
 'use strict';
 NEON_FILES.push(['engine/stats.js', 'v16.03']);
 
@@ -93,3 +97,20 @@ function statQuit(run) {
   stat('run_quit', { layers: run.depth, sector: (run.sector || 0) + 1, practice: !!run.practice,
     mins: Math.round((Date.now() - s.t0) / 6000) / 10, at: c ? c.def.key : st.mode });
 }
+// SNEAKERNET (engine/snk_host.js): sent with or without a run (THE BOARD's training has none), not from the dev menu's
+// free runs (no job) or THE DRUM (no result), and never off the same rules as stat()
+const snkStatOn = () => !st.mp && !EDITOR && !(navigator.webdriver && !window.LB_TEST) && !!lbClient();
+function snkStat(name, data) {
+  try {
+    if (!snkStatOn()) return;
+    const run = st.run && !st.run.tutorial ? st.run : null;
+    lbClient().track(name, Object.assign(run && run.rid ? { rid: run.rid } : {}, data));
+  } catch (e) { /* stats never get in the way of the game */ }
+}
+function statSnkEnd(r, job, secs) {
+  if (!r || !job || r.cheat) return;   // (cheat: THE SHELL's SNEAKERNET commands)
+  const result = !r.over ? 'left' : r.win ? 'win' : r.banned ? 'banned' : r.out ? 'out' : (r.head || 'lost').replace(/ /g, '').toLowerCase();
+  snkStat('snk_end', { job, result, exit: r.exit || null, seen: r.seen, turns: r.turns, secs, floors: r.floors || null, kit: r.kit || null,
+    cr: r.cr || 0, layers: st.run ? st.run.depth : null });
+}
+const statSnkBuy = (node, cost, owned) => snkStat('snk_buy', { node, cost, owned });

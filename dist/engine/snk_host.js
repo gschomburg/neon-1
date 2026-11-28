@@ -14,13 +14,15 @@ NEON_FILES.push(['engine/snk_host.js', 'v16.03']);
 // overlays, cutscenes and banners land on top of it, as on any screen.
 const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX, get palKey() { return save.palette; }, done: snkClosed,
   canvas: cv, layout: () => L, font: bold => `${bold ? DRAW_FONT.bold : DRAW_FONT.weight} ${L.fs * DRAW_FONT.scale}px ${DRAW_FONT.family}`,
-  blocked: () => TABS.away || menuCover() || !!overlayTop(),   // (TABS.away: another tab has the game, engine/save.js)
+  blocked: () => TABS.away || st.shell || menuCover() || !!overlayTop(),   // (TABS.away: another tab has the game, engine/save.js)
   // the meta (the merge, step 5): its save (one key, save.snk: the tree, the kit, the custom loadout), the game's REP
   // (the tree is bought with it), and its record into the game's (stats 'snk:...', its feats on THE BOARD: snkFeatsIn)
   store: { load: () => save.snk || null, save: o => { save.snk = o; persist(); } },
   rep: { have: () => save.rep || 0, spend: n => { if ((save.rep || 0) < n) return false; save.rep -= n; persist(); return true; } },
   tally: (stat, v, isBest) => isBest ? best('snk:' + stat, v) : tally('snk:' + stat, v),
   sound: k => { if (Sound[k]) Sound[k](); },   // (THE DRUM's BUY: buy / deny)
+  synth: Sound.synth,   // (its own sounds, made on the game's voices and bus: sneakernet/sound.js)
+  bought: (node, cost, owned) => statSnkBuy(node, cost, owned),   // (THE DRUM: the game's stats, engine/stats.js)
   // the game's callouts (engine/callouts.js: POPS's training tags, b0y's hint), lent so DIALUP's training lines and his
   // "do this" pill look the game's way, in his colors (SNEAKERNET keeps their state: holder { pop, leaving, nudge }).
   // rect: the target in cells, or null.
@@ -44,6 +46,7 @@ function snkPauseLines() {
   T('');
   B(`[ palette: ${PALETTES[save.palette].name.padEnd(11)} ]`, 'ppal', cyclePalette);
   B(`[ effects: ${save.effects === 'full' ? 'FULL   ' : 'REDUCED'} ]`, 'pfx', toggleEffects);
+  if (save.deck || shellDev()) B('[ SHELL ]', 'pshell', () => { togglePause(); shellOpen(); });   // (as the game's menu: how a phone opens it)
   audioLines(ln => lines.push(ln), 'p_');
   T('');
   B(st.abandonArmed ? '[ TAP AGAIN TO LEAVE ]' : '[ LEAVE SNEAKERNET ]', 'abandon', snkLeave);
@@ -59,11 +62,11 @@ function snkLeave() {
 const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:
 // engine/forty.js), with onDone(result) when it closes (SNK.result: win, banned, dropped...). No job: the dev menu's.
-let snkDone = null;
+let snkDone = null, snkT0 = 0;   // (snkT0: when it opened, for the stats' secs)
 function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floors, name: a corp's building, engine/snk_nodes.js)
   if (typeof SNK === 'undefined' || !SNK.boot) return false;
   if (!SNK.booted) SNK.boot(snkHost());
-  st.snk = true; snkDone = onDone;
+  st.snk = true; snkDone = onDone; snkT0 = Date.now();
   SNK.start(Object.assign({ seed, job }, opts));
   return true;
 }
@@ -83,4 +86,11 @@ const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.TREES ? SNK.TREES.l
   for (const f of SNK.FEATS) { if (FEAT_BY_ID[f.id]) continue; const g = Object.assign({}, f, { group: 'snk', stat: 'snk:' + f.stat }); FEATS.push(g); FEAT_BY_ID[g.id] = g; }
 })();
 // it closed: the game's keys back, and its palette (SNEAKERNET may have changed it)
-function snkClosed(result) { st.snk = false; refreshPalette(); const d = snkDone; snkDone = null; if (d) d(result); }
+// Shut it with no word to its job (THE SHELL: a run thrown away or a new one started under it; engine/shell.js
+// shellEndRun, engine/run.js startRun). Its result goes nowhere: a corp's sneak doesn't fall through to the breach.
+function snkQuiet() { snkDone = null; snkT0 = 0; if (typeof SNK !== 'undefined' && SNK.on) SNK.stop(); st.snk = false; }
+function snkClosed(result, job) {
+  st.snk = false; refreshPalette(); const d = snkDone; snkDone = null;
+  if (snkT0) { statSnkEnd(result, job, Math.round((Date.now() - snkT0) / 1000)); snkT0 = 0; }   // (a run's end, not THE DRUM's: engine/stats.js)
+  if (d) d(result);
+}

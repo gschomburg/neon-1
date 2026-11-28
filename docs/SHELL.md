@@ -109,6 +109,18 @@ tracks, copy or art.
 - `g0dexe` (on / off), `g0dexe.speed 1|2|4`, `g0dexe.clicks <n>`, `g0dexe.knows <n>`, `g0dexe.popups`,
   `g0dexe.wins`, `g0dexe.phish`, `g0dexe.risky`, `g0dexe.build`, `g0dexe.log` (its decision log, printed). Typed with an o (`godexe`) they work too (v15.25).
 
+**SNEAKERNET** (added 2026-11-28, Greg: "look at if the shell works [in SNEAKERNET] and if we should add any commands")
+- The shell opens in SNEAKERNET too (` or its menu's `[ SHELL ]`); what you type there doesn't reach the run. A
+  command that ends or starts a NEON run shuts SNEAKERNET first, its job dropped (`snkQuiet`: a corp's sneak doesn't
+  fall through to the breach).
+- `snk [seed]` (a run: TRAINING, BBS, a seed, or a new one), `snk.drum` (THE DRUM), `snk.leave` (leave partway, as
+  its menu's LEAVE), `snk.open on|off` (unlocked: ways in, THE DECK slot, its feats), `snk.mark` (a way in beside
+  the corps you can go to next), `snk.tree all|none`, `snk.help` (its help opens on its own again),
+  `dialup.step <step>` (FORTY DOLLARS)
+- In a run (`SNK.dev`, sneakernet.js): `snk.reveal [on|off]`, `snk.floor <n|roof>`, `snk.payload`, `snk.win`,
+  `snk.int <n>`, `snk.calm` (ALERT empty, no chase, no backup), `snk.clock`, `snk.gear <tool> [n]`. Any of these
+  makes that SNEAKERNET run count for nothing (no feats, no stats), and the NEON run under it practice.
+
 **Screens and effects**
 - `show.ad [ad]`, `show.intro first|short`, `show.screen <screen>`
 - `fx.off`, `fx.mold <level>`, `fx.eyes <level>`, `fx.eyewipe`, `fx.moldwipe`, `fx.title`, `fx.card`, `fx.death`

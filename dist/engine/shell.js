@@ -9,6 +9,7 @@ NEON_FILES.push(['engine/shell.js', 'v16.03']);
 // ---------- helpers the commands share ----------
 // The editor's TESTING tab calls these too (engine/editor.js TEST), so the two can't drift. The ones that end a run
 // take `end`: the editor passes its own (it also puts back a logo it borrowed for the profile scene).
+const snkDev = () => { if (!st.snk || typeof SNK === 'undefined' || !SNK.dev) throw new Error('no SNEAKERNET run up: snk opens one'); return SNK.dev; };   // (its cheats: sneakernet.js SNK.dev)
 const shellNeedRun = () => { if (!st.run || st.run.ended) throw new Error('no run: start one first'); return st.run; };
 const shellIdle = () => !st.busy && !st.transitioning && !st.wipe;
 const SHELL_INTRO_HOLD = CONFIG.introHold;   // (corp.intro holds the intro up, then puts this back)
@@ -24,6 +25,7 @@ async function shellSettle(ms = 25000) {
 }
 // To the title, the run thrown away.
 function shellEndRun() {
+  if (st.snk) snkQuiet();   // (SNEAKERNET up: shut, its job dropped with the run: engine/snk_host.js)
   if (st.run) { st.run.ended = true; clearRun(); }
   st.pause = false; st.dev = false; showTitle();
 }
@@ -314,6 +316,36 @@ const SHELL_CMDS = shellGroups([
   { name: 'g0dexe.risky', help: 'risky: hand back / go on (flips)', safe: true, run: () => { const g = g0dxCfg(); g.handoff = !g.handoff; persist(); return 'risky: ' + (g.handoff ? 'hand back' : 'go on'); } },
   { name: 'g0dexe.build', help: 'workbench: shred + build / shred only (flips)', safe: true, run: () => { const g = g0dxCfg(); g.build = !g.build; persist(); return 'workbench: ' + (g.build ? 'shred + build' : 'shred only'); } },
   { name: 'g0dexe.log', help: "its decision log, this run", safe: true, run: () => { const g = st.run && st.run.g0dx; if (!g || !g.log || !g.log.length) return 'nothing in the log'; return g.log.slice(-20).join('\n'); } },
+
+  // ----- SNEAKERNET (dist/sneakernet/; the game's side: engine/snk_host.js, engine/forty.js, engine/snk_nodes.js) -----
+  // Its own run's cheats go through SNK.dev (sneakernet.js), and make that run count for nothing (no feats, no stats).
+  'sneakernet',
+  { name: 'snk', args: [{ name: 'seed', of: 's', opt: true }], help: 'a SNEAKERNET run: a seed (TRAINING, BBS: the set ones), or a new one', safe: true, run: a => {
+    if (st.snk) snkQuiet(); shellClose(); if (st.dev) toggleDev(); snkOpen(!a[0] || a[0] === 'new' ? undefined : String(a[0]).toUpperCase()); } },
+  { name: 'snk.drum', help: 'THE DRUM, its skill tree', safe: true, run: () => { if (st.snk) snkQuiet(); shellClose(); snkTree(); } },
+  { name: 'snk.leave', help: 'leave SNEAKERNET partway (as its menu LEAVE: its job goes on)', safe: true, run: () => { if (!st.snk) throw new Error('SNEAKERNET is not open'); shellClose(); SNK.stop(); } },
+  { name: 'snk.open', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'SNEAKERNET unlocked: ways in on new maps, THE DECK slot, its feats', safe: true, run: a => { save.snkOpen = shellFlip(!!save.snkOpen, a[0]); persist(); return 'SNEAKERNET: ' + onOff(save.snkOpen); } },
+  { name: 'snk.mark', help: 'a way in (▼ SNEAK) beside the corps you can go to next', run: async () => {
+    await shellOnMap(); const run = st.run; let n = 0;
+    for (const id of availableNodes()) { const x = run.map[id]; if (x.type === 'corp' && !x.bbs) { x.snk = true; n++; } }
+    if (!n) throw new Error('no corp next on the map'); return n + ' marked.'; } },
+  { name: 'snk.tree', args: [{ name: 'all|none', of: fixed(['all', 'every skill'], ['none', 'no skills']) }], help: 'THE DRUM: own every skill, or none (no REP)', safe: true, run: a => {
+    save.snk = save.snk || {}; save.snk.owned = a[0] === 'all' ? [].concat(...SNK.TREES.map(t => [t.root, ...t.L, ...t.R, t.cap])) : []; persist(); return snkOwned() + '/' + snkNodeCount() + ' owned'; } },
+  { name: 'snk.help', help: 'its help opens on its own again (the next run)', safe: true, run: () => { if (save.snk) { delete save.snk.help; persist(); } } },
+  { name: 'dialup.step', args: [{ name: 'step', of: fixed(['none', 'no quest'], ...QUEST_INFO.dialup.steps.map(x => [x.key, x.name])) }], help: "FORTY DOLLARS: set DIALUP's quest step", safe: true, run: a => {
+    save.quests = save.quests || {}; save.legacy = save.legacy || {};
+    if (a[0] === 'none') delete save.quests.dialup; else Object.assign(questOf('dialup'), { step: a[0], news: true });
+    save.legacy.crew_dialup = 1; persist();   // (as the dev menu's [40 dollars])
+    return 'FORTY DOLLARS: ' + a[0] + (a[0] === 'register' ? ' (THE BBS on the next map)' : ''); } },
+  // in a SNEAKERNET run (SNK.dev)
+  { name: 'snk.reveal', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'SNEAKERNET: see the whole floor', run: a => snkDev().reveal(a[0] == null ? null : a[0] === 'on') },
+  { name: 'snk.floor', args: [{ name: 'n|roof', of: fixed('1', '2', '3', '4', 'roof') }], help: 'SNEAKERNET: to a floor', run: a => snkDev().floor(a[0]) },
+  { name: 'snk.payload', help: 'SNEAKERNET: take the payload (the ALARM starts)', run: () => snkDev().payload() },
+  { name: 'snk.win', help: 'SNEAKERNET: out the door with the payload', run: () => { const r = snkDev().win(); shellClose(); return r; } },
+  { name: 'snk.int', args: [{ name: 'n', of: 'n' }], help: 'SNEAKERNET: set INT', run: a => snkDev().int(a[0]) },
+  { name: 'snk.calm', help: 'SNEAKERNET: the ALERT meter empty, no chase, no backup', run: () => snkDev().calm() },
+  { name: 'snk.clock', help: 'SNEAKERNET: the clock stops / runs (flips)', run: () => snkDev().clock() },
+  { name: 'snk.gear', args: [{ name: 'tool', of: () => (typeof SNK !== 'undefined' && SNK.dev ? SNK.dev.tools() : []).map(([v, hint]) => ({ v, hint })) }, { name: 'n', of: 'n', opt: true }], help: 'SNEAKERNET: a tool in your tray', run: a => snkDev().gear(a[0], a[1]) },
 
   // ----- screens and effects -----
   'screens and effects',
@@ -725,8 +757,8 @@ const shellToggle = () => st.shell ? shellClose() : shellOpen();
 const shellMenuKey = e => e.key === '~' || (e.key === '`' && (e.ctrlKey || e.metaKey));
 function shellMenu() { if (shellDev() || st.dev) toggleDev(); }
 window.addEventListener('keydown', e => {
-  if (st.snk) return;   // SNEAKERNET is open (engine/snk_host.js)
-  if (e.key === '`' || e.key === '~') {
+  if (st.snk && !st.shell && (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;   // (SNEAKERNET's DEV panel: typing there)
+  if (e.key === '`' || e.key === '~') {   // (in SNEAKERNET too, Greg 2026-11-28: its own commands, the sneakernet group)
     e.preventDefault(); e.stopPropagation();
     if (shellMenuKey(e)) { if (st.shell) shellClose(); return shellMenu(); }
     if (st.dev) toggleDev();

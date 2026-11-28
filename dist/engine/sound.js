@@ -82,6 +82,7 @@ const Sound = (() => {
   const chord = (notes, dur, opts) => notes.forEach(f => tone(f, dur, opts));
   return {
     init, levels,
+    synth: { tone, noise },   // the two voices, lent to SNEAKERNET for its own sounds (engine/snk_host.js; sneakernet/sound.js)
     hush: () => { if (ac && ac.state === 'running') ac.suspend(); },   // all sound off (another tab took the game: engine/save.js TABS)
     tick: () => tone(1800, 0.018, { vol: 0.12 }),
     // H3AV3N (round 5, the user): G0D's voice, a syllable as his terminal line types: a deep modem growl; hi (0-1, as he
