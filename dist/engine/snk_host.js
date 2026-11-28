@@ -15,6 +15,16 @@ NEON_FILES.push(['engine/snk_host.js', 'v16.03']);
 const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX, get palKey() { return save.palette; }, done: snkClosed,
   canvas: cv, layout: () => L, font: bold => `${bold ? DRAW_FONT.bold : DRAW_FONT.weight} ${L.fs * DRAW_FONT.scale}px ${DRAW_FONT.family}`,
   blocked: () => TABS.away || st.shell || menuCover() || !!overlayTop(),   // (TABS.away: another tab has the game, engine/save.js)
+  // its taps and keys: a layer in the game's input router (engine/input.js inputLayer), under THE SHELL and another tab
+  // having the game, off while the game's menu or an overlay is up (those are the game's chain, under it). M / N
+  // still mute and stop the music (not while typing in its DEV panel).
+  input: h => inputLayer({ name: 'sneakernet', z: 50, on: () => st.snk && !menuCover() && !overlayTop(),
+    down: h.down, move: h.move, up: h.up, cancel: h.cancel, wheel: h.wheel,
+    key: (e, k) => {
+      const typing = e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'm' || k === 'n')) return k === 'm' ? toggleMute() : toggleMusic();
+      h.key(e);
+    } }),
   // the meta (the merge, step 5): its save (one key, save.snk: the tree, the kit, the custom loadout), the game's REP
   // (the tree is bought with it), and its record into the game's (stats 'snk:...', its feats on THE BOARD: snkFeatsIn)
   store: { load: () => save.snk || null, save: o => { save.snk = o; persist(); } },

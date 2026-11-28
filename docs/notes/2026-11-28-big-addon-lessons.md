@@ -32,6 +32,9 @@ Each one worked in the demo, and each had to be found and swapped at the merge, 
 prototype on the real services, even rough, would have made most of those steps free.
 
 ## Change 1: an input router (the biggest one)
+**Done (2026-11-28)** for SNEAKERNET: engine/input.js `inputLayer` / `inputRoute`, the game's chain as the bottom layer
+(`gameDown`, `gameKey`...). The pier, the bench, G0D's fight and the rest are still lines in that chain.
+
 Today the taps and keys are one long chain in engine/input.js: one handler each, with a line for every mode (the
 intro, overlays, fish, the bench, coin flip, the training's popups, hints, G0D's fight...). SNEAKERNET has its own
 listeners, so it works by listener order: the game's run first and call `stopImmediatePropagation` /

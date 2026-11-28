@@ -1745,6 +1745,11 @@ each, in this order: each one leans on the ones before it.
      the training (it never did after the training before).
    - THE SHELL: opens in SNEAKERNET, and has a sneakernet group (docs/SHELL.md).
    - Checked: `tools/checks/tests/snk_extras.js`.
+   **Then the input router (Greg, 2026-11-28: "do the input, it sounds a little jank"):** SNEAKERNET's taps and keys no
+   longer rely on its listeners coming after the game's. The game's input is a stack of layers (engine/input.js
+   `inputLayer`), and SNEAKERNET is one (`host.input`), under THE SHELL and "another tab has the game", off while the
+   game's menu or an overlay is up. No `stopPropagation` tricks left. Checked: `tools/checks/tests/input_router.js`.
+   The first piece of the architecture pass (docs/BACKLOG.md; docs/notes/2026-11-28-big-addon-lessons.md).
    **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
    on SNEAKERNET's real data:
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js

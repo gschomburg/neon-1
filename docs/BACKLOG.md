@@ -721,8 +721,23 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
     feats (hide in a box, more).
   - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
     LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
-- **The engine, for the next big add-on:** docs/notes/2026-11-28-big-addon-lessons.md (what the SNEAKERNET merge
-  taught: an input router, a mode contract, a core/game split, a lab page). Ideas, not picked yet.
+- **The architecture pass (Greg, 2026-11-28: "soonish, but not right now"; after he's played what's there).** The why
+  and the details: docs/notes/2026-11-28-big-addon-lessons.md (what the SNEAKERNET merge taught).
+  - [x] **The input router** (2026-11-28): layers in engine/input.js (`inputLayer`); SNEAKERNET is one.
+  - [ ] **Move the other modes onto it** as they're touched: the pier, the bench, G0D's fight, coin flip, the
+    training's popups (each a line in the game's chain now).
+  - [ ] **A mode contract:** what a big mode gives (start, stop, paint, its input layer, its menu lines, result, music
+    mood, shell group, feats) and gets (the frame, a save slice, sound, events, callouts, the NEON box, the menu).
+    SNEAKERNET's host moved onto it.
+  - [ ] **One slot for an open mode** (`st.sub`) instead of `st.snk` checks: starting or ending a run, the resume
+    after a closed game, THE SHELL.
+  - [ ] **Events, not snapshots,** for a mode's sounds, stats and feats (`emit`). SNEAKERNET's snapshot way can stay.
+  - [ ] **A core / game split** of index.html's load order; the tangled files (input, scene, render, save, boot,
+    shell) into a core half and a game half. The NEON box (SNEAKERNET's popups) into core.
+  - [ ] **A lab page on the real core** (`dist/lab/<mode>.html` with a small lab host), for SNEAKERNET alone again or
+    the next prototype.
+  - Process, for the next big add-on: start it on the lab page; keep a "for the merge" list in its doc from day one;
+    get a thin version into the game early.
 - **Effects on the beat** (the user, 2026-10-27): effects that land on the music's beat; subtle. (The beat clock is
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 

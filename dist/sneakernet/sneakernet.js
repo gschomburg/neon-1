@@ -2217,7 +2217,7 @@ function zoneDir(ev) {   // the wedge under the finger; the middle is a wait
   const nx = (ev.clientX - (L.ox + 10.5 * L.cw)) / (10.5 * L.cw), ny = (ev.clientY - (L.oy + 34.5 * L.ch)) / (2.5 * L.ch);
   return Math.hypot(nx, ny) < 0.3 ? 'wait' : dirOf(nx, ny);
 }
-IN.addEventListener('pointerdown', ev => { if (!mine()) return;
+const onDown = ev => { if (!mine()) return;
   if (SCREEN) return screenDown(ev);
   if (S && isLine(S.popup)) { coOn(); return draw(); }   // (DIALUP's line: a tap anywhere is NEXT / OK)
   const c = cellAt(ev);
@@ -2233,8 +2233,8 @@ IN.addEventListener('pointerdown', ev => { if (!mine()) return;
   if (u === 'zone' && G.pad) { const d = zoneDir(ev); if (d === 'wait') act(0, 0); else { G.timer = setInterval(holdTick, 30); setDir(d); } }
   if (u === 'stick') G.timer = setInterval(holdTick, 30);
   draw();
-});
-IN.addEventListener('pointermove', ev => { if (!mine()) return;
+};
+const onMove = ev => { if (!mine()) return;
   if (SCREEN) return screenMove(ev);
   if (ev.pointerType === 'mouse' && !G) { const c = cellAt(ev); if (!MOUSE || c.x !== MOUSE.x || c.y !== MOUSE.y) { MOUSE = c; if (S && (S.popup || helpOpen)) draw(); } }   // (the hover on a box's rows)
   if (!G || ev.pointerId !== G.id) return;
@@ -2250,7 +2250,7 @@ IN.addEventListener('pointermove', ev => { if (!mine()) return;
     const dx = ev.clientX - G.x0, dy = ev.clientY - G.y0;
     setDir(Math.hypot(dx, dy) >= stickDead() ? dirOf(dx, dy) : null);
   }
-});
+};
 function liftFinger(ev, cancel) {
   if (!G || ev.pointerId !== G.id) return;
   const g0 = G; clearInterval(g0.timer); G = null;
@@ -2266,10 +2266,10 @@ function liftFinger(ev, cancel) {
 // (a phone: no long-press menu on the board, no pinch zoom in iOS Safari, which ignores touch-action for that)
 IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
 for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
-IN.addEventListener('pointerup', ev => { if (!mine()) return; if (SCREEN) return screenUp(ev); liftFinger(ev, false); });
+const onUp = ev => { if (!mine()) return; if (SCREEN) return screenUp(ev); liftFinger(ev, false); };
 IN.addEventListener('pointerleave', ev => { if (SCREEN && SCR && SCR.hover) SCR.hover(null); });   // (the mouse off the screen: no hover)
-IN.addEventListener('wheel', ev => { if (!mine()) return; if (SCREEN && SCR.wheel) return SCR.wheel(ev.deltaY || ev.deltaX); if (S && (S.popup || helpOpen) && POP.max) { POP.top = Math.max(0, Math.min(POP.max, POP.top + Math.sign(ev.deltaY))); draw(); } });   // (a box that scrolls: a notch, a row)   // (THE DRUM: a notch, a tree)
-IN.addEventListener('pointercancel', ev => { if (SNK.on) liftFinger(ev, true); });
+const onWheel = ev => { if (!mine()) return; if (SCREEN && SCR.wheel) return SCR.wheel(ev.deltaY || ev.deltaX); if (S && (S.popup || helpOpen) && POP.max) { POP.top = Math.max(0, Math.min(POP.max, POP.top + Math.sign(ev.deltaY))); draw(); } };   // (a box that scrolls: a notch, a row)   // (THE DRUM: a notch, a tree)
+const onCancel = ev => { if (SNK.on) liftFinger(ev, true); };
 function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
@@ -2301,7 +2301,7 @@ function infoAt(f, x, y) {
   { const bt = c === 'b' && f.beltAt && f.beltAt.get(x + ',' + y); if (bt && bt.i === bt.b.cells.length - 1) return { x, y, glyph: 'X', name: 'THE PRESS', text: 'crushes crates. shoves you off.' }; }
   return { x, y, glyph: c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : GLYPH[c] || c, name: c === 'x' ? 'A CRATE: ' + crateLetter(f, x, y) : i[0], text: i[1] + (vis ? '' : ' (seen before)') };
 }
-addEventListener('keydown', ev => {
+const onKey = ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
   if (SCREEN) { if (SCR && SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
@@ -2324,7 +2324,14 @@ addEventListener('keydown', ev => {
   if (k === 'g') { S.mode = S.mode === 'pad' ? 'gear' : 'pad'; return draw(); }
   if (k === 'escape') { if (GAME.menu && !S.ring && !S.info && !S.aim) return GAME.menu();   // (nothing to put away: the game's menu, as Esc in a run)
     if (S.ring) say('no call.', C.mid); S.info = null; S.aim = null; S.ring = false; return draw(); }
-});
+};
+// In the game: a layer in its input router (host.input: engine/input.js inputLayer), so the game's menu, overlays and
+// THE SHELL come first with no listener order to get right. On its own (the Node build): its own listeners, as the demo.
+if (GAME.input) GAME.input({ down: onDown, move: onMove, up: onUp, cancel: onCancel, wheel: onWheel, key: onKey });
+else {
+  IN.addEventListener('pointerdown', onDown); IN.addEventListener('pointermove', onMove); IN.addEventListener('pointerup', onUp);
+  IN.addEventListener('pointercancel', onCancel); IN.addEventListener('wheel', onWheel); addEventListener('keydown', onKey);
+}
 
 // ---------- the dev panel ----------
 const $ = id => document.getElementById(id);

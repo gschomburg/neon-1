@@ -169,14 +169,45 @@ if (!window.PointerEvent) {
   cv.addEventListener('mouseup', e => fire('pointerup', e.clientX, e.clientY, 'mouse', 0));
 }
 
-cv.addEventListener('pointerdown', e => {
-  if (TABS.away) { e.stopImmediatePropagation(); return tabsTake(); }   // another tab has the game: this tap takes it (engine/save.js), and only that (not SNEAKERNET's)
-  st.lastInput = performance.now();   // (the pet falls asleep when you're idle)
-  Sound.init();
+// ---------------- The input router ----------------
+// Every tap and key goes through one stack of layers, top first (Greg, 2026-11-28: the merge's lesson,
+// docs/notes/2026-11-28-big-addon-lessons.md). A layer: { name, z, on(), down(e), move(e), up(e), cancel(e), wheel(e),
+// key(e, k) }, each handler optional. The first layer that's on and has a handler for the event takes it, and it goes no
+// further, unless the handler returns 'pass'. A big mode (SNEAKERNET: engine/snk_host.js host.input) adds a layer
+// instead of listeners of its own and lines in the game's chain. The game's own chain (below: gameDown, gameKey...) is
+// the bottom layer; the menu and the overlays are still in it, so a mode's layer is off while either is up.
+const INPUT_LAYERS = [];
+function inputLayer(layer) {
+  const i = INPUT_LAYERS.findIndex(l => l.name === layer.name);
+  if (i >= 0) INPUT_LAYERS.splice(i, 1);   // (the same name again: it replaces the old one)
+  INPUT_LAYERS.push(layer); INPUT_LAYERS.sort((a, b) => (b.z || 0) - (a.z || 0));
+  return layer;
+}
+function inputRoute(kind, e) {
+  if (kind === 'down' || kind === 'key') { st.lastInput = performance.now(); Sound.init(); }   // (the pet falls asleep when you're idle)
+  const k = kind === 'key' ? e.key.toLowerCase() : null;
+  for (const l of INPUT_LAYERS) {
+    if (!l[kind] || (l.on && !l.on())) continue;
+    if (l[kind](e, k) !== 'pass') return;
+  }
+}
+// the layers above the game's: another tab has the game (a tap or Enter takes it back: engine/save.js), THE SHELL (its
+// keys are its own: engine/shell.js; its prompt is HTML, so it has no taps here)
+inputLayer({ name: 'away', z: 100, on: () => TABS.away, down: () => tabsTake(), key: (e, k) => { if (k === 'enter' || k === ' ') tabsTake(); } });
+inputLayer({ name: 'shell', z: 90, on: () => st.shell, key: () => {} });
+// the game's own chain, at the bottom
+inputLayer({ name: 'game', z: 0, down: e => gameDown(e), move: e => gameMove(e), up: e => gameUp(e), cancel: e => gameCancel(e), wheel: e => gameWheel(e), key: e => gameKey(e) });
+cv.addEventListener('pointerdown', e => inputRoute('down', e));
+cv.addEventListener('pointermove', e => inputRoute('move', e));
+cv.addEventListener('pointerup', e => inputRoute('up', e));
+cv.addEventListener('pointercancel', e => inputRoute('cancel', e));
+cv.addEventListener('wheel', e => inputRoute('wheel', e), { passive: false });
+document.addEventListener('keydown', e => inputRoute('key', e));
+
+function gameDown(e) {
   Field.blur();   // tapping anywhere else finishes typing (phones don't always do this)
   if (st.boot && !st.dev) { introTap(hitAt(...ptXY(e))); return; }   // the intro: LOGIN, skip ahead, its buttons (engine/intro.js)
-  { const o = overlayTop(); if (o) { if (st.snk) e.stopImmediatePropagation(); return o.tap(hitAt(...ptXY(e), overlayHits)); } }
-  if (st.snk) { if (!menuCover()) return; e.stopImmediatePropagation(); }   // SNEAKERNET is open: its taps (its own listeners on this canvas: engine/snk_host.js); the menu's or an overlay's are the game's alone (a tap that shuts one doesn't reach the run under it)
+  { const o = overlayTop(); if (o) return o.tap(hitAt(...ptXY(e), overlayHits)); }
   // (above: an ad, a card, a box, a scene: the top one takes the tap; OVERLAYS, engine/scene.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && g0dxOn()) g0dxPause('paused: you took over.');   // G0D.exe at the pier: your tap takes over (engine/g0dexe.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && fishPointer('down', e)) return;   // the PIER (engine/fishing.js)
@@ -245,10 +276,9 @@ cv.addEventListener('pointerdown', e => {
     else { st.selMod = h.i; Sound.tick(); }
   }
   else if (h.kind === 'btn' && !st.transitioning) h.onTap();
-});
+}
 
-cv.addEventListener('pointermove', e => {
-  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's (engine/snk_host.js)
+function gameMove(e) {
   if (st.mode === 'fish' && st.fish && st.fish.hold) fishPointer('move', e);   // the PIER: the hook follows your finger up and down
   if (st.bench) benchPointer('move', e);   // the WORKBENCH: a key riding your finger
   { const [px, py] = ptXY(e); st.ptr = { x: px, y: py }; st.ptrAt = performance.now(); }
@@ -274,9 +304,8 @@ cv.addEventListener('pointermove', e => {
   st.hoverItem = h && h.kind === 'item' ? h.i : -1;
   st.hoverMod = h && h.kind === 'mod' ? h.i : -1;
   cv.style.cursor = st.trailerHold ? 'none' : h ? 'pointer' : 'default';   // (TRAILER MODE's black hold: engine/screens.js)
-});
-cv.addEventListener('pointerup', e => {
-  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's
+}
+function gameUp(e) {
   if (st.mode === 'fish' && st.fish) fishPointer('up', e);
   st.drag = null;
   if (st.bench && benchPointer('up', e)) return;
@@ -294,8 +323,8 @@ cv.addEventListener('pointerup', e => {
   if (!pr.moved) return pick(pr.i);   // a plain tap
   const h = hitAt(...ptXY(e));   // a drag: lifting selects (a second tap confirms)
   if (h && h.kind === 'tile' && st.mode === 'play' && !st.busy) { st.sel = h.i; Sound.tick(); }
-});
-cv.addEventListener('pointercancel', e => { if (st.bench) benchPointer('cancel', e); if (st.fish) st.fish.hold = false; st.press = null; st.gearPress = null; if (st.coinPress) { st.coinPress = null; coinCancel(); } });
+}
+function gameCancel(e) { if (st.bench) benchPointer('cancel', e); if (st.fish) st.fish.hold = false; st.press = null; st.gearPress = null; if (st.coinPress) { st.coinPress = null; coinCancel(); } }
 // COIN FLIP: while held, dragging up opens the coin and picks a side (left / right of the node).
 function coinDrag(e) {
   const p = st.coinPress, t = st.lv && st.lv.tiles[p.i];
@@ -312,29 +341,15 @@ function coinDrag(e) {
 window.addEventListener('pagehide', saveRun);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 
-cv.addEventListener('wheel', e => {
-  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's
+function gameWheel(e) {
   const sc = activeScroll();
   if (!sc || st.wipe) return;
   e.preventDefault();
   sc(e.deltaY > 0 ? 1 : -1);
-}, { passive: false });
+}
 
-document.addEventListener('keydown', e => {
-  if (st.snk && (TABS.away || st.shell)) e.stopPropagation();   // (another tab has the game, or THE SHELL's open: SNEAKERNET gets none of it)
-  if (st.snk && st.shell) return;   // (THE SHELL's keys are its own: engine/shell.js)
-  if (st.snk && !TABS.away) {   // SNEAKERNET is open: its keys (engine/snk_host.js; its listener is on window, after this one), but the game's
-    // menu and overlays take theirs (and it doesn't get them), and M / N still mute and stop the music
-    const k0 = e.key.toLowerCase(), typing = e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-    st.lastInput = performance.now();
-    if (!menuCover() && !overlayTop()) { if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (k0 === 'm' || k0 === 'n')) { e.stopPropagation(); if (k0 === 'm') toggleMute(); else toggleMusic(); } return; }
-    e.stopPropagation();
-  }
-  if (TABS.away) { if (e.key === 'Enter' || e.key === ' ') tabsTake(); return; }
-  if (st.shell) return;   // THE SHELL takes every key while it's open (engine/shell.js)
-  st.lastInput = performance.now();
+function gameKey(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  Sound.init();
   const k = e.key.toLowerCase();
   const arrow = k.startsWith('arrow');
   if (arrow || k === ' ' || k === 'enter') e.preventDefault();
@@ -396,4 +411,4 @@ document.addEventListener('keydown', e => {
     if (!overlay && st.mode === 'title') return st.savedRun ? resumeRun() : jackIn();
     if (!overlay && st.mode === 'over') return newRun();
   }
-});
+}
