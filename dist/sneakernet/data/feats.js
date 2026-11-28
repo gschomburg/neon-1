@@ -12,7 +12,7 @@ SNK.FEATS = [
   { id: 'firstjump', name: 'FIRST JUMP', text: 'fall off THE ROOF.', stat: 'fell', n: 1, say: 'nobody makes the first jump. everybody falls the first time.' },
   { id: 'freemind', name: 'FREE YOUR MIND', text: 'jump off THE EDGE, and get out.', stat: 'edgeOut', n: 1, title: 'THE ONE', say: "you don't have to fall. not any more." },
   { id: 'believe', name: 'BELIEVE', text: 'fall off THE ROOF once, then jump off it and get out.', stat: 'believe', n: 1, say: "beginning to believe." },
-  { id: 'showdoor', name: 'THE DOOR', text: 'out your own door with the payload. nobody saw you.', stat: 'ghostDoor', n: 1, say: "i can only show you the door. you walked through it." },
+  { id: 'showdoor', name: 'THE DOOR', text: 'out your own door with the payload. nobody saw you.', stat: 'ghostDoor', n: 1, say: "i can only show you the door. you must walk through it." },
   { id: 'whiterabbit', name: 'WHITE RABBIT', text: 'go down THE CHUTE into THE TRASH.', stat: 'chute', n: 1, title: 'WHITE RABBIT', say: 'follow the white rabbit. down the hole.' },
   { id: 'readrules', name: 'READ THE RULES', text: 'finish the training: EPISODE 1.', stat: 'infTrained', n: 1, title: 'NEW_USER', say: 'SYSOP would be proud. he won\'t say so.' },
 ];
