@@ -1221,7 +1221,8 @@ each, in this order: each one leans on the ones before it.
     show (the tray, the loadout form, SUPPLY DROP, VENDING, the gear list), not the fixed desc.
   - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
-    Maybe you can aim the GRAPPLE at a gap and zip there too. (Without it, stepping off is still the fall that ends
+    Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
+    zip that uses it up still gets you out). (Without it, stepping off is still the fall that ends
     the run: "Falling off the roof stays the run ending" above.) Its LVL 2 line then reads more like "off the roof,
     and back up the chute", if both stay.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
