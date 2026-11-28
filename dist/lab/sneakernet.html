@@ -1729,7 +1729,8 @@ const SNK_ITEMS = {
   blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, lv2: { turns: 15, more: 'blind 15 turns, not 10.', tip: 'blind one, 15 turns' } },
   flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true, more: 'it disarms the PRESSURE TILEs it finds.' }, tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
   cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, lv2: { turns: 8, more: 'unseen 8 turns, not 5.', tip: 'unseen, 8 turns' } },
-  // (no loadout has FRAG now: Greg, 2026-11-24, no blowing things up till objects break properly)
+  // (no kit has CHARGE: Greg, 2026-11-24, no blowing things up till objects break properly. CUSTOM can take it once
+  // TOUGH's row 1 is bought: Greg, 2026-11-27)
   // (CHARGE was FRAG, batch I2: FRAG is the main game's. The key stays.)
   frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true, lv2: { mine: true, more: 'ACTIONS: LAY A MINE: it blows when a patrol comes near.' } },
   // (batch I1: the new tools; names 7 at most, the tray's)
@@ -1957,10 +1958,10 @@ function setLoadout(k) {
   try { localStorage.setItem('neon.sneakernet.kit', k); } catch (e) { /* private mode */ }
 }
 // THE CUSTOM LOADOUT (Greg, 2026-11-24): 2 passives (not the same one twice) and 2 gear slots. A slot gives the item's
-// stack (SNK_ITEMS: as many as a preset gives); the same item in both slots: twice as many. No FRAG (loud ones).
+// stack (SNK_ITEMS: as many as a preset gives); the same item in both slots: twice as many. CHARGE too (Greg, 2026-11-27).
 // Remembered (neon.sneakernet.custom).
 // (batch J: the augments are the ones you own, or none ('-'); the tools, the ones your trees have unlocked)
-const CUSTOM_GEAR = Object.keys(SNK_ITEMS).filter(k => !SNK_ITEMS[k].loud);
+const CUSTOM_GEAR = Object.keys(SNK_ITEMS);   // (all of them: was all but the loud ones, CHARGE)
 const customTools = () => toolsUnlocked().filter(k => CUSTOM_GEAR.includes(k));
 let custom = { p: ['-', '-'], g: ['flare', 'noise'] };
 try { const c = JSON.parse(localStorage.getItem('neon.sneakernet.custom')); if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; } catch (e) { /* none yet, or private mode */ }

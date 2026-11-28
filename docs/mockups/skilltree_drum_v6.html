@@ -643,7 +643,7 @@ const KIT_DEF = [
 const LO = { tab: 0, row: 0, aug: ['fade', '-'], gear: ['smoke', 'flare'] };
 const CUSTOM_ICON = ['.-.', '(+)', "'-'"];   // (CUSTOM's tab: build your own)
 const ownedAugs6 = () => IDS.filter(id => INFO[id].kind === 'aug' && has(id));
-const toolsHave = () => [...new Set([].concat(...TREES.map((t, k) => [...(ownedIn(t) >= 1 ? TREE_TOOLS[k].t1 : []), ...(ownedIn(t) >= 2 ? TREE_TOOLS[k].t2 : [])]), 'flare', 'noise', 'medkit'))].filter(x => x !== 'frag');
+const toolsHave = () => [...new Set([].concat(...TREES.map((t, k) => [...(ownedIn(t) >= 1 ? TREE_TOOLS[k].t1 : []), ...(ownedIn(t) >= 2 ? TREE_TOOLS[k].t2 : [])]), 'flare', 'noise', 'medkit'))];   // (CHARGE too: Greg, 2026-11-27)
 const toolTree = (key) => TREE_TOOLS.findIndex(T => T.t1.includes(key) || T.t2.includes(key));   // (-1: everyone's)
 function loFix() {   // (what you don't own any more drops out; the two augments differ)
   const A = ownedAugs6(), G = toolsHave();

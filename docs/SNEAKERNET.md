@@ -1266,7 +1266,8 @@ each, in this order: each one leans on the ones before it.
     (`itemName`, `itemTip`, `itemDesc`: MED KIT+, its LVL 2 tip, and a "LVL 2:" line in its text, there before you
     have it too, "(yours)" once you do; each tool's `lv2.more` / `lv2.tip`); the tray's box is 7 wide, so it says
     `x2 LV2` under the name. A tap on a mine or a rope says what it is. Checked: lab_check (MED KIT's name, tip, text
-    at LVL 1 and 2). Still open: CHARGE in no kit or CUSTOM (Greg's no-blowing-things-up rule).
+    at LVL 1 and 2). CHARGE: CUSTOM can take it now, once TOUGH's row 1 is bought (Greg, 2026-11-27: he thought
+    it could already); still in no kit.
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a
