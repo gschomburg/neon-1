@@ -719,6 +719,9 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   - The crew as cursors; the pick of 2.
   - **On hold till Greg's tested (Greg, 2026-11-28):** the mods and chips (BACKDOOR, NO PROXY, CRASH) and the new
     feats (hide in a box, more).
+  - Its passes, above: the effects (the juice pass: the z's, ECHO's sweep, the DRILL, the LOADING SCREEN) and the
+    music (a track per kind of building). The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
+    tell in the codex, quest files, blackmail).
   - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
     LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
 - **The architecture pass (Greg, 2026-11-28: "soonish, but not right now"; after he's played what's there).** The why
