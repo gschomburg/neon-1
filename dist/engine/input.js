@@ -6,7 +6,7 @@ NEON_FILES.push(['engine/input.js', 'v16.03']);
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
 function togglePause() {
   if (st.dev) return;
-  if (!st.pause && (!st.run || st.busy || st.transitioning || st.wipe)) { Sound.deny(); return; }
+  if (!st.pause && ((!st.run && !st.snk) || st.busy || st.transitioning || st.wipe)) { Sound.deny(); return; }   // (SNEAKERNET: its own menu, run or not: engine/snk_host.js snkPauseLines)
   st.pause = !st.pause;
   st.abandonArmed = false;
   st.kbFocus = null;
@@ -38,6 +38,7 @@ function audioLines(X, prefix) {
 
 function pauseLines() {
   if (st.pause === 'loot') return lootLines();   // the LOOT bag (engine/loot.js) is a pause too
+  if (st.snk) return snkPauseLines();   // SNEAKERNET's (engine/snk_host.js): its settings and LEAVE
   const lines = [];
   const T = (text, col = C.text) => lines.push({ text, col });
   const B = (text, id, onTap) => lines.push({ text, id, onTap });
@@ -169,13 +170,13 @@ if (!window.PointerEvent) {
 }
 
 cv.addEventListener('pointerdown', e => {
-  if (TABS.away) return tabsTake();   // another tab has the game: this tap takes it (engine/save.js)
+  if (TABS.away) { e.stopImmediatePropagation(); return tabsTake(); }   // another tab has the game: this tap takes it (engine/save.js), and only that (not SNEAKERNET's)
   st.lastInput = performance.now();   // (the pet falls asleep when you're idle)
   Sound.init();
   Field.blur();   // tapping anywhere else finishes typing (phones don't always do this)
   if (st.boot && !st.dev) { introTap(hitAt(...ptXY(e))); return; }   // the intro: LOGIN, skip ahead, its buttons (engine/intro.js)
-  { const o = overlayTop(); if (o) return o.tap(hitAt(...ptXY(e), overlayHits)); }
-  if (st.snk && !menuCover()) return;   // SNEAKERNET is open: its taps (its own listeners on this canvas: engine/snk_host.js)
+  { const o = overlayTop(); if (o) { if (st.snk) e.stopImmediatePropagation(); return o.tap(hitAt(...ptXY(e), overlayHits)); } }
+  if (st.snk) { if (!menuCover()) return; e.stopImmediatePropagation(); }   // SNEAKERNET is open: its taps (its own listeners on this canvas: engine/snk_host.js); the menu's or an overlay's are the game's alone (a tap that shuts one doesn't reach the run under it)
   // (above: an ad, a card, a box, a scene: the top one takes the tap; OVERLAYS, engine/scene.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && g0dxOn()) g0dxPause('paused: you took over.');   // G0D.exe at the pier: your tap takes over (engine/g0dexe.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && fishPointer('down', e)) return;   // the PIER (engine/fishing.js)
@@ -320,7 +321,14 @@ cv.addEventListener('wheel', e => {
 }, { passive: false });
 
 document.addEventListener('keydown', e => {
-  if (st.snk) return;   // SNEAKERNET is open: its keys (engine/snk_host.js)
+  if (st.snk && TABS.away) e.stopPropagation();   // (another tab has the game: SNEAKERNET gets none of it either)
+  if (st.snk && !TABS.away) {   // SNEAKERNET is open: its keys (engine/snk_host.js; its listener is on window, after this one), but the game's
+    // menu and overlays take theirs (and it doesn't get them), and M / N still mute and stop the music
+    const k0 = e.key.toLowerCase(), typing = e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    st.lastInput = performance.now();
+    if (!menuCover() && !overlayTop()) { if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (k0 === 'm' || k0 === 'n')) { e.stopPropagation(); if (k0 === 'm') toggleMute(); else toggleMusic(); } return; }
+    e.stopPropagation();
+  }
   if (TABS.away) { if (e.key === 'Enter' || e.key === ' ') tabsTake(); return; }
   if (st.shell) return;   // THE SHELL takes every key while it's open (engine/shell.js)
   st.lastInput = performance.now();

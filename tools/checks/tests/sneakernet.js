@@ -12,8 +12,9 @@ module.exports = { name: 'sneakernet', body: `
   check(window.__demo && __demo.S && __demo.S.floors.length === 3 && __demo.S.seed === 'SAME0', 'open: a run, from the seed it was given');
   check(__demo.screen === 'loadout', 'a run opens on THE LOADOUT');
   __demo.pickLoadout(); check(!__demo.screen, 'dive in: the run');
-  const t0 = st.lastInput; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
-  check(st.lastInput === t0, 'open: the game takes no keys');
+  if (__demo.helpOpen) __demo.toggleHelp();   // (a first run opens the help)
+  { const t0 = __demo.S.turn, f0 = st.kbFocus, m0 = st.mode; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));   // (space: a wait, SNEAKERNET's; the game's would press its focus)
+    check(__demo.S.turn === t0 + 1 && st.kbFocus === f0 && st.mode === m0 && !st.pause, 'open: its keys, not the game\\'s'); }
   // it paints inside the game's frame (render: snkPaint), on the game's canvas; its own canvas stays hidden
   { const p0 = SNK.paint; let n = 0; SNK.paint = gg => { n++; p0(gg); }; await sleep(400); SNK.paint = p0;
     check(n > 3 && st.snkDrew, 'it paints in the game frames (' + n + ' in 0.4s)');

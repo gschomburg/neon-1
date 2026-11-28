@@ -1062,6 +1062,7 @@ let shakeT = -1e9;
 function deny(text) {
   shakeT = flashT = performance.now(); if (text) say(text, C.danger);
   CO.nudge = performance.now();   // (DIALUP's callout shakes too: the game's T.nudge)
+  if (GAME.sound) GAME.sound('deny');   // (in the game: its deny)
   draw();
 }
 
@@ -1711,12 +1712,13 @@ function drawFrame() {
   hits = [];
   g.fillStyle = C.bg; g.fillRect(0, 0, innerWidth, innerHeight);
   // (DENY: the whole screen shakes side to side, dying away over SHAKE_MS)
-  const shk = now - shakeT < SHAKE_MS ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * 0.6 : 0;
+  const shk = now - shakeT < SHAKE_MS && !(GAME.reduced && GAME.reduced()) ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * 0.6 : 0;
   g.save(); g.translate(shk, 0);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const f = F();
   // header and HUD (rows 0-4)
-  put(0, 0, 'NeoN+1', C.accent, true); if (!SNK.job) btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed()));   // (a quest's job: this run, no other) if (!['swipe', 'stick'].includes(UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
+  put(0, 0, 'NeoN+1', C.accent, true); if (GAME.menu) hits.push({ x: 0, y: 0, w: 6, h: 1, id: 'menu', fn: () => GAME.menu() });   // (in the game: its menu, as in a run: engine/snk_host.js snkPauseLines)
+  if (!SNK.job) btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed()));   // (a quest's job: this run, no other) if (!['swipe', 'stick'].includes(UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
   rule(1);
   put(0, 2, S.onRoof ? 'RF   ' : `F${S.fi + 1}/${S.floors.length} `, C.text); const nk = Math.min(1, (now - S.floorT) / DECRYPT_MS);   // (the game's DECRYPT, engine/fx.js: the name comes clear)
   put(5, 2, nk < 1 ? GAME.FX.decrypt(f.name, nk, S.fi, now, true) : f.name, C.bright, true);
@@ -2298,10 +2300,11 @@ addEventListener('keydown', ev => {
   if (k === ' ' || k === '.') { ev.preventDefault(); return act(0, 0); }
   if (k === 'enter' || k === 'e' || k === '>' || k === '<') return doAction();
   if (/^[1-4]$/.test(k)) return S.gear[+k - 1] && useGear(S.gear[+k - 1].key);   // (your gear, in the tray's order)
-  if (k === 'p') return toggleClock();
-  if (k === 't') return toggleTimed();
+  if (k === 'p' && !SNK.job) return toggleClock();   // (the demo's aids: not on a job from the game, a quest's or a corp's)
+  if (k === 't' && !SNK.job) return toggleTimed();
   if (k === 'g') { S.mode = S.mode === 'pad' ? 'gear' : 'pad'; return draw(); }
-  if (k === 'escape') { if (S.ring) say('no call.', C.mid); S.info = null; S.aim = null; S.ring = false; return draw(); }
+  if (k === 'escape') { if (GAME.menu && !S.ring && !S.info && !S.aim) return GAME.menu();   // (nothing to put away: the game's menu, as Esc in a run)
+    if (S.ring) say('no call.', C.mid); S.info = null; S.aim = null; S.ring = false; return draw(); }
 });
 
 // ---------- the dev panel ----------
@@ -2463,7 +2466,9 @@ addEventListener('resize', devPlace);
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
 SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
-SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
+let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
+SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }
+  const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 // SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET slot: engine/snk_host.js snkTree). Its BACK stops it.
 SNK.openDrum = () => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); };
 SNK.stop = () => { closeScreen(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };

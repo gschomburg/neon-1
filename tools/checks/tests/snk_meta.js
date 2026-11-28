@@ -44,6 +44,9 @@ module.exports = { name: 'snk_meta', body: `
   D().setTab('tools'); await sleep(100); check(D().tab === 'tools' && D().sel === 'tree:3', 'TOOLS: the tree on the card');
   // the keys: Tab steps the focus through the buttons ([< BACK] first), Shift+Tab back; Enter presses it
   const kd = (key, shiftKey = false) => document.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }));
+  // (the feat cards from above are up over it: theirs are the keys, as the taps, till they're put away)
+  for (let i = 0; i < 8 && overlayTop(); i++) { kd('Enter'); await sleep(400); }
+  check(!overlayTop(), 'the feat cards: put away (Enter)');
   kd('Tab'); await sleep(60); check(D().focus && D().focus.x === 0 && D().focus.y === 0, 'Tab: the focus on [< BACK] first');
   kd('Tab'); await sleep(60); check(D().focus && !(D().focus.x === 0 && D().focus.y === 0), 'Tab again: the next button');
   kd('Tab', true); await sleep(60); check(D().focus && D().focus.x === 0 && D().focus.y === 0, 'Shift+Tab: back to it');

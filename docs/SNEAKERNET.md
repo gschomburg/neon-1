@@ -1716,7 +1716,21 @@ each, in this order: each one leans on the ones before it.
    - Every other popup (a station's, ACTIONS, YOUR KIT, the training's kit pick) and the [?] help: a NEON box drawn over
      the board (its title, its line, numbered rows with their notes, [ CLOSE ]; up / down and Enter, 1-9, Esc; it
      scrolls when it's long). The help no longer opens on its own in the training (DIALUP does the telling).
-   - Checked: `tools/checks/tests/snk_training.js`. **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
+   - Checked: `tools/checks/tests/snk_training.js`.
+   **Then the game's menu over it (Greg, 2026-11-28: "does the main neon menu open over sneaker net?" It didn't):**
+   - Its NeoN+1 (top left) is the game's menu button, as in a run, and Esc opens it when nothing's out (a popup, the
+     help, an aim). The menu is the game's own, SNEAKERNET's version (engine/snk_host.js `snkPauseLines`): the palette,
+     effects, music and sound, and **[ LEAVE SNEAKERNET ]** (tap twice) in place of ABANDON RUN. No SHELL there.
+   - **Decided (Greg, 2026-11-28):** leaving partway is "dropped": `SNK.stop()` with `over: false`, which each job
+     already takes. A corp's sneak: you breach the corp. THE BBS: the corp itself, no ban. The training: nothing, dial
+     in again. What you carried is lost.
+   - While the game's menu or one of its overlays (a feat card, a scene) is up, its keys are the game's alone, as its
+     taps already were (engine/input.js stops them reaching SNEAKERNET; a tap that shuts one doesn't land in the run).
+     M and N still mute and stop the music in a run.
+   - Also in: SNEAKERNET follows a palette changed in the menu; reduced effects: no DENY shake; DENY plays the game's
+     deny sound; P (the clock) and T (TIMED), the demo's aids, only on a run with no job (the dev menu's).
+   - Checked: `tools/checks/tests/snk_menu.js`.
+   **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
    on SNEAKERNET's real data:
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js
      draws in place of a run (`SCREEN`), in the game's frame, in the skill tree's own palette (`SNK.TREE_PAL`, with

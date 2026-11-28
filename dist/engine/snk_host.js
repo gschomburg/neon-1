@@ -14,7 +14,7 @@ NEON_FILES.push(['engine/snk_host.js', 'v16.03']);
 // overlays, cutscenes and banners land on top of it, as on any screen.
 const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX, get palKey() { return save.palette; }, done: snkClosed,
   canvas: cv, layout: () => L, font: bold => `${bold ? DRAW_FONT.bold : DRAW_FONT.weight} ${L.fs * DRAW_FONT.scale}px ${DRAW_FONT.family}`,
-  blocked: () => menuCover() || !!overlayTop(),
+  blocked: () => TABS.away || menuCover() || !!overlayTop(),   // (TABS.away: another tab has the game, engine/save.js)
   // the meta (the merge, step 5): its save (one key, save.snk: the tree, the kit, the custom loadout), the game's REP
   // (the tree is bought with it), and its record into the game's (stats 'snk:...', its feats on THE BOARD: snkFeatsIn)
   store: { load: () => save.snk || null, save: o => { save.snk = o; persist(); } },
@@ -26,7 +26,36 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // rect: the target in cells, or null.
   callout: { layout: (p, rect) => p.mini ? tutMiniLayout(p, rect, []) : tutLayout(p, rect), draw: (holder, p, now, te) => drawTutPop(holder, p, now, te),
     times: p => tutTimes(p), exitMs: p => tutExitMs(p), skip: (p, now) => tutSkip(p, now) },
+  // the game's menu (its NeoN+1, top left, and Esc: Greg, 2026-11-28): the game's own, over SNEAKERNET, with its settings
+  // and a way out (snkPauseLines). reduced: the game's effects setting (no shake).
+  menu: () => togglePause(), reduced: () => reduced(),
 });
+// The game's menu while SNEAKERNET is open (engine/input.js pauseLines): its settings, and LEAVE in place of ABANDON RUN
+// (the NEON run underneath isn't what you're leaving). Leaving is SNK.stop partway (SNK.result over: false), which each
+// job already takes: a corp's sneak, its breach; THE BBS, the corp itself; the training, nothing (dial in again).
+function snkPauseLines() {
+  const lines = [], T = (text, col = C.text) => lines.push({ text, col }), B = (text, id, onTap) => lines.push({ text, id, onTap });
+  const job = typeof SNK !== 'undefined' && SNK.job, r = typeof SNK !== 'undefined' && SNK.result ? SNK.result() : null;
+  T('PAUSED', C.accent);
+  T(job === 'corp' ? 'SNEAKERNET: sneaking in' : job === 'bbs' ? 'SNEAKERNET: THE BBS' : job === 'ep1' ? 'SNEAKERNET: the training' : 'SNEAKERNET', C.text);
+  T(r && r.seed && !r.training && !r.bbs ? `seed ${r.seed}` : '', C.mid);
+  T('');
+  lines.push({ box: true, text: 'R E S U M E', id: 'resume', onTap: togglePause, minW: 22 });
+  T('');
+  B(`[ palette: ${PALETTES[save.palette].name.padEnd(11)} ]`, 'ppal', cyclePalette);
+  B(`[ effects: ${save.effects === 'full' ? 'FULL   ' : 'REDUCED'} ]`, 'pfx', toggleEffects);
+  audioLines(ln => lines.push(ln), 'p_');
+  T('');
+  B(st.abandonArmed ? '[ TAP AGAIN TO LEAVE ]' : '[ LEAVE SNEAKERNET ]', 'abandon', snkLeave);
+  T(!st.abandonArmed ? (job === 'corp' ? 'leave now: you breach the corp instead.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? 'leave now: dial in again from THE BOARD.' : 'back to NEON.')
+    : 'gone. nothing you carried comes out.', st.abandonArmed ? C.danger : C.dim);
+  return lines;
+}
+function snkLeave() {
+  if (!st.abandonArmed) { st.abandonArmed = true; Sound.deny(); return; }
+  st.pause = false; st.abandonArmed = false; st.kbFocus = null; Sound.ui();
+  if (typeof SNK !== 'undefined' && SNK.on) SNK.stop(); else st.snk = false;
+}
 const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:
 // engine/forty.js), with onDone(result) when it closes (SNK.result: win, banned, dropped...). No job: the dev menu's.
