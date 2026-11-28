@@ -60,7 +60,7 @@ const DECK_SOCKETS = [
 // the parts that aren't sockets: id, x, y, w, h
 const DECK_PARTS = [['cpu', 3, 4, 14, 7], ['rom', 3, 11, 14, 1], ['stick', 22, 9, 3, 7], ['readout', 29, 16, 3, 1],
   ['byte', 25, 22, 10, 4], ['hdr3', 6, 28, 14, 4], ['fuse', 23, 27, 4, 6], ['ports', 33, 28, 3, 3],
-  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 44, 4, 5]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
+  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 44, 4, 5], ['snk', 18, 51, 7, 4]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
 // the CPU shows your hacker name (PROFILE): WORD_WORD, 13 at most; 2 lines when it's over 10
 const deckName = () => { try { return profile().name || 'POTATO_SAUCE'; } catch (e) { return 'POTATO_SAUCE'; } };
 const DECK_POSTS = ['HARDENED', 'SEED MONEY', 'GEAR SLOT', 'RESTOCK', 'SECOND WIND', 'REMOTE ACCESS', 'WORKBENCH', 'TELL LIGHT'];

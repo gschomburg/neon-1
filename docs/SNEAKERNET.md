@@ -1648,8 +1648,27 @@ each, in this order: each one leans on the ones before it.
      (back on the map, it's done). Worth a resume later (back into the corp, or the sneak again).
    - **Not yet:** the building in the corp's look, its tell hiding the payload's room, the NO PROXY chip, the briefing
      for a first sneak without the training, the exotic mod (BACKDOOR), the crew as cursors.
-5. **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
-   module in a new area at the bottom of THE DECK; the feats.
+5. [x] **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
+   module in a new area at the bottom of THE DECK; the feats. Done (2026-11-28):
+   - **The save:** one key, `save.snk` (`owned`: the tree's nodes; `kit`; `custom`), through the host's `store`.
+     SNEAKERNET's UI settings (palette, controls, help seen) stay in the browser, as the demo's.
+   - **REP:** the game's (`save.rep`, through the host's `rep`). In the game the tree form buys: tick a node you can
+     reach and it's yours, at its price (`SNK.TIER_COST`: 10, 15, 70, 25, 100; about 1650 for all 40). No refunds.
+     The demo keeps its tick-to-have form.
+   - **THE DECK:** a SNEAKERNET slot at the bottom, under BS2 (`DECK_PARTS` `snk`, drawn live, not in the board's art):
+     `+=SNK=+`, your skills owned of 40. Dim and LOCKED till FORTY DOLLARS opens it; then its card has
+     `[ SKILL TREE ]` (and a second tap opens it), the tree form by itself over the deck (`SNK.openTree`; the root
+     goes modal, the game's keys wait: `st.snkForm`). The kit's still picked as you go in (its dev form). The real
+     screens (THE DRUM, THE LOADOUT) are step 7. Its spot could be redrawn into the board's art in asXii later.
+   - **The feats:** SNEAKERNET's (`sneakernet/data/feats.js`) join the game's FEATS (engine/snk_host.js), their own
+     group on THE BOARD (SNEAKERNET), counting the game's stats as `snk:` + its stat (the host's `tally`). Shown once
+     it's open or you've played EPISODE 1. The escape feats are in too, their names cut to fit the game's 16 (the full
+     lines are what they say when you get them): FIRST JUMP (fall off THE ROOF), FREE YOUR MIND (title THE ONE: jump
+     off THE EDGE and get out), BEGIN TO BELIEVE (that, having fallen once: `save.snk.fell`), ONLY THE DOOR (out your
+     own door with the payload, unseen), WHITE RABBIT (title WHITE RABBIT: down THE CHUTE).
+   - Checked: `tools/checks/tests/snk_meta.js`.
+   - **A gap:** SNEAKERNET reads its save when it boots (once a session); a progress wipe mid-session leaves it the old
+     tree till a reload.
 6. **Retire the demo page;** its checks live in the game's tests.
 7. **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
    tool.

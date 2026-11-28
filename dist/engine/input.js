@@ -320,7 +320,7 @@ cv.addEventListener('wheel', e => {
 }, { passive: false });
 
 document.addEventListener('keydown', e => {
-  if (st.snk) return;   // SNEAKERNET is open: its keys (engine/snk_host.js)
+  if (st.snk || st.snkForm) return;   // SNEAKERNET is open, or its SKILL TREE form: its keys (engine/snk_host.js)
   if (TABS.away) { if (e.key === 'Enter' || e.key === ' ') tabsTake(); return; }
   if (st.shell) return;   // THE SHELL takes every key while it's open (engine/shell.js)
   st.lastInput = performance.now();

@@ -1641,10 +1641,15 @@ for (const t of SKILL_TREES) {
   NODES[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
 }
 for (const [id, n] of Object.entries(NODES)) { n.id = id; n.aug = n.tier === 2 || n.tier === 4; n.cost = TIER_COST[n.tier]; n.name = PACK_INFO[id] ? PACK_INFO[id][0] : SNK_CHIPS[id][0]; n.text = PACK_INFO[id] ? PACK_INFO[id][1] : SNK_CHIPS[id][4]; }
+// In the game (the merge, step 5): the tree, the kit and the custom loadout live in the game's save (host.store: one
+// key, save.snk), bought with the game's REP (host.rep). The demo keeps its own, in this browser.
+const STORE = GAME.store ? (GAME.store.load() || {}) : null;
+const storeSave = () => { if (GAME.store) GAME.store.save(STORE); };
 let TREE = { rep: 0, owned: [] };
-try { const t = JSON.parse(localStorage.getItem('neon.sneakernet.tree')); if (t && Array.isArray(t.owned)) TREE = { rep: t.rep | 0, owned: t.owned.filter(k => NODES[k]) }; } catch (e) { /* none yet, or private mode */ }
+if (STORE) { if (Array.isArray(STORE.owned)) TREE.owned = STORE.owned.filter(k => NODES[k]); }
+else try { const t = JSON.parse(localStorage.getItem('neon.sneakernet.tree')); if (t && Array.isArray(t.owned)) TREE = { rep: t.rep | 0, owned: t.owned.filter(k => NODES[k]) }; } catch (e) { /* none yet, or private mode */ }
 if (TREE.owned.includes('NP1') && !TREE.owned.includes('NP5')) TREE.owned.push('NP5');   // (a save from before HIDDEN: LOOP was the root, so it had LOOP without the new root)
-const saveTree = () => { try { localStorage.setItem('neon.sneakernet.tree', JSON.stringify(TREE)); } catch (e) { /* private mode */ } };
+const saveTree = () => { if (STORE) { STORE.owned = TREE.owned.slice(); return storeSave(); } try { localStorage.setItem('neon.sneakernet.tree', JSON.stringify(TREE)); } catch (e) { /* private mode */ } };
 const owns = id => TREE.owned.includes(id);
 const canBuy = id => !owns(id) && NODES[id].needs.every(owns);
 const ownedSkills = () => TREE.owned.filter(k => !NODES[k].aug && !k.startsWith('pk:'));
@@ -1656,13 +1661,14 @@ function buyNode(id) {
   const n = NODES[id];
   if (owns(id)) return 'you have it.';
   if (!canBuy(id)) return 'needs ' + n.needs.filter(k => !owns(k)).map(k => NODES[k].name).join(' + ') + '.';
-  if (TREE.rep < n.cost) return 'not enough REP: ' + n.cost + '.';
-  TREE.rep -= n.cost; TREE.owned.push(id); saveTree(); return n.name + ': yours.';
+  if (GAME.rep) { if (!GAME.rep.spend(n.cost)) return 'not enough REP: ' + n.cost + ' (you have ' + GAME.rep.have() + ').'; }   // (the game's REP)
+  else { if (TREE.rep < n.cost) return 'not enough REP: ' + n.cost + '.'; TREE.rep -= n.cost; }
+  TREE.owned.push(id); saveTree(); return n.name + ': yours.';
 }
 // a run's REP (finished, not the training or THE BBS): a placeholder, to tune
 const runRep = () => S.have ? (S.alerts ? 25 : 40) : 5;
-// the tree form
-let treeMsg = '';
+// the tree form (treeOnly: opened by itself, from THE DECK: SNK.openTree)
+let treeMsg = '', treeOnly = false;
 // (Greg, 2026-11-25: no REP in the demo yet, so a box to tick: ticked, it's yours, and what it needs too; unticked,
 // it goes, and what needs it. The prices stay on the nodes, to read.)
 function tickNode(id, on) {
@@ -1674,13 +1680,14 @@ function openTree() {
   const node = (id, wide) => { const n = NODES[id], st = owns(id) ? 'own' : canBuy(id) ? 'can' : 'lock';
     return '<label class="t-node ' + st + (n.aug ? ' aug' : '') + (wide ? ' wide' : '') + '"><b><input type="checkbox" data-node="' + id + '"' + (owns(id) ? ' checked' : '') + '> ' + n.name + (n.tier === 4 ? ' (capstone)' : '') + '</b>'
       + n.cost + ' REP' + (n.aug ? ' · augment' : PACK_INFO[id] ? ' · TERM pack' : ' · skill') + '<br>' + n.text + '</label>'; };
-  $('tree-rep').textContent = 'tick a skill to have it (and what it needs). no REP in the demo yet. skills are always on; augments go in a loadout.';
+  $('tree-rep').textContent = GAME.rep ? 'REP: ' + GAME.rep.have() + '. tick one you can reach to buy it. skills are always on; augments go in a loadout.' + (treeMsg ? ' ' + treeMsg : '')
+    : 'tick a skill to have it (and what it needs). no REP in the demo yet. skills are always on; augments go in a loadout.';
   $('tree-list').innerHTML = SKILL_TREES.map(t => '<div class="t-tree"><h3>' + t.name + ' · ' + treeCount(t) + '/8</h3><div class="t-grid">' + node(t.root, true)
     + [0, 1, 2].map(k => node(t.L[k]) + node(t.R[k])).join('') + node(t.cap, true) + '</div><p class="t-tools">TOOLS: ' + t.tools.join(', ').toUpperCase() + (treeCount(t) >= 1 ? ' (yours)' : ' (the first buy)')
     + '; then ' + t.tools2.map(k => SNK_ITEMS[k].name).join(', ') + (treeCount(t) >= 2 ? ' (yours)' : ' (the second)') + '</p></div>').join('');
   $('tree-form').hidden = false; if (S) S.form = true;
 }
-function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
+function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (treeOnly) { treeOnly = false; ROOT.classList.remove('modal'); if (!SNK.on) ROOT.hidden = true; if (GAME.treeClosed) GAME.treeClosed(); return; } if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
 const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : SNK_CHIPS[S.kit][0];
 const kitLine = () => S.passives.map(p => SNK_CHIPS[p][0]).join(' + ') + '. ' + S.gear.map(g => itemName(SNK_ITEMS[g.key]) + ' x' + g.n).join(', ') + '.';
 // your skills, always on; plus a kit's or your own picks. The tree's packs: yours, and any a kit lends.
@@ -1692,7 +1699,7 @@ function setLoadout(k) {
   if (k === 'CUSTOM') return setCustom();
   const lo = SNK_CHIPS[k][7]; S.kit = k; applyKit([lo.aug || lo.passive, ...(lo.lend || [])], (lo.lend || []).filter(x => x.startsWith('pk:')));
   S.gear = Object.entries(lo.gear).map(([key, n]) => ({ key, n }));
-  try { localStorage.setItem('neon.sneakernet.kit', k); } catch (e) { /* private mode */ }
+  if (STORE) { STORE.kit = k; storeSave(); } else try { localStorage.setItem('neon.sneakernet.kit', k); } catch (e) { /* private mode */ }
 }
 // THE CUSTOM LOADOUT (Greg, 2026-11-24): 2 passives (not the same one twice) and 2 gear slots. A slot gives the item's
 // stack (SNK_ITEMS: as many as a preset gives); the same item in both slots: twice as many. CHARGE too (Greg, 2026-11-27).
@@ -1701,7 +1708,8 @@ function setLoadout(k) {
 const CUSTOM_GEAR = Object.keys(SNK_ITEMS);   // (all of them: was all but the loud ones, CHARGE)
 const customTools = () => toolsUnlocked().filter(k => CUSTOM_GEAR.includes(k));
 let custom = { p: ['-', '-'], g: ['flare', 'noise'] };
-try { const c = JSON.parse(localStorage.getItem('neon.sneakernet.custom')); if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; } catch (e) { /* none yet, or private mode */ }
+if (STORE) { const c = STORE.custom; if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; }
+else try { const c = JSON.parse(localStorage.getItem('neon.sneakernet.custom')); if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; } catch (e) { /* none yet, or private mode */ }
 function customFix() {   // (what you no longer own drops out)
   custom.p = custom.p.map(k => ownedAugs().includes(k) ? k : '-'); if (custom.p[0] !== '-' && custom.p[0] === custom.p[1]) custom.p[1] = '-';
   custom.g = custom.g.map(k => customTools().includes(k) ? k : customTools()[0]);
@@ -1710,7 +1718,8 @@ function setCustom() {
   customFix(); S.kit = 'CUSTOM'; applyKit(custom.p.filter(k => k !== '-'));
   const g = {}; for (const k of custom.g) g[k] = (g[k] || 0) + SNK_ITEMS[k].stack;
   S.gear = Object.entries(g).map(([key, n]) => ({ key, n }));
-  try { localStorage.setItem('neon.sneakernet.kit', 'CUSTOM'); localStorage.setItem('neon.sneakernet.custom', JSON.stringify(custom)); } catch (e) { /* private mode */ }
+  if (STORE) { STORE.kit = 'CUSTOM'; STORE.custom = custom; storeSave(); }
+  else try { localStorage.setItem('neon.sneakernet.kit', 'CUSTOM'); localStorage.setItem('neon.sneakernet.custom', JSON.stringify(custom)); } catch (e) { /* private mode */ }
 }
 const loadoutOpts = skip => KITS.filter(k => k !== skip).map(k => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].aug || c[7].passive];
   return [c[0] + ': ' + p[6].replace(/\.$/, ''), gearList(c[7].gear), () => { setLoadout(k); say(c[0] + ': ' + p[0] + '. ' + gearList(c[7].gear) + '.', C.rep); }]; });
@@ -2762,6 +2771,7 @@ REC.stats = REC.stats || {}; REC.done = REC.done || [];
 // add to a number (or, best: keep the higher), then any feat it finishes: done, and said
 function tally(stat, v = 1, best = false) {
   if (S && S.training && stat !== 'infTrained') return;
+  if (GAME.tally) return GAME.tally(stat, v, best);   // (in the game: its record and its feats, THE BOARD's: engine/snk_host.js)
   const was = REC.stats[stat] || 0, now = best ? Math.max(was, v) : was + v;
   if (now === was) return;
   REC.stats[stat] = now;
@@ -2787,7 +2797,7 @@ function newRun(seed, opts = {}) {
     S.tut = { i: 0, said: false, done: new Set() }; S.cp = { fi: 0, x: S.x, y: S.y };
     $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
   } else {
-    let kit = KITS[0]; try { const k = localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
+    let kit = KITS[0]; try { const k = STORE ? STORE.kit : localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
     setLoadout(kit); openLoadouts();
   }
   floorClock(F());
@@ -2874,7 +2884,7 @@ function act(dx, dy) {
     const nx = S.x + dx, ny = S.y + dy, c = at(f, nx, ny);
     if (S.inDuct) { if (!ductLink(f, S.x, S.y, nx, ny)) { say('the duct doesn\'t go that way.', C.mid); return draw(); } }
     else if (c === 'o' && edgeTool()) { const k = edgeTool(); spend(k); S.x = nx; S.y = ny; return roofOut('down the side on your ' + SNK_ITEMS[k].name); }   // (ROPE or GRAPPLE at LVL 2: Greg, 2026-11-27)
-    else if (c === 'o') { S.x = nx; S.y = ny; S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
+    else if (c === 'o') { S.x = nx; S.y = ny; fellNow(); S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
     else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
     else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
@@ -3094,7 +3104,7 @@ function use() {
   if (c === 'F') return leaveBy('fire', 'L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
   if (aim0 === 'GRAPPLE' && canClimb(f)) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute, from anywhere in THE TRASH)
-  if (c === 'K' && S.fi + 1 < S.floors.length) { S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
+  if (c === 'K' && S.fi + 1 < S.floors.length) { tally('chute'); S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
   { const sb = stationBeside(f); if (sb) return openStation(f, sb.key, sb.st); }
   { const d = doorBeside(f); if (d) { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); return draw(); } }
   say('nothing to USE here. (stairs, a way out, a station)', C.mid); draw();
@@ -3180,9 +3190,14 @@ function doAction() {
 // OFF THE EDGE (Greg, 2026-11-27): a ROPE or a GRAPPLE at LVL 2 makes THE ROOF's open edge a way out, as the hover:
 // walk off it with one (it's spent), or zip a GRAPPLE at it (your last one too). A clean job if nobody saw you.
 const edgeTool = () => ['rope', 'grapple'].find(k => lv(SNK_ITEMS[k], 'roof') && S.gear.some(g => g.key === k && g.n > 0));
-const roofOut = (how) => leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? how + ', with it.' + (S.alerts ? '' : ' nobody saw a thing.') : how + ', empty handed.');
+// THE EDGE, jumped with a ROPE or a GRAPPLE (the escape feats: FREE YOUR MIND; BEGINNING TO BELIEVE once you've fallen)
+const roofOut = (how) => { tally('edgeOut'); if (fellBefore()) tally('believe'); return roofLeave(how); };
+const roofLeave = (how) => leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? how + ', with it.' + (S.alerts ? '' : ' nobody saw a thing.') : how + ', empty handed.');
 // how you got out (SNK.result exit: door, fire, roof), for the host's REP (engine/snk_nodes.js: more for your own door)
-const leaveBy = (by, head, line) => { S.exitBy = by; return leave(head, line); };
+const leaveBy = (by, head, line) => { S.exitBy = by; if (by === 'door' && S.have && !S.alerts && !S.training) tally('ghostDoor'); return leave(head, line); };   // (ghostDoor: I CAN ONLY SHOW YOU THE DOOR)
+// a fall off THE ROOF (NOBODY MAKES THE FIRST JUMP), remembered for BEGINNING TO BELIEVE (the game's save: save.snk.fell)
+function fellNow() { tally('fell'); if (STORE) { STORE.fell = true; storeSave(); } }
+const fellBefore = () => STORE ? !!STORE.fell : (REC.stats.fell || 0) > 0;
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
@@ -4030,7 +4045,9 @@ $('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
 $('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
 $('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; look(); draw(); });
 // the SKILL TREE (batch J)
-$('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (b) { tickNode(b.dataset.node, b.checked); openTree(); } });
+$('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (!b) return;
+  if (GAME.rep) { treeMsg = b.checked ? buyNode(b.dataset.node) : 'bought is bought.'; openTree(); return; }   // (in the game: a tick buys, with REP; no taking back)
+  tickNode(b.dataset.node, b.checked); openTree(); });
 $('tree-close').addEventListener('click', closeTree);
 $('dev-tree').addEventListener('click', openTree);
 $('kit-tree').addEventListener('click', openTree);
@@ -4258,6 +4275,9 @@ addEventListener('resize', devPlace);
 SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
+// SNK.openTree(): the SKILL TREE by itself, over the game (THE DECK's SNEAKERNET slot: engine/deck_screen.js), no run.
+// The root goes modal (it takes the taps); CLOSE puts it away (host.treeClosed).
+SNK.openTree = () => { treeOnly = true; ROOT.hidden = false; ROOT.classList.add('modal'); treeMsg = ''; openTree(); };
 SNK.stop = () => { if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
 // partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE

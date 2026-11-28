@@ -595,6 +595,10 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
       } else if (fx.kind === 'dead') { flash(C.danger, 0.08, 0.3); shake(2, 0.25); }
     }
   }
+  { // SNEAKERNET's slot (the merge, step 5: under BS2, not in the board's art): its tree, skills owned of all. Lit once
+    // FORTY DOLLARS opens it (save.snkOpen); dim till then.
+    const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, n = snkOwned();
+    bput(p.x, p.y, '+=SNK=+', col, on); bput(p.x, p.y + 1, on ? ': NET :' : ':     :', col); bput(p.x, p.y + 2, on ? ':' + (n + '/' + snkNodeCount()).padStart(5).slice(-5) + ':' : ':     :', on ? C.text : col); bput(p.x, p.y + 3, '+.....+', col); }
   if (d.sel.kind === 'part') { const p = DECK_PARTS.find(q => q.id === d.sel.id); if (p) bbg(p.x, p.y, p.w, p.h, C.accent, 0.18); }
   if (pw.crewOff && pw.crewOff.length) { const p = DECK_PARTS.find(q => q.id === 'crew'); bbg(p.x, p.y, p.w, p.h, C.danger, 0.15 + 0.2 * (Math.sin(now / 300) + 1) / 2); }   // a CREW JACK with no power: red, glowing
   // the "more" rows; a drag or the wheel moves a row at a time
@@ -622,6 +626,7 @@ function deckTapPart(id) {
   if (id === 'rom') id = 'cpu';   // the ROM is the CPU's: its posts and switches are in the CPU's popup
   if (id === 'cpu' && d.sel.kind === 'part' && d.sel.id === 'cpu') return deckCpuOpen();
   if (id === 'crew' && d.sel.kind === 'part' && d.sel.id === 'crew' && deckOpen(3)) return deckCrewOpen();   // (the second tap: its window)
+  if (id === 'snk' && d.sel.kind === 'part' && d.sel.id === 'snk' && save.snkOpen) return snkTree();   // (SNEAKERNET's: its SKILL TREE, engine/snk_host.js)
   deckSelect(id === 'stick' ? { kind: 'socket', id: 'CRS' } : { kind: 'part', id }); Sound.tick();
 }
 function deckCpuOpen() { DECK.pick = null; DECK.cpu = { t0: performance.now() }; deckSelect({ kind: 'part', id: 'cpu' }); Sound.ui(); }
@@ -1003,6 +1008,11 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
     tick(1, !open ? 'the mk III board has the jacks.' : inn.length ? inn.map(c => HACKERS[c].name + ': ' + DECK_JACKS[c][deckCrewLv(c) - 1] + (pw.crewOff.includes(c) ? ' (NO POWER)' : '') + '.').join('   ')
       : deckCrewPool().length ? 'nobody plugged in. OPEN to plug in your crew.' : 'no crew yet: call crew in on your runs. after 5 calls one can join (THE BOARD > REP).');
     if (open) btns([['[ OPEN ]', C.accent, 'dkcrewo', deckCrewOpen]]);
+  } else if (id === 'snk') {   // SNEAKERNET (the merge, step 5): its SKILL TREE, bought with REP (engine/snk_host.js snkTree)
+    const on = !!save.snkOpen;
+    head('SNEAKERNET' + (on ? '' : ' · LOCKED'), on ? `skill tree · ${snkOwned()}/${snkNodeCount()} · ${save.rep || 0} REP` : 'an old port. 2400 baud.', on ? C.text : C.mid);
+    tick(1, on ? 'your skills, bought with REP: on in every sneak. augments and tools go in the kit you pick as you go in.' : 'something old plugs in here. DIALUP would know.');
+    if (on) btns([['[ SKILL TREE ]', C.accent, 'dksnk', snkTree]]);
   } else if (id === 'uplink') {
     head('UPLINK' + (deckOpen(4) ? '' : ' · LOCKED'), deckOpen(4) ? 'empty' : 'opens with mk IV', deckOpen(4) ? C.text : C.mid);
     tick(1, 'G0D.exe plugs in here: it plays for you, with its click limit. a second jack doubles the clicks.');

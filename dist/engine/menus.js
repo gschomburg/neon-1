@@ -98,10 +98,11 @@ function resetSave() {
 // else on REP); your name opens it on YOU.
 const BOARD_TABS = [['you', 'YOU', 'tby'], ['rep', 'REP', 'tbr'], ['feats', 'FEATS', 'tbf'], ['crew', 'CREW', 'tbc'], ['quests', 'QUESTS', 'tbq']];   // (STATS is under the feats list)
 const BOARD_BODY = 26;   // (was 24: REP's post card got 2 more rows for its text, REP_DESC_ROWS; Greg, 2026-11-23)
-const FEAT_GROUPS = [['runs', 'RUNS'], ['corps', 'CORPS'], ['odd', 'ODD'], ['tech', 'TECH'], ['rivals', 'RIVALS'], ['crew', 'CREW'], ['heaven', 'H3AV3N']];
+const FEAT_GROUPS = [['runs', 'RUNS'], ['corps', 'CORPS'], ['odd', 'ODD'], ['tech', 'TECH'], ['rivals', 'RIVALS'], ['crew', 'CREW'], ['heaven', 'H3AV3N'], ['snk', 'SNEAKERNET']];   // (snk: SNEAKERNET's own, engine/snk_host.js)
 // A hacker's feats show once you've met them (a rival came in, you called the crew member).
 const hkMet = id => statOf('hack:met:' + id) > 0 || statOf('hack:call:' + id) > 0 || statOf('hack:beat:' + id) > 0;
-const featShown = f => (!f.hacker || hkMet(f.hacker)) && (f.group !== 'heaven' || save.heavenSeen || featDone(f.id));   // (H3AV3N's: once you've been)
+const featShown = f => (!f.hacker || hkMet(f.hacker)) && (f.group !== 'heaven' || save.heavenSeen || featDone(f.id))   // (H3AV3N's: once you've been)
+  && (f.group !== 'snk' || save.snkOpen || statOf('snk:infTrained') > 0 || featDone(f.id));   // (SNEAKERNET's: once you've played EPISODE 1, or it's open)
 const featsShown = () => FEATS.filter(featShown);
 const FEAT_LIST_ROWS = BOARD_BODY - 8;   // FEATS: the count, the list, then 7 lines of detail (its text gets 2 rows: audit 2026-11-23)
 // A progress bar: 10 wide (fewer for small counts).
