@@ -147,6 +147,7 @@ neon-1/
 │   ├── data/               the game's data: mods, economy, music, quests, palettes, tutorial, fx (the effects' look), ...
 │   │   └── art/            the ASCII art: node glyphs, logos, faces, the world map, sector-clear pictures
 │   ├── corps/              one file per corp (81)
+│   ├── sneakernet/         SNEAKERNET, the heist mode, kept apart from the game's code: sneakernet.js (one global, SNK)
 │   └── lab/                pages that aren't the game, uploaded with it (not linked): sneakernet.html, the SNEAKERNET demo
 ├── tools/                  dev scripts and editors (not deployed)
 │   ├── bump.js             change the build number everywhere

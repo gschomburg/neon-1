@@ -180,9 +180,10 @@ const driver = `<script>
 })();
 </script>`;
 
-// The page's script run in Node, with stand-ins for the screen, to build the same seeds.
+// SNEAKERNET's code (dist/sneakernet/sneakernet.js, booted as the page boots it) run in Node, with stand-ins for the
+// screen, to build the same seeds.
 function nodeFloors() {
-  const s = fs.readFileSync(path.join(LAB, 'sneakernet.html'), 'utf8'), js = s.split('<script>').pop().split('</script>')[0];
+  const js = fs.readFileSync(path.join(LAB, '..', 'sneakernet', 'sneakernet.js'), 'utf8') + '\nSNK.boot(GAME);';
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
