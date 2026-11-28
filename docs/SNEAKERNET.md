@@ -1664,7 +1664,7 @@ each, in this order: each one leans on the ones before it.
      group on THE BOARD (SNEAKERNET), counting the game's stats as `snk:` + its stat (the host's `tally`). Shown once
      it's open or you've played EPISODE 1. The escape feats are in too, their names cut to fit the game's 16 (the full
      lines are what they say when you get them): FIRST JUMP (fall off THE ROOF), FREE YOUR MIND (title THE ONE: jump
-     off THE EDGE and get out), BEGIN TO BELIEVE (that, having fallen once: `save.snk.fell`), ONLY THE DOOR (out your
+     off THE EDGE and get out), BELIEVE (that, having fallen once: `save.snk.fell`), THE DOOR (out your
      own door with the payload, unseen), WHITE RABBIT (title WHITE RABBIT: down THE CHUTE).
    - Checked: `tools/checks/tests/snk_meta.js`.
    - **A gap:** SNEAKERNET reads its save when it boots (once a session); a progress wipe mid-session leaves it the old
