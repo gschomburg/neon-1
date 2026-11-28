@@ -58,6 +58,9 @@ p { margin: 0 0 8px; max-width: 95ch; }
   <b>[SKILL]</b>, <b>{AUGMENT}</b>, <b>(COMMANDS)</b> (unlocks TERMINAL commands). A lit link is a bold <b>*</b>.
   Shorter names: no TERM:, LOADING, LOW PRO, HANDS I and II. <b>Drag sideways</b> to turn it (it
   locks onto a tree when you let go), or <b>tap a name</b> to spin there. Tap a node to see it, then BUY.</p>
+  <p><b>[ TOOLS ]</b>, up top: the same drum, each tree's tools in the order they unlock: its first buy, its second,
+  the LVL 2 its last row gives (every QUIET or LOUD tool gets better), and the three everyone has. Lit: you have it.
+  Tap one for the card. <b>Tap a tree's icon</b> (on SKILLS) for what the tree is about and its tools.</p>
 </div>
 <div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
 <div class="row">
@@ -470,7 +473,7 @@ function drawFace(sh, k, d) {
   const t = TREES[k], col = TCOL[k], lod = lodOf(d), r = rootAt(k);
   const pt = (id) => { if (id === t.root) return [Math.round(r.x), Math.round(r.y)]; const q = place(...restOf(id), d); return q && [Math.round(q[0]), Math.round(q[1])]; };
   for (const id of treeIds(t)) for (const n of INFO[id].needs) { const a = pt(n), b = pt(id); if (a && b && (n !== t.root || r.w > 0.3)) dots(sh, a[0], a[1], b[0], b[1], ...linkLook(n, id, col)); }
-  { const g = place(...REST.icon, d); if (g) { const gx = Math.round(g[0]), G = TALL[k][tallPick[k]]; if (lod < 2) { const y0 = Math.round(g[1] - 0.5); G.art.forEach((l, j) => { sh.clr(gx - 1, y0 + j, 3); sh.put(gx - 1, y0 + j, l, col, true); }); const s = ownedIn(t) + '/8', cy = y0 + G.art.length; sh.clr(gx - 1, cy, s.length); sh.put(gx - 1, cy, s, alpha(col, 0.8)); } else { const gy = Math.round(g[1] - 0.5) + 1; sh.clr(gx, gy, 1); sh.put(gx, gy, G.ch, col, true); } } }
+  { const g = place(...REST.icon, d); if (g) { const gx = Math.round(g[0]), G = TALL[k][tallPick[k]]; if (lod < 2) { const y0 = Math.round(g[1] - 0.5); G.art.forEach((l, j) => { sh.clr(gx - 1, y0 + j, 3); sh.put(gx - 1, y0 + j, l, col, true); }); const s = ownedIn(t) + '/8', cy = y0 + G.art.length; sh.clr(gx - 1, cy, s.length); sh.put(gx - 1, cy, s, alpha(col, 0.8)); sh.hit(gx - 2, y0, 5, 4, () => { S.sel = 'tree:' + k; S.msg = null; }); if (S.sel === 'tree:' + k) sh.bg(gx - 1, y0, 3, 3, C.money, 0.22); } else { const gy = Math.round(g[1] - 0.5) + 1; sh.clr(gx, gy, 1); sh.put(gx, gy, G.ch, col, true); } } }
   for (const id of treeIds(t)) {
     if (id === t.root) continue;
     const p = pt(id); if (!p) continue;
@@ -488,16 +491,115 @@ function drawRoot(sh, k) {
   sh.clr(x0, y, s.length); sh.put(x0, y, s, alpha(TCOL[k], 0.85), true);
   sh.hit(x0, y, s.length, 1, () => goTo(k));
 }
+// ---------- the TOOLS tab ----------
+// The same drum, the same list of trees and the same roots; under each root, its tools in the order they unlock: the
+// first buy in the tree, the second, then the LVL 2 its last row gives (a QUIET or LOUD set's tools all get better),
+// then the three everyone has. A tool's tap shows it on the card. (The tools and the rules: dist/lab/sneakernet.html
+// SNK_ITEMS and SKILL_TREES, its texts cut down to fit the card.)
+const TOOLS = {   // [name, what it does, LVL 2]
+  flare: ['FLARE', 'light the whole floor: for 7 turns you see everything on it.', 'lasts 11 turns, not 7.'],
+  uniform: ['UNIFORM', 'patrols take you for staff for 15 turns and walk on by, unless right next to you.', 'lasts 25 turns, not 15.'],
+  smoke: ['SMOKE', 'a 3x3 cloud round you for 6 turns. nothing sees through it, you included.', 'a 5x5 cloud, not 3x3.'],
+  jammer: ['JAMMER', 'the nearest CAM you can see (within 14) goes dead for 10 turns.', 'dead 20 turns, not 10.'],
+  darts: ['DARTS', 'a dart gun: the nearest patrol you can see (within 10) is out for 15 turns. quiet.', 'out 25 turns, not 15.'],
+  medkit: ['MED KIT', 'patch yourself up: +1 INT. works in a duct.'],
+  noise: ['NOISE', 'throw it up to 6 cells. patrols within 14 of where it lands go to look.', 'throws 10 cells, not 6.'],
+  blinder: ['BLINDER', 'blind the nearest patrol you can see for 10 turns: take it down from any side.', 'blind 15 turns, not 10.'],
+  flea: ['FLEA', 'a tiny CAM bot that scouts ahead, under doors. nothing sees it; you see what it sees.', 'it disarms the PRESSURE TILEs it finds.'],
+  cloak: ['CLOAK', 'nothing sees you for 5 turns. a takedown or a station breaks it.', 'unseen 8 turns, not 5.'],
+  frag: ['CHARGE', 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.'],
+  holo: ['HOLO', 'throw a copy of you up to 6 cells, for 10 turns. patrols within 14 go to look.'],
+  bug: ['BUG', 'stick it where you stand: a little CAM of your own that sees all round it.'],
+  snare: ['SNARE', 'lay it where you stand: the first patrol in springs it and is stuck 6 turns.'],
+  emp: ['EMP', 'every CAM and the SCANNER within 6 dead for 12 turns; patrols within 6 stunned 2.', 'reaches 10, not 6.'],
+  adren: ['ADRENAL', 'ADRENALINE: for 5 turns, every second step is free.'],
+  grapple: ['GRAPPLE', 'zip up to 6 cells in a straight line, as far as it\'s clear.', 'back up the chute from THE TRASH.'],
+  rope: ['ROPE', 'cut a hole and drop to the floor below. not on the bottom floor.'],
+  drill: ['DRILL', 'drill through up to 5 cells of wall. noisy: patrols within 8 come to look.'],
+  lag: ['LAG', 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.'],
+  box: ['BOX', 'fold out a CARDBOARD BOX where you stand: keep still in it and you\'re hidden.'],
+};
+const SET_TOOLS = { quiet: ['flare', 'uniform', 'smoke', 'jammer', 'flea', 'cloak'], loud: ['darts', 'noise', 'blinder', 'emp', 'grapple'] };
+const EVERYONE = ['flare', 'noise', 'medkit'];
+const TREE_TOOLS = [   // (each tree's first-buy tools, second-buy tools, its LVL 2 set, and what it's about)
+  { t1: ['smoke', 'uniform', 'holo', 'box'], t2: ['cloak'], set: 'quiet', about: 'stay unseen: slip past CAMs and patrols, and own the dark.' },
+  { t1: ['flea'], t2: ['bug'], set: 'quiet', about: 'know the floor: see what\'s coming before it sees you.' },
+  { t1: ['jammer', 'snare'], t2: ['emp'], set: null, about: 'own the TERMINALs: turn the building\'s systems on itself.' },
+  { t1: ['darts', 'blinder'], t2: ['drill', 'frag'], set: 'loud', about: 'hands on: take them down and push on through.' },
+  { t1: ['adren', 'grapple'], t2: ['rope', 'lag'], set: 'loud', about: 'get in and out fast, and outrun the ALARM.' },
+];
+const SET_TREES = { quiet: 'LOOP or ECHO', loud: 'TOUGH or QUICK' };
+const lvl2On = (set) => TREES.some((t, k) => TREE_TOOLS[k].set === set && (has(t.L[2]) || has(t.R[2])));
+// a tree's tools page: section labels and tools, two to a row (one alone in the middle), at rest
+const toolPage = TREES.map((t, k) => {
+  const T = TREE_TOOLS[k], out = { labels: [], tools: [] }; let y = 7;
+  const sec = (label, keys, sk) => {
+    out.labels.push([label, y]); y++;
+    for (let i = 0; i < keys.length; i += 2) { const row = keys.slice(i, i + 2); row.forEach((key, j) => out.tools.push({ key, sec: sk, x: row.length === 1 ? 0 : j ? 9 : -9, y })); y++; }
+    y++;
+  };
+  sec('· first buy ·', T.t1, 1); sec('· second buy ·', T.t2, 2);
+  if (T.set) sec('· LVL 2 · ' + T.set.toUpperCase() + ' · a row 3 buy ·', SET_TOOLS[T.set], 'lvl2');
+  sec('· everyone ·', EVERYONE, 'all');
+  return out;
+});
+const toolOn = (k, sec) => sec === 'all' || (sec === 'lvl2' ? lvl2On(TREE_TOOLS[k].set) : ownedIn(TREES[k]) >= sec);
+function toolChip(sh, x, y, k, tl, lod) {
+  const on = toolOn(k, tl.sec), col = tl.sec === 'all' ? C.text : TCOL[k], id = 'tool:' + tl.key + ':' + tl.sec + ':' + k;
+  if (lod >= 2) { sh.clr(x, y, 1); sh.put(x, y, lod === 2 ? (on ? '■' : '□') : '·', on ? col : alpha(col, 0.4), true); return; }
+  const s = lod ? TOOLS[tl.key][0].slice(0, 3) : TOOLS[tl.key][0] + (tl.sec === 'lvl2' ? ' 2' : ''), w = s.length + 2, x0 = x - Math.floor(w / 2);
+  sh.clr(x0, y, w);
+  sh.put(x0, y, '<', on ? col : alpha(col, 0.3)); sh.put(x0 + w - 1, y, '>', on ? col : alpha(col, 0.3));
+  if (on) sh.bg(x0 + 1, y, s.length, 1, col);
+  sh.put(x0 + 1, y, s, on ? C.bg : alpha(col, 0.45), true);
+  if (S.sel === id) sh.bg(x0, y, w, 1, C.money, 0.28);
+  sh.hit(x0, y, w, 1, () => { S.sel = id; S.msg = null; });
+}
+function drawToolFace(sh, k, d) {
+  const lod = lodOf(d), P = toolPage[k];
+  if (!lod) for (const [s, y] of P.labels) { const g = place(0, y, d); if (g) { const x0 = Math.round(g[0] - s.length / 2); sh.put(x0, Math.round(g[1]), s, alpha(TCOL[k], 0.6)); } }   // (facing you only: turning, they'd tangle with the tools)
+  for (const tl of P.tools) { const g = place(tl.x, tl.y, d); if (g) toolChip(sh, Math.round(g[0]), Math.round(g[1]), k, tl, lod); }
+}
+// the card, for a tool or a tree (a node's is round 3's)
+function card6(a) {
+  const y0 = CARD_Y, sel = S.sel || '';
+  if (!sel.startsWith('tool:') && !sel.startsWith('tree:')) { card(a); return; }
+  a.put(0, y0 - 1, SEP, C.dim); a.put(0, 36, SEP, C.dim);
+  const f = 'neon+1 v16.02 [?]'; a.put(W - f.length, 37, f, C.dim);
+  const tag = (s, col) => { a.bg(W - 1 - s.length, y0, s.length, 1, col); a.put(W - 1 - s.length, y0, s, C.bg, true); };
+  if (sel.startsWith('tree:')) {
+    const k = +sel.slice(5), t = TREES[k], T = TREE_TOOLS[k], nm = (ks) => ks.map(x => TOOLS[x][0]).join(', ');
+    a.put(1, y0, t.name, C.bright, true); tag(' ' + ownedIn(t) + '/8 ', TCOL[k]);
+    a.put(1, y0 + 1, 'TREE' + (T.set ? ' · ' + T.set.toUpperCase() : ''), C.mid);
+    wrap(T.about, 34).slice(0, 2).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
+    a.put(1, y0 + 4, 'tools: ' + nm(T.t1), TCOL[k]);
+    a.put(1, y0 + 5, 'then: ' + nm(T.t2) + (T.set ? '   LVL 2: ' + T.set.toUpperCase() : ''), alpha(TCOL[k], 0.75));
+    a.btn(Math.floor((W - 15) / 2), y0 + 7, '[ SEE  TOOLS ]', C.accent, () => { tab = 'tools'; S.sel = null; });
+    return;
+  }
+  const [, key, sec, ks] = sel.split(':'), k = +ks, T = TOOLS[key], on = toolOn(k, sec === 'all' || sec === 'lvl2' ? sec : +sec), t = TREES[k];
+  a.put(1, y0, T[0] + (sec === 'lvl2' ? ' LVL 2' : ''), C.bright, true);
+  if (sec === 'all') tag(' EVERYONE ', C.text); else tag(' ' + t.name + ' ', TCOL[k]);
+  a.put(1, y0 + 1, 'TOOL · ' + (sec === 'all' ? 'always in your kit' : sec === 'lvl2' ? 'a row 3 buy: ' + SET_TREES[TREE_TOOLS[k].set] : sec === '1' ? 'your first buy in ' + t.name : 'your second buy in ' + t.name), C.mid);
+  const text = sec === 'lvl2' ? 'LVL 2: ' + T[2] + ' (every ' + TREE_TOOLS[k].set.toUpperCase() + ' tool gets better.)' : T[1];
+  wrap(text, 34).slice(0, 4).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
+  midText(a, y0 + 7, on ? '[ UNLOCKED ]' : '[ LOCKED ]', on ? TCOL[k] : C.dim);
+}
+let tab = 'skills';
+function tabs(a) {
+  const B = [['skills', '[ SKILLS ]'], ['tools', '[ TOOLS ]']], x0 = Math.floor((W - 23) / 2);
+  B.forEach(([id, s], j) => { const x = x0 + j * 13, on = tab === id; if (on) a.bg(x, 1, s.length, 1, C.bright, 0.12); a.btn(x, 1, s, on ? C.bright : C.mid, () => { tab = id; }); });
+}
 phone('pa', (a, now, P) => {
-  top(a, 'S K I L L S  /  A U G S');
+  top(a, null); tabs(a);
   if (!P.drag) settle(o, 'p', 'tp');
   const sh = Sheet(), near = [0, 1, 2, 3, 4].map(k => ({ k, d: roundOf(k, o.p) })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-  for (const { k, d } of near) if (Math.abs(d) < 1.2) drawFace(sh, k, d);
+  for (const { k, d } of near) if (Math.abs(d) < 1.2) (tab === 'tools' ? drawToolFace : drawFace)(sh, k, d);
   for (const { k } of near) drawRoot(sh, k);   // (the roots last, over the faces: the one you're on on top)
   sh.show(a, 0, VY0, 0, VY0, W, VH);
   a.put(0, VY0 - 1, SEP, C.dim);
   midText(a, 26, '◄  drag to turn  ►', C.dim);
-  card(a);
+  card6(a);
 }, {
   onDragStart: () => { o.d0 = o.p; },
   onDrag: (dx) => { o.p = o.d0 - dx / 20; o.tp = Math.round(o.p); },   // (20 cells of drag: one tree)

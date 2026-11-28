@@ -1198,7 +1198,12 @@ each, in this order: each one leans on the ones before it.
   - **Round 6c (Greg, 2026-11-27):** the icons tall and thin for the drum (3 across, 3 or 4 down, centered in the
     tree), and each one's far-off character should look like it (TOUGH's old barbell was an H that shrank to a ♦).
     Two each, with a picker on the page: LOOP tape loop § or hood Ω; ECHO ping or sonar ◎; SECURITY server ▤ or
-    padlock ◘; TOUGH dumbbell I or shield ▼; QUICK chevrons » or bolt ↯.
+    padlock ◘; TOUGH dumbbell I or shield ▼; QUICK chevrons » or bolt ↯. Greg drew his own set (ASCII, the file's
+    last layer): far off, each is its middle character. The drum uses it.
+  - **Round 6d (Greg, 2026-11-27):** where the tools show. The title is tabs, [ SKILLS ] [ TOOLS ]. TOOLS is the same
+    drum; under each root its tools in unlock order (first buy, second buy, the LVL 2 its last row gives, then the
+    three everyone has), in the tree's color, lit once you have them; a tap shows one on the card. Tapping a tree's
+    icon on SKILLS puts the tree on the card: a line on what it's about, its tools, and [ SEE TOOLS ].
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
