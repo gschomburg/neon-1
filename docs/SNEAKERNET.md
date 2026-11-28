@@ -1211,6 +1211,9 @@ each, in this order: each one leans on the ones before it.
     turns, BOX folds back up, BUG sees 12, SNARE holds 10, DRILL 8 cells, CHARGE 5x5, ADRENAL 8 turns, ROPE climbs
     back up, LAG 10 turns. And the everyone tools (FLARE, NOISE, MED KIT) are in no tree, so they'd lose the LVL 2
     FLARE and NOISE have now: open.
+  - **Decided (Greg, 2026-11-27):** FLARE, NOISE and MED KIT come out of the gear unlocks: everyone has them from the
+    start, so the TOOLS tab leaves them off. LVL 2 is one entry per tree ("LVL 2: EVERY LOOP TOOL", a row 3 buy), not
+    a list; each tool's card has its LVL 2 on a line of its own (and its name gets a + once it's at LVL 2).
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
