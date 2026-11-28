@@ -159,6 +159,14 @@
 <li>Bars (<code>{bar}</code>) are drawn half full here; in the game they fill while the screen is up.</li>
 <li>How often ads come up: ${F('dist/engine/ads.js')} (AD_CFG). The ideas list: ${F('docs/ADS.md')}.</li>
 </ul>` },
+    snkt: { name: 'sneakernet tree', html: `
+<h1>SNEAKERNET tree</h1>
+<p class="lead">SNEAKERNET's five skill trees, to read: straight from the game's data (${F('dist/sneakernet/data/trees.js')}, chips.js, items.js), so it's always what the game has. Read-only: change the trees in those files. THE DRUM (from THE DECK, in the game) is the player's way in.</p>
+<ul>
+<li>Each tree: its root at the top, its two branches of three, its capstone, each with its REP cost. Brackets say what a node is: [SKILL] always on, {AUGMENT} goes in a loadout, (COMMANDS) TERMINAL commands.</li>
+<li>Under each tree, its tools: the first buy in it unlocks the first set, the second buy the next; a row 3 buy puts them all at LVL 2. EVERYONE: the tools every run has (LVL 2 from your first row 3 buy, any tree).</li>
+<li>Click a node: what it does, its row, cost and needs (a row 3 node: what its LVL 2 levels up). Click a tool: what it does at LVL 1 and at LVL 2, and what unlocks it.</li>
+</ul>` },
     snk: { name: 'sneakernet floors', html: `
 <h1>SNEAKERNET floors</h1>
 <p class="lead">SNEAKERNET's floor viewer, with no game running: the generator (${F('dist/sneakernet/gen.js')}) builds a floor and ${F('dist/sneakernet/look.js')} draws it, as the viewer in SNEAKERNET's DEV panel does. Read-only.</p>

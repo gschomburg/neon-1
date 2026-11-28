@@ -113,6 +113,7 @@
   body.mode-music #music { display: flex; }
   body.mode-items #items { display: flex; }
   body.mode-snk #snk { display: flex; }
+  body.mode-snkt #snkt { display: flex; }
   body.mode-art #art { display: flex; }
   body.mode-tut #tut { display: flex; }
   body.mode-econ #econ { display: flex; }
@@ -339,6 +340,32 @@
   #sStage { flex: 1; min-height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 8px; }
   #sCap { padding: 8px 12px; border-top: 1px solid var(--line); color: var(--mid); font-size: 12px; line-height: 1.5; }
   #sCap b { color: var(--hi); font-weight: normal; }
+
+  /* sneakernet tree: the skill trees, to read (dist/sneakernet/data/trees.js, chips.js, items.js) */
+  #snkt { flex-direction: column; background: #06090a; }
+  #tTrees { flex: 1; overflow: auto; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; align-content: flex-start; }
+  #tTrees .tcard { width: 300px; border: 1px solid var(--c, #2c3a38); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  #tTrees .tcard.every { --c: #5f7470; }
+  #tTrees .thead { display: flex; gap: 10px; align-items: flex-start; color: var(--c); }
+  #tTrees .thead pre { margin: 0; font: 700 15px/1.1 "JetBrains Mono", Consolas, monospace; }
+  #tTrees .thead b { display: block; font-size: 14px; letter-spacing: 0.05em; }
+  #tTrees .thead span { display: block; font-size: 11px; color: #a9bdb7; }
+  #tTrees .thead span.dim, #tTrees .dim, #tDetail .dim { color: #5f7470; }
+  #tTrees .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  #tTrees .tgrid .tn:first-child, #tTrees .tgrid .tn:last-child { grid-column: 1 / -1; justify-self: center; min-width: 50%; }
+  #tTrees .tn { font: 12px "JetBrains Mono", Consolas, monospace; background: #06090a; color: var(--c); border: 1px solid var(--c); padding: 3px 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+  #tTrees .tn.aug { border-style: double; border-width: 3px; }
+  #tTrees .tn i { font-style: normal; color: #5f7470; }
+  #tTrees .tn.on, #tTrees .tt.on { background: rgba(232, 198, 106, 0.22); }
+  #tTrees .ttools { font: 12px/1.9 "JetBrains Mono", Consolas, monospace; color: #a9bdb7; }
+  #tTrees .tt { font: inherit; background: #06090a; color: #a9bdb7; border: 1px solid #2c3a38; padding: 1px 6px; cursor: pointer; }
+  #tTrees .tt em { font-style: normal; color: #ff3b4e; font-size: 10px; }
+  #tDetail { min-height: 150px; max-height: 40%; overflow: auto; padding: 10px 14px; border-top: 1px solid var(--line); background: #0b1012; color: #a9bdb7; font-size: 13px; }
+  #tDetail h3 { margin: 0 0 6px; font-size: 15px; }
+  #tDetail h3 small { color: #5f7470; font-weight: normal; font-size: 12px; margin-left: 6px; }
+  #tDetail p { margin: 4px 0; max-width: 80ch; }
+  #tDetail .lv { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  #tDetail .lv b { color: #e6f4ef; min-width: 48px; }
 
   /* items & mods: read the copy and the rarity steps (from dist/data/mods.js) */
   #items { flex-direction: column; }

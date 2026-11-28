@@ -31,6 +31,13 @@ const script = `(async () => {
     await sleep(1500); document.getElementById('sPlay').click(); await sleep(1500);
     const w = fr.contentWindow;
     check(w.eval('st.snk') && w.__demo && w.__demo.S.seed === 'EDCHECK1', 'play it: SNEAKERNET at EDCHECK1 in the game (' + (w.__demo && w.__demo.S && w.__demo.S.seed) + ')');
+    // the sneakernet tree tab: every tree's 8 nodes and its tools; a click on each says what it does
+    NEON_ED.setMode('snkt'); await sleep(200);
+    const nodes = [...document.querySelectorAll('#tTrees [data-node]')], tools = [...document.querySelectorAll('#tTrees [data-tool]')];
+    check(nodes.length === SNK.TREES.length * 8, 'the tree tab: ' + nodes.length + ' nodes');
+    for (const b of nodes.concat(tools)) { b.click(); const t = document.getElementById('tDetail').textContent; if (t.length < 30) { out.fails.push('the tree tab: ' + (b.dataset.node || b.dataset.tool) + ' says nothing'); break; } }
+    { const b = document.querySelector('#tTrees [data-tool="drill"]'); b.click(); const t = document.getElementById('tDetail').textContent; check(/LVL 1/.test(t) && /LVL 2/.test(t) && /heard within 4/.test(t), 'the tree tab: a tool shows its LVL 1 and LVL 2'); }
+    out.log.push(nodes.length + ' nodes and ' + tools.length + ' tools on the tree tab');
   } catch (e) { out.fails.push(String(e.stack || e)); }
   const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
 })();`;
@@ -39,5 +46,5 @@ const html = H.testPage(page, script).replace('<head>', '<head><base href="file:
 H.runPage(html, { size: '1300,900', ms: 90000 }).then(r => {
   const bad = r.error ? [r.error] : r.fails;
   if (bad.length) { console.log('editor FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
-  console.log('editor ok: the sneakernet floors tab, ' + r.log.join(', ') + ', play it');
+  console.log('editor ok: the sneakernet tabs, ' + r.log.join(', ') + ', play it');
 });
