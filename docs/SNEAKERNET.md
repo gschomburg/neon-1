@@ -1509,7 +1509,8 @@ each, in this order: each one leans on the ones before it.
   - **Decided (Greg, 2026-11-26):** the CASINO's machines are open to anyone (no ROOT). The MAZE is a big floor feature:
     a couple of rooms and the rest maze joining them, not one way through (several), or a big room with maze walls
     inside it. Ducts still run under it.
-  - For the merge: does THE SHELL work in here? Probably; deal with it once it's in NEON (Greg).
+  - For the merge: does THE SHELL work in here? Probably; deal with it once it's in NEON (Greg). Done (2026-11-28):
+    it works, with a sneakernet group of commands (docs/SHELL.md).
 - **Decided (Greg, 2026-11-26): DUCT RAT is in only;** out at a vent, as everyone.
 - **The tree's screen:** Greg likes all five mockups and has notes on them; no pick yet.
 - **Batch M (Greg, 2026-11-25): deadlier security, scanners in rooms, set rooms.** Built the same day (see below).
@@ -1720,7 +1721,7 @@ each, in this order: each one leans on the ones before it.
    **Then the game's menu over it (Greg, 2026-11-28: "does the main neon menu open over sneaker net?" It didn't):**
    - Its NeoN+1 (top left) is the game's menu button, as in a run, and Esc opens it when nothing's out (a popup, the
      help, an aim). The menu is the game's own, SNEAKERNET's version (engine/snk_host.js `snkPauseLines`): the palette,
-     effects, music and sound, and **[ LEAVE SNEAKERNET ]** (tap twice) in place of ABANDON RUN. No SHELL there.
+     effects, music and sound, and **[ LEAVE SNEAKERNET ]** (tap twice) in place of ABANDON RUN. (Its SHELL row came after: below.)
    - **Decided (Greg, 2026-11-28):** leaving partway is "dropped": `SNK.stop()` with `over: false`, which each job
      already takes. A corp's sneak: you breach the corp. THE BBS: the corp itself, no ban. The training: nothing, dial
      in again. What you carried is lost.
