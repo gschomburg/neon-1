@@ -1570,6 +1570,53 @@ each, in this order: each one leans on the ones before it.
   room come out a little different from before.
 - **The 777s** are slot machines: THE CASINO's rows (THE ARCADE uses the same 7 for its cabinets).
 
+## The merge plan (2026-11-27)
+**Decided (Greg, 2026-11-27):**
+- **REP is the game's REP.** A run that gets out by your own door pays a good chunk, and it's REP you still have to
+  cash out (as the run's REP is, at an UPLINK). The tree is bought with it.
+- **The kit is a module like CREW** in THE DECK: set up from what you've unlocked, no chips to find. A few special
+  chips that affect SNEAKERNET can go in the deck's existing chip slots. For the merge: a small new area at the bottom
+  of the board (not the peripherals).
+- **The demo page retires after the merge** (keeping both is too much). Quick ways in for testing go in the game's
+  own dev menu (as `[ go fishing ]` is).
+- **The intro first:** FORTY DOLLARS (the training, then THE BBS) stands alone; then the node beside a corp.
+- **Keep SNEAKERNET separate from NEON's code** as much as it can be. It's self-contained; its augments and tools
+  are like NEON's mods and chips but never work with them, so they don't go into `data/mods.js` or `data/chips.js`
+  (a change to a mod shouldn't mean testing SNEAKERNET again). A shared shape is fine. What should be shared is the
+  plumbing: drawing, input, sound, palettes, the save.
+
+**How (Claude's take):**
+- **Its own folder and one global:** `dist/sneakernet/`, its data in `data/` and its code in `engine/`, every file
+  inside one namespace, `SNK` (web.md's pattern), so its names can't clash with the game's globals (the demo's `S`,
+  `F`, `T`, `at`, `set`, `lv`, `GLYPH`... would, loaded beside them). Fishing is the counter-example: it reads
+  `ITEMS` and is hooked into eight engine files.
+- **One seam each way.** The game knows: `SNK.start(job, done)` (a job: the training, THE BBS, a corp's node), and,
+  while `st.mode === 'snk'`, `SNK.frame` / `SNK.tap` / `SNK.key`; plus the deck module's area. SNEAKERNET knows only
+  a small `SNK_HOST` the game gives it: the palette and the text grid, sound, REP to the run's pending REP, its save
+  (one key in the game's save: the tree, the custom loadout, its record), and back to the map with the result.
+- **Inside, split by job:** the floor and room generator (a seed and a room type in, a grid out: no game state; the
+  editor's viewer uses it too), the turn rules, the tools (`GEAR_USE`), the drawing, the dev forms (SKILL TREE,
+  LOADOUT) till the real screens.
+- **Feats:** its data lives in its folder; the game's feat list takes them through the seam (they show on THE BOARD
+  with the rest).
+- **Checks:** `lab_check.js`'s checks become a game test (`tools/checks/tests/`), and the generator's seeds are
+  checked in Node too, as now.
+
+**Steps, each leaving everything working:**
+1. **Lift it out.** The demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
+   instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
+   nothing hooked up yet: no clash, the game's checks unchanged.
+2. **A SNEAKERNET screen in the game:** `st.mode === 'snk'`, drawn in the game's grid with its tray; a dev menu
+   button to jump in (any floor, the training, THE BBS).
+3. **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS.
+4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
+   REP for your own door.
+5. **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
+   module in a new area at the bottom of THE DECK; the feats.
+6. **Retire the demo page;** its checks live in the game's tests.
+7. **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
+   tool.
+
 ## For the merge: the tools come too (Greg, 2026-11-26)
 - When SNEAKERNET moves into NEON proper, some of its dev tools move with it:
   - **The floor viewer** (the demo's dev panel, `dist/lab/sneakernet.html`): useful. It goes into the neon editor
