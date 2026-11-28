@@ -641,6 +641,7 @@ const KIT_DEF = [
   { name: 'CUSTOM', about: 'build your own: 2 augments, 2 tools, and every skill you own. unlock more in the tree.' },
 ];
 const LO = { tab: 0, row: 0, aug: ['fade', '-'], gear: ['smoke', 'flare'] };
+const CUSTOM_ICON = ['.-.', '(+)', "'-'"];   // (CUSTOM's tab: build your own)
 const ownedAugs6 = () => IDS.filter(id => INFO[id].kind === 'aug' && has(id));
 const toolsHave = () => [...new Set([].concat(...TREES.map((t, k) => [...(ownedIn(t) >= 1 ? TREE_TOOLS[k].t1 : []), ...(ownedIn(t) >= 2 ? TREE_TOOLS[k].t2 : [])]), 'flare', 'noise', 'medkit'))].filter(x => x !== 'frag');
 const toolTree = (key) => TREE_TOOLS.findIndex(T => T.t1.includes(key) || T.t2.includes(key));   // (-1: everyone's)
@@ -661,24 +662,23 @@ function loRow(t, r) {
   if (r < 4) { if (cu) { const key = LO.gear[r - 2], twice = LO.gear[0] === LO.gear[1]; return ['tool', key, STACK[key] * (twice ? 2 : 1)]; } return ['tool', ...K.gear[r - 2]]; }
   return ['skills'];
 }
-const LO_Y = [13, 15, 17, 19, 21];   // (the rows: AUG, AUG, TOOL, TOOL, SKILLS)
+const LO_Y = [12, 14, 16, 18, 20];   // (the rows: AUG, AUG, TOOL, TOOL, SKILLS)
 phone('pl', (a) => {
   top(a, 'L O A D O U T');
   loFix();
-  // the sub-tabs: two rows of three, each kit in its tree's color, filled when you're on it
-  [[0, 1, 2], [3, 4, 5]].forEach((row, ry) => {
-    const w = row.reduce((s, t) => s + KIT_DEF[t].name.length + 2, 0) + row.length - 1; let x = Math.floor((W - w) / 2);
-    for (const t of row) {
-      const s = ' ' + KIT_DEF[t].name + ' ', col = t < 5 ? TCOL[t] : C.bright, on = LO.tab === t;
-      if (on) a.bg(x, 3 + ry, s.length, 1, col); a.put(x, 3 + ry, s, on ? C.bg : alpha(col, 0.8), true);
-      a.hit(x, 3 + ry, s.length, 1, () => { LO.tab = t; LO.row = 0; }); x += s.length + 1;
-    }
-  });
-  a.put(0, 6, SEP, C.dim);
+  // the sub-tabs, as neon's (textboard.js drawSubTabs: a dim strip, the one you're on filled), but each a tree's
+  // icon (3 by 3, a cell either side) in its color, and a sixth for CUSTOM; filled in its color when you're on it
+  a.bg(0, 3, W, 3, C.dim, 0.35);
+  for (let t = 0, x = 0; t < 6; t++, x += 6) {
+    const art = t < 5 ? TALL[t][tallPick[t]].art : CUSTOM_ICON, col = t < 5 ? TCOL[t] : C.bright, on = LO.tab === t;
+    if (on) a.bg(x, 3, 5, 3, col);
+    art.forEach((l, j) => a.put(x + 1, 3 + j, l, on ? C.bg : col, true));
+    a.hit(x, 3, 5, 3, () => { LO.tab = t; LO.row = 0; });
+  }
   const t = LO.tab, K = KIT_DEF[t], cu = t === 5, kc = cu ? C.bright : TCOL[t];
-  a.put(1, 8, K.name, kc, true);
-  { const s = cu ? ' YOURS ' : ' ' + TREES[t].name + ' '; a.bg(W - 1 - s.length, 8, s.length, 1, kc); a.put(W - 1 - s.length, 8, s, C.bg, true); }
-  wrap(K.about, 34).slice(0, 3).forEach((l, j) => a.put(1, 9 + j, l, C.text));
+  a.put(1, 7, K.name, kc, true);
+  { const s = cu ? ' YOURS ' : ' ' + TREES[t].name + ' '; a.bg(W - 1 - s.length, 7, s.length, 1, kc); a.put(W - 1 - s.length, 7, s, C.bg, true); }
+  wrap(K.about, 34).slice(0, 3).forEach((l, j) => a.put(1, 8 + j, l, C.text));
   // the rows
   LO_Y.forEach((y, r) => {
     const [kind, key, n] = loRow(t, r), sel = LO.row === r;
@@ -692,11 +692,14 @@ phone('pl', (a) => {
     a.put(Math.floor(9 + (24 - s.length) / 2), y, s, col, true);
     if (cu && r < 4) { a.btn(8, y, '[<]', C.accent, () => loStep(r, -1)); a.btn(32, y, '[>]', C.accent, () => loStep(r, 1)); }
   });
-  // JACK IN: the big button
-  { const s = 'J A C K   I N', w = s.length + 6, x = Math.floor((W - w) / 2);
-    a.put(x, 23, '╭' + '─'.repeat(w - 2) + '╮', C.accent); a.put(x, 24, '│', C.accent); a.put(x + 3, 24, s, C.accent, true); a.put(x + w - 1, 24, '│', C.accent); a.put(x, 25, '╰' + '─'.repeat(w - 2) + '╯', C.accent);
-    a.hit(x, 23, w, 3, () => { LO.msg = { t: '(into the run: ' + K.name + ')', at: a.now }; });
-    if (LO.msg && a.now - LO.msg.at < 2000) midText(a, 26, LO.msg.t, C.mid); }
+  // the big button, as neon's (textboard.js drawBox: +===+ and |, the label pulsing slowly, a second line under it).
+  // Not JACK IN: you're jacked in already (the main game); this goes a level deeper, into the sim.
+  { const s = 'O F F I C E V E R S E', m = LO.msg && a.now - LO.msg.at < 2000, sub = m ? '- loading ' + K.name + ' -' : '- dive in -';
+    const w = s.length + 8, x = Math.floor((W - w) / 2), col = C.accent, lcol = (Math.sin(a.now / 420) + 1) / 2 > 0.85 ? C.bright : col;
+    a.put(x, 22, '+' + '='.repeat(w - 2) + '+', col, true); a.put(x, 25, '+' + '='.repeat(w - 2) + '+', col, true);
+    for (const y of [23, 24]) { a.put(x, y, '|', col, true); a.put(x + w - 1, y, '|', col, true); }
+    a.put(x + Math.floor((w - s.length) / 2), 23, s, lcol, true); a.put(x + Math.floor((w - sub.length) / 2), 24, sub, C.mid);
+    a.hit(x, 22, w, 4, () => { LO.msg = { at: a.now }; }); }
   // the card: the row you touched
   const y0 = CARD_Y, [kind, key, n] = loRow(t, LO.row);
   a.put(0, y0 - 1, SEP, C.dim); a.put(0, 36, SEP, C.dim);

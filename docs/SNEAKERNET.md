@@ -1236,7 +1236,11 @@ each, in this order: each one leans on the ones before it.
     AUG, AUG, TOOL, TOOL, SKILLS, so they compare. A kit has one augment (its second AUG row reads "custom only", so
     it's plain they're less than CUSTOM), the two skills it lends, two tools. CUSTOM steps each slot with [<] [>]
     (the deck ROM's stepper) through the augments you own and the tools you have. A tap on a row puts it on the card.
-    JACK IN, a big button. In `docs/mockups/skilltree_drum_v6.html` (THE LOADOUT), on the drum's save.
+    In `docs/mockups/skilltree_drum_v6.html` (THE LOADOUT), on the drum's save. Then (Greg): more like neon. The
+    sub-tabs are the trees' icons (and a sixth, CUSTOM's), in neon's sub-tab strip; the big button is neon's (+===+),
+    and not JACK IN (you're jacked in already, in the main game; this goes a level deeper): OFFICEVERSE, "- dive in -"
+    under it, for now. It uses the tree colors, so it's on the skill tree's own palette too (or the palettes grow a
+    color).
   - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
     Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
