@@ -521,13 +521,13 @@ const TOOLS = {   // [name, what it does, LVL 2]
   box: ['BOX', 'fold out a CARDBOARD BOX where you stand: keep still in it and you\'re hidden.'],
 };
 // LVL 2, one tree at a time (Greg, 2026-11-27): a row 3 buy in a tree gives LVL 2 to that tree's own tools, all of
-// them; no QUIET and LOUD sets across trees. The demo's has LVL 2 for only some; these are ideas for the rest.
+// them; no QUIET and LOUD sets across trees. These were ideas for the tools with none; in the demo now (2026-11-27).
 const LV2_IDEA = {
   holo: 'lasts 16 turns, not 10.', box: 'pick up any box you find.', bug: 'sees 12 round it, not 8.',
   snare: 'holds 10 turns, not 6.', drill: 'through 8 of wall, not 5.', frag: 'or lay it as a mine.',
   adren: 'lasts 8 turns, not 5.', rope: 'climb back up it.', lag: 'lasts 10 turns, not 6.',
 };
-for (const [key, s] of Object.entries(LV2_IDEA)) { TOOLS[key][2] = s; TOOLS[key][3] = true; }   // ([3]: only an idea yet)
+for (const [key, s] of Object.entries(LV2_IDEA)) TOOLS[key][2] = s;   // ([3], when set: only an idea yet; none are now)
 const TREE_TOOLS = [   // (each tree's root-buy tools, its row 1 tools, and what it's about)
   { t1: ['smoke', 'uniform', 'holo', 'box'], t2: ['cloak'], about: 'stay unseen: slip past CAMs and patrols, and own the dark.' },
   { t1: ['flea'], t2: ['bug'], about: 'know the floor: see what\'s coming before it sees you.' },

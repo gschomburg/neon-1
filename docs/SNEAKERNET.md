@@ -1238,6 +1238,13 @@ each, in this order: each one leans on the ones before it.
     when a patrol steps next to it. And a LVL 2 can just be more of a tool at the start, where bigger numbers aren't
     much use. How (Greg and Claude): the tray's CHARGE still blows where you stand; at LVL 2, ACTIONS (what can be done
     where you are) adds LAY A MINE (one charge). BOX the same way: on any box, ACTIONS: PICK UP.
+  - [x] **The nine LVL 2s, in the demo (2026-11-27):** HOLO 16 turns, BUG sees 12, SNARE holds 10, DRILL 8 cells,
+    ADRENAL 8 turns, LAG 10 turns (their `lv2`, read through `lv`); BOX: ACTIONS: PICK UP BOX, in any box (back into
+    your tools, if there's a slot); ROPE: the rope hangs where you land (`§`), ACTIONS: CLIMB ROPE, back up through
+    the hole, any number of times; CHARGE: ACTIONS: LAY A MINE (`*`), it blows when a patrol comes next to it (the
+    same blast as the tray's: `blast`, `mineCheck` at the end of a turn) and doesn't hurt you. Checked in
+    `tools/checks/lab_check.js`. Not yet: the tools' texts still give their LVL 1 numbers; a tap on a mine or a rope
+    says nothing yet; no kit or CUSTOM has CHARGE (no blowing things up yet), so the mine is only for a found one.
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a

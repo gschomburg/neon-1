@@ -90,6 +90,36 @@ const driver = `<script>
       D.useGear('medkit');
       if (D.S.int !== 1 + want) out.fails.push('med kit at LVL 2 ' + JSON.stringify(l2) + ': +' + (D.S.int - 1) + ' INT, not +' + want);
     }
+    // the LVL 2s that do something new (Greg, 2026-11-27), each with and without its tree's LVL 2, in ACTIONS:
+    // CHARGE lays a MINE that a patrol sets off; ROPE climbs back up; BOX picks up a box. And one plain number: ADRENAL.
+    const act = (label) => { const a = D.actions().find(x => x[0] === label); if (a) a[2](); return !!a; };
+    const plain = (f) => { for (let y = 1; y < f.t.length - 1; y++) for (let x = 1; x < f.t[0].length - 1; x++) if (f.t[y][x] === '.' && !(f.stations && f.stations.get(x + ',' + y)) && !(f.beltAt && f.beltAt.has(x + ',' + y)) && !f.pats.some(p => p.x === x && p.y === y)) return [x, y]; };
+    for (const on of [true, false]) {
+      // CHARGE: lay it, walk off, a patrol held on it: it blows, the patrol's gone
+      D.newRun('LABMINE'); D.pickLoadout(); let f = D.S.floors[D.S.fi]; D.S.lvl2 = on ? { tough: true } : {}; D.S.gear = [{ key: 'frag', n: 2 }];
+      if (act('LAY A MINE') !== on) out.fails.push('charge LVL ' + (on ? 2 : 1) + ': LAY A MINE ' + (on ? 'missing' : 'offered'));
+      if (on) {
+        const m = f.mines && f.mines[0], p = f.pats.find(q => !q.dead && !q.sysop);
+        if (!m || D.S.gear[0].n !== 1) out.fails.push('charge LVL 2: no mine laid, or no charge spent');
+        else if (p) { const far = plain(f); D.S.x = far[0]; D.S.y = far[1]; p.x = m.x; p.y = m.y; p.stun = 3; D.act(0, 0);
+          if ((f.mines || []).length || !p.dead) out.fails.push('charge LVL 2: a patrol on the mine and it did not go off'); }
+      }
+      // ROPE: down a floor, and back up it
+      D.newRun('LABROPE'); D.pickLoadout(); const x0 = D.S.x, y0 = D.S.y, fi0 = D.S.fi; D.S.lvl2 = on ? { quick: true } : {}; D.S.gear = [{ key: 'rope', n: 1 }];
+      D.useGear('rope');
+      if (D.S.fi !== fi0 + 1) out.fails.push('rope: not down a floor');
+      else if (act('CLIMB ROPE') !== on) out.fails.push('rope LVL ' + (on ? 2 : 1) + ': CLIMB ROPE ' + (on ? 'missing' : 'offered'));
+      else if (on && (D.S.fi !== fi0 || D.S.x !== x0 || D.S.y !== y0)) out.fails.push('rope LVL 2: not back up where you cut the hole');
+      // BOX: fold it out on plain floor, then pick it up again
+      D.newRun('LABBOX'); D.pickLoadout(); f = D.S.floors[D.S.fi]; { const c = plain(f); D.S.x = c[0]; D.S.y = c[1]; }
+      D.S.lvl2 = on ? { hidden: true } : {}; D.S.gear = [{ key: 'box', n: 1 }]; D.useGear('box');
+      if (f.t[D.S.y][D.S.x] !== 'X') out.fails.push('box: not folded out');
+      else if (act('PICK UP BOX') !== on) out.fails.push('box LVL ' + (on ? 2 : 1) + ': PICK UP BOX ' + (on ? 'missing' : 'offered'));
+      else if (on && (f.t[D.S.y][D.S.x] !== '.' || D.S.gear[0].n !== 1)) out.fails.push('box LVL 2: picked up, but not back in your tools');
+      // ADRENAL: 5 turns, 8 at LVL 2 (a turn may have gone by)
+      D.newRun('LABADR'); D.pickLoadout(); D.S.lvl2 = on ? { quick: true } : {}; D.S.gear = [{ key: 'adren', n: 1 }]; D.useGear('adren');
+      if (on ? D.S.adren < 7 : D.S.adren > 5) out.fails.push('adrenal LVL ' + (on ? 2 : 1) + ': ' + D.S.adren + ' turns');
+    }
     // LOADING SCREEN (Greg, 2026-11-26): a stairs you've seen is a live camera. From F2's stairs up, its stairs down
     // are out of view till seen (as a FLEA would see them); seen, in view with it, not without
     for (const on of [true, false]) { D.newRun('LABLOAD'); D.pickLoadout(); D.goFloor(1); D.givePassives(on ? ['NPW'] : []); const f = D.S.floors[1];

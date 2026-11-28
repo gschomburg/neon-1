@@ -1724,19 +1724,19 @@ const SNK_ITEMS = {
   cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, lv2: { turns: 8 } },
   // (no loadout has FRAG now: Greg, 2026-11-24, no blowing things up till objects break properly)
   // (CHARGE was FRAG, batch I2: FRAG is the main game's. The key stays.)
-  frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true },
+  frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true, lv2: { mine: true } },
   // (batch I1: the new tools; names 7 at most, the tray's)
-  holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10 },
-  bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8 },
-  snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6 },
+  holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10, lv2: { turns: 16 } },
+  bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8, lv2: { sight: 12 } },
+  snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6, lv2: { turns: 10 } },
   emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, lv2: { range: 10 } },
-  adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true },
+  adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true, lv2: { turns: 8 } },
   grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true } },
-  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1 },
-  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
-  lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6 },
+  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1, lv2: { climb: true } },
+  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8, lv2: { range: 8 } },
+  lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6, lv2: { turns: 10 } },
   // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
-  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2 },
+  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, lv2: { pickup: true } },
 };
 // SNK_CHIPS: data/chips.js's shape, one line each: [name, group, rarity, power, what it does, face (top, bottom),
 // tip, its numbers]. Two groups: 'snkp' a PASSIVE, 'snkk' a LOADOUT (a KIT, as the game's KNIGHT and CARE PACKAGE:
@@ -3097,7 +3097,7 @@ function look() {
   if (f.friendly) for (const c of f.cams) if (!c.dead && !(c.off > 0))
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && (x === c.x && y === c.y || inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, x, y))) { vis[y][x] = true; f.seen[y][x] = true; }
   // BUGs (batch I1): all round, live, as a FLEA sees (its sight, less in the dark)
-  for (const b of f.bugs || []) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - b.x, (y - b.y) * 2) <= (litAt(f, x, y) ? SNK_ITEMS.bug.sight * 2 : DARK_SEE) && los(f, b.x, b.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
+  for (const b of f.bugs || []) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - b.x, (y - b.y) * 2) <= (litAt(f, x, y) ? lv(SNK_ITEMS.bug, 'sight') * 2 : DARK_SEE) && los(f, b.x, b.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; }
   // FLEAs: what each sees (its sight, less in the dark), from where it is
   for (const fl of f.fleas || []) { const it = SNK_ITEMS.flea;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - fl.x, (y - fl.y) * 2) <= (litAt(f, x, y) ? it.sight : DARK_SEE) && los(f, fl.x, fl.y, x, y)) { vis[y][x] = true; f.seen[y][x] = true; } }
@@ -3305,7 +3305,7 @@ function tick() {
       // (batch I1) the HOLO: the first patrol to see it raises the ALERT; one that gets to it, it flickers out
       if (f.holo && !p.sysop) { if (p.x === f.holo.x && p.y === f.holo.y) { f.holo = null; say('the HOLO flickers out.', C.mid); } else if (!f.holo.seen && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, f.holo.x, f.holo.y)) { f.holo.seen = true; p.chase = 6; p.lx = f.holo.x; p.ly = f.holo.y; heatUp(f, 'a PATROL saw the HOLO.'); } }
       // a SNARE: the first one in springs it; anything in it while it's sprung is stuck
-      { const s = f.snares && f.snares.get(p.x + ',' + p.y); if (s) { if (s.t == null) { s.t = SNK_ITEMS.snare.turns; if (S.vis[p.y][p.x]) say('SNARE: got one.', C.accent); } p.stun = Math.max(p.stun || 0, s.t); p.chase = 0; break; } }
+      { const s = f.snares && f.snares.get(p.x + ',' + p.y); if (s) { if (s.t == null) { s.t = lv(SNK_ITEMS.snare, 'turns'); if (S.vis[p.y][p.x]) say('SNARE: got one.', C.accent); } p.stun = Math.max(p.stun || 0, s.t); p.chase = 0; break; } }
       if (p.x === S.x && p.y === S.y && !S.inDuct) {
         if (dodged()) { p.stun = 1; say('a PATROL grabs at you and misses. DODGE.', C.money); break; }   // (DODGE: it stumbles a turn)
         if (p.sysop) { banned('SYSOP walked into you.'); return; }
@@ -3314,6 +3314,7 @@ function tick() {
     }
   }
   if (f.pats.some(p => p.gone)) f.pats = f.pats.filter(p => !p.gone);   // (RECALLed off the floor)
+  mineCheck(f);   // (CHARGE LVL 2: once they've moved)
 }
 // GUARD (Greg, 2026-11-24): stands its post, turning every GUARD_TURN of its beats to look about (tick). One a floor
 // (F2, F3), a few cells off the way through, looking at it (placeGuard). Seeing you, it gives chase, then goes back.
@@ -3392,6 +3393,10 @@ function actions() {
   if (pass('NPT')) for (const [i, j] of D4) { const x = S.x + i, y = S.y + j; if (at(f, x, y) === '+' && !doorOpen(f, x, y) && (lockAt(f, x, y) || captchaAt(f, x, y))) out.push(['PICK LOCK', pass('NPT').turns + ' turns: it opens', () => pickLock(f, x, y), 'PICK']); }
   for (const [dx, dy] of S.peekDirs || []) out.push(['PEEK ' + ARROW(dx, dy), 'lean out and look, without stepping out', () => peek(dx, dy), 'PEEK ' + ARROW(dx, dy)]);
   for (const a of sabotageTargets(f)) out.push(['WRECK ' + a.name, 'out for good. quiet', () => wreck(f, a), 'WRECK']);
+  // LVL 2 tools (Greg, 2026-11-27): CHARGE lays a MINE, BOX picks up any box, ROPE climbs back up
+  { const g = S.gear.find(x => x.key === 'frag'); if (g && g.n > 0 && lv(SNK_ITEMS.frag, 'mine') && !(f.mines || []).some(m => m.x === S.x && m.y === S.y)) out.push(['LAY A MINE', 'a CHARGE, here: it blows when a patrol comes near', () => layMine(f), 'MINE']); }
+  if (c === 'X' && lv(SNK_ITEMS.box, 'pickup')) out.push(['PICK UP BOX', 'fold it back into your tools', () => pickUpBox(f), 'PICK UP']);
+  { const r = (f.ropes || []).find(q => q.x === S.x && q.y === S.y); if (r && S.fi > 0 && lv(SNK_ITEMS.rope, 'climb')) out.push(['CLIMB ROPE', 'back up through the hole', () => climbRope(r), 'CLIMB']); }
   return out;
 }
 // TAKEDOWN (Greg, 2026-11-24; an action too, 2026-11-25): a patrol or guard beside you. From behind or the side (the
@@ -3496,27 +3501,55 @@ const GEAR_USE = {
     boom(S.x, S.y);
     say('EMP: ' + n + ' machine' + (n === 1 ? '' : 's') + ' dead ' + it.turns + ' turns' + (s ? ', ' + s + ' stunned' : '') + '.', C.accent);
   },
-  adren(f, it) { S.adren = it.turns; S.adrenStep = false; say('ADRENALINE: every second step free, ' + it.turns + ' turns.', C.green); },
+  adren(f, it) { S.adren = lv(it, 'turns'); S.adrenStep = false; say('ADRENALINE: every second step free, ' + S.adren + ' turns.', C.green); },   // (LVL 2: 8)
   rope(f, it) {
     if (S.onRoof || S.fi + 1 >= S.floors.length) { say('nothing below this floor. (a sewer, someday?)', C.mid); return false; }
     const n = S.floors[S.fi + 1]; let best = null;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(n, x, y) === '.' && !n.pats.some(p => p.x === x && p.y === y)) { const d = Math.hypot(x - S.x, (y - S.y) * 2); if (!best || d < best[2]) best = [x, y, d]; }
     if (!best) { say('nowhere clear below.', C.mid); return false; }
+    (n.ropes = n.ropes || []).push({ x: best[0], y: best[1], up: [S.x, S.y] });   // (it hangs there: LVL 2 climbs it, ACTIONS)
     S.fi++; S.x = best[0]; S.y = best[1]; S.floorT = performance.now(); S.slide = null; floorClock(F());
-    say('ROPE: through the floor, down to F' + (S.fi + 1) + '.', C.accent);
+    say('ROPE: through the floor, down to F' + (S.fi + 1) + '.' + (lv(it, 'climb') ? ' it stays: climb back up it.' : ''), C.accent);
   },
-  lag(f, it) { S.lag = it.turns; say('LAG SPIKE: they\'re moving at half speed. ' + it.turns + ' turns.', C.rare); },
-  frag(f) {
-    for (let y = S.y - 1; y <= S.y + 1; y++) for (let x = S.x - 1; x <= S.x + 1; x++) {
-      if ('#p'.includes(at(f, x, y)) && x > 0 && y > 0 && x < MW - 1 && y < MH - 1) set(f, x, y, '.');
-      for (const c of f.cams) if (c.x === x && c.y === y) c.dead = true;
-      for (const p of f.pats) if (p.x === x && p.y === y) p.dead = true;
-    }
-    for (const p of f.pats) { p.chase = 10; p.lx = S.x; p.ly = S.y; }
-    boom(S.x, S.y);
-    say('CHARGE: a hole in everything near you. LOUD: they\'re all coming.', C.danger);
-  },
+  lag(f, it) { S.lag = lv(it, 'turns'); say('LAG SPIKE: they\'re moving at half speed. ' + S.lag + ' turns.', C.rare); },   // (LVL 2: 10)
+  frag(f) { blast(f, S.x, S.y); say('CHARGE: a hole in everything near you. LOUD: they\'re all coming.', C.danger); },
 };
+// CHARGE's blast (the tray's, where you stand; or a MINE's, where it lies): the 3x3 round it, walls and plants to floor
+// (never the building's edge), CAMs and patrols in it gone; then every patrol on the floor comes to look.
+function blast(f, cx, cy) {
+  for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) {
+    if ('#p'.includes(at(f, x, y)) && x > 0 && y > 0 && x < MW - 1 && y < MH - 1) set(f, x, y, '.');
+    for (const c of f.cams) if (c.x === x && c.y === y) c.dead = true;
+    for (const p of f.pats) if (p.x === x && p.y === y) p.dead = true;
+  }
+  for (const p of f.pats) { p.chase = 10; p.lx = cx; p.ly = cy; }
+  boom(cx, cy);
+}
+// CHARGE, LVL 2 (Greg, 2026-11-27): ACTIONS: LAY A MINE (a charge) where you stand. It goes off when a patrol steps
+// next to it (or onto it): the same blast (tick). It doesn't hurt you, as a CHARGE doesn't.
+function layMine(f) {
+  if (!spend('frag')) return draw();
+  (f.mines = f.mines || []).push({ x: S.x, y: S.y }); say('MINE: laid. the first patrol to come near sets it off.', C.danger); tick(); look(); draw();
+}
+// ROPE, LVL 2: the rope you came down hangs where you landed; ACTIONS: CLIMB ROPE, back up through the hole (a turn,
+// any number of times: a chute you carry, both ways)
+function climbRope(r) {
+  S.fi--; S.x = r.up[0]; S.y = r.up[1]; S.slide = null; S.floorT = performance.now();
+  say('ROPE: back up, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
+}
+// BOX, LVL 2: in any CARDBOARD BOX (yours, or one you found), ACTIONS: PICK UP. It folds back into your tools (room
+// for it: a BOX slot already, or a free one), to fold out again anywhere
+function pickUpBox(f) {
+  const g = S.gear.find(x => x.key === 'box');
+  if (!g && S.gear.length >= GEAR_SLOTS) { say('no room: ' + GEAR_SLOTS + ' kinds of tool at most.', C.mid); return draw(); }
+  if (g) g.n++; else S.gear.push({ key: 'box', n: 1 });
+  set(f, S.x, S.y, '.'); say('BOX: folded up. yours to fold out again.', C.money); tick(); look(); draw();
+}
+function mineCheck(f) {
+  for (const m of [...(f.mines || [])]) if (f.pats.some(p => !p.dead && !p.sysop && Math.max(Math.abs(p.x - m.x), Math.abs(p.y - m.y)) <= 1)) {
+    f.mines = f.mines.filter(q => q !== m); blast(f, m.x, m.y); say('MINE: it goes off. LOUD: they\'re all coming.', C.danger);
+  }
+}
 function useGear(k) {
   if (S.over) return;
   const g0 = S.gear.find(x => x.key === k), it = SNK_ITEMS[k]; if (!g0 || g0.n <= 0) { say('none left.', C.mid); return draw(); }
@@ -3534,7 +3567,7 @@ function throwHolo(dx, dy) {
   for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny)) break; x = nx; y = ny; }
   if (x === S.x && y === S.y) { say('a wall: nowhere to throw it.', C.mid); return draw(); }
   if (!spend('holo')) return draw();
-  f.holo = { x, y, t: it.turns, seen: false }; f.noise = { x, y, t: S.turn }; let n = 0;
+  f.holo = { x, y, t: lv(it, 'turns'), seen: false };   // (LVL 2: 16) f.noise = { x, y, t: S.turn }; let n = 0;
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 8; p.lx = x; p.ly = y; n++; }
   say('HOLO: a copy of you, talking loud. ' + (n ? n + ' come' + (n > 1 ? '' : 's') + ' to look.' : 'nobody near.'), C.rep); tick(); look(); draw();
 }
@@ -3560,7 +3593,7 @@ function drill(dx, dy) {
   const f = F(), it = SNK_ITEMS.drill, cut = (x, y) => { const c = at(f, x, y); return c === '#' || c === ' '; };
   if (!cut(S.x + dx, S.y + dy)) { say('no wall that way.', C.mid); return draw(); }
   let last = 0;   // (the farthest step that's floor you can walk on)
-  for (let i = 1; i <= it.range; i++) { const nx = S.x + dx * i, ny = S.y + dy * i;
+  for (let i = 1; i <= lv(it, 'range'); i++) { const nx = S.x + dx * i, ny = S.y + dy * i;   // (LVL 2: 8)
     if (nx <= 0 || ny <= 0 || nx >= MW - 1 || ny >= MH - 1) break;
     if (cut(nx, ny)) continue; if (passable(f, nx, ny)) { last = i; continue; } break; }
   if (!last) { say('too thick: the DRILL can\'t get through that way.', C.mid); return draw(); }
@@ -3784,6 +3817,9 @@ function drawFrame() {
   // THE TRASH: the chute's end, where you land (GRAPPLE LVL 2 goes back up it; it pulses while you're aiming one)
   if (f.trash && (S.vis[f.trash.y][f.trash.x] || f.seen[f.trash.y][f.trash.x]) && !(f.trash.x === S.x && f.trash.y === S.y) && !f.pats.some(p => !p.dead && p.x === f.trash.x && p.y === f.trash.y)) piece(f.trash.x, f.trash.y, '▴', S.aim === 'GRAPPLE' && canClimb(f) ? C.accent : C.green);
   if (f.snares) for (const [k, s] of f.snares) { const [x, y] = k.split(',').map(Number); if (!(x === S.x && y === S.y) && !f.pats.some(p => p.x === x && p.y === y)) piece(x, y, 's', s.t != null ? C.accent : C.money); }
+  // your MINEs (CHARGE LVL 2) and the ROPEs you came down (ROPE LVL 2 climbs them)
+  for (const m of f.mines || []) if (!(m.x === S.x && m.y === S.y)) piece(m.x, m.y, '*', C.danger);
+  for (const r of f.ropes || []) if (!(r.x === S.x && r.y === S.y) && !f.pats.some(p => !p.dead && p.x === r.x && p.y === r.y)) piece(r.x, r.y, '§', lv(SNK_ITEMS.rope, 'climb') ? C.money : C.mid);
   // a CROWD (batch L5): staff, wandering
   for (const c of f.crowd || []) if (S.vis[c.y][c.x] || (c.x === S.x && c.y === S.y)) { if (!(c.x === S.x && c.y === S.y)) piece(c.x, c.y, '☺', C.text); }
   // SPAM's decoys (batch H6)
