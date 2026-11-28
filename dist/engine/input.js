@@ -174,7 +174,9 @@ cv.addEventListener('pointerdown', e => {
   Sound.init();
   Field.blur();   // tapping anywhere else finishes typing (phones don't always do this)
   if (st.boot && !st.dev) { introTap(hitAt(...ptXY(e))); return; }   // the intro: LOGIN, skip ahead, its buttons (engine/intro.js)
-  { const o = overlayTop(); if (o) return o.tap(hitAt(...ptXY(e), overlayHits)); }   // an ad, a card, a box, a scene: the top one takes the tap (OVERLAYS, engine/scene.js)
+  { const o = overlayTop(); if (o) return o.tap(hitAt(...ptXY(e), overlayHits)); }
+  if (st.snk && !menuCover()) return;   // SNEAKERNET is open: its taps (its own listeners on this canvas: engine/snk_host.js)
+  // (above: an ad, a card, a box, a scene: the top one takes the tap; OVERLAYS, engine/scene.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && g0dxOn()) g0dxPause('paused: you took over.');   // G0D.exe at the pier: your tap takes over (engine/g0dexe.js)
   if (st.mode === 'fish' && !st.dev && !st.pause && fishPointer('down', e)) return;   // the PIER (engine/fishing.js)
   if (st.bench && benchPointer('down', e)) return;   // the WORKBENCH keyboard and slots (engine/bench.js)
@@ -245,6 +247,7 @@ cv.addEventListener('pointerdown', e => {
 });
 
 cv.addEventListener('pointermove', e => {
+  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's (engine/snk_host.js)
   if (st.mode === 'fish' && st.fish && st.fish.hold) fishPointer('move', e);   // the PIER: the hook follows your finger up and down
   if (st.bench) benchPointer('move', e);   // the WORKBENCH: a key riding your finger
   { const [px, py] = ptXY(e); st.ptr = { x: px, y: py }; st.ptrAt = performance.now(); }
@@ -272,6 +275,7 @@ cv.addEventListener('pointermove', e => {
   cv.style.cursor = st.trailerHold ? 'none' : h ? 'pointer' : 'default';   // (TRAILER MODE's black hold: engine/screens.js)
 });
 cv.addEventListener('pointerup', e => {
+  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's
   if (st.mode === 'fish' && st.fish) fishPointer('up', e);
   st.drag = null;
   if (st.bench && benchPointer('up', e)) return;
@@ -308,6 +312,7 @@ window.addEventListener('pagehide', saveRun);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveRun(); });
 
 cv.addEventListener('wheel', e => {
+  if (st.snk && !menuCover() && !overlayTop()) return;   // SNEAKERNET's
   const sc = activeScroll();
   if (!sc || st.wipe) return;
   e.preventDefault();

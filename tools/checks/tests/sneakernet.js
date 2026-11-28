@@ -12,6 +12,17 @@ module.exports = { name: 'sneakernet', body: `
   check(window.__demo && __demo.S && __demo.S.floors.length === 3 && __demo.S.seed === 'SAME0', 'open: a run, from the seed it was given');
   const t0 = st.lastInput; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
   check(st.lastInput === t0, 'open: the game takes no keys');
+  // it paints inside the game's frame (render: snkPaint), on the game's canvas; its own canvas stays hidden
+  { const p0 = SNK.paint; let n = 0; SNK.paint = gg => { n++; p0(gg); }; await sleep(400); SNK.paint = p0;
+    check(n > 3 && st.snkDrew, 'it paints in the game frames (' + n + ' in 0.4s)');
+    check(root.classList.contains('hosted') && getComputedStyle(document.getElementById('cv')).display === 'none', 'its own canvas hidden: the game canvas only'); }
+  // a tap on its [ NEW ] (top right: a new run) takes; with the game's menu up, the tap waits and the menu draws
+  const tapAt = (cx, cy) => { const x = L.ox + (cx + 0.5) * L.cw, y = L.oy + (cy + 0.5) * L.chh;
+    for (const t of ['pointerdown', 'pointerup']) cv.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', bubbles: true })); };
+  st.pause = true; await sleep(100); const sdP = __demo.S.seed; tapAt(32, 0); await sleep(100);
+  check(__demo.S.seed === sdP && !st.snkDrew, 'the game menu up: it draws over, and the tap is not SNEAKERNET\\'s');
+  st.pause = false; await sleep(100); tapAt(32, 0); await sleep(100);
+  check(__demo.S.seed !== sdP, 'a tap on its [ NEW ]: a new run');
   __demo.setPal(__demo.PALS.indexOf(save.palette) + 1);   // (its dev panel's palette: a different one)
   SNK.stop(); await sleep(1500);
   check(!st.snk && !SNK.on && root.hidden, 'closed: its root hidden, the game has its keys');

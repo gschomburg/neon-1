@@ -13,6 +13,11 @@ SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Live
 #snk, #snk * { box-sizing: border-box; }
 #snk { position: fixed; inset: 0; z-index: 50; background: var(--bg, #06090a); overflow: hidden; }
 #snk[hidden] { display: none; }
+/* hosted (in the game): it paints on the game's canvas, so its own is hidden, and the root lets taps through to it;
+   its dev forms and popups (HTML, till the real screens) still take theirs */
+#snk.hosted { background: transparent; pointer-events: none; }
+#snk.hosted > * { pointer-events: auto; }
+#snk.hosted #cv { display: none; }
 #snk canvas { display: block; touch-action: none; }
 /* a phone (Greg, 2026-11-24): a long press shouldn't select text (it caught the DEV button's), pop Safari's callout or
    flash a tap highlight. A light pass: the game will have its own. The dev panel's dropdowns still work. */

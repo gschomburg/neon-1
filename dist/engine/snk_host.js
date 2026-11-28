@@ -1,13 +1,21 @@
 // NeoN+1 engine/snk_host.js: the game's side of SNEAKERNET's seam (docs/SNEAKERNET.md "The merge plan"). SNEAKERNET
 // lives in dist/sneakernet/ (one global, SNK) and takes from the game only what this host gives it. While it's open,
-// st.snk is set: the game's keys stand down (engine/input.js, engine/shell.js) and its own root covers the screen.
+// st.snk is set: the game draws no screen of its own (engine/scene.js), SNEAKERNET paints in the game's frame instead
+// (engine/render.js snkPaint), and the game's keys and taps stand down (engine/input.js, engine/shell.js) unless one of
+// the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
 NEON_FILES.push(['engine/snk_host.js', 'v16.02']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
-// done: called when it closes
-const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX, get palKey() { return save.palette; }, done: snkClosed });
+// done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
+// game's grid), font (the palette's), blocked (the game's menu or an overlay is up: its taps wait). render() calls
+// snkPaint where a screen would draw (after the clear and the shake, before the game's cells), so the game's
+// overlays, cutscenes and banners land on top of it, as on any screen.
+const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX, get palKey() { return save.palette; }, done: snkClosed,
+  canvas: cv, layout: () => L, font: bold => `${bold ? DRAW_FONT.bold : DRAW_FONT.weight} ${L.fs * DRAW_FONT.scale}px ${DRAW_FONT.family}`,
+  blocked: () => menuCover() || !!overlayTop() });
+const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). For now from the dev menu only.
 function snkOpen(seed) {
   if (typeof SNK === 'undefined' || !SNK.boot) return;
@@ -15,5 +23,8 @@ function snkOpen(seed) {
   st.snk = true;
   SNK.start({ seed });
 }
+// Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,
+// ?snk=BBS: the set runs; ?snk=1: a new seed), once the game has booted
+addEventListener('load', () => { const q = new URLSearchParams(location.search).get('snk'); if (q) setTimeout(() => snkOpen(q === '1' ? undefined : q), 600); });
 // it closed: the game's keys back, and its palette (SNEAKERNET may have changed it)
 function snkClosed() { st.snk = false; refreshPalette(); }

@@ -1610,13 +1610,19 @@ each, in this order: each one leans on the ones before it.
    instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
    nothing hooked up yet: no clash, the game's checks unchanged.
 2. [~] **A SNEAKERNET screen in the game:** a dev menu button to jump in (any floor, the training, THE BBS).
-   Done (2026-11-27), not `st.mode` after all: SNEAKERNET keeps drawing itself (its own 36 x 38 grid, the game's
-   palette and look) on its own canvas, in a root of its own over the game (`dist/sneakernet/dom.js`, every CSS rule
-   scoped to `#snk`). That keeps the seam narrow: the game's render code never learns about it. `SNK.start({ seed })`
-   / `SNK.stop()`; the game's side is `engine/snk_host.js` (`snkOpen`, `st.snk` while it's open, `input.js` and
-   `shell.js` stand down, the palette back on close); the dev menu's `[ sneakernet ]`; out by its DEV panel's EXIT
-   TO NEON. Checked: `tools/checks/tests/sneakernet.js`. Still to do: a way out that isn't the DEV panel (the end of
-   a run: back to NEON), the training and THE BBS from the dev menu, and the game's music under it.
+   Done (2026-11-27). First as a layer of its own over the game; then (Greg: the game's cutscenes, popups and
+   banners have to be able to come up over it, and a layer would sit on top of them) **drawn into the game's own
+   frame**: `render.js` calls `snkPaint` where a screen draws (after the clear and the shake, before the game's
+   cells), `scene.js` draws no screen of its own while `st.snk`, so the game's overlays land on top of it as on any
+   screen, and it uses the game's layout and font. SNEAKERNET's drawing code is as it was (it paints the game's
+   canvas, `SNK.paint(g)`, instead of its own); its taps come from the game's canvas and wait while an overlay or
+   the menu is up. Its HTML (dev forms, popups) is `dist/sneakernet/dom.js`, every rule scoped to `#snk`.
+   `SNK.start({ seed })` / `SNK.stop()`; the game's side is `engine/snk_host.js` (`snkOpen`, `?snk=SEED` opens the
+   game straight into it, the palette back on close); the dev menu's `[ sneakernet ]`; out by its DEV panel's EXIT
+   TO NEON. Checked: `tools/checks/tests/sneakernet.js` (it paints in the game's frames, a tap takes, the menu over
+   it). A lab-like page again would need only a small painter of its own (its demo page still paints itself).
+   Still to do: a way out that isn't the DEV panel (the end of a run: back to NEON), the training and THE BBS from
+   the dev menu, and the game's music under it.
 3. **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS.
 4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
    REP for your own door.

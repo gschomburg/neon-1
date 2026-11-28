@@ -72,7 +72,9 @@ function render(now) {
   st.flipNow = flipNow();
   if (st.flipNow) { g.translate(W, H); g.rotate(Math.PI); }   // UPSIDE
   hits = [];
+  st.snkDrew = false;
   const cells = buildScene(now, true);
+  if (st.snkDrew) snkPaint();   // SNEAKERNET's screen, under the game's cells (its overlays and banners) and pixels
   const cipher = cipherNow(now);   // CIPHER: letters become symbols
   if (cipher) for (const c of cells) c.ch = cipher(c.ch);
   for (const b of bgs) {

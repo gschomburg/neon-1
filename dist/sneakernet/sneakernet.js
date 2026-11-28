@@ -13,6 +13,7 @@ SNK.boot = function (GAME) {
 SNK.booted = true;
 { const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
 const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
+if (GAME.canvas) ROOT.classList.add('hosted');   // (hosted: its own canvas hidden; the root lets taps through to the game's, its forms don't)
 // ---------- the screen: the game's grid (docs/LAYOUT.md) ----------
 const SW = 36, SH = 38, MAP_Y = 8, MW = 36, MH = 23;   // the board: rows 8-30, 36 x 23
 const LINE_H = 1.22, CHAR_W = 0.6;
@@ -34,9 +35,14 @@ function setPal(i) {
 }
 setPal(pal);
 const rgba = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
-const cv = document.getElementById('cv'), g = cv.getContext('2d');
+// Where it draws: its own canvas (the demo page), or, hosted (in the game: host.canvas), the game's canvas, painted
+// inside the game's frame (SNK.paint, below): the game's layout and font, and the game's overlays on top of it.
+const cv = document.getElementById('cv'); let g = cv.getContext('2d');
+const IN = GAME.canvas || cv;   // (where its taps come from)
+const mine = () => SNK.on && !(GAME.blocked && GAME.blocked());   // (hosted: not while the game's menu or an overlay is up)
 let L = {};
 function layout() {
+  if (GAME.layout) { const G0 = GAME.layout(); L = { fs: G0.fs, cw: G0.cw, ch: G0.chh, ox: G0.ox, oy: G0.oy }; return; }   // (hosted: the game's grid)
   const dpr = window.devicePixelRatio || 1, w = innerWidth, h = innerHeight;
   const fs = Math.min(w / (SW * CHAR_W), h / (SH * LINE_H));
   cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -3359,7 +3365,7 @@ function throwNoise(dx, dy) {
 // ---------- drawing ----------
 let hits = [];
 function put(x, y, s, col = C.text, bold = false, bg = null) {
-  g.font = `${bold ? 800 : 400} ${L.fs}px "JetBrains Mono", Consolas, monospace`;
+  g.font = GAME.font ? GAME.font(bold) : `${bold ? 800 : 400} ${L.fs}px "JetBrains Mono", Consolas, monospace`;   // (hosted: the game's font, the palette's)
   [...s].forEach((c, i) => {
     const px = L.ox + (x + i) * L.cw, py = L.oy + y * L.ch;
     if (bg) { g.fillStyle = bg; g.fillRect(px, py, L.cw + 0.5, L.ch + 0.5); }
@@ -3436,6 +3442,7 @@ const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'acce
 // up to the wipe's edge, for the draw only (drawFrame)
 function draw() {
   if (!S) return;
+  if (GAME.canvas && !SNK.painting) return;   // (hosted: it draws when the game paints its frame, SNK.paint)
   const now = performance.now(), fk = S.fi + (S.onRoof ? 'r' : '');
   if (S.floorKey !== fk) { S.floorKey = fk; S.loadT = now; }
   const it = pass('NPW'), k = it && !S.inDuct && S.vis ? (now - (S.loadT || 0)) / it.ms : 1;
@@ -3852,7 +3859,7 @@ function zoneDir(ev) {   // the wedge under the finger; the middle is a wait
   const nx = (ev.clientX - (L.ox + 10.5 * L.cw)) / (10.5 * L.cw), ny = (ev.clientY - (L.oy + 34.5 * L.ch)) / (2.5 * L.ch);
   return Math.hypot(nx, ny) < 0.3 ? 'wait' : dirOf(nx, ny);
 }
-cv.addEventListener('pointerdown', ev => {
+IN.addEventListener('pointerdown', ev => { if (!mine()) return;
   const c = cellAt(ev);
   const h = hits.find(h => h.fn && c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w);
   if (h) { if (ev.pointerType !== 'mouse') ev.preventDefault(); return h.fn(ev); }
@@ -3867,7 +3874,7 @@ cv.addEventListener('pointerdown', ev => {
   if (u === 'stick') G.timer = setInterval(holdTick, 30);
   draw();
 });
-cv.addEventListener('pointermove', ev => {
+IN.addEventListener('pointermove', ev => { if (!mine()) return;
   if (!G || ev.pointerId !== G.id) return;
   G.cx = ev.clientX; G.cy = ev.clientY;
   const u = UIS[ui].key;
@@ -3895,10 +3902,10 @@ function liftFinger(ev, cancel) {
   draw();
 }
 // (a phone: no long-press menu on the board, no pinch zoom in iOS Safari, which ignores touch-action for that)
-cv.addEventListener('contextmenu', ev => ev.preventDefault());
+IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
 for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
-cv.addEventListener('pointerup', ev => liftFinger(ev, false));
-cv.addEventListener('pointercancel', ev => liftFinger(ev, true));
+IN.addEventListener('pointerup', ev => { if (mine()) liftFinger(ev, false); });
+IN.addEventListener('pointercancel', ev => { if (SNK.on) liftFinger(ev, true); });
 function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
@@ -4238,6 +4245,8 @@ addEventListener('resize', devPlace);
 // start and stop (the merge, step 2): start shows SNEAKERNET (its own root, over the page) and starts a run (opts.seed,
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase()); if (document.fonts) document.fonts.ready.then(draw); };
+// SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
+SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 SNK.stop = () => { if (!SNK.on) return; SNK.on = false; ROOT.hidden = true; if (GAME.done) GAME.done(); };
 window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 };

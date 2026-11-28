@@ -132,6 +132,8 @@ function buildScene(now, collectHits, raw = false) {
     put(0, 0, 'NeoN+1', C.accent, 'ui', true);   // still the button that closes it
     bg(0, 0, 6, C.accent, 0.2);
     addHit(0, 0, 6, 1, { kind: 'btn', id: 'menu', onTap: togglePause, noFocus: true });
+  } else if (st.snk && !st.dev) {
+    st.snkDrew = true;   // SNEAKERNET is open: no screen of the game's; it paints its own in render (engine/snk_host.js)
   } else if (fullScreen() || st.dev) {
     buildTextBoard(ctx, st.dev ? devLines() : st.mode === 'title' ? titleLines(now) : panelLines(), { top: 0, h: L.hc });
     footerRight();
