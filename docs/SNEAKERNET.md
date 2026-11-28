@@ -1219,6 +1219,11 @@ each, in this order: each one leans on the ones before it.
     cells, as now). Still to do, in the demo, with the per-tree LVL 2: MED KIT gets an lv2 (int: 2); FLARE and NOISE
     leave the QUIET and LOUD sets; and a tool at LVL 2 shows a + and its LVL 2 numbers wherever its name and text
     show (the tray, the loadout form, SUPPLY DROP, VENDING, the gear list), not the fixed desc.
+  - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
+    `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
+    Maybe you can aim the GRAPPLE at a gap and zip there too. (Without it, stepping off is still the fall that ends
+    the run: "Falling off the roof stays the run ending" above.) Its LVL 2 line then reads more like "off the roof,
+    and back up the chute", if both stay.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
