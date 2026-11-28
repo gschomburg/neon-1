@@ -37,6 +37,13 @@ p { margin: 0 0 8px; max-width: 95ch; }
 .phone { position: relative; width: 390px; max-width: 100%; height: 780px; border: 1px solid var(--dim); background: var(--bg); overflow: hidden; touch-action: none; user-select: none; }
 .phone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tools { display: flex; gap: 8px; align-items: center; margin: 0 0 20px; }
+.gl-tree { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.gl-tree > b { width: 9ch; font-size: 12px; }
+.gl { font: inherit; background: var(--bg); border: 1px solid var(--dim); padding: 6px 10px; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 150px; color: inherit; }
+.gl.on { border-color: currentColor; background: #0d1716; }
+.gl pre { margin: 0; font: 700 22px/1.15 var(--mono); }
+.gl span { font: 700 22px var(--mono); }
+.gl i { font-style: normal; font-size: 11px; color: var(--mid); }
 .tools button { font: inherit; background: var(--bg); color: var(--accent); border: 1px solid var(--dim); padding: 4px 10px; min-height: 32px; cursor: pointer; }
 </style>
 </head>
@@ -55,6 +62,7 @@ p { margin: 0 0 8px; max-width: 95ch; }
 <div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
 <div class="row">
   <div class="opt"><h2>THE DRUM <span>(turned round)</span></h2><p>Root at the top, under the list it came from; capstone at the bottom.</p><div class="phone" id="pa"><canvas></canvas></div></div>
+  <div class="opt"><h2>THE ICONS <span>(tall, and one character far off)</span></h2><p>3 across and 3 or 4 down, in the middle of the tree. Each shrinks to a character with its outline as its face turns off. Click one to put it on the drum.</p><div id="glyphs"></div></div>
 </div>
 <script>
 (() => {
@@ -381,7 +389,26 @@ const midText = (a, y, s, col) => a.put(Math.floor((W - s.length) / 2), y, s, co
 // at the bottom, the icon in the middle), the card. (Rows 5-24, the tree; 26, a hint.) The drum's p is how far it's turned, in trees; tree k is d = k - p
 // round from you (the short way, -2.5 to 2.5): 0 the one you're on, +1 the next, round to the right.
 const MIDX = W / 2, LIST_Y = VY0;
-const REST = { root: [0, 5], cap: [0, 24], L: [[-9, 10], [-9, 15], [-9, 20]], R: [[9, 10], [9, 15], [9, 20]], icon: [0, 12] };
+const REST = { root: [0, 5], cap: [0, 24], L: [[-9, 10], [-9, 15], [-9, 20]], R: [[9, 10], [9, 15], [9, 20]], icon: [0, 14.5] };
+// the trees' icons, tall and thin (3 across, 3 or 4 down), in the middle of the tree between its branches. Far off,
+// each is one character with its outline. Two to choose from for each tree: the picker under the phone swaps them.
+const TALL = [
+  [{ name: 'tape loop', ch: '§', art: ['╭─╮', '╰┬╯', '╭┴╮', '╰─╯'] }, { name: 'hood', ch: 'Ω', art: ['▄▀▄', '█ █', '▀ ▀'] }],   // LOOP
+  [{ name: 'ping', ch: '◎', art: ['╲│╱', '─◎─', '╱│╲'] }, { name: 'sonar', ch: '◎', art: ['╭─╮', '│◎│', '╰─╯'] }],   // ECHO
+  [{ name: 'server', ch: '▤', art: ['┌─┐', '│▪│', '│≡│', '└─┘'] }, { name: 'padlock', ch: '◘', art: ['╭─╮', '█▀█', '█▄█'] }],   // SECURITY
+  [{ name: 'dumbbell', ch: 'I', art: ['▄▄▄', ' █ ', ' █ ', '▀▀▀'] }, { name: 'shield', ch: '▼', art: ['█▀█', '▜▄▛', ' ▀ '] }],   // TOUGH
+  [{ name: 'chevrons', ch: '»', art: ['╲╲ ', ' ╲╲', ' ╱╱', '╱╱ '] }, { name: 'bolt', ch: '↯', art: [' ╱ ', '╱▔╱', ' ╱ '] }],   // QUICK
+];
+const tallPick = [0, 0, 0, 0, 0];
+// the picker: each tree's options drawn big, the one in use lit; a click swaps it into the drum
+function picker() {
+  const box = document.getElementById('glyphs'); if (!box) return;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  box.innerHTML = TREES.map((t, k) => '<div class="gl-tree"><b style="color:' + TCOL[k] + '">' + t.name + '</b>' + TALL[k].map((G, j) =>
+    '<button type="button" class="gl' + (tallPick[k] === j ? ' on' : '') + '" data-k="' + k + '" data-j="' + j + '" style="color:' + TCOL[k] + '"><pre>' + esc(G.art.join('\n')) + '</pre><span>' + esc(G.ch) + '</span><i>' + G.name + '</i></button>').join('') + '</div>').join('');
+  box.onclick = (e) => { const b = e.target.closest && e.target.closest('button.gl'); if (!b) return; tallPick[+b.dataset.k] = +b.dataset.j; picker(); };
+}
+picker();
 function restOf(id) { const i = INFO[id]; return i.tier === 0 ? REST.root : i.tier === 4 ? REST.cap : REST[i.side][i.tier - 1]; }
 const roundOf = (k, p) => { let d = ((k - p) % 5 + 5) % 5; if (d >= 2.5) d -= 5; return d; };
 const treeAt = (p) => ((Math.round(p) % 5) + 5) % 5;
@@ -439,7 +466,7 @@ function drawFace(sh, k, d) {
   const t = TREES[k], col = TCOL[k], lod = lodOf(d), r = rootAt(k);
   const pt = (id) => { if (id === t.root) return [Math.round(r.x), Math.round(r.y)]; const q = place(...restOf(id), d); return q && [Math.round(q[0]), Math.round(q[1])]; };
   for (const id of treeIds(t)) for (const n of INFO[id].needs) { const a = pt(n), b = pt(id); if (a && b && (n !== t.root || r.w > 0.3)) dots(sh, a[0], a[1], b[0], b[1], ...linkLook(n, id, col)); }
-  { const g = place(...REST.icon, d); if (g) { const gx = Math.round(g[0]), gy = Math.round(g[1]); if (lod < 2) { iconOn(sh, gx, gy, k, col); const s = ownedIn(t) + '/8'; sh.clr(gx - 1, gy + 2, s.length); sh.put(gx - 1, gy + 2, s, alpha(col, 0.8)); } else { sh.clr(gx, gy, 1); sh.put(gx, gy, GLYPH[k], col, true); } } }
+  { const g = place(...REST.icon, d); if (g) { const gx = Math.round(g[0]), G = TALL[k][tallPick[k]]; if (lod < 2) { const y0 = Math.round(g[1] - 1.5); G.art.forEach((l, j) => { sh.clr(gx - 1, y0 + j, 3); sh.put(gx - 1, y0 + j, l, col, true); }); const s = ownedIn(t) + '/8', cy = y0 + G.art.length; sh.clr(gx - 1, cy, s.length); sh.put(gx - 1, cy, s, alpha(col, 0.8)); } else { const gy = Math.round(g[1]); sh.clr(gx, gy, 1); sh.put(gx, gy, G.ch, col, true); } } }
   for (const id of treeIds(t)) {
     if (id === t.root) continue;
     const p = pt(id); if (!p) continue;

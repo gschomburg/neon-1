@@ -1195,6 +1195,10 @@ each, in this order: each one leans on the ones before it.
     FACILITIES, ADMIN; their text says "unlocks TERMINAL commands: ..."), LOADING SCREEN is LOADING, LOW PROFILE is
     LOW PRO, HEAVY HANDS I/II are HANDS I/II. Brackets by kind: [skill], {augment}, (commands). Lit links are a bold *.
     Still to pick: carry the names into the demo and the game.
+  - **Round 6c (Greg, 2026-11-27):** the icons tall and thin for the drum (3 across, 3 or 4 down, centered in the
+    tree), and each one's far-off character should look like it (TOUGH's old barbell was an H that shrank to a ♦).
+    Two each, with a picker on the page: LOOP tape loop § or hood Ω; ECHO ping or sonar ◎; SECURITY server ▤ or
+    padlock ◘; TOUGH dumbbell I or shield ▼; QUICK chevrons » or bolt ↯.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
