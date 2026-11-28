@@ -1603,7 +1603,10 @@ each, in this order: each one leans on the ones before it.
   checked in Node too, as now.
 
 **Steps, each leaving everything working:**
-1. **Lift it out.** The demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
+1. [~] **Lift it out.** Done (2026-11-27): the demo's code is `dist/sneakernet/sneakernet.js` (`SNK.boot(host)`,
+   nothing runs on load) and its data `dist/sneakernet/data/` (items, chips, trees, feats); the demo page and the
+   game's `index.html` load them; all checks pass. Next: untangle the engine into files a piece at a time, the floor
+   generator first (the editor's viewer needs it), as the later steps need them. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
    instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
    nothing hooked up yet: no clash, the game's checks unchanged.
 2. **A SNEAKERNET screen in the game:** `st.mode === 'snk'`, drawn in the game's grid with its tray; a dev menu
