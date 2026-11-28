@@ -59,7 +59,7 @@ p { margin: 0 0 8px; max-width: 95ch; }
   Shorter names: no TERM:, LOADING, LOW PRO, HANDS I and II. <b>Drag sideways</b> to turn it (it
   locks onto a tree when you let go), or <b>tap a name</b> to spin there. Tap a node to see it, then BUY.</p>
   <p><b>[ TOOLS ]</b>, up top: the same drum, each tree's tools in the order they unlock: its first buy, its second,
-  the LVL 2 its last row gives (every QUIET or LOUD tool gets better), and the three everyone has. Lit: you have it.
+  then LVL 2 for all of them (a buy on the tree's last row), and the three everyone has. Lit: you have it.
   Tap one for the card. <b>Tap a tree's icon</b> (on SKILLS) for what the tree is about and its tools.</p>
 </div>
 <div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
@@ -519,17 +519,24 @@ const TOOLS = {   // [name, what it does, LVL 2]
   lag: ['LAG', 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.'],
   box: ['BOX', 'fold out a CARDBOARD BOX where you stand: keep still in it and you\'re hidden.'],
 };
-const SET_TOOLS = { quiet: ['flare', 'uniform', 'smoke', 'jammer', 'flea', 'cloak'], loud: ['darts', 'noise', 'blinder', 'emp', 'grapple'] };
+// LVL 2, one tree at a time (Greg, 2026-11-27): a row 3 buy in a tree gives LVL 2 to that tree's own tools, all of
+// them; no QUIET and LOUD sets across trees. The demo's has LVL 2 for only some; these are ideas for the rest.
+const LV2_IDEA = {
+  holo: 'the copy lasts 16 turns, not 10.', box: 'fold it back up and take it with you.', bug: 'it sees 12 round it, not 8.',
+  snare: 'it holds them 10 turns, not 6.', drill: 'through 8 cells of wall, not 5.', frag: 'a 5x5 blast, not 3x3.',
+  adren: 'lasts 8 turns, not 5.', rope: 'climb back up it, the way you came.', lag: 'lasts 10 turns, not 6.',
+};
+for (const [key, s] of Object.entries(LV2_IDEA)) { TOOLS[key][2] = s; TOOLS[key][3] = true; }   // ([3]: only an idea yet)
 const EVERYONE = ['flare', 'noise', 'medkit'];
-const TREE_TOOLS = [   // (each tree's first-buy tools, second-buy tools, its LVL 2 set, and what it's about)
-  { t1: ['smoke', 'uniform', 'holo', 'box'], t2: ['cloak'], set: 'quiet', about: 'stay unseen: slip past CAMs and patrols, and own the dark.' },
-  { t1: ['flea'], t2: ['bug'], set: 'quiet', about: 'know the floor: see what\'s coming before it sees you.' },
-  { t1: ['jammer', 'snare'], t2: ['emp'], set: null, about: 'own the TERMINALs: turn the building\'s systems on itself.' },
-  { t1: ['darts', 'blinder'], t2: ['drill', 'frag'], set: 'loud', about: 'hands on: take them down and push on through.' },
-  { t1: ['adren', 'grapple'], t2: ['rope', 'lag'], set: 'loud', about: 'get in and out fast, and outrun the ALARM.' },
+const TREE_TOOLS = [   // (each tree's first-buy tools, its second-buy tools, and what it's about)
+  { t1: ['smoke', 'uniform', 'holo', 'box'], t2: ['cloak'], about: 'stay unseen: slip past CAMs and patrols, and own the dark.' },
+  { t1: ['flea'], t2: ['bug'], about: 'know the floor: see what\'s coming before it sees you.' },
+  { t1: ['jammer', 'snare'], t2: ['emp'], about: 'own the TERMINALs: turn the building\'s systems on itself.' },
+  { t1: ['darts', 'blinder'], t2: ['drill', 'frag'], about: 'hands on: take them down and push on through.' },
+  { t1: ['adren', 'grapple'], t2: ['rope', 'lag'], about: 'get in and out fast, and outrun the ALARM.' },
 ];
-const SET_TREES = { quiet: 'LOOP or ECHO', loud: 'TOUGH or QUICK' };
-const lvl2On = (set) => TREES.some((t, k) => TREE_TOOLS[k].set === set && (has(t.L[2]) || has(t.R[2])));
+const treeTools = (k) => [...TREE_TOOLS[k].t1, ...TREE_TOOLS[k].t2];
+const lvl2On = (k) => has(TREES[k].L[2]) || has(TREES[k].R[2]);   // (a row 3 buy in this tree)
 // a tree's tools page: section labels and tools, two to a row (one alone in the middle), at rest
 const toolPage = TREES.map((t, k) => {
   const T = TREE_TOOLS[k], out = { labels: [], tools: [] }; let y = 7;
@@ -539,11 +546,11 @@ const toolPage = TREES.map((t, k) => {
     y++;
   };
   sec('· first buy ·', T.t1, 1); sec('· second buy ·', T.t2, 2);
-  if (T.set) sec('· LVL 2 · ' + T.set.toUpperCase() + ' · a row 3 buy ·', SET_TOOLS[T.set], 'lvl2');
+  sec('· LVL 2 · a row 3 buy ·', treeTools(k), 'lvl2');
   sec('· everyone ·', EVERYONE, 'all');
   return out;
 });
-const toolOn = (k, sec) => sec === 'all' || (sec === 'lvl2' ? lvl2On(TREE_TOOLS[k].set) : ownedIn(TREES[k]) >= sec);
+const toolOn = (k, sec) => sec === 'all' || (sec === 'lvl2' ? lvl2On(k) : ownedIn(TREES[k]) >= sec);
 function toolChip(sh, x, y, k, tl, lod) {
   const on = toolOn(k, tl.sec), col = tl.sec === 'all' ? C.text : TCOL[k], id = 'tool:' + tl.key + ':' + tl.sec + ':' + k;
   if (lod >= 2) { sh.clr(x, y, 1); sh.put(x, y, lod === 2 ? (on ? '■' : '□') : '·', on ? col : alpha(col, 0.4), true); return; }
@@ -570,18 +577,18 @@ function card6(a) {
   if (sel.startsWith('tree:')) {
     const k = +sel.slice(5), t = TREES[k], T = TREE_TOOLS[k], nm = (ks) => ks.map(x => TOOLS[x][0]).join(', ');
     a.put(1, y0, t.name, C.bright, true); tag(' ' + ownedIn(t) + '/8 ', TCOL[k]);
-    a.put(1, y0 + 1, 'TREE' + (T.set ? ' · ' + T.set.toUpperCase() : ''), C.mid);
+    a.put(1, y0 + 1, 'TREE', C.mid);
     wrap(T.about, 34).slice(0, 2).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
     a.put(1, y0 + 4, 'tools: ' + nm(T.t1), TCOL[k]);
-    a.put(1, y0 + 5, 'then: ' + nm(T.t2) + (T.set ? '   LVL 2: ' + T.set.toUpperCase() : ''), alpha(TCOL[k], 0.75));
+    a.put(1, y0 + 5, 'then: ' + nm(T.t2) + ', and LVL 2', alpha(TCOL[k], 0.75));
     a.btn(Math.floor((W - 15) / 2), y0 + 7, '[ SEE  TOOLS ]', C.accent, () => { tab = 'tools'; S.sel = null; });
     return;
   }
   const [, key, sec, ks] = sel.split(':'), k = +ks, T = TOOLS[key], on = toolOn(k, sec === 'all' || sec === 'lvl2' ? sec : +sec), t = TREES[k];
   a.put(1, y0, T[0] + (sec === 'lvl2' ? ' LVL 2' : ''), C.bright, true);
   if (sec === 'all') tag(' EVERYONE ', C.text); else tag(' ' + t.name + ' ', TCOL[k]);
-  a.put(1, y0 + 1, 'TOOL · ' + (sec === 'all' ? 'always in your kit' : sec === 'lvl2' ? 'a row 3 buy: ' + SET_TREES[TREE_TOOLS[k].set] : sec === '1' ? 'your first buy in ' + t.name : 'your second buy in ' + t.name), C.mid);
-  const text = sec === 'lvl2' ? 'LVL 2: ' + T[2] + ' (every ' + TREE_TOOLS[k].set.toUpperCase() + ' tool gets better.)' : T[1];
+  a.put(1, y0 + 1, 'TOOL · ' + (sec === 'all' ? 'always in your kit' : sec === 'lvl2' ? 'a row 3 buy in ' + t.name : sec === '1' ? 'your first buy in ' + t.name : 'your second buy in ' + t.name), C.mid);
+  const text = sec === 'lvl2' ? 'LVL 2' + (T[3] ? ' (an idea)' : '') + ': ' + T[2] + ' (every ' + t.name + ' tool gets its LVL 2.)' : T[1];
   wrap(text, 34).slice(0, 4).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
   midText(a, y0 + 7, on ? '[ UNLOCKED ]' : '[ LOCKED ]', on ? TCOL[k] : C.dim);
 }

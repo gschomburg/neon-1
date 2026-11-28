@@ -1204,6 +1204,13 @@ each, in this order: each one leans on the ones before it.
     drum; under each root its tools in unlock order (first buy, second buy, the LVL 2 its last row gives, then the
     three everyone has), in the tree's color, lit once you have them; a tap shows one on the card. Tapping a tree's
     icon on SKILLS puts the tree on the card: a line on what it's about, its tools, and [ SEE TOOLS ].
+  - **Decided (Greg, 2026-11-27): LVL 2 is per tree.** A row 3 buy in a tree gives LVL 2 to all of that tree's own
+    tools, and nothing else: no QUIET and LOUD sets reaching across trees, so each tree's tools are its own business.
+    The drum mockup shows it. Still to do: the demo (`dist/lab/sneakernet.html` `lvl2Now`, `it.set`) still uses the
+    sets. Nine tree tools have no LVL 2 yet; the mockup's ideas (LV2_IDEA, marked "an idea" on the card): HOLO 16
+    turns, BOX folds back up, BUG sees 12, SNARE holds 10, DRILL 8 cells, CHARGE 5x5, ADRENAL 8 turns, ROPE climbs
+    back up, LAG 10 turns. And the everyone tools (FLARE, NOISE, MED KIT) are in no tree, so they'd lose the LVL 2
+    FLARE and NOISE have now: open.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).
