@@ -462,7 +462,7 @@ function nodeCols(id) {
 }
 const markCol6 = (id) => ({ own: treeCol(id), can: treeCol(id), lock: alpha(treeCol(id), 0.4) })[stateOf(id)];
 
-const o = { p: 0, tp: 0, d0: 0 };
+const o = { p: 0, tp: 0, d0: 0, cur: 0 };   // (cur: the tree it last settled for; a new one gets picked: see the phone)
 const goTo = (k) => { o.tp = o.tp + roundOf(k, o.tp); };
 // a tree's root: in the list when its face is off, dropping into place as it comes round (and back up as it goes)
 function rootAt(k) {
@@ -477,7 +477,7 @@ function drawFace(sh, k, d) {
   for (const id of treeIds(t)) {
     if (id === t.root) continue;
     const p = pt(id); if (!p) continue;
-    const [x, y] = p, turnTo = () => { goTo(k); pick(id)(); };
+    const [x, y] = p, turnTo = () => { goTo(k); o.cur = k; pick(id)(); };   // (o.cur: so the turn doesn't pick the tree over this node)
     if (lod === 0) chipOn(sh, x, y, id, INFO[id].name);
     else if (lod === 1) { chipOn(sh, x, y, id); sh.hit(x - 2, y, 5, 1, turnTo); }
     else if (lod === 2) { sh.clr(x, y, 1); sh.put(x, y, markOf(id), markCol6(id), true); sh.hit(x - 1, y, 3, 1, turnTo); }
@@ -608,6 +608,7 @@ function tabs(a) {
 phone('pa', (a, now, P) => {
   top(a, null); tabs(a);
   if (!P.drag) settle(o, 'p', 'tp');
+  { const k = treeAt(o.tp); if (k !== o.cur) { o.cur = k; S.sel = 'tree:' + k; S.msg = null; } }   // (onto a new tree: its card, from the icon on SKILLS or the root on TOOLS)
   const sh = Sheet(), near = [0, 1, 2, 3, 4].map(k => ({ k, d: roundOf(k, o.p) })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
   for (const { k, d } of near) if (Math.abs(d) < 1.2) (tab === 'tools' ? drawToolFace : drawFace)(sh, k, d);
   for (const { k } of near) drawRoot(sh, k);   // (the roots last, over the faces: the one you're on on top)
