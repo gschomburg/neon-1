@@ -11,9 +11,9 @@ var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says t
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
 const GEN = SNK.makeGen({ state: () => S });
-const { SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
+const { wscanBeam, room, passable, wscanCells, wscanAt, wscanOver, captchaAt, doorOpen, phoneRooms, exitNear, ductLink, nearestTrail, unlock, wreckAt, SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
 const LOOK = SNK.makeLook(GEN);   // (how floors look: sneakernet/look.js)
-const { JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, wscanBeam, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL } = LOOK;
+const { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL } = LOOK;
 // the floor viewer's picture: the game's palette, V.labels, the caption's size
 const drawFloorCard = (cvs, f, fs) => LOOK.drawFloorCard(cvs, f, fs, C, V.labels, parseFloat(getComputedStyle($('v-cap')).fontSize) || 14);
 'use strict';
@@ -83,13 +83,6 @@ const INFO = {
 };
 
 // ---------- a floor ----------
-function room(f, x, y, w, h) {   // walls round it, floor in it (an existing floor cell stays floor: rooms can overlap)
-  for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-    const edge = i === x || j === y || i === x + w - 1 || j === y + h - 1;
-    if (edge) { if (at(f, i, j) === ' ') set(f, i, j, '#'); } else set(f, i, j, '.');
-  }
-}
-const passable = (f, x, y) => !!T[at(f, x, y)].walk;
 // SHADOW's blackout (Greg, 2026-11-26): step into a lit room (not a closet) and its lights die for a while (SHADOW's
 // out). Each time you come in, so a room that's come back on goes out again. f.outs: { o, cells, t }; f.out: their cells.
 function shadowStep(f) {
@@ -270,9 +263,6 @@ function banned(line) {
 function reverseBelt(f, b) { b.cells.reverse(); b.cells.forEach(([x, y], i) => f.beltAt.set(x + ',' + y, { b, i })); say('ROOT: the belt hums, stops, and runs the other way.', C.accent); tick(); look(); draw(); }
 // FRIENDLY BEAMS: a unit in a beam is stunned 3 (SYSOP aside)
 function beamStun(f, cells) { const on = new Set(cells.map(c => c + '')); for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && on.has(p.x + ',' + p.y)) { if (!(p.stun > 0) && S.vis[p.y][p.x]) say('the SCANNER sweeps the ' + unitName(p) + '. stunned.', C.accent); p.stun = Math.max(p.stun || 0, 3); p.chase = 0; } }
-const wscanCells = f => (f.wscans || []).flatMap(w => wscanBeam(f, w));
-const wscanAt = (f, x, y) => (f.wscans || []).find(w => w.x === x && w.y === y);   // (a head there)
-const wscanOver = (f, x, y) => (f.wscans || []).find(w => wscanBeam(f, w).some(([a, b]) => a === x && b === y));   // (a beam over it)
 // THE CEO'S OFFICE (Greg, 2026-11-24): a side room (one door), the best loot cache (rich finds), a big desk, a plant;
 // a CAM inside, watching it (placed with the others: ceoCam). About 1 floor in 4 (B.ceo).
 const CEO_FINDS = [['THE CEO\'S BONUS', 140], ['MERGER PLANS', 120], ['A GOLD CREDSTICK', 110], ['BOARD MINUTES', 95], ['THE SLUSH FUND', 160], ['A PRIVATE KEY', 130]];
@@ -329,7 +319,6 @@ function stepTile(f) {
   if (p) { p.chase = Math.max(10, d[p.y][p.x] + 4); p.lx = S.x; p.ly = S.y; }
   heatUp(f, 'click. a PRESSURE TILE.' + (p ? ' someone\'s coming.' : ''));
 }
-const captchaAt = (f, x, y) => { const c = f.captcha && f.captcha.get(x + ',' + y); return c && c.locked ? c : null; };
 function tryCaptcha(f, k) {
   const c = f.captcha.get(k), [x, y] = k.split(',').map(Number);
   S.popup = { title: 'CAPTCHA', line: 'which glyph opens it? (someone wrote it down: a STICKY NOTE somewhere.) wrong: +1 ALERT.', plain: true, opts: c.opts.map(g => [g, '', () => {
@@ -348,10 +337,6 @@ const TRASH_FINDS = [['A BROKEN DRIVE', 5], ['OLD MEMOS', 8], ['A STAINED KEYCAR
 function canClimb(f) {
   return !!(lv(SNK_ITEMS.grapple, 'chute') && S.fi > 0 && f.trash && f.trashRoom && f.trashRoom.set.has(S.x + ',' + S.y) && !S.inDuct && S.gear.some(g => g.key === 'grapple' && g.n > 0));
 }
-// REAL DOORS (Greg, 2026-11-17/24): closed till someone opens them; a closed one blocks sight (opaque). f.open: the
-// open ones. You open one by stepping into it (your turn), close one with USE beside it (a chasing patrol loses
-// sight of you). A patrol opens one in its way (its step) and leaves it open: a door you didn't open says someone went by.
-const doorOpen = (f, x, y) => !!(f.open && f.open.has(x + ',' + y));
 // a patrol's step to (nx, ny): a crate in the way, it waits; a closed door, it opens it (that's the step). True if it moved.
 function patStep(f, p, nx, ny) {
   if (at(f, nx, ny) === 'x') return false;
@@ -487,14 +472,6 @@ function sabotageTargets(f) {
   for (const w of f.wscans || []) if (near(w.x, w.y)) out.push({ name: 'SCANNER', wscan: w });   // (the wall ones, batch M2)
   for (const [k, t] of f.ptiles || []) { const [x, y] = k.split(',').map(Number); if (t.known && t.armed && near(x, y)) out.push({ name: 'TILE', tile: t }); }
   return out;
-}
-// what SABOTEUR could wreck at (x, y), whatever the distance (LONG ARM's WRECK)
-function wreckAt(f, x, y) {
-  const c = f.cams.find(c => !c.dead && c.x === x && c.y === y); if (c) return { name: 'CAM', cam: c };
-  if (f.arm && f.arm.x === x && f.arm.y === y) return { name: 'SCANNER', arm: true };
-  { const w = wscanAt(f, x, y); if (w) return { name: 'SCANNER', wscan: w }; }
-  const t = f.ptiles && f.ptiles.get(x + ',' + y); if (t && t.known && t.armed) return { name: 'TILE', tile: t };
-  return null;
 }
 function wreck(f, a) {
   if (a.tile) { a.tile.armed = false; say('you pry up the PRESSURE TILE and cut its wire. dead.', C.accent); }
@@ -661,9 +638,6 @@ function termOffer(f, key, st) {
   const bonus = order.find(k => can(k) && !list.includes(k));
   return list.map(k => [k, false]).concat(bonus ? [[bonus, true]] : []);
 }
-// PHONE RING (Greg, 2026-11-24): pick it, and every room you've seen shows a phone (#, at its middle); tap one (anywhere
-// in that room) and the nearest patrol or guard (by walking) goes to answer it, then back to its round. Esc: no call.
-const phoneRooms = f => (f.rooms || []).filter(o => o.role !== 'closet' && o.cells.some(([x, y]) => f.seen[y][x]));
 // the nearest way out for a patrol (FIRE DRILL): a fire exit or chute on the floor, else the stairs up
 function ringRoom(f, o) {
   S.ring = false;
@@ -673,11 +647,6 @@ function ringRoom(f, o) {
   if (!p) { say('the phone rings. nobody comes.', C.mid); return draw(); }
   p.chase = Math.max(12, d[p.y][p.x] + 4); p.lx = at0[0]; p.ly = at0[1]; p.stun = 0;
   say('the phone rings. a ' + unitName(p) + ' goes to answer it.', C.accent); draw();
-}
-function exitNear(f, p) {
-  const d = bfs(f, p.x, p.y); let best = null;
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[y][x] && 'FK<E'.includes(at(f, x, y)) && (!best || d[y][x] < d[best[1]][best[0]])) best = [x, y];
-  return best;
 }
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
@@ -835,14 +804,6 @@ function callHover(f) {
   heatUp(f, 'you call the hover. it\'s loud. ' + HOVER_TURNS + ' turns: hold out.');
   tick(); look(); draw();
 }
-// two cells on the same duct (a step in a duct, and a pipe's join, only go along one; where two cross, you can switch)
-const ductLink = (f, x0, y0, x1, y1) => { const a = f.under.get(x0 + ',' + y0) || [], b = f.under.get(x1 + ',' + y1) || []; return a.some(d => b.includes(d)); };
-// a duct cell's pipe: joins to its neighbours on the same duct (the same order as wallGlyph)
-function pipeGlyph(f, x, y) {
-  const u = (i, j) => ductLink(f, x, y, i, j);
-  const k = (u(x, y - 1) ? 1 : 0) | (u(x, y + 1) ? 2 : 0) | (u(x + 1, y) ? 4 : 0) | (u(x - 1, y) ? 8 : 0);
-  return ['═', '║', '║', '║', '═', '╚', '╔', '╠', '═', '╝', '╗', '╣', '═', '╩', '╦', '╬'][k];
-}
 // Where halls meet or split: a hall cell with 3 or 4 ways on (a door counts), and not inside a 2 x 2 of floor (where two
 // halls do still run side by side, every cell has 3 ways on: no mark there). draw() shows them as JUNC_GLYPH.
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
@@ -929,12 +890,6 @@ function backup(f) {
   if (f.trips > TRIP_MAX || !r) return say('the ALERT\'s run out. they\'re looking for you.', C.danger);
   const p = pat(r, false); p.beat = 0; f.pats.push(p); say('the ALERT\'s run out. backup is in.', C.danger);
 }
-// THE ALARM'S UNITS (Greg, 2026-11-25; batch M1). A HEAVY: you can't knock it out; it goes for the vault (where the
-// payload was) or the last noise it heard (f.noise, newer than it came in), so it's easy to get round; it sees as a
-// patrol and, seeing you, comes for you; catching you costs 2 INT. A WATCHDOG: 2 steps a turn along your trail
-// (f.trail, from where it picks it up: p.ti), easily led off: a noise within 14 and it goes to sniff it out for a few
-// turns; it bites (-1 INT) and can be taken down.
-const nearestTrail = (f, x, y) => { let best = 0, bd = Infinity; (f.trail || []).forEach(([a, b], i) => { const d = Math.abs(a - x) + Math.abs(b - y); if (d < bd) { bd = d; best = i; } }); return best; };
 function secUnit(f, p) {
   const sees = !S.inDuct && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, seenRange(PAT_RANGE), S.x, S.y) && spotted(f, p, 'pat');
   if (sees) { const fresh = !(p.chase > 0); p.chase = 8; p.lx = S.x; p.ly = S.y; S.quiet = 0; if (fresh) heatUp(f, 'a ' + unitName(p) + ' saw you.'); }
@@ -1046,7 +1001,6 @@ function knock(f, x, y) {
   say('KNOCK KNOCK. ' + (n ? n + (n > 1 ? ' come' : ' comes') + ' to look.' : 'nobody near to hear.'), C.money);
   tick(); look(); draw();
 }
-function unlock(f, x, y) { f.locks.delete(x + ',' + y); (f.open = f.open || new Set()).add(x + ',' + y); }
 function pickLock(f, x, y) {
   for (let k = 0; k < pass('NPT').turns && !S.over; k++) tick();
   if (S.over) return draw();

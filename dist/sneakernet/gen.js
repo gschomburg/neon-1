@@ -1778,6 +1778,54 @@ function roomSheet(seed, key, count = 'auto') {
   f.took = rooms.filter(o => kind === 'shape' ? o.shape === k : o.type === k).length;
   return f;
 }
+// ---------- a floor's own queries: what's where, open, in a beam (moved from sneakernet.js; they never touch the run) ----------
+// a wall SCANNER's beam: from its head, straight across, till something stops it; wscanCells: all of a floor's
+function wscanBeam(f, w) {
+  if (w.off > 0) return [];
+  const out = []; for (let x = w.x + w.bx, y = w.y + w.by; x > 0 && y > 0 && x < MW - 1 && y < MH - 1; x += w.bx, y += w.by) { if (opaque(f, x, y)) break; out.push([x, y]); }
+  return out;
+}
+function room(f, x, y, w, h) {   // walls round it, floor in it (an existing floor cell stays floor: rooms can overlap)
+  for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+    const edge = i === x || j === y || i === x + w - 1 || j === y + h - 1;
+    if (edge) { if (at(f, i, j) === ' ') set(f, i, j, '#'); } else set(f, i, j, '.');
+  }
+}
+const passable = (f, x, y) => !!T[at(f, x, y)].walk;
+const wscanCells = f => (f.wscans || []).flatMap(w => wscanBeam(f, w));
+const wscanAt = (f, x, y) => (f.wscans || []).find(w => w.x === x && w.y === y);   // (a head there)
+const wscanOver = (f, x, y) => (f.wscans || []).find(w => wscanBeam(f, w).some(([a, b]) => a === x && b === y));   // (a beam over it)
+const captchaAt = (f, x, y) => { const c = f.captcha && f.captcha.get(x + ',' + y); return c && c.locked ? c : null; };
+// REAL DOORS (Greg, 2026-11-17/24): closed till someone opens them; a closed one blocks sight (opaque). f.open: the
+// open ones. You open one by stepping into it (your turn), close one with USE beside it (a chasing patrol loses
+// sight of you). A patrol opens one in its way (its step) and leaves it open: a door you didn't open says someone went by.
+const doorOpen = (f, x, y) => !!(f.open && f.open.has(x + ',' + y));
+// what SABOTEUR could wreck at (x, y), whatever the distance (LONG ARM's WRECK)
+function wreckAt(f, x, y) {
+  const c = f.cams.find(c => !c.dead && c.x === x && c.y === y); if (c) return { name: 'CAM', cam: c };
+  if (f.arm && f.arm.x === x && f.arm.y === y) return { name: 'SCANNER', arm: true };
+  { const w = wscanAt(f, x, y); if (w) return { name: 'SCANNER', wscan: w }; }
+  const t = f.ptiles && f.ptiles.get(x + ',' + y); if (t && t.known && t.armed) return { name: 'TILE', tile: t };
+  return null;
+}
+// PHONE RING (Greg, 2026-11-24): pick it, and every room you've seen shows a phone (#, at its middle); tap one (anywhere
+// in that room) and the nearest patrol or guard (by walking) goes to answer it, then back to its round. Esc: no call.
+const phoneRooms = f => (f.rooms || []).filter(o => o.role !== 'closet' && o.cells.some(([x, y]) => f.seen[y][x]));
+function exitNear(f, p) {
+  const d = bfs(f, p.x, p.y); let best = null;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[y][x] && 'FK<E'.includes(at(f, x, y)) && (!best || d[y][x] < d[best[1]][best[0]])) best = [x, y];
+  return best;
+}
+// two cells on the same duct (a step in a duct, and a pipe's join, only go along one; where two cross, you can switch)
+const ductLink = (f, x0, y0, x1, y1) => { const a = f.under.get(x0 + ',' + y0) || [], b = f.under.get(x1 + ',' + y1) || []; return a.some(d => b.includes(d)); };
+// THE ALARM'S UNITS (Greg, 2026-11-25; batch M1). A HEAVY: you can't knock it out; it goes for the vault (where the
+// payload was) or the last noise it heard (f.noise, newer than it came in), so it's easy to get round; it sees as a
+// patrol and, seeing you, comes for you; catching you costs 2 INT. A WATCHDOG: 2 steps a turn along your trail
+// (f.trail, from where it picks it up: p.ti), easily led off: a noise within 14 and it goes to sniff it out for a few
+// turns; it bites (-1 INT) and can be taken down.
+const nearestTrail = (f, x, y) => { let best = 0, bd = Infinity; (f.trail || []).forEach(([a, b], i) => { const d = Math.abs(a - x) + Math.abs(b - y); if (d < bd) { bd = d; best = i; } }); return best; };
+function unlock(f, x, y) { f.locks.delete(x + ',' + y); (f.open = f.open || new Set()).add(x + ',' + y); }
+
 // ---------- the floor viewer's picks (the in-game viewer, sneakernet.js; the neon editor's tab, tools/editor/sneakernet.js) ----------
 // VIEW_PICKS: [group, [[pick, label]...]]. A pick: '1'..'4' (F1, F2, F3, THE ROOF), a set floor (SET_FLOORS), 'ring',
 // a set piece that's a building (SET_BLD), 'room:<type>', 'shape:<shape>'. viewFloor(seed, pick, count): its floor, as
@@ -1804,5 +1852,5 @@ function viewFloor(seed, v, count = 'auto') {
 
 // the dev settings (the DEV panel's and the viewer's)
 const setBuilding = v => { buildingPick = v; }, setRingPick = v => { ringPick = v; };
-return { SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, VIEW_SHAPES, LINE_H, CHAR_W, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, ringPick, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, buildingPick, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU, setBuilding, setRingPick, get buildingPick() { return buildingPick; }, get ringPick() { return ringPick; } };
+return { wscanBeam, room, passable, wscanCells, wscanAt, wscanOver, captchaAt, doorOpen, phoneRooms, exitNear, ductLink, nearestTrail, unlock, wreckAt, SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, VIEW_SHAPES, LINE_H, CHAR_W, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, ringPick, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, buildingPick, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU, setBuilding, setRingPick, get buildingPick() { return buildingPick; }, get ringPick() { return ringPick; } };
 };

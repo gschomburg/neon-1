@@ -18,17 +18,11 @@ SNK.palOf = (p, chips) => {
 };
 
 SNK.makeLook = (GEN) => {
-const { LINE_H, CHAR_W, T, at, opaque, ROOM_TYPES, route, MW, MH, inCone } = GEN;
+const { LINE_H, CHAR_W, T, at, opaque, ROOM_TYPES, route, MW, MH, inCone, wscanBeam, ductLink } = GEN;
 const JUNC_GLYPH = 'o', HALL_GLYPH = ':';   // (a hall's floor, and where halls meet: the floor's color)
 const rgba = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
 const WALLISH = '#+EFTIVC';   // what joins up into box-drawn walls (a terminal's in a wall now, the break room's machines, and a set floor's signs; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
 const wsHead = w => w.by > 0 ? '▼' : w.by < 0 ? '▲' : w.bx > 0 ? '►' : '◄';   // (its head points the way its beam goes)
-// a wall SCANNER's beam: from its head, straight across, till something stops it; wscanCells: all of a floor's
-function wscanBeam(f, w) {
-  if (w.off > 0) return [];
-  const out = []; for (let x = w.x + w.bx, y = w.y + w.by; x > 0 && y > 0 && x < MW - 1 && y < MH - 1; x += w.bx, y += w.by) { if (opaque(f, x, y)) break; out.push([x, y]); }
-  return out;
-}
 const unitGlyph = p => p.heavy ? 'H' : p.dog ? 'W' :   // (plain letters, Greg 2026-11-25)
   p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 // THE SCANNER (Greg, 2026-11-23; was THE ARM): a narrow beam from its pivot, 8 ways round, till a wall stops it. Caught
@@ -130,5 +124,11 @@ function drawFloorCard(cvs, f, fs, C, labels = true, tf = 14) {   // (C: a palet
   }
 }
 // ---------- the room viewer (Greg, 2026-11-26) ----------
-return { JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, wscanBeam, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL, drawFloorCard };
+// a duct cell's pipe: joins to its neighbours on the same duct (the same order as wallGlyph)
+function pipeGlyph(f, x, y) {
+  const u = (i, j) => ductLink(f, x, y, i, j);
+  const k = (u(x, y - 1) ? 1 : 0) | (u(x, y + 1) ? 2 : 0) | (u(x + 1, y) ? 4 : 0) | (u(x - 1, y) ? 8 : 0);
+  return ['═', '║', '║', '║', '═', '╚', '╔', '╠', '═', '╝', '╗', '╣', '═', '╩', '╦', '╬'][k];
+}
+return { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL, drawFloorCard };
 };

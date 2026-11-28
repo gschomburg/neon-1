@@ -1617,7 +1617,12 @@ each, in this order: each one leans on the ones before it.
    (40 seeds' runs and roofs, the set runs, every room sheet), and `snk_check.js` builds seeds with the generator alone.
    Then **the look** (2026-11-28): `dist/sneakernet/look.js`, `SNK.makeLook(GEN)`: the glyphs (walls, belts, machines,
    crates, CAMs, the SCANNERS, units), the tiles' colors, and the floor viewer's picture (`drawFloorCard(cvs, f, fs, C,
-   labels, tf)`: the palette and the labels as arguments). `inCone` joined the generator's sight. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
+   labels, tf)`: the palette and the labels as arguments). `inCone` joined the generator's sight.
+   Then (2026-11-28) a floor's own queries joined the generator (`doorOpen`, `captchaAt`, `wscanBeam` and its cells,
+   `phoneRooms`, `exitNear`, `ductLink`, `nearestTrail`, `unlock`, `wreckAt`...), and `pipeGlyph` the look. **That's the
+   end of the clean splits:** what's left in sneakernet.js (about 2400 lines) is the running game: the run's state (`S`),
+   the turn rules, input, drawing, the screens, the dev panel. Splitting it further means giving its parts an API to
+   share that state; worth it only when a part needs to live somewhere else. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
    instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
    nothing hooked up yet: no clash, the game's checks unchanged.
 2. [~] **A SNEAKERNET screen in the game:** a dev menu button to jump in (any floor, the training, THE BBS).
