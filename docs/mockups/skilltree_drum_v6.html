@@ -92,7 +92,7 @@ const NODES = {
   tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
   ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
   wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
-  tsec: ['SECURITY', 'SEC', 'term', 'unlocks TERMINAL commands: CAMS OFF, FRIENDLY CAMS, TILES OFF.'],
+  tsec: ['HACK', 'HAK', 'term', 'unlocks TERMINAL commands: CAMS OFF, FRIENDLY CAMS, TILES OFF.'],   // (round 6f: SECURITY renamed HACK, Greg 2026-11-27)
   root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
   sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
   tfac: ['FACILITIES', 'FAC', 'term', 'unlocks TERMINAL commands: LIGHTS OUT, FIRE DRILL, REVERSE BELTS, FRIENDLY BEAMS.'],
@@ -120,7 +120,7 @@ const NODES = {
 const TREES = [
   { id: 'loop', tab: 'HIDDEN', name: 'HIDDEN', root: 'lowpro', L: ['coolhead', 'fade', 'boxwalk'], R: ['loop', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },   // (round 6e, Greg 2026-11-27: LOW PRO, renamed HIDDEN, is the root and names the tree; LOOP took its spot)
   { id: 'echo', tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap', gear: 'FLEA', gear2: 'BUG' },
-  { id: 'sec', tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
+  { id: 'sec', tab: 'HACK', name: 'HACK', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
   { id: 'tough', tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer', gear: 'DARTS, BLINDER', gear2: 'DRILL, CHARGE' },
   { id: 'exit', tab: 'EXIT', name: 'QUICK', root: 'headstart', L: ['kneepads', 'sprinter', 'decoy'], R: ['knock', 'hsaug', 'hsskill'], cap: 'hscap', gear: 'ADRENALINE, GRAPPLE', gear2: 'ROPE, LAG' },
 ];

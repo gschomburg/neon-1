@@ -1222,6 +1222,8 @@ each, in this order: each one leans on the ones before it.
   - **Round 6e (Greg, 2026-11-27): LOOP is renamed HIDDEN.** LOW PRO (HIDE or HIDDEN; the mockup has HIDDEN, code
     HID) becomes the tree's root and its name; LOOP moves to LOW PRO's spot (row 1, the right branch, under SHADOW).
     In the drum mockup only; the demo and the game still have LOOP as the root.
+  - **Round 6f (Greg, 2026-11-27): SECURITY is renamed HACK** (the tree and its root, code HAK). The trees, in the
+    mockup: HIDDEN, ECHO, HACK, TOUGH, QUICK.
   - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
     Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
