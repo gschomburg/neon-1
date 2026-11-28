@@ -42,13 +42,20 @@ module.exports = { name: 'snk_meta', body: `
   check(D().tree === 1 && D().sel === 'tree:1', 'a drag: the next tree, its card (' + D().tree + ')');
   D().goTo(3); await sleep(600); check(D().tree === 3, 'a name tapped: that tree');
   D().setTab('tools'); await sleep(100); check(D().tab === 'tools' && D().sel === 'tree:3', 'TOOLS: the tree on the card');
-  { const back = D().hits.find(h => h.y === 0 && h.x === 0); back.fn(); } await sleep(300);
+  // the keys: Tab steps the focus through the buttons ([< BACK] first), Shift+Tab back; Enter presses it
+  const kd = (key, shiftKey = false) => document.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true }));
+  kd('Tab'); await sleep(60); check(D().focus && D().focus.x === 0 && D().focus.y === 0, 'Tab: the focus on [< BACK] first');
+  kd('Tab'); await sleep(60); check(D().focus && !(D().focus.x === 0 && D().focus.y === 0), 'Tab again: the next button');
+  kd('Tab', true); await sleep(60); check(D().focus && D().focus.x === 0 && D().focus.y === 0, 'Shift+Tab: back to it');
+  kd('Enter'); await sleep(300);
   check(!st.snk && !SNK.on && st.mode === 'deck' || (!st.snk && !SNK.on), '[< BACK]: back to the deck');
   check(snkOwned() === 1, 'the slot counts it: ' + snkOwned() + '/' + snkNodeCount());
 
   // THE LOADOUT: a run opens on it; a kit's tab, or CUSTOM's steps, then OFFICEVERSE; kept in save.snk
   snkOpen('SNKMETA1'); await sleep(300);
   check(__demo.screen === 'loadout', 'a run: THE LOADOUT first');
+  { const L0 = __demo.scr; for (let i = 0; i < 20 && !(L0.focus && L0.focus.y === 14); i++) { kd('ArrowDown'); await sleep(30); }
+    check(L0.focus && L0.focus.y === 14 && L0.row === 1, 'THE LOADOUT: the focus on a row shows its card (row ' + L0.row + ')'); }
   const LO = __demo.scr, k1 = LO.kitFor[1];
   LO.tab = 1; LO.go(); await sleep(100);
   check(!__demo.screen && __demo.S.kit === k1 && save.snk.kit === k1, 'a kit tab, dive in: that kit (' + __demo.S.kit + '), in save.snk');

@@ -3410,7 +3410,7 @@ function drawScreen() {
 }
 // its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
 function screenDown(ev) { SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
-function screenMove(ev) { if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }
+function screenMove(ev) { if (SCR && SCR.hover) SCR.hover(ev.pointerType === 'mouse' ? cellAt(ev) : null); if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }
 function screenUp(ev) { const s0 = SG; SG = null; if (!SCR) return; if (SCR.dragEnd) SCR.dragEnd(); if (!s0 || s0.moved) return; const c = cellAt(ev); SCR.tap(c.x, c.y); }
 
 // ---------- drawing ----------
@@ -3963,6 +3963,7 @@ function liftFinger(ev, cancel) {
 IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
 for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
 IN.addEventListener('pointerup', ev => { if (!mine()) return; if (SCREEN) return screenUp(ev); liftFinger(ev, false); });
+IN.addEventListener('pointerleave', ev => { if (SCREEN && SCR && SCR.hover) SCR.hover(null); });   // (the mouse off the screen: no hover)
 IN.addEventListener('wheel', ev => { if (mine() && SCREEN && SCR.wheel) SCR.wheel(ev.deltaY || ev.deltaX); });   // (THE DRUM: a notch, a tree)
 IN.addEventListener('pointercancel', ev => { if (SNK.on) liftFinger(ev, true); });
 function infoAt(f, x, y) {
@@ -3998,7 +3999,7 @@ function infoAt(f, x, y) {
 }
 addEventListener('keydown', ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
-  if (SCREEN) { if (SCR && SCR.key(ev.key)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
+  if (SCREEN) { if (SCR && SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { V.seeds[V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
   const k = ev.key.toLowerCase();

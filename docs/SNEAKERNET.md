@@ -1691,8 +1691,10 @@ each, in this order: each one leans on the ones before it.
      loadout.js (`SNK.KIT_ABOUT`). Six chips' short codes caught up with the renames (HH1, QIK, LDG, ROT, MAG, COL).
    - The demo's forms (the tree form, the kit form) are still in SNEAKERNET's DEV panel, and in Node (snk_check.js).
    - Checked: `tools/checks/tests/snk_meta.js` (the drum: buy, turn, TOOLS, BACK; the loadout: a kit, CUSTOM).
-   - Not yet: a hover highlight on the buttons (the mockup had one), keyboard focus for each button (arrows turn the
-     drum and step the loadout; Enter dives in).
+   - **Hover and keys** (2026-11-28): a mouse over a button lights it faintly (the mockup's); Tab or Up / Down step a
+     focus through the buttons in reading order (a stronger cyan; gold stays a pick's), Enter / Space press it, Esc is
+     BACK. THE DRUM: Left / Right turn it. THE LOADOUT: a row's focus shows its card; Left / Right step a CUSTOM row,
+     else change tabs; Enter with nothing focused dives in. (`SNK.navMark`, `navStep`, `navPress` in drum.js.)
 
 ## For the merge: the tools come too (Greg, 2026-11-26)
 - When SNEAKERNET moves into NEON proper, some of its dev tools move with it:

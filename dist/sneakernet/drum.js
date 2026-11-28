@@ -20,6 +20,28 @@ SNK.KIND_BR = { skill: '[]', aug: '{}', term: '()' };
 SNK.alpha = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
 SNK.wrap = (s, w) => { const out = []; let line = ''; for (const word of String(s).split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
 
+// ---------- hover and keyboard focus, for THE DRUM and THE LOADOUT ----------
+// nav: { mouse: the cell under a mouse (none on a phone), focus: the focused button's cell }. A screen marks them after
+// it's drawn (navMark: hover a faint accent, as the mockup's; focus a stronger accent, gold being a pick's); Tab / Up / Down step the focus
+// through its buttons in reading order (navStep), Enter / Space press it (navPress). The buttons are drawn fresh each
+// frame, so the focus is a cell: a button that moves off it (THE DRUM turning) drops it.
+SNK.navNew = () => ({ mouse: null, focus: null });
+const navIn = (h, c) => !!c && c.x >= h.x && c.x < h.x + h.w && c.y >= h.y && c.y < h.y + h.h;
+const navAt = (hits, c) => c && [...hits].reverse().find(h => h.x === c.x && h.y === c.y);   // (the top one at a cell: as a tap)
+SNK.navMark = (nav, hits, fill) => {
+  const hv = [...hits].reverse().find(h => navIn(h, nav.mouse)); if (hv) fill(hv.x, hv.y, hv.w, hv.h, SNK.TREE_PAL.accent, 0.16);
+  const f = navAt(hits, nav.focus); if (f) fill(f.x, f.y, f.w, f.h, SNK.TREE_PAL.accent, 0.34); else nav.focus = null;   // (focus: a stronger accent; gold is a pick's)
+};
+SNK.navStep = (nav, hits, d) => {
+  const seen = new Set(), hs = [...hits].reverse().filter(h => { const k = h.x + ',' + h.y; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.y - b.y || a.x - b.x);
+  if (!hs.length) return null;
+  let i = nav.focus ? hs.findIndex(h => h.x === nav.focus.x && h.y === nav.focus.y) : -1;
+  i = i < 0 ? (d > 0 ? 0 : hs.length - 1) : (i + d + hs.length) % hs.length;
+  nav.focus = { x: hs[i].x, y: hs[i].y };
+  return hs[i];
+};
+SNK.navPress = (nav, hits) => { const f = navAt(hits, nav.focus); if (f) { f.fn(); return true; } return false; };
+
 SNK.makeDrum = (env) => {
   const P = SNK.TREE_PAL, W = 36, VY0 = 3, VH = 23, CARD_Y = 28, SEP = '- '.repeat(18).trim();
   const TREES = env.TREES, NT = TREES.length, TCOL = SNK.TREE_COLS.map(k => P[k]), alpha = SNK.alpha, wrap = SNK.wrap;
@@ -34,6 +56,7 @@ SNK.makeDrum = (env) => {
   const ownedIn = t => treeIds(t).filter(env.owns).length;
   const lvl2On = k => env.owns(TREES[k].L[2]) || env.owns(TREES[k].R[2]);   // (a row 3 buy in the tree: its tools at LVL 2)
   let sel = 'tree:0', msg = null, tab = 'skills';
+  const nav = SNK.navNew();   // (hover, keyboard focus)
   const o = { p: 0, tp: 0, d0: 0, cur: 0, dragging: false };
 
   // ---------- the sheet: cells, then shown (clr: a chip clears what's under it) ----------
@@ -244,6 +267,7 @@ SNK.makeDrum = (env) => {
     put(0, VY0 - 1, SEP, P.dim);
     midText(26, '◄  drag to turn  ►', P.dim, false);
     card(now);
+    SNK.navMark(nav, hits, (x, y, w, h, col, a) => bgs.push({ x, y, w, h, col, a }));
     // out to the frame: the backgrounds, then the cells
     for (const b of bgs) env.fill(b.x, b.y, b.w, b.h, b.col, b.a);
     for (const [key, c] of cells) { const [x, y] = key.split(',').map(Number); if (x >= 0 && x < W) env.put(x, y, c.ch, c.col, c.bold); }
@@ -256,7 +280,16 @@ SNK.makeDrum = (env) => {
     drag(dx) { o.p = o.d0 - dx / 20; o.tp = Math.round(o.p); },   // (20 cells of drag: one tree)
     dragEnd() { o.dragging = false; },
     wheel(d) { o.tp = Math.round(o.tp) + Math.sign(d); },
-    key(k) { if (k === 'ArrowLeft') o.tp = Math.round(o.tp) - 1; else if (k === 'ArrowRight') o.tp = Math.round(o.tp) + 1; else if (k === 'Escape') env.close(); else return false; return true; },
+    hover(c) { nav.mouse = c; },
+    // keys: Left / Right turn it; Tab, Up / Down step the focus through the buttons; Enter / Space press it; Esc: BACK
+    key(k, shift) {
+      if (k === 'ArrowLeft') o.tp = Math.round(o.tp) - 1; else if (k === 'ArrowRight') o.tp = Math.round(o.tp) + 1;
+      else if (k === 'Tab' || k === 'ArrowUp' || k === 'ArrowDown') SNK.navStep(nav, hits || [], k === 'ArrowUp' || (k === 'Tab' && shift) ? -1 : 1);
+      else if (k === 'Enter' || k === ' ') SNK.navPress(nav, hits || []);
+      else if (k === 'Escape') env.close(); else return false;
+      return true;
+    },
+    get focus() { return nav.focus; },
     // (for a check)
     get sel() { return sel; }, set sel(v) { sel = v; msg = null; }, get tab() { return tab; }, setTab, goTo, get tree() { return treeAt(o.tp); },
   };

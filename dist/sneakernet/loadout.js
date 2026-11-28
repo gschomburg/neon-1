@@ -32,6 +32,7 @@ SNK.makeLoadout = (env) => {
   const TABS = NT + 1, CU = NT;
   const lo = { tab: env.kit === 'CUSTOM' ? CU : Math.max(0, kitFor.indexOf(env.kit)), row: 0, t0: 0 };
   let hits, cells;
+  const nav = SNK.navNew();   // (hover, keyboard focus: sneakernet/drum.js)
   const put = (x, y, s, col, bold) => cells.push([x, y, String(s), col, bold]);
   const fills = [], fill = (x, y, w, h, col, a = 1) => fills.push([x, y, w, h, col, a]);
   const hit = (x, y, w, h, fn) => hits.push({ x, y, w, h, fn });
@@ -87,7 +88,7 @@ SNK.makeLoadout = (env) => {
       const [kind, key, n] = rowOf(t, r), sel = lo.row === r;
       if (sel) fill(0, y, W, 1, P.money, 0.12);
       put(1, y, kind === 'aug' ? 'AUG' : kind === 'tool' ? 'TOOL' : 'SKILLS', sel ? P.bright : P.mid, true);
-      hit(0, y, W, 1, () => { lo.row = r; });
+      hit(0, y, W, 1, () => { lo.row = r; }); hits[hits.length - 1].row = r;   // (row: focusing it shows its card)
       let s, col;
       if (kind === 'aug') { if (key === null) { s = '· custom only ·'; col = P.dim; } else if (key === '-') { s = '- none -'; col = P.mid; } else { s = '{' + nm(key) + '}'; col = TCOL[treeOf(key)] || P.text; } }
       else if (kind === 'tool') { if (!key) { s = '-'; col = P.dim; } else { const k = toolTree(key); s = '<' + env.ITEMS[key].name + '> x' + n; col = k < 0 ? P.text : TCOL[k]; } }
@@ -111,6 +112,7 @@ SNK.makeLoadout = (env) => {
     else if (kind === 'aug') { put(1, y0, 'AUG', P.bright, true); body(key === null ? 'a kit gives you one augment. CUSTOM takes two.' : env.ownedAugs().length ? 'no augment in this slot. step through the ones you own.' : 'no augments yet: buy one on THE DRUM (THE DECK).'); }
     else if (kind === 'tool' && key) { const it = env.ITEMS[key], k = toolTree(key); put(1, y0, it.name + ' x' + n, P.bright, true); tag(k < 0 ? ' EVERYONE ' : ' ' + TREES[k].name + ' ', k < 0 ? P.text : TCOL[k]); put(1, y0 + 1, 'TOOL', P.mid); body(env.itemDesc ? env.itemDesc(it) : it.desc); }
     else if (kind === 'skills') { put(1, y0, 'SKILLS', P.bright, true); put(1, y0 + 1, 'always on', P.mid); body(cu ? 'every skill you own is on in every run. buy more on THE DRUM.' : 'every skill you own, and for this run, on loan: ' + lends(t).map(nm).join(' and ') + '.'); }
+    SNK.navMark(nav, hits, fill);
     for (const f of fills) env.fill(...f);
     for (const c of cells) env.put(...c);
     return hits;
@@ -118,15 +120,18 @@ SNK.makeLoadout = (env) => {
   return {
     draw,
     tap(x, y) { const h = [...(hits || [])].reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h); if (h) { h.fn(); return true; } return false; },
-    key(k) {
+    hover(c) { nav.mouse = c; },
+    // keys: Tab, Up / Down step the focus through the buttons (a row's focus shows its card); Left / Right step a
+    // CUSTOM row (the focused one, or the one on the card), else change tabs; Enter / Space press it (none: dive in)
+    key(k, shift) {
       if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = k === 'ArrowLeft' ? -1 : 1; if (lo.tab === CU && lo.row < 4) step(lo.row, d); else { do lo.tab = (lo.tab + d + TABS) % TABS; while (lo.tab < NT && !kitFor[lo.tab]); lo.row = 0; } }
-      else if (k === 'ArrowUp' || k === 'ArrowDown') lo.row = (lo.row + (k === 'ArrowUp' ? 4 : 1)) % 5;
-      else if (k === 'Enter' || k === ' ') go();
+      else if (k === 'Tab' || k === 'ArrowUp' || k === 'ArrowDown') { const h = SNK.navStep(nav, hits || [], k === 'ArrowUp' || (k === 'Tab' && shift) ? -1 : 1); if (h && h.row != null) lo.row = h.row; else if (h && h.y >= 12 && h.y <= 20) lo.row = [12, 14, 16, 18, 20].indexOf(h.y); }
+      else if (k === 'Enter' || k === ' ') { if (!SNK.navPress(nav, hits || [])) go(); }
       else if (k === 'Escape') env.back();
       else return false;
       return true;
     },
     // (for a check)
-    get tab() { return lo.tab; }, set tab(v) { lo.tab = v; }, step, go, kitFor,
+    get tab() { return lo.tab; }, set tab(v) { lo.tab = v; }, get row() { return lo.row; }, get focus() { return nav.focus; }, step, go, kitFor,
   };
 };
