@@ -1231,6 +1231,12 @@ each, in this order: each one leans on the ones before it.
     root gets the root. Checked: `tools/checks/lab_check.js` (GRAPPLE's LVL 2 by its tree now; MED KIT +1, +2 with
     basic). Not yet: a + on a tool's name at LVL 2 (the tray's names are 7 at most: MED KIT+ is 8), the nine LVL 2
     ideas, the drum and the loadout screens (the merge's).
+  - **The LVL 2 ideas, Greg's take (2026-11-27):** all fine. BOX: pick up any box (yours or one you find: a found one
+    can't leave its room now) and fold it out again elsewhere. ROPE: climb back up it, a chute you carry, both ways
+    (strong: maybe one climb, or a turn or two to climb). CHARGE (it blows walls, CAMs and patrols in the 3x3 already;
+    no kit or CUSTOM has it yet): not a bigger blast but a **mine**: use it, or lay it where you stand and it goes off
+    when a patrol steps next to it. And a LVL 2 can just be more of a tool at the start, where bigger numbers aren't
+    much use.
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a

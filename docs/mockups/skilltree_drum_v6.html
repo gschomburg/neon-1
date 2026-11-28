@@ -523,8 +523,8 @@ const TOOLS = {   // [name, what it does, LVL 2]
 // LVL 2, one tree at a time (Greg, 2026-11-27): a row 3 buy in a tree gives LVL 2 to that tree's own tools, all of
 // them; no QUIET and LOUD sets across trees. The demo's has LVL 2 for only some; these are ideas for the rest.
 const LV2_IDEA = {
-  holo: 'lasts 16 turns, not 10.', box: 'fold it up, take it along.', bug: 'sees 12 round it, not 8.',
-  snare: 'holds 10 turns, not 6.', drill: 'through 8 of wall, not 5.', frag: 'a 5x5 blast, not 3x3.',
+  holo: 'lasts 16 turns, not 10.', box: 'pick up any box you find.', bug: 'sees 12 round it, not 8.',
+  snare: 'holds 10 turns, not 6.', drill: 'through 8 of wall, not 5.', frag: 'or lay it as a mine.',
   adren: 'lasts 8 turns, not 5.', rope: 'climb back up it.', lag: 'lasts 10 turns, not 6.',
 };
 for (const [key, s] of Object.entries(LV2_IDEA)) { TOOLS[key][2] = s; TOOLS[key][3] = true; }   // ([3]: only an idea yet)
