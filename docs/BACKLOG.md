@@ -710,6 +710,19 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
 - **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
   happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
   kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").
+  A first sound pass is in (2026-11-28: `sneakernet/sound.js`); Greg tunes it as he plays.
+- **SNEAKERNET after the merge, for later (Greg, 2026-11-28: "worth noting, we should address them later"):**
+  - A corp's sneak: the building in the corp's look; its tell hiding the payload's room; THE OLD BOARD showing every
+    corp's tell.
+  - A briefing for a first sneak without the training.
+  - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.
+  - The crew as cursors; the pick of 2.
+  - **On hold till Greg's tested (Greg, 2026-11-28):** the mods and chips (BACKDOOR, NO PROXY, CRASH) and the new
+    feats (hide in a box, more).
+  - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
+    LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
+- **The engine, for the next big add-on:** docs/notes/2026-11-28-big-addon-lessons.md (what the SNEAKERNET merge
+  taught: an input router, a mode contract, a core/game split, a lab page). Ideas, not picked yet.
 - **Effects on the beat** (the user, 2026-10-27): effects that land on the music's beat; subtle. (The beat clock is
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
