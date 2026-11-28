@@ -1041,6 +1041,18 @@ or how far. The training counts only for its own feat, as the game's practice ru
 - [ ] **Hide in a box:** the CARDBOARD BOX is in now, but this waits for the merge (below).
 - **Decided (Greg, 2026-11-26): no more feats till the merge.** Once SNEAKERNET is in NEON, add a few more (hide in a
   box among them).
+- [ ] **Escape feats, for the merge (Greg, 2026-11-27):** one for getting off THE ROOF, maybe an extra one for
+  jumping off it (a ROPE or GRAPPLE at LVL 2, off THE EDGE), and maybe more for the other ways out. Greg: Matrix
+  quotes would be funny for one or both ("free your mind", "he's beginning to believe", "I can only show you the
+  door"), and some of them should give titles. Claude's picks, to choose from:
+  - **NOBODY MAKES THE FIRST JUMP:** fall off THE ROOF (the run ends). A joke feat for the fall, so the jump has a
+    setup.
+  - **FREE YOUR MIND** (title THE ONE): jump off THE EDGE and get out.
+  - **BEGINNING TO BELIEVE:** jump off and get out, having fallen before (NOBODY MAKES THE FIRST JUMP first).
+  - **OFF THE ROOF** (or a quote): any way off THE ROOF, the hover too.
+  - **I CAN ONLY SHOW YOU THE DOOR:** out the way you came in (LEAVE), with the payload, nobody saw you.
+  - **FOLLOW THE WHITE RABBIT** (title WHITE RABBIT): down THE CHUTE into THE TRASH.
+  - Other titles to give out: RED PILL, OPERATOR.
 - [x] **PEOPLE MOVER:** ride belts 50 cells, all told.
 - [x] **The training:** READ THE RULES, title NEW_USER, for finishing EPISODE 1.
 
