@@ -104,6 +104,7 @@ function questGot(key) {
 }
 // The run ends: died with it, and it can drop again (more often for a while).
 function questRunEnd(run, win) {
+  if (run) fortyRunEnd(run);   // FORTY DOLLARS: a run with DIALUP on your crew (engine/forty.js)
   if (!run || win) return;
   for (const id of questsOn()) { const s = questStepInfo(id); if (s.carry && (run.loot || []).some(x => x.key === s.carry)) { questOf(id).lost = true; persist(); } }
 }
@@ -740,6 +741,11 @@ function questBoardLines(T, X) {
     T('');
     if (st.run || st.savedRun) X({ text: `seed: ${step.seed}`, col: C.rep, bold: true });
     else X({ gap: 2, row: [{ text: `seed: ${step.seed}`, col: C.rep }, { text: '[ PLAY IT ]', id: 'qplay', onTap: () => questPlaySeed(step.seed) }] });
+  }
+  if (step.snk) {   // a SNEAKERNET run the step plays (FORTY DOLLARS' EPISODE 1: engine/forty.js), off a corp
+    T('');
+    if (fortyCanDial()) X({ box: true, text: spacedOut('DIAL IN'), id: 'qdial', onTap: () => fortyDialIn(step), minW: 30 });
+    else T('[ DIAL IN ]: from the map, or off a run.', C.dim);
   }
   T('');
   info.steps.slice(0, at).forEach((s, i) => T(`x ${i + 1}. ${s.name}`, C.mid));   // the steps done

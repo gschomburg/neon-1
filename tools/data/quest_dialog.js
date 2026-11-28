@@ -12,6 +12,7 @@ const NAMES = { pops: 'POPS', d0g: 'd0g' };
 // Who says each call (default: POPS). The game picks the speaker in code: engine/quests.js queueCall('b0y', QUEST_LINES.raid)
 // and engine/heaven.js boyTrayHint (raidHint). Change both if a call's speaker changes.
 const CALL_WHO = { raid: 'B0Y', raidHint: 'B0Y', rootFine: 'A SHELL SOCKET', rootFirst: 'QUEST CARD', rootJoined: 'ROOT', rootShellHi: 'THE SHELL', rootPending: 'THE SHELL' };
+for (const k of Object.keys(QUEST_LINES)) if (k.startsWith('dialup')) CALL_WHO[k] = 'DIALUP';   // (FORTY DOLLARS: engine/forty.js queueCall('dialup', ...))
 const CALL_WHEN = {
   found: 'You pick up the DISC for the first time.',
   foundOld: 'You pick up the DISC again (you had one before).',
@@ -28,9 +29,19 @@ const CALL_WHEN = {
   rootJoined: 'ROOT joins, after the PAPERWORK scene.',
   rootShellHi: 'THE SHELL, the first time you open it after ROOT joins.',
   rootPending: 'THE SHELL, before ROOT joins.',
+  // FORTY DOLLARS (engine/forty.js)
+  dialupOwe: 'The end of your 3rd run with DIALUP on your crew: the quest starts.',
+  dialupNumber: 'You tap the number in the OFFICEVERSE ONLINE ad. Then the scene, dialtone.',
+  dialupSock: 'After the dialtone scene: EPISODE 1 opens.',
+  dialupEp1Done: 'You play EPISODE 1 through.',
+  dialupBanned: 'Banned at THE BBS (by a bot, or by SYSOP before the drop). You play the corp, +1 ICE a layer.',
+  dialupBannedSysop: 'Banned at THE BBS by SYSOP, after the envelope went in.',
+  dialupKept: 'Out of THE BBS by your door, the envelope still on you.',
+  dialupPaid: "Registered: after the corp's reward screen. Buttons: [ SEE IT ] (the scene) / [ LATER ].",
+  dialupDone: 'After the registered scene.',
 };
 // Which quest a call or a scene belongs to: ROOT's calls start with root; a scene by its title card's quest name.
-const callQuest = k => k.startsWith('root') ? 'root' : 'pops';
+const callQuest = k => k.startsWith('root') ? 'root' : k.startsWith('dialup') ? 'dialup' : 'pops';
 const sceneQuest = frames => { const t = frames.find(f => f.title); return (t && Object.keys(QUEST_INFO).find(id => QUEST_INFO[id].name === t.title[0])) || 'pops'; };
 const out = [];
 const P = s => out.push(s);

@@ -1625,7 +1625,10 @@ each, in this order: each one leans on the ones before it.
    the game); the dev menu has a row `[sneakernet] [training] [the BBS]`; its music is the game's, its own place in
    `MUSIC_FOR` (`sneakernet`: LOOK BEHIND YOU, a first pick for Greg to change), the level from `SNK.mood()`:
    sneaking 1, a patrol chasing 2, the ALARM (or the payload in hand) 3, the result 0, the ALERT meter as urgency.
-3. **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS.
+3. [x] **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS. Done (2026-11-28): `engine/forty.js` (how it
+   went: docs/FORTY_DOLLARS.md "Status"). SNEAKERNET runs for the game as a job: `SNK.start({ seed, job })`, its end
+   screen just `[ CONTINUE ]`, and the host's `done(result)` gets `SNK.result()` (win, banned, dropped, seen...);
+   `snkOpen(seed, job, onDone)` on the game's side.
 4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
    REP for your own door.
 5. **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like

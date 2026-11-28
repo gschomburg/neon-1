@@ -1,0 +1,104 @@
+// NeoN+1 engine/forty.js: DIALUP's crew quest, FORTY DOLLARS (docs/FORTY_DOLLARS.md), the way into SNEAKERNET. The
+// game's side only: SNEAKERNET itself (dist/sneakernet/, SNK) plays the training and THE BBS, opened through
+// engine/snk_host.js snkOpen with a job, and hands back how it went (SNK.result).
+// The steps (data/quests.js QUEST_INFO.dialup): number -> ep1 -> register -> done.
+//   It starts at the end of your 3rd run with DIALUP on your crew (save.fortyRuns counts them: questRunEnd).
+//   THE NUMBER: a secret ad (data/ads.js officeverse) comes up on the map while you carry DIALUP's CALL; tap its number.
+//   EPISODE 1: [ DIAL IN ] on THE BOARD > QUESTS (off a corp): the training. Played through, on to REGISTER.
+//   REGISTER: in a run, THE BBS (▼) marks a sector 1 corp (map.js addSector: fortyBbsMark). Its card has BREACH and
+//     SNEAK: SNEAK plays THE BBS (engine/run.js enterNode). Drop the envelope and get out: the corp counts as beaten (its
+//     reward screen), the quest's done. Banned: the corp itself, +1 ICE a layer (run.snkWary: engine/run.js corpPlan).
+//     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
+// Loads after engine/quests.js and engine/snk_host.js.
+'use strict';
+NEON_FILES.push(['engine/forty.js', 'v16.02']);
+
+const FORTY = { runs: 3, adOdds: 0.5 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point
+const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
+const fortyRealRun = run => !!(run && !run.tutorial && !st.mp && (!run.practice || EDITOR));
+
+// ---------------- The start: 3 runs with DIALUP on your crew ----------------
+// (engine/quests.js questRunEnd, at every run's end)
+function fortyRunEnd(run) {
+  if (!fortyRealRun(run) || fortyStep() || !hkCrewOn('dialup')) return;
+  save.fortyRuns = (save.fortyRuns || 0) + 1; persist();
+  if (save.fortyRuns < FORTY.runs) return;
+  const q = questOf('dialup'); q.news = true; persist();
+  setTimeout(() => { queueCall('dialup', QUEST_LINES.dialupOwe); questCard('dialup'); }, 1200);
+}
+
+// ---------------- THE NUMBER: the secret ad ----------------
+// A map chance point (engine/ads.js adBreak), on the step, carrying his CALL: the ad, now and then. It comes up with
+// SETTINGS > ads off too (it's the quest, as PH1SH's spam is).
+function fortyAdNow(where) {
+  const run = st.run;
+  return where === 'map' && fortyRealRun(run) && fortyStep() === 'number' && holds('call_dialup') && Math.random() < FORTY.adOdds;
+}
+// the number in it, tapped (engine/ads.js adTap: a line's quest)
+function fortyAdTap(what) {
+  if (what !== 'number' || fortyStep() !== 'number') return;
+  questNext('dialup', { card: false });   // (on to EPISODE 1 now: the calls and the scene only tell it)
+  queueCall('dialup', QUEST_LINES.dialupNumber, null, () => playScene('dialtone', () => queueCall('dialup', QUEST_LINES.dialupSock, null, () => questCard('dialup'))));
+}
+
+// ---------------- EPISODE 1: [ DIAL IN ] ----------------
+// THE BOARD > QUESTS, on a step with snk (engine/quests.js questBoardLines). Not mid-corp.
+const fortyCanDial = () => !(st.run && st.mode === 'play');
+function fortyDialIn(step) {
+  if (!fortyCanDial()) { Sound.deny(); return; }
+  Sound.ui();
+  snkOpen(step.snk, 'ep1', fortyEp1Done);
+}
+function fortyEp1Done(r) {
+  if (!r || !r.training || !r.win) return;
+  tally('snkEp1');   // (THE RECORD)
+  if (fortyStep() !== 'ep1') return;
+  questNext('dialup', { card: false });
+  setTimeout(() => queueCall('dialup', QUEST_LINES.dialupEp1Done, null, () => questCard('dialup')), 500);
+}
+
+// ---------------- REGISTER: THE BBS on the map ----------------
+// A new map's sector 1 (engine/map.js addSector), on the step: one of its corps gets THE BBS, picked by the seed. Not on
+// a test or quest seed, not in multiplayer (every player's map is the same).
+function fortyBbsMark(nodes, seed) {
+  if (fortyStep() !== 'register' || st.mp || testSeed(seed) || questSeed(seed)) return;
+  const pool = Object.values(nodes).filter(n => n.sector === 0 && n.type === 'corp' && n.step >= 1).sort((a, b) => a.step - b.step || a.lane - b.lane);
+  if (pool.length) pickR(pool, rngFor(seed, 'bbs')).bbs = true;
+}
+// THE BBS is open here: on the step, not been in, not tried this run
+const fortyBbsHere = n => !!(n && n.bbs && st.run && fortyStep() === 'register' && !st.run.visited.includes(n.id) && !(st.run.bbsTried || []).includes(n.id));
+// SNEAK (the node's card: engine/mapview.js): engine/run.js enterNode(node, false, false, true) does the moving in, then this
+function fortySneak(node) {
+  const run = st.run;
+  (run.bbsTried = run.bbsTried || []).push(node.id); saveRun();
+  if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r))) startCorp(node);
+}
+function fortyBbsDone(node, r) {
+  const run = st.run;
+  if (!run) return;
+  if (r && r.bbs && r.win && r.dropped) return fortyRegistered(node, !r.seen);
+  // not done: the corp itself (banned: they're awake, +1 ICE a layer)
+  if (r && r.banned) (run.snkWary = run.snkWary || []).push(node.id);
+  const lines = !r || !r.over ? null : r.banned ? (r.sysop && r.dropped ? QUEST_LINES.dialupBannedSysop : QUEST_LINES.dialupBanned) : QUEST_LINES.dialupKept;
+  saveRun();
+  startCorp(node);
+  if (lines) setTimeout(() => queueCall('dialup', lines), 900);
+}
+// Registered: the rewards now (so a closed game keeps them), the corp beaten (its reward screen), then DIALUP's call
+// and the scene (nobody saw you: registered; a CAM or a bot did: registeredSeen).
+function fortyRegistered(node, ghost) {
+  const q = questOf('dialup'); q.ghost = ghost;
+  questStep('dialup', 'done');
+  save.legacy = save.legacy || {}; save.legacy.crew2_dialup = 1;   // DIALUP LVL 2 (engine/hackers.js hkLvl2)
+  save.snkOpen = true;   // DIALUP's client, registered: SNEAKERNET in your runs (docs/SNEAKERNET.md "The merge plan" step 4)
+  persist();
+  fortyCorpWon(node);
+  const scene = ghost ? 'registered' : 'registeredSeen', after = () => queueCall('dialup', QUEST_LINES.dialupDone, null, () => questCard('dialup'));
+  setTimeout(() => queueCall('dialup', QUEST_LINES.dialupPaid, { text: '[ SEE IT ]', onTap: () => playScene(scene, after) }, after), 600);
+}
+// The corp counts as beaten, as if breached: a corp with no layers played (engine/run.js finishCorp: the record, the
+// corp's reward screen). No boss, so none of a boss's own on-clear.
+function fortyCorpWon(node) {
+  st.corp = { def: corpDef(node.corp), node, tier: node.tier, idx: 0, counts: [0], hasBoss: false, sector: node.sector || 0, snk: true };
+  finishCorp();
+}

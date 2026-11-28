@@ -16,15 +16,18 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   canvas: cv, layout: () => L, font: bold => `${bold ? DRAW_FONT.bold : DRAW_FONT.weight} ${L.fs * DRAW_FONT.scale}px ${DRAW_FONT.family}`,
   blocked: () => menuCover() || !!overlayTop() });
 const snkPaint = () => SNK.paint(g);
-// open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). For now from the dev menu only.
-function snkOpen(seed) {
-  if (typeof SNK === 'undefined' || !SNK.boot) return;
+// open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:
+// engine/forty.js), with onDone(result) when it closes (SNK.result: win, banned, dropped...). No job: the dev menu's.
+let snkDone = null;
+function snkOpen(seed, job = null, onDone = null) {
+  if (typeof SNK === 'undefined' || !SNK.boot) return false;
   if (!SNK.booted) SNK.boot(snkHost());
-  st.snk = true;
-  SNK.start({ seed });
+  st.snk = true; snkDone = onDone;
+  SNK.start({ seed, job });
+  return true;
 }
 // Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,
 // ?snk=BBS: the set runs; ?snk=1: a new seed), once the game has booted
 addEventListener('load', () => { const q = new URLSearchParams(location.search).get('snk'); if (q) setTimeout(() => snkOpen(q === '1' ? undefined : q), 600); });
 // it closed: the game's keys back, and its palette (SNEAKERNET may have changed it)
-function snkClosed() { st.snk = false; refreshPalette(); }
+function snkClosed(result) { st.snk = false; refreshPalette(); const d = snkDone; snkDone = null; if (d) d(result); }

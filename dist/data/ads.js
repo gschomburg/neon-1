@@ -465,6 +465,29 @@ const ADS = {
   },
   // ---- 2026-11-25 (Greg): the world's tech. OFFICEVERSE is SYSOP's 1994 walk-round office (docs/SNEAKERNET.md); its
   // rivals sell the upgrade. And the deck and the chips (docs/DECK.md) get ads of their own.
+  // OFFICEVERSE ONLINE: FORTY DOLLARS' THE NUMBER (docs/FORTY_DOLLARS.md; engine/forty.js). secret: never at random; it
+  // comes up while you carry DIALUP's CALL on the step. quest: tapping that line is the quest's (its number).
+  officeverse: {
+    name: 'OFFICEVERSE ONLINE', secret: true,
+    screens: [[
+      { t: '*** OFFICEVERSE ONLINE ***', c: 'money', x: 'c', b: true },
+      { t: 'the office of the future!', c: 'text', x: 'c' },
+      { t: '' },
+      { t: '  ____________________  ', c: 'mid', x: 'c' },
+      { t: ' |  _   _   _   _   _ | ', c: 'mid', x: 'c' },
+      { t: ' | |_| |_| |@| |_| |_|| ', c: 'accent', x: 'c' },
+      { t: ' |____________________| ', c: 'mid', x: 'c' },
+      { t: '' },
+      { t: 'walk to work. from home.', c: 'text', x: 'c' },
+      { t: '2400 baud. 3D. in COLOR.', c: 'text', x: 'c' },
+      { t: '' },
+      { t: 'call today:', c: 'dim', x: 'c' },
+      { t: '(212) 555-0194', c: 'bright', x: 'c', b: true, quest: 'number' },
+      { t: '' },
+      { t: 'shareware. $40 to register.', c: 'dim', x: 'c' },
+      { t: '(c) 1994 SYSOP SOFTWARE', c: 'dim', x: 'c' },
+    ]],
+  },
   // CUBICLE 95: OFFICEVERSE is the old world.
   cubicle95: {
     name: 'CUBICLE 95',

@@ -1,7 +1,23 @@
 # FORTY DOLLARS: DIALUP's quest, and the way into SNEAKERNET
 
-**Status:** a design draft (Claude, 2026-11-24, from Greg's calls the same day). Nothing is in the game. Text outlines
-only; once it's built, the words move to `dist/data/quests.js` and show up in QUEST_DIALOG.md, which is generated.
+**Status:** in the game (2026-11-28, the merge's step 3): `dist/engine/forty.js` runs it, the words are in
+`dist/data/quests.js` (QUEST_INFO.dialup, the `dialup...` calls, the scenes `dialtone`, `registered`, `registeredSeen`)
+and show up in QUEST_DIALOG.md, which is generated. The ad is `officeverse` in `dist/data/ads.js`. Checked:
+`tools/checks/tests/forty.js`. To try it: the dev menu's `[40 dollars: ...]` sets the step (REGISTER: THE BBS is on the
+next run's map). The design draft below (Claude, 2026-11-24) is what it was built from; how it was built, where it
+differs:
+- **The start:** the end of your 3rd run with DIALUP on your crew (the decided trigger). DIALUP's first call is
+  rewritten for it (there's no SYSOP beat any more).
+- **THE NUMBER:** the ad comes up at a map chance point, half the time, while you carry DIALUP's CALL (ads off too, as
+  PH1SH's). Tap the number: DIALUP, the scene `dialtone`, DIALUP again, then EPISODE 1.
+- **EPISODE 1:** `[ DIAL IN ]` on THE BOARD > QUESTS, any time but mid-corp. It plays the training; a play through
+  moves you on. The step after the quest keeps the button, to replay it.
+- **THE BBS:** a `▼` by one sector 1 corp. Its card has `[ BREACH ]` and `[ SNEAK ]` side by side (as PIER PASS).
+  SNEAK plays THE BBS. Registered: the corp counts as beaten (its reward screen), then DIALUP's call and the scene
+  (nobody saw you: `registered`; seen: `registeredSeen`). Banned: the corp, +1 ICE a layer. Out with the envelope: the
+  corp as it is. One try a run; it's back next run.
+- **The rewards:** DIALUP LVL 2, and `save.snkOpen` (SNEAKERNET nodes, the merge's step 4). Not yet: SYSOP's post THE
+  OLD BOARD, the deck's kit band (step 5), a new account name each ban (NEW_USER2...), the scenes' art (asXii).
 **To test (Greg, 2026-11-25), in the SNEAKERNET demo** (`dist/lab/sneakernet.html`, its own thing, plain web dialogs):
 - **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
   - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on

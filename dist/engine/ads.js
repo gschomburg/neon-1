@@ -21,6 +21,7 @@ const adsOn = () => save.ads !== false && !!st.run && !st.mp && !EDITOR;
 // together. Returns a promise that settles when the ad (if any) is closed.
 function adBreak(where) {
   const run = st.run;
+  if (typeof fortyAdNow === 'function' && fortyAdNow(where)) { run.adGap = 0; return showAd('officeverse'); }   // FORTY DOLLARS' number (engine/forty.js): ads off too
   if (!adsOn() || !run.corps || run.tutorial) return Promise.resolve();
   run.adGap = (run.adGap || 0) + 1;
   const c = st.corp;
@@ -29,7 +30,7 @@ function adBreak(where) {
   if (run.adGap <= (adware ? 1 : AD_CFG.gap) || Math.random() >= AD_CFG.chance * (adware ? 2 : 1)) return Promise.resolve();
   if (c) c.adShown = true;
   run.adGap = 0;
-  const keys = Object.keys(ADS).filter(k => k !== run.lastAd);
+  const keys = Object.keys(ADS).filter(k => k !== run.lastAd && !ADS[k].secret);   // (secret: a quest's, never at random)
   return showAd(pickR(keys.length ? keys : Object.keys(ADS), Math.random));
 }
 function showAd(key) {
@@ -67,6 +68,7 @@ function adTap(h, now) {
     if (chipOn('AD0') && st.run) { heal(1); closeAd('> ADWARE: thanks for clicking. you feel better.'); return; }
     return closeAd(h.msg);
   }
+  if (h.kind === 'adq') { closeAd(); return fortyAdTap(h.quest); }   // a quest's line (FORTY DOLLARS' number: engine/forty.js)
   if (h.kind === 'adbox') { if (!adTurn()) setMsg('> nice try.', C.dim); }
 }
 function adKey(k, now) {
@@ -90,7 +92,7 @@ function adRows(screen, sinceScreen) {
     });
     t = t.slice(0, ADS_W);
     const x = ln.x === 'c' ? Math.floor((ADS_W - t.length) / 2) : (ln.x || 0);
-    return { s: (' '.repeat(x) + t).padEnd(ADS_W).slice(0, ADS_W), col: C[ln.c || 'text'] || C.text, inv: !!ln.inv, b: !!ln.b, btn: ln.btn, x, len: t.length };
+    return { s: (' '.repeat(x) + t).padEnd(ADS_W).slice(0, ADS_W), col: C[ln.c || 'text'] || C.text, inv: !!ln.inv, b: !!ln.b, btn: ln.btn, quest: ln.quest, x, len: t.length };
   });
 }
 
@@ -123,6 +125,7 @@ function buildAd(ctx, now) {
       if (ln.inv) { bg(x + ln.x, y, ln.len, ln.col, 1); put(x, y, ln.s, C.bg, 'hud', true); }
       else put(x, y, ln.s, ln.col, 'hud', ln.b);
       if (ln.btn) addHit(x + ln.x, y, ln.len, 1, { kind: 'adbtn', msg: ln.btn });
+      else if (ln.quest) addHit(x + ln.x, y, ln.len, 1, { kind: 'adq', quest: ln.quest });   // (a quest's line: data/ads.js quest)
       continue;
     }
     // spin-turn: each cell flips once its ripple reaches it (left to right, top to bottom)

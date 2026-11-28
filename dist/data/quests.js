@@ -62,6 +62,17 @@ const QUEST_INFO = {
       { key: 'done', name: 'MOVED IN', goal: 'ROOT is on your crew. THE SHELL is open: press ` (or tap [ SHELL ] in the pause menu).' },
     ],
   },
+  // DIALUP's crew quest, FORTY DOLLARS (docs/FORTY_DOLLARS.md): the way into SNEAKERNET. It starts at the end of your 3rd
+  // run with DIALUP on your crew (engine/forty.js). snk: a SNEAKERNET run this step plays ([ DIAL IN ] on THE BOARD).
+  dialup: {
+    name: 'FORTY DOLLARS', from: 'DIALUP',
+    steps: [
+      { key: 'number', name: 'THE NUMBER', goal: "DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number." },
+      { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time." },
+      { key: 'register', name: 'REGISTER', goal: "next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you." },
+      { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
+    ],
+  },
 };
 
 const QUEST_LINES = {
@@ -115,6 +126,30 @@ const QUEST_LINES = {
   rootShellHi: ['ROOT: oh. you found the door.', 'ROOT: help lists what you know. you know very little.'],
   // THE SHELL before ROOT: no shell yet (engine/shell.js)
   rootPending: 'paperwork pending.',
+  // ---- DIALUP: FORTY DOLLARS (engine/forty.js; docs/FORTY_DOLLARS.md "Calls") ----
+  // the end of your 3rd run with him on your crew: the quest starts (his CALL: data/mods.js call_dialup)
+  dialupOwe: ['...hold the line. you got a minute?', "there's a board i used to call. SYSOP's. 1994.", 'i owe him forty bucks. long story.',
+    'i need his number. an old one. keep my CALL in your gear and keep your eyes on the ads.'],
+  // you tap the number in the ad (then the scene: dialtone)
+  dialupNumber: ["that's it. that's his board.", "...it's still up. of course it's still up."],
+  // after the scene: EPISODE 1 opens up
+  dialupSock: ["he'd ban me the second i logged in. so you're not me. you're NEW_USER.",
+    "that's a sock puppet. a fake account. if they catch it, they ban it. not you. never you.",
+    'start with the free episode. learn the rules. he loves it when people read the rules.', "it's on THE BOARD, under QUESTS: [ DIAL IN ]."],
+  // EPISODE 1 played through
+  dialupEp1Done: ['not bad for a new user.', "now the real board. next run, i'll put it on your map. you'll be carrying the forty. plus interest.",
+    "in, drop it on his desk, out. he can't know it was me."],
+  // banned at THE BBS (by a bot, or SYSOP before the drop): the corp, the old way, and they know you're coming
+  dialupBanned: ['...banned. yeah. he\'s quick with that.', "go play the corp the old way. they're awake now: more ICE.", "i'll make you a new account for next time."],
+  // banned by SYSOP after the drop
+  dialupBannedSysop: ["he cashed it, didn't he.", "...he'll think it's a trick now. we go again next run."],
+  // out by your door with the envelope still on you
+  dialupKept: ["...you didn't drop it?", 'go play the corp the old way. we go again next run.'],
+  // registered: then the scene (registered, or registeredSeen)
+  dialupPaid: ['...you did it.', 'come see.'],
+  // after the scene: the rewards
+  dialupDone: ['the client says REGISTERED now. thirty years.', "his OFFICEVERSE is still wired into half the corps out there. i can dial into any of 'em now.",
+    "and i'm faster. connects in 4s. don't tell anyone."],
 };
 // PH1SH's spam ads (ROOT's quest: engine/ads.js phishShow), in turn: the first one you see is the stowaway. Lines fit 30.
 // from: the sender; head: the shouting line; lines: the pitch (the letter shows under it); bait: the button's words.
@@ -324,5 +359,35 @@ const QUEST_SCENES = {
     { who: 'root', text: "that PH1SH has been trying to evict me for weeks. he's not a pest control company. he's a pest." },
     { text: 'something on the bench clicks into place. a prompt blinks: root@neon:~$', mood: { levels: [1, 2], stages: 'AB' } },
     { who: 'root', text: "i'm on your crew now. you're welcome. press ` and we'll talk." },
+  ],
+  // ---- FORTY DOLLARS (docs/FORTY_DOLLARS.md "Cutscenes"): text for now; the art is asXii work for later ----
+  // THE NUMBER: the dial-up, then SYSOP's title page
+  dialtone: [
+    { title: ['FORTY DOLLARS', 'step 1: THE NUMBER'], mood: { levels: [0], stages: 'A' } },
+    { text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
+    { text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
+    { art: ['OFFICEVERSE v1.4  (c) 1994 SYSOP', 'THE OFFICE OF THE FUTURE', '-- UNREGISTERED --', 'day 11,315 of 30', 'PRESS ANY KEY'], text: 'the screen paints in, a line at a time.' },
+    { who: 'dialup', text: 'day eleven thousand. he never put a hard stop in it. soft touch.' },
+    { who: 'dialup', text: "...don't tell him i said that." },
+  ],
+  // REGISTERED, nobody saw you
+  registered: [
+    { title: ['FORTY DOLLARS', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
+    { text: "SYSOP's office, empty. the envelope in the tray. a chair turns." },
+    { who: 'sysop', text: '...' },
+    { text: 'he opens it. forty dollars, and a note: "interest."' },
+    { who: 'sysop', text: 'who left this.' },
+    { art: ['OFFICEVERSE v1.4  (c) 1994 SYSOP', '-- REGISTERED TO: NEW_USER --'], text: "DIALUP's screen. the nag line flickers, and changes." },
+    { who: 'dialup', text: '...good.' },
+  ],
+  // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
+  registeredSeen: [
+    { title: ['FORTY DOLLARS', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
+    { text: 'the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
+    { who: 'sysop', text: 'NEW_USER. joined today. no posts.' },
+    { who: 'sysop', text: '...DIALUP.' },
+    { text: 'THE BOARD, a new post, from SYSOP:' },
+    { who: 'sysop', text: 'paid in full. still banned.' },
+    { who: 'dialup', text: '...fair.' },
   ],
 };

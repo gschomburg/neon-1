@@ -248,7 +248,13 @@ function devMenuLines() {
       { text: '[sneakernet]', id: 'snk', onTap: snk() },
       { text: '[training]', id: 'snktr', onTap: snk('TRAINING') },
       { text: '[the BBS]', id: 'snkbbs', onTap: snk('BBS') },
-    ] }); }
+    ] });
+    // FORTY DOLLARS (engine/forty.js): set its step (none -> each step in turn). REGISTER shows THE BBS on the next run's map.
+    const fs = [null, ...QUEST_INFO.dialup.steps.map(s => s.key)], cur = fortyStep();
+    lines.push({ row: [{ text: `[40 dollars: ${cur || 'off'}]`, id: 'snk40', onTap: () => {
+      const nx = fs[(fs.indexOf(cur) + 1) % fs.length];
+      save.quests = save.quests || {}; if (nx) { questOf('dialup').step = nx; save.quests.dialup.news = true; } else delete save.quests.dialup;
+      save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } }] }); }
   B('[ clear this sector ]', 'sclr', cheat(() => {
     const omni = `${SECTOR_STEPS * (run.sector + 1)}:1`;
     run.at = omni; if (!run.visited.includes(omni)) run.visited.push(omni);

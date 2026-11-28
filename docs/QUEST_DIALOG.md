@@ -323,3 +323,123 @@ From ROOT.
 - from **PRIZE CENTER**: **YOU WON!!!** a FREE exotic mod. just verify this letter: [ CLAIM ] / [ close ]
 - from **ACCOUNT TEAM**: **VERIFY YOUR ACCOUNT** odd activity on your bench. confirm this one: [ LOG IN ] / [ close ]
 - from **h0t_s1ngl3s**: **HOT SINGLES** in your sector want to meet this letter. [ CHAT ] / [ close ]
+
+## FORTY DOLLARS
+
+From DIALUP.
+
+### Steps
+
+1. **THE NUMBER**: DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number.
+2. **EPISODE 1**: you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time.
+3. **REGISTER**: next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you.
+4. **REGISTERED**: SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again.
+
+### Calls
+
+**dialupOwe**: The end of your 3rd run with DIALUP on your crew: the quest starts.
+
+> **DIALUP:** ...hold the line. you got a minute?  
+> **DIALUP:** there's a board i used to call. SYSOP's. 1994.  
+> **DIALUP:** i owe him forty bucks. long story.  
+> **DIALUP:** i need his number. an old one. keep my CALL in your gear and keep your eyes on the ads.  
+
+**dialupNumber**: You tap the number in the OFFICEVERSE ONLINE ad. Then the scene, dialtone.
+
+> **DIALUP:** that's it. that's his board.  
+> **DIALUP:** ...it's still up. of course it's still up.  
+
+**dialupSock**: After the dialtone scene: EPISODE 1 opens.
+
+> **DIALUP:** he'd ban me the second i logged in. so you're not me. you're NEW_USER.  
+> **DIALUP:** that's a sock puppet. a fake account. if they catch it, they ban it. not you. never you.  
+> **DIALUP:** start with the free episode. learn the rules. he loves it when people read the rules.  
+> **DIALUP:** it's on THE BOARD, under QUESTS: [ DIAL IN ].  
+
+**dialupEp1Done**: You play EPISODE 1 through.
+
+> **DIALUP:** not bad for a new user.  
+> **DIALUP:** now the real board. next run, i'll put it on your map. you'll be carrying the forty. plus interest.  
+> **DIALUP:** in, drop it on his desk, out. he can't know it was me.  
+
+**dialupBanned**: Banned at THE BBS (by a bot, or by SYSOP before the drop). You play the corp, +1 ICE a layer.
+
+> **DIALUP:** ...banned. yeah. he's quick with that.  
+> **DIALUP:** go play the corp the old way. they're awake now: more ICE.  
+> **DIALUP:** i'll make you a new account for next time.  
+
+**dialupBannedSysop**: Banned at THE BBS by SYSOP, after the envelope went in.
+
+> **DIALUP:** he cashed it, didn't he.  
+> **DIALUP:** ...he'll think it's a trick now. we go again next run.  
+
+**dialupKept**: Out of THE BBS by your door, the envelope still on you.
+
+> **DIALUP:** ...you didn't drop it?  
+> **DIALUP:** go play the corp the old way. we go again next run.  
+
+**dialupPaid**: Registered: after the corp's reward screen. Buttons: [ SEE IT ] (the scene) / [ LATER ].
+
+> **DIALUP:** ...you did it.  
+> **DIALUP:** come see.  
+
+**dialupDone**: After the registered scene.
+
+> **DIALUP:** the client says REGISTERED now. thirty years.  
+> **DIALUP:** his OFFICEVERSE is still wired into half the corps out there. i can dial into any of 'em now.  
+> **DIALUP:** and i'm faster. connects in 4s. don't tell anyone.  
+
+### Scenes
+
+#### FORTY DOLLARS: step 1: THE NUMBER (`dialtone`)
+
+*a phone off the hook. a dial tone. ten beeps. a ring. two. three.*
+
+*then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.*
+
+```
+OFFICEVERSE v1.4  (c) 1994 SYSOP
+THE OFFICE OF THE FUTURE
+-- UNREGISTERED --
+day 11,315 of 30
+PRESS ANY KEY
+```
+
+*the screen paints in, a line at a time.*
+
+**DIALUP:** day eleven thousand. he never put a hard stop in it. soft touch.
+
+**DIALUP:** ...don't tell him i said that.
+
+#### FORTY DOLLARS: REGISTERED (`registered`)
+
+*SYSOP's office, empty. the envelope in the tray. a chair turns.*
+
+**SYSOP:** ...
+
+*he opens it. forty dollars, and a note: "interest."*
+
+**SYSOP:** who left this.
+
+```
+OFFICEVERSE v1.4  (c) 1994 SYSOP
+-- REGISTERED TO: NEW_USER --
+```
+
+*DIALUP's screen. the nag line flickers, and changes.*
+
+**DIALUP:** ...good.
+
+#### FORTY DOLLARS: PAID IN FULL (`registeredSeen`)
+
+*the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
+
+**SYSOP:** NEW_USER. joined today. no posts.
+
+**SYSOP:** ...DIALUP.
+
+*THE BOARD, a new post, from SYSOP:*
+
+**SYSOP:** paid in full. still banned.
+
+**DIALUP:** ...fair.

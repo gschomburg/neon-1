@@ -576,7 +576,7 @@ function trainingCaught(why) {
 }
 // THE BBS: SYSOP saw you (or you walked into him), or your INT ran out. Banned.
 function banned(line) {
-  S.over = { win: false, head: 'B A N N E D', lines: [line, 'SYSOP: "banned."', 'DIALUP: "i\'ll make a new one."'] };   // (3 lines, 32 wide: leave())
+  S.over = { win: false, head: 'B A N N E D', sysop: /SYSOP/.test(line), lines: [line, 'SYSOP: "banned."', 'DIALUP: "i\'ll make a new one."'] };   // (3 lines, 32 wide: leave(). sysop: SNK.result)
 }
 
 // ---------- F2, F3: from the seed ----------
@@ -3463,7 +3463,7 @@ function drawFrame() {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const f = F();
   // header and HUD (rows 0-4)
-  put(0, 0, 'NeoN+1', C.accent, true); btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed())); if (!['swipe', 'stick'].includes(UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
+  put(0, 0, 'NeoN+1', C.accent, true); if (!SNK.job) btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed()));   // (a quest's job: this run, no other) if (!['swipe', 'stick'].includes(UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
   rule(1);
   put(0, 2, S.onRoof ? 'RF   ' : `F${S.fi + 1}/${S.floors.length} `, C.text); const nk = Math.min(1, (now - S.floorT) / DECRYPT_MS);   // (the game's DECRYPT, engine/fx.js: the name comes clear)
   put(5, 2, nk < 1 ? GAME.FX.decrypt(f.name, nk, S.fi, now, true) : f.name, C.bright, true);
@@ -3671,8 +3671,11 @@ function drawFrame() {
     const y0 = MAP_Y + 8, hd = S.over.head, hk = Math.min(1, (now - S.over.t0) / (DECRYPT_MS * 1.5));
     put(Math.floor((SW - hd.length) / 2), y0, hk < 1 ? GAME.FX.decrypt(hd, hk, 9, now, true) : hd, S.over.win ? C.money : S.over.head.startsWith('T R A') ? C.danger : C.accent, true);
     S.over.lines.forEach((l, i) => { const w = wrap(l, 32); w.forEach((s, j) => put(Math.floor((SW - s.length) / 2), y0 + 2 + i * 2 + j, s, C.text)); });
-    btn(9, y0 + 8, '[ SAME SEED ]', 'again', () => newRun(S.seed)); btn(9, y0 + 10, '[ NEW  SEED ]', 'again2', () => newRun(newSeed()));
-    if (GAME.done) btn(9, y0 + 12, '[ BACK  OUT ]', 'leave', () => SNK.stop());   // (in the game: back to NEON)
+    if (SNK.job) btn(9, y0 + 8, '[ CONTINUE  ]', 'leave', () => SNK.stop());   // (a job from the game, a quest's: one go, then back with the result)
+    else {
+      btn(9, y0 + 8, '[ SAME SEED ]', 'again', () => newRun(S.seed)); btn(9, y0 + 10, '[ NEW  SEED ]', 'again2', () => newRun(newSeed()));
+      if (GAME.done) btn(9, y0 + 12, '[ BACK  OUT ]', 'leave', () => SNK.stop());   // (in the game: back to NEON)
+    }
   }
   // a finger on the trackpad, or the stick's ring and knob
   if (G && G.cx != null && ((u === 'track' && G.pad) || u === 'stick')) {
@@ -4245,10 +4248,18 @@ addEventListener('resize', devPlace);
 
 // start and stop (the merge, step 2): start shows SNEAKERNET (its own root, over the page) and starts a run (opts.seed,
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
-SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase()); if (document.fonts) document.fonts.ready.then(draw); };
+// opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
+// result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
+SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase()); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
-SNK.stop = () => { if (!SNK.on) return; SNK.on = false; ROOT.hidden = true; if (GAME.done) GAME.done(); };
+SNK.stop = () => { if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
+// SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
+// partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE
+// BBS: the envelope's in the tray); seen (times you were seen); training, bbs (the set runs).
+SNK.result = () => { if (!S) return null; const o = S.over;
+  return { seed: S.seed, over: !!o, win: !!(o && o.win), banned: !!(o && o.head === 'B A N N E D'), sysop: !!(o && o.sysop), dropped: !!S.dropped,
+    seen: S.alerts || 0, turns: S.turn, training: !!S.training, bbs: !!S.bbs }; };
 // SNK.mood(): how tense the run is, for the host's music (engine/boot.js musicState): heat 0..1 (the ALERT meter), chase
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
