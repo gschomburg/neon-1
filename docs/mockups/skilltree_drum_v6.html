@@ -62,9 +62,10 @@ p { margin: 0 0 8px; max-width: 95ch; }
   then LVL 2 for all of them at once (a buy on the tree's last row); each tool's card says what its LVL 2 does. (FLARE, NOISE and MED KIT aren't here: everyone has them.) Lit: you have it.
   Tap one for the card. <b>Tap a tree's icon</b> (on SKILLS) for what the tree is about and its tools.</p>
 </div>
-<div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
+<div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button><button type="button" id="b-all">OWN EVERYTHING</button></div>
 <div class="row">
   <div class="opt"><h2>THE DRUM <span>(turned round)</span></h2><p>Root at the top, under the list it came from; capstone at the bottom.</p><div class="phone" id="pa"><canvas></canvas></div></div>
+  <div class="opt"><h2>THE LOADOUT <span>(the start of a run)</span></h2><p>Five kits, one per tree, and CUSTOM. A kit: 1 augment, 2 skills it lends you, 2 tools. CUSTOM: 2 augments you own, 2 tools you have, every skill you own. <b>[  <div class="opt"><h2>THE ICONSlt;] [  <div class="opt"><h2>THE ICONSgt;]</b> step a CUSTOM slot; tap a row for its card. Same save as the drum: buy on it, and CUSTOM has more.</p><div class="phone" id="pl"><canvas></canvas></div></div>
   <div class="opt"><h2>THE ICONS <span>(3 by 3, and one character far off)</span></h2><p>3 by 3, in the middle of the tree. Each shrinks to a character with its outline as its face turns off. Click one to put it on the drum.</p><div id="glyphs"></div></div>
 </div>
 <script>
@@ -625,6 +626,89 @@ phone('pa', (a, now, P) => {
   onDrag: (dx) => { o.p = o.d0 - dx / 20; o.tp = Math.round(o.p); },   // (20 cells of drag: one tree)
   onWheel: (dx, dy) => { o.tp = Math.round(o.tp) + Math.sign(dx || dy); },
 });
+
+// ---------- THE LOADOUT (the start of a run) ----------
+// Sub-tabs: a kit for each tree, then CUSTOM. Each shows the same rows: AUG, AUG, TOOL, TOOL, SKILLS. A kit has one
+// augment (its second AUG row dim: CUSTOM only), lends you two skills, and gives two tools; CUSTOM's rows step
+// through what you own ([<] [>]). The card shows the row you touched. The kits: dist/lab/sneakernet.html NK1-NK5.
+const STACK = { smoke: 2, uniform: 2, holo: 2, box: 2, cloak: 1, flea: 2, bug: 2, jammer: 3, snare: 2, emp: 1, darts: 3, blinder: 2, drill: 2, adren: 2, grapple: 2, rope: 1, lag: 1, flare: 2, noise: 3, medkit: 1 };
+const KIT_DEF = [
+  { name: 'GHOST', aug: 'shadow', lend: ['lowpro', 'loop'], gear: [['uniform', 2], ['smoke', 2]], about: 'slip through unseen: SHADOW, and two of HIDDEN\'s skills on loan.' },
+  { name: 'SPOTTER', aug: 'tagged', lend: ['echo', 'ears'], gear: [['flea', 2], ['flare', 2]], about: 'see it all coming: TAGGED, and two of ECHO\'s skills on loan.' },
+  { name: 'HACKER', aug: 'glitch', lend: ['tsec', 'root'], gear: [['jammer', 3], ['flare', 2]], about: 'work the TERMINALs: GLITCH, and two of HACK\'s on loan.' },
+  { name: 'BRUTE', aug: 'turncoat', lend: ['hh1', 'hh2'], gear: [['darts', 3], ['medkit', 1]], about: 'go through them: TURNCOAT, and two of TOUGH\'s skills on loan.' },
+  { name: 'RUNNER', aug: 'sprinter', lend: ['headstart', 'kneepads'], gear: [['noise', 3], ['flare', 2]], about: 'in and out fast: SPRINTER, and two of QUICK\'s skills on loan.' },
+  { name: 'CUSTOM', about: 'build your own: 2 augments, 2 tools, and every skill you own. unlock more in the tree.' },
+];
+const LO = { tab: 0, row: 0, aug: ['fade', '-'], gear: ['smoke', 'flare'] };
+const ownedAugs6 = () => IDS.filter(id => INFO[id].kind === 'aug' && has(id));
+const toolsHave = () => [...new Set([].concat(...TREES.map((t, k) => [...(ownedIn(t) >= 1 ? TREE_TOOLS[k].t1 : []), ...(ownedIn(t) >= 2 ? TREE_TOOLS[k].t2 : [])]), 'flare', 'noise', 'medkit'))].filter(x => x !== 'frag');
+const toolTree = (key) => TREE_TOOLS.findIndex(T => T.t1.includes(key) || T.t2.includes(key));   // (-1: everyone's)
+function loFix() {   // (what you don't own any more drops out; the two augments differ)
+  const A = ownedAugs6(), G = toolsHave();
+  LO.aug = LO.aug.map(x => A.includes(x) ? x : '-'); if (LO.aug[1] !== '-' && LO.aug[1] === LO.aug[0]) LO.aug[1] = '-';
+  LO.gear = LO.gear.map(x => G.includes(x) ? x : G[0]);
+}
+function loStep(row, dir) {
+  if (row < 2) { const opts = ['-', ...ownedAugs6().filter(x => x !== LO.aug[1 - row] || x === '-')]; LO.aug[row] = opts[(opts.indexOf(LO.aug[row]) + dir + opts.length) % opts.length]; }
+  else { const opts = toolsHave(); LO.gear[row - 2] = opts[(opts.indexOf(LO.gear[row - 2]) + dir + opts.length) % opts.length]; }
+  LO.row = row;
+}
+// what's in row r of tab t: [kind, key, n]
+function loRow(t, r) {
+  const K = KIT_DEF[t], cu = t === 5;
+  if (r < 2) return ['aug', cu ? LO.aug[r] : r ? null : K.aug];
+  if (r < 4) { if (cu) { const key = LO.gear[r - 2], twice = LO.gear[0] === LO.gear[1]; return ['tool', key, STACK[key] * (twice ? 2 : 1)]; } return ['tool', ...K.gear[r - 2]]; }
+  return ['skills'];
+}
+const LO_Y = [13, 15, 17, 19, 21];   // (the rows: AUG, AUG, TOOL, TOOL, SKILLS)
+phone('pl', (a) => {
+  top(a, 'L O A D O U T');
+  loFix();
+  // the sub-tabs: two rows of three, each kit in its tree's color, filled when you're on it
+  [[0, 1, 2], [3, 4, 5]].forEach((row, ry) => {
+    const w = row.reduce((s, t) => s + KIT_DEF[t].name.length + 2, 0) + row.length - 1; let x = Math.floor((W - w) / 2);
+    for (const t of row) {
+      const s = ' ' + KIT_DEF[t].name + ' ', col = t < 5 ? TCOL[t] : C.bright, on = LO.tab === t;
+      if (on) a.bg(x, 3 + ry, s.length, 1, col); a.put(x, 3 + ry, s, on ? C.bg : alpha(col, 0.8), true);
+      a.hit(x, 3 + ry, s.length, 1, () => { LO.tab = t; LO.row = 0; }); x += s.length + 1;
+    }
+  });
+  a.put(0, 6, SEP, C.dim);
+  const t = LO.tab, K = KIT_DEF[t], cu = t === 5, kc = cu ? C.bright : TCOL[t];
+  a.put(1, 8, K.name, kc, true);
+  { const s = cu ? ' YOURS ' : ' ' + TREES[t].name + ' '; a.bg(W - 1 - s.length, 8, s.length, 1, kc); a.put(W - 1 - s.length, 8, s, C.bg, true); }
+  wrap(K.about, 34).slice(0, 3).forEach((l, j) => a.put(1, 9 + j, l, C.text));
+  // the rows
+  LO_Y.forEach((y, r) => {
+    const [kind, key, n] = loRow(t, r), sel = LO.row === r;
+    if (sel) a.bg(0, y, W, 1, C.money, 0.12);
+    a.put(1, y, kind === 'aug' ? 'AUG' : kind === 'tool' ? 'TOOL' : 'SKILLS', sel ? C.bright : C.mid, true);
+    a.hit(0, y, W, 1, () => { LO.row = r; });
+    let s, col;
+    if (kind === 'aug') { if (key === null) { s = '· custom only ·'; col = C.dim; } else if (key === '-') { s = '- none -'; col = C.mid; } else { s = '{' + INFO[key].name + '}'; col = treeCol(key); } }
+    else if (kind === 'tool') { const k = toolTree(key); s = '<' + TOOLS[key][0] + '> x' + n; col = k < 0 ? C.text : TCOL[k]; }
+    else { s = cu ? 'all ' + IDS.filter(id => INFO[id].kind !== 'aug' && has(id)).length + ' you own' : '+ ' + K.lend.map(x => INFO[x].name).join(', '); col = cu ? C.text : kc; }
+    a.put(Math.floor(9 + (24 - s.length) / 2), y, s, col, true);
+    if (cu && r < 4) { a.btn(8, y, '[<]', C.accent, () => loStep(r, -1)); a.btn(32, y, '[>]', C.accent, () => loStep(r, 1)); }
+  });
+  // JACK IN: the big button
+  { const s = 'J A C K   I N', w = s.length + 6, x = Math.floor((W - w) / 2);
+    a.put(x, 23, '╭' + '─'.repeat(w - 2) + '╮', C.accent); a.put(x, 24, '│', C.accent); a.put(x + 3, 24, s, C.accent, true); a.put(x + w - 1, 24, '│', C.accent); a.put(x, 25, '╰' + '─'.repeat(w - 2) + '╯', C.accent);
+    a.hit(x, 23, w, 3, () => { LO.msg = { t: '(into the run: ' + K.name + ')', at: a.now }; });
+    if (LO.msg && a.now - LO.msg.at < 2000) midText(a, 26, LO.msg.t, C.mid); }
+  // the card: the row you touched
+  const y0 = CARD_Y, [kind, key, n] = loRow(t, LO.row);
+  a.put(0, y0 - 1, SEP, C.dim); a.put(0, 36, SEP, C.dim);
+  { const f = 'neon+1 v16.02 [?]'; a.put(W - f.length, 37, f, C.dim); }
+  const tag = (s, col) => { a.bg(W - 1 - s.length, y0, s.length, 1, col); a.put(W - 1 - s.length, y0, s, C.bg, true); };
+  const body = (text) => wrap(text, 34).slice(0, 5).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
+  if (kind === 'aug' && key && key !== '-') { const i = INFO[key]; a.put(1, y0, i.name, C.bright, true); tag(' ' + i.tree.name + ' ', treeCol(key)); a.put(1, y0 + 1, 'AUGMENT', C.mid); body(i.text); }
+  else if (kind === 'aug') { a.put(1, y0, 'AUG', C.bright, true); body(key === null ? 'a kit gives you one augment. CUSTOM takes two.' : ownedAugs6().length ? 'no augment in this slot. step through the ones you own.' : 'no augments yet: buy one in the tree (SKILLS).'); }
+  else if (kind === 'tool') { const T = TOOLS[key], k = toolTree(key); a.put(1, y0, T[0] + ' x' + n, C.bright, true); tag(k < 0 ? ' EVERYONE ' : ' ' + TREES[k].name + ' ', k < 0 ? C.text : TCOL[k]); a.put(1, y0 + 1, 'TOOL', C.mid); body(T[1]); }
+  else { a.put(1, y0, 'SKILLS', C.bright, true); a.put(1, y0 + 1, 'always on', C.mid); body(cu ? 'every skill you own is on in every run. buy more in the tree.' : 'every skill you own, and for this run, on loan: ' + K.lend.map(x => INFO[x].name).join(' and ') + '.'); }
+});
+document.getElementById('b-all').onclick = () => { S.owned = new Set(IDS); };
 
 document.fonts && document.fonts.ready.then(() => phones.forEach(P => P.layout()));
 requestAnimationFrame(loop);

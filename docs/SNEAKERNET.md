@@ -1231,6 +1231,12 @@ each, in this order: each one leans on the ones before it.
     make that an optional slot, as `hidden` and `font` are (`tools/data/palette_file.js` already writes optional
     keys), set only on the tree's palette; anything else reading it falls back to accent. Not every palette needs it.
     To see once it's built: the screen changes color coming in from the deck (a moment, or a flash?).
+  - **The loadout screen (Greg, 2026-11-27):** the start of a run, in the game's parts (no dropdowns in neon). Sub-tabs:
+    a kit for each tree (GHOST, SPOTTER, HACKER, BRUTE, RUNNER), then CUSTOM; each a short sentence and the same rows,
+    AUG, AUG, TOOL, TOOL, SKILLS, so they compare. A kit has one augment (its second AUG row reads "custom only", so
+    it's plain they're less than CUSTOM), the two skills it lends, two tools. CUSTOM steps each slot with [<] [>]
+    (the deck ROM's stepper) through the augments you own and the tools you have. A tap on a row puts it on the card.
+    JACK IN, a big button. In `docs/mockups/skilltree_drum_v6.html` (THE LOADOUT), on the drum's save.
   - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
     Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
