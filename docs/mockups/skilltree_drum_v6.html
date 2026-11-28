@@ -62,7 +62,7 @@ p { margin: 0 0 8px; max-width: 95ch; }
 <div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
 <div class="row">
   <div class="opt"><h2>THE DRUM <span>(turned round)</span></h2><p>Root at the top, under the list it came from; capstone at the bottom.</p><div class="phone" id="pa"><canvas></canvas></div></div>
-  <div class="opt"><h2>THE ICONS <span>(tall, and one character far off)</span></h2><p>3 across and 3 or 4 down, in the middle of the tree. Each shrinks to a character with its outline as its face turns off. Click one to put it on the drum.</p><div id="glyphs"></div></div>
+  <div class="opt"><h2>THE ICONS <span>(3 by 3, and one character far off)</span></h2><p>3 by 3, in the middle of the tree. Each shrinks to a character with its outline as its face turns off. Click one to put it on the drum.</p><div id="glyphs"></div></div>
 </div>
 <script>
 (() => {
@@ -390,14 +390,14 @@ const midText = (a, y, s, col) => a.put(Math.floor((W - s.length) / 2), y, s, co
 // round from you (the short way, -2.5 to 2.5): 0 the one you're on, +1 the next, round to the right.
 const MIDX = W / 2, LIST_Y = VY0;
 const REST = { root: [0, 5], cap: [0, 24], L: [[-9, 10], [-9, 15], [-9, 20]], R: [[9, 10], [9, 15], [9, 20]], icon: [0, 14.5] };
-// the trees' icons, tall and thin (3 across, 3 or 4 down), in the middle of the tree between its branches. Far off,
+// the trees' icons, 3 by 3 (asxii_art/skilltree_icons_v01.asxii.json has them too: change both together), in the middle of the tree between its branches. Far off,
 // each is one character with its outline. Two to choose from for each tree: the picker under the phone swaps them.
 const TALL = [
-  [{ name: 'tape loop', ch: '§', art: ['╭─╮', '╰┬╯', '╭┴╮', '╰─╯'] }, { name: 'hood', ch: 'Ω', art: ['▄▀▄', '█ █', '▀ ▀'] }],   // LOOP
+  [{ name: 'tape loop', ch: '§', art: ['╭─╮', '├─┤', '╰─╯'] }, { name: 'hood', ch: 'Ω', art: ['▄▀▄', '█ █', '▀ ▀'] }],   // LOOP
   [{ name: 'ping', ch: '◎', art: ['╲│╱', '─◎─', '╱│╲'] }, { name: 'sonar', ch: '◎', art: ['╭─╮', '│◎│', '╰─╯'] }],   // ECHO
-  [{ name: 'server', ch: '▤', art: ['┌─┐', '│▪│', '│≡│', '└─┘'] }, { name: 'padlock', ch: '◘', art: ['╭─╮', '█▀█', '█▄█'] }],   // SECURITY
-  [{ name: 'dumbbell', ch: 'I', art: ['▄▄▄', ' █ ', ' █ ', '▀▀▀'] }, { name: 'shield', ch: '▼', art: ['█▀█', '▜▄▛', ' ▀ '] }],   // TOUGH
-  [{ name: 'chevrons', ch: '»', art: ['╲╲ ', ' ╲╲', ' ╱╱', '╱╱ '] }, { name: 'bolt', ch: '↯', art: [' ╱ ', '╱▔╱', ' ╱ '] }],   // QUICK
+  [{ name: 'server', ch: '▤', art: ['┌─┐', '│≡│', '└─┘'] }, { name: 'padlock', ch: '◘', art: ['╭─╮', '█▀█', '█▄█'] }],   // SECURITY
+  [{ name: 'dumbbell', ch: 'I', art: ['▄▄▄', ' █ ', '▀▀▀'] }, { name: 'shield', ch: '▼', art: ['█▀█', '▜▄▛', ' ▀ '] }],   // TOUGH
+  [{ name: 'chevrons', ch: '»', art: ['╲╲ ', ' ››', '╱╱ '] }, { name: 'bolt', ch: '↯', art: [' ╱ ', '╱▔╱', ' ╱ '] }],   // QUICK
 ];
 const tallPick = [0, 0, 0, 0, 0];
 // the picker: each tree's options drawn big, the one in use lit; a click swaps it into the drum

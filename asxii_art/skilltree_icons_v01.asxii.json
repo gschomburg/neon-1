@@ -1,0 +1,159 @@
+{
+ "app": "asXii",
+ "appVersion": "0.148",
+ "format": 1,
+ "name": "skilltree_icons_v01",
+ "width": 62,
+ "height": 16,
+ "active": 1,
+ "mirror": {
+  "x": null,
+  "y": null
+ },
+ "layers": [
+  {
+   "name": "labels",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "  SKILL TREE ICONS 3x3 (under each: its far-off character)",
+    "",
+    "     LOOP        ECHO      SECURITY     TOUGH       QUICK",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "  tape loop      ping       server     dumbbell    chevrons",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "     hood       sonar      padlock      shield       bolt",
+    ""
+   ]
+  },
+  {
+   "name": "loop",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "     ╭─╮",
+    "     ├─┤",
+    "     ╰─╯",
+    "      §",
+    "",
+    "",
+    "     ▄▀▄",
+    "     █ █",
+    "     ▀ ▀",
+    "      Ω",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "echo",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "                 ╲│╱",
+    "                 ─◎─",
+    "                 ╱│╲",
+    "                  ◎",
+    "",
+    "",
+    "                 ╭─╮",
+    "                 │◎│",
+    "                 ╰─╯",
+    "                  ◎",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "security",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "                             ┌─┐",
+    "                             │≡│",
+    "                             └─┘",
+    "                              ▤",
+    "",
+    "",
+    "                             ╭─╮",
+    "                             █▀█",
+    "                             █▄█",
+    "                              ◘",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "tough",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "                                         ▄▄▄",
+    "                                          █",
+    "                                         ▀▀▀",
+    "                                          I",
+    "",
+    "",
+    "                                         █▀█",
+    "                                         ▜▄▛",
+    "                                          ▀",
+    "                                          ▼",
+    "",
+    ""
+   ]
+  },
+  {
+   "name": "quick",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "                                                     ╲╲",
+    "                                                      ››",
+    "                                                     ╱╱",
+    "                                                      »",
+    "",
+    "",
+    "                                                      ╱",
+    "                                                     ╱▔╱",
+    "                                                      ╱",
+    "                                                      ↯",
+    "",
+    ""
+   ]
+  }
+ ]
+}
