@@ -76,13 +76,20 @@ const driver = `<script>
         D.newRun('LABCLIMB' + s); D.pickLoadout(); const f3 = D.S.floors[2], f2 = D.S.floors[1];
         if (!f3.trashRoom || !f2.t.some(row => row.includes('K'))) break;
         const c = f3.trashRoom.cells.find(([x, y]) => f3.t[y][x] === '.' && !(x === f3.trash.x && y === f3.trash.y)); if (!c) break;
-        D.goFloor(2); D.S.lvl2 = l2 ? { loud: true } : {}; D.S.gear = [{ key: 'grapple', n: 2 }]; D.S.x = c[0]; D.S.y = c[1];
+        D.goFloor(2); D.S.lvl2 = l2 ? { quick: true } : {}; D.S.gear = [{ key: 'grapple', n: 2 }]; D.S.x = c[0]; D.S.y = c[1];
         D.useGear('grapple'); D.mapTap({ x: f3.trash.x, y: f3.trash.y + 8 });
         if (l2 && (D.S.fi !== 1 || f2.t[D.S.y][D.S.x] !== 'K' || D.S.gear[0].n !== 1)) out.fails.push('grapple LVL 2: no climb up the chute from THE TRASH');
         if (!l2 && D.S.fi !== 2) out.fails.push('grapple LVL 1: climbed the chute');
         if (!l2) done = true;
       }
       if (!done) out.fails.push('grapple: no seed with THE TRASH and a chute above'); }
+    // LVL 2 per tree (Greg, 2026-11-27): a tree's LVL 2 is its own tools'; FLARE, NOISE and MED KIT level with your
+    // first LVL 2 in any tree (S.lvl2.basic). MED KIT: +1 INT, +2 at LVL 2.
+    for (const [l2, want] of [[{}, 1], [{ quick: true }, 1], [{ quick: true, basic: true }, 2]]) {
+      D.newRun('LABMED'); D.pickLoadout(); D.S.lvl2 = l2; D.S.gear = [{ key: 'medkit', n: 1 }]; D.S.int = 1; D.S.intMax = 5;
+      D.useGear('medkit');
+      if (D.S.int !== 1 + want) out.fails.push('med kit at LVL 2 ' + JSON.stringify(l2) + ': +' + (D.S.int - 1) + ' INT, not +' + want);
+    }
     // LOADING SCREEN (Greg, 2026-11-26): a stairs you've seen is a live camera. From F2's stairs up, its stairs down
     // are out of view till seen (as a FLEA would see them); seen, in view with it, not without
     for (const on of [true, false]) { D.newRun('LABLOAD'); D.pickLoadout(); D.goFloor(1); D.givePassives(on ? ['NPW'] : []); const f = D.S.floors[1];

@@ -1224,6 +1224,13 @@ each, in this order: each one leans on the ones before it.
     In the drum mockup only; the demo and the game still have LOOP as the root.
   - **Round 6f (Greg, 2026-11-27): SECURITY is renamed HACK** (the tree and its root, code HAK). The trees, in the
     mockup: HIDDEN, ECHO, HACK, TOUGH, QUICK.
+  - [x] **Into the demo (2026-11-27):** `dist/lab/sneakernet.html` has the names (HIDDEN the root with LOOP in its old
+    spot, HACK, QUICK, FACILITIES, ADMIN, LOADING, HANDS I/II; the kits' texts; the packs' "unlocks TERMINAL
+    commands"), LVL 2 per tree (`lvl2Now`: a key per tree with a row 3 buy, and `basic` for the first; `lv` asks
+    `toolTree`; the tools' QUIET/LOUD tags gone), and MED KIT's LVL 2 (+2 INT). An old save with LOOP but not the new
+    root gets the root. Checked: `tools/checks/lab_check.js` (GRAPPLE's LVL 2 by its tree now; MED KIT +1, +2 with
+    basic). Not yet: a + on a tool's name at LVL 2 (the tray's names are 7 at most: MED KIT+ is 8), the nine LVL 2
+    ideas, the drum and the loadout screens (the merge's).
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a

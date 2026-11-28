@@ -1697,8 +1697,9 @@ const LOOT_FINDS = [['A CREDSTICK', 40], ['PAYROLL DATA', 60], ['A KEYCARD DUMP'
 // SNK_ITEMS: data/mods.js ITEMS's shape (key, name, rarity, desc, tip; codex later), plus the item's numbers on its
 // entry (stack: how many a loadout slot gives). What each does: GEAR_USE[key], below. Names: 7 characters at most here (the tray's buttons); the game's
 // limit is 15. Rarities are first guesses.
-// LVL 2 (batch I4): a tool in the QUIET or LOUD set (it.set) uses its lv2 numbers once that set's unlocked (S.lvl2:
-// the tree, batch J). lv(it, k): the number to use. (Depends on: J3's unlock rule.)
+// LVL 2 (batch I4; per tree, Greg 2026-11-27): a tool uses its lv2 numbers once its own tree's LVL 2 is unlocked (a
+// row 3 buy in that tree: S.lvl2[tree key], from lvl2Now). FLARE, NOISE and MED KIT are no tree's: your first LVL 2,
+// in any tree, levels them (S.lvl2.basic). lv(it, k): the number to use. (Depends on: SKILL_TREES' tools lists.)
 // THE FLARE DYING (Greg, 2026-11-26): its last turns, the light closes in on you: a share of the floor's reach from
 // where you are (its farthest corner, rows counting double as everywhere). [3 turns left, 2, 1]. The ORACLE's SHOW ME
 // doesn't fade (S.flareFade: a FLARE's).
@@ -1709,18 +1710,18 @@ function flareAt(x, y) {
   const reach = Math.max(...[[0, 0], [MW - 1, 0], [0, MH - 1], [MW - 1, MH - 1]].map(([cx, cy]) => Math.hypot(cx - S.x, (cy - S.y) * 2)));
   return Math.hypot(x - S.x, (y - S.y) * 2) <= reach * FLARE_FADE[FLARE_FADE.length - S.flare];
 }
-const lv = (it, k) =>S && S.lvl2 && S.lvl2[it.set] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
+const lv = (it, k) => S && S.lvl2 && S.lvl2[toolTree(it.key)] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
 const SNK_ITEMS = {
-  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, set: 'quiet', lv2: { turns: 11 } },
-  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, set: 'quiet', lv2: { turns: 25 } },
-  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, set: 'quiet', lv2: { size: 2 } },
-  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, set: 'quiet', lv2: { turns: 20 } },
-  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10, set: 'loud', lv2: { ko: 25 } },
-  medkit:  { key: 'medkit', name: 'MED KIT', rarity: 'common', desc: 'patch yourself up: +1 INT. works in a duct.', tip: '+1 INT', stack: 1, int: 1, duct: true },
-  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14, set: 'loud', lv2: { range: 10 } },
-  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, set: 'loud', lv2: { turns: 15 } },
-  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true }, set: 'quiet', tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
-  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, set: 'quiet', lv2: { turns: 8 } },
+  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, lv2: { turns: 11 } },
+  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, lv2: { turns: 25 } },
+  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, lv2: { size: 2 } },
+  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, lv2: { turns: 20 } },
+  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10, lv2: { ko: 25 } },
+  medkit:  { key: 'medkit', name: 'MED KIT', rarity: 'common', desc: 'patch yourself up: +1 INT. works in a duct.', tip: '+1 INT', stack: 1, int: 1, duct: true, lv2: { int: 2 } },
+  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14, lv2: { range: 10 } },
+  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, lv2: { turns: 15 } },
+  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true }, tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
+  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, lv2: { turns: 8 } },
   // (no loadout has FRAG now: Greg, 2026-11-24, no blowing things up till objects break properly)
   // (CHARGE was FRAG, batch I2: FRAG is the main game's. The key stays.)
   frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true },
@@ -1728,30 +1729,30 @@ const SNK_ITEMS = {
   holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10 },
   bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8 },
   snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6 },
-  emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, set: 'loud', lv2: { range: 10 } },
+  emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, lv2: { range: 10 } },
   adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true },
-  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, set: 'loud', lv2: { chute: true } },
+  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true } },
   rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1 },
   drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8 },
   lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6 },
   // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
-  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, set: 'quiet' },
+  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2 },
 };
 // SNK_CHIPS: data/chips.js's shape, one line each: [name, group, rarity, power, what it does, face (top, bottom),
 // tip, its numbers]. Two groups: 'snkp' a PASSIVE, 'snkk' a LOADOUT (a KIT, as the game's KNIGHT and CARE PACKAGE:
 // numbers.kit, with its passive and gear on the line, where the game's kits keep theirs in engine/deck.js). Power and
 // faces are first guesses. Where each passive works (search for its key): pass('NP1') LOOP, tick; NP2 ROOT,
-// chooseStation; NP3 HEAVY HANDS, act; NP4 SPRINTER, act; NP5 LOW PROFILE, tick (seenRange); NP6 NIGHT EYES, look
+// chooseStation; NP3 HANDS I, act; NP4 SPRINTER, act; NP5 HIDDEN (was LOW PROFILE), tick (seenRange); NP6 NIGHT EYES, look
 // (youDark); NP7 TURNCOAT, act; NP8 KNEE PADS, act; NP9 PAGER, draw (was EARS); NPA DODGE, dodged(); NPB COOL HEAD, setPassives;
 // NPC TAGGED, tagUnit, look and draw; NPD REMOTE, draw (the info card's HACK); NPE SABOTEUR, actions and act (wreck);
 // NPF ROOTKIT, stationMenu; NPG LONG ARM, draw (the info card's GRAB).
 const SNK_CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],
   NP2: ['ROOT', 'snkp', 'rare', 1, 'root access: each TERMINAL gives you 2 picks, not 1. and the BREAK ROOM\'s machines work for you, free: VENDING and COFFEE, once each. and a belt by you runs backwards when you say.', ['[>]', 'RT_'], '2 picks a terminal.', { picks: 2 }],
-  NP3: ['HEAVY HANDS I', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30.', ['[#]', 'HVY'], 'takedowns: 60 turns.', { ko: 60 }],
+  NP3: ['HANDS I', 'snkp', 'rare', 1, 'your takedowns last 60 turns, not 30.', ['[#]', 'HVY'], 'takedowns: 60 turns.', { ko: 60 }],
   NP4: ['SPRINTER', 'snkp', 'rare', 1, 'every second step in a row is free: nothing else moves. anything but a step costs a full turn, as ever.', ['[»]', 'SPR'], 'every 2nd step free.', { free: 2 }],
   // (the rest: Greg's ideas, 2026-11-24)
-  NP5: ['LOW PROFILE', 'snkp', 'rare', 1, 'harder to spot: CAMs and patrols only see you at 60% of their range.', ['[_]', 'LOW'], 'seen at 60% range.', { seen: 0.6 }],
+  NP5: ['HIDDEN', 'snkp', 'rare', 1, 'harder to spot: CAMs and patrols only see you at 60% of their range.', ['[_]', 'HID'], 'seen at 60% range.', { seen: 0.6 }],
   NP6: ['NIGHT EYES', 'snkp', 'rare', 1, 'you see far in the dark: 11, from the moment you step into it.', ['[o]', 'NGT'], 'see farther in the dark.', { range: 11 }],
   NP7: ['TURNCOAT', 'snkp', 'rare', 1, 'every patrol you take down by hand gives you its UNIFORM (+1).', ['[P]', 'TRN'], 'takedowns: +1 UNIFORM.', { uniform: 1 }],
   NP8: ['KNEE PADS', 'snkp', 'common', 1, 'a step in a duct costs 1 turn, not 2.', ['[=]', 'KNE'], 'ducts: 1 turn a step.', { duct: 1 }],
@@ -1772,8 +1773,8 @@ const SNK_CHIPS = {
   NPL: ['MAGPIE', 'snkp', 'rare', 1, 'every LOOT CACHE on a floor shows the moment you get there, and stays lit out of sight. a HONEYPOT doesn\'t show: it\'s no cache.', ['[L]', 'MGP'], 'see every loot cache.', {}],
   NPM: ['ECHO', 'snkp', 'rare', 1, 'the whole floor, as an echo: its shape in scrambled characters, walls and floors, not what\'s in them. in a duct too. and patrols within 5 cells show through walls, dimmed.', ['[?]', 'ECH'], 'the floor\'s shape; near patrols.', { range: 5 }],
   // (batch E: the splits. HEAD START was SPRINTER's longer ALARM; HEAVY HANDS II was HEAVY HANDS's front)
-  NPN: ['HEAD START', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer before SECURITY comes.', ['[+]', 'HED'], 'ALARM +50%.', { alarm: 1.5 }],
-  NPO: ['HEAVY HANDS II', 'snkp', 'rare', 1, 'take one down from the front too, if it hasn\'t seen you: no scuffle, no INT.', ['[#]', 'HH2'], 'takedowns from the front.', {}],
+  NPN: ['QUICK', 'snkp', 'rare', 1, 'the way-out ALARM runs 50% longer before SECURITY comes.', ['[+]', 'HED'], 'ALARM +50%.', { alarm: 1.5 }],
+  NPO: ['HANDS II', 'snkp', 'rare', 1, 'take one down from the front too, if it hasn\'t seen you: no scuffle, no INT.', ['[#]', 'HH2'], 'takedowns from the front.', {}],
   // (batch G: new things to do)
   NPP: ['LOUD KNOCK', 'snkp', 'rare', 1, 'your KNOCK carries: patrols within 14 come to look, not 8 (as far as a NOISE).', ['[!]', 'KNK'], 'KNOCK: carries far.', { range: 14 }],
   NPQ: ['BOX WALK', 'snkp', 'rare', 1, 'walk in a CARDBOARD BOX: it comes with you. standing still you\'re a box; seen moving, you\'re seen.', ['[□]', 'BOX'], 'carry the box.', {}],
@@ -1783,7 +1784,7 @@ const SNK_CHIPS = {
   // (batch H: the new skills and augments)
   NPU: ['TOUGH', 'snkp', 'rare', 1, '+1 INT: you go in with 5, not 4.', ['[+]', 'TUF'], 'INT 5.', { int: 1 }],
   NPV: ['DUCT RAT', 'snkp', 'rare', 1, 'the ducts within 5 of you show, found or not, and you can drop into one from anywhere over it (ACTIONS). out only at a vent.', ['[▫]', 'RAT'], 'see ducts; drop in anywhere.', { range: 5 }],
-  NPW: ['LOADING SCREEN', 'snkp', 'epic', 2, 'as you come onto a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw. and a stairs you\'ve seen is a live camera: its room stays in view.', ['[▒]', 'LDS'], 'a floor flashes in; stairs seen, on camera.', { ms: 1600 }],
+  NPW: ['LOADING', 'snkp', 'epic', 2, 'as you come onto a floor, the whole of it wipes in for a moment, then it\'s gone. remember what you saw. and a stairs you\'ve seen is a live camera: its room stays in view.', ['[▒]', 'LDS'], 'a floor flashes in; stairs seen, on camera.', { ms: 1600 }],
   NPX: ['WIRETAP', 'snkp', 'epic', 2, 'every patrol within 9 cells shows through walls, live.', ['[)]', 'WIR'], 'patrols within 9, live.', { range: 9 }],
   NPY: ['BOUNCER', 'snkp', 'epic', 2, 'a patrol that walks into you goes down instead: no INT lost, and it\'s out as a takedown.', ['[#]', 'BNC'], 'walked into: it drops.', {}],
   NPZ: ['SPAM', 'snkp', 'epic', 2, 'ACTIONS: 6 fake you\'s pop up round the floor for 8 turns. anything that sees one goes after it. they don\'t raise the ALERT. then 40 turns to charge again.', ['[@]', 'SPM'], 'fake @s; 40 to charge.', { decoys: 6, turns: 8, recharge: 40 }],
@@ -1792,10 +1793,10 @@ const SNK_CHIPS = {
   NQ1: ['DECOY LOOT', 'snkp', 'rare', 1, 'take the payload and the ALARM waits: 8 more turns before SECURITY.', ['[$]', 'DCY'], 'ALARM: +8 turns.', { wait: 8 }],
   // (batch J: a kit is a taste of one tree: 1 augment, skills it lends you, tools. passive: what the training's kit
   // gives, and the old one-passive kits; aug and lend are the tree's)
-  NK1: ['GHOST', 'snkk', 'rare', 2, 'a KIT from LOOP: SHADOW, and it lends you LOOP and LOW PROFILE. 2 UNIFORMs, 2 SMOKEs.', ['[@]', 'GST'], 'SHADOW. UNIFORM x2, SMOKE x2.', { kit: 1, passive: 'NP1', aug: 'NPJ', lend: ['NP1', 'NP5'], gear: { uniform: 2, smoke: 2 } }],
-  NK2: ['HACKER', 'snkk', 'rare', 2, 'a KIT from SECURITY: GLITCH, and it lends you ROOT and TERM: SECURITY. 3 JAMMERs, 2 FLAREs.', ['[@]', 'HKR'], 'GLITCH. JAMMER x3, FLARE x2.', { kit: 1, passive: 'NP2', aug: 'NPK', lend: ['NP2', 'pk:sec'], gear: { jammer: 3, flare: 2 } }],
-  NK3: ['BRUTE', 'snkk', 'rare', 2, 'a KIT from TOUGH: TURNCOAT, and it lends you HEAVY HANDS I and II. 3 DARTS, a MED KIT.', ['[@]', 'BRT'], 'TURNCOAT. DARTS x3, MED KIT.', { kit: 1, passive: 'NP3', aug: 'NP7', lend: ['NP3', 'NPO'], gear: { darts: 3, medkit: 1 } }],
-  NK4: ['RUNNER', 'snkk', 'rare', 2, 'a KIT from HEAD START: SPRINTER, and it lends you HEAD START and KNEE PADS. 3 NOISEs, 2 FLAREs.', ['[@]', 'RNR'], 'SPRINTER. NOISE x3, FLARE x2.', { kit: 1, passive: 'NP4', aug: 'NP4', lend: ['NPN', 'NP8'], gear: { noise: 3, flare: 2 } }],
+  NK1: ['GHOST', 'snkk', 'rare', 2, 'a KIT from HIDDEN: SHADOW, and it lends you HIDDEN and LOOP. 2 UNIFORMs, 2 SMOKEs.', ['[@]', 'GST'], 'SHADOW. UNIFORM x2, SMOKE x2.', { kit: 1, passive: 'NP1', aug: 'NPJ', lend: ['NP1', 'NP5'], gear: { uniform: 2, smoke: 2 } }],
+  NK2: ['HACKER', 'snkk', 'rare', 2, 'a KIT from HACK: GLITCH, and it lends you ROOT and HACK. 3 JAMMERs, 2 FLAREs.', ['[@]', 'HKR'], 'GLITCH. JAMMER x3, FLARE x2.', { kit: 1, passive: 'NP2', aug: 'NPK', lend: ['NP2', 'pk:sec'], gear: { jammer: 3, flare: 2 } }],
+  NK3: ['BRUTE', 'snkk', 'rare', 2, 'a KIT from TOUGH: TURNCOAT, and it lends you HANDS I and II. 3 DARTS, a MED KIT.', ['[@]', 'BRT'], 'TURNCOAT. DARTS x3, MED KIT.', { kit: 1, passive: 'NP3', aug: 'NP7', lend: ['NP3', 'NPO'], gear: { darts: 3, medkit: 1 } }],
+  NK4: ['RUNNER', 'snkk', 'rare', 2, 'a KIT from QUICK: SPRINTER, and it lends you QUICK and KNEE PADS. 3 NOISEs, 2 FLAREs.', ['[@]', 'RNR'], 'SPRINTER. NOISE x3, FLARE x2.', { kit: 1, passive: 'NP4', aug: 'NP4', lend: ['NPN', 'NP8'], gear: { noise: 3, flare: 2 } }],
   NK5: ['SPOTTER', 'snkk', 'rare', 2, 'a KIT from ECHO: TAGGED, and it lends you ECHO and PAGER. 2 FLEAs, 2 FLAREs.', ['[@]', 'SPT'], 'TAGGED. FLEA x2, FLARE x2.', { kit: 1, passive: 'NPM', aug: 'NPC', lend: ['NPM', 'NP9'], gear: { flea: 2, flare: 2 } }],
 };
 const KITS = Object.keys(SNK_CHIPS).filter(k => SNK_CHIPS[k][1] === 'snkk');
@@ -1816,7 +1817,7 @@ function setPassives() { S.heatMax = pass('NPB') ? pass('NPB').meter : HEAT_MAX;
 // how far you see in the dark: NIGHT EYES, its full range at once (Greg, 2026-11-25: no waiting for your eyes to
 // adjust; it was 7, 9, 11 every 3 turns. S.darkT, turns in the dark, is still counted in tick, for now unused)
 const youDark = () => { const n = pass('NP6'); return n ? n.range : DARK_SEE_YOU; };
-// how far a watcher sees YOU: LOW PROFILE cuts it
+// how far a watcher sees YOU: HIDDEN (was LOW PROFILE) cuts it
 const seenRange = r => r * (pass('NP5') ? pass('NP5').seen : 1);
 // UNSEEN (Greg, 2026-11-24): a watcher (a CAM, w.kind 'cam'; a patrol, guard or drone, 'pat') has you in its view:
 // does it see you? Not in a CLOAK or a FADE; not a CAM with GLITCH; not in the dark after a STILL wait; not in the
@@ -1873,17 +1874,20 @@ function wreck(f, a) {
 // Five trees, each a root, two branches of three (skill, augment, skill), a capstone that needs both. A node is a
 // passive (SNK_CHIPS) or a TERM pack ('pk:'). Bought with REP (the demo's own, kept in neon.sneakernet.tree; a
 // finished run pays some). Skills are always on in every run; augments go in a loadout (a kit: 1; custom: 2).
-// A tree's first buy unlocks its tools, its second its stronger ones; GEAR LVL 2: a last-row buy in LOOP or ECHO
-// (QUIET), TOUGH or HEAD START (LOUD). The training and THE BBS: as they were (their own kits).
+// A tree's first buy unlocks its tools, its second its stronger ones; LVL 2: a row 3 buy in a tree, for that tree's
+// tools (and your first one, for FLARE, NOISE and MED KIT: lv, above). The training and THE BBS: as they were.
+// (Greg, 2026-11-27, from docs/mockups/skilltree_drum_v6.html: LOOP's tree is HIDDEN, LOW PROFILE renamed and its
+// root, LOOP in its old spot; SECURITY is HACK; HEAD START is QUICK; the TERM: packs lost their TERM:.)
 const SKILL_TREES = [
-  { name: 'LOOP', root: 'NP1', L: ['NPB', 'NPH', 'NPQ'], R: ['NP5', 'NPJ', 'NP6'], cap: 'NPI', tools: ['smoke', 'uniform', 'holo', 'box'], tools2: ['cloak'], set: 'quiet' },   // (BOX: 2026-11-26, LOOP's, with BOX WALK)
-  { name: 'ECHO', root: 'NPM', L: ['NPL', 'NPW', 'NPS'], R: ['NP9', 'NPC', 'NPV'], cap: 'NPX', tools: ['flea'], tools2: ['bug'], set: 'quiet' },
-  { name: 'SECURITY', root: 'pk:sec', L: ['NP2', 'NPE', 'pk:fac'], R: ['pk:admin', 'NPK', 'NPF'], cap: 'NPD', tools: ['jammer', 'snare'], tools2: ['emp'] },
-  { name: 'TOUGH', root: 'NPU', L: ['NP3', 'NP7', 'NPO'], R: ['NPT', 'NPG', 'NPA'], cap: 'NPY', tools: ['darts', 'blinder'], tools2: ['drill', 'frag'], set: 'loud' },
-  { name: 'HEAD START', root: 'NPN', L: ['NP8', 'NP4', 'NQ1'], R: ['NPP', 'NPZ', 'NPR'], cap: 'NP0', tools: ['adren', 'grapple'], tools2: ['rope', 'lag'], set: 'loud' },
+  { key: 'hidden', name: 'HIDDEN', root: 'NP5', L: ['NPB', 'NPH', 'NPQ'], R: ['NP1', 'NPJ', 'NP6'], cap: 'NPI', tools: ['smoke', 'uniform', 'holo', 'box'], tools2: ['cloak'] },   // (BOX: 2026-11-26, with BOX WALK)
+  { key: 'echo', name: 'ECHO', root: 'NPM', L: ['NPL', 'NPW', 'NPS'], R: ['NP9', 'NPC', 'NPV'], cap: 'NPX', tools: ['flea'], tools2: ['bug'] },
+  { key: 'hack', name: 'HACK', root: 'pk:sec', L: ['NP2', 'NPE', 'pk:fac'], R: ['pk:admin', 'NPK', 'NPF'], cap: 'NPD', tools: ['jammer', 'snare'], tools2: ['emp'] },
+  { key: 'tough', name: 'TOUGH', root: 'NPU', L: ['NP3', 'NP7', 'NPO'], R: ['NPT', 'NPG', 'NPA'], cap: 'NPY', tools: ['darts', 'blinder'], tools2: ['drill', 'frag'] },
+  { key: 'quick', name: 'QUICK', root: 'NPN', L: ['NP8', 'NP4', 'NQ1'], R: ['NPP', 'NPZ', 'NPR'], cap: 'NP0', tools: ['adren', 'grapple'], tools2: ['rope', 'lag'] },
 ];
 const EVERYONE_TOOLS = ['flare', 'noise', 'medkit'];
-const PACK_INFO = { 'pk:sec': ['TERM: SECURITY', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'], 'pk:fac': ['TERM: FACILITIES', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'], 'pk:admin': ['TERM: ADMIN', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'] };
+const toolTree = (key) => { const t = SKILL_TREES.find(t => t.tools.includes(key) || t.tools2.includes(key)); return t ? t.key : 'basic'; };   // (S.lvl2's key for a tool)
+const PACK_INFO = { 'pk:sec': ['HACK', 'unlocks TERMINAL commands: CAMS OFF, FRIENDLY CAMS, TILES OFF.'], 'pk:fac': ['FACILITIES', 'unlocks TERMINAL commands: LIGHTS OUT, FIRE DRILL, REVERSE BELTS, FRIENDLY BEAMS.'], 'pk:admin': ['ADMIN', 'unlocks TERMINAL commands: LOCKDOWN, RECALL, ALARM OFF.'] };
 const TIER_COST = [10, 15, 70, 25, 100];   // (root, first skill, augment, last skill, capstone: the mockup's prices)
 const NODES = {};
 for (const t of SKILL_TREES) {
@@ -1894,6 +1898,7 @@ for (const t of SKILL_TREES) {
 for (const [id, n] of Object.entries(NODES)) { n.id = id; n.aug = n.tier === 2 || n.tier === 4; n.cost = TIER_COST[n.tier]; n.name = PACK_INFO[id] ? PACK_INFO[id][0] : SNK_CHIPS[id][0]; n.text = PACK_INFO[id] ? PACK_INFO[id][1] : SNK_CHIPS[id][4]; }
 let TREE = { rep: 0, owned: [] };
 try { const t = JSON.parse(localStorage.getItem('neon.sneakernet.tree')); if (t && Array.isArray(t.owned)) TREE = { rep: t.rep | 0, owned: t.owned.filter(k => NODES[k]) }; } catch (e) { /* none yet, or private mode */ }
+if (TREE.owned.includes('NP1') && !TREE.owned.includes('NP5')) TREE.owned.push('NP5');   // (a save from before HIDDEN: LOOP was the root, so it had LOOP without the new root)
 const saveTree = () => { try { localStorage.setItem('neon.sneakernet.tree', JSON.stringify(TREE)); } catch (e) { /* private mode */ } };
 const owns = id => TREE.owned.includes(id);
 const canBuy = id => !owns(id) && NODES[id].needs.every(owns);
@@ -1901,7 +1906,7 @@ const ownedSkills = () => TREE.owned.filter(k => !NODES[k].aug && !k.startsWith(
 const ownedAugs = () => TREE.owned.filter(k => NODES[k].aug);
 const treeCount = t => [t.root, ...t.L, ...t.R, t.cap].filter(owns).length;
 const toolsUnlocked = () => EVERYONE_TOOLS.concat(...SKILL_TREES.map(t => [...(treeCount(t) >= 1 ? t.tools : []), ...(treeCount(t) >= 2 ? t.tools2 : [])]));
-const lvl2Now = () => ({ quiet: SKILL_TREES.some(t => t.set === 'quiet' && (owns(t.L[2]) || owns(t.R[2]))), loud: SKILL_TREES.some(t => t.set === 'loud' && (owns(t.L[2]) || owns(t.R[2]))) });
+const lvl2Now = () => { const o = {}; for (const t of SKILL_TREES) if (owns(t.L[2]) || owns(t.R[2])) o[t.key] = o.basic = true; return o; };   // (each tree with a row 3 buy; basic: any)
 function buyNode(id) {
   const n = NODES[id];
   if (owns(id)) return 'you have it.';
@@ -3099,7 +3104,7 @@ function look() {
   // PEEK: what you see from the cell you're leaning into, too
   if (S.peek && !S.inDuct) { const { x: px, y: py } = S.peek;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!vis[y][x] && Math.hypot(x - px, (y - py) * 2) <= (litAt(f, x, y) ? 15 : dark) && los(f, px, py, x, y)) { vis[y][x] = true; f.seen[y][x] = true; } }
-  // LOADING SCREEN (Greg, 2026-11-26: it wanted more): a stairs (up, down, to THE ROOF) you've seen is a live camera,
+  // LOADING (was LOADING SCREEN; Greg, 2026-11-26: it wanted more): a stairs (up, down, to THE ROOF) you've seen is a live camera,
   // all round, as far as you'd see in a lit room, stopped by walls: its room stays in view, units and all. Seen any
   // way that marks the map (you, a FLEA, a BUG, a PEEK, a friendly CAM); not the flash, which marks nothing. (Every
   // stairs on the floor was too much.) After the others, so a stairs seen this turn counts this turn.
@@ -3232,7 +3237,7 @@ function tick() {
     if (c.off > 0) { c.off--; continue; }   // (a TERMINAL turned it off)
     if (c.rest > 0) { c.rest--; continue; }
     if (!c.fixed) { c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a fixed CAM, a set floor's: it doesn't turn)
-    if (!S.inDuct && !f.friendly && inCone(f, c.x, c.y, c.a, Math.PI / 6, seenRange(14), S.x, S.y) && spotted(f, c, 'cam')) {   // (LOW PROFILE: seenRange; unseen: spotted)
+    if (!S.inDuct && !f.friendly && inCone(f, c.x, c.y, c.a, Math.PI / 6, seenRange(14), S.x, S.y) && spotted(f, c, 'cam')) {   // (HIDDEN: seenRange; unseen: spotted)
       c.seen++; S.quiet = 0;
       if (c.seen < (pass('NP1') ? pass('NP1').looks : 2)) say('a CAM has you. ! get out of its cone.', C.money);   // (LOOP: it takes 3 turns)
       else { c.seen = 0; c.rest = 1; heatUp(f, '!! the CAM got a good look.'); }
@@ -3399,7 +3404,7 @@ function takeDown(f, p) {
   if (p.sysop) { banned('you walked into SYSOP.'); return draw(); }   // (THE BBS: no taking him down)
   const front = (S.x - p.x) * p.fx + (S.y - p.y) * p.fy > 0;   // (you're on the side it's facing)
   let scuffle = '';
-  if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase)) {   // (HEAVY HANDS II: from the front too, if it hasn't seen you)
+  if (front && !(p.stun > 0) && !(p.blind > 0) && !(pass('NPO') && !p.chase)) {   // (HANDS II: from the front too, if it hasn't seen you)
     if (dodged()) scuffle = 'it grabs at you and misses: DODGE. ';
     else {
       if (S.training) { p.stun = 3; p.chase = 0; }
@@ -3473,7 +3478,7 @@ const GEAR_USE = {
   },
   box(f) { if (at(f, S.x, S.y) !== '.' || (f.stations && f.stations.get(S.x + ',' + S.y)) || (f.beltAt && f.beltAt.has(S.x + ',' + S.y))) { say('no room for a box here: plain floor only.', C.mid); return false; }
     set(f, S.x, S.y, 'X'); say('BOX: you fold it out and get in. keep still.', C.money); },
-  medkit(f, it) { if (S.int >= S.intMax) { say('INT is full.', C.mid); return false; } S.int = Math.min(S.intMax, S.int + it.int); say('MED KIT: +' + it.int + ' INT.', C.green); },
+  medkit(f, it) { if (S.int >= S.intMax) { say('INT is full.', C.mid); return false; } const n = lv(it, 'int'); S.int = Math.min(S.intMax, S.int + n); say('MED KIT: +' + n + ' INT.', C.green); },   // (LVL 2: +2)
   // (NOISE: pick the way first, as a PEEK; throwNoise spends it)
   noise() { S.aim = S.aim === 'NOISE' ? null : 'NOISE'; say(S.aim ? 'NOISE: throw it which way?' : 'no NOISE.', S.aim ? C.accent : C.mid); return false; },
   // (batch I1) HOLO, GRAPPLE, DRILL: pick the way first, as NOISE (aimed spends it)
@@ -3654,7 +3659,7 @@ const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '�
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
 const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };
 
-// LOADING SCREEN (batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
+// LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
 function draw() {
   if (!S) return;
