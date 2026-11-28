@@ -264,6 +264,7 @@ function nodeInfo(n) {
     if (rules) T(rules, C.mid);
     if (chipOn("OMNI") && CORP_TELL[d.key]) T('tell: ' + CORP_TELL[d.key], C.rep, true);   // OMNI'S EYE (a chip: engine/deck.js)
     else if (CORP_TELL[d.key] && deckPopsTell(n)) T('POPS: ' + CORP_TELL[d.key], C.rep, true);   // POPS (a CREW JACK: engine/deck.js)
+    else if (CORP_TELL[d.key] && legacyLv('oldboard') > 0 && corpStat(d.key).breached > 0) T('OLD BOARD: ' + CORP_TELL[d.key], C.rep, true);   // THE OLD BOARD (SYSOP's post: engine/save.js), a corp you've breached
     if (d.bossDesc) T(d.bossDesc, C.dangerDim, true);
     if (n.mod && ANOMALIES[n.mod]) T(`+ ${ANOMALIES[n.mod].name}: ${ANOMALIES[n.mod].desc}`, C.money, true);
     if (questHintNode(n)) T('! POPS: the DISC could be in here.', C.rep, true);   // (engine/quests.js)

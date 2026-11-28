@@ -1083,7 +1083,8 @@ function newRun(seed, opts = {}) {
   S = { seed, floors, roof, onRoof: false, fi: 0, x: floors[0].start.x, y: floors[0].start.y, int: MAX_INT, turn: 0, alarm: 0, have: false, alerts: 0,
     msg: sr ? sr.msg : (opts.name ? opts.name + '. ' : 'SNEAKERNET. ') + 'in by the door. the payload is on F' + floors.length + '.' + (floors.length > 2 && floors[1].payload ? ' and one on F2.' : ''), msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
     gear: [], heat: 0, heatMax: HEAT_MAX, quiet: 0, flare: 0, uniform: 0, over: null, vis: null, inDuct: false,
-    training: seed === 'TRAINING', bbs: seed === 'BBS', envelope: seed === 'BBS' };
+    training: seed === 'TRAINING', bbs: seed === 'BBS', envelope: seed === 'BBS', account: opts.account || 'NEW_USER' };   // (account: THE BBS's sock puppet, NEW_USER2 after a ban: engine/forty.js)
+  if (S.bbs && S.account !== 'NEW_USER') S.msg += ' (you: ' + S.account + '. the old one got banned.)';
   if (S.training) {   // (no loadout to pick: the gear and a passive come on the way. GHOST under the hood, not remembered as your pick)
     S.kit = 'NK1'; S.passives = []; setPassives(); S.gear = [];   // (round 2: nothing to start; a FLARE, a passive and DARTS come on the way)
     S.tut = { i: 0, said: false, done: new Set() }; S.cp = { fi: 0, x: S.x, y: S.y };
@@ -1485,7 +1486,7 @@ function leave(head, line) {
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
   if (S.training) { tally('infTrained'); S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send $40 to SYSOP, PO BOX 1994.'] }; return draw(); }
   if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'seen: ' + S.alerts + '   turns: ' + S.turn] }
-    : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: NEW_USER', 'DIALUP: "...good."'] })
+    : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: ' + S.account, 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
   const loot = crLeft();   // (your finds: yours now you're out)
   if (S.payN > 1) line = line.replace(/with it/, 'with both');
@@ -2432,7 +2433,7 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 // SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET slot: engine/snk_host.js snkTree). Its BACK stops it.

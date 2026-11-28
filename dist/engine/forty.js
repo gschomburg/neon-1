@@ -16,6 +16,14 @@ NEON_FILES.push(['engine/forty.js', 'v16.03']);
 const FORTY = { runs: 3, adOdds: 0.5 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
 const fortyRealRun = run => !!(run && !run.tutorial && !st.mp && (!run.practice || EDITOR));
+// the sock puppet's name: NEW_USER, and after each ban at THE BBS a new account (DIALUP makes another): NEW_USER2...
+const fortyAccount = () => { const b = (save.quests && save.quests.dialup && save.quests.dialup.bans) || 0; return b ? 'NEW_USER' + (b + 1) : 'NEW_USER'; };
+// a scene with the account's name in it (registered, registeredSeen say NEW_USER): a copy with this one's, by its own id
+function fortyScene(id) {
+  const a = fortyAccount(); if (a === 'NEW_USER' || !QUEST_SCENES[id]) return id;
+  const k = id + ':' + a; if (!QUEST_SCENES[k]) QUEST_SCENES[k] = JSON.parse(JSON.stringify(QUEST_SCENES[id]).split('NEW_USER').join(a));
+  return k;
+}
 
 // ---------------- The start: 3 runs with DIALUP on your crew ----------------
 // (engine/quests.js questRunEnd, at every run's end)
@@ -71,7 +79,7 @@ const fortyBbsHere = n => !!(n && n.bbs && st.run && fortyStep() === 'register' 
 function fortySneak(node) {
   const run = st.run;
   (run.bbsTried = run.bbsTried || []).push(node.id); run.pending = { kind: 'snk', id: node.id }; saveRun();   // (as a corp's sneak: engine/snk_nodes.js)
-  if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r))) startCorp(node);
+  if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r), { account: fortyAccount() })) startCorp(node);
 }
 function fortyBbsDone(node, r) {
   const run = st.run;
@@ -79,7 +87,7 @@ function fortyBbsDone(node, r) {
   run.pending = null;
   if (r && r.bbs && r.win && r.dropped) return fortyRegistered(node, !r.seen);
   // not done: the corp itself (banned: they're awake, +1 ICE a layer)
-  if (r && r.banned) (run.snkWary = run.snkWary || []).push(node.id);
+  if (r && r.banned) { (run.snkWary = run.snkWary || []).push(node.id); const q = questOf('dialup'); q.bans = (q.bans || 0) + 1; persist(); }   // (and a new account next time: fortyAccount)
   const lines = !r || !r.over ? null : r.banned ? (r.sysop && r.dropped ? QUEST_LINES.dialupBannedSysop : QUEST_LINES.dialupBanned) : QUEST_LINES.dialupKept;
   saveRun();
   startCorp(node);
@@ -94,6 +102,7 @@ function fortyRegistered(node, ghost) {
   save.snkOpen = true;   // DIALUP's client, registered: SNEAKERNET in your runs (docs/SNEAKERNET.md "The merge plan" step 4)
   persist();
   snkCorpWon(node);   // (engine/snk_nodes.js)
-  const scene = ghost ? 'registered' : 'registeredSeen', after = () => queueCall('dialup', QUEST_LINES.dialupDone, null, () => questCard('dialup'));
+  tally('fortyDone');   // (the REGISTERED feat: it opens SYSOP's post, THE OLD BOARD)
+  const scene = fortyScene(ghost ? 'registered' : 'registeredSeen'), after = () => queueCall('dialup', QUEST_LINES.dialupDone, null, () => questCard('dialup'));
   setTimeout(() => queueCall('dialup', QUEST_LINES.dialupPaid, { text: '[ SEE IT ]', onTap: () => playScene(scene, after) }, after), 600);
 }

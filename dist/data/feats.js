@@ -73,6 +73,9 @@ const FEATS = [
     say: "every corp on the net. every single one. go outside." },
   { id: 'bosshunter', name: 'BOSS HUNTER', group: 'corps', text: 'clear 10 sectors.', stat: 'sectors', n: 10, post: 'bossloot',
     say: "ten sector bosses down. word gets around: somebody's selling their gear now." },
+  // FORTY DOLLARS (DIALUP's quest, engine/forty.js): done. It opens SYSOP's post, THE OLD BOARD (engine/save.js)
+  { id: 'registered', name: 'REGISTERED', group: 'crew', hacker: 'dialup', text: "finish FORTY DOLLARS: get SYSOP his forty dollars.", stat: 'fortyDone', n: 1, post: 'oldboard',
+    say: 'SYSOP: "who left this." then a new post on THE BOARD, from SYSOP.' },
   { id: 'layers500', name: 'GRINDER', group: 'corps', text: 'clear 500 layers.', stat: 'layers', n: 500,
     say: "five hundred layers. your fingers must be calluses by now." },
   { id: 'byathread', name: 'BY A THREAD', group: 'corps', text: 'beat a boss layer with 1 INT left.', stat: 'bossAt1', n: 1, title: 'BY A THREAD',

@@ -67,6 +67,7 @@ module.exports = { name: 'forty', body: `
   check(st.corp.counts.every((c, i) => c === Math.min(CONFIG.maxNodes, before[i] + 1)), 'banned: +1 ICE a layer (' + before + ' -> ' + st.corp.counts + ')');
   check(!fortyBbsHere(n) && fortyStep() === 'register', 'still REGISTER; THE BBS is gone this run');
   await sleep(1000); check(said('dialupBanned'), 'DIALUP: banned');
+  check(questOf('dialup').bans === 1 && fortyAccount() === 'NEW_USER2', 'banned: a new account next time (' + fortyAccount() + ')');
   await settle('between runs');
 
   // registered: the corp counts as beaten, the quest's done, DIALUP LVL 2
@@ -74,14 +75,19 @@ module.exports = { name: 'forty', body: `
   check(!!n, 'the next run: THE BBS again');
   const breached = corpStat(n.corp).breached || 0;
   enterNode(n, true, false, 'bbs'); await sleep(500);
+  check(__demo.S.account === 'NEW_USER2' && /NEW_USER2/.test(__demo.S.msg), 'THE BBS: in as NEW_USER2 (' + __demo.S.account + ')');
   Object.assign(__demo.S, { dropped: true, alerts: 0 });
   __demo.S.over = { win: true, head: 'R E G I S T E R E D', lines: ['a test.'] };
   SNK.stop(); await sleep(400); await settle('registered');
   check(fortyStep() === 'done' && hkLvl2('dialup') && save.snkOpen, 'registered: done, DIALUP LVL 2, SNEAKERNET open');
+  check(featDone('registered') && postOpen(LEGACY.find(u => u.key === 'oldboard')), 'registered: the feat, and the post from SYSOP open');
+  { const k = Object.keys(CORP_TELL).find(c => CORPS[c] && corpStat(c).breached > 0) || n.corp, node = { type: 'corp', corp: k, tier: 1 };
+    corpStat(k).breached = Math.max(1, corpStat(k).breached); save.legacy.oldboard = 1;
+    check(nodeInfo(node).lines.some(l => l.text.startsWith('OLD BOARD: ')), 'THE OLD BOARD bought: a breached corp shows its tell'); delete save.legacy.oldboard; }
   check(st.run.corps === 1 && corpStat(n.corp).breached === breached + 1 && (st.run.beat[0] || []).includes(n.corp), 'the corp counts as beaten');
   check(st.mode === 'panel', 'its reward screen (' + st.mode + ')');
   await sleep(800);
   { const c = lastCall(); check(c && c.lines === QUEST_LINES.dialupPaid && c.btn, 'DIALUP: [ SEE IT ]'); if (c && c.btn) c.btn.onTap(); }
-  check(st.qScene && st.qScene.id === 'registered', 'nobody saw you: the scene, registered');
+  check(st.qScene && st.qScene.id === 'registered:NEW_USER2' && JSON.stringify(QUEST_SCENES[st.qScene.id]).includes('NEW_USER2'), 'nobody saw you: the scene, registered, with the account (' + (st.qScene && st.qScene.id) + ')');
   check(QUEST_SCENES.registeredSeen && QUEST_SCENES.dialtone, 'the other scenes are there');
 ` };

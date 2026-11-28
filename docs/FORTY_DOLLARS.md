@@ -16,8 +16,19 @@ differs:
   SNEAK plays THE BBS. Registered: the corp counts as beaten (its reward screen), then DIALUP's call and the scene
   (nobody saw you: `registered`; seen: `registeredSeen`). Banned: the corp, +1 ICE a layer. Out with the envelope: the
   corp as it is. One try a run; it's back next run.
-- **The rewards:** DIALUP LVL 2, and `save.snkOpen` (SNEAKERNET nodes, the merge's step 4). Not yet: SYSOP's post THE
-  OLD BOARD, the deck's kit band (step 5), a new account name each ban (NEW_USER2...), the scenes' art (asXii).
+- **The rewards:** DIALUP LVL 2, and `save.snkOpen` (SNEAKERNET's ways in, the merge's step 4). The kit band is the
+  deck's SNEAKERNET slot (step 5).
+- **Then (2026-11-28), the rest:**
+  - **REGISTERED,** a feat (crew, once you know DIALUP), for finishing it. It opens **SYSOP's post, THE OLD BOARD** (a
+    private message on THE BOARD's REP tab, 150 REP): on the map, a corp you've breached shows its tell on its card
+    ("OLD BOARD: ..."), as its codex entry has it. Claude's take on "read the rules of any corp": only ones you've
+    breached, since that's when the codex has the tell (OMNI'S EYE, a chip, shows every corp's). Easy to make it every
+    corp if that's what was meant.
+  - **A new account each ban:** NEW_USER, then NEW_USER2, NEW_USER3... (`questOf('dialup').bans`, engine/forty.js
+    `fortyAccount`). THE BBS says who you're in as; its REGISTERED line and the scenes use the name.
+  - **The scenes' art:** `asxii_art/n_cutscene_05_forty.asxii.json`, Claude's placeholders to redraw in asXii (the
+    phone, the modem, the title page; SYSOP's office, the forty dollars and the note, DIALUP's screen; the CAM log).
+    `node tools/data/scene_art.js` brings a redraw in.
 **To test (Greg, 2026-11-25), in the SNEAKERNET demo** (then `dist/lab/sneakernet.html`; retired 2026-11-28, now the game's dev menu: `[training]`, `[the BBS]`, `[40 dollars: ...]`):
 - **TRAINING** (EPISODE 1): the dev panel's button, or `?seed=TRAINING`. It plays both training floors.
   - It opens on a kit pick, and DIALUP makes you take GHOST. It gives only the passive (LOOP); the gear comes on

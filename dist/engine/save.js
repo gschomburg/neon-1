@@ -154,6 +154,9 @@ const LEGACY = [
   { key: 'market2', tier: 4, ladder: 'market', needs: 'market', name: 'LOYALTY CARD II', desc: 'every market is 10% cheaper (was 5%).', costs: [400] },
   // ---- PRIVATE MESSAGES (a feat opens them)
   { key: 'bossloot', pm: 'bosshunter', name: 'BOSS LOOT', desc: 'boss gear (FLARE, BEES...) can turn up in black markets.', costs: [180] },
+  // SYSOP's post, once FORTY DOLLARS is done (docs/FORTY_DOLLARS.md "REGISTERED"): his old board, read-only. A corp you've
+  // breached shows its tell on its card on the map (engine/mapview.js), as its codex entry has it.
+  { key: 'oldboard', pm: 'registered', name: 'THE OLD BOARD', desc: "SYSOP's old board, read-only: on the map, a corp you've breached shows its tell on its card.", costs: [150] },
 ];
 // The crew's posts (PRIVATE MESSAGES): CREW: NAME opens at 5 calls (their own call gear then turns up), NAME LVL 2 at 10
 // (once they're crew). needs: shown only once that post is bought.

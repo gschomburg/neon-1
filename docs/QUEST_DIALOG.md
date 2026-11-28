@@ -397,14 +397,6 @@ From DIALUP.
 
 *then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.*
 
-```
-OFFICEVERSE v1.4  (c) 1994 SYSOP
-THE OFFICE OF THE FUTURE
--- UNREGISTERED --
-day 11,315 of 30
-PRESS ANY KEY
-```
-
 *the screen paints in, a line at a time.*
 
 **DIALUP:** day eleven thousand. he never put a hard stop in it. soft touch.
@@ -421,12 +413,7 @@ PRESS ANY KEY
 
 **SYSOP:** who left this.
 
-```
-OFFICEVERSE v1.4  (c) 1994 SYSOP
--- REGISTERED TO: NEW_USER --
-```
-
-*DIALUP's screen. the nag line flickers, and changes.*
+*DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER.*
 
 **DIALUP:** ...good.
 

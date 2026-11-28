@@ -360,30 +360,35 @@ const QUEST_SCENES = {
     { text: 'something on the bench clicks into place. a prompt blinks: root@neon:~$', mood: { levels: [1, 2], stages: 'AB' } },
     { who: 'root', text: "i'm on your crew now. you're welcome. press ` and we'll talk." },
   ],
-  // ---- FORTY DOLLARS (docs/FORTY_DOLLARS.md "Cutscenes"): text for now; the art is asXii work for later ----
+  // ---- FORTY DOLLARS (docs/FORTY_DOLLARS.md "Cutscenes"). Art: asxii_art/n_cutscene_05_forty (Claude's placeholders,
+  // to redraw in asXii; tools/data/scene_art.js). NEW_USER in a line: the account's name (engine/forty.js fortyScene) ----
   // THE NUMBER: the dial-up, then SYSOP's title page
   dialtone: [
     { title: ['FORTY DOLLARS', 'step 1: THE NUMBER'], mood: { levels: [0], stages: 'A' } },
-    { text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
-    { text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
-    { art: ['OFFICEVERSE v1.4  (c) 1994 SYSOP', 'THE OFFICE OF THE FUTURE', '-- UNREGISTERED --', 'day 11,315 of 30', 'PRESS ANY KEY'], text: 'the screen paints in, a line at a time.' },
+    { pic: { art: 'forty', rows: [0, 8], layers: [{ n: 'phone', col: 'text' }, { n: 'handset', col: 'mid', at: 500, from: 'bottom' }] },
+      text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
+    { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },
+      text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
+    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time.' },
     { who: 'dialup', text: 'day eleven thousand. he never put a hard stop in it. soft touch.' },
     { who: 'dialup', text: "...don't tell him i said that." },
   ],
   // REGISTERED, nobody saw you
   registered: [
     { title: ['FORTY DOLLARS', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
-    { text: "SYSOP's office, empty. the envelope in the tray. a chair turns." },
+    { pic: { art: 'forty', rows: [27, 37], layers: [{ n: 'office', col: 'dim' }, { n: 'desk', col: 'mid', at: 300 }, { n: 'chair', col: 'text', at: 700 }, { n: 'envelope', col: 'money', at: 1000 }] },
+      text: "SYSOP's office, empty. the envelope in the tray. a chair turns." },
     { who: 'sysop', text: '...' },
-    { text: 'he opens it. forty dollars, and a note: "interest."' },
+    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'bills', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he opens it. forty dollars, and a note: "interest."' },
     { who: 'sysop', text: 'who left this.' },
-    { art: ['OFFICEVERSE v1.4  (c) 1994 SYSOP', '-- REGISTERED TO: NEW_USER --'], text: "DIALUP's screen. the nag line flickers, and changes." },
+    { pic: { art: 'forty', rows: [47, 50], layers: [{ n: 'registered', col: 'accent', glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER." },
     { who: 'dialup', text: '...good.' },
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
   registeredSeen: [
     { title: ['FORTY DOLLARS', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
-    { text: 'the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
+    { pic: { art: 'forty', rows: [52, 59], layers: [{ n: 'crt', col: 'dim' }, { n: 'rec', col: 'danger', flicker: true }, { n: 'puppet', col: 'text', at: 600 }] },
+      text: 'the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
     { who: 'sysop', text: 'NEW_USER. joined today. no posts.' },
     { who: 'sysop', text: '...DIALUP.' },
     { text: 'THE BOARD, a new post, from SYSOP:' },
