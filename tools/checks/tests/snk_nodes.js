@@ -53,4 +53,18 @@ module.exports = { name: 'snk_nodes', body: `
   check(st.corp && st.corp.node.id === k.id && st.corp.counts.join() === plain.join(), 'out empty: the corp, as it is');
   check(st.run.credits >= cr2 + 20, 'out empty: the CR you carried out');
   check(!snkHere(k), 'tried: no way in again this run');
+
+  // closed mid-sneak: the save says so; the resume goes into the corp, as it is (no second try)
+  await toMap('SNKNODES1');
+  const q = ways()[0];
+  if (!q) check(false, 'SNKNODES1: no way in (pick another seed)');
+  else {
+    const plainQ = corpPlan(q, corpDef(q.corp), st.run).counts.slice();
+    enterNode(q, true, false, 'corp'); await sleep(500);
+    check(savedRun() && savedRun().pending && savedRun().pending.kind === 'snk', 'in a sneak: the save knows (' + JSON.stringify(savedRun() && savedRun().pending) + ')');
+    snkDone = null; SNK.stop(); await B.swapTo(() => B.showTitle()); await settle('title'); st.run = null; st.corp = null;   // (as a closed game: no result, back on the title)
+    await resumeRun(); await settle('resume');
+    check(st.corp && st.corp.node.id === q.id && st.corp.counts.join() === plainQ.join() && !st.run.pending, 'the resume: into the corp, as it is');
+    check(!snkHere(q), 'and no second try');
+  }
 ` };

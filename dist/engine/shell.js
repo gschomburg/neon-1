@@ -725,7 +725,7 @@ const shellToggle = () => st.shell ? shellClose() : shellOpen();
 const shellMenuKey = e => e.key === '~' || (e.key === '`' && (e.ctrlKey || e.metaKey));
 function shellMenu() { if (shellDev() || st.dev) toggleDev(); }
 window.addEventListener('keydown', e => {
-  if (st.snk || st.snkForm) return;   // SNEAKERNET is open, or its SKILL TREE form (engine/snk_host.js)
+  if (st.snk) return;   // SNEAKERNET is open (engine/snk_host.js)
   if (e.key === '`' || e.key === '~') {
     e.preventDefault(); e.stopPropagation();
     if (shellMenuKey(e)) { if (st.shell) shellClose(); return shellMenu(); }

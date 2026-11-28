@@ -18,8 +18,6 @@ SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Live
 #snk.hosted { background: transparent; pointer-events: none; }
 #snk.hosted > * { pointer-events: auto; }
 #snk.hosted #cv { display: none; }
-/* modal: a form by itself over the game (the SKILL TREE from THE DECK: SNK.openTree): the root takes the taps, dimmed */
-#snk.hosted.modal { pointer-events: auto; background: rgba(0, 0, 0, 0.6); }
 #snk canvas { display: block; touch-action: none; }
 /* a phone (Greg, 2026-11-24): a long press shouldn't select text (it caught the DEV button's), pop Safari's callout or
    flash a tap highlight. A light pass: the game will have its own. The dev panel's dropdowns still work. */

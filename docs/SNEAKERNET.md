@@ -1644,8 +1644,9 @@ each, in this order: each one leans on the ones before it.
    fell): nothing, and the corp with +1 ICE a layer. One try a corp a run. SNEAKERNET's side: `SNK.start` takes
    `floors` and `name`; `SNK.result()` says `out`, `exit` (door, fire, roof) and `cr`. Dev menu: `[ways in: on]`.
    Checked: `tools/checks/tests/snk_nodes.js`.
-   - **A gap:** the run's saved as you go in; close the game mid-sneak and the corp's been entered but never played
-     (back on the map, it's done). Worth a resume later (back into the corp, or the sneak again).
+   - **Closed mid-sneak** (fixed 2026-11-28): going in saves `run.pending = { kind: 'snk' }`; the resume
+     (engine/menus.js resumeRun) goes into the corp as it is, as out empty handed. No second try, so a closed game
+     can't undo a sneak going badly. THE BBS the same.
    - **Not yet:** the building in the corp's look, its tell hiding the payload's room, the NO PROXY chip, the briefing
      for a first sneak without the training, the exotic mod (BACKDOOR), the crew as cursors.
 5. [x] **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
@@ -1667,8 +1668,8 @@ each, in this order: each one leans on the ones before it.
      off THE EDGE and get out), BELIEVE (that, having fallen once: `save.snk.fell`), THE DOOR (out your
      own door with the payload, unseen), WHITE RABBIT (title WHITE RABBIT: down THE CHUTE).
    - Checked: `tools/checks/tests/snk_meta.js`.
-   - **A gap:** SNEAKERNET reads its save when it boots (once a session); a progress wipe mid-session leaves it the old
-     tree till a reload.
+   - SNEAKERNET reads its save again each time it opens (SNK.start, SNK.openDrum: `storeReload`), so a wipe
+     mid-session shows. (Fixed 2026-11-28.)
 6. [x] **Retire the demo page;** its checks live in the game's tests. Done (2026-11-28): `dist/lab/sneakernet.html` is in
    `_trash/`; its checks (`lab_check.js`) are `tools/checks/snk_check.js`, run in the game (SNEAKERNET opened with
    `snkOpen`, the same seeds, tools, passives, room viewer and palettes, and the floors still the same in Node). Ways in

@@ -32,7 +32,7 @@ const snkWayIn = n => fortyBbsHere(n) ? 'bbs' : snkHere(n) ? 'corp' : null;
 // engine/run.js enterNode(node, false, false, 'corp') does the moving in, then this
 function snkSneak(node) {
   const run = st.run, d = corpDef(node.corp);
-  (run.snkTried = run.snkTried || []).push(node.id); saveRun();
+  (run.snkTried = run.snkTried || []).push(node.id); run.pending = { kind: 'snk', id: node.id }; saveRun();   // (pending: closed mid-sneak, the resume goes into the corp: engine/menus.js resumeRun)
   if (!snkOpen(`${run.seed}-${node.id}`, 'corp', r => snkCorpDone(node, r), { floors: snkFloors(node), name: d.name })) startCorp(node);
 }
 // the bonus REP for getting the payload out (r: SNK.result)
@@ -40,6 +40,7 @@ const snkRep = r => (r.exit === 'door' ? SNK_NODE.rep.door : SNK_NODE.rep.other)
 function snkCorpDone(node, r) {
   const run = st.run;
   if (!run) return;
+  run.pending = null;
   if (r && r.out && r.cr) earn(r.cr, run);   // (the loot you carried out, as CR: Greg, 2026-11-28, for now)
   if (r && r.out && r.win) {
     const rep = snkRep(r);

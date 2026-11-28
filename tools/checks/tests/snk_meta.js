@@ -50,6 +50,10 @@ module.exports = { name: 'snk_meta', body: `
   kd('Enter'); await sleep(300);
   check(!st.snk && !SNK.on && st.mode === 'deck' || (!st.snk && !SNK.on), '[< BACK]: back to the deck');
   check(snkOwned() === 1, 'the slot counts it: ' + snkOwned() + '/' + snkNodeCount());
+  // the save read again each time it opens: wiped mid-session, THE DRUM shows none owned
+  { const keep = save.snk; save.snk = null; snkTree(); await sleep(200);
+    check(__demo.tree.TREE.owned.length === 0, 'the save wiped: THE DRUM owns none (' + __demo.tree.TREE.owned.length + ')');
+    SNK.stop(); save.snk = keep; await sleep(100); }
 
   // THE LOADOUT: a run opens on it; a kit's tab, or CUSTOM's steps, then OFFICEVERSE; kept in save.snk
   snkOpen('SNKMETA1'); await sleep(300);

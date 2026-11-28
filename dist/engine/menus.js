@@ -399,6 +399,9 @@ async function resumeRun() {
   if (p && p.kind === 'omni') return openOmniReward(p.from);
   if (p && p.kind === 'reward' && run.map[p.id]) { st.breachReveal = false; return openReward(run.map[p.id], p.skipped); }
   if (p && p.kind === 'start') return openStartReward(run.map['0:1']);
+  // closed mid-sneak (SNEAKERNET: engine/snk_nodes.js, engine/forty.js): into the corp, as it is (as out empty handed,
+  // so a closed game can't undo a sneak going badly)
+  if (p && p.kind === 'snk' && run.map[p.id]) { run.pending = null; await startCorp(run.map[p.id]); setMsg('> SNEAKERNET: the line dropped. now the corp.', C.dim); return; }
   if (d.corp && run.map[d.corp.node]) {
     // Back into the corp you were in, at the layer you were on (a fresh layer).
     await startCorp(run.map[d.corp.node], d.corp.idx, d.corp);

@@ -1644,7 +1644,7 @@ for (const t of SKILL_TREES) {
 for (const [id, n] of Object.entries(NODES)) { n.id = id; n.aug = n.tier === 2 || n.tier === 4; n.cost = TIER_COST[n.tier]; n.name = PACK_INFO[id] ? PACK_INFO[id][0] : SNK_CHIPS[id][0]; n.text = PACK_INFO[id] ? PACK_INFO[id][1] : SNK_CHIPS[id][4]; }
 // In the game (the merge, step 5): the tree, the kit and the custom loadout live in the game's save (host.store: one
 // key, save.snk), bought with the game's REP (host.rep). The demo keeps its own, in this browser.
-const STORE = GAME.store ? (GAME.store.load() || {}) : null;
+let STORE = GAME.store ? (GAME.store.load() || {}) : null;
 const storeSave = () => { if (GAME.store) GAME.store.save(STORE); };
 let TREE = { rep: 0, owned: [] };
 if (STORE) { if (Array.isArray(STORE.owned)) TREE.owned = STORE.owned.filter(k => NODES[k]); }
@@ -1668,8 +1668,8 @@ function buyNode(id) {
 }
 // a run's REP (finished, not the training or THE BBS): a placeholder, to tune
 const runRep = () => S.have ? (S.alerts ? 25 : 40) : 5;
-// the tree form (treeOnly: opened by itself, from THE DECK: SNK.openTree)
-let treeMsg = '', treeOnly = false;
+// the tree form (the DEV panel's; the game's is THE DRUM)
+let treeMsg = '';
 // (Greg, 2026-11-25: no REP in the demo yet, so a box to tick: ticked, it's yours, and what it needs too; unticked,
 // it goes, and what needs it. The prices stay on the nodes, to read.)
 function tickNode(id, on) {
@@ -1688,7 +1688,7 @@ function openTree() {
     + '; then ' + t.tools2.map(k => SNK_ITEMS[k].name).join(', ') + (treeCount(t) >= 2 ? ' (yours)' : ' (the second)') + '</p></div>').join('');
   $('tree-form').hidden = false; if (S) S.form = true;
 }
-function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (treeOnly) { treeOnly = false; ROOT.classList.remove('modal'); if (!SNK.on) ROOT.hidden = true; if (GAME.treeClosed) GAME.treeClosed(); return; } if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
+function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
 const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : SNK_CHIPS[S.kit][0];
 const kitLine = () => S.passives.map(p => SNK_CHIPS[p][0]).join(' + ') + '. ' + S.gear.map(g => itemName(SNK_ITEMS[g.key]) + ' x' + g.n).join(', ') + '.';
 // your skills, always on; plus a kit's or your own picks. The tree's packs: yours, and any a kit lends.
@@ -1709,6 +1709,13 @@ function setLoadout(k) {
 const CUSTOM_GEAR = Object.keys(SNK_ITEMS);   // (all of them: was all but the loud ones, CHARGE)
 const customTools = () => toolsUnlocked().filter(k => CUSTOM_GEAR.includes(k));
 let custom = { p: ['-', '-'], g: ['flare', 'noise'] };
+// the game's save again (each time it opens: SNK.start, SNK.openDrum), so a wipe or a reload of the save mid-session shows
+function storeReload() {
+  if (!GAME.store) return;
+  STORE = GAME.store.load() || {};
+  TREE.owned = (Array.isArray(STORE.owned) ? STORE.owned : []).filter(k => NODES[k]);
+  const c = STORE.custom; custom = c && Array.isArray(c.p) && Array.isArray(c.g) ? c : { p: ['-', '-'], g: ['flare', 'noise'] };
+}
 if (STORE) { const c = STORE.custom; if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; }
 else try { const c = JSON.parse(localStorage.getItem('neon.sneakernet.custom')); if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; } catch (e) { /* none yet, or private mode */ }
 function customFix() {   // (what you no longer own drops out)
@@ -4309,14 +4316,11 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
-// SNK.openTree(): the SKILL TREE by itself, over the game (THE DECK's SNEAKERNET slot: engine/deck_screen.js), no run.
-// The root goes modal (it takes the taps); CLOSE puts it away (host.treeClosed).
-SNK.openTree = () => { treeOnly = true; ROOT.hidden = false; ROOT.classList.add('modal'); treeMsg = ''; openTree(); };
 // SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET slot: engine/snk_host.js snkTree). Its BACK stops it.
-SNK.openDrum = () => { ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); };
+SNK.openDrum = () => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); };
 SNK.stop = () => { closeScreen(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
 // partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE

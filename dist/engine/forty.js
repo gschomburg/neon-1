@@ -70,12 +70,13 @@ const fortyBbsHere = n => !!(n && n.bbs && st.run && fortyStep() === 'register' 
 // SNEAK (the node's card: engine/mapview.js): engine/run.js enterNode(node, false, false, 'bbs') does the moving in, then this
 function fortySneak(node) {
   const run = st.run;
-  (run.bbsTried = run.bbsTried || []).push(node.id); saveRun();
+  (run.bbsTried = run.bbsTried || []).push(node.id); run.pending = { kind: 'snk', id: node.id }; saveRun();   // (as a corp's sneak: engine/snk_nodes.js)
   if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r))) startCorp(node);
 }
 function fortyBbsDone(node, r) {
   const run = st.run;
   if (!run) return;
+  run.pending = null;
   if (r && r.bbs && r.win && r.dropped) return fortyRegistered(node, !r.seen);
   // not done: the corp itself (banned: they're awake, +1 ICE a layer)
   if (r && r.banned) (run.snkWary = run.snkWary || []).push(node.id);
