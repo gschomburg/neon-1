@@ -486,7 +486,7 @@ function drawFace(sh, k, d) {
 }
 function drawRoot(sh, k) {
   const t = TREES[k], r = rootAt(k), x = Math.round(r.x), y = Math.round(r.y), s = t.name;
-  if (r.w > 0.5) { chipOn(sh, x, y, t.root, INFO[t.root].name); if (tab === 'tools') { sh.hit(x - 9, y, 18, 1, () => { S.sel = 'tree:' + k; S.msg = null; }); if (S.sel === 'tree:' + k) sh.bg(x - Math.ceil(INFO[t.root].name.length / 2) - 1, y, INFO[t.root].name.length + 2, 1, C.money, 0.28); } return; }   // (on TOOLS, the root's a header: a tap shows the tree, no BUY)
+  if (r.w > 0.5) { chipOn(sh, x, y, t.root, INFO[t.root].name); if (tab === 'tools') sh.hit(x - 9, y, 18, 1, () => { S.sel = 'tree:' + k; S.msg = null; }); { if (S.sel === 'tree:' + k) sh.bg(x - Math.ceil(INFO[t.root].name.length / 2) - 1, y, INFO[t.root].name.length + 2, 1, C.money, 0.28); } return; }   // (on TOOLS, the root's a header: a tap shows the tree, no BUY. On both, it's lit while the tree's on the card.)
   const x0 = Math.round(r.x - s.length / 2);   // (in the list: the name, in the tree's color; a tap turns there)
   sh.clr(x0, y, s.length); sh.put(x0, y, s, alpha(TCOL[k], 0.85), true);
   sh.hit(x0, y, s.length, 1, () => goTo(k));
@@ -581,7 +581,7 @@ function card6(a) {
     wrap(T.about, 34).slice(0, 2).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
     a.put(1, y0 + 4, 'tools: ' + nm(T.t1), TCOL[k]);
     a.put(1, y0 + 5, 'then: ' + nm(T.t2) + ', and LVL 2', alpha(TCOL[k], 0.75));
-    { const to = tab === 'tools' ? 'skills' : 'tools', s = to === 'tools' ? '[ SEE  TOOLS ]' : '[ SEE SKILLS ]'; a.btn(Math.floor((W - s.length) / 2), y0 + 7, s, C.accent, () => { tab = to; S.sel = null; }); }
+    { const to = tab === 'tools' ? 'skills' : 'tools', s = to === 'tools' ? '[ SEE  TOOLS ]' : '[ SEE SKILLS ]'; a.btn(Math.floor((W - s.length) / 2), y0 + 7, s, C.accent, () => setTab(to)); }
     return;
   }
   const [, key, sec, ks] = sel.split(':'), k = +ks, t = TREES[k], on = toolOn(k, sec === 'lvl2' ? sec : +sec), lv = lvl2On(k);
@@ -601,9 +601,10 @@ function card6(a) {
   midText(a, y0 + 7, on ? '[ UNLOCKED ]' : '[ LOCKED ]', on ? TCOL[k] : C.dim);
 }
 let tab = 'skills';
+const setTab = (id) => { tab = id; o.cur = treeAt(o.tp); S.sel = 'tree:' + o.cur; S.msg = null; };   // (either way: the tree you're on, on the card)
 function tabs(a) {
   const B = [['skills', '[ SKILLS ]'], ['tools', '[ TOOLS ]']], x0 = Math.floor((W - 23) / 2);
-  B.forEach(([id, s], j) => { const x = x0 + j * 13, on = tab === id; if (on) a.bg(x, 1, s.length, 1, C.bright, 0.12); a.btn(x, 1, s, on ? C.bright : C.mid, () => { tab = id; }); });
+  B.forEach(([id, s], j) => { const x = x0 + j * 13, on = tab === id; if (on) a.bg(x, 1, s.length, 1, C.bright, 0.12); a.btn(x, 1, s, on ? C.bright : C.mid, () => setTab(id)); });
 }
 phone('pa', (a, now, P) => {
   top(a, null); tabs(a);
