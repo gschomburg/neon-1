@@ -1224,6 +1224,13 @@ each, in this order: each one leans on the ones before it.
     In the drum mockup only; the demo and the game still have LOOP as the root.
   - **Round 6f (Greg, 2026-11-27): SECURITY is renamed HACK** (the tree and its root, code HAK). The trees, in the
     mockup: HIDDEN, ECHO, HACK, TOUGH, QUICK.
+  - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
+    so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
+    them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a
+    hidden entry in `dist/data/palettes.js` (BASIC's values) plus one extra color for QUICK's green. Claude's take:
+    make that an optional slot, as `hidden` and `font` are (`tools/data/palette_file.js` already writes optional
+    keys), set only on the tree's palette; anything else reading it falls back to accent. Not every palette needs it.
+    To see once it's built: the screen changes color coming in from the deck (a moment, or a flash?).
   - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
     Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
