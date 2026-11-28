@@ -486,7 +486,7 @@ function drawFace(sh, k, d) {
 }
 function drawRoot(sh, k) {
   const t = TREES[k], r = rootAt(k), x = Math.round(r.x), y = Math.round(r.y), s = t.name;
-  if (r.w > 0.5) { chipOn(sh, x, y, t.root, INFO[t.root].name); return; }
+  if (r.w > 0.5) { chipOn(sh, x, y, t.root, INFO[t.root].name); if (tab === 'tools') { sh.hit(x - 9, y, 18, 1, () => { S.sel = 'tree:' + k; S.msg = null; }); if (S.sel === 'tree:' + k) sh.bg(x - Math.ceil(INFO[t.root].name.length / 2) - 1, y, INFO[t.root].name.length + 2, 1, C.money, 0.28); } return; }   // (on TOOLS, the root's a header: a tap shows the tree, no BUY)
   const x0 = Math.round(r.x - s.length / 2);   // (in the list: the name, in the tree's color; a tap turns there)
   sh.clr(x0, y, s.length); sh.put(x0, y, s, alpha(TCOL[k], 0.85), true);
   sh.hit(x0, y, s.length, 1, () => goTo(k));
@@ -538,14 +538,14 @@ const treeTools = (k) => [...TREE_TOOLS[k].t1, ...TREE_TOOLS[k].t2];
 const lvl2On = (k) => has(TREES[k].L[2]) || has(TREES[k].R[2]);   // (a row 3 buy in this tree)
 // a tree's tools page: section labels and tools, two to a row (one alone in the middle), at rest
 const toolPage = TREES.map((t, k) => {
-  const T = TREE_TOOLS[k], out = { labels: [], tools: [] }; let y = 7;
+  const T = TREE_TOOLS[k], out = { labels: [], tools: [] }; let y = 8;
   const sec = (label, keys, sk) => {
     out.labels.push([label, y]); y += 2;   // (a row under the label too)
     for (let i = 0; i < keys.length; i += 2) { const row = keys.slice(i, i + 2); row.forEach((key, j) => out.tools.push({ key, sec: sk, x: row.length === 1 ? 0 : j ? 9 : -9, y })); y += 2; }   // (a row between: there's room, now it's three short lists)
     y++;   // (and two between sections)
   };
   sec('· first buy ·', T.t1, 1); sec('· second buy ·', T.t2, 2);
-  sec('· a row 3 buy ·', ['lvl2'], 'lvl2');   // (one entry: LVL 2 for every tool above; each tool's card says what its LVL 2 does)
+  y = REST.cap[1] - 2; sec('· a row 3 buy ·', ['lvl2'], 'lvl2');   // (on the capstone's row, as on SKILLS. One entry, LVL 2 for every tool above: each tool's card says what its LVL 2 does.)
   return out;
 });
 // (FLARE, NOISE and MED KIT aren't here: everyone has them from the start, Greg 2026-11-27)
@@ -581,7 +581,7 @@ function card6(a) {
     wrap(T.about, 34).slice(0, 2).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
     a.put(1, y0 + 4, 'tools: ' + nm(T.t1), TCOL[k]);
     a.put(1, y0 + 5, 'then: ' + nm(T.t2) + ', and LVL 2', alpha(TCOL[k], 0.75));
-    a.btn(Math.floor((W - 15) / 2), y0 + 7, '[ SEE  TOOLS ]', C.accent, () => { tab = 'tools'; S.sel = null; });
+    { const to = tab === 'tools' ? 'skills' : 'tools', s = to === 'tools' ? '[ SEE  TOOLS ]' : '[ SEE SKILLS ]'; a.btn(Math.floor((W - s.length) / 2), y0 + 7, s, C.accent, () => { tab = to; S.sel = null; }); }
     return;
   }
   const [, key, sec, ks] = sel.split(':'), k = +ks, t = TREES[k], on = toolOn(k, sec === 'lvl2' ? sec : +sec), lv = lvl2On(k);
