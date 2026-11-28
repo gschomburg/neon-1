@@ -11,7 +11,11 @@ var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says t
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
 const GEN = SNK.makeGen({ state: () => S });
-const { SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
+const { inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
+const LOOK = SNK.makeLook(GEN);   // (how floors look: sneakernet/look.js)
+const { JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, wscanBeam, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL } = LOOK;
+// the floor viewer's picture: the game's palette, V.labels, the caption's size
+const drawFloorCard = (cvs, f, fs) => LOOK.drawFloorCard(cvs, f, fs, C, V.labels, parseFloat(getComputedStyle($('v-cap')).fontSize) || 14);
 'use strict';
 // its own root (dom.js): the markup and CSS, in a <div id="snk"> on the page, hidden till SNK.start
 SNK.booted = true;
@@ -36,7 +40,6 @@ function setPal(i) {
   try { localStorage.setItem('neon.sneakernet.pal', PALS[pal]); } catch (e) { /* private mode */ }
 }
 setPal(pal);
-const rgba = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
 // Where it draws: its own canvas (the demo page), or, hosted (in the game: host.canvas), the game's canvas, painted
 // inside the game's frame (SNK.paint, below): the game's layout and font, and the game's overlays on top of it.
 const cv = document.getElementById('cv'); let g = cv.getContext('2d');
@@ -57,7 +60,6 @@ addEventListener('resize', () => { layout(); draw(); });
 const newSeed = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
 // ---------- tiles ----------
-const WALLISH = '#+EFTIVC';   // what joins up into box-drawn walls (a terminal's in a wall now, the break room's machines, and a set floor's signs; the chute, K, sits on a room's floor: not a wall. Greg, H3SDQ4)
 const INFO = {
   '#': ['WALL', 'it blocks you, and what sees.'], '.': ['FLOOR', ''], '+': ['A DOOR', 'closed: blocks sight. step in to open.'],
   '<': ['STAIRS UP', 'USE: up a floor.'], '>': ['STAIRS DOWN', 'USE: down a floor.'], 'E': ['THE WAY IN', 'your door. leave by it: a clean job.'],
@@ -266,15 +268,8 @@ function banned(line) {
 // ---------- F2, F3: from the seed ----------
 // one belt the other way (ROOT, beside it; the terminal's REVERSE BELTS does every belt on the floor)
 function reverseBelt(f, b) { b.cells.reverse(); b.cells.forEach(([x, y], i) => f.beltAt.set(x + ',' + y, { b, i })); say('ROOT: the belt hums, stops, and runs the other way.', C.accent); tick(); look(); draw(); }
-const wsHead = w => w.by > 0 ? '▼' : w.by < 0 ? '▲' : w.bx > 0 ? '►' : '◄';   // (its head points the way its beam goes)
 // FRIENDLY BEAMS: a unit in a beam is stunned 3 (SYSOP aside)
 function beamStun(f, cells) { const on = new Set(cells.map(c => c + '')); for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && on.has(p.x + ',' + p.y)) { if (!(p.stun > 0) && S.vis[p.y][p.x]) say('the SCANNER sweeps the ' + unitName(p) + '. stunned.', C.accent); p.stun = Math.max(p.stun || 0, 3); p.chase = 0; } }
-// a wall SCANNER's beam: from its head, straight across, till something stops it; wscanCells: all of a floor's
-function wscanBeam(f, w) {
-  if (w.off > 0) return [];
-  const out = []; for (let x = w.x + w.bx, y = w.y + w.by; x > 0 && y > 0 && x < MW - 1 && y < MH - 1; x += w.bx, y += w.by) { if (opaque(f, x, y)) break; out.push([x, y]); }
-  return out;
-}
 const wscanCells = f => (f.wscans || []).flatMap(w => wscanBeam(f, w));
 const wscanAt = (f, x, y) => (f.wscans || []).find(w => w.x === x && w.y === y);   // (a head there)
 const wscanOver = (f, x, y) => (f.wscans || []).find(w => wscanBeam(f, w).some(([a, b]) => a === x && b === y));   // (a beam over it)
@@ -684,8 +679,6 @@ function exitNear(f, p) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (d[y][x] && 'FK<E'.includes(at(f, x, y)) && (!best || d[y][x] < d[best[1]][best[0]])) best = [x, y];
   return best;
 }
-const unitGlyph = p => p.heavy ? 'H' : p.dog ? 'W' :   // (plain letters, Greg 2026-11-25)
-  p.sysop ? '§' : p.mimic ? 'M' : p.drone ? 'D' : p.guard ? 'G' : 'P';
 function stationMenu(kind, f, key) {
   const gear = k => S.gear.find(g => g.key === k);
   if (kind === 'T') {
@@ -852,17 +845,6 @@ function pipeGlyph(f, x, y) {
 }
 // Where halls meet or split: a hall cell with 3 or 4 ways on (a door counts), and not inside a 2 x 2 of floor (where two
 // halls do still run side by side, every cell has 3 ways on: no mark there). draw() shows them as JUNC_GLYPH.
-const JUNC_GLYPH = 'o', HALL_GLYPH = ':';   // (a hall's floor, and where halls meet: the floor's color)
-// a cell is in a cone from (x, y): within range (a cell is about twice as tall as wide: dy counts double) and angle
-function inCone(f, x, y, a, half, range, tx, ty) {
-  const dx = tx - x, dy = (ty - y) * 2, d = Math.hypot(dx, dy);
-  if (d === 0 || d > (litAt(f, tx, ty) ? range : Math.min(range, DARK_SEE))) return false;   // (in the dark, close up only)
-  // (the angle on screen too: dy counts double, so a cone looks as wide up and down as across. Greg, 2026-11-24;
-  // camSweeps does the same)
-  let diff = Math.atan2(dy, dx) - a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-  if ((T[at(f, tx, ty)].hide || (f.crowdAt && f.crowdAt.has(tx + ',' + ty))) && !(S && S.boxMoved && tx === S.x && ty === S.y) && Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) return false;   // (in plant beds, or a CROWD: hidden; a box you're walking in: not)
-  return Math.abs(diff) <= half && losLow(f, x, y, tx, ty);
-}
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
 // row of desks). FULL: in a plant (`hide`, inCone: hidden unless right by you). HALF: next to low cover (`low`,
 // losLow: it hides you only from a watcher on its far side). Both rules live in inCone / losLow; this only names them.
@@ -877,20 +859,6 @@ function coverNote(f, quiet) {
   if (key && key !== S.coverKey && quiet) say(note, C.green);
   S.coverKey = key;
 }
-// THE SCANNER (Greg, 2026-11-23; was THE ARM): a narrow beam from its pivot, 8 ways round, till a wall stops it. Caught
-// in it: burned, -1 INT (Greg, 2026-11-24: it hurts; it doesn't raise the ALERT). (Later: one on a wall that slides back and forth: SNEAKERNET.md.)
-const ARM_DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-// its look: its pivot, and its beam drawn the way it points now (across, down, or on a slant)
-const ARM_GLYPH = '◆',   // (a solid diamond: the wall one's a triangle. Greg, 2026-11-26)
-  armBeam = f => '━╲┃╱━╲┃╱'[f.arm.dir];
-function armCells(f) {
-  const a = f.arm; if (!a || a.off > 0) return [];
-  const [dx, dy] = ARM_DIRS[a.dir], out = [];
-  for (let i = 1; i < 14; i++) { const x = a.x + dx * i, y = a.y + dy * Math.ceil(i / (dx ? 2 : 1)); if (opaque(f, x, y)) break; out.push([x, y]); }   // (a diagonal climbs a row every 2 columns: cells are tall)
-  return out;
-}
-
-// ---------- the run ----------
 const MAX_INT = 4;
 // CLOCKS (Greg, 2026-11-24). The way in: no clock, unless TIMED (a mode: the dev panel, or T): then each floor gets its
 // own, FLOOR_PACE times its quickest route (stairs to stairs, or to the payload). The way out: the ALARM, OUT_PACE
@@ -1078,9 +1046,6 @@ function knock(f, x, y) {
   say('KNOCK KNOCK. ' + (n ? n + (n > 1 ? ' come' : ' comes') + ' to look.' : 'nobody near to hear.'), C.money);
   tick(); look(); draw();
 }
-// LOCKED DOORS (batch G3): a closet's door now and then (a dead end: never the way through), f.locks: door -> { room }.
-// From inside it opens; LOCKPICK opens it (and a CAPTCHA DOOR) from beside it. Patrols can't open one (patStep).
-const lockAt = (f, x, y) => f.locks && f.locks.get(x + ',' + y) || null;
 function unlock(f, x, y) { f.locks.delete(x + ',' + y); (f.open = f.open || new Set()).add(x + ',' + y); }
 function pickLock(f, x, y) {
   for (let k = 0; k < pass('NPT').turns && !S.over; k++) tick();
@@ -1765,28 +1730,6 @@ function armTap(id, fn, it) {
   };
 }
 const rule = y => put(0, y, '- '.repeat(18).trimEnd(), C.dim);
-function wallGlyph(f, x, y) {
-  const w = (i, j) => WALLISH.includes(at(f, i, j));
-  const n = w(x, y - 1), s = w(x, y + 1), e = w(x + 1, y), wv = w(x - 1, y);
-  const k = (n ? 1 : 0) | (s ? 2 : 0) | (e ? 4 : 0) | (wv ? 8 : 0);
-  return ['▪', '│', '│', '│', '─', '└', '┌', '├', '─', '┘', '┐', '┤', '─', '┴', '┬', '┼'][k];
-}
-const CAM_GLYPH = '¢';
-// a belt cell's look: the way it goes from there (> < v ^), the press at its end an X (Greg, 2026-11-24: plain marks)
-function beltGlyph(f, x, y) {
-  const at0 = f.beltAt && f.beltAt.get(x + ',' + y); if (!at0) return '>';
-  const { b, i } = at0; if (i === b.cells.length - 1) return 'X';
-  const [nx, ny] = b.cells[i + 1];
-  return nx > x ? '>' : nx < x ? '<' : ny > y ? 'v' : '^';
-}
-const crateLetter = (f, x, y) => (f.crates && f.crates.get(x + ',' + y)) || 'x';
-function machineGlyph(f, x, y) {
-  const m = (i, j) => at(f, i, j) === 'm', n = m(x, y - 1), s0 = m(x, y + 1), e = m(x + 1, y), w = m(x - 1, y);
-  if (n && s0 && e && w) return '░';
-  if (s0 && e && !n && !w) return '╭'; if (s0 && w && !n && !e) return '╮'; if (n && e && !s0 && !w) return '╰'; if (n && w && !s0 && !e) return '╯';
-  if ((n || s0) && !(e && w)) return '│';
-  return e || w ? '─' : '●';
-}
 // ECHO (NPM; Greg, 2026-11-26): what an unseen cell shows as. The run's seed, repeated along the rows (a step on each
 // row down), in upper and lower case; each turn about 1 in 4 of them scrambles to a digit. In a duct too.
 function echoGlyph(x, y) {
@@ -1797,9 +1740,6 @@ function echoGlyph(x, y) {
 // its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter. Tinted toward the accent
 // (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep idea waits for the effects pass.
 const echoCol = (f, x, y, c) => rgba(mixHex(C.mid, C.accent, 0.4), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? 0.6 : 0.13);
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']', 'k': '▭', '7': '7' };
-// the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };
 
 // LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
@@ -2417,64 +2357,6 @@ function toggleLabels() {
   try { localStorage.setItem('neon.sneakernet.vlabels', V.labels ? 'on' : 'off'); } catch (e) { /* private mode */ }
   viewerShow();
 }
-function drawFloorCard(cvs, f, fs) {
-  const cw = fs * CHAR_W, ch = fs * LINE_H, dpr = window.devicePixelRatio || 1;
-  cvs.width = MW * cw * dpr; cvs.height = MH * ch * dpr; cvs.style.width = MW * cw + 'px'; cvs.style.height = MH * ch + 'px';
-  const x = cvs.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  x.fillStyle = C.bg; x.fillRect(0, 0, MW * cw, MH * ch);
-  x.strokeStyle = C.dim; x.lineWidth = 1; x.strokeRect(0.5, 0.5, MW * cw - 1, MH * ch - 1);   // (the floor's edge)
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  const cell = (cx, cy, c, col, bold) => { x.font = (bold ? 800 : 400) + ' ' + fs + 'px "JetBrains Mono", Consolas, monospace'; x.fillStyle = col; x.fillText(c, cx * cw + cw / 2, cy * ch + ch / 2 + fs * 0.06); };
-  if (f.lit) for (const k of f.lit) { const [lx, ly] = k.split(',').map(Number); if (at(f, lx, ly) === '.') { x.fillStyle = rgba(C.money, 0.06); x.fillRect(lx * cw, ly * ch, cw, ch); } }   // (lit rooms)
-  for (const [dx, dy] of new Map(f.ducts.flatMap(d => d.cells.map(c => [c + '', c]))).values()) { x.fillStyle = rgba(C.rare, 0.22); x.fillRect(dx * cw, dy * ch, cw, ch); }
-  for (const c of f.cams) for (let yy = 0; yy < MH; yy++) for (let xx = 0; xx < MW; xx++) if (inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, xx, yy)) { x.fillStyle = rgba(C.danger, 0.14); x.fillRect(xx * cw, yy * ch, cw, ch); }
-  // the way through (Greg, 2026-11-23): the shortest walk from the stairs up to the payload (F3) or the stairs down (F2),
-  // its floor marks in the accent color (over a patrol's red). f.route: its cells, for the caption.
-  const goal = f.payload && !f.payload2 ? f.payload : f.down || f.payload, from = f.up || f.start;   // (a set floor's F1: from your door)
-  f.route = goal && from ? route(f, from.x, from.y, goal.x, goal.y) || [] : [];
-  const way = new Set(f.route.map(([px, py]) => px + ',' + py));
-  const walk = new Set(f.pats.flatMap(p => p.path.map(([px, py]) => px + ',' + py)));   // (a patrol's walk: its floor marks go red; a CAM's view is the red wash)
-  for (let yy = 0; yy < MH; yy++) for (let xx = 0; xx < MW; xx++) {
-    const c = at(f, xx, yy); if (c === ' ') continue;
-    const k = xx + ',' + yy, g0 = c === '#' ? wallGlyph(f, xx, yy) : c === 'm' ? machineGlyph(f, xx, yy) : c === 'b' ? beltGlyph(f, xx, yy) : c === 'x' ? crateLetter(f, xx, yy) : c === '.' && f.halls.has(k) ? (f.junc && f.junc.has(k) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
-    const onWay = way.has(k) && '.+'.includes(c);
-    if (c === 'x') { x.fillStyle = C.leg; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, g0, C.bg, false); continue; }   // (a crate: a chip)
-    // (as the game draws them: a CARDBOARD BOX and YOUR DOOR as chips, PIPES joined up)
-    if (c === 'X' || c === 'E') { x.fillStyle = c === 'X' ? C.money : C.green; x.fillRect(xx * cw, yy * ch, cw, ch); cell(xx, yy, c === 'X' ? '┼' : '⌂', C.bg, false); continue; }
-
-    // (the viewer shows all of it: a CAPTCHA door's ?, every PRESSURE TILE's ¤, as the game does once you've found them)
-    if (c === '+' && f.captcha && f.captcha.get(k)) { cell(xx, yy, '?', C.money, false); continue; }
-    if (f.ptiles && f.ptiles.get(k)) { cell(xx, yy, '¤', C.danger, false); continue; }
-    if (c === '+' && lockAt(f, xx, yy)) { cell(xx, yy, '+', C.danger, false); continue; }   // (a locked door: batch G3)
-    if (f.stations && f.stations.get(k) && f.stations.get(k).mimic) { cell(xx, yy, 'L', C.danger, false); continue; }   // (a HONEYPOT: its L in red, here only)
-    cell(xx, yy, g0, onWay ? C.accent : (c === 'b' && g0 === 'X') || (walk.has(k) && '.+'.includes(c)) ? C.danger : C[TCOL[c]] || C.text, false);
-  }
-  // (each piece on a cleared cell, as in the game)
-  const piece = (px, py, c, col) => { x.fillStyle = C.bg; x.fillRect(px * cw, py * ch, cw, ch); cell(px, py, c, col); };
-  if (f.payload) piece(f.payload.x, f.payload.y, '$', C.money);
-  if (f.trash) piece(f.trash.x, f.trash.y, '▴', C.green);   // (THE TRASH: the chute's end, as the game draws it)
-  for (const c of f.cams) piece(c.x, c.y, CAM_GLYPH, C.danger);
-  // the SCANNERS (batch M): the spinning one's pivot and its beam now; the wall one's head and its beam
-  if (f.arm) { for (const [ax, ay] of armCells(f)) cell(ax, ay, armBeam(f), rgba(C.danger, 0.6), false); piece(f.arm.x, f.arm.y, ARM_GLYPH, C.danger); }
-  for (const w of f.wscans || []) { for (const [ax, ay] of wscanBeam(f, w)) cell(ax, ay, w.bx ? '━' : '┃', rgba(C.danger, 0.6), false); piece(w.x, w.y, wsHead(w), C.danger); }
-  for (const c of f.crowd || []) piece(c.x, c.y, '☺', C.text);   // (STAFF: batch L5)
-  for (const p of f.pats) piece(p.x, p.y, unitGlyph(p), C.danger);   // (P, G guard, D drone; a HONEYPOT's still a cache, L, till it wakes)
-  // each room's type (gold) or role (grey): a little tag over its top-left corner, off the grid (Greg, 2026-11-24:
-  // drawn into the wall's cells they read as part of the room), small, on a dark pill, like the caption under the
-  // floor. A room on the top row: its tag just inside its top wall (above it would be off the floor).
-  // (the size of the caption under the floor, read off it so the two always match; the LABELS button or L turns the
-  // layer off: V.labels)
-  const tf = parseFloat(getComputedStyle($('v-cap')).fontSize) || 14;
-  x.font = '400 ' + tf + 'px "JetBrains Mono", Consolas, monospace'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  if (V.labels) for (const o of f.rooms || []) {
-    const label = o.label ? o.label : o.role === 'closet' ? '' : o.type ? ROOM_TYPES[o.type][0].replace(/^THE /, '').toLowerCase() : o.role === 'way' ? '' : o.role;
-    if (!label) continue;
-    const w = x.measureText(label).width + 6, lx = o.x * cw + 2, by = o.y > 0 ? o.y * ch - 2 : (o.y + 1) * ch + tf;
-    x.fillStyle = rgba(C.bg, 0.85); x.fillRect(lx - 3, by - tf, w, tf + 4);
-    x.fillStyle = o.type || o.label ? C.money : C.mid; x.fillText(label, lx, by);
-  }
-}
-// ---------- the room viewer (Greg, 2026-11-26) ----------
 // the shapes, bare (shapeRoom with want): the smallest that fits each (SHAPE_FITS, walls in)
 // the viewer's list: the floors (in the page), then the set pieces, the rooms and the shapes
 const SET_BLD = { layer: 'layer', mazeb: 'maze', sortb: 'sorting' };   // (the set pieces that are a building: the viewer forces it; layer's a vault floor, F3)

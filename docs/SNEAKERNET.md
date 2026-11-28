@@ -1614,7 +1614,10 @@ each, in this order: each one leans on the ones before it.
    sight (`los`, `losLow`, `camSweeps`) and routes, the room sheets, the map's size. 133 declarations moved as they were
    (about 1760 lines; sneakernet.js is about 2580 now). It looks at the run only through `host.state` (a CAM's sweep,
    inRect); the dev settings go through `setBuilding` / `setRingPick`. Checked: 153 builds the same before and after
-   (40 seeds' runs and roofs, the set runs, every room sheet), and `snk_check.js` builds seeds with the generator alone. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
+   (40 seeds' runs and roofs, the set runs, every room sheet), and `snk_check.js` builds seeds with the generator alone.
+   Then **the look** (2026-11-28): `dist/sneakernet/look.js`, `SNK.makeLook(GEN)`: the glyphs (walls, belts, machines,
+   crates, CAMs, the SCANNERS, units), the tiles' colors, and the floor viewer's picture (`drawFloorCard(cvs, f, fs, C,
+   labels, tf)`: the palette and the labels as arguments). `inCone` joined the generator's sight. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
    instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
    nothing hooked up yet: no clash, the game's checks unchanged.
 2. [~] **A SNEAKERNET screen in the game:** a dev menu button to jump in (any floor, the training, THE BBS).
