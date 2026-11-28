@@ -116,6 +116,19 @@ const driver = `<script>
       if (f.t[D.S.y][D.S.x] !== 'X') out.fails.push('box: not folded out');
       else if (act('PICK UP BOX') !== on) out.fails.push('box LVL ' + (on ? 2 : 1) + ': PICK UP BOX ' + (on ? 'missing' : 'offered'));
       else if (on && (f.t[D.S.y][D.S.x] !== '.' || D.S.gear[0].n !== 1)) out.fails.push('box LVL 2: picked up, but not back in your tools');
+      // OFF THE EDGE (Greg, 2026-11-27): a ROPE at LVL 2, walked off THE ROOF's open edge: out, not a fall; a GRAPPLE
+      // at LVL 2 zipped at it, the same, with its last one
+      for (const key of ['rope', 'grapple']) {
+        D.newRun('LABEDGE'); D.pickLoadout(); D.goRoof(); const r = D.S.roof; let spot = null;
+        for (let y = 1; y < r.t.length - 1 && !spot; y++) for (let x = 1; x < r.t[0].length - 1 && !spot; x++) if (r.t[y][x] === 'o') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = r.t[y - dy] && r.t[y - dy][x - dx]; if (c === '.' && !spot) spot = [x - dx, y - dy, dx, dy]; }
+        if (!spot) { out.fails.push('edge: no open edge with floor beside it on LABEDGE'); break; }
+        D.S.x = spot[0]; D.S.y = spot[1]; D.S.lvl2 = on ? { quick: true } : {}; D.S.gear = [{ key, n: 1 }];
+        if (key === 'grapple') { if (!on) continue; D.useGear('grapple'); }
+        D.act(spot[2], spot[3]);
+        const out0 = D.S.over && D.S.over.head;
+        if (on && (!out0 || out0 === 'F E L L')) out.fails.push(key + ' LVL 2 off the edge: ' + (out0 || 'still on the roof'));
+        if (!on && out0 !== 'F E L L') out.fails.push('rope LVL 1 off the edge: ' + (out0 || 'still on the roof') + ', not a fall');
+      }
       // ADRENAL: 5 turns, 8 at LVL 2 (a turn may have gone by)
       D.newRun('LABADR'); D.pickLoadout(); D.S.lvl2 = on ? { quick: true } : {}; D.S.gear = [{ key: 'adren', n: 1 }]; D.useGear('adren');
       if (on ? D.S.adren < 7 : D.S.adren > 5) out.fails.push('adrenal LVL ' + (on ? 2 : 1) + ': ' + D.S.adren + ' turns');

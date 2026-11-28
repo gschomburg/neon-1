@@ -1262,12 +1262,14 @@ each, in this order: each one leans on the ones before it.
     and not JACK IN (you're jacked in already, in the main game; this goes a level deeper): OFFICEVERSE, "- dive in -"
     under it, for now. It uses the tree colors, so it's on the skill tree's own palette too (or the palettes grow a
     color).
-  - [ ] **For later (Greg, 2026-11-27): GRAPPLE LVL 2 gets you off THE ROOF.** Every gap in the parapet (THE EDGE,
+  - [x] **GRAPPLE LVL 2 gets you off THE ROOF (Greg, 2026-11-27; in the demo the same day).** Every gap in the parapet (THE EDGE,
     `o`) is an exit while you carry a LVL 2 GRAPPLE: walk off it and you're out, safe, as if you'd made the hover.
     Maybe you can aim the GRAPPLE at a gap and zip there too; that counts as having one, even if it was your last (the
     zip that uses it up still gets you out). (Without it, stepping off is still the fall that ends
     the run: "Falling off the roof stays the run ending" above.) Its LVL 2 line then reads more like "off the roof,
-    and back up the chute", if both stay.
+    and back up the chute", if both stay. **ROPE at LVL 2 too** (Greg): walk off THE EDGE with one and you climb down
+    the side, out. Built: walking off with either (it is spent: `edgeTool`, `roofOut`, a clean job if nobody saw you,
+    as the hover), or a GRAPPLE zipped at the edge; checked in `tools/checks/lab_check.js`.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).

@@ -274,7 +274,7 @@ const INFO = {
   'T': ['A TERMINAL', 'USE beside it: one thing it can do.'], 'L': ['A LOOT CACHE', 'USE on or by it: whatever\'s in it. it counts if you get out.'],
   'R': ['A RE-UP', 'USE on or by it: INT, or a tool.'], 'Q': ['A CHIP RACK', 'USE on or by it: 2 skills and an augment; one is yours, for the run.'],'B': ['A BAG SWAP', 'USE on or by it: trade your tools for a bag.'],
   'V': ['A VENDING MACHINE', 'USE beside it: +1 of a tool you carry. it takes ROOT.'], 'C': ['A COFFEE MACHINE', 'USE beside it: +1 INT. loud: +1 ALERT. it takes ROOT.'],
-  'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall.'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
+  'N': ['A STICKY NOTE', 'someone wrote a password on it.'], 'w': ['THE PARAPET', 'the roof\'s edge. a long way down.'], 'o': ['THE EDGE', 'no parapet here. step off it: you fall. (ROPE or GRAPPLE at LVL 2: down the side, out.)'], 's': ['SOLAR PANELS', 'low cover: hide right behind a row.'], 'j': ['JUNK', 'deleted files, piled up. low cover.'], 'H': ['THE HOVERPAD', 'stand on it, USE: call the hover. then hold out.'],
   'b': ['THE BELT', 'it carries you. off before the X.'], 'x': ['A CRATE', 'on the belt. nothing sees through.'], 'm': ['A TANK', 'machinery. nothing sees through it.'], ' ': ['', ''],
   '|': ['GLASS', 'no way through it. and nothing\'s hidden behind it.'], '~': ['PIPES', 'duck under them: full cover, as a plant. nothing sees through.'],
   'q': ['A STACK', 'pallets. nothing sees through: hide in the gaps.'], 'h': ['SHELVES', 'nothing sees through.'],
@@ -1731,8 +1731,8 @@ const SNK_ITEMS = {
   snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6, lv2: { turns: 10 } },
   emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, lv2: { range: 10 } },
   adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true, lv2: { turns: 8 } },
-  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true } },
-  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1, lv2: { climb: true } },
+  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true, roof: true } },
+  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1, lv2: { climb: true, roof: true } },
   drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8, lv2: { range: 8 } },
   lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6, lv2: { turns: 10 } },
   // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
@@ -3132,6 +3132,7 @@ function act(dx, dy) {
   if (dx || dy) {
     const nx = S.x + dx, ny = S.y + dy, c = at(f, nx, ny);
     if (S.inDuct) { if (!ductLink(f, S.x, S.y, nx, ny)) { say('the duct doesn\'t go that way.', C.mid); return draw(); } }
+    else if (c === 'o' && edgeTool()) { const k = edgeTool(); spend(k); S.x = nx; S.y = ny; return roofOut('down the side on your ' + SNK_ITEMS[k].name); }   // (ROPE or GRAPPLE at LVL 2: Greg, 2026-11-27)
     else if (c === 'o') { S.x = nx; S.y = ny; S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
     else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); return draw(); }
@@ -3435,6 +3436,10 @@ function doAction() {
   if (list.length === 1) return list[0][2]();
   S.popup = { title: 'ACTIONS', line: 'what now?', opts: list, plain: true }; draw();
 }
+// OFF THE EDGE (Greg, 2026-11-27): a ROPE or a GRAPPLE at LVL 2 makes THE ROOF's open edge a way out, as the hover:
+// walk off it with one (it's spent), or zip a GRAPPLE at it (your last one too). A clean job if nobody saw you.
+const edgeTool = () => ['rope', 'grapple'].find(k => lv(SNK_ITEMS[k], 'roof') && S.gear.some(g => g.key === k && g.n > 0));
+const roofOut = (how) => leave(S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? how + ', with it.' + (S.alerts ? '' : ' nobody saw a thing.') : how + ', empty handed.');
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
@@ -3573,7 +3578,9 @@ function throwHolo(dx, dy) {
 }
 function grapple(dx, dy) {
   const f = F(), it = SNK_ITEMS.grapple; let x = S.x, y = S.y;
-  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy; if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny) || f.pats.some(p => !p.dead && p.x === nx && p.y === ny)) break; x = nx; y = ny; }
+  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy;
+    if (S.onRoof && at(f, nx, ny) === 'o' && lv(it, 'roof')) { if (!spend('grapple')) return draw(); S.x = nx; S.y = ny; return roofOut('off the edge on your GRAPPLE'); }   // (LVL 2: THE EDGE is a way out, your last one too)
+    if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny) || f.pats.some(p => !p.dead && p.x === nx && p.y === ny)) break; x = nx; y = ny; }
   if (x === S.x && y === S.y) { say('nothing to zip to that way.', C.mid); return draw(); }
   if (!spend('grapple')) return draw();
   S.slide = { x: S.x, y: S.y, t: performance.now() }; S.x = x; S.y = y; say('GRAPPLE: zip.', C.accent); tick(); look(); draw();
@@ -4494,7 +4501,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { goRoof, chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>
