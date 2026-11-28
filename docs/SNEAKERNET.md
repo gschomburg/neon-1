@@ -1236,7 +1236,8 @@ each, in this order: each one leans on the ones before it.
     (strong: maybe one climb, or a turn or two to climb). CHARGE (it blows walls, CAMs and patrols in the 3x3 already;
     no kit or CUSTOM has it yet): not a bigger blast but a **mine**: use it, or lay it where you stand and it goes off
     when a patrol steps next to it. And a LVL 2 can just be more of a tool at the start, where bigger numbers aren't
-    much use.
+    much use. How (Greg and Claude): the tray's CHARGE still blows where you stand; at LVL 2, ACTIONS (what can be done
+    where you are) adds LAY A MINE (one charge). BOX the same way: on any box, ACTIONS: PICK UP.
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a
