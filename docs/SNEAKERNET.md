@@ -1191,6 +1191,10 @@ each, in this order: each one leans on the ones before it.
     important. Shorter roots: TERM: SECURITY and HEAD START are long; maybe QUICK, and TERMINAL or SECURITY.
     `docs/mockups/skilltree_drum_v6.html` uses SECURITY and QUICK (tree and root both). The demo and the game still
     have the old names: open, waiting on Greg's pick.
+  - **Round 6b (Greg, 2026-11-27):** shorter names (in the mockup only so far): no TERM: on the commands (SECURITY,
+    FACILITIES, ADMIN; their text says "unlocks TERMINAL commands: ..."), LOADING SCREEN is LOADING, LOW PROFILE is
+    LOW PRO, HEAVY HANDS I/II are HANDS I/II. Brackets by kind: [skill], {augment}, (commands). Lit links are a bold *.
+    Still to pick: carry the names into the demo and the game.
 - [x] **J3. Loadouts from what you own:** custom takes 2 augments; skills are always on; gear only what your trees have
   unlocked (a tree's first buy, then its second; FLARE, NOISE, MED KIT for everyone). GEAR LVL 2 in either tree (the
   first last-row buy in LOOP or ECHO; TOUGH or HEAD START).

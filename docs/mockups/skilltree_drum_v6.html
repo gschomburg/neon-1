@@ -47,7 +47,9 @@ p { margin: 0 0 8px; max-width: 95ch; }
   root's at the top, the capstone at the bottom. The other trees are listed across the top by name (a tree's name is
   its root's), in dial order either side of the gap where yours was. Turn the drum and the tree's root goes back up
   into the list as the next one's root drops out of it into place.</p>
-  <p>Every node is its tree's color: owned, filled; can buy, bright; locked, dim. <b>Drag sideways</b> to turn it (it
+  <p>Every node is its tree's color: owned, filled; can buy, bright; locked, dim. Its brackets say what it is:
+  <b>[SKILL]</b>, <b>{AUGMENT}</b>, <b>(COMMANDS)</b> (unlocks TERMINAL commands). A lit link is a bold <b>*</b>.
+  Shorter names: no TERM:, LOADING, LOW PRO, HANDS I and II. <b>Drag sideways</b> to turn it (it
   locks onto a tree when you let go), or <b>tap a name</b> to spin there. Tap a node to see it, then BUY.</p>
 </div>
 <div class="tools"><button type="button" id="b-reset">START OVER (120 REP, a few owned)</button><button type="button" id="b-rich">+500 REP</button></div>
@@ -67,30 +69,30 @@ const NODES = {
   coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
   fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
   boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
-  lowpro: ['LOW PROFILE', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  lowpro: ['LOW PRO', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
   shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
   nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
   still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
   echo: ['ECHO', 'ECH', 'skill', 'the unseen floor shows as scrambled outlines, and patrols within 5 show through walls.'],
   magpie: ['MAGPIE', 'MAG', 'skill', 'every LOOT CACHE on the floor shows when you arrive.'],
-  loading: ['LOADING SCREEN', 'LDS', 'aug', 'the floor wipes in as you arrive, and a stairs you\'ve seen is a live camera.'],
+  loading: ['LOADING', 'LDG', 'aug', 'the floor wipes in as you arrive, and a stairs you\'ve seen is a live camera.'],
   keyhole: ['KEYHOLE', 'KEY', 'skill', 'PEEK at a door: see the room behind it.'],
   ears: ['PAGER', 'PGR', 'skill', 'anything that spawns, arrives or wakes up shows for a turn, wherever it is.'],
   tagged: ['TAGGED', 'TAG', 'aug', 'TAG anything you can see: you see it live, through walls. no limit.'],
   ductrat: ['DUCT RAT', 'RAT', 'skill', 'ducts near you show, and you drop into one from anywhere over it.'],
   wiretap: ['WIRETAP', 'WIR', 'aug', 'every patrol within 9 cells shows through walls, live.'],
-  tsec: ['SECURITY', 'SEC', 'term', 'a TERMINAL slot: CAMS OFF, FRIENDLY CAMS or TILES OFF.'],
+  tsec: ['SECURITY', 'SEC', 'term', 'unlocks TERMINAL commands: CAMS OFF, FRIENDLY CAMS, TILES OFF.'],
   root: ['ROOT', 'ROT', 'skill', 'each TERMINAL gives you 2 picks, not 1.'],
   sab: ['SABOTEUR', 'SAB', 'aug', 'wreck a CAM, the SCANNER or a PRESSURE TILE for good, from beside it.'],
-  tfac: ['TERM: FACILITIES', 'FAC', 'term', 'a TERMINAL slot: LIGHTS OUT, FIRE DRILL, REVERSE BELTS or FRIENDLY BEAMS.'],
-  tadmin: ['TERM: ADMIN', 'ADM', 'term', 'a TERMINAL slot: LOCKDOWN, RECALL or ALARM OFF.'],
+  tfac: ['FACILITIES', 'FAC', 'term', 'unlocks TERMINAL commands: LIGHTS OUT, FIRE DRILL, REVERSE BELTS, FRIENDLY BEAMS.'],
+  tadmin: ['ADMIN', 'ADM', 'term', 'unlocks TERMINAL commands: LOCKDOWN, RECALL, ALARM OFF.'],
   glitch: ['GLITCH', 'GLT', 'aug', 'CAMs never see you. patrols still do.'],
   rootkit: ['ROOTKIT', 'RKT', 'skill', 'every TERMINAL offers every command you own.'],
   remote: ['REMOTE', 'RMT', 'aug', 'hack any TERMINAL you\'ve seen, from anywhere on the floor.'],
   tough: ['TOUGH', 'TUF', 'skill', '+1 INT: you go in with 5, not 4.'],
-  hh1: ['HEAVY HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
+  hh1: ['HANDS I', 'HH1', 'skill', 'your takedowns last 60 turns, not 30.'],
   turncoat: ['TURNCOAT', 'TRN', 'aug', 'every patrol you take down by hand gives you its UNIFORM.'],
-  hh2: ['HEAVY HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
+  hh2: ['HANDS II', 'HH2', 'skill', 'take one down from the front too, if it hasn\'t seen you.'],
   lockpick: ['LOCKPICK', 'LCK', 'skill', 'open a locked door: 3 turns beside it.'],
   longarm: ['LONG ARM', 'LNG', 'aug', 'take loot you can see from any distance. KNOCK from a distance too.'],
   dodge: ['DODGE', 'DDG', 'skill', 'half the time, a grab or the SCANNER\'s beam misses you.'],
@@ -124,7 +126,8 @@ for (const [id, n] of Object.entries(NODES)) {
   i.rar = i.tier <= 1 ? 'rare' : i.tier <= 3 ? 'epic' : 'legendary';
 }
 const IDS = Object.keys(INFO);
-const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'TERM PACK' };
+const KIND = { skill: 'SKILL', aug: 'AUGMENT', term: 'COMMANDS' };
+const BRACKET = { skill: '[]', aug: '{}', term: '()' };   // (round 6: a chip's brackets say its kind)
 const treeIds = (t) => [t.root, ...t.L, ...t.R, t.cap];
 // ---------- the shared save ----------
 const START = ['loop', 'coolhead', 'lowpro', 'fade', 'echo', 'ears', 'tough', 'hh1', 'lockpick'];
@@ -329,7 +332,7 @@ function unclash(pos, w) {
 function chipOn(sh, x, y, id, label) {
   const s = label || INFO[id].ab, w = s.length + 2, x0 = x - Math.floor(w / 2), c = nodeCols(id);
   sh.clr(x0, y, w);
-  sh.put(x0, y, '[', c.line); sh.put(x0 + w - 1, y, ']', c.line);
+  const br = BRACKET[INFO[id].kind]; sh.put(x0, y, br[0], c.line); sh.put(x0 + w - 1, y, br[1], c.line);
   if (c.bg) sh.bg(x0 + 1, y, s.length, 1, c.bg);
   sh.put(x0 + 1, y, s, c.fg, true);
   if (S.sel === id) sh.bg(x0, y, w, 1, C.money, 0.28);
@@ -352,10 +355,10 @@ function iconOn(sh, x, y, k, col) { ICON[k].forEach((l, j) => { sh.clr(x - 2, y 
 // it's wide), so it's one even line at any angle, with no corners or slants to jump about. The ends are left off.
 function dots(sh, x1, y1, x2, y2, col, ch = '·') {
   const n = Math.max(Math.ceil(Math.abs(x2 - x1) / 2), Math.abs(y2 - y1));
-  for (let s = 1; s < n; s++) sh.put(Math.round(x1 + (x2 - x1) * s / n), Math.round(y1 + (y2 - y1) * s / n), ch, col);
+  for (let s = 1; s < n; s++) sh.put(Math.round(x1 + (x2 - x1) * s / n), Math.round(y1 + (y2 - y1) * s / n), ch, col, ch === '*');   // (round 6: a lit link is a bold *)
 }
 // a link's look, in its tree's color: both ends owned, lit (•); the far end buyable, half; else faint
-function linkLook(from, to, col) { const lit = from ? has(from) && has(to) : has(to); return lit ? [col, '•'] : canBuy(to) ? [alpha(col, 0.6), '·'] : [alpha(col, 0.25), '·']; }
+function linkLook(from, to, col) { const lit = from ? has(from) && has(to) : has(to); return lit ? [col, '*'] : canBuy(to) ? [alpha(col, 0.6), '·'] : [alpha(col, 0.25), '·']; }
 const markOf = (id) => ({ own: '●', can: '○', lock: '·' })[stateOf(id)];
 const markCol = (id, col) => ({ own: col, can: C.bright, lock: C.mid })[stateOf(id)];
 const ownedIn = (t) => treeIds(t).filter(has).length;
