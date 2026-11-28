@@ -2799,7 +2799,7 @@ function newRun(seed, opts = {}) {
     $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
   } else {
     let kit = KITS[0]; try { const k = STORE ? STORE.kit : localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
-    setLoadout(kit); openLoadouts();
+    setLoadout(kit); if (GAME.canvas) openScreen('loadout'); else openLoadouts();   // (in the game: THE LOADOUT; the demo's form in Node)
   }
   floorClock(F());
   look();
@@ -3383,6 +3383,36 @@ function throwNoise(dx, dy) {
   tick(); look(); draw();
 }
 
+// ---------- the screens (the merge's step 7): THE DRUM and THE LOADOUT ----------
+// A screen takes the whole frame in the skill tree's own palette (SNK.TREE_PAL), and the taps, drags and keys, in place
+// of the run: THE DRUM (sneakernet/drum.js) from THE DECK (SNK.openDrum), THE LOADOUT (sneakernet/loadout.js) at the
+// start of a run in the game (newRun). The demo's forms (the kit form, the tree form) stay for the DEV panel and Node.
+let SCREEN = null, SCR = null, SG = null;
+const screenEnv = () => ({
+  put: (x, y, s, col, bold) => put(x, y, s, col, bold),
+  fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
+  TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS,
+  owns, canBuy, buy: buyNode, rep: () => GAME.rep ? GAME.rep.have() : TREE.rep,
+  ownedAugs, ownedSkills, tools: customTools, custom, itemDesc: it => itemDesc(it),
+  sound: ok => { if (GAME.sound) GAME.sound(ok ? 'buy' : 'deny'); },
+});
+function openScreen(kind) {
+  if (kind === 'drum') SCR = SNK.makeDrum(Object.assign(screenEnv(), { close: () => SNK.stop() }));
+  else SCR = SNK.makeLoadout(Object.assign(screenEnv(), { kit: S.kit, back: () => SNK.stop(),
+    go: k => { if (k === 'CUSTOM') setCustom(); else setLoadout(k); closeScreen(); say(kitName() + ': ' + kitLine(), C.rep); look(); draw(); } }));
+  SCREEN = kind; SG = null; draw();
+}
+function closeScreen() { SCREEN = null; SCR = null; SG = null; }
+function drawScreen() {
+  g.fillStyle = SNK.TREE_PAL.bg; g.fillRect(0, 0, innerWidth, innerHeight);
+  SCR.draw(performance.now());
+  if (!GAME.canvas) requestAnimationFrame(draw);   // (hosted, the game paints every frame)
+}
+// its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
+function screenDown(ev) { SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
+function screenMove(ev) { if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }
+function screenUp(ev) { const s0 = SG; SG = null; if (!SCR) return; if (SCR.dragEnd) SCR.dragEnd(); if (!s0 || s0.moved) return; const c = cellAt(ev); SCR.tap(c.x, c.y); }
+
 // ---------- drawing ----------
 let hits = [];
 function put(x, y, s, col = C.text, bold = false, bg = null) {
@@ -3462,6 +3492,7 @@ const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'acce
 // LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
 function draw() {
+  if (SCREEN && SCR) { if (GAME.canvas && !SNK.painting) return; return drawScreen(); }   // (THE DRUM, THE LOADOUT)
   if (!S) return;
   if (GAME.canvas && !SNK.painting) return;   // (hosted: it draws when the game paints its frame, SNK.paint)
   const now = performance.now(), fk = S.fi + (S.onRoof ? 'r' : '');
@@ -3885,6 +3916,7 @@ function zoneDir(ev) {   // the wedge under the finger; the middle is a wait
   return Math.hypot(nx, ny) < 0.3 ? 'wait' : dirOf(nx, ny);
 }
 IN.addEventListener('pointerdown', ev => { if (!mine()) return;
+  if (SCREEN) return screenDown(ev);
   const c = cellAt(ev);
   const h = hits.find(h => h.fn && c.y >= h.y && c.y < h.y + (h.h || 1) && c.x >= h.x && c.x < h.x + h.w);
   if (h) { if (ev.pointerType !== 'mouse') ev.preventDefault(); return h.fn(ev); }
@@ -3900,6 +3932,7 @@ IN.addEventListener('pointerdown', ev => { if (!mine()) return;
   draw();
 });
 IN.addEventListener('pointermove', ev => { if (!mine()) return;
+  if (SCREEN) return screenMove(ev);
   if (!G || ev.pointerId !== G.id) return;
   G.cx = ev.clientX; G.cy = ev.clientY;
   const u = UIS[ui].key;
@@ -3929,7 +3962,8 @@ function liftFinger(ev, cancel) {
 // (a phone: no long-press menu on the board, no pinch zoom in iOS Safari, which ignores touch-action for that)
 IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
 for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
-IN.addEventListener('pointerup', ev => { if (mine()) liftFinger(ev, false); });
+IN.addEventListener('pointerup', ev => { if (!mine()) return; if (SCREEN) return screenUp(ev); liftFinger(ev, false); });
+IN.addEventListener('wheel', ev => { if (mine() && SCREEN && SCR.wheel) SCR.wheel(ev.deltaY || ev.deltaX); });   // (THE DRUM: a notch, a tree)
 IN.addEventListener('pointercancel', ev => { if (SNK.on) liftFinger(ev, true); });
 function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
@@ -3964,6 +3998,7 @@ function infoAt(f, x, y) {
 }
 addEventListener('keydown', ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
+  if (SCREEN) { if (SCR && SCR.key(ev.key)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { V.seeds[V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
   const k = ev.key.toLowerCase();
@@ -4279,7 +4314,9 @@ SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = 
 // SNK.openTree(): the SKILL TREE by itself, over the game (THE DECK's SNEAKERNET slot: engine/deck_screen.js), no run.
 // The root goes modal (it takes the taps); CLOSE puts it away (host.treeClosed).
 SNK.openTree = () => { treeOnly = true; ROOT.hidden = false; ROOT.classList.add('modal'); treeMsg = ''; openTree(); };
-SNK.stop = () => { if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
+// SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET slot: engine/snk_host.js snkTree). Its BACK stops it.
+SNK.openDrum = () => { ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); };
+SNK.stop = () => { closeScreen(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
 // partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE
 // BBS: the envelope's in the tray); seen (times you were seen); training, bbs (the set runs).
@@ -4291,5 +4328,5 @@ SNK.result = () => { if (!S) return null; const o = S.over;
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
   return { heat: S.heatMax ? Math.min(1, (S.heat || 0) / S.heatMax) : 0, chase: !!(f && (f.pats || []).some(p => p.chase > 0 && !(p.ko > 0) && !p.dead)), alarm: !!(S.have || (f && f.trip > 0)), over: !!S.over }; };
-window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

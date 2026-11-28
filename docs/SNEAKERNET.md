@@ -1675,8 +1675,24 @@ each, in this order: each one leans on the ones before it.
    for testing: the dev menu (`[sneakernet] [training] [the BBS]`, `[40 dollars: ...]`, `[ways in]`) and
    `index.html?snk=SEED`. SNEAKERNET's DEV panel (the floor viewer, its settings) is still there inside it. The code
    that let it run without the game (its own canvas and save) stays for the Node build in snk_check.js.
-7. **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
-   tool.
+7. [~] **After the merge:** THE DRUM and THE LOADOUT in neon's own parts, the floor viewer as an editor tab, the tree
+   tool. **THE DRUM and THE LOADOUT: in (2026-11-28),** from the round 6 mockup (`docs/mockups/skilltree_drum_v6.html`)
+   on SNEAKERNET's real data:
+   - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js
+     draws in place of a run (`SCREEN`), in the game's frame, in the skill tree's own palette (`SNK.TREE_PAL`, with
+     green for QUICK; Greg, 2026-11-27), taking the taps, a drag, the wheel and the keys.
+   - **THE DRUM** opens from THE DECK's SNEAKERNET slot (its card's `[ SKILL TREE ]`, or a second tap: engine/snk_host.js
+     `snkTree` -> `SNK.openDrum`). SKILLS and TOOLS, drag or tap a name to turn, a node's card with `[ BUY n REP ]` (the
+     game's REP, its buy and deny sounds), a tree's card from its icon. `[< BACK]` (or Esc) is back to the deck.
+   - **THE LOADOUT** is the start of every run in the game (in place of the kit form): a tab per tree's kit (its icon) and
+     CUSTOM (`[<] [>]` step its augments and tools), the card for the row you touched, `O F F I C E V E R S E` to dive
+     in. `[< BACK]` leaves without going in (a sneak: you play the corp as it is; THE BBS: the same).
+   - The trees' icons (Greg's) and lines are in `sneakernet/data/trees.js` (`icon`, `about`); the kits' lines in
+     loadout.js (`SNK.KIT_ABOUT`). Six chips' short codes caught up with the renames (HH1, QIK, LDG, ROT, MAG, COL).
+   - The demo's forms (the tree form, the kit form) are still in SNEAKERNET's DEV panel, and in Node (snk_check.js).
+   - Checked: `tools/checks/tests/snk_meta.js` (the drum: buy, turn, TOOLS, BACK; the loadout: a kit, CUSTOM).
+   - Not yet: a hover highlight on the buttons (the mockup had one), keyboard focus for each button (arrows turn the
+     drum and step the loadout; Enter dives in).
 
 ## For the merge: the tools come too (Greg, 2026-11-26)
 - When SNEAKERNET moves into NEON proper, some of its dev tools move with it:

@@ -20,6 +20,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   store: { load: () => save.snk || null, save: o => { save.snk = o; persist(); } },
   rep: { have: () => save.rep || 0, spend: n => { if ((save.rep || 0) < n) return false; save.rep -= n; persist(); return true; } },
   tally: (stat, v, isBest) => isBest ? best('snk:' + stat, v) : tally('snk:' + stat, v),
+  sound: k => { if (Sound[k]) Sound[k](); },   // (THE DRUM's BUY: buy / deny)
   treeClosed: () => { st.snkForm = false; st.hoverBtn = null; } });   // (st.snkForm: the game's keys wait: engine/input.js)
 const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:
@@ -35,8 +36,10 @@ function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floor
 // Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,
 // ?snk=BBS: the set runs; ?snk=1: a new seed), once the game has booted
 addEventListener('load', () => { const q = new URLSearchParams(location.search).get('snk'); if (q) setTimeout(() => snkOpen(q === '1' ? undefined : q), 600); });
-// THE DECK's SNEAKERNET slot (engine/deck_screen.js): its SKILL TREE, by itself
-function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!SNK.booted) SNK.boot(snkHost()); st.snkForm = true; Sound.ui(); SNK.openTree(); }
+// THE DECK's SNEAKERNET slot (engine/deck_screen.js): THE DRUM, its skill tree (sneakernet/drum.js), over the deck as
+// SNEAKERNET's own screen (st.snk: the game draws nothing and takes no keys); its BACK closes it, back to the deck.
+function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!SNK.booted) SNK.boot(snkHost()); Sound.ui(); st.snk = true; snkDone = null; SNK.openDrum(); }
+// (the demo's tree form, by itself: SNK.openTree; the game's keys wait while it's up, st.snkForm. Not used by the game now)
 // what THE DECK's slot shows: skills owned (save.snk), of all the tree's
 const snkOwned = () => ((save.snk && save.snk.owned) || []).length;
 const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.TREES ? SNK.TREES.length * 8 : 40;   // (a tree: a root, 2 branches of 3, a capstone)

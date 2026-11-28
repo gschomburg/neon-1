@@ -149,6 +149,8 @@ neon-1/
 │   ├── corps/              one file per corp (81)
 │   ├── sneakernet/         SNEAKERNET, the heist mode, kept apart from the game's code: sneakernet.js (one global, SNK)
 │   │   ├── dom.js          its own markup and CSS (a root of its own, #snk, so none of it reaches the game)
+│   │   ├── drum.js         THE DRUM: its skill tree screen (opened from THE DECK)
+│   │   ├── loadout.js      THE LOADOUT: the start of a run (a kit, or CUSTOM)
 │   │   └── data/           its tools, passives and kits, trees, feats (SNK.ITEMS, SNK.CHIPS, SNK.TREES, SNK.FEATS)
 │   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html
 ├── tools/                  dev scripts and editors (not deployed)

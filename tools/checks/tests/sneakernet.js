@@ -10,6 +10,8 @@ module.exports = { name: 'sneakernet', body: `
   const root = document.getElementById('snk');
   check(st.snk && SNK.on && root && !root.hidden, 'open: its own root shows');
   check(window.__demo && __demo.S && __demo.S.floors.length === 3 && __demo.S.seed === 'SAME0', 'open: a run, from the seed it was given');
+  check(__demo.screen === 'loadout', 'a run opens on THE LOADOUT');
+  __demo.pickLoadout(); check(!__demo.screen, 'dive in: the run');
   const t0 = st.lastInput; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
   check(st.lastInput === t0, 'open: the game takes no keys');
   // it paints inside the game's frame (render: snkPaint), on the game's canvas; its own canvas stays hidden

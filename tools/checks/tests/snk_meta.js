@@ -22,31 +22,40 @@ module.exports = { name: 'snk_meta', body: `
   H.tally('bestBox', 4, true); H.tally('bestBox', 2, true);
   check(statOf('snk:bestBox') === 4, 'a best keeps the higher');
 
-  // the SKILL TREE from THE DECK's slot: bought with the game's REP, kept in save.snk
+  // THE DRUM from THE DECK's slot: its own screen; bought with the game's REP, kept in save.snk
   check(DECK_PARTS.some(p => p.id === 'snk'), 'THE DECK has a SNEAKERNET slot');
   save.rep = 100;
   openDeck({ dev: true }); await sleep(300);
-  deckTapPart('snk'); deckTapPart('snk'); await sleep(200);
-  const root = document.getElementById('snk'), T0 = SNK.TREES[0];
-  check(!root.hidden && root.classList.contains('modal') && !document.getElementById('tree-form').hidden && st.snkForm && !st.snk, 'its second tap: the SKILL TREE, by itself, over the deck');
-  const box = id => document.querySelector('#tree-list [data-node="' + id + '"]');
-  const tick = (id, on) => { const b = box(id); b.checked = on; b.dispatchEvent(new Event('change', { bubbles: true })); };
-  tick(T0.cap, true);
+  deckTapPart('snk'); deckTapPart('snk'); await sleep(300);
+  const T0 = SNK.TREES[0], D = () => __demo.scr;
+  check(st.snk && SNK.on && __demo.screen === 'drum' && st.snkDrew, 'its second tap: THE DRUM, SNEAKERNET own screen');
+  check(D().tree === 0 && D().sel === 'tree:0', 'on the first tree, its card');
+  const buy = async id => { D().sel = id; await sleep(80); const h = D().hits.find(h => h.y === 35); if (h) h.fn(); await sleep(50); };
+  await buy(T0.cap);
   check(save.rep === 100 && !(save.snk && save.snk.owned || []).includes(T0.cap), 'a node out of reach: not bought');
-  tick(T0.root, true);
+  await buy(T0.root);
   check(save.rep === 100 - SNK.TIER_COST[0] && save.snk.owned.includes(T0.root), 'the root: bought, ' + SNK.TIER_COST[0] + ' REP (' + save.rep + ' left)');
-  tick(T0.root, false);
-  check(save.snk.owned.includes(T0.root) && save.rep === 100 - SNK.TIER_COST[0], 'no taking it back');
-  save.rep = 1; tick(T0.L[0], true);
+  save.rep = 1; await buy(T0.L[0]);
   check(!save.snk.owned.includes(T0.L[0]) && save.rep === 1, 'short of REP: not bought');
-  document.getElementById('tree-close').click(); await sleep(100);
-  check(root.hidden && !st.snkForm, 'CLOSE: away, the deck has its keys back');
+  // turning: a drag of 20 cells is a tree; a tap on a name in the list turns there
+  D().dragStart(); D().drag(-20); D().dragEnd(); await sleep(400);
+  check(D().tree === 1 && D().sel === 'tree:1', 'a drag: the next tree, its card (' + D().tree + ')');
+  D().goTo(3); await sleep(600); check(D().tree === 3, 'a name tapped: that tree');
+  D().setTab('tools'); await sleep(100); check(D().tab === 'tools' && D().sel === 'tree:3', 'TOOLS: the tree on the card');
+  { const back = D().hits.find(h => h.y === 0 && h.x === 0); back.fn(); } await sleep(300);
+  check(!st.snk && !SNK.on && st.mode === 'deck' || (!st.snk && !SNK.on), '[< BACK]: back to the deck');
   check(snkOwned() === 1, 'the slot counts it: ' + snkOwned() + '/' + snkNodeCount());
 
-  // the kit you pick: kept in the game's save; a run's skills are the tree's
+  // THE LOADOUT: a run opens on it; a kit's tab, or CUSTOM's steps, then OFFICEVERSE; kept in save.snk
   snkOpen('SNKMETA1'); await sleep(300);
-  check(__demo.S.passives.includes(T0.root), 'in a run: your skills from the tree (' + __demo.S.passives + ')');
-  __demo.tree.setLoadout(__demo.tree.KITS[1]);
-  check(save.snk.kit === __demo.tree.KITS[1], 'the kit you pick: in save.snk (' + save.snk.kit + ')');
+  check(__demo.screen === 'loadout', 'a run: THE LOADOUT first');
+  const LO = __demo.scr, k1 = LO.kitFor[1];
+  LO.tab = 1; LO.go(); await sleep(100);
+  check(!__demo.screen && __demo.S.kit === k1 && save.snk.kit === k1, 'a kit tab, dive in: that kit (' + __demo.S.kit + '), in save.snk');
+  check(__demo.S.passives.includes(T0.root), 'your skills from the tree, always on (' + __demo.S.passives + ')');
+  SNK.stop(); await sleep(100);
+  snkOpen('SNKMETA2'); await sleep(300);
+  { const L2 = __demo.scr; L2.tab = 5; L2.step(2, 1); L2.go(); await sleep(100); }
+  check(__demo.S.kit === 'CUSTOM' && save.snk.kit === 'CUSTOM' && save.snk.custom && save.snk.custom.g.length === 2, 'CUSTOM: stepped and kept (' + JSON.stringify(save.snk.custom) + ')');
   SNK.stop();
 ` };
