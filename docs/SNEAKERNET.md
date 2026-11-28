@@ -1629,8 +1629,25 @@ each, in this order: each one leans on the ones before it.
    went: docs/FORTY_DOLLARS.md "Status"). SNEAKERNET runs for the game as a job: `SNK.start({ seed, job })`, its end
    screen just `[ CONTINUE ]`, and the host's `done(result)` gets `SNK.result()` (win, banned, dropped, seen...);
    `snkOpen(seed, job, onDone)` on the game's side.
-4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
-   REP for your own door.
+4. [x] **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
+   REP for your own door. Done (2026-11-28): `engine/snk_nodes.js`. **Decided (Greg, 2026-11-28):**
+   - **A mark on the corp,** as THE BBS: a `▼` by it on the map, `[ BREACH ]` and `[ SNEAK ]` side by side on its
+     card. Not a node of its own.
+   - **About 1 corp in 4,** by the seed, never a sector boss, once FORTY DOLLARS is done (`save.snkOpen`).
+   - **Floors by the corp's level:** LV1-2 2, LV3-4 3, LV5 4 (`SNK_NODE.floors`). The last has the payload.
+   - **The loot you carry out is CR, for now.** Greg's ideas for later: a mod that turns it into loot, and now and then
+     extra rewards for sneaking rather than breaching; all of it on the reward screen.
+
+   How it plays: the payload out is the corp beaten (its reward screen), the CR, and bonus REP into the run's REP
+   (`SNK_NODE.rep`, Claude's numbers: your own door 8, another way out 4, plus 4 never seen or 2 seen once or twice;
+   a corp's breach is about 3 + its layers + perfects). Out without it: the CR, then the corp as it is. Caught (or
+   fell): nothing, and the corp with +1 ICE a layer. One try a corp a run. SNEAKERNET's side: `SNK.start` takes
+   `floors` and `name`; `SNK.result()` says `out`, `exit` (door, fire, roof) and `cr`. Dev menu: `[ways in: on]`.
+   Checked: `tools/checks/tests/snk_nodes.js`.
+   - **A gap:** the run's saved as you go in; close the game mid-sneak and the corp's been entered but never played
+     (back on the map, it's done). Worth a resume later (back into the corp, or the sneak again).
+   - **Not yet:** the building in the corp's look, its tell hiding the payload's room, the NO PROXY chip, the briefing
+     for a first sneak without the training, the exotic mod (BACKDOOR), the crew as cursors.
 5. **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
    module in a new area at the bottom of THE DECK; the feats.
 6. **Retire the demo page;** its checks live in the game's tests.

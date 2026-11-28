@@ -264,6 +264,7 @@ function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap
     }
   }
   if (s === 0 && typeof fortyBbsMark === 'function') fortyBbsMark(nodes, seed);   // FORTY DOLLARS: THE BBS beside a sector 1 corp (engine/forty.js)
+  if (typeof snkMark === 'function') snkMark(nodes, seed, s);   // SNEAKERNET's ways in, once it's open (engine/snk_nodes.js)
   // THE FENCE, when a corp here has a THIEF (STICKY FINGERS, or CHEF'S CHOICE rolling one).
   if (Object.values(nodes).some(n => n.sector === s && n.type === 'corp' && n.mod === 'thief')) addFence(nodes, seed, s);
   return nodes;

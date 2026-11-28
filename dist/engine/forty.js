@@ -67,7 +67,7 @@ function fortyBbsMark(nodes, seed) {
 }
 // THE BBS is open here: on the step, not been in, not tried this run
 const fortyBbsHere = n => !!(n && n.bbs && st.run && fortyStep() === 'register' && !st.run.visited.includes(n.id) && !(st.run.bbsTried || []).includes(n.id));
-// SNEAK (the node's card: engine/mapview.js): engine/run.js enterNode(node, false, false, true) does the moving in, then this
+// SNEAK (the node's card: engine/mapview.js): engine/run.js enterNode(node, false, false, 'bbs') does the moving in, then this
 function fortySneak(node) {
   const run = st.run;
   (run.bbsTried = run.bbsTried || []).push(node.id); saveRun();
@@ -92,13 +92,7 @@ function fortyRegistered(node, ghost) {
   save.legacy = save.legacy || {}; save.legacy.crew2_dialup = 1;   // DIALUP LVL 2 (engine/hackers.js hkLvl2)
   save.snkOpen = true;   // DIALUP's client, registered: SNEAKERNET in your runs (docs/SNEAKERNET.md "The merge plan" step 4)
   persist();
-  fortyCorpWon(node);
+  snkCorpWon(node);   // (engine/snk_nodes.js)
   const scene = ghost ? 'registered' : 'registeredSeen', after = () => queueCall('dialup', QUEST_LINES.dialupDone, null, () => questCard('dialup'));
   setTimeout(() => queueCall('dialup', QUEST_LINES.dialupPaid, { text: '[ SEE IT ]', onTap: () => playScene(scene, after) }, after), 600);
-}
-// The corp counts as beaten, as if breached: a corp with no layers played (engine/run.js finishCorp: the record, the
-// corp's reward screen). No boss, so none of a boss's own on-clear.
-function fortyCorpWon(node) {
-  st.corp = { def: corpDef(node.corp), node, tier: node.tier, idx: 0, counts: [0], hasBoss: false, sector: node.sector || 0, snk: true };
-  finishCorp();
 }

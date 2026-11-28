@@ -2771,13 +2771,15 @@ function tally(stat, v = 1, best = false) {
   }
   try { localStorage.setItem('neon.sneakernet.record', JSON.stringify(REC)); } catch (e) { /* private mode */ }
 }
-function newRun(seed) {
+function newRun(seed, opts = {}) {
   // (a set run: EP1, the training; BBS, the real heist. Their floors are made by hand: SET_RUNS)
-  const sr = SET_RUNS[seed];
-  const floors = sr ? sr.floors.map(fn => fn()) : [floorOne(seed), floorGen(seed, 2, false), floorGen(seed, 3, true)], roof = sr ? null : floorRoof(seed);
-  if (!sr) secondPayload(seed, floors[1]);   // (batch L1: now and then a second payload, on F2)
+  // opts.floors: how many (2 to 4; default 3: a corp's building, by its level: engine/snk_nodes.js). The last has the
+  // payload. opts.name: whose building (the opening line).
+  const sr = SET_RUNS[seed], nf = Math.max(2, Math.min(4, opts.floors || 3));
+  const floors = sr ? sr.floors.map(fn => fn()) : [floorOne(seed), ...Array.from({ length: nf - 1 }, (_, i) => floorGen(seed, i + 2, i + 2 === nf))], roof = sr ? null : floorRoof(seed);
+  if (!sr && floors.length > 2) secondPayload(seed, floors[1]);   // (batch L1: now and then a second payload, on F2; not when F2 is the last)
   S = { seed, floors, roof, onRoof: false, fi: 0, x: floors[0].start.x, y: floors[0].start.y, int: MAX_INT, turn: 0, alarm: 0, have: false, alerts: 0,
-    msg: sr ? sr.msg : 'SNEAKERNET. in by the door. the payload is on F3.' + (floors[1] && floors[1].payload ? ' and one on F2.' : ''), msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
+    msg: sr ? sr.msg : (opts.name ? opts.name + '. ' : 'SNEAKERNET. ') + 'in by the door. the payload is on F' + floors.length + '.' + (floors.length > 2 && floors[1].payload ? ' and one on F2.' : ''), msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
     gear: [], heat: 0, heatMax: HEAT_MAX, quiet: 0, flare: 0, uniform: 0, over: null, vis: null, inDuct: false,
     training: seed === 'TRAINING', bbs: seed === 'BBS', envelope: seed === 'BBS' };
   if (S.training) {   // (no loadout to pick: the gear and a passive come on the way. GHOST under the hood, not remembered as your pick)
@@ -3081,15 +3083,15 @@ function use() {
   if (c === '<' && !S.onRoof && S.fi === 0) { S.onRoof = true; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up and out: THE ROOF.', C.accent); tick(); look(); return draw(); }
   if (c === '>' && S.onRoof) { S.onRoof = false; S.floorT = performance.now(); const n = F(); S.x = n.roofAt.x; S.y = n.roofAt.y; say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'H' && S.onRoof) {
-    if (S.hoverReady) return leave(S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? 'the hover lifts you off the roof, with it.' + (S.alerts ? '' : ' nobody saw a thing.') : 'off the roof by hover, empty handed.');
+    if (S.hoverReady) return leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? 'the hover lifts you off the roof, with it.' + (S.alerts ? '' : ' nobody saw a thing.') : 'off the roof by hover, empty handed.');
     if (!(S.hover > 0)) return callHover(f);
     say('the hover\'s coming: ' + S.hover + ' turns. hold out.', C.money); return draw();
   }
   if (c === '>' && S.tut && !tutDone('chips')) return deny('DIALUP: "the chip first."');   // (the training: the stairs wait for the CHIP RACK)
   if (c === '>') { S.fi++; S.floorT = performance.now(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === '<') { S.fi--; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
-  if (c === 'E') return leave(S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
-  if (c === 'F') return leave('L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
+  if (c === 'E') return leaveBy('door', S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
+  if (c === 'F') return leaveBy('fire', 'L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
   if (aim0 === 'GRAPPLE' && canClimb(f)) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute, from anywhere in THE TRASH)
   if (c === 'K' && S.fi + 1 < S.floors.length) { S.fi++; S.floorT = performance.now(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
@@ -3178,7 +3180,9 @@ function doAction() {
 // OFF THE EDGE (Greg, 2026-11-27): a ROPE or a GRAPPLE at LVL 2 makes THE ROOF's open edge a way out, as the hover:
 // walk off it with one (it's spent), or zip a GRAPPLE at it (your last one too). A clean job if nobody saw you.
 const edgeTool = () => ['rope', 'grapple'].find(k => lv(SNK_ITEMS[k], 'roof') && S.gear.some(g => g.key === k && g.n > 0));
-const roofOut = (how) => leave(S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? how + ', with it.' + (S.alerts ? '' : ' nobody saw a thing.') : how + ', empty handed.');
+const roofOut = (how) => leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? how + ', with it.' + (S.alerts ? '' : ' nobody saw a thing.') : how + ', empty handed.');
+// how you got out (SNK.result exit: door, fire, roof), for the host's REP (engine/snk_nodes.js: more for your own door)
+const leaveBy = (by, head, line) => { S.exitBy = by; return leave(head, line); };
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
@@ -3188,7 +3192,8 @@ function leave(head, line) {
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
   const loot = crLeft();   // (your finds: yours now you're out)
   if (S.payN > 1) line = line.replace(/with it/, 'with both');
-  S.over ={ win: S.have, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
+  S.lootCr = loot;   // (SNK.result cr: the host pays it)
+  S.over ={ win: S.have, out: true, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
 }
 // the nearest you can see of a list, within range (rows count double, as the cones)
 const nearest = (list, range) => list.filter(o => S.vis[o.y][o.x] && Math.hypot(o.x - S.x, (o.y - S.y) * 2) <= range).sort((a, b) => Math.hypot(a.x - S.x, (a.y - S.y) * 2) - Math.hypot(b.x - S.x, (b.y - S.y) * 2))[0];
@@ -4250,7 +4255,7 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase()); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 SNK.stop = () => { if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
@@ -4259,7 +4264,8 @@ SNK.stop = () => { if (!SNK.on) return; const r = SNK.result(), job = SNK.job; S
 // BBS: the envelope's in the tray); seen (times you were seen); training, bbs (the set runs).
 SNK.result = () => { if (!S) return null; const o = S.over;
   return { seed: S.seed, over: !!o, win: !!(o && o.win), banned: !!(o && o.head === 'B A N N E D'), sysop: !!(o && o.sysop), dropped: !!S.dropped,
-    seen: S.alerts || 0, turns: S.turn, training: !!S.training, bbs: !!S.bbs }; };
+    seen: S.alerts || 0, turns: S.turn, training: !!S.training, bbs: !!S.bbs,
+    out: !!(o && o.out), exit: o && o.out ? S.exitBy || null : null, cr: o && o.out ? S.lootCr || 0 : 0 }; };   // (out: got out, payload or not; exit: door, fire, roof; cr: the loot you carried out)
 // SNK.mood(): how tense the run is, for the host's music (engine/boot.js musicState): heat 0..1 (the ALERT meter), chase
 // (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
 SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();

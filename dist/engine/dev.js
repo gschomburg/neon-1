@@ -254,7 +254,9 @@ function devMenuLines() {
     lines.push({ row: [{ text: `[40 dollars: ${cur || 'off'}]`, id: 'snk40', onTap: () => {
       const nx = fs[(fs.indexOf(cur) + 1) % fs.length];
       save.quests = save.quests || {}; if (nx) { questOf('dialup').step = nx; save.quests.dialup.news = true; } else delete save.quests.dialup;
-      save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } }] }); }
+      save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } },
+      // SNEAKERNET's ways in on the map (engine/snk_nodes.js), as FORTY DOLLARS' end gives: the next new map has them
+      { text: `[ways in: ${save.snkOpen ? 'on' : 'off'}]`, id: 'snkways', onTap: () => { save.snkOpen = !save.snkOpen; persist(); Sound.tick(); } }] }); }
   B('[ clear this sector ]', 'sclr', cheat(() => {
     const omni = `${SECTOR_STEPS * (run.sector + 1)}:1`;
     run.at = omni; if (!run.visited.includes(omni)) run.visited.push(omni);

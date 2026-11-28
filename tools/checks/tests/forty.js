@@ -59,7 +59,7 @@ module.exports = { name: 'forty', body: `
   check(nodeInfo(n).lines.some(l => l.text.includes('THE BBS')), 'its card says so');
   // banned: the corp itself, +1 ICE a layer
   const before = corpPlan(n, corpDef(n.corp), st.run).counts.slice();
-  enterNode(n, true, false, true); await sleep(500);
+  enterNode(n, true, false, 'bbs'); await sleep(500);
   check(st.snk && SNK.job === 'bbs' && __demo.S.bbs, 'SNEAK: SNEAKERNET, THE BBS, as a job');
   __demo.S.over = { win: false, head: 'B A N N E D', sysop: false, lines: ['a test.'] };
   SNK.stop(); await sleep(400); await settle('banned');
@@ -73,7 +73,7 @@ module.exports = { name: 'forty', body: `
   n = await bbsRun('FORTYBBS2');
   check(!!n, 'the next run: THE BBS again');
   const breached = corpStat(n.corp).breached || 0;
-  enterNode(n, true, false, true); await sleep(500);
+  enterNode(n, true, false, 'bbs'); await sleep(500);
   Object.assign(__demo.S, { dropped: true, alerts: 0 });
   __demo.S.over = { win: true, head: 'R E G I S T E R E D', lines: ['a test.'] };
   SNK.stop(); await sleep(400); await settle('registered');

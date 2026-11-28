@@ -134,7 +134,7 @@ function selectNode(id) {
   Sound.ui();
 }
 
-async function enterNode(node, warp = false, phish = false, sneak = false) {   // (phish: PIER PASS, a chip: this stop is a PIER. sneak: THE BBS, engine/forty.js)
+async function enterNode(node, warp = false, phish = false, sneak = null) {   // (phish: PIER PASS, a chip: this stop is a PIER. sneak: 'bbs' THE BBS, engine/forty.js; 'corp' SNEAKERNET, engine/snk_nodes.js)
   if (st.transitioning || !node || (!warp && !availableNodes().includes(node.id))) return;
   if (node.heaven === 'g0d') return g0dWakeStart(node);   // G0D: the wake-up on the map, then the fight (engine/heaven.js)
   st.transitioning = true;
@@ -149,7 +149,7 @@ async function enterNode(node, warp = false, phish = false, sneak = false) {   /
   statNodeStart(node);
   st.transitioning = false;
   if (phish) { run.pierSec = run.sector || 0; (run.phished = run.phished || []).push(node.id); return openPier(node); }
-  if (sneak) return fortySneak(node);   // FORTY DOLLARS: THE BBS, in SNEAKERNET (engine/forty.js)
+  if (sneak) return sneak === 'bbs' ? fortySneak(node) : snkSneak(node);   // SNEAKERNET: THE BBS (engine/forty.js), a corp's building (engine/snk_nodes.js)
   if (node.type === 'shop') return openShop(node);
   if (node.type === 'cache') return openCache(node);
   if (node.type === 'pier') return openPier(node);   // fishing (engine/fishing.js)
@@ -164,7 +164,7 @@ async function enterNode(node, warp = false, phish = false, sneak = false) {   /
 function corpPlan(node, def, run) {
   const t = node.tier, sector = node.sector || 0;
   const counts = def.counts ? def.counts(t) : node.type === 'start' ? [1] : run.tutorial && node.id === TUT.corpNode ? TUT.counts.slice()
-    : Array.from({ length: CONFIG.corpLayers + (sectorHas('grind', sector) ? 1 : 0) + (run.chips && run.chips.includes('LY1') ? 1 : 0) }, (_, i) => clamp(t + 1 + i + (def.nodes || 0) + ((run.snkWary || []).includes(node.id) ? 1 : 0), 2, CONFIG.maxNodes));   // (snkWary: banned at THE BBS, they're awake: +1 ICE a layer, engine/forty.js)   // (+1 LAYER: a chip, engine/deck.js)
+    : Array.from({ length: CONFIG.corpLayers + (sectorHas('grind', sector) ? 1 : 0) + (run.chips && run.chips.includes('LY1') ? 1 : 0) }, (_, i) => Math.min(CONFIG.maxNodes, clamp(t + 1 + i + (def.nodes || 0), 2, CONFIG.maxNodes) + ((run.snkWary || []).includes(node.id) ? 1 : 0)));   // (snkWary: caught in SNEAKERNET, they're awake: +1 ICE a layer, after the floor of 2: engine/snk_nodes.js, engine/forty.js)   // (+1 LAYER: a chip, engine/deck.js)
   // OMNI borrows a tell, a new one each sector
   let tell = node.type === 'final' && node.corp === 'omni' && !def.copied ? (sector === 0 ? run.finalTell : pickR(['corner', 'mark', 'mirror'], rngFor(run.seed, 'final', node.sector))) : def.tell;
   if (tell === 'mirror' && t >= 2) tell = 'vmirror';   // deeper Mirrorlines mirror top-bottom

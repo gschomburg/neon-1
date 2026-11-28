@@ -19,11 +19,11 @@ const snkPaint = () => SNK.paint(g);
 // open it (seed: a run's seed, or the set ones: TRAINING, BBS; none: a new one). job: why the game sent you (a quest's:
 // engine/forty.js), with onDone(result) when it closes (SNK.result: win, banned, dropped...). No job: the dev menu's.
 let snkDone = null;
-function snkOpen(seed, job = null, onDone = null) {
+function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floors, name: a corp's building, engine/snk_nodes.js)
   if (typeof SNK === 'undefined' || !SNK.boot) return false;
   if (!SNK.booted) SNK.boot(snkHost());
   st.snk = true; snkDone = onDone;
-  SNK.start({ seed, job });
+  SNK.start(Object.assign({ seed, job }, opts));
   return true;
 }
 // Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,

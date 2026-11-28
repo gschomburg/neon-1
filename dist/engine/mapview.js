@@ -176,7 +176,7 @@ function buildMap(ctx) {
     if (n.worm && !visited) put(p.x - 2, y, '~', C.accent, 'map', true);   // WORM: sent here
     else if (run.wormAim && holds('worm') && !visited && wormTargets().includes(n) && Math.floor(now / 300) % 2) put(p.x - 2, y, '~', C.mid, 'map');   // WORM armed: where it can go
     else if (!visited && questHintNode(n)) put(p.x - 2, y, '!', C.rep, 'map', true);   // THE DISC: POPS's hint (engine/quests.js)
-    else if (fortyBbsHere(n)) put(p.x - 2, y, '▼', C.rep, 'map', true);   // THE BBS: FORTY DOLLARS (engine/forty.js)
+    else if (snkWayIn(n)) put(p.x - 2, y, '▼', snkWayIn(n) === 'bbs' ? C.rep : C.accent, 'map', true);   // SNEAKERNET: THE BBS (engine/forty.js), a way in (engine/snk_nodes.js)
     if (sel) { put(p.x - 3, y, '>', C.accent, 'map'); put(p.x + 3, y, '<', C.accent, 'map'); }
     else if (run.at === n.id) put(p.x - 3, y, '@', C.bright, 'map');
     if (available && settled) addHit(p.x - 1, y, 3, 1, { kind: 'node', id: n.id });
@@ -238,10 +238,10 @@ function buildMap(ctx) {
     const w = Math.min(16, Math.floor((L.wc - 2) / 2)), x = Math.floor((L.wc - 2 * w - 2) / 2);
     drawBox(ctx, y0 + lines.length, { text: info.action, id: 'enter', onTap: () => enterNode(map[st.mapSel]), w, x });
     drawBox(ctx, y0 + lines.length, { text: 'P I E R', id: 'phish', onTap: () => enterNode(map[st.mapSel], false, true), w, x: x + w + 2 });
-  } else if (st.mapSel && fortyBbsHere(map[st.mapSel])) {   // THE BBS (FORTY DOLLARS: engine/forty.js): BREACH it, or SNEAK in, side by side as PIER PASS
+  } else if (st.mapSel && snkWayIn(map[st.mapSel])) {   // SNEAKERNET (THE BBS, a corp's way in: engine/snk_nodes.js): BREACH it, or SNEAK in, side by side as PIER PASS
     const w = Math.min(16, Math.floor((L.wc - 2) / 2)), x = Math.floor((L.wc - 2 * w - 2) / 2);
     drawBox(ctx, y0 + lines.length, { text: info.action, id: 'enter', onTap: () => enterNode(map[st.mapSel]), w, x });
-    drawBox(ctx, y0 + lines.length, { text: 'S N E A K', id: 'sneak', onTap: () => enterNode(map[st.mapSel], false, false, true), w, x: x + w + 2 });
+    drawBox(ctx, y0 + lines.length, { text: 'S N E A K', id: 'sneak', onTap: () => enterNode(map[st.mapSel], false, false, snkWayIn(map[st.mapSel])), w, x: x + w + 2 });
   } else if (st.mapSel) drawBox(ctx, y0 + lines.length, { text: info.action, id: 'enter', onTap: () => enterNode(map[st.mapSel]), minW: 18 });
 }
 
@@ -268,6 +268,7 @@ function nodeInfo(n) {
     if (n.mod && ANOMALIES[n.mod]) T(`+ ${ANOMALIES[n.mod].name}: ${ANOMALIES[n.mod].desc}`, C.money, true);
     if (questHintNode(n)) T('! POPS: the DISC could be in here.', C.rep, true);   // (engine/quests.js)
     if (fortyBbsHere(n)) T('▼ THE BBS: SNEAK in for DIALUP.', C.rep, true);   // (engine/forty.js)
+    else if (snkHere(n)) T(`▼ SNEAKERNET: ${snkFloors(n)} floors. SNEAK in.`, C.accent, true);   // (engine/snk_nodes.js)
     { const off = modsOffIn(d); if (off.length) T(`off here: ${off.map(k => MODS[k].name.toLowerCase()).join(', ')}.`, C.dangerDim, true); }   // e.g. COIN FLIP in a drag corp
     return { lines, action: 'B R E A C H' };
   }
