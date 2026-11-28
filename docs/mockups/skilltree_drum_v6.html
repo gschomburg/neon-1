@@ -550,7 +550,7 @@ const toolPage = TREES.map((t, k) => {
 });
 // (FLARE, NOISE and MED KIT aren't here: everyone has them from the start, Greg 2026-11-27)
 const toolOn = (k, sec) => sec === 'lvl2' ? lvl2On(k) : ownedIn(TREES[k]) >= sec;
-const toolName = (k, key) => key === 'lvl2' ? 'LVL 2: EVERY ' + TREES[k].name + ' TOOL' : TOOLS[key][0] + (lvl2On(k) ? '+' : '');   // (+: at LVL 2)
+const toolName = (k, key) => key === 'lvl2' ? 'LVL 2 TOOLS' : TOOLS[key][0] + (lvl2On(k) ? '+' : '');   // (+: at LVL 2)
 function toolChip(sh, x, y, k, tl, lod) {
   const on = toolOn(k, tl.sec), col = TCOL[k], id = 'tool:' + tl.key + ':' + tl.sec + ':' + k;
   if (lod >= 2) { sh.clr(x, y, 1); sh.put(x, y, lod === 2 ? (on ? '■' : '□') : '·', on ? col : alpha(col, 0.4), true); return; }
