@@ -80,7 +80,7 @@ const NODES = {
   coolhead: ['COOL HEAD', 'COL', 'skill', 'the ALERT meter holds 5, not 3, before the alarm trips.'],
   fade: ['FADE', 'FAD', 'aug', 'the moment something would see you, you fade instead: unseen 10 turns, then 75 to charge.'],
   boxwalk: ['BOX WALK', 'BOX', 'skill', 'walk while you\'re in a CARDBOARD BOX. seen moving: caught.'],
-  lowpro: ['LOW PRO', 'LOW', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
+  lowpro: ['HIDDEN', 'HID', 'skill', 'CAMs and patrols only see you at 60% of their range.'],
   shadow: ['SHADOW', 'SHD', 'aug', 'in the dark, nothing sees you unless it\'s right next to you.'],
   nighteyes: ['NIGHT EYES', 'NGT', 'skill', 'you see far in the dark: 11, from the moment you step into it.'],
   still: ['STILL', 'STL', 'aug', 'wait 3 turns in a row, anywhere: nothing sees you till you move.'],
@@ -118,7 +118,7 @@ const NODES = {
   hscap: ['SOCK PUPPET', 'SOK', 'aug', 'swap places with the last one you knocked out, on any floor, even once it\'s up.'],
 };
 const TREES = [
-  { id: 'loop', tab: 'LOOP', name: 'LOOP', root: 'loop', L: ['coolhead', 'fade', 'boxwalk'], R: ['lowpro', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },
+  { id: 'loop', tab: 'HIDDEN', name: 'HIDDEN', root: 'lowpro', L: ['coolhead', 'fade', 'boxwalk'], R: ['loop', 'shadow', 'nighteyes'], cap: 'still', gear: 'SMOKE, UNIFORM, HOLO DECOY', gear2: 'CLOAK' },   // (round 6e, Greg 2026-11-27: LOW PRO, renamed HIDDEN, is the root and names the tree; LOOP took its spot)
   { id: 'echo', tab: 'ECHO', name: 'ECHO', root: 'echo', L: ['magpie', 'loading', 'keyhole'], R: ['ears', 'tagged', 'ductrat'], cap: 'wiretap', gear: 'FLEA', gear2: 'BUG' },
   { id: 'sec', tab: 'HACK', name: 'SECURITY', root: 'tsec', L: ['root', 'sab', 'tfac'], R: ['tadmin', 'glitch', 'rootkit'], cap: 'remote', gear: 'JAMMER, SNARE', gear2: 'EMP' },
   { id: 'tough', tab: 'TOUGH', name: 'TOUGH', root: 'tough', L: ['hh1', 'turncoat', 'hh2'], R: ['lockpick', 'longarm', 'dodge'], cap: 'bouncer', gear: 'DARTS, BLINDER', gear2: 'DRILL, CHARGE' },
