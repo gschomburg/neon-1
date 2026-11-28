@@ -58,7 +58,7 @@ p { margin: 0 0 8px; max-width: 95ch; }
   <b>[SKILL]</b>, <b>{AUGMENT}</b>, <b>(COMMANDS)</b> (unlocks TERMINAL commands). A lit link is a bold <b>*</b>.
   Shorter names: no TERM:, LOADING, LOW PRO, HANDS I and II. <b>Drag sideways</b> to turn it (it
   locks onto a tree when you let go), or <b>tap a name</b> to spin there. Tap a node to see it, then BUY.</p>
-  <p><b>[ TOOLS ]</b>, up top: the same drum, each tree's tools in the order they unlock: its first buy, its second,
+  <p><b>[ TOOLS ]</b>, up top: the same drum, each tree's tools in the order they unlock: its root buy, its row 1 buy,
   then LVL 2 for all of them at once (a buy on the tree's last row); each tool's card says what its LVL 2 does. (FLARE, NOISE and MED KIT aren't here: everyone has them.) Lit: you have it.
   Tap one for the card. <b>Tap a tree's icon</b> (on SKILLS) for what the tree is about and its tools.</p>
 </div>
@@ -527,7 +527,7 @@ const LV2_IDEA = {
   adren: 'lasts 8 turns, not 5.', rope: 'climb back up it.', lag: 'lasts 10 turns, not 6.',
 };
 for (const [key, s] of Object.entries(LV2_IDEA)) { TOOLS[key][2] = s; TOOLS[key][3] = true; }   // ([3]: only an idea yet)
-const TREE_TOOLS = [   // (each tree's first-buy tools, its second-buy tools, and what it's about)
+const TREE_TOOLS = [   // (each tree's root-buy tools, its row 1 tools, and what it's about)
   { t1: ['smoke', 'uniform', 'holo', 'box'], t2: ['cloak'], about: 'stay unseen: slip past CAMs and patrols, and own the dark.' },
   { t1: ['flea'], t2: ['bug'], about: 'know the floor: see what\'s coming before it sees you.' },
   { t1: ['jammer', 'snare'], t2: ['emp'], about: 'own the TERMINALs: turn the building\'s systems on itself.' },
@@ -544,7 +544,7 @@ const toolPage = TREES.map((t, k) => {
     for (let i = 0; i < keys.length; i += 2) { const row = keys.slice(i, i + 2); row.forEach((key, j) => out.tools.push({ key, sec: sk, x: row.length === 1 ? 0 : j ? 9 : -9, y })); y += 2; }   // (a row between: there's room, now it's three short lists)
     y++;   // (and two between sections)
   };
-  sec('· first buy ·', T.t1, 1); sec('· second buy ·', T.t2, 2);
+  sec('· a root buy ·', T.t1, 1); sec('· a row 1 buy ·', T.t2, 2);   // (the same as a first and second buy: nothing else can be)
   y = REST.cap[1] - 2; sec('· a row 3 buy ·', ['lvl2'], 'lvl2');   // (on the capstone's row, as on SKILLS. One entry, LVL 2 for every tool above: each tool's card says what its LVL 2 does.)
   return out;
 });
@@ -594,7 +594,7 @@ function card6(a) {
   } else {   // (a tool: what it does, then its LVL 2 on a line of its own)
     const T = TOOLS[key];
     a.put(1, y0, T[0] + (lv ? '+' : ''), C.bright, true);
-    a.put(1, y0 + 1, 'TOOL · your ' + (sec === '1' ? 'first' : 'second') + ' buy in ' + t.name, C.mid);
+    a.put(1, y0 + 1, 'TOOL · a ' + (sec === '1' ? 'root' : 'row 1') + ' buy in ' + t.name, C.mid);
     wrap(T[1], 34).slice(0, 3).forEach((l, j) => a.put(1, y0 + 2 + j, l, C.text));
     a.put(1, y0 + 5, ('LVL 2' + (T[3] ? '?' : '') + ': ' + T[2]).slice(0, 34), lv ? TCOL[k] : alpha(TCOL[k], 0.5));   // (?: only an idea yet)
   }
