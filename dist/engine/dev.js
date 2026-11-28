@@ -243,6 +243,7 @@ function devMenuLines() {
   B(bossLabel, 'boss', cheat(() => jumpToBoss(selCorp)), !idle || !(inCorp || selCorp));
   if (!inCorp && !selCorp) T('(select a corp on the map first)', C.dim);
   B('[ go fishing ]', 'fish', cheat(() => { if (st.dev) toggleDev(); swapTo(() => openPier({ id: 'dev-pier', sector: run.sector, type: 'pier' })); }), !idle || st.mode !== 'map');   // the PIER (engine/fishing.js)
+  B('[ sneakernet ]', 'snk', () => { if (st.dev) toggleDev(); snkOpen(); });   // SNEAKERNET, a run of its own (engine/snk_host.js; its DEV panel: EXIT TO NEON)
   B('[ clear this sector ]', 'sclr', cheat(() => {
     const omni = `${SECTOR_STEPS * (run.sector + 1)}:1`;
     run.at = omni; if (!run.visited.includes(omni)) run.visited.push(omni);

@@ -9,6 +9,10 @@ NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.02']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 'use strict';
+// its own root (dom.js): the markup and CSS, in a <div id="snk"> on the page, hidden till SNK.start
+SNK.booted = true;
+{ const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
+const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
 // ---------- the screen: the game's grid (docs/LAYOUT.md) ----------
 const SW = 36, SH = 38, MAP_Y = 8, MW = 36, MH = 23;   // the board: rows 8-30, 36 x 23
 const LINE_H = 1.22, CHAR_W = 0.6;
@@ -17,7 +21,8 @@ const C = {};
 const PALS = Object.keys(GAME.PALETTES);
 let pal = 0;
 try { pal = Math.max(0, PALS.indexOf(localStorage.getItem('neon.sneakernet.pal'))); } catch (e) { /* private mode */ }
-{ const q = new URLSearchParams(location.search).get('pal'); if (q && PALS.includes(q)) pal = PALS.indexOf(q); }
+{ const q = (GAME.query || new URLSearchParams('')).get('pal'); if (q && PALS.includes(q)) pal = PALS.indexOf(q); }
+if (GAME.palKey && PALS.includes(GAME.palKey)) pal = PALS.indexOf(GAME.palKey);   // (in the game: the player's palette)
 function setPal(i) {
   pal = (i + PALS.length) % PALS.length; GAME.applyPalette(PALS[pal], true);
   const P = GAME.C, was = Object.assign({}, C);
@@ -3741,7 +3746,7 @@ let ui = 0, G = null;   // G: the finger that's down
 // Drawn as STICK 12, Greg 2026-11-24)
 ui = UIS.findIndex(u => u.look === 12);
 try { const v = localStorage.getItem('neon.sneakernet.ui'); if (v != null) ui = Math.max(0, Math.min(UIS.length - 1, +v || 0)); } catch (e) { /* private mode */ }
-{ const q = new URLSearchParams(location.search).get('ui'); if (q && +q >= 1 && +q <= UIS.length) ui = +q - 1; }
+{ const q = (GAME.query || new URLSearchParams('')).get('ui'); if (q && +q >= 1 && +q <= UIS.length) ui = +q - 1; }
 function nextUI() {
   ui = (ui + 1) % UIS.length; S.mode = 'pad';
   try { localStorage.setItem('neon.sneakernet.ui', ui); } catch (e) { /* private mode */ }
@@ -3926,6 +3931,7 @@ function infoAt(f, x, y) {
   return { x, y, glyph: c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : GLYPH[c] || c, name: c === 'x' ? 'A CRATE: ' + crateLetter(f, x, y) : i[0], text: i[1] + (vis ? '' : ' (seen before)') };
 }
 addEventListener('keydown', ev => {
+  if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { V.seeds[V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
   const k = ev.key.toLowerCase();
@@ -3970,14 +3976,14 @@ function devSync() {   // the controls show the game as it is (keys and the game
 }
 function devPlace() {
   const side = L.ox >= 260, b = $('dev-btn'), p = $('dev');   // (room for the panel beside the game?)
-  document.body.classList.toggle('dev-side', side);
+  ROOT.classList.toggle('dev-side', side);
   for (const k of ['left', 'right', 'top', 'width', 'height']) { b.style[k] = ''; p.style[k] = ''; }
   if (side) return;   // (the CSS places them)
   const right = L.ox + SW * L.cw;
   b.style.right = (innerWidth - right) + 'px'; b.style.top = (L.oy + 37 * L.ch) + 'px'; b.style.height = L.ch + 'px';   // the footer's right end (free)
   p.style.left = L.ox + 'px'; p.style.width = (SW * L.cw) + 'px'; p.style.top = (L.oy + MAP_Y * L.ch) + 'px';             // across the map
 }
-function devColors() { const d = document.documentElement.style; for (const k of ['bg', 'dim', 'mid', 'text', 'accent', 'money', 'bright']) d.setProperty('--' + k, C[k]); }
+function devColors() { const d = ROOT.style; for (const k of ['bg', 'dim', 'mid', 'text', 'accent', 'money', 'bright']) d.setProperty('--' + k, C[k]); }
 $('dev-pal').innerHTML = PALS.map((k, i) => '<option value="' + i + '">' + GAME.PALETTES[k].name + '</option>').join('');
 $('dev-ui').innerHTML = UIS.map((u, i) => '<option value="' + i + '">' + (i + 1) + ' ' + u.name + '</option>').join('');
 $('dev-btn').addEventListener('click', () => { const p = $('dev'); p.hidden = !p.hidden; try { localStorage.setItem('neon.sneakernet.dev', p.hidden ? '0' : '1'); } catch (e) { /* private mode */ } devSync(); });
@@ -4015,6 +4021,7 @@ $('kit-tree').addEventListener('click', openTree);
 $('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (REP back to 0, nothing owned)')) return; TREE = { rep: 0, owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
 $('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?seed=TRAINING, ?seed=BBS)
 $('dev-bbs').addEventListener('click', () => newRun('BBS'));
+$('dev-exit').hidden = !GAME.done; $('dev-exit').addEventListener('click', () => SNK.stop());   // (in the game: back to it)
 
 // ---------- the floor viewer (Greg, 2026-11-23) ----------
 // One generated floor at a time, as big as the window lets it be: the whole floor as the generator made it (patrols at
@@ -4228,9 +4235,9 @@ addEventListener('resize', () => { if (!$('viewer').hidden) viewerShow(); });
 try { if (localStorage.getItem('neon.sneakernet.dev') === '1') $('dev').hidden = false; } catch (e) { /* private mode */ }
 addEventListener('resize', devPlace);
 
-layout(); devPlace(); devColors();
-const qs = new URLSearchParams(location.search).get('seed');
-newRun((qs || newSeed()).toUpperCase());
-if (document.fonts) document.fonts.ready.then(draw);
+// start and stop (the merge, step 2): start shows SNEAKERNET (its own root, over the page) and starts a run (opts.seed,
+// or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
+SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase()); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.stop = () => { if (!SNK.on) return; SNK.on = false; ROOT.hidden = true; if (GAME.done) GAME.done(); };
 window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 };

@@ -1609,8 +1609,14 @@ each, in this order: each one leans on the ones before it.
    generator first (the editor's viewer needs it), as the later steps need them. The plan: the demo's code moves into `dist/sneakernet/` under `SNK`, and the demo page loads those files
    instead of carrying them (no change in play: lab_check passes). Then the game's `index.html` loads them too, with
    nothing hooked up yet: no clash, the game's checks unchanged.
-2. **A SNEAKERNET screen in the game:** `st.mode === 'snk'`, drawn in the game's grid with its tray; a dev menu
-   button to jump in (any floor, the training, THE BBS).
+2. [~] **A SNEAKERNET screen in the game:** a dev menu button to jump in (any floor, the training, THE BBS).
+   Done (2026-11-27), not `st.mode` after all: SNEAKERNET keeps drawing itself (its own 36 x 38 grid, the game's
+   palette and look) on its own canvas, in a root of its own over the game (`dist/sneakernet/dom.js`, every CSS rule
+   scoped to `#snk`). That keeps the seam narrow: the game's render code never learns about it. `SNK.start({ seed })`
+   / `SNK.stop()`; the game's side is `engine/snk_host.js` (`snkOpen`, `st.snk` while it's open, `input.js` and
+   `shell.js` stand down, the palette back on close); the dev menu's `[ sneakernet ]`; out by its DEV panel's EXIT
+   TO NEON. Checked: `tools/checks/tests/sneakernet.js`. Still to do: a way out that isn't the DEV panel (the end of
+   a run: back to NEON), the training and THE BBS from the dev menu, and the game's music under it.
 3. **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS.
 4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
    REP for your own door.

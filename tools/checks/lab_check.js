@@ -183,11 +183,11 @@ const driver = `<script>
 // SNEAKERNET's code (dist/sneakernet/sneakernet.js, booted as the page boots it) run in Node, with stand-ins for the
 // screen, to build the same seeds.
 function nodeFloors() {
-  const snk = path.join(LAB, '..', 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
+  const snk = path.join(LAB, '..', 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'dom.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
-    document: { getElementById: el, querySelector: el, fonts: null, documentElement: { style: { setProperty: noop } }, body: { style: {}, classList: { toggle: noop } }, createElement: el },
+    document: { getElementById: el, querySelector: el, fonts: null, documentElement: { style: { setProperty: noop } }, body: { style: {}, classList: { toggle: noop }, appendChild: noop }, createElement: el },
     window: global, innerWidth: 390, innerHeight: 844, addEventListener: noop, location: { search: '' },
     localStorage: { getItem: () => 'seen', setItem: noop }, requestAnimationFrame: noop, NEON_FILES: [],
   });
