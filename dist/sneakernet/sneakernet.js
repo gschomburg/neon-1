@@ -3672,6 +3672,7 @@ function drawFrame() {
     put(Math.floor((SW - hd.length) / 2), y0, hk < 1 ? GAME.FX.decrypt(hd, hk, 9, now, true) : hd, S.over.win ? C.money : S.over.head.startsWith('T R A') ? C.danger : C.accent, true);
     S.over.lines.forEach((l, i) => { const w = wrap(l, 32); w.forEach((s, j) => put(Math.floor((SW - s.length) / 2), y0 + 2 + i * 2 + j, s, C.text)); });
     btn(9, y0 + 8, '[ SAME SEED ]', 'again', () => newRun(S.seed)); btn(9, y0 + 10, '[ NEW  SEED ]', 'again2', () => newRun(newSeed()));
+    if (GAME.done) btn(9, y0 + 12, '[ BACK  OUT ]', 'leave', () => SNK.stop());   // (in the game: back to NEON)
   }
   // a finger on the trackpad, or the stick's ring and knob
   if (G && G.cx != null && ((u === 'track' && G.pad) || u === 'stick')) {
@@ -4248,5 +4249,9 @@ SNK.start = (opts = {}) => { ROOT.hidden = false; SNK.on = true; if (GAME.palKey
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 SNK.paint = (gg) => { if (!SNK.on) return; const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 SNK.stop = () => { if (!SNK.on) return; SNK.on = false; ROOT.hidden = true; if (GAME.done) GAME.done(); };
+// SNK.mood(): how tense the run is, for the host's music (engine/boot.js musicState): heat 0..1 (the ALERT meter), chase
+// (a patrol is after you), alarm (tripped, or you've got the payload), over (the result is up)
+SNK.mood = () => { if (!SNK.on || !S) return null; const f = F();
+  return { heat: S.heatMax ? Math.min(1, (S.heat || 0) / S.heatMax) : 0, chase: !!(f && (f.pats || []).some(p => p.chase > 0 && !(p.ko > 0) && !p.dead)), alarm: !!(S.have || (f && f.trip > 0)), over: !!S.over }; };
 window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 };

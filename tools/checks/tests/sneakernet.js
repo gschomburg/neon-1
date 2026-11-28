@@ -29,5 +29,17 @@ module.exports = { name: 'sneakernet', body: `
   check(C.bg === PALETTES[save.palette].bg, 'closed: the game is back in its own palette');
   snkOpen('SAME1'); await sleep(300);
   check(SNK.on && !root.hidden && __demo.S.seed === 'SAME1' && document.querySelectorAll('#snk').length === 1, 'open again: the same root, a new run');
+  // its music: its own track, sneaking (level 1), then the ALARM (level 3)
+  { const m = musicState(); check(m.song === trackFor('sneakernet') && m.level === 1, 'its music: its own track, low (' + m.song + ' ' + m.level + ')'); }
+  __demo.pickLoadout(); __demo.trip(); await sleep(50);
+  { const m = musicState(); check(m.level === 3, 'its music: the ALARM brings the level up (' + m.level + ')'); }
+  // a run's end: [ BACK  OUT ] (under the result's buttons) takes you back to the game
+  __demo.S.over = { win: false, head: 'T E S T', lines: ['a test.'] }; await sleep(150);
+  tapAt(14, 8 + 8 + 12); await sleep(150);
+  check(!st.snk && !SNK.on && root.hidden, 'the result screen: [ BACK  OUT ] goes back to the game');
+  // the dev menu: [training] and [the BBS] open the set runs
+  const hit = devMenuLines().flatMap(l => l.row || [l]).find(b => b.id === 'snktr');
+  check(!!hit, 'the dev menu: a [training] button');
+  if (hit) { hit.onTap(); await sleep(300); check(SNK.on && __demo.S.training, 'the dev menu: [training] opens THE TRAINING'); }
   SNK.stop();
 ` };

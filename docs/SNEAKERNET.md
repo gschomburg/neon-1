@@ -1621,8 +1621,10 @@ each, in this order: each one leans on the ones before it.
    game straight into it, the palette back on close); the dev menu's `[ sneakernet ]`; out by its DEV panel's EXIT
    TO NEON. Checked: `tools/checks/tests/sneakernet.js` (it paints in the game's frames, a tap takes, the menu over
    it). A lab-like page again would need only a small painter of its own (its demo page still paints itself).
-   Still to do: a way out that isn't the DEV panel (the end of a run: back to NEON), the training and THE BBS from
-   the dev menu, and the game's music under it.
+   Then (2026-11-28): a run's result screen has `[ BACK  OUT ]` under SAME SEED / NEW SEED (back to NEON; only in
+   the game); the dev menu has a row `[sneakernet] [training] [the BBS]`; its music is the game's, its own place in
+   `MUSIC_FOR` (`sneakernet`: LOOK BEHIND YOU, a first pick for Greg to change), the level from `SNK.mood()`:
+   sneaking 1, a patrol chasing 2, the ALARM (or the payload in hand) 3, the result 0, the ALERT meter as urgency.
 3. **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS.
 4. **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
    REP for your own door.
