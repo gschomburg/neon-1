@@ -188,7 +188,7 @@ const driver = `
 // SNEAKERNET's code (dist/sneakernet/, booted with a small host) run in Node, with stand-ins for the screen, to build
 // the same seeds.
 function nodeFloors() {
-  const snk = path.join(DIST, 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'dom.js', 'drum.js', 'loadout.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
+  const snk = path.join(DIST, 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'gen.js', 'dom.js', 'drum.js', 'loadout.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
@@ -206,7 +206,13 @@ function nodeFloors() {
 (async () => {
   const r = await H.runPage(H.testPage(H.GAME, driver, { key: 'snkcheck' }), { ms: 90000, size: '390,844' });
   const bad = r.error ? [r.error] : r.fails.concat(r.errors);
-  if (!r.error) { const mine = nodeFloors(); SAME.forEach((sd, i) => { if (mine[i] !== (r.same || [])[i]) bad.push('seed ' + sd + ': Chrome and Node built different floors'); }); }
+  if (!r.error) { const mine = nodeFloors(); SAME.forEach((sd, i) => { if (mine[i] !== (r.same || [])[i]) bad.push('seed ' + sd + ': Chrome and Node built different floors'); });
+    // the generator on its own (sneakernet/gen.js, no SNEAKERNET booted: the editor's way) builds the same: F2, F3 as a
+    // run makes them (newRun: then a second payload, now and then, on F2)
+    const G = global.SNK.makeGen();
+    SAME.forEach((sd, i) => { const f2 = G.floorGen(sd, 2, false), f3 = G.floorGen(sd, 3, true); G.secondPayload(sd, f2);
+      const alone = [f2, f3].map(fl => fl.t.map(row => row.join('')).join('\n')).join('\n--\n');
+      if (alone !== mine[i]) bad.push('seed ' + sd + ': the generator on its own built different floors'); }); }
   if (bad.length) { console.log('snk FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log('snk ok: in the game, 25 seeds, ' + r.log.join(', '));
 })();
