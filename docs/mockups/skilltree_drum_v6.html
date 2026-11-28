@@ -540,9 +540,9 @@ const lvl2On = (k) => has(TREES[k].L[2]) || has(TREES[k].R[2]);   // (a row 3 bu
 const toolPage = TREES.map((t, k) => {
   const T = TREE_TOOLS[k], out = { labels: [], tools: [] }; let y = 7;
   const sec = (label, keys, sk) => {
-    out.labels.push([label, y]); y++;
+    out.labels.push([label, y]); y += 2;   // (a row under the label too)
     for (let i = 0; i < keys.length; i += 2) { const row = keys.slice(i, i + 2); row.forEach((key, j) => out.tools.push({ key, sec: sk, x: row.length === 1 ? 0 : j ? 9 : -9, y })); y += 2; }   // (a row between: there's room, now it's three short lists)
-    // (no extra gap: the row after the last tool is it)
+    y++;   // (and two between sections)
   };
   sec('· first buy ·', T.t1, 1); sec('· second buy ·', T.t2, 2);
   sec('· a row 3 buy ·', ['lvl2'], 'lvl2');   // (one entry: LVL 2 for every tool above; each tool's card says what its LVL 2 does)
