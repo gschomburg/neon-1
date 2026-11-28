@@ -1710,33 +1710,40 @@ function flareAt(x, y) {
   const reach = Math.max(...[[0, 0], [MW - 1, 0], [0, MH - 1], [MW - 1, MH - 1]].map(([cx, cy]) => Math.hypot(cx - S.x, (cy - S.y) * 2)));
   return Math.hypot(x - S.x, (y - S.y) * 2) <= reach * FLARE_FADE[FLARE_FADE.length - S.flare];
 }
+// How a tool reads (Greg, 2026-11-27): at LVL 2 its name gets a + (MED KIT+), its tip its LVL 2 numbers, and its text
+// a LVL 2 line (its lv2.more; shown before you have it too, so a loadout shows what's coming). By the tree as it is
+// now (lvl2Now): the run's S.lvl2 is the same, taken at its start. The tray's box is 7 wide: it says LV2 under it.
+const atLv2 = it => !!(it.lv2 && lvl2Now()[toolTree(it.key)]);
+const itemName = it => it.name + (atLv2(it) ? '+' : '');
+const itemTip = it => (atLv2(it) && it.lv2.tip) || it.tip;
+const itemDesc = it => it.desc + (it.lv2 && it.lv2.more ? (atLv2(it) ? ' LVL 2 (yours): ' : ' LVL 2: ') + it.lv2.more : '');
 const lv = (it, k) => S && S.lvl2 && S.lvl2[toolTree(it.key)] && it.lv2 && it.lv2[k] != null ? it.lv2[k] : it[k];
 const SNK_ITEMS = {
-  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, lv2: { turns: 11 } },
-  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, lv2: { turns: 25 } },
-  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, lv2: { size: 2 } },
-  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, lv2: { turns: 20 } },
-  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10, lv2: { ko: 25 } },
-  medkit:  { key: 'medkit', name: 'MED KIT', rarity: 'common', desc: 'patch yourself up: +1 INT. works in a duct.', tip: '+1 INT', stack: 1, int: 1, duct: true, lv2: { int: 2 } },
-  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14, lv2: { range: 10 } },
-  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, lv2: { turns: 15 } },
-  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true }, tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
-  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, lv2: { turns: 8 } },
+  flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, lv2: { turns: 11, more: 'lasts 11 turns, not 7.', tip: 'the floor, 11 turns' } },
+  uniform: { key: 'uniform', name: 'UNIFORM', rarity: 'rare', desc: 'patrols take you for staff for 15 turns: they walk on by unless they\'re right next to you. any chase stops.', tip: 'patrols pass you by', stack: 2, turns: 15, lv2: { turns: 25, more: 'lasts 25 turns, not 15.' } },
+  smoke:   { key: 'smoke', name: 'SMOKE', rarity: 'common', desc: 'a 3x3 cloud round you for 6 turns. nothing sees through it: not CAMs, not patrols, not you.', tip: 'a 3x3 cloud, 6 turns', stack: 2, turns: 6, size: 1, lv2: { size: 2, more: 'a 5x5 cloud, not 3x3.', tip: 'a 5x5 cloud, 6 turns' } },
+  jammer:  { key: 'jammer', name: 'JAMMER', rarity: 'rare', desc: 'the nearest CAM you can see (within 14) goes dead for 10 turns.', tip: 'a CAM dead 10 turns', stack: 3, turns: 10, range: 14, lv2: { turns: 20, more: 'dead 20 turns, not 10.', tip: 'a CAM dead 20 turns' } },
+  darts:   { key: 'darts', name: 'DARTS', rarity: 'rare', desc: 'a dart gun: the nearest patrol you can see (within 10) drops, out for 15 turns. quiet.', tip: 'a PATROL out 15', stack: 3, ko: 15, range: 10, lv2: { ko: 25, more: 'out 25 turns, not 15.', tip: 'a PATROL out 25' } },
+  medkit:  { key: 'medkit', name: 'MED KIT', rarity: 'common', desc: 'patch yourself up: +1 INT. works in a duct.', tip: '+1 INT', stack: 1, int: 1, duct: true, lv2: { int: 2, more: '+2 INT, not 1.', tip: '+2 INT' } },
+  noise:   { key: 'noise', name: 'NOISE', rarity: 'common', desc: 'throw it up to 6 cells, the way you pick (a wall stops it). patrols within 14 of where it lands go to look.', tip: 'throw: patrols look', stack: 3, range: 6, heard: 14, lv2: { range: 10, more: 'throws 10 cells, not 6.' } },
+  blinder: { key: 'blinder', name: 'BLINDER', rarity: 'rare', desc: 'blind the nearest patrol or guard you can see (through a friendly CAM too) for 10 turns. blind, it sees nothing and stumbles about now and then; take it down from any side. not CAMs or the SCANNER.', tip: 'blind one, 10 turns', stack: 2, turns: 10, lv2: { turns: 15, more: 'blind 15 turns, not 10.', tip: 'blind one, 15 turns' } },
+  flea:    { key: 'flea', name: 'FLEA', rarity: 'rare', desc: 'a tiny CAM bot. let it go and it scouts ahead the way you were going, 3 cells a turn, under doors, turning at random now and then. nothing sees it. it stops to watch when it finds a patrol, guard or CAM. you see what it sees. 40 turns of battery.', lv2: { disarm: true, more: 'it disarms the PRESSURE TILEs it finds.' }, tip: 'a scout bot, 40 turns', stack: 2, speed: 3, turns: 40, sight: 8 },
+  cloak:   { key: 'cloak', name: 'CLOAK', rarity: 'epic', desc: 'nothing sees you for 5 turns: not CAMs, not patrols. a takedown or using a station breaks it. a patrol can still walk into you.', tip: 'unseen, 5 turns', stack: 1, turns: 5, lv2: { turns: 8, more: 'unseen 8 turns, not 5.', tip: 'unseen, 8 turns' } },
   // (no loadout has FRAG now: Greg, 2026-11-24, no blowing things up till objects break properly)
   // (CHARGE was FRAG, batch I2: FRAG is the main game's. The key stays.)
-  frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true, lv2: { mine: true } },
+  frag:    { key: 'frag', name: 'CHARGE', rarity: 'common', desc: 'blows the 3x3 round you: walls, CAMs, patrols. LOUD: every patrol comes.', tip: 'blows the 3x3. loud', stack: 2, loud: true, lv2: { mine: true, more: 'ACTIONS: LAY A MINE: it blows when a patrol comes near.' } },
   // (batch I1: the new tools; names 7 at most, the tray's)
-  holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10, lv2: { turns: 16 } },
-  bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8, lv2: { sight: 12 } },
-  snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6, lv2: { turns: 10 } },
-  emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, lv2: { range: 10 } },
-  adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true, lv2: { turns: 8 } },
-  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true, roof: true } },
-  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1, lv2: { climb: true, roof: true } },
-  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8, lv2: { range: 8 } },
-  lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6, lv2: { turns: 10 } },
+  holo:    { key: 'holo', name: 'HOLO', rarity: 'rare', desc: 'a HOLO DECOY: throw it up to 6 cells, the way you pick. a copy of you, 10 turns. it makes a noise: patrols within 14 go to look. the first one to see it raises the ALERT.', tip: 'a fake you, 10 turns', stack: 2, range: 6, heard: 14, turns: 10, lv2: { turns: 16, more: 'the copy lasts 16 turns, not 10.', tip: 'a fake you, 16 turns' } },
+  bug:     { key: 'bug', name: 'BUG', rarity: 'rare', desc: 'stick it where you stand: a little CAM that sees all round it, live, from then on. what it sees counts as seen.', tip: 'a CAM of your own', stack: 2, sight: 8, lv2: { sight: 12, more: 'it sees 12 round it, not 8.' } },
+  snare:   { key: 'snare', name: 'SNARE', rarity: 'rare', desc: 'lay it where you stand. the first patrol to step in springs it: for 6 turns, anything that walks in is stuck till it lets go.', tip: 'a trap, 6 turns', stack: 2, turns: 6, lv2: { turns: 10, more: 'it holds them 10 turns, not 6.', tip: 'a trap, 10 turns' } },
+  emp:     { key: 'emp', name: 'EMP', rarity: 'epic', desc: 'every CAM and the SCANNER within 6 go dead for 12 turns; patrols within 6 are stunned 2.', tip: 'machines dead 12', stack: 1, range: 6, turns: 12, stun: 2, lv2: { range: 10, more: 'reaches 10, not 6.' } },
+  adren:   { key: 'adren', name: 'ADRENAL', rarity: 'rare', desc: 'ADRENALINE: for 5 turns, every second step is free.', tip: 'fast, 5 turns', stack: 2, turns: 5, duct: true, lv2: { turns: 8, more: 'lasts 8 turns, not 5.', tip: 'fast, 8 turns' } },
+  grapple: { key: 'grapple', name: 'GRAPPLE', rarity: 'rare', desc: 'zip up to 6 cells in a straight line, the way you pick, as far as it\'s clear. a turn.', tip: 'zip 6 cells', stack: 2, range: 6, lv2: { chute: true, roof: true, more: 'up the chute from THE TRASH, and off the edge of THE ROOF: out.' } },
+  rope:    { key: 'rope', name: 'ROPE', rarity: 'rare', desc: 'a hole in the floor and a rope: down to the floor below, the nearest clear spot under you. not on the bottom floor.', tip: 'down a floor', stack: 1, lv2: { climb: true, roof: true, more: 'climb back up it (ACTIONS), and off the edge of THE ROOF: out.' } },
+  drill:   { key: 'drill', name: 'DRILL', rarity: 'rare', desc: 'drill through the wall the way you pick, up to 5 cells, out into the room or hall past it. noisy: patrols within 8 come to look.', tip: 'through 5 of wall', stack: 2, range: 5, heard: 8, lv2: { range: 8, more: 'through 8 cells of wall, not 5.', tip: 'through 8 of wall' } },
+  lag:     { key: 'lag', name: 'LAG', rarity: 'epic', desc: 'LAG SPIKE: for 6 turns, everything else on the floor moves every other turn.', tip: 'they move half, 6', stack: 1, turns: 6, lv2: { turns: 10, more: 'lasts 10 turns, not 6.', tip: 'they move half, 10' } },
   // (Greg, 2026-11-26: a box of your own, where you need it; a found one can't leave its room through a door)
-  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, lv2: { pickup: true } },
+  box:     { key: 'box', name: 'BOX', rarity: 'common', desc: 'fold out a CARDBOARD BOX where you stand (plain floor). in it, standing still: full cover, as a plant. it stays when you step out; with BOX WALK it comes along.', tip: 'a box, where you stand', stack: 2, lv2: { pickup: true, more: 'ACTIONS: PICK UP BOX, in any box.' } },
 };
 // SNK_CHIPS: data/chips.js's shape, one line each: [name, group, rarity, power, what it does, face (top, bottom),
 // tip, its numbers]. Two groups: 'snkp' a PASSIVE, 'snkk' a LOADOUT (a KIT, as the game's KNIGHT and CARE PACKAGE:
@@ -1803,7 +1810,7 @@ const KITS = Object.keys(SNK_CHIPS).filter(k => SNK_CHIPS[k][1] === 'snkk');
 const PASSIVES = Object.keys(SNK_CHIPS).filter(k => SNK_CHIPS[k][1] === 'snkp');
 // a passive's numbers, if it's one you have (null if not): if (pass('NP3')) ... pass('NP3').ko
 const pass = k => S.passives.includes(k) ? SNK_CHIPS[k][7] : null;
-const gearList = g => Object.entries(g).map(([k, n]) => SNK_ITEMS[k].name + ' x' + n).join(', ');
+const gearList = g => Object.entries(g).map(([k, n]) => itemName(SNK_ITEMS[k]) + ' x' + n).join(', ');
 // You carry 2 kinds of gear at most (Greg, 2026-11-24): a RE-UP or VENDING only tops up what you have, and TURNCOAT's
 // UNIFORM only comes if you have room. (A CUSTOM loadout's 2 slots, or a preset's 2 kinds: the same 2.)
 const GEAR_SLOTS = 2;
@@ -1937,7 +1944,7 @@ function openTree() {
 }
 function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
 const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : SNK_CHIPS[S.kit][0];
-const kitLine = () => S.passives.map(p => SNK_CHIPS[p][0]).join(' + ') + '. ' + S.gear.map(g => SNK_ITEMS[g.key].name + ' x' + g.n).join(', ') + '.';
+const kitLine = () => S.passives.map(p => SNK_CHIPS[p][0]).join(' + ') + '. ' + S.gear.map(g => itemName(SNK_ITEMS[g.key]) + ' x' + g.n).join(', ') + '.';
 // your skills, always on; plus a kit's or your own picks. The tree's packs: yours, and any a kit lends.
 function applyKit(extra, lentPacks) {
   S.passives = [...new Set([...ownedSkills(), ...extra.filter(k => !k.startsWith('pk:'))])];
@@ -2053,7 +2060,7 @@ function stationMenu(kind, f, key) {
   // spent). COFFEE: +1 INT, but loud (+1 ALERT).
   // the BREAK ROOM's machines (Greg, 2026-11-25): ROOT gets you into them, free, once each; without it they're locked
   if ((kind === 'V' || kind === 'C') && !pass('NP2')) return { title: kind === 'V' ? 'VENDING' : 'COFFEE', line: 'locked. it takes ROOT (SECURITY) to talk to it.', info: true, opts: [] };
-  if (kind === 'V') return { title: 'VENDING', line: 'ROOT: it\'s on the house. one thing.', opts: S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, SNK_ITEMS[k].tip + '. you have ' + S.gear.find(g => g.key === k).n + '.', () => { S.gear.find(g => g.key === k).n++; say('VENDING: +1 ' + SNK_ITEMS[k].name + '.', C.money); }]) };
+  if (kind === 'V') return { title: 'VENDING', line: 'ROOT: it\'s on the house. one thing.', opts: S.gear.map(({ key: k }) => ['+1 ' + itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]) + '. you have ' + S.gear.find(g => g.key === k).n + '.', () => { S.gear.find(g => g.key === k).n++; say('VENDING: +1 ' + SNK_ITEMS[k].name + '.', C.money); }]) };
   if (kind === 'C') return { title: 'COFFEE', line: 'it\'s an old machine. it makes a racket.', opts: [['DRINK', '+1 INT. loud: +1 ALERT.', () => { S.int = Math.min(S.intMax, S.int + 1); heatUp(f, 'the coffee machine hisses. +1 INT.'); }]] };
   if (kind === 'L') { const st = f.stations.get(key), pick = st.finds || (st.finds = shuffled(st.rich ? CEO_FINDS : st.trash ? TRASH_FINDS : LOOT_FINDS, f.beltR).slice(0, 2));
     return { title: 'LOOT CACHE', line: 'room for one of them.', opts: pick.map(([n, v]) => [n, v + ' CR', () => { (S.loot = S.loot || []).push([n, v]); say('you take ' + n.toLowerCase() + ': ' + v + ' CR.', C.money); }]) }; }
@@ -2084,7 +2091,7 @@ function stationMenu(kind, f, key) {
     ...S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, 'you have ' + gear(k).n, () => { gear(k).n++; say('RE-UP: +1 ' + SNK_ITEMS[k].name + '.', C.green); }])] };
   // a SUPPLY DROP (EPISODE 1): its one piece of gear, into a free slot or onto what you carry
   if (kind === 'S') { const st = f.stations.get(key), it = SNK_ITEMS[st.gear], have = gear(st.gear), room = have || S.gear.length < GEAR_SLOTS;
-    return { title: 'SUPPLY DROP', line: room ? 'take it.' : 'no room: ' + GEAR_SLOTS + ' kinds of tool at most.', opts: room ? [[it.name + ' x' + st.n, it.desc, () => { if (have) have.n += st.n; else S.gear.push({ key: st.gear, n: st.n }); say('you take ' + it.name + ' x' + st.n + '. it\'s in the tray.', C.money); }]] : [] }; }
+    return { title: 'SUPPLY DROP', line: room ? 'take it.' : 'no room: ' + GEAR_SLOTS + ' kinds of tool at most.', opts: room ? [[itemName(it) + ' x' + st.n, itemDesc(it), () => { if (have) have.n += st.n; else S.gear.push({ key: st.gear, n: st.n }); say('you take ' + itemName(it) + ' x' + st.n + '. it\'s in the tray.', C.money); }]] : [] }; }
   if (kind === 'B') return { title: 'BAG SWAP', line: 'your loadout for another (all new).', opts: loadoutOpts(S.kit) };
   // A CHIP RACK: 2 passives you don't have (its own draw, from the seed); take one and it's yours for the run
   // a CHIP RACK (Greg, 2026-11-25): 2 skills you don't have and 1 augment, any (the tree's); pick one, yours for the
@@ -2097,7 +2104,7 @@ function stationMenu(kind, f, key) {
 // the start of a run: pick a loadout. A DEV FORM (Greg, 2026-11-24): plain HTML over the game, scrolling, any length
 // of text, since the game will get its own screen for this. CLOSE keeps the one ticked: your last pick.
 function openLoadouts() {
-  const row = (k, n) => { const it = SNK_ITEMS[k]; return '<li><b>' + it.name + ' x' + n + '</b> <i>' + it.rarity + '</i><br>' + it.desc + '</li>'; };
+  const row = (k, n) => { const it = SNK_ITEMS[k]; return '<li><b>' + itemName(it) + ' x' + n + '</b> <i>' + it.rarity + '</i><br>' + itemDesc(it) + '</li>'; };
   $('kit-list').innerHTML = KITS.map(k => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].aug || c[7].passive], lend = (c[7].lend || []).map(x => NODES[x] ? NODES[x].name : x);
     return '<button type="button" class="kit' + (k === S.kit ? ' on' : '') + '" data-kit="' + k + '"><span class="kit-name">' + c[0] + '</span>'
       + '<span class="kit-pass"><b>' + p[0] + '</b> (augment) ' + p[4] + (lend.length ? '<br>lends you: <b>' + lend.join(', ') + '</b>' : '') + '</span><ul>' + Object.entries(c[7].gear).map(([g, n]) => row(g, n)).join('') + '</ul></button>'; }).join('');
@@ -2106,7 +2113,7 @@ function openLoadouts() {
   customFix();
   for (const i of [0, 1]) {
     $('kc-p' + i).innerHTML = opt('-', '- none -') + ownedAugs().map(k => opt(k, SNK_CHIPS[k][0])).join(''); $('kc-p' + i).value = custom.p[i];
-    $('kc-g' + i).innerHTML = customTools().map(k => opt(k, SNK_ITEMS[k].name + ' x' + SNK_ITEMS[k].stack)).join(''); $('kc-g' + i).value = custom.g[i];
+    $('kc-g' + i).innerHTML = customTools().map(k => opt(k, itemName(SNK_ITEMS[k]) + ' x' + SNK_ITEMS[k].stack)).join(''); $('kc-g' + i).value = custom.g[i];
   }
   $('kc-note').textContent = 'your skills are always on: ' + (ownedSkills().map(k => SNK_CHIPS[k][0]).join(', ') || 'none yet (the SKILL TREE)') + '. 2 augments (you own ' + ownedAugs().length + '), 2 tool slots.';
   customShow();
@@ -2120,7 +2127,7 @@ function customShow() {
     const p = SNK_CHIPS[custom.p[i]], it = SNK_ITEMS[custom.g[i]];
     for (const o of $('kc-p' + i).options) o.disabled = o.value !== '-' && o.value === custom.p[1 - i];
     $('kc-p' + i + '-d').innerHTML = p ? '<b>' + p[0] + '</b> <i>' + p[2] + '</i><br>' + p[4] : '<i>buy augments on the SKILL TREE.</i>';
-    $('kc-g' + i + '-d').innerHTML = '<b>' + it.name + ' x' + it.stack + '</b> <i>' + it.rarity + '</i><br>' + it.desc;
+    $('kc-g' + i + '-d').innerHTML = '<b>' + itemName(it) + ' x' + it.stack + '</b> <i>' + it.rarity + '</i><br>' + itemDesc(it);
   }
   const g = {}; for (const k of custom.g) g[k] = (g[k] || 0) + SNK_ITEMS[k].stack;
   $('kc-sum').textContent = 'you go in with: ' + (custom.p.filter(k => k !== '-').map(k => SNK_CHIPS[k][0]).join(' + ') || 'no augment') + ', your skills. ' + gearList(g) + '.';
@@ -2154,7 +2161,7 @@ function stationsBeside(f) {
 // YOUR KIT (Greg, 2026-11-24: a way to see your passives, as the legend): tap your kit's name in the HUD. Just to read.
 function openKit() {
   S.popup = { title: 'YOUR KIT: ' + kitName(), line: 'what you have on you. (CHIP RACKS, S, add passives.)', info: true,
-    opts: S.passives.map(k => ['PASSIVE: ' + SNK_CHIPS[k][0], SNK_CHIPS[k][4]]).concat(S.gear.map(g => [SNK_ITEMS[g.key].name + ' x' + g.n, SNK_ITEMS[g.key].desc]))
+    opts: S.passives.map(k => ['PASSIVE: ' + SNK_CHIPS[k][0], SNK_CHIPS[k][4]]).concat(S.gear.map(g => [itemName(SNK_ITEMS[g.key]) + ' x' + g.n, itemDesc(SNK_ITEMS[g.key])]))
       .concat(SNK_FEATS.map(ft => ['FEAT: ' + ft.name + (REC.done.includes(ft.id) ? ' (done)' : ' (' + Math.min(ft.n, REC.stats[ft.stat] || 0) + '/' + ft.n + ')'), ft.text + (ft.title ? ' title: ' + ft.title + '.' : '')])) };   // (the feats: batch C)
   draw();
 }
@@ -3655,7 +3662,7 @@ function armTap(id, fn, it) {
     if (!ev || ev.pointerType === 'mouse' || S.armed === id) { S.armed = null; return fn(); }
     S.armed = id;
     const a = actions()[0];
-    say(it ? it.name + ': ' + it.tip + '.' : a ? a[0] + ': ' + a[1] + '.' : '', C.accent); draw();
+    say(it ? itemName(it) + ': ' + itemTip(it) + '.' : a ? a[0] + ': ' + a[1] + '.' : '', C.accent); draw();
   };
 }
 const rule = y => put(0, y, '- '.repeat(18).trimEnd(), C.dim);
@@ -3885,7 +3892,7 @@ function drawFrame() {
       const gr = S.gear[i];
       if (!gr) { trayBox(2 + i, '-', '', null, null, C.dim, false); continue; }
       const it = SNK_ITEMS[gr.key];
-      trayBox(2 + i, it.name, 'x' + gr.n, 'g' + gr.key, armTap('g' + gr.key, () => useGear(gr.key), it), it.loud ? C.danger : C.money, gr.n > 0);
+      trayBox(2 + i, it.name, 'x' + gr.n + (atLv2(it) ? ' LV2' : ''), 'g' + gr.key, armTap('g' + gr.key, () => useGear(gr.key), it), it.loud ? C.danger : C.money, gr.n > 0);
     }
   } else if (u !== 'classic') {
     // the condensed tray: USE and the gear stacked on the right, no swap
@@ -3917,7 +3924,7 @@ function drawFrame() {
     put(0, 36, 'wasd, space wait, enter: actions', C.dim);
   } else {
     put(0, 32, '- '.repeat(18).trimEnd(), C.dim);
-    S.gear.forEach((gr, i) => { const it = SNK_ITEMS[gr.key]; btn(1, 33 + i, `[${it.name.padEnd(7)} x${gr.n}]`, 'g' + gr.key, () => useGear(gr.key), it.loud ? C.danger : C.money, gr.n > 0); put(14, 33 + i, it.tip.slice(0, SW - 14), C.mid); });
+    S.gear.forEach((gr, i) => { const it = SNK_ITEMS[gr.key]; btn(1, 33 + i, `[${it.name.padEnd(7)} x${gr.n}]`, 'g' + gr.key, () => useGear(gr.key), it.loud ? C.danger : C.money, gr.n > 0); put(14, 33 + i, ((atLv2(it) ? 'LV2: ' : '') + itemTip(it)).slice(0, SW - 14), C.mid); });   // (LV2: the box's name is 7 at most)
     btn(26, 36, '[ ⇄ PAD ]', 'swap', () => { S.mode = 'pad'; draw(); }, C.mid);
     put(0, 36, 'keys 1 2 3, g swaps', C.dim);
   }
@@ -4170,6 +4177,9 @@ function infoAt(f, x, y) {
   const vis = S.vis[y][x], seen = f.seen[y][x];
   if (!vis && !seen) return { x, y, glyph: '?', name: 'UNKNOWN', text: 'not seen yet.' };
   if (x === S.x && y === S.y) return { x, y, glyph: '@', name: 'YOU', text: S.inDuct ? 'in a duct: unseen. 2 turns a step.' : 'INT ' + S.int + '/' + S.intMax + '.' + (S.uniform > 0 ? ' in UNIFORM: ' + S.uniform + ' turns.' : '') };
+  // your MINE (CHARGE LVL 2) and the ROPE you came down (ROPE LVL 2 climbs it)
+  if ((f.mines || []).some(m => m.x === x && m.y === y)) return { x, y, glyph: '*', name: 'YOUR MINE', text: 'a CHARGE, laid. it blows when a patrol comes next to it. loud.' };
+  if ((f.ropes || []).some(r => r.x === x && r.y === y)) return { x, y, glyph: '§', name: 'YOUR ROPE', text: lv(SNK_ITEMS.rope, 'climb') ? 'up through the hole you cut. stand on it, ACTIONS: CLIMB ROPE.' : 'the rope you came down. no climbing back up it (ROPE LVL 2 can).' };
   if (f.trash && x === f.trash.x && y === f.trash.y && !(vis && f.pats.some(p => !p.dead && p.x === x && p.y === y))) return { x, y, glyph: '▴', name: 'CHUTE END', text: 'where the chute drops you, from the floor above.' + (lv(SNK_ITEMS.grapple, 'chute') ? ' GRAPPLE LVL 2: aim it, then tap this. back up.' : ' no way back up it.') };
   if (vis) {
     if (f.crowdAt && f.crowdAt.has(x + ',' + y) && !(x === S.x && y === S.y)) return { x, y, glyph: '☺', name: 'STAFF', text: 'they wander. nothing sees past them. stand among them: hidden.' };
@@ -4501,7 +4511,7 @@ layout(); devPlace(); devColors();
 const qs = new URLSearchParams(location.search).get('seed');
 newRun((qs || newSeed()).toUpperCase());
 if (document.fonts) document.fonts.ready.then(draw);
-window.__demo = { goRoof, chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
+window.__demo = { goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: closeLoadouts, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/lab_check.js)   // (for a check)
 })();
 </script>
 </body>

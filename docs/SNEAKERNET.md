@@ -1074,7 +1074,10 @@ each, in this order: each one leans on the ones before it.
 - [x] **D3. The FIRE EXIT's pay cut goes** (done 2026-11-25: it was only ever in the end line) (Greg: don't punish the only exit that works; hurting, it's the sensible
   way out).
 - [x] **D4. ALARM DELAY** (done 2026-11-25: +20 on the count to the next) (the TERMINAL command) holds off the next reinforcements.
-- [ ] **D5. Play it, then tune:** is getting back to your door now reasonable? (The reason for all of D.)
+- [x] **D5. Play it, then tune:** is getting back to your door now reasonable? (The reason for all of D.)
+  **Decided (Greg, 2026-11-27): good enough for now.** He played some and got back out to the exit, so it is at
+  least possible. Fully leveled it will be easy to get out, and that is fine: careless, you can still die. No
+  thorough playtest now; maybe its own test runs later.
 
 **Batch E: the passives that are built, brought in line.**
 - [x] **E1. NIGHT EYES:** its full 11 in the dark at once. Done 2026-11-25.
@@ -1169,7 +1172,10 @@ each, in this order: each one leans on the ones before it.
 **Batch J: the tree itself, in the demo.**
 - [x] **J1. REP and owning:** the demo keeps a pretend REP and what you've bought (`neon.sneakernet.*`), with a dev
   button for REP.
-- [~] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`.
+- [x] **J2. The tree screen:** the one Greg picks from `skilltree_ui.html`. **Picked (Greg, 2026-11-27): THE DRUM**
+  (`docs/mockups/skilltree_drum_v6.html`), with its TOOLS tab, and THE LOADOUT beside it. **Decided: after the merge.**
+  The demo keeps its dev forms (SKILL TREE, LOADOUT) through the merge; the two screens are made in neon's own parts
+  (the text board, drawSubTabs, drawBox, the palettes) in a pass after it, not built twice.
   - **Round 2 (Greg, 2026-11-26):** he liked 2 (THE WEB: the most its own thing) and 4 (THE CHIP RACK: compressed and
     it still works). `docs/mockups/skilltree_ui_v2.html`: four takes on THE WEB, scrolling both ways (A THE BOARD, the
     deck's circuit board; B THE SKY, constellations; C THE LINES, a subway map; D THE SPREAD, the deck's cards), and
@@ -1256,6 +1262,11 @@ each, in this order: each one leans on the ones before it.
     same blast as the tray's: `blast`, `mineCheck` at the end of a turn) and doesn't hurt you. Checked in
     `tools/checks/lab_check.js`. Not yet: the tools' texts still give their LVL 1 numbers; a tap on a mine or a rope
     says nothing yet; no kit or CUSTOM has CHARGE (no blowing things up yet), so the mine is only for a found one.
+  - [x] **The small gaps, before the merge (2026-11-27):** a tool at LVL 2 reads so everywhere its name and text show
+    (`itemName`, `itemTip`, `itemDesc`: MED KIT+, its LVL 2 tip, and a "LVL 2:" line in its text, there before you
+    have it too, "(yours)" once you do; each tool's `lv2.more` / `lv2.tip`); the tray's box is 7 wide, so it says
+    `x2 LV2` under the name. A tap on a mine or a rope says what it is. Checked: lab_check (MED KIT's name, tip, text
+    at LVL 1 and 2). Still open: CHARGE in no kit or CUSTOM (Greg's no-blowing-things-up rule).
   - **Decided (Greg, 2026-11-27): the skill tree keeps its own palette.** It's reached from the deck and is a popup,
     so it opens in its own colors whatever the player's palette, like a modal. The tree colors stay as the mockup has
     them (they mean something): HIDDEN accent, ECHO money, HACK rep, TOUGH danger, QUICK green. Its palette: a

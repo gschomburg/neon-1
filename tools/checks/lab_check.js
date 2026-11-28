@@ -90,6 +90,14 @@ const driver = `<script>
       D.useGear('medkit');
       if (D.S.int !== 1 + want) out.fails.push('med kit at LVL 2 ' + JSON.stringify(l2) + ': +' + (D.S.int - 1) + ' INT, not +' + want);
     }
+    // a tool at LVL 2 reads so (Greg, 2026-11-27): MED KIT+ and its +2 tip once any tree has a row 3 buy (here QUICK's
+    // DEADBOLT, NPR, with what it needs); before, the plain name, and its text says what LVL 2 would do
+    { const keep = D.tree.TREE;
+      D.tree.TREE = { rep: 0, owned: [] }; const [n0, t0, d0] = D.itemText('medkit');
+      D.tree.TREE = { rep: 0, owned: ['NPN', 'NPP', 'NPZ', 'NPR'] }; const [n1, t1, d1] = D.itemText('medkit');
+      D.tree.TREE = keep;
+      if (n0 !== 'MED KIT' || !d0.includes('LVL 2: +2 INT')) out.fails.push('med kit at LVL 1 reads: ' + n0 + ' / ' + d0);
+      if (n1 !== 'MED KIT+' || t1 !== '+2 INT' || !d1.includes('LVL 2 (yours)')) out.fails.push('med kit at LVL 2 reads: ' + n1 + ' / ' + t1 + ' / ' + d1); }
     // the LVL 2s that do something new (Greg, 2026-11-27), each with and without its tree's LVL 2, in ACTIONS:
     // CHARGE lays a MINE that a patrol sets off; ROPE climbs back up; BOX picks up a box. And one plain number: ADRENAL.
     const act = (label) => { const a = D.actions().find(x => x[0] === label); if (a) a[2](); return !!a; };
