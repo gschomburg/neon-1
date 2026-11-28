@@ -392,6 +392,9 @@ const MIDX = W / 2, LIST_Y = VY0;
 const REST = { root: [0, 5], cap: [0, 24], L: [[-9, 10], [-9, 15], [-9, 20]], R: [[9, 10], [9, 15], [9, 20]], icon: [0, 14.5] };
 // the trees' icons, 3 by 3 (asxii_art/skilltree_icons_v01.asxii.json has them too: change both together), in the middle of the tree between its branches. Far off,
 // each is one character with its outline. Two to choose from for each tree: the picker under the phone swaps them.
+// Greg's set (the first of each; asxii_art/skilltree_icons_v01.asxii.json, its last layer) is all ASCII; far off, each
+// is its middle character.
+const GREG = [['] [', '|U|', '(+)'], ['\\=/', '<0>', '/=\\'], ['|-|', '[#]', '|-|'], [']=[', '\\V/', ' v '], ['~\\\\', '->}', '~//']];
 const TALL = [
   [{ name: 'tape loop', ch: '§', art: ['╭─╮', '├─┤', '╰─╯'] }, { name: 'hood', ch: 'Ω', art: ['▄▀▄', '█ █', '▀ ▀'] }],   // LOOP
   [{ name: 'ping', ch: '◎', art: ['╲│╱', '─◎─', '╱│╲'] }, { name: 'sonar', ch: '◎', art: ['╭─╮', '│◎│', '╰─╯'] }],   // ECHO
@@ -399,6 +402,7 @@ const TALL = [
   [{ name: 'dumbbell', ch: 'I', art: ['▄▄▄', ' █ ', '▀▀▀'] }, { name: 'shield', ch: '▼', art: ['█▀█', '▜▄▛', ' ▀ '] }],   // TOUGH
   [{ name: 'chevrons', ch: '»', art: ['╲╲ ', ' ››', '╱╱ '] }, { name: 'bolt', ch: '↯', art: [' ╱ ', '╱▔╱', ' ╱ '] }],   // QUICK
 ];
+GREG.forEach((art, k) => TALL[k].unshift({ name: "Greg's", ch: art[1][1], art }));
 const tallPick = [0, 0, 0, 0, 0];
 // the picker: each tree's options drawn big, the one in use lit; a click swaps it into the drum
 function picker() {
