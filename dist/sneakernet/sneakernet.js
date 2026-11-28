@@ -3374,7 +3374,7 @@ function drill(dx, dy) {
   if (!spend('drill')) return draw();
   let n = 0; for (let i = 1; i < last; i++) if (cut(S.x + dx * i, S.y + dy * i)) { set(f, S.x + dx * i, S.y + dy * i, '.'); n++; }
   const x = S.x + dx * last, y = S.y + dy * last;   // (the noise is where it comes out, the far end)
-  for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 6; p.lx = x; p.ly = y; }
+  for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= lv(it, 'heard')) { p.chase = 6; p.lx = x; p.ly = y; }   // (LVL 2: quieter, 4: Greg, 2026-11-28)
   boom(x, y); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
 }
 // NOISE: thrown up to its range that way (a wall stops it); the patrols near where it lands go to look

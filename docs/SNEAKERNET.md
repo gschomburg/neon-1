@@ -1255,6 +1255,8 @@ each, in this order: each one leans on the ones before it.
     when a patrol steps next to it. And a LVL 2 can just be more of a tool at the start, where bigger numbers aren't
     much use. How (Greg and Claude): the tray's CHARGE still blows where you stand; at LVL 2, ACTIONS (what can be done
     where you are) adds LAY A MINE (one charge). BOX the same way: on any box, ACTIONS: PICK UP.
+  - **Decided (Greg, 2026-11-28): DRILL isn't LOUD** (no red tray button), and its LVL 2 is quieter too: heard
+    within 4, not 8 (`lv2.heard`), as well as 8 cells.
   - [x] **The nine LVL 2s, in the demo (2026-11-27):** HOLO 16 turns, BUG sees 12, SNARE holds 10, DRILL 8 cells,
     ADRENAL 8 turns, LAG 10 turns (their `lv2`, read through `lv`); BOX: ACTIONS: PICK UP BOX, in any box (back into
     your tools, if there's a slot); ROPE: the rope hangs where you land (`§`), ACTIONS: CLIMB ROPE, back up through
