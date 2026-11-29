@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.09']);
+NEON_FILES.push(['engine/save.js', 'v16.10']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -176,6 +176,8 @@ function boardLevel() {
 }
 const accessName = () => BOARD_LEVELS[boardLevel() - 1].name;
 const postOpen = u => u.pm ? featDone(u.pm) : u.tier <= boardLevel();
+// the post it needs (the one before it on a ladder, the WORKBENCH...) isn't bought yet (buyPost says so; THE BOARD greys it)
+const postNeeds = u => !!(u.needs && !legacyLv(u.needs) && !u.pm);
 // A post that's bought and switched on: your deck's CPU can turn some off for your runs (engine/deck.js DECK_SWITCHES:
 // STARTER POOL, STRAY, NEMESIS). Read the posts that can be switched off with this, not legacyLv.
 const postOn = k => legacyLv(k) > 0 && !(save.deck && save.deck.off && save.deck.off.includes(k));
@@ -185,7 +187,7 @@ function buyPost(u) {
   const lv = postLv(u.key), cost = u.costs[lv];
   if (cost == null) return 'you have it.';
   if (!postOpen(u)) return 'not open yet.';
-  if (u.needs && !legacyLv(u.needs) && !u.pm) return `${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`;
+  if (postNeeds(u)) return `${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`;
   if ((save.rep || 0) < cost) return 'not enough REP.';
   const was = boardLevel();
   save.rep -= cost;

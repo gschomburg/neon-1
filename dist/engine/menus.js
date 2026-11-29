@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.09']);
+NEON_FILES.push(['engine/menus.js', 'v16.10']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -297,11 +297,11 @@ function openBoard(tab) {
         if (l.note) return { text: ('   ' + l.note).padEnd(32), col: C.dim };
         const p = l.post, lv = postLv(p.key), max = lv >= p.costs.length, cost = p.costs[lv], open = postOpen(p);
         const lvTxt = p.costs.length > 1 ? ` ${'#'.repeat(lv)}${'-'.repeat(p.costs.length - lv)}` : '';
-        const fe = p.pm && FEAT_BY_ID[p.pm];
+        const fe = p.pm && FEAT_BY_ID[p.pm], wait = !max && postNeeds(p);   // (wait: the one before it isn't bought: greyed, like no REP. Greg, 2026-11-29)
         return { list: true, id: 'lg' + i, onTap: () => { repSel = i; Sound.tick(); }, sel: i === repSel,
-          name: (postUnseen(p.key) ? '*' : '') + p.name + lvTxt, col: max ? C.accent : !open ? C.mid : lv ? C.text : C.bright,
+          name: (postUnseen(p.key) ? '*' : '') + p.name + lvTxt, col: max ? C.accent : !open || wait ? C.mid : lv ? C.text : C.bright,
           right: !open ? `${featProgress(fe)}/${featNeed(fe)}` : max ? 'OWNED' : `${cost} REP`,   // (locked: just 5/10, no #####-----: the name needs the room. Greg, 2026-11-24 / 11-29)
-          rightCol: max ? C.accent : !open ? C.mid : (save.rep || 0) >= cost ? C.rep : C.dim, tint: max ? C.accent : null };
+          rightCol: max ? C.accent : !open ? C.mid : (save.rep || 0) >= cost && !wait ? C.rep : C.dim, tint: max ? C.accent : null };
       });
       scrollArea(x, t, repS, items, REP_LIST_ROWS, 'rl');
       if (!u) { t(SEP, C.dim); for (let k = 0; k < 5 + REP_DESC_ROWS; k++) t(''); t(SEP, C.dim); return; }   // (a locked level, or no messages yet: as tall as a post's card, name + text + its line + the BUY box, so nothing moves)
@@ -318,11 +318,11 @@ function openBoard(tab) {
         const pool = nemesisPool();
         if (!pool.length) t('breach a corp first.', C.mid);
         else x({ gap: 1, row: [{ text: '[ < ]', id: 'nemL', onTap: () => stepNemesis(-1) }, { text: (CORPS[save.nemesis] ? CORPS[save.nemesis].name : '?').slice(0, 16).padEnd(16), id: 'nemN', onTap: () => stepNemesis(1) }, { text: '[ > ]', id: 'nemR', onTap: () => stepNemesis(1) }] });
-      } else if (u.needs && !legacyLv(u.needs) && !u.pm) t(`needs ${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`, C.mid);
+      } else if (postNeeds(u)) t(`needs ${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`, C.mid);
       else t(u.costs.length > 1 ? `level ${lv} of ${u.costs.length}` : '', C.mid);
       if (!open) { t(''); t('a private message. not yet.', C.dim); t(''); }
       else if (max) { t(''); t('owned.', C.accent); t(''); }
-      else x({ box: true, text: `B U Y  ${cost} REP`, id: 'buy', onTap: () => buy(u), minW: 20, disabled: (save.rep || 0) < cost });
+      else x({ box: true, text: `B U Y  ${cost} REP`, id: 'buy', onTap: () => buy(u), minW: 20, disabled: (save.rep || 0) < cost || postNeeds(u) });
       t(SEP, C.dim);
     } else if (tab === 'feats') {
       // the picked feat on top, the list (scrolling) under it

@@ -34,6 +34,12 @@ module.exports = { name: 'fixes1129', body: `
   { const p = DECK_PARTS.find(q => q.id === 'snk'), others = DECK_PARTS.filter(q => q.id !== 'snk');
     check(p.x === 0 && !others.some(q => q.x < p.x + p.w && p.x < q.x + q.w && q.y < p.y + p.h && p.y < q.y + q.h), 'the SNEAKERNET socket: on the left, clear of the other parts'); }
 
+  // THE BOARD: a post whose one before isn't bought is greyed and can't be bought (LAST WILL III before II)
+  { save.legacy = save.legacy || {}; const keep = Object.assign({}, save.legacy); Object.assign(save.legacy, { dms: 1 }); delete save.legacy.dms2;
+    const u3 = LEGACY.find(u => u.key === 'dms3'), u2 = LEGACY.find(u => u.key === 'dms2');
+    check(postNeeds(u3) && !postNeeds(u2), 'LAST WILL III waits for II; II is open with I');
+    save.legacy = keep; }
+
   // the next run's seed, after a run ends
   const s0 = st.run.seed; await endRun(false); await sleep(800);
   check(st.seed !== s0 && !st.seeded, 'after a run: a new seed for the next (' + s0 + ' -> ' + st.seed + ')');
