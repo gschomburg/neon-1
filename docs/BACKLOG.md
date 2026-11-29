@@ -613,6 +613,7 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
 
 ## Low priority
 
+- **Base building: expanding the safe house?** (Greg, meat notes 2026-11-29: an idea, a question mark.)
 - **An AI crew member that plays the game** (the user, meat notes 2026-10-31): it learns as you beat corps: beat a corp
   10 times and the AI knows its tell (it gets it right); beat all of them 10 times and you can let it run. It doesn't
   use markets, but takes what lets it go deeper faster: SKIP, WARP, money boosters to get through the UPLINKs. You
@@ -734,6 +735,21 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
     tell in the codex, quest files, blackmail).
   - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
     LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
+  - **From the meat notes (Greg, 2026-11-29):**
+    - **Its own screen wipes.** It's a different kind of system, so its wipes could differ from NEON's. Greg isn't sure
+      what that means yet: maybe just horizontal, radial, super glitchy, or each cell scaling. (The library's SWEEP is
+      a horizontal wipe already; a `dir` and a glitchy edge would make it a transition.)
+    - **Mold in SNEAKERNET.** What could it do: hide things, slow you down, block everybody? Does walking through it
+      clear it, does it count as full cover, does it grow back? Greg's pick so far: you dig through it as you walk,
+      and units do too. It doesn't slow you down, but it blocks sight, so it blocks CAMs. Sight skills might still
+      show things through it, like loot or the payload.
+    - **Things hidden in walls** that you DRILL out.
+    - **A sneak where you break into your own safe house.**
+    - **A floor editor / builder:** make rooms and halls (halls made from the doors), say what each room is and it
+      fills itself, place units and set their patrol routes, CAMs and guards, ducts and belts. (The neon editor's
+      SNEAKERNET FLOORS tab is a viewer now; it could grow into this.)
+    - **Escape routes:** a subway or tube, the sewers.
+    - **A prison / brig room:** a long room with cells down both sides, people in some of them, some cells locked.
 - **The architecture pass (Greg, 2026-11-28: "soonish, but not right now"; after he's played what's there).** The why
   and the details: docs/notes/2026-11-28-big-addon-lessons.md (what the SNEAKERNET merge taught).
   - [x] **The input router** (2026-11-28): layers in engine/input.js (`inputLayer`); SNEAKERNET is one.
