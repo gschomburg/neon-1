@@ -876,6 +876,12 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   pirated copy fits the fence), but RIPPED won.
 - **Analytics:** the play stats are collected (greglytics); reading them (which corps beat people, what gets bought).
 
+## Probably not (Greg: ideas kept, but unlikely)
+- **CALL WAITING and *70** (SNEAKERNET, docs/SNEAKERNET.md "Gear and hazards"): a beep that drops your line mid-sneak,
+  unless you dialed *70 first (a kit item or a chip; the dial-up trick that turned call waiting off for one call).
+  **Greg (2026-11-29):** getting kicked out of a sneak at random before you have *70 isn't fun. Maybe as part of one
+  quest, a set piece, but not as a general hazard.
+
 ## Parked mod ideas (the user, 2026-10-26: "we have enough mods for now")
 - **DELUX** (probably exotic; the user, 2026-10-31: parked): gives you a random set of mods.
 - **Item stacks become health** (probably an exotic mod; parked 2026-10-31): your gear stacks count as integrity.
