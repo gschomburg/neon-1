@@ -770,6 +770,15 @@ dev mode keeps the dev ones: docs/SHELL.md). **Built v15.06:** `mode.free` FT3 (
 may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/SNEAKERNET.md,
 "The deck section".
 
+**Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
+cover what it was for, and there aren't enough good side-game chip ideas to fill sockets of their own. A SNEAKERNET
+chip or mod goes where it already belongs:
+- **BACKDOOR** (the exotic mod: a sneak node on one layer of every corp): a mod.
+- **The CRASH chip** (die in a corp: you're dropped into its SNEAKERNET to keep going; fail and you're dead): CRASH.
+- **NO PROXY** (sneaks pay much more; caught is a real death): HEAT, or BIOS.
+- The fishing chips stay where they are (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS).
+It can come back if a pile of good side-game chips turns up.
+
 ## Moves to the layout
 Greg: sockets that open earlier should sit higher on the board.
 - **GLYPH moved down** into the mk III board (done in v03). Its old spot up top, right of the CRASH stick, is free.

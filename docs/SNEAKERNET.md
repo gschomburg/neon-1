@@ -341,7 +341,18 @@ or your deck's kit. You set your kit up in the deck, mostly. The training's vers
 makes you take the one that shows off what it's teaching (GHOST, for its passive). The training's kit gives only a
 passive, and the gear comes on the way (docs/FORTY_DOLLARS.md).
 
-### The deck section (Claude's take, to check)
+### The deck section (Claude's take; dropped for now)
+**Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
+cover what it was for, and there aren't enough good side-game chip ideas to fill sockets of their own. A SNEAKERNET
+chip or mod goes where it already belongs:
+- **BACKDOOR** (the exotic mod: a sneak node on one layer of every corp): a mod.
+- **The CRASH chip** (die in a corp: you're dropped into its SNEAKERNET to keep going; fail and you're dead): CRASH.
+- **NO PROXY** (sneaks pay much more; caught is a real death): HEAT, or BIOS.
+- The fishing chips stay where they are (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS).
+It can come back if a pile of good side-game chips turns up.
+
+Dropped for now: the band below, because THE DRUM and THE LOADOUT do its job.
+
 The deck has a band for each kind of thing. This one would be for the side games: call it **AUX**, or **SIDE JOBS**.
 It goes at the bottom, as Greg said, with 3 sockets. It mixes Greg's two ideas:
 - **1 KIT socket, set up like a CREW jack** (no chip to find): pick a loadout REP has unlocked (GHOST, HACKER, BRUTE,
