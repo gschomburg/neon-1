@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.07']);
+NEON_FILES.push(['engine/runend.js', 'v16.08']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -111,6 +111,9 @@ async function endRun(win) {
     rep, repWorth, sectors: run.sectorsCleared || 0,
     diedAt, breached, mods: run.mods.slice(), modTier: Object.assign({}, run.modTier), items: run.items.map(x => Object.assign({}, x)),
     map: run.map, visited: run.visited.slice(), at: run.at };
+  // the next run's seed is a new one (Greg, 2026-11-29: TITLE then JACK IN ran the same seed again). RETRY SEED uses
+  // st.result.seed; a seed you want again, you type or pick from REPLAYS.
+  st.seed = newSeed(); st.practice = false; st.seeded = false;
   st.corp = null; st.lv = null;
   st.dying = false;
   scenePalette(null);

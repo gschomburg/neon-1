@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.07']);
+NEON_FILES.push(['engine/panels.js', 'v16.08']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -29,6 +29,17 @@ function openPanel(title, fn, msg, opts = {}) {
   const m = msg && typeof msg === 'object' ? msg : msg ? { text: msg } : null;
   if (st.panelReveal) { st.panelReveal.msg = m; st.msg = ''; }
   else if (m) setMsg(m.text, m.col);
+}
+
+// A card's tip (a gear's or a chip's short text) on its one row: as it is if it fits, else it scrolls (FX.ticker: a
+// beat on its start). Greg, 2026-11-29: a chip's tip ran off both sides (rm -rf's, GREED's: the chip's text and "cash
+// out to keep it"). key: what it's the tip of, so the scroll starts over on another pick.
+function tipLine(T, str, key, col = C.text) {
+  const w = L.wc - 2, now = performance.now();
+  str = str || '';
+  if (str.length <= w) return T(str, col);
+  if (st.tipLineKey !== key) { st.tipLineKey = key; st.tipLineT0 = now; }
+  T(FX.ticker(str, w, st.tipLineT0, now), col);
 }
 
 async function leavePanel() {
@@ -319,7 +330,7 @@ function openShop(node) {
     if (s) {
       const v = itemView(s.key, s.tier);
       X({ gearHead: s.key, gearTier: s.tier, text: v.name });
-      T(v.tip || v.desc, C.text);
+      tipLine(T, v.tip || v.desc, 'sell' + sellSel + s.key);
       T('');
       if (ITEMS[s.key].quest) X({ box: true, text: 'S E L L', sub: 'POPS wants it', id: 'sell', onTap: () => sell(sellSel), minW: 18, disabled: true });
       else X({ box: true, text: 'S E L L', sub: `+${gearValue(s.key, s.tier)}cr`, id: 'sell', onTap: () => sell(sellSel), minW: 18 });
@@ -371,7 +382,7 @@ function openShop(node) {
         if (o.kind === 'item') X({ gearHead: o.key, gearTier: o.tier, text: def.name + (o.n > 1 ? ` x${o.n}` : '') }); else T(def.name, C.bright);
         X({ text: o.kind !== 'item' ? 'service' : ITEMS[o.key].quest ? 'quest loot // for POPS' : ITEMS[o.key].value ? 'loot // sell it' : ITEMS[o.key].chip ? `${RARITY[def.rarity].label} chip // ${deckChipNote(o.key)}` : `${def.tier ? RARITY[def.rarity].label + ' ' : ''}gear // single use`, col: C.mid, chips: true });
       }
-      T(def.tip || def.desc, C.text);   // the short text: long gear descs ran off the screen
+      tipLine(T, def.tip || def.desc, 'buy' + sel + o.key);   // the short text (long gear descs ran off the screen), scrolling if it's still too long
       if (why) { T(''); T(why, C.dangerDim); T(''); T(''); }
       else if (o.kind === 'reroll') X({ box: true, text: 'R E R O L L', sub: `${rerollPrice()}cr`, id: 'buy', onTap: reroll, minW: 18 });
       else X({ box: true, text: 'B U Y', sub: o.free ? 'FREE' : `${priceOf(o)}cr`, id: 'buy', onTap: () => buy(o), minW: 18 });
@@ -462,7 +473,7 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
       return;
     }
     if (!by) T('');   // (with the logo, the screen is full: no gap)
-    if (options.length) T(locked ? 'what you could have had:' : options.length > 1 ? (options.some(o => o.kind === 'gear') ? 'choose one:' : 'choose one mod:') : 'mod found:', C.mid);
+    if (options.length) T(locked ? 'what you could have had:' : options.length > 1 ? (options.some(o => o.kind === 'gear') ? 'choose one:' : 'choose one mod:') : options[0].kind !== 'gear' ? 'mod found:' : ITEMS[options[0].key] && ITEMS[options[0].key].chip ? 'chip found:' : 'gear found:', C.mid);   // (one gear or chip said mod found: 2026-11-29)
     // each offer shows what you'd end up with (a mod you have = an upgrade, "+")
     const viewOf = o => o.kind === 'gear' ? itemView(o.key, o.tier) : modView(o.key, upgradeTo(o.key, o.tier));
     options.forEach((o, i) => {
@@ -502,13 +513,13 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
       } else if (shown && o.kind === 'gear') {
         const room = itemRoom(o.key, o.tier) && !has('ramdoubler');
         X({ gearHead: o.key, gearTier: o.tier, text: `${v.name} x${o.n}` });
-        T(v.tip || v.desc, C.text);
+        tipLine(T, v.tip || v.desc, 'opt' + sel + o.key);
         X({ text: has('ramdoubler') ? 'ram doubler: it gets sold.' : room ? (ITEMS[o.key].chip ? `${RARITY[ITEMS[o.key].rarity].label} chip // ${deckChipNote(o.key)}` : `gear // ${o.n} uses`) : "gear slots full: you'll swap one", col: room ? C.mid : C.dangerDim, chips: true });
         if (locked) { T(''); T('skipped: you cannot take it.', C.dangerDim); T(''); }
         else takeBox(o);
       } else if (shown) {
         X({ badge: o.key, badgeTier: v.tier });
-        T(v.tip, C.text);
+        tipLine(T, v.tip, 'opt' + sel + o.key);
         X({ text: has(o.key) ? `upgrade: ${tierLabel(modView(o.key))} > ${tierLabel(v)}` : !modRoom(o.key) ? `mod slots full (${modSlots()}): you'll swap one` : '', col: has(o.key) ? C.text : C.dangerDim, chips: true });
         if (locked) { T(''); T('skipped: you cannot take it.', C.dangerDim); T(''); }
         else takeBox(o);

@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.07']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.08']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -862,8 +862,8 @@ function deckCpu(ctx, y0, sa) {
   y++;
   sep();
   // the mk ladder
-  head('THE BOARDS');
-  const rungs = [[2, 'USER', 'the top board'], [3, 'ELITE', 'GLYPH, OVERVOLT, crew'], [4, 'SYSOP', 'SUDO, BOSS, HEAT']];
+  head('UPGRADES');   // (the words: it's your deck; mk III and mk IV are its upgrades; THE BOARD is the BBS. Greg, 2026-11-29)
+  const rungs = [[2, 'USER', 'your deck to start'], [3, 'ELITE', 'GLYPH, OVERVOLT, crew'], [4, 'SYSOP', 'SUDO, BOSS, HEAT']];
   for (const [m, lv, what] of rungs) {
     const have = m <= d.mk, lit = deckOpen(m);
     g.put(x, y, (have ? '* ' : '. ') + 'mk ' + deckMk(m), have ? (lit ? C.money : C.danger) : C.dim, have);
@@ -1005,7 +1005,7 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
   } else if (id === 'crew') {
     const open = deckOpen(3), inn = open ? deckJacked() : [];
     head('CREW JACKS' + (open ? '' : ' · LOCKED'), open ? inn.length + '/' + deckJackMax() + ' plugged in · their boons, every run' : 'opens with mk III', open ? C.text : C.mid);
-    tick(1, !open ? 'the mk III board has the jacks.' : inn.length ? inn.map(c => HACKERS[c].name + ': ' + DECK_JACKS[c][deckCrewLv(c) - 1] + (pw.crewOff.includes(c) ? ' (NO POWER)' : '') + '.').join('   ')
+    tick(1, !open ? 'mk III has the jacks.' : inn.length ? inn.map(c => HACKERS[c].name + ': ' + DECK_JACKS[c][deckCrewLv(c) - 1] + (pw.crewOff.includes(c) ? ' (NO POWER)' : '') + '.').join('   ')
       : deckCrewPool().length ? 'nobody plugged in. OPEN to plug in your crew.' : 'no crew yet: call crew in on your runs. after 5 calls one can join (THE BOARD > REP).');
     if (open) btns([['[ OPEN ]', C.accent, 'dkcrewo', deckCrewOpen]]);
   } else if (id === 'snk') {   // SNEAKERNET (the merge, step 5): its SKILL TREE, bought with REP (engine/snk_host.js snkTree)
@@ -1019,7 +1019,7 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
   } else if (id === 'hdr3' || id === 'hdr4') {
     const m = id === 'hdr3' ? 3 : 4;
     head(`EXPANSION · mk ${deckMk(m)}`, deckOpen(m) ? 'plugged in' : 'empty', deckOpen(m) ? C.money : C.mid);
-    tick(1, m === 3 ? 'the mk III board plugs in here. the CPU upgrade: 600 REP (ELITE).' : 'the mk IV board plugs in here. it needs the FUSE for power.');
+    tick(1, m === 3 ? 'the mk III upgrade plugs in here: the CPU, 600 REP (ELITE).' : 'the mk IV upgrade plugs in here. it needs the FUSE for power.');
     if (m === 3 && d.mk < 3) btns([['[ mk III · ' + deckCost('deck3') + ' REP ]', C.rep, 'dkmk3', deckUpgrade3]]);
   }
 }

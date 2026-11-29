@@ -9,7 +9,7 @@
 //   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten): one way to say it per line,
 //          picked at random.
 'use strict';
-NEON_FILES.push(['data/tutorial.js', 'v16.07']);
+NEON_FILES.push(['data/tutorial.js', 'v16.08']);
 
 const TUT_COPY = [
   // the public net
@@ -86,10 +86,10 @@ const TUT_COPY = [
   { id: "b_store", text: "STORE puts things in it for later. COMPS is every component you've banked." },
   { id: "b_bye", text: "that's the bench. shred what you don't need, build what you do.\n\nhere's a few components for your trouble. your own stuff's back." },
   // the deck: power
-  { id: "d_hello", part: "the deck: power", text: "your deck, kid. it's a board, like the ones you breach. this one's yours, and it lasts: run after run, like what you buy with REP.\n\nthis is a practice one. yours stays as it is." },
+  { id: "d_hello", part: "the deck: power", text: "your deck, kid. it's like the ICE you breach, only this one's yours, and it lasts: run after run, like what you buy with REP.\n\nthis is a practice one. yours stays as it is." },
   { id: "d_nopower", text: "FIRST AID is slotted, but it's dead. see that red bar? no power." },
   { id: "d_bar", text: "", act: "tap the red bar" },
-  { id: "d_psu", text: "the PSU socket. a cell goes here, and the cell powers everything else.", act: "slot the STOCK CELL" },
+  { id: "d_psu", text: "the PSU socket. a cell goes here, and the cell powers everything else.", act: "slot a cell in the PSU" },
   { id: "d_power", text: "great. now we've got power. FIRST AID's lit up." },
   { id: "d_pwr", text: "up here: the power your chips use, out of what your cell gives. some chips need more than others. better cells give more." },
   // the deck: chips
@@ -97,8 +97,8 @@ const TUT_COPY = [
   { id: "d_slot", text: "your turn. a chip only fits its own kind of socket: TRUST FUND is a BOOT chip, so it goes in a BOOT socket. BT2.", act: "slot TRUST FUND" },
   { id: "d_red", text: "chips go on in the order you slot them. run out of power and the last ones in go red: they don't run." },
   // the deck: the rest
-  { id: "d_slots", part: "the deck: the rest", text: "SLOTS is the board." },
+  { id: "d_slots", part: "the deck: the rest", text: "SLOTS shows your deck: its sockets, and what's in them." },
   { id: "d_chips", text: "CHIPS lists every chip you own. slot one from there too." },
-  { id: "d_mk", text: "the board grows. THE BOARD sells upgrades for REP: mk III at ELITE, mk IV at SYSOP. each one opens more sockets." },
+  { id: "d_mk", text: "the deck grows. buy its upgrades for REP on THE BOARD, or right here on the deck: mk III at ELITE, mk IV at SYSOP. each one opens more sockets." },
   { id: "d_bye", text: "that's your deck. you can only change it between runs, so what you slot is what you've got the whole run.\n\nthere are rarer, stronger chips out there. go find them." },
 ];

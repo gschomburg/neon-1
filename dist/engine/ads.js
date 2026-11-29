@@ -1,6 +1,6 @@
 // NeoN+1 engine/ads.js: the fake ads: when they show up, the ad box, and its two-screen turn.
 'use strict';
-NEON_FILES.push(['engine/ads.js', 'v16.07']);
+NEON_FILES.push(['engine/ads.js', 'v16.08']);
 
 // An ad comes up over whatever is on screen, in a bordered box nearly the screen's width, and
 // blocks everything under it until you close it. [x] (top right) shows up after a few seconds
@@ -83,7 +83,7 @@ function adRows(screen, sinceScreen) {
     let t = ln.t || '';
     // bars: {bar} fills, {rbar} empties; {bar:20} sets the width (inside the brackets), {bar:20:6s}
     // the time (default: most of the time the screen is up)
-    t = t.replace(/{(r?)bar(?::(d+))?(?::(d+(?:.d+)?)s)?}/g, (m, rev, w, secs) => {
+    t = t.replace(/{(r?)bar(?::(\d+))?(?::(\d+(?:\.\d+)?)s)?}/g, (m, rev, w, secs) => {   // (2026-11-29: it read d for \d, so a width or a time never matched)
       const n = Math.max(1, Math.min(ADS_W - 2, w ? +w : 10)), dur = secs ? +secs * 1000 : AD_CFG.screenMs * 0.85;
       let f = Math.min(1, sinceScreen / dur);
       if (rev) f = 1 - f;

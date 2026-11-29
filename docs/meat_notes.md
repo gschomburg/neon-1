@@ -13,7 +13,6 @@ sneakernet
 misc notes
 ***********************
 
-
 chips
 **********
 
@@ -28,7 +27,6 @@ workbench training
 
 deck training
 ***********
-
 
 misc mod and items
 **********************

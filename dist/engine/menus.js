@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.07']);
+NEON_FILES.push(['engine/menus.js', 'v16.08']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -300,7 +300,7 @@ function openBoard(tab) {
         const fe = p.pm && FEAT_BY_ID[p.pm];
         return { list: true, id: 'lg' + i, onTap: () => { repSel = i; Sound.tick(); }, sel: i === repSel,
           name: (postUnseen(p.key) ? '*' : '') + p.name + lvTxt, col: max ? C.accent : !open ? C.mid : lv ? C.text : C.bright,
-          right: !open ? `${featBar(featProgress(fe), featNeed(fe))} ${featProgress(fe)}/${featNeed(fe)}` : max ? 'OWNED' : `${cost} REP`,
+          right: !open ? `${featProgress(fe)}/${featNeed(fe)}` : max ? 'OWNED' : `${cost} REP`,   // (locked: just 5/10, no #####-----: the name needs the room. Greg, 2026-11-24 / 11-29)
           rightCol: max ? C.accent : !open ? C.mid : (save.rep || 0) >= cost ? C.rep : C.dim, tint: max ? C.accent : null };
       });
       scrollArea(x, t, repS, items, REP_LIST_ROWS, 'rl');
@@ -413,5 +413,6 @@ function newOverSave() {
   if (!st.newArmed) { st.newArmed = true; Sound.deny(); return; }
   st.newArmed = false;
   clearRun(); st.savedRun = null;
+  st.seed = newSeed(); st.practice = false; st.seeded = false;   // (a new run, not the one you left: its seed was still here)
   jackIn();
 }

@@ -1,6 +1,6 @@
 // NeoN+1 engine/screens.js: Screens made of lines: the title, results, reveals.
 'use strict';
-NEON_FILES.push(['engine/screens.js', 'v16.07']);
+NEON_FILES.push(['engine/screens.js', 'v16.08']);
 
 // ---------- circuit traces (the title's, and the intro card's wires: engine/intro.js) ----------
 // Which way each trace char connects (n e s w). Two cells link when each has a port facing the other.
@@ -459,7 +459,8 @@ function swapLines() {
   T('');
   const pick = i => () => { if (sw.sel !== i) { sw.sel = i; Sound.tick(); } };
   const DESC_ROWS = 2;
-  const desc = str => { const dl = wrapText(str || '', 34); for (let r = 0; r < DESC_ROWS; r++) T(dl[r] || '', C.text); };
+  // (stacked where it fits; longer than its rows, one scrolling line: engine/panels.js tipLine)
+  const desc = str => { const dl = wrapText(str || '', 34); if (dl.length > DESC_ROWS) { tipLine(T, str, 'swap' + sw.sel); for (let r = 1; r < DESC_ROWS; r++) T(''); return; } for (let r = 0; r < DESC_ROWS; r++) T(dl[r] || '', C.text); };
   let go = null, outName = '';
   if (sw.kind === 'mod') {
     const v = modView(sw.key, sw.tier);

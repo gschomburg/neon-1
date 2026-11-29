@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.07']);
+NEON_FILES.push(['data/chips.js', 'v16.08']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -139,7 +139,7 @@ const DECK_CHIPS = {
   BO1: ['BROWNOUT', 'psu', 'epic', 0, 'power 12, but one random chip is off each run (a note says which).', ['[~]', 'Bo~'], 'power 12, one chip off.', { tags: ['you'], cell: 12 }],
   PO1: ['POTATO', 'psu', 'common', 0, 'power 4, but chips that cost 1 cost nothing.', ['(o)', 'Po4'], 'power 4, 1s are free.', { tags: ['you'], cell: 4 }],
   WU3: ['WIND-UP', 'psu', 'rare', 0, 'power: 2, +2 for every sector you cleared in your last cash-out (14 at most). (wind it up!)', ['@>-', 'WUP'], 'power from your last cash-out.', { tags: ['you'] }],
-  SPC: ['SPORE CELL', 'psu', 'exotic', 0, 'power 15, and the mold creeps over your board.', ['{*}', 'SpF'], 'power 15. the mold creeps.', { tags: ['you'], cell: 15, beta: 'built; no way to get it yet (beating the M0LD, BACKLOG)' }],
+  SPC: ['SPORE CELL', 'psu', 'exotic', 0, 'power 15, and the mold creeps over your deck.', ['{*}', 'SpF'], 'power 15. the mold creeps.', { tags: ['you'], cell: 15, beta: 'built; no way to get it yet (beating the M0LD, BACKLOG)' }],
   // OVERVOLT
   DN1: ['DONOR', 'ov', 'rare', 2, '-1 starting INT. one more mod to pick from at the start. (this might sting.)', ['+1M', 'v-1'], '-1 INT, a bigger starter pick.', { tags: ['you'], int: -1 }],
   GL2: ['GLASS', 'ov', 'epic', 2, '-2 starting INT. every ICE hit pays 8cr.', ['/ /', '$-2'], '-2 INT, ICE pays 8cr.', { tags: ['you', 'rules'], int: -2 }],

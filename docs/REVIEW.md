@@ -14,6 +14,8 @@ to build is `docs/BACKLOG.md`.)
 
 ## Open
 
+- [ ] **The deck's words** (v16.08, from your deck training notes). Things I picked: it's always **your deck**; mk III and mk IV are its **upgrades** (the deck screen's ladder heading is UPGRADES, was THE BOARDS; "the mk III upgrade plugs in here"); "board" only means THE BOARD (and a corp's board). The training: "your deck, kid. it's like the ICE you breach, only this one's yours...", "slot a cell in the PSU" (the PSU pulses while you do it), "SLOTS shows your deck: its sockets, and what's in them.", "the deck grows. buy its upgrades for REP on THE BOARD, or right here on the deck: mk III at ELITE, mk IV at SYSOP...". SPORE CELL's mold creeps over your deck; the full-deck feat: "that deck is humming."
+
 - [ ] **TAUNT, POSSESS, MEAT SHIELD, FRAG at the PIER** (v16.01). Things I picked: TAUNT is common gear (20cr), only when no rival is in the corp, not in H3AV3N; POSSESS is epic (70cr: Greg) and rides the rival with the most bars, who stops playing; MEAT SHIELD is a BIOS chip (rare, power 2: you asked chip or mod), the crew with the most bars takes the hit first, and it comes after BRICK (BRICK still takes them first); FRAG at the PIER: a PHISH a rarity lower half the time, gear as corrupted software 60%, the DISC can't be fragged, no cast spent. The numbers are in engine/fishing.js FISH_FRAG.
 
 - [ ] **LOST LOOT** (v15.57): THE BOARD > REP > USER, 200 REP. Things I picked: a chip you swap OUT of your belt goes to LOST too (it's lost for lack of room, like the one you don't take); a chip pushed out of a full pool is shredded (components), not just gone, and the message line says which; the LOST sub-tab shows its count (LOST 2). The switch is on the deck's CPU (SETTINGS), not on the post's card.

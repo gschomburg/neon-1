@@ -27,7 +27,7 @@
 //   once-offs (counted when they happen):  diedFirst (died in your first corp)  nakedSector (cleared a sector with no
 //   mods)  bossAt1 (beat a boss layer at 1 INT)  easyCome (earned 1000cr in a run and ended it with under 10)
 'use strict';
-NEON_FILES.push(['data/feats.js', 'v16.07']);
+NEON_FILES.push(['data/feats.js', 'v16.08']);
 
 const FEATS = [
   // ---- the basics: runs
@@ -145,7 +145,7 @@ const FEATS = [
   { id: 'pluggedin', name: 'PLUGGED IN', group: 'tech', text: "slot a chip in your deck.", stat: 'chipsSlotted', n: 1,
     say: "first chip in. feel that? no? you will." },
   { id: 'fullhouse', name: 'FULL HOUSE', group: 'tech', text: "fill every open socket on your deck.", stat: 'fullDeck', n: 1, title: 'FULL HOUSE',
-    say: "every socket full. that board is humming." },
+    say: "every socket full. that deck is humming." },
   { id: 'underpowered', name: 'UNDERPOWERED', group: 'tech', text: "start a run with a chip that has no power.", stat: 'underpowered', n: 1, title: 'UNDERPOWERED',
     say: "a chip with no juice does nothing, kid. but sure. go." },
   { id: 'smuggler', name: 'SMUGGLER', group: 'tech', text: "cash out with a chip you found.", stat: 'chipsSmuggled', n: 1,

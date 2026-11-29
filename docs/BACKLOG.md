@@ -38,6 +38,9 @@ Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md.
 Filed from the meat notes as written; nothing here is checked or built yet unless it says so.
 
 ### Bugs to look into
+- **The DISC's "cash out with it" call after you die** (Greg, meat notes 2026-11-29): early in SYSTEM FAILURE you
+  found the DISC in a corp, then died in that corp, and POPS's call about cashing out with it came up on the death
+  screen. Change the copy when you're dead ("that disc you found, next time... don't die"), or don't queue it then.
 Looked at 2026-11-21 (v15.30). Fixed: SIMON's boss intro wraps (and MONTY's and FOSSIL's: engine/run.js
 buildBossIntro); ROOT's cutscene hides the bench keyboard (engine/bench.js benchKeys); THE SHELL's list keeps its rows
 (the log gives up the room) and its scroll bars are dark.
@@ -49,8 +52,8 @@ buildBossIntro); ROOT's cutscene hides the bench keyboard (engine/bench.js bench
   **Decided (Greg, 2026-11-21), built v15.31:** only the boss layer. Beat the boss and you keep them.
 - **b0y to LVL 2 on your crew** (Greg, meat notes 2026-11-24): is there a way? There's no REP buy for it. Maybe it's
   because Greg's only at 7/10. Check how crew levels go up, and whether b0y's next level shows anywhere.
-- **The REP page's private messages** (Greg, meat notes 2026-11-24): "crew: brick LVL 2" runs into the "#####-----
-  5/10". Maybe drop the #### bars and just show 5/10 (or 2/5).
+- [x] **The REP page's private messages** (Greg, meat notes 2026-11-24): "crew: brick LVL 2" runs into the "#####-----
+  5/10". Maybe drop the #### bars and just show 5/10 (or 2/5). Done 2026-11-29 (v16.08): a locked post shows 5/10.
 - **TELEPHONIX's TELL LIGHT:** the corp side looks right: when a layer doesn't follow its tell, the dial points at a
   random node, and TELL LIGHT says TELL OFF. The quirk: that random node can be the real one, so TELL OFF shows while
   the dial is right (for every corp that dresses its nodes; engine/layers.js lv.tellOn). Open for Greg: what did you
@@ -111,6 +114,11 @@ The ideas as they came:
   GAMBLE, AUCTION) are a batch.
 
 ### The deck and chips
+- **The SNEAKERNET socket's place on the deck** (Greg, meat notes 2026-11-29): it gets mixed up with the BOSS sockets and
+  SUDO. Put it on its own, on the left, or further down: maybe move UPL lower and put it between the crew and UPL, with
+  a little circuit trace from the mk III section.
+- **Build a CALL at the workbench?** (Greg asked, 2026-11-29: "is it possible to craft a call?") No: the book leaves the
+  CALLs out on purpose (engine/bench.js benchRecipes, `key.startsWith('call')`). Open for Greg: should they build?
 - (Greg asked: is SPOILS a chip you start with? Yes: the deck comes with STOCK CELL and SPOILS, engine/deck.js DECK_START.)
 - **LOST LOOT** (Greg, meat notes 2026-11-23): built v15.57 (SPEC). A chip drops and your belt is full; it was gone.
   Chips are hard to come by, so a plain REP post. **Decided (Greg, 2026-11-23):**
@@ -129,6 +137,8 @@ The ideas as they came:
   - USER, 200 REP, needs the WORKBENCH (Greg: USER could use more options).
 
 ### UI
+- **The UPLINK: say when you carry chips you don't own** (Greg, meat notes 2026-11-29), so there's a reason to cash out.
+  Just a line of text, not a popup.
 - **The map's node card** (Greg, meat notes 2026-11-22): once the WORKBENCH and the CHIP DEALER are unlocked, say so
   when you highlight a safehouse or a DATA CACHE (engine/mapview.js nodeInfo): "a WORKBENCH", "then the CHIP DEALER".
 - **Decided (Greg, 2026-11-21), built v15.32:** keep `[< TITLE]`; LEAVE is `[LEAVE >]`. Both brighter, the arrow nudges

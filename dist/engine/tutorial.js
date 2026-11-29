@@ -5,7 +5,7 @@
 // TRAINING tab). Started from the title ([ TRAINING ], until you've done it once) and from HOW TO PLAY.
 'use strict';
 // (POPS's popups themselves, their drawing and hints: engine/callouts.js)
-NEON_FILES.push(['engine/tutorial.js', 'v16.07']);
+NEON_FILES.push(['engine/tutorial.js', 'v16.08']);
 
 const TUT = {
   palette: 'c_safeharbor',   // navy + teal: clearly not a normal run
@@ -460,7 +460,7 @@ async function deckTutScript(T) {
   await say('d_nopower', { target: { btn: 'dkbar', pulse: true }, at: 'above' });
   await ask('d_bar', { btn: ['dkbar'] }, () => calm() && d().sel.kind === 'socket' && d().sel.id === 'PSU', { target: { btn: 'dkbar' } });
   await wait(600);   // (the board scrolls down to it)
-  await ask('d_psu', { btn: picker(['dks_PSU', 'dkk_SC1']) }, () => powered('BT1') && d().slots.PSU === 'SC1' && !d().pick, { target: { btn: 'dks_PSU', pulse: true }, miniTarget: { btn: 'dkchg' } });
+  await ask('d_psu', { btn: picker(['dks_PSU', 'dkk_SC1']) }, () => powered('BT1') && d().slots.PSU === 'SC1' && !d().pick, { target: { btn: 'dks_PSU', pulse: true }, miniTarget: { btn: 'dks_PSU', pulse: true } });   // (the PSU keeps pulsing while you do it: Greg, 2026-11-29)
   await wait(400);
   await say('d_power', { target: { btn: 'dks_BT1', pulse: true } });
   { const pw = deckPower(); await say('d_pwr', { target: { btn: 'dktc', text: `mk ${deckMk(d().mk)} PWR ${pw.used}/${pw.budget}`, pulse: true }, at: 'below' }); }   // (the readout right of the tabs)

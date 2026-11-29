@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.07']);
+NEON_FILES.push(['engine/deck.js', 'v16.08']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -997,7 +997,7 @@ function openDeck(o = {}) {
 // The deck's training (Greg, 2026-11-20: "rough something in"): POPS, the first time you open your deck. Seen once
 // (save.deck.popsSeen); `deck.pops` in THE SHELL replays it.
 function deckTrainLines() {
-  return ["your deck, kid. it's a board, like the ones you breach. this one's yours.",
+  return ["your deck, kid. it's like the ICE you breach, only this one's yours.",
     "tap a socket to see what fits it. tap a chip to slot it.",
     "chips need power. the cell sets how much. no power, no chip.",
     "the chips that are slotted and powered when a run starts run all run.",
