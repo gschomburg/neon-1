@@ -114,11 +114,13 @@ The ideas as they came:
   GAMBLE, AUCTION) are a batch.
 
 ### The deck and chips
-- **The SNEAKERNET socket's place on the deck** (Greg, meat notes 2026-11-29): it gets mixed up with the BOSS sockets and
+- [x] **The SNEAKERNET socket's place on the deck** (Greg, meat notes 2026-11-29; done 2026-11-29, v16.09: on the left between the
+  CREW JACKS and UPL, a `--` trace out to mk III's; UPL didn't need to move): it gets mixed up with the BOSS sockets and
   SUDO. Put it on its own, on the left, or further down: maybe move UPL lower and put it between the crew and UPL, with
   a little circuit trace from the mk III section.
-- **Build a CALL at the workbench?** (Greg asked, 2026-11-29: "is it possible to craft a call?") No: the book leaves the
-  CALLs out on purpose (engine/bench.js benchRecipes, `key.startsWith('call')`). Open for Greg: should they build?
+- [x] **Build a CALL at the workbench?** (Greg asked, 2026-11-29.) They were left out of the book from the first WORKBENCH
+  (v14.12) with no reason kept. **Decided (Greg, 2026-11-29):** they build. Done v16.09: the plain CALL always; a crew
+  member's own CALL once they're on your crew (engine/bench.js recipeKnown).
 - (Greg asked: is SPOILS a chip you start with? Yes: the deck comes with STOCK CELL and SPOILS, engine/deck.js DECK_START.)
 - **LOST LOOT** (Greg, meat notes 2026-11-23): built v15.57 (SPEC). A chip drops and your belt is full; it was gone.
   Chips are hard to come by, so a plain REP post. **Decided (Greg, 2026-11-23):**
@@ -137,8 +139,9 @@ The ideas as they came:
   - USER, 200 REP, needs the WORKBENCH (Greg: USER could use more options).
 
 ### UI
-- **The UPLINK: say when you carry chips you don't own** (Greg, meat notes 2026-11-29), so there's a reason to cash out.
-  Just a line of text, not a popup.
+- [x] **The UPLINK: say when you carry chips you don't own** (Greg, meat notes 2026-11-29), so there's a reason to cash out.
+  Just a line of text, not a popup. Done v16.09: "cash out: +2 chips for your deck." under the EARN box (engine/deck.js
+  deckNewChips: new ones, each once; LOST LOOT's count).
 - **The map's node card** (Greg, meat notes 2026-11-22): once the WORKBENCH and the CHIP DEALER are unlocked, say so
   when you highlight a safehouse or a DATA CACHE (engine/mapview.js nodeInfo): "a WORKBENCH", "then the CHIP DEALER".
 - **Decided (Greg, 2026-11-21), built v15.32:** keep `[< TITLE]`; LEAVE is `[LEAVE >]`. Both brighter, the arrow nudges

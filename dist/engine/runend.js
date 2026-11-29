@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.08']);
+NEON_FILES.push(['engine/runend.js', 'v16.09']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -306,6 +306,7 @@ function openUplink() {
     if (link) B('[ WORKBENCH ]', 'uplbench', () => { if (st.transitioning) return; st.uplink = null; swapTo(() => openBench({ id: 'uplink' + run.sector, type: 'uplink' }, openUplink)); });
     if (canSac()) B(`[ SACRIFICE: ${zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT'}, no fee ]`, 'sacrifice', sacrifice);   // (a chip)
     X({ box: true, text: run.practice ? `${sp('END')}   ${sp('RUN')}` : `${sp('EARN')}   ${sp(repFor(run))}   ${sp('REP')}`, sub: subCash, id: 'cash', onTap: cashOut, minW: w, col: C.rep });
+    { const n = deckNewChips(run); if (n) T(`cash out: +${n} chip${n > 1 ? 's' : ''} for your deck.`, C.accent); }   // (new ones: engine/deck.js deckNewChips)
     if (!run.practice) { const k = deathRepShare(run); T(k > 0 ? `dying later keeps ${Math.round(k * 100)}% of your REP.` : 'die later and you bank nothing.', C.dim); }
     { const ql = questCarryLine(); if (ql) T(ql, C.rep); }   // (the DISC, the DOGTAG: engine/quests.js)
   }, '> uplink: what do you carry?', { full: true });

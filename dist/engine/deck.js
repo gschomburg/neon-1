@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.08']);
+NEON_FILES.push(['engine/deck.js', 'v16.09']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -60,7 +60,7 @@ const DECK_SOCKETS = [
 // the parts that aren't sockets: id, x, y, w, h
 const DECK_PARTS = [['cpu', 3, 4, 14, 7], ['rom', 3, 11, 14, 1], ['stick', 22, 9, 3, 7], ['readout', 29, 16, 3, 1],
   ['byte', 25, 22, 10, 4], ['hdr3', 6, 28, 14, 4], ['fuse', 23, 27, 4, 6], ['ports', 33, 28, 3, 3],
-  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 44, 4, 5], ['snk', 18, 51, 7, 4]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
+  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 44, 4, 5], ['snk', 0, 39, 7, 4]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
 // the CPU shows your hacker name (PROFILE): WORD_WORD, 13 at most; 2 lines when it's over 10
 const deckName = () => { try { return profile().name || 'POTATO_SAUCE'; } catch (e) { return 'POTATO_SAUCE'; } };
 const DECK_POSTS = ['HARDENED', 'SEED MONEY', 'GEAR SLOT', 'RESTOCK', 'SECOND WIND', 'REMOTE ACCESS', 'WORKBENCH', 'TELL LIGHT'];
@@ -225,6 +225,9 @@ function deckFishChip(out, f) {
   return { kind: 'gear', key: deckChipItem(key), tier: 0, rarity: DECK_CHIPS[key][2], chip: true };
 }
 // Cashing out (engine/runend.js endRun): the chips in your belt go home. Dying: they're gone.
+// The chips cashing out would add to your deck: the ones you don't own, on your belt or in LOST, each once (a second
+// one shreds: deckHome below). The UPLINK says how many (Greg, 2026-11-29: a reason to cash out).
+const deckNewChips = run => !save.deck || run.practice || run.tutorial || st.mp ? 0 : new Set(run.items.map(s => deckItemChip(s.key)).concat((run.lost || []).map(x => deckItemChip(x.key))).filter(k => k && !deckHave(k))).size;
 function deckHome(run, win) {
   const chips = run.items.filter(s => deckItemChip(s.key)).concat((run.lost || []).map(x => ({ key: x.key, n: 1 })));   // (LOST LOOT's come home too)
   if (!win || !chips.length || !save.deck || (run.practice && !EDITOR) || run.tutorial || st.mp) return;   // (the editor: its runs are practice, and its save is its own)

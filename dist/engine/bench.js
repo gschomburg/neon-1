@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.08']);
+NEON_FILES.push(['engine/bench.js', 'v16.09']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -59,7 +59,7 @@ function benchRecipes() {
   if (BENCH_RECIPES) return BENCH_RECIPES;
   const r = {};
   for (const [key, it] of Object.entries(ITEMS)) {
-    if (it.value || it.quest || it.bag || it.fish || it.hunt || it.chip || it.only || it.noBench || key.startsWith('call')) continue;   // (only: G0D.exe, dev only)   // (chip: your deck's, engine/deck.js)   // (hunt: HAD3S gear, not built at the bench yet)
+    if (it.value || it.quest || it.bag || it.fish || it.hunt || it.chip || it.only || it.noBench) continue;   // (only: G0D.exe, dev only)   // (chip: your deck's, engine/deck.js)   // (hunt: HAD3S gear, not built at the bench yet)
     const code = itemShort(key);
     if (code.length === 3 && !r[code]) r[code] = { kind: 'gear', key, code };
   }
@@ -77,7 +77,9 @@ function benchRecipes() {
 }
 // A chip recipe shows (in the BOOK, the matches) once you've seen that chip (Greg, 2026-11-21): on your belt, in your
 // deck, for sale at a market, or offered by a corp boss (markSeen: engine/deck.js deckShopChip, deckBossChip).
-const recipeKnown = rc => rc.kind !== 'chip' || !!save.seen[rc.key] || deckHave(rc.chip) > 0;
+// A crew member's own CALL (call_pops...) shows once they're on your crew; the plain CALL always (Greg, 2026-11-29: CALLs
+// build now. They were left out of the book from the first WORKBENCH, v14.12, with no reason kept).
+const recipeKnown = rc => rc.kind === 'chip' ? !!save.seen[rc.key] || deckHave(rc.chip) > 0 : rc.key.startsWith('call_') ? hkCrewOn(rc.key.slice(5)) : true;
 // What needs a blueprint: exotics. (Chips above rare did too till Greg, 2026-11-21, v15.22: any chip you've seen builds
 // if you have the parts. recipeKnown is their gate.)
 const recipeNeedsBp = rc => recipeDef(rc).rarity === 'exotic';

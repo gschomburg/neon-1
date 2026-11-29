@@ -19,6 +19,21 @@ module.exports = { name: 'fixes1129', body: `
   // the ad bars
   const rows = adRows([{ t: '{bar:20:6s}' }, { t: '{rbar:8}' }, { t: '{bar}' }], 3000);
     check(rows[0].s.trim().length === 22 && rows[1].s.trim().length === 10 && rows[2].s.trim().length === 12 && !rows[0].s.includes('{'), 'ad bars: a width and a time draw: ' + rows.map(r => r.s.trim()).join(' '));
+  // CALLs build (Greg, 2026-11-29): the plain CALL always in the book; a crew member's once they're crew
+  { const R = benchRecipes(), call = Object.values(R).find(r => r.key === 'call'), pops = Object.values(R).find(r => r.key === 'call_pops');
+    check(call && recipeKnown(call), 'the plain CALL builds: ' + (call && call.code));
+    save.legacy = save.legacy || {}; const had = save.legacy.crew_pops; delete save.legacy.crew_pops;
+    check(pops && !recipeKnown(pops), "POPS's CALL: not before he's crew");
+    save.legacy.crew_pops = 1; check(recipeKnown(pops), "POPS's CALL: once he's crew"); if (!had) delete save.legacy.crew_pops; }
+  // the UPLINK: how many new chips cashing out brings
+  { const run = st.run, keep = run.items.slice(); save.deck.chips = save.deck.chips || {}; delete save.deck.chips.GR8; delete save.deck.chips.RF4;
+    run.items.push({ key: 'chip_GR8', tier: 0, n: 2 }, { key: 'chip_RF4', tier: 0, n: 1 });
+    check(deckNewChips(run) === 2, 'new chips: 2 (a dupe counts once): ' + deckNewChips(run));
+    run.items = keep; check(deckNewChips(run) === 0, 'none: no line'); }
+  // the deck: SNEAKERNET's socket on its own, on the left, its trace out to mk III's
+  { const p = DECK_PARTS.find(q => q.id === 'snk'), others = DECK_PARTS.filter(q => q.id !== 'snk');
+    check(p.x === 0 && !others.some(q => q.x < p.x + p.w && p.x < q.x + q.w && q.y < p.y + p.h && p.y < q.y + q.h), 'the SNEAKERNET socket: on the left, clear of the other parts'); }
+
   // the next run's seed, after a run ends
   const s0 = st.run.seed; await endRun(false); await sleep(800);
   check(st.seed !== s0 && !st.seeded, 'after a run: a new seed for the next (' + s0 + ' -> ' + st.seed + ')');
