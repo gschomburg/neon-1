@@ -100,11 +100,13 @@ Steps 1-3 change nothing you can see.
 
 **Decided (Greg, 2026-11-29):** PRODIGAL's trace down to d0g is drawn the SNEAKERNET way, with fog of war, POPS leading and you behind. Red runs along d0g's wires on the slab. His face stays up for the rest of the scene. The upload sits on his chest: blue goes in along the wires as it fills, and red comes out as the mold pushes it back. The 000 on his hood counts the upload, his b flickers to a d, and the mold fades from "...doc?" to "it's b0y."
 
-These are cutscene layer options, in engine/scene_floor.js and engine/quests.js buildStrip. The full list is in the comment over QUEST_SCENES in data/quests.js.
+These are cutscene layer options, in engine/scene_floor.js and engine/quests.js buildStrip. PULSE and DECAY are effects in the library (engine/fx.js `FX.pulseAt`, `FX.decay`; their looks in data/fx.js, on the FX tab), so anything can use them.
 
-- `floor`: the layer drawn as a SNEAKERNET floor (its glyphs and colors copy sneakernet/look.js), walked: `{ pops: waypoints, you, delay, down, shown, cam }`. Fog of war: what you can see now is bright, what you've seen is dim, and the rest is dark. The frame waits for the walk to end.
+**Decided (Greg, 2026-11-29):** keep the wire pulse, and make it an effect we can reuse. The mold coming off b0y thins down the way the weaker mold does, to `.`, churning as it goes. The full list is in the comment over QUEST_SCENES in data/quests.js.
+
+- `floor`: the layer drawn as a SNEAKERNET floor (its glyphs and colors copy sneakernet/look.js), walked: `{ pops: waypoints, you, delay, down, shown, cam }`. With `down`, they wait on the stairs until the next floor comes up, then they're gone. Fog of war: what you can see now is bright, what you've seen is dim, and the rest is dark. The frame waits for the walk to end.
 - `clip: [[x, y, w, h]]`: only the marks in those rects. This splits one save layer into several floors.
-- `pulse`: lights running along the layer's wires, into a point or out of it. Use `{ upload: true, in, out }` to follow an upload.
-- `sub: [[from, to, share]]`, `meter: '000'` (the upload's percent, then glitchy digits), `fade` (a share of the marks gone).
+- `pulse` (the PULSE effect): lights running along the layer's wires, into a point or out of it. Use `{ upload: true, in, out }` to follow an upload.
+- `sub: [[from, to, share]]`, `meter: '000'` (the upload's percent, then glitchy digits), `fade` (the DECAY effect: 0-1 of it gone, each mark thinning down the set first; at 0 it just churns).
 - `pic.pin`: the pic stays put. The frames after it take its text's place, one at a time, and each frame's `look: { layer: settings }` changes its layers. A `fade` in a look eases in.
 - `upload.at`: the bar sits inside the pic, on that canvas row.

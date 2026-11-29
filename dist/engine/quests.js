@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.04']);
+NEON_FILES.push(['engine/quests.js', 'v16.05']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -493,11 +493,11 @@ function buildStrip(ctx, now, sc, frames) {
         const shift = ly.par ? Math.round(ly.par * Math.max(0, cam - base)) : 0;
         const rowY = Y => yOf(at.top + Y - r0 + shift);   // a canvas row on the screen
         // FLOOR: a SNEAKERNET-style floor plan, walked (engine/scene_floor.js)
-        if (ly.floor) { floorDraw({ ly, src, t, now, put, bg, rowY, inView, x0, r0, r1, taken, col: ly.col, live: j === sc.i, once: (key, f) => once(j + ':' + k + ':' + key, f) }); return; }
-        // PULSE: lights along its wires (engine/scene_floor.js); pulse.upload: blue in as the upload fills, red out as
+        if (ly.floor) { floorDraw({ ly, src, t, now, put, bg, rowY, inView, x0, r0, r1, taken, col: ly.col, live: j === sc.i, gone: frames.slice(j + 1, sc.i + 1).some(f2 => f2.pic && f2.pic.layers && f2.pic.layers.some(l => l.floor)), once: (key, f) => once(j + ':' + k + ':' + key, f) }); return; }
+        // PULSE: lights along its wires (FX.pulseAt, engine/fx.js; the look: data/fx.js pulse); pulse.upload: blue in as the upload fills, red out as
         // the mold pushes it back (pulse.in / pulse.out: those trains), nothing before or after
         let PT = null;
-        if (ly.pulse) { const pu = ly.pulse, w = pu.upload ? (j === sc.i && upU != null ? uploadWay(upU) : null) : null; PT = pu.upload ? (w ? pulseTrains(Object.assign({ to: pu.to }, pu[w])) : null) : pulseTrains(pu); }
+        if (ly.pulse) { const pu = ly.pulse, w = pu.upload ? (j === sc.i && upU != null ? uploadWay(upU) : null) : null; PT = pu.upload ? (w ? FX.pulseTrains(Object.assign({ to: pu.to }, pu[w])) : null) : FX.pulseTrains(pu); }
         // a slide: from an offset to where it's drawn, after it's in
         let dx = ly.off ? ly.off[0] : 0, dy = ly.off ? ly.off[1] : 0;   // (off: drawn this far from where it is in the save)
         if (ly.slide) {
@@ -562,7 +562,7 @@ function buildStrip(ctx, now, sc, frames) {
             // (the effects key on the mark's place in its layer, kx / ky, not where it's drawn: they ride along with a slide)
             const kx = sx + c, ky = syy + r, cell = { ch: row[c], ink: col, X: kx, Y: ky };
             if (ly.clip && !inRects(ly.clip, kx, ky)) continue;   // clip: only the marks in those rects
-            if (ly.fade && FX.hash(kx, ky, 41) < ly.fade) continue;   // fade: that share of its marks gone (the mold off b0y)
+            if (ly.fade != null && !FX.decay(cell, ly.fade, now)) continue;   // fade: 0-1 of it gone, thinning down like weak mold (FX.decay; at 0 it just churns)
             if (ly.sub) {   // sub: [[from, to, share]]: marks shown as others (his b as a d), share of the time (default all)
               const s = ly.sub.find(s => s[0] === cell.ch);
               if (s && (s[2] == null || FX.hash(kx, ky, FX.step(now, 240)) < s[2])) { cell.ch = s[1]; if (s[2] != null) cell.ink = C.danger; }
@@ -600,7 +600,7 @@ function buildStrip(ctx, now, sc, frames) {
             if (TN) FX.tint(cell, TN, TW ? FX.mask(TW, kx, ky, now, t) : 1);
             if (GW) FX.glitchOn(cell, gl, FX.mask(GW, kx, ky, now, t), now);
             if (FW && FX.flickerOff(cell, fl, FX.mask(FW, kx, ky, now, t), now)) continue;
-            const pl = PT && pulseAt(PT, src, kx, ky, now);
+            const pl = PT && FX.pulseAt(PT, src, kx, ky, now);
             if (pl) { cell.ink = mixHex(cell.ink, pl.col, Math.min(1, pl.f * 1.3)); bg(x0 + X + tear, sy, 1, pl.col, pl.alpha * pl.f); }
             put(x0 + X + tear, sy, cell.ch, cell.ink, 'hud', !!pl && pl.f > 0.6);
             taken.add(X + ',' + sy);

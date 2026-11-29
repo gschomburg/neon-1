@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.04']);
+NEON_FILES.push(['data/fx.js', 'v16.05']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -61,6 +61,15 @@ const FX_LOOKS = {
   // PROGRESS: marks light up top to bottom over `ms`: the head cycles `head` (headMs), then all of them `done`
   // (doneMs).
   progress: { col: 'accent', at: 0, ms: 1800, head: 'o0O@', headMs: 70, headCol: 'bright', done: 'o0', doneMs: 140 },
+  // PULSE: lights running along a layer's wires (its `wires` marks), into a point or out of it: each run of wire
+  // counts its cells from its end nearest the point. A pulse is `len` cells long, one every `gap` cells, moving
+  // `speed` cells a second, in col, with a glow of `alpha` behind it. A layer gives pulse: { to: [x, y], dir: 'in' or
+  // 'out' } and anything it wants different (or a list of them, at once).
+  pulse: { col: 'danger', speed: 6, gap: 9, len: 3, alpha: 0.3, wires: '─│┌┐└┘├┤┬┴┼╭╮╰╯[]' },
+  // DECAY: a layer going away (a layer's fade: 0-1 of it gone; the mold off b0y): each mark thins down `set` (thick to
+  // thin, then gone) over the last `band` of its life, churning a step every `ms`, and dims `dim` of the way to the
+  // background. `churn` of the whole marks churn too, so it's never still.
+  decay: { set: '%&#*;:,.', band: 0.35, ms: 260, churn: 0.12, dim: 0.5 },
   // DECRYPT: text as ciphertext (the codex's unfound entries): letters are `set` characters, re-rolled every `idleMs`
   // at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows
   // through; a newly found one decodes over `dur`.

@@ -177,25 +177,19 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 
 **POPS:** it doesn't end in a corp. it ends under one. MEDIX. sub-basement three.
 
-[ The first floor: POPS leads you in, the CAM by the stairs dies as he gets near. ]
+[ The first floor: POPS leads you in, the CAM by the stairs dies as he gets near. You wait on the stairs till the next floor comes up. ]
 
-*MEDIX, after hours. the lights are out. POPS goes first. he doesn't need them.*
+*MEDIX, after hours. the lights are out. POPS goes first.*
 
 **POPS:** i worked here, a long time ago. i patched people up.
 
-*the CAM over the stairs flickers and goes dark. POPS doesn't even look at it.*
-
-**POPS:** i looped it before we came. they're watching an empty room.
-
 [ One floor down. ]
 
-*one floor down. mold climbs the walls here. the air is warm. too warm.*
-
-**POPS:** this was the long-term ward. the ones nobody came back for.
+*one floor down. mold on the walls. the air is warm.*
 
 [ Sub-basement three, down to d0g. ]
 
-*sub-basement three. pipes sweat on the walls. the server racks down here are still running, in the dark.*
+*sub-basement three. the racks are still running down here, in the dark.*
 
 [ d0g on his slab, red running in and out of him along the wires. ]
 

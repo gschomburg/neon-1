@@ -26,7 +26,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.04']);
+NEON_FILES.push(['data/quests.js', 'v16.05']);
 
 const QUEST_INFO = {
   pops: {
@@ -245,10 +245,11 @@ const QUEST_SCENES = {
 //   mood (on any frame) = { levels, stages }: what the scene's music wanders between from that frame on (SCENE_MUSIC).
 //   (PRODIGAL's, 2026-11-29: docs/EFFECTS.md "Floors, pulses and pinned pics") floor = { pops, you, delay, down,
 //   shown, cam }: drawn as a SNEAKERNET floor, walked, with fog of war (engine/scene_floor.js); clip = [[x, y, w, h]]:
-//   only the marks in those rects; pulse = { to, col, dir, speed, gap, len, alpha } (or a list; or { upload: true,
-//   to, in, out }): lights along its wires; sub = [[from, to, share]]; meter = '000': the upload's percent; fade =
-//   0-1 of its marks gone. pic.pin: the pic stays put, the frames after it with no art take its text's place, and
-//   their look = { layer name: settings } changes its layers (a fade eases in). upload.at: the bar inside the pic.
+//   only the marks in those rects; pulse = { to, dir, and the look's settings it wants different } (or a list; or
+//   { upload: true, to, in, out }): lights along its wires (data/fx.js pulse); sub = [[from, to, share]]; meter =
+//   '000': the upload's percent; fade = 0-1 of it gone, thinning down like weak mold (data/fx.js decay; at 0 it
+//   churns). pic.pin: the pic stays put, the frames after it with no art take its text's place, and their look =
+//   { layer name: settings } changes its layers (a fade eases in). upload.at: the bar inside the pic.
   disc: [
     { title: ['SYSTEM FAILURE', 'step 3: SAFEHOUSE'], mood: { levels: [0], stages: 'A' } },
     // the laundromat first, then the city behind it, all flickering on in place; a beat; then the page pans down
@@ -310,23 +311,21 @@ const QUEST_SCENES = {
       text: 'POPS runs the serial off the DOGTAG. the trace bounces through three relays, then dives.' },
     { who: 'pops', text: 'every time you beat d0g, i was able to inject some sniffer packets. now i can see where it comes from.' },
     { who: 'pops', text: "it doesn't end in a corp. it ends under one. MEDIX. sub-basement three." },
-    // the first floor: in off the trace, POPS first; the CAM on the stairs dies as he gets near (he looped it)
+    // the first floor: in off the trace, POPS first; the CAM on the stairs dies as he gets near (he looped it). With down,
+    // they wait on the stairs till the next floor comes up, then go down into it.
     { pic: { art: 'prodigal', rows: [12, 16], layers: [{ n: 'trace v2', col: 'accent', clip: [[0, 12, 36, 3], [7, 15, 29, 2]],
       floor: { pops: [[5, 13], [13, 13], [14, 14], [26, 14]], down: true, shown: [[2, 12, 3, 2]], cam: { x: 32, y: 14, dir: [-1, 0], dies: [21, 14] } } }] },
-      text: "MEDIX, after hours. the lights are out. POPS goes first. he doesn't need them.", mood: { levels: [0, 1], stages: 'A' } },
+      text: 'MEDIX, after hours. the lights are out. POPS goes first.', mood: { levels: [0, 1], stages: 'A' } },
     { who: 'pops', text: 'i worked here, a long time ago. i patched people up.' },
-    { text: "the CAM over the stairs flickers and goes dark. POPS doesn't even look at it." },
-    { who: 'pops', text: "i looped it before we came. they're watching an empty room." },
     { pic: { art: 'prodigal', rows: [15, 21], layers: [{ n: 'trace v2', col: 'accent', clip: [[0, 15, 13, 2], [0, 17, 36, 5]],
       floor: { pops: [[8, 20], [9, 19], [28, 19]], down: true } }] },
-      text: "one floor down. mold climbs the walls here. the air is warm. too warm." },
-    { who: 'pops', text: 'this was the long-term ward. the ones nobody came back for.' },
+      text: 'one floor down. mold on the walls. the air is warm.' },
     { pic: { art: 'prodigal', rows: [22, 34], layers: [{ n: 'trace v2', col: 'accent',
       floor: { pops: [[25, 24], [26, 25], [27, 26], [27, 27], [17, 27], [17, 31], [16, 32]], you: [[25, 24], [26, 25], [27, 26], [27, 27], [17, 27], [17, 31], [18, 32]] } }] },
-      text: 'sub-basement three. pipes sweat on the walls. the server racks down here are still running, in the dark.', mood: { levels: [1], stages: 'A' } },
+      text: 'sub-basement three. the racks are still running down here, in the dark.', mood: { levels: [1], stages: 'A' } },
     // d0g on his slab: G0D's red running in and out of him along the wires
     { pic: { art: 'prodigal', rows: [43, 56], hold: 600, layers: [
-      { n: 'basement mold', col: '#9fc13a', from: 'bottom', flicker: true, at: 600 },
+      { n: 'basement mold', col: '#9fc13a', from: 'bottom', flicker: true, at: 600, fade: 0 },
       { n: 'basement wires', col: 'dim', from: 'bottom', at: 300, pulse: [{ to: [18, 49], col: 'danger', dir: 'in', speed: 5, gap: 10 }, { to: [18, 49], col: 'danger', dir: 'out', speed: 3, gap: 13, len: 2 }] },
       { n: 'basement screens', col: 'text', flicker: true, at: 0, lights: { ch: '>:/_', col: 'accent', rate: 900, off: 0.3 } },
       { n: 'dog', col: 'bright', at: 200, lights: { ch: '0', col: 'danger', rate: 700, off: 0.2, pulse: 1, period: 1600 } }] },
@@ -338,7 +337,7 @@ const QUEST_SCENES = {
     { who: 'pops', text: "i'll keep him breathing. i need you to run the restore protocols." },
     // his face, pinned: the upload on his chest (blue in as it fills, red out as the mold pushes back; the 000 counts it)
     { pic: { art: 'prodigal', rows: [64, 77], pin: true, layers: [
-      { n: 'mmold', col: '#9fc13a', off: [-1, 0], from: 'bottom', flicker: true },
+      { n: 'mmold', col: '#9fc13a', off: [-1, 0], from: 'bottom', flicker: true, fade: 0 },
       { n: 'wires', col: 'dim', off: [-1, 0], pulse: { upload: true, to: [19, 69], in: { col: '#4aa8ff', dir: 'in', speed: 7 }, out: { col: 'danger', dir: 'out', speed: 9 } } },
       { n: 'hood+face2', col: 'mid', off: [-1, 0], sub: [['b', 'd']], meter: '000' },
       { n: 'eyes 2', col: 'dim', off: [-1, 0] }] },

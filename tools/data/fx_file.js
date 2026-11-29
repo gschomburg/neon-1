@@ -17,8 +17,9 @@
   // Where an effect shows, for the tab's "show" buttons: a cutscene frame, d0g's card / death screen, the mold glitch.
   const DISC_CITY = { label: 'DISC: the laundromat', scene: 'disc', frame: 1 }, DISC_POPS = { label: 'DISC: POPS', scene: 'disc', frame: 3 };
   const DISC_HEAD = { label: 'DISC: POPS up close', scene: 'disc', frame: 6 }, DISC_SLOT = { label: 'DISC: the slot', scene: 'disc', frame: 5 };
-  const DISC_D0G = { label: 'DISC: d0g\'s logo', scene: 'disc', frame: 10 }, PROD_ROOM = { label: 'PRODIGAL: the room', scene: 'prodigal', frame: 4 };
-  const PROD_EYES = { label: 'PRODIGAL: the eyes', scene: 'prodigal', frame: 9 }, GATE = { label: 'GATE', scene: 'gate', frame: 1 };
+  const DISC_D0G = { label: 'DISC: d0g\'s logo', scene: 'disc', frame: 10 }, PROD_ROOM = { label: 'PRODIGAL: the slab', scene: 'prodigal', frame: 8 };
+  const PROD_SLAB = PROD_ROOM, PROD_FIGHT = { label: 'PRODIGAL: G0D fights the upload', scene: 'prodigal', frame: 15 }, PROD_END = { label: 'PRODIGAL: the mold going', scene: 'prodigal', frame: 29 };
+  const PROD_EYES = { label: 'PRODIGAL: the eyes', scene: 'prodigal', frame: 17 }, GATE = { label: 'GATE', scene: 'gate', frame: 1 };
   const CODEX = { label: 'the codex', codex: true }, MOLDWIPE = { label: 'a transition (at the G0D tab\'s mold level)', moldwipe: true };
   const TITLE = { label: 'the title screen', title: true }, EYEWIPE = { label: 'a transition (at the G0D tab\'s eyes level)', eyewipe: true };
   const CARD = { label: 'd0g\'s rival card', card: 'd0g' }, DEATH = { label: 'd0g\'s death screen', death: 'd0g' }, MOLD = { label: 'mold glitch (G0D)', g0d: 'glitch' };
@@ -81,6 +82,12 @@
     { key: 'progress', title: 'PROGRESS', show: [DISC_SLOT],
       note: 'marks light up top to bottom over `ms`: the head cycles `head` (headMs), then all of them `done` (doneMs).',
       fields: [f('col', 'col', 'color'), f('at', 'ms', 'starts at'), f('ms', 'ms', 'takes'), f('head', 'chars', 'head'), f('headMs', 'ms', 'head step'), f('headCol', 'col', 'head color'), f('done', 'chars', 'done'), f('doneMs', 'ms', 'done step')] },
+    { key: 'pulse', title: 'PULSE', show: [PROD_SLAB, PROD_FIGHT],
+      note: 'lights running along a layer\'s wires (its `wires` marks), into a point or out of it: each run of wire counts its cells from its end nearest the point. A pulse is `len` cells long, one every `gap` cells, moving `speed` cells a second, in col, with a glow of `alpha` behind it. A layer gives pulse: { to: [x, y], dir: \'in\' or \'out\' } and anything it wants different (or a list of them, at once).',
+      fields: [f('col', 'col', 'color'), f('speed', 'num', 'speed'), f('gap', 'cells', 'every'), f('len', 'cells', 'length'), f('alpha', 'share', 'glow'), f('wires', 'chars', 'wires')] },
+    { key: 'decay', title: 'DECAY', show: [PROD_END],
+      note: 'a layer going away (a layer\'s fade: 0-1 of it gone; the mold off b0y): each mark thins down `set` (thick to thin, then gone) over the last `band` of its life, churning a step every `ms`, and dims `dim` of the way to the background. `churn` of the whole marks churn too, so it\'s never still.',
+      fields: [f('set', 'chars', 'thick to thin'), f('band', 'share', 'thins over'), f('ms', 'ms', 'churn every'), f('churn', 'share', 'whole marks churn'), f('dim', 'share', 'dims')] },
     { key: 'decrypt', title: 'DECRYPT', show: [CODEX],
       note: 'text as ciphertext (the codex\'s unfound entries): letters are `set` characters, re-rolled every `idleMs` at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows through; a newly found one decodes over `dur`.',
       fields: [f('set', 'chars', 'cipher'), f('idleMs', 'ms', 'churn at rest'), f('ms', 'ms', 'churn decoding'), f('dur', 'ms', 'decode takes'), f('hint', 'share', 'shows through, all found')] },

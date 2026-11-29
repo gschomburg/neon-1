@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.04']);
+NEON_FILES.push(['engine/fx.js', 'v16.05']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -329,7 +329,59 @@ const FX = (() => {
   // other numbers, so they stay where they are (swapping one would change a look): h01 (engine/corpkit.js), hash2
   // (engine/effects.js, the wipes), hh (engine/bench.js), decodeDelay (engine/scene.js).
   const hs = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-  return { hs, hash, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+
+  // ---------- PULSE: lights running along wires, into a point or out of it (PRODIGAL's wires, Greg 2026-11-29) ----------
+  // src: { x, y, rows } (a layer: its wires are the marks in FX_LOOKS.pulse.wires). Each run of wire (marks touching,
+  // diagonals too) counts its cells from its end nearest `to`; the pulses run along that count. A train: the look's
+  // settings with a place's own over them, plus to: [x, y] and dir: 'in' | 'out'. pulseAt: the brightest train on a
+  // cell, { f: 0-1 (its head the brightest), col, alpha }, or null.
+  const pulsePreps = new WeakMap();
+  function pulseDist(src, to, wires) {
+    const byTo = pulsePreps.get(src) || new Map(); pulsePreps.set(src, byTo);
+    const tk = to + '|' + wires; if (byTo.has(tk)) return byTo.get(tk);
+    const wire = new Map(), key = (x, y) => x + ',' + y;
+    src.rows.forEach((row, r) => [...row].forEach((ch, c) => { if (wires.includes(ch)) wire.set(key(src.x + c, src.y + r), [src.x + c, src.y + r]); }));
+    const dist = new Map(), near = ([x, y]) => [-1, 0, 1].flatMap(j => [-1, 0, 1].map(i => key(x + i, y + j))).filter(k => wire.has(k));
+    for (const [k0] of wire) {
+      if (dist.has(k0)) continue;
+      const run = [k0], seen = new Set([k0]);
+      for (let i = 0; i < run.length; i++) for (const n of near(wire.get(run[i]))) if (!seen.has(n)) { seen.add(n); run.push(n); }
+      const d2 = k => { const [x, y] = wire.get(k); return Math.hypot(x - to[0], (y - to[1]) * 2); };
+      const q = [run.reduce((a, b) => d2(b) < d2(a) ? b : a)];
+      dist.set(q[0], 0);
+      for (let i = 0; i < q.length; i++) for (const n of near(wire.get(q[i]))) if (!dist.has(n)) { dist.set(n, dist.get(q[i]) + 1); q.push(n); }
+    }
+    byTo.set(tk, dist);
+    return dist;
+  }
+  const pulseTrains = p => (Array.isArray(p) ? p : [p]).filter(Boolean).map(t => look('pulse', t));
+  function pulseAt(trains, src, x, y, now) {
+    let best = null;
+    for (const P of trains) {
+      if (!P.to) continue;
+      const d = pulseDist(src, P.to, P.wires).get(x + ',' + y); if (d == null) continue;
+      const run = P.speed * now / 1000, q = (((P.dir === 'out' ? d - run : d + run) % P.gap) + P.gap) % P.gap;
+      if (q >= P.len) continue;
+      const f = P.dir === 'out' ? (q + 1) / P.len : 1 - q / P.len;
+      if (!best || f > best.f) best = { f, col: col(P.col), alpha: P.alpha };
+    }
+    return best;
+  }
+  // ---------- DECAY: a layer going away, its marks thinning down like the weaker mold (the mold off b0y) ----------
+  // fade: 0-1 of it gone. A mark has its own moment (a hash); over the last `band` before it, it steps down `set`
+  // (thick to thin), churning a step every `ms`, and dims toward the background. `churn` of the whole marks churn too,
+  // so it's never still. Changes cell (ch, ink); false: it's gone.
+  function decay(cell, fade, now, D = FX_LOOKS.decay, bgCol = C.bg) {
+    const life = (hash(cell.X, cell.Y, 41) * (1 - D.band) + D.band - fade) / D.band;   // (all whole at fade 0, all gone at 1)
+    if (life <= 0) return false;
+    const jit = hash(cell.X, cell.Y, step(now, D.ms) + 9), n = D.set.length;
+    if (life < 1) {
+      const i = Math.min(n - 1, Math.max(0, Math.floor((1 - life) * n) + (jit < 0.3 ? 1 : jit > 0.8 ? -1 : 0)));
+      cell.ch = D.set[i]; cell.ink = mixHex(cell.ink, bgCol, (1 - life) * D.dim);
+    } else if (jit < D.churn) cell.ch = D.set[Math.floor(hash(cell.X, cell.Y, step(now, D.ms)) * Math.min(3, n))];
+    return true;
+  }
+  return { hs, hash, pulseTrains, pulseAt, decay, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

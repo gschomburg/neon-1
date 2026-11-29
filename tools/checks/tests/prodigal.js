@@ -17,7 +17,12 @@ module.exports = { name: 'prodigal', body: `
   show('floor 1, start', s0); show('floor 1, walking', s1); show('floor 1, done', s2);
   check(s0.some(l => /:P/.test(l)) && !has(s0, '▼'), 'floor 1: POPS in, the stairs still in the dark');
   check(has(s2, '¢') && cam && cam.dies, 'floor 1: the CAM seen, and it dies');
-  check(onFloor(s1, 'P') && !onFloor(s2, 'P') && !onFloor(s2, '@') && has(s2, '▼'), 'floor 1: they took the stairs');
+  check(onFloor(s1, 'P') && onFloor(s2, 'P') && onFloor(s2, '@'), 'floor 1: done, they wait by the stairs');
+  // till the next floor comes up: then they've gone down (floorDraw's gone)
+  { const ly = frames[fl[0]].pic.layers[0], src = SCENE_ART.prodigal.layers['trace v2'], marks = [];
+    const kit = gone => { marks.length = 0; floorDraw({ ly, src, t: Infinity, now: 0, put: (x, y, ch) => marks.push(ch), bg: () => {}, rowY: y => y, inView: () => true, x0: 0, r0: 0, r1: 99, taken: new Set(), col: 'accent', gone }); return marks.join(''); };
+    check(/P/.test(kit(false)) && /@/.test(kit(false)), 'floor 1: they wait on the stairs');
+    check(!/[P@]/.test(kit(true)), 'floor 1: the next floor up, they are gone'); }
   check(floorMs(frames[fl[0]].pic.layers[0], SCENE_ART.prodigal.layers['trace v2']) > 3000, 'floor 1: the walk takes its time');
   show('floor 2, done', at(fl[1], 60000));
   const f3 = at(fl[2], 60000); show('floor 3, done', f3);
@@ -31,6 +36,8 @@ module.exports = { name: 'prodigal', body: `
   show('face, before the upload', u0); show('face, uploading', u1);
   check(has(u1, 'uploading') && has(u1, String(Math.round(uploadFill(0.2) * 100)).padStart(3, '0')), 'the 000 counts the upload');
   // the lines after it take its text's place; the mold goes by the end
+  const mid = frames.findIndex(f => f.look && f.look.mmold && f.look.mmold.fade >= 0.5);
+  show('the mold going (fade ' + frames[mid].look.mmold.fade + ')', at(mid, 60000));
   const last = frames.length - 1, e = at(last, 60000); show('the end', e);
   check(!has(e, 'restore routines') && has(e, 'knows your face'), 'the last line in the pinned slot');
   check(has(e, '(o)') || has(e, '(@)'), 'the face still up at the end');
