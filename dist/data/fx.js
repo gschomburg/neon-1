@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.05']);
+NEON_FILES.push(['data/fx.js', 'v16.06']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -70,6 +70,20 @@ const FX_LOOKS = {
   // thin, then gone) over the last `band` of its life, churning a step every `ms`, and dims `dim` of the way to the
   // background. `churn` of the whole marks churn too, so it's never still.
   decay: { set: '%&#*;:,.', band: 0.35, ms: 260, churn: 0.12, dim: 0.5 },
+  // SCRAMBLE: marks as noise made from a word (a seed), new every step (SNEAKERNET's ECHO: the floor you haven't seen,
+  // as the seed's letters, new each turn). `digits` of them are digits, `lower` lower case. ECHO draws them `mix` of
+  // the way from mid to accent, walls and halls at `strong`, floors at `faint`.
+  scramble: { digits: 0.25, lower: 0.5, mix: 0.4, strong: 0.6, faint: 0.13 },
+  // SWEEP: a band across an area, showing what's under it (SNEAKERNET's LOADING: a new floor wipes in whole, then
+  // out). It fills in from the left over `fill` of the time, holds for `hold`, then clears from the left. How long it
+  // takes is the place's own (LOADING's ms).
+  sweep: { fill: 0.35, hold: 0.35 },
+  // BOOM: marks (ch) flying out from a cell over `ms`, `spread` cells farther by the end, in col, then col2 from
+  // `turn` of the way (SNEAKERNET's CHARGE and MINE).
+  boom: { ms: 500, spread: 1, ch: '*', col: 'money', col2: 'danger', turn: 0.5 },
+  // BREATHE: a 0-1 wave, out and back, once a `period` (SNEAKERNET's training boxes grow and fade on it; THE LOADOUT's
+  // title shines on its own, slower one).
+  breathe: { period: 1634 },
   // DECRYPT: text as ciphertext (the codex's unfound entries): letters are `set` characters, re-rolled every `idleMs`
   // at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows
   // through; a newly found one decodes over `dur`.

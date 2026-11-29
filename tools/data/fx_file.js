@@ -23,6 +23,9 @@
   const CODEX = { label: 'the codex', codex: true }, MOLDWIPE = { label: 'a transition (at the G0D tab\'s mold level)', moldwipe: true };
   const TITLE = { label: 'the title screen', title: true }, EYEWIPE = { label: 'a transition (at the G0D tab\'s eyes level)', eyewipe: true };
   const CARD = { label: 'd0g\'s rival card', card: 'd0g' }, DEATH = { label: 'd0g\'s death screen', death: 'd0g' }, MOLD = { label: 'mold glitch (G0D)', g0d: 'glitch' };
+  // SNEAKERNET's shows (engine/editor.js fxsnk): a run with an augment on, a boom by you, the training
+  const SNK_ECHO = { label: 'SNEAKERNET: ECHO', snk: 'echo' }, SNK_LOADING = { label: 'SNEAKERNET: LOADING', snk: 'loading' };
+  const SNK_BOOM = { label: 'SNEAKERNET: a boom', snk: 'boom' }, SNK_TRAINING = { label: 'SNEAKERNET: the training', snk: 'training' };
   const f = (k, kind, label, extra) => Object.assign({ k, kind, label }, extra || {});
   const LOOKS = [
     { key: 'reveal', title: 'DRAWING IN', show: [DISC_CITY, PROD_ROOM],
@@ -88,6 +91,19 @@
     { key: 'decay', title: 'DECAY', show: [PROD_END],
       note: 'a layer going away (a layer\'s fade: 0-1 of it gone; the mold off b0y): each mark thins down `set` (thick to thin, then gone) over the last `band` of its life, churning a step every `ms`, and dims `dim` of the way to the background. `churn` of the whole marks churn too, so it\'s never still.',
       fields: [f('set', 'chars', 'thick to thin'), f('band', 'share', 'thins over'), f('ms', 'ms', 'churn every'), f('churn', 'share', 'whole marks churn'), f('dim', 'share', 'dims')] },
+    // SNEAKERNET's (its effects pass, step 1, 2026-11-29): it reaches them through its host, GAME.FX
+    { key: 'scramble', title: 'SCRAMBLE', show: [SNK_ECHO],
+      note: 'marks as noise made from a word (a seed), new every step (SNEAKERNET\'s ECHO: the floor you haven\'t seen, as the seed\'s letters, new each turn). `digits` of them are digits, `lower` lower case. ECHO draws them `mix` of the way from mid to accent, walls and halls at `strong`, floors at `faint`.',
+      fields: [f('digits', 'share', 'digits'), f('lower', 'share', 'lower case'), f('mix', 'share', 'toward accent'), f('strong', 'share', 'walls'), f('faint', 'share', 'floors')] },
+    { key: 'sweep', title: 'SWEEP', show: [SNK_LOADING],
+      note: 'a band across an area, showing what\'s under it (SNEAKERNET\'s LOADING: a new floor wipes in whole, then out). It fills in from the left over `fill` of the time, holds for `hold`, then clears from the left. How long it takes is the place\'s own (LOADING\'s ms).',
+      fields: [f('fill', 'share', 'fills over'), f('hold', 'share', 'holds for')] },
+    { key: 'boom', title: 'BOOM', show: [SNK_BOOM],
+      note: 'marks (ch) flying out from a cell over `ms`, `spread` cells farther by the end, in col, then col2 from `turn` of the way (SNEAKERNET\'s CHARGE and MINE).',
+      fields: [f('ms', 'ms', 'takes'), f('spread', 'cells', 'spreads'), f('ch', 'chars', 'mark'), f('col', 'col', 'color'), f('col2', 'col', 'then'), f('turn', 'share', 'turns at')] },
+    { key: 'breathe', title: 'BREATHE', show: [SNK_TRAINING],
+      note: 'a 0-1 wave, out and back, once a `period` (SNEAKERNET\'s training boxes grow and fade on it; THE LOADOUT\'s title shines on its own, slower one).',
+      fields: [f('period', 'ms', 'period')] },
     { key: 'decrypt', title: 'DECRYPT', show: [CODEX],
       note: 'text as ciphertext (the codex\'s unfound entries): letters are `set` characters, re-rolled every `idleMs` at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows through; a newly found one decodes over `dur`.',
       fields: [f('set', 'chars', 'cipher'), f('idleMs', 'ms', 'churn at rest'), f('ms', 'ms', 'churn decoding'), f('dur', 'ms', 'decode takes'), f('hint', 'share', 'shows through, all found')] },

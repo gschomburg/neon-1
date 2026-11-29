@@ -1,14 +1,15 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.05']);
+NEON_FILES.push(['engine/effects.js', 'v16.06']);
 
 // ---------------- Effects ----------------
 const parts = [];
-const shakeFx = { amp: 0, t0: 0, dur: 1 };
+const shakeFx = { amp: 0, t0: 0, dur: 1, style: null };
 const flashFx = { col: '#fff', a: 0, t0: 0, dur: 1 };
 const rand = (a, b) => a + Math.random() * (b - a);
 
-function shake(amp, dur = 0.35) { if (reduced()) return; Object.assign(shakeFx, { amp: amp * L.fs / 16, t0: performance.now(), dur }); }
+// style 'no': side to side, a head shaking no (SNEAKERNET's DENY, through its host); else a jitter every way
+function shake(amp, dur = 0.35, style = null) { if (reduced()) return; Object.assign(shakeFx, { amp: amp * L.fs / 16, t0: performance.now(), dur, style }); }
 function flash(col, a, dur = 0.3) { if (reduced()) return; Object.assign(flashFx, { col, a, t0: performance.now(), dur }); }
 
 // Current on-screen characters (without transitions), as pixel positions.

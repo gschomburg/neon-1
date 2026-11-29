@@ -88,6 +88,7 @@
     const s = L.show[+b.dataset.show];
     if (s.scene) toGame({ type: 'test', act: 'fxscene', key: s.scene, frame: s.frame });
     else if (s.codex) toGame({ type: 'test', act: 'fxcodex' });
+    else if (s.snk) toGame({ type: 'test', act: 'fxsnk', key: s.snk });   // (SNEAKERNET's effects: engine/editor.js fxsnk)
     else if (s.moldwipe) toGame({ type: 'test', act: 'moldwipe' });
     else if (s.eyewipe) toGame({ type: 'test', act: 'eyewipe' });
     else if (s.title) toGame({ type: 'test', act: 'fxtitle' });

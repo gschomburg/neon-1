@@ -110,3 +110,15 @@ These are cutscene layer options, in engine/scene_floor.js and engine/quests.js 
 - `sub: [[from, to, share]]`, `meter: '000'` (the upload's percent, then glitchy digits), `fade` (the DECAY effect: 0-1 of it gone, each mark thinning down the set first; at 0 it just churns).
 - `pic.pin`: the pic stays put. The frames after it take its text's place, one at a time, and each frame's `look: { layer: settings }` changes its layers. A `fade` in a look eases in.
 - `upload.at`: the bar sits inside the pic, on that canvas row.
+
+## SNEAKERNET's effects, in the library (v16.06)
+
+**Decided (Greg, 2026-11-29):** SNEAKERNET's effects pass starts by moving what it already has into the library, so the library works with it. Fog of war and the CAM stay in SNEAKERNET: they're its rules. The survey: docs/notes/2026-11-29-sneakernet-effects-survey.md.
+
+- SNEAKERNET reaches the library through its host, as `GAME.FX` (it doesn't touch the game's globals). Its Node build gets the same FX.
+- **SCRAMBLE** (`FX.scramble(word, x, y, step)`): ECHO's walls, the seed's letters made new each turn.
+- **SWEEP** (`FX.sweepOn(k, x, w)`): LOADING's wipe across the floor.
+- **BOOM** (`FX.boom(t, put, ink)`): a CHARGE's or a MINE's marks flying out. `ink` maps a palette name to a color, so a place with its own palette draws it in that palette.
+- **BREATHE** (`FX.breathe(now, period)`): the training's boxes, THE LOADOUT's title.
+- The shake isn't in the library (it's pixels: engine/effects.js). DENY uses the game's `shake()` through `host.shake`, with a new `'no'` style (side to side).
+- Each card on the FX tab has a show button that opens SNEAKERNET with it (engine/editor.js `fxsnk`).

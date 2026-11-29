@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.05']);
+NEON_FILES.push(['engine/render.js', 'v16.06']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -67,7 +67,8 @@ function render(now) {
   const sk = (now - shakeFx.t0) / 1000;
   if (sk < shakeFx.dur) {
     const a = shakeFx.amp * (1 - sk / shakeFx.dur);
-    g.translate(rand(-a, a), rand(-a, a));
+    if (shakeFx.style === 'no') g.translate(Math.sin(sk * 1000 / 22) * a, 0);   // (side to side: engine/effects.js shake)
+    else g.translate(rand(-a, a), rand(-a, a));
   }
   st.flipNow = flipNow();
   if (st.flipNow) { g.translate(W, H); g.rotate(Math.PI); }   // UPSIDE

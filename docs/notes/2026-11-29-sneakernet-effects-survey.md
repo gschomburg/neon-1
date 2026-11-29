@@ -37,6 +37,12 @@ Almost everything is in `dist/sneakernet/sneakernet.js` `drawFrame`. Most of it 
 | Trail, locked doors, CAPTCHA, PRESSURE TILEs, beams | Fixed glyphs and colors | **Leave it.** |
 | THE DRUM | Its own 3D turn and a fading buy message | **Leave it.** A screen of its own. |
 
+## Done (v16.06, 2026-11-29)
+
+**Decided (Greg, 2026-11-29):** go with this. Fog of war and the CAM stay in SNEAKERNET.
+
+Steps 1 and 2 are in. The shake goes through the host (`host.shake`, the game's `shake()` with a new side-to-side style, `'no'`). SCRAMBLE, SWEEP, BOOM and BREATHE are in engine/fx.js and data/fx.js, with cards on the FX tab; their show buttons open SNEAKERNET with that augment on (engine/editor.js `fxsnk`). SNEAKERNET calls them as `GAME.FX.*`. Check: tools/checks/tests/snk_fx.js.
+
 ## What I'd do first
 
 1. **Use what the game has:** the shake goes through the host (the game's `shake()`), with SNEAKERNET's own as the no-host fallback.

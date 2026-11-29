@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.05']);
+NEON_FILES.push(['engine/editor.js', 'v16.06']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -389,6 +389,18 @@ if (EDITOR) {
       if (!QUEST_SCENES[m.key] || !QUEST_SCENES[m.key][m.frame]) throw new Error('no such scene frame');
       fxShowOff(); playScene(m.key);
       Object.assign(st.qScene, { i: m.frame, t0: performance.now(), fxLoop: true });
+    },
+    // SNEAKERNET's effects (the FX tab's show, tools/data/fx_file.js SNK_*): a run with ECHO or LOADING on, a boom
+    // by you, or the training (its boxes breathe). Leave it from the game's menu.
+    fxsnk: m => {
+      fxShowOff();
+      if (m.key === 'training') { snkOpen('TRAINING'); return; }
+      if (!st.snk) snkOpen();
+      const D = window.__demo; if (!D || !D.S) throw new Error('SNEAKERNET did not start');
+      if (D.screen === 'loadout') D.pickLoadout();   // (a new run opens on THE LOADOUT: past it, onto the floor)
+      if (m.key === 'echo') D.givePassives(['NPM']);
+      else if (m.key === 'loading') { D.givePassives(['NPW']); D.replayLoad(); }
+      else if (m.key === 'boom') D.boom(D.S.x + 3, D.S.y);
     },
     // the mold slider (the G0D tab): how much mold the transitions and the mold glitch carry; null = off
     moldlvl: m => { st.moldDev = m.m == null ? null : clamp(+m.m, 0, 1); },

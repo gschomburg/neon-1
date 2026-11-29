@@ -4,7 +4,7 @@
 // now: FX.pulseAt in engine/fx.js, the look in data/fx.js.)
 // Needs engine/core.js (C, mixHex), engine/fx.js, engine/hackers.js (hkInk), engine/g0d.js (G0D_COLS) at draw time.
 'use strict';
-NEON_FILES.push(['engine/scene_floor.js', 'v16.05']);
+NEON_FILES.push(['engine/scene_floor.js', 'v16.06']);
 
 // ---------- FLOOR ----------
 // layer.floor = { pops: [[x, y], ...] waypoints (canvas cells; straight runs between them, diagonals allowed), you:

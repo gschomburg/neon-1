@@ -8,7 +8,7 @@
 // ownedSkills, tools (the ones you can take), custom ({ p: [aug, aug], g: [tool, tool] }), kit (the one you had), go(kit:
 // a kit's key or 'CUSTOM'), back, rep. Loads after drum.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/loadout.js', 'v16.05']);
+NEON_FILES.push(['sneakernet/loadout.js', 'v16.06']);
 var SNK = window.SNK = window.SNK || {};
 
 // each kit's line on its tab (by its key: sneakernet/data/chips.js NK1-NK5)
@@ -23,6 +23,7 @@ SNK.KIT_ABOUT = {
 SNK.CUSTOM_ICON = ['.-.', '(+)', "'-'"];   // (CUSTOM's tab: build your own)
 
 SNK.makeLoadout = (env) => {
+  const LOADOUT_SHINE = 2639;   // (ms: how often its title shines, on the game's BREATHE wave: env.breathe)
   const P = SNK.TREE_PAL, W = 36, CARD_Y = 28, SEP = '- '.repeat(18).trim(), TCOL = SNK.TREE_COLS.map(k => P[k]), wrap = SNK.wrap;
   const TREES = env.TREES, NT = TREES.length;
   const treeOf = id => env.NODES[id] ? TREES.indexOf(env.NODES[id].tree) : -1;
@@ -98,7 +99,7 @@ SNK.makeLoadout = (env) => {
     });
     // the big button, as the game's (+===+, |, the label pulsing slowly, a line under it). Not JACK IN: you're jacked in
     // already; this goes a level deeper, into OFFICEVERSE.
-    { const s = 'O F F I C E V E R S E', w = s.length + 8, x = Math.floor((W - w) / 2), col = P.accent, lcol = (Math.sin(now / 420) + 1) / 2 > 0.85 ? P.bright : col;
+    { const s = 'O F F I C E V E R S E', w = s.length + 8, x = Math.floor((W - w) / 2), col = P.accent, lcol = env.breathe(now, LOADOUT_SHINE) > 0.85 ? P.bright : col;
       put(x, 22, '+' + '='.repeat(w - 2) + '+', col, true); put(x, 25, '+' + '='.repeat(w - 2) + '+', col, true);
       for (const y of [23, 24]) { put(x, y, '|', col, true); put(x + w - 1, y, '|', col, true); }
       put(x + Math.floor((w - s.length) / 2), 23, s, lcol, true); { const sub = '- dive in -'; put(x + Math.floor((w - sub.length) / 2), 24, sub, P.mid); }

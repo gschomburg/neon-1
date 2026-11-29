@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.05']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.06']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -234,7 +234,7 @@ const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S
 const tutPulse = () => !!(S && S.tut && !S.over && S.tut.said && tutBeat() && tutBeat().hl && !S.popup);
 function tutBoxes(f) {
   const b = tutBeat(); if (!b || !S.tut.said || !b.hl || (b.floor != null && b.floor !== S.fi)) return;
-  const k = (Math.sin(performance.now() / 260) + 1) / 2, pad = 1 + k * L.cw * 0.35;   // (0..1: out and bright, in and faint)
+  const k = GAME.FX.breathe(performance.now()), pad = 1 + k * L.cw * 0.35;   // (0..1: out and bright, in and faint: the game's BREATHE, engine/fx.js)
   const box1 = (x, y, w, h) => { g.strokeStyle = rgba(C.money, 0.35 + 0.65 * k); g.lineWidth = 2; g.strokeRect(L.ox + x * L.cw + 1 - pad, L.oy + y * L.ch + 1 - pad, w * L.cw - 2 + pad * 2, h * L.ch - 2 + pad * 2); };
   for (const t of b.hl(f)) {
     if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) box1(x, MAP_Y + y, 1, 1); }
@@ -1063,10 +1063,11 @@ function hurt(text) {
 let flashT = -1e9;   // (the last hit: long ago)
 // DENY (Greg, 2026-11-25, the training): something you tried isn't allowed. The screen (or a popup's box) shakes, the
 // message line flashes red, and it says why. For the demo's training; the game will use its error lines its own way.
-const SHAKE_MS = 300;
+const SHAKE_MS = 300, SHAKE_CELLS = 0.6;   // (how long, and how far: drawFrame's own, or the game's shake through the host)
 let shakeT = -1e9;
 function deny(text) {
-  shakeT = flashT = performance.now(); if (text) say(text, C.danger);
+  flashT = performance.now(); if (text) say(text, C.danger);
+  if (GAME.shake) GAME.shake(SHAKE_CELLS, SHAKE_MS, 'no'); else shakeT = flashT;   // (in the game: the game's shake, side to side; on its own, its own)
   CO.nudge = performance.now();   // (DIALUP's callout shakes too: the game's T.nudge)
   if (GAME.sound) GAME.sound('deny');   // (in the game: its deny)
   draw();
@@ -1628,7 +1629,7 @@ let SCREEN = null, SCR = null, SG = null;
 const screenEnv = () => ({
   put: (x, y, s, col, bold) => put(x, y, s, col, bold),
   fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
-  TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS,
+  TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS, breathe: GAME.FX.breathe,   // (the game's BREATHE: THE LOADOUT's title)
   owns, canBuy, buy: buyNode, rep: () => GAME.rep ? GAME.rep.have() : TREE.rep,
   ownedAugs, ownedSkills, tools: customTools, custom, itemDesc: it => itemDesc(it),
   sound: ok => { if (GAME.sound) GAME.sound(ok ? 'buy' : 'deny'); },
@@ -1688,14 +1689,11 @@ function armTap(id, fn, it) {
 const rule = y => put(0, y, '- '.repeat(18).trimEnd(), C.dim);
 // ECHO (NPM; Greg, 2026-11-26): what an unseen cell shows as. The run's seed, repeated along the rows (a step on each
 // row down), in upper and lower case; each turn about 1 in 4 of them scrambles to a digit. In a duct too.
-function echoGlyph(x, y) {
-  const s = String(S.seed || 'ECHO').replace(/[^A-Za-z0-9]/g, '') || 'ECHO', h = hashStr(x + ',' + y + ':' + S.turn);
-  const ch = (h & 7) < 2 ? String((h >>> 3) % 10) : s[(x + y * 3) % s.length];
-  return (h >>> 8) & 1 ? ch.toLowerCase() : ch.toUpperCase();
-}
+// (the game's SCRAMBLE effect, engine/fx.js; its settings, data/fx.js scramble, are on the neon editor's FX tab)
+const echoGlyph = (x, y) => GAME.FX.scramble(S.seed, x, y, S.turn);
 // its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter. Tinted toward the accent
 // (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep idea waits for the effects pass.
-const echoCol = (f, x, y, c) => rgba(mixHex(C.mid, C.accent, 0.4), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? 0.6 : 0.13);
+const echoCol = (f, x, y, c) => { const E = GAME.FX.look('scramble'); return rgba(mixHex(C.mid, C.accent, E.mix), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? E.strong : E.faint); };
 
 // LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,
 // up to the wipe's edge, for the draw only (drawFrame)
@@ -1717,8 +1715,8 @@ function draw() {
   if (S.floorKey !== fk) { S.floorKey = fk; S.loadT = now; }
   const it = pass('NPW'), k = it && !S.inDuct && S.vis ? (now - (S.loadT || 0)) / it.ms : 1;
   if (k >= 1) return drawFrame();
-  const keep = S.vis, edge = k < 0.35 ? k / 0.35 : k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3, cut = Math.round(edge * MW);
-  S.vis = keep.map((row, y) => row.map((v, x) => v || (k < 0.7 ? x < cut : x >= MW - cut)));
+  const keep = S.vis;   // (the game's SWEEP effect, engine/fx.js: in from the left, a hold, out from the left)
+  S.vis = keep.map((row, y) => row.map((v, x) => v || GAME.FX.sweepOn(k, x, MW)));
   try { drawFrame(); } finally { S.vis = keep; }
   requestAnimationFrame(draw);
 }
@@ -1728,7 +1726,7 @@ function drawFrame() {
   hits = [];
   g.fillStyle = C.bg; g.fillRect(0, 0, innerWidth, innerHeight);
   // (DENY: the whole screen shakes side to side, dying away over SHAKE_MS)
-  const shk = now - shakeT < SHAKE_MS && !(GAME.reduced && GAME.reduced()) ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * 0.6 : 0;
+  const shk = now - shakeT < SHAKE_MS && !(GAME.reduced && GAME.reduced()) ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * SHAKE_CELLS : 0;   // (the same as the game's 'no' shake, engine/render.js: change both together)
   g.save(); g.translate(shk, 0);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const f = F();
@@ -1871,7 +1869,7 @@ function drawFrame() {
   // (unseen: a CLOAK or a FADE, or STILL in the dark: the @ goes grey, an outline of you)
   const hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait);
   put(ax, MAP_Y + ay, '@', hid ? C.mid : C.bg, false, red ? C.danger : at(f, S.x, S.y) === 'X' && !S.inDuct ? C.money : hid ? rgba(C.mid, 0.25) : S.inDuct ? C.rare : S.uniform > 0 ? C.money : C.accent);
-  for (const b of booms) { const k = (now - b.t) / 500; if (k < 1) for (const [dx, dy] of [[-2, 0], [2, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) put(b.x + Math.round(dx * (1 + k)), MAP_Y + b.y + Math.round(dy * (1 + k)), '*', k < 0.5 ? C.money : C.danger); }
+  for (const b of booms) GAME.FX.boom(now - b.t, (dx, dy, ch, col) => put(b.x + dx, MAP_Y + b.y + dy, ch, col), n => C[n] || n);   // (the game's BOOM effect, engine/fx.js, in this palette)
   if (S.info && S.info.x != null) { const px = L.ox + S.info.x * L.cw, py = L.oy + (MAP_Y + S.info.y) * L.ch; g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); }
   // PHONE RING: a # in each room you've seen, to tap
   if (S.ring) for (const o of phoneRooms(f)) { const [x, y] = phoneAt(f, o); put(x, MAP_Y + y, '#', C.bg, false, C.accent); }
@@ -1961,7 +1959,7 @@ function drawFrame() {
   boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
   g.restore();   // (the shake)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < 500) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
+  if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2528,5 +2526,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

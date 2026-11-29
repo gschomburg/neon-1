@@ -726,7 +726,7 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   - The crew as cursors; the pick of 2.
   - **On hold till Greg's tested (Greg, 2026-11-28):** the mods and chips (BACKDOOR, NO PROXY, CRASH) and the new
     feats (hide in a box, more).
-  - [ ] **Effects pass, step 1 (Greg, 2026-11-29): turn what it has into library effects first.** The survey and
+  - [x] **Effects pass, step 1 (Greg, 2026-11-29; done 2026-11-29, v16.06): turn what it has into library effects first.** The survey and
     the plan: docs/notes/2026-11-29-sneakernet-effects-survey.md (the shake through the host; SCRAMBLE, SWEEP, BOOM,
     BREATHE into engine/fx.js; fog of war and the cones stay as they are).
   - Its passes, above: the effects (the juice pass: the z's, ECHO's sweep, the DRILL, the LOADING SCREEN) and the

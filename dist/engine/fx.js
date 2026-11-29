@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.05']);
+NEON_FILES.push(['engine/fx.js', 'v16.06']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -381,7 +381,35 @@ const FX = (() => {
     } else if (jit < D.churn) cell.ch = D.set[Math.floor(hash(cell.X, cell.Y, step(now, D.ms)) * Math.min(3, n))];
     return true;
   }
-  return { hs, hash, pulseTrains, pulseAt, decay, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  // ---------- SNEAKERNET's effects, moved here (its effects pass, step 1: Greg 2026-11-29). It reaches them through its
+  // host as GAME.FX (it doesn't reach into the game's globals). docs/notes/2026-11-29-sneakernet-effects-survey.md ----------
+  // SCRAMBLE: marks as noise made from a word (a seed), new every step n (ECHO's walls: its turn). A mark for (x, y):
+  // one of the word's letters or, `digits` of the time, a digit; lower case `lower` of the time.
+  function scramble(word, x, y, n, S = FX_LOOKS.scramble) {
+    const w = String(word || 'ECHO').replace(/[^A-Za-z0-9]/g, '') || 'ECHO';
+    const ch = hash(x, y, n) < S.digits ? String(Math.floor(hash(x, y, n + 101) * 10)) : w[(x + y * 3) % w.length];
+    return hash(x, y, n + 202) < S.lower ? ch.toLowerCase() : ch.toUpperCase();
+  }
+  // SWEEP: a band across an area, showing what's under it (LOADING: a floor wiping in). k: 0-1 through it. It fills
+  // in from the left over `fill` of the time, holds for `hold`, then clears from the left. Is column x (of w) showing?
+  function sweepOn(k, x, w, S = FX_LOOKS.sweep) {
+    if (k < 0 || k >= 1) return false;
+    const b = S.fill + S.hold, edge = k < S.fill ? k / S.fill : k < b ? 1 : 1 - (k - b) / (1 - b), cut = Math.round(edge * w);
+    return k < b ? x < cut : x >= w - cut;
+  }
+  // BOOM: marks flying out from a cell (a CHARGE, a MINE). t: ms since it went off. put(dx, dy, ch, ink) for each mark
+  // (dx, dy: from the cell); false once it's over. ink(name): the palette's color (a place with its own palette gives
+  // its own).
+  const BOOM_DIRS = [[-2, 0], [2, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  function boom(t, put, ink = col, B = FX_LOOKS.boom) {
+    const k = t / B.ms; if (k < 0 || k >= 1) return false;
+    const far = 1 + k * B.spread, c = ink(k < B.turn ? B.col : B.col2);
+    for (const [dx, dy] of BOOM_DIRS) put(Math.round(dx * far), Math.round(dy * far), B.ch, c);
+    return true;
+  }
+  // BREATHE: a 0-1 wave, out and back, once a `period` (the training's boxes; THE LOADOUT's title gives its own period).
+  const breathe = (now, period = FX_LOOKS.breathe.period) => (Math.sin(now * 2 * Math.PI / period) + 1) / 2;
+  return { hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();
