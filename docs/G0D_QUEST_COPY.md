@@ -171,17 +171,35 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 
 ### Cutscene `prodigal`
 
-*POPS runs the serial off the DOGTAG. the trace bounces through five relays, then dives.*
+*POPS runs the serial off the DOGTAG. the trace bounces through three relays, then dives.*
 
 **POPS:** every time you beat d0g, i was able to inject some sniffer packets. now i can see where it comes from.
 
 **POPS:** it doesn't end in a corp. it ends under one. MEDIX. sub-basement three.
 
-**POPS:** i worked there, a long time ago. i patched people up.
+[ The first floor: POPS leads you in, the CAM by the stairs dies as he gets near. ]
 
-*you go down together. the lights are out. mold up the walls, and one screen still on in the dark.*
+*MEDIX, after hours. the lights are out. POPS goes first. he doesn't need them.*
 
-*d0g is there, slumped in front of it. cables run out of his arms and into the wall. thin. barely breathing.*
+**POPS:** i worked here, a long time ago. i patched people up.
+
+*the CAM over the stairs flickers and goes dark. POPS doesn't even look at it.*
+
+**POPS:** i looped it before we came. they're watching an empty room.
+
+[ One floor down. ]
+
+*one floor down. mold climbs the walls here. the air is warm. too warm.*
+
+**POPS:** this was the long-term ward. the ones nobody came back for.
+
+[ Sub-basement three, down to d0g. ]
+
+*sub-basement three. pipes sweat on the walls. the server racks down here are still running, in the dark.*
+
+[ d0g on his slab, red running in and out of him along the wires. ]
+
+*d0g is there, on a slab between the racks. cables run out of his arms and into the wall. thin. barely breathing.*
 
 **POPS:** kid. kid, it's me.
 
@@ -193,7 +211,7 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 
 **POPS:** i'll keep him breathing. i need you to run the restore protocols.
 
-[ DISC >> b0y: the upload bar. A tap starts it; the mold pushes it back twice. ]
+[ His face, held on screen for the rest of the scene. DISC >> b0y: the upload bar on his chest. A tap starts it; the mold pushes it back twice (blue in along the wires, red out). The mold on him fades from "...doc?" to "it's b0y." ]
 
 *you insert the DISC and begin the restore routines. the limp body seizes. something pushes back.*
 

@@ -26,7 +26,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.03']);
+NEON_FILES.push(['data/quests.js', 'v16.04']);
 
 const QUEST_INFO = {
   pops: {
@@ -243,6 +243,12 @@ const QUEST_SCENES = {
 //   { glitch: { where: true } } (the default mask), or where: { rect: [x, y, w, h] in the canvas's cells, density: 0.6,
 //   strength: 0.8, scale: 4, fade: 2000, ... }. tint = { col, amount, where }: the color pulls toward col there.
 //   mood (on any frame) = { levels, stages }: what the scene's music wanders between from that frame on (SCENE_MUSIC).
+//   (PRODIGAL's, 2026-11-29: docs/EFFECTS.md "Floors, pulses and pinned pics") floor = { pops, you, delay, down,
+//   shown, cam }: drawn as a SNEAKERNET floor, walked, with fog of war (engine/scene_floor.js); clip = [[x, y, w, h]]:
+//   only the marks in those rects; pulse = { to, col, dir, speed, gap, len, alpha } (or a list; or { upload: true,
+//   to, in, out }): lights along its wires; sub = [[from, to, share]]; meter = '000': the upload's percent; fade =
+//   0-1 of its marks gone. pic.pin: the pic stays put, the frames after it with no art take its text's place, and
+//   their look = { layer name: settings } changes its layers (a fade eases in). upload.at: the bar inside the pic.
   disc: [
     { title: ['SYSTEM FAILURE', 'step 3: SAFEHOUSE'], mood: { levels: [0], stages: 'A' } },
     // the laundromat first, then the city behind it, all flickering on in place; a beat; then the page pans down
@@ -293,45 +299,73 @@ const QUEST_SCENES = {
   // PRODIGAL (docs/QUESTS.md steps 6-7; rewritten with the user, 2026-11-06): beating d0g is how POPS finds him. MEDIX's
   // basement: b0y, empty, wired into the wall. The DISC is his backup: you upload it (the upload frame: a tap starts it,
   // the mold pushes back). d0g for a flash, in G0D's voice, then "doc". What got him (G0D, not by name), and he's b0y.
-  // Placeholder art: n_cutscene_02_prodigal.
-  // upload = { from, to }: a bar the mold has grown over; a tap fills it (engine/quests.js UPLOAD). Tap again to go on.
+  // Art: n_cutscene_02_prodig_v2al (Greg, 2026-11-29). The trace runs down three floors, drawn the SNEAKERNET way and
+  // walked (floor: engine/scene_floor.js; one save layer, split by clip), then d0g on his slab, then his face, pinned:
+  // the lines after it play under it, and their look changes it (the wires, his eyes, the mold going).
+  // upload = { from, to, at }: a bar the mold has grown over; a tap fills it (engine/quests.js UPLOAD); at: the canvas
+  // row it sits on inside the pic. Tap again to go on.
   prodigal: [
     { title: ['SYSTEM FAILURE', 'step 5: TRACE ROUTE'], mood: { levels: [0], stages: 'A' } },
-    { pic: { art: 'prodigal', rows: [0, 5], layers: [{ n: 'trace', col: 'accent', from: 'top', dur: 1600 }] },
-      text: 'POPS runs the serial off the DOGTAG. the trace bounces through five relays, then dives.' },
+    { pic: { art: 'prodigal', rows: [7, 11], layers: [{ n: 'trace v2', col: 'accent', from: 'top', dur: 1600, clip: [[0, 7, 36, 5]] }] },
+      text: 'POPS runs the serial off the DOGTAG. the trace bounces through three relays, then dives.' },
     { who: 'pops', text: 'every time you beat d0g, i was able to inject some sniffer packets. now i can see where it comes from.' },
     { who: 'pops', text: "it doesn't end in a corp. it ends under one. MEDIX. sub-basement three." },
-    { who: 'pops', text: 'i worked there, a long time ago. i patched people up.' },
-    { pic: { art: 'prodigal', rows: [8, 17], hold: 600, layers: [
+    // the first floor: in off the trace, POPS first; the CAM on the stairs dies as he gets near (he looped it)
+    { pic: { art: 'prodigal', rows: [12, 16], layers: [{ n: 'trace v2', col: 'accent', clip: [[0, 12, 36, 3], [7, 15, 29, 2]],
+      floor: { pops: [[5, 13], [13, 13], [14, 14], [26, 14]], down: true, shown: [[2, 12, 3, 2]], cam: { x: 32, y: 14, dir: [-1, 0], dies: [21, 14] } } }] },
+      text: "MEDIX, after hours. the lights are out. POPS goes first. he doesn't need them.", mood: { levels: [0, 1], stages: 'A' } },
+    { who: 'pops', text: 'i worked here, a long time ago. i patched people up.' },
+    { text: "the CAM over the stairs flickers and goes dark. POPS doesn't even look at it." },
+    { who: 'pops', text: "i looped it before we came. they're watching an empty room." },
+    { pic: { art: 'prodigal', rows: [15, 21], layers: [{ n: 'trace v2', col: 'accent', clip: [[0, 15, 13, 2], [0, 17, 36, 5]],
+      floor: { pops: [[8, 20], [9, 19], [28, 19]], down: true } }] },
+      text: "one floor down. mold climbs the walls here. the air is warm. too warm." },
+    { who: 'pops', text: 'this was the long-term ward. the ones nobody came back for.' },
+    { pic: { art: 'prodigal', rows: [22, 34], layers: [{ n: 'trace v2', col: 'accent',
+      floor: { pops: [[25, 24], [26, 25], [27, 26], [27, 27], [17, 27], [17, 31], [16, 32]], you: [[25, 24], [26, 25], [27, 26], [27, 27], [17, 27], [17, 31], [18, 32]] } }] },
+      text: 'sub-basement three. pipes sweat on the walls. the server racks down here are still running, in the dark.', mood: { levels: [1], stages: 'A' } },
+    // d0g on his slab: G0D's red running in and out of him along the wires
+    { pic: { art: 'prodigal', rows: [43, 56], hold: 600, layers: [
       { n: 'basement mold', col: '#9fc13a', from: 'bottom', flicker: true, at: 600 },
-      { n: 'basement', col: 'text', from: 'bottom', flicker: true, at: 0, lights: { ch: '>:/', col: 'accent', rate: 900, off: 0.3 } }] },
-      text: 'you go down together. the lights are out. mold up the walls, and one screen still on in the dark.', mood: { levels: [0, 1], stages: 'A' } },
-    { text: "d0g is there, slumped in front of it. cables run out of his arms and into the wall. thin. barely breathing." },
+      { n: 'basement wires', col: 'dim', from: 'bottom', at: 300, pulse: [{ to: [18, 49], col: 'danger', dir: 'in', speed: 5, gap: 10 }, { to: [18, 49], col: 'danger', dir: 'out', speed: 3, gap: 13, len: 2 }] },
+      { n: 'basement screens', col: 'text', flicker: true, at: 0, lights: { ch: '>:/_', col: 'accent', rate: 900, off: 0.3 } },
+      { n: 'dog', col: 'bright', at: 200, lights: { ch: '0', col: 'danger', rate: 700, off: 0.2, pulse: 1, period: 1600 } }] },
+      text: 'd0g is there, on a slab between the racks. cables run out of his arms and into the wall. thin. barely breathing.', mood: { levels: [0, 1], stages: 'A' } },
     { who: 'pops', text: "kid. kid, it's me." },
     { text: "nothing. POPS checks his pulse, his eyes, the cables. his hands remember what to do, even if he doesn't." },
     { who: 'pops', text: "he's breathing. but there's nobody home. it took all of him." },
     { who: 'pops', text: "...not all of him. the DISC. it was never a trail. it's him. a backup. he got it out before it took the rest.", mood: { levels: [1], stages: 'AB' } },
     { who: 'pops', text: "i'll keep him breathing. i need you to run the restore protocols." },
-    { upload: { from: 'DISC', to: 'b0y' }, text: 'you insert the DISC and begin the restore routines. the limp body seizes. something pushes back.', mood: { levels: [2], stages: 'B' } },
-    { pic: { art: 'prodigal', rows: [22, 29], layers: [{ n: 'hood', col: 'mid' }, { n: 'eyes', col: 'danger', at: 300, glitch: true }] },
+    // his face, pinned: the upload on his chest (blue in as it fills, red out as the mold pushes back; the 000 counts it)
+    { pic: { art: 'prodigal', rows: [64, 77], pin: true, layers: [
+      { n: 'mmold', col: '#9fc13a', off: [-1, 0], from: 'bottom', flicker: true },
+      { n: 'wires', col: 'dim', off: [-1, 0], pulse: { upload: true, to: [19, 69], in: { col: '#4aa8ff', dir: 'in', speed: 7 }, out: { col: 'danger', dir: 'out', speed: 9 } } },
+      { n: 'hood+face2', col: 'mid', off: [-1, 0], sub: [['b', 'd']], meter: '000' },
+      { n: 'eyes 2', col: 'dim', off: [-1, 0] }] },
+      upload: { from: 'DISC', to: 'b0y', at: 75 }, text: 'you insert the DISC and begin the restore routines. the limp body seizes. something pushes back.', mood: { levels: [2], stages: 'B' } },
+    { look: { 'eyes 2': { col: 'danger', glitch: { where: true } }, wires: { pulse: { to: [19, 69], col: 'danger', dir: 'out', speed: 8 } } },
       who: 'd0g', text: "no. this one is mine. you can't have hi-", mood: { levels: [2, 3], stages: 'BC' } },
     { who: 'pops', text: 'kid. look at me.' },
-    { text: 'the eyes in the hood flicker. something in there is fighting something else.' },
-    { pic: { art: 'prodigal', rows: [22, 29], layers: [{ n: 'hood', col: 'mid' }, { n: 'eyes', col: '#4aa8ff', at: 300, glitch: true, tics: { swap: [['o', '@']], col: 'danger' } }] },
+    { look: { 'eyes 2': { col: 'danger', glitch: false, tics: { swap: [['o', '@']], col: '#4aa8ff' } }, 'hood+face2': { sub: [['b', 'd', 0.7]] },
+      wires: { pulse: [{ to: [19, 69], col: 'danger', dir: 'out', speed: 8 }, { to: [19, 69], col: '#4aa8ff', dir: 'in', speed: 5, gap: 13 }] } },
+      text: 'the eyes in the hood flicker. something in there is fighting something else.' },
+    { look: { 'eyes 2': { col: '#4aa8ff', tics: { swap: [['o', '@']], col: 'danger' } }, 'hood+face2': { sub: [['b', 'd', 0.3]] },
+      wires: { pulse: { to: [19, 69], col: '#4aa8ff', dir: 'in', speed: 4, gap: 14, len: 2, alpha: 0.2 } }, mmold: { fade: 0.12 } },
       who: 'd0g', text: '...doc?', mood: { levels: [1, 2], stages: 'B' } },
-    { text: 'nobody has called POPS that in years. only one person ever did.', mood: { levels: [0, 1], stages: 'A' } },
+    { look: { mmold: { fade: 0.22 } }, text: 'nobody has called POPS that in years. only one person ever did.', mood: { levels: [0, 1], stages: 'A' } },
     // G0D, set up (the user, 2026-11-06): not by name, what it is and what it wants
-    { who: 'd0g', text: 'i found something under the corps. it was... waking up. at first i thought it was a rogue ai, some program that slipped its sandbox. by the time i saw how big it was, it was too late.' },
-    { who: 'd0g', text: "it isn't an ai or a corp. i'm not even sure it's digital. it's under all of them. every corp you've ever cracked, it was in there, watching you do it." },
+    { look: { mmold: { fade: 0.32 } }, who: 'd0g', text: 'i found something under the corps. it was... waking up. at first i thought it was a rogue ai, some program that slipped its sandbox. by the time i saw how big it was, it was too late.' },
+    { look: { mmold: { fade: 0.42 }, 'hood+face2': { sub: [['b', 'd', 0.15]] } }, who: 'd0g', text: "it isn't an ai or a corp. i'm not even sure it's digital. it's under all of them. every corp you've ever cracked, it was in there, watching you do it." },
     // (what G0D is: docs/QUESTS.md "What G0D is". Hinted, not spelled out)
-    { who: 'd0g', text: 'MEDIX grew it. right here. living racks for the server rooms. it was never supposed to think.' },
-    { who: 'd0g', text: "and it isn't staying in the net. look at the walls. this mold is what it leaves behind.", mood: { levels: [1, 2], stages: 'B' } },
-    { who: 'd0g', text: "it doesn't want money. it wants the whole net quiet." },
-    { who: 'd0g', text: "one mind. nothing moving that it didn't move." },
-    { who: 'd0g', text: "it walked through my ICE like it wasn't there. it made me its dog. i built it a gate down here. CERBERUS. so nothing gets in. so nothing gets out." },
-    { who: 'd0g', text: 'while it paved me over, i dumped its garbage buffers onto that DISC. a copy of me, hidden where somebody would find it.' },
-    { text: "POPS doesn't say anything. he just holds on to him.", mood: { levels: [0], stages: 'A' } },
-    { who: 'b0y', text: "don't call me d0g. that was its name for me. it's b0y." },
+    { look: { mmold: { fade: 0.5 } }, who: 'd0g', text: 'MEDIX grew it. right here. living racks for the server rooms. it was never supposed to think.' },
+    { look: { mmold: { fade: 0.58 } }, who: 'd0g', text: "and it isn't staying in the net. look at the walls. this mold is what it leaves behind.", mood: { levels: [1, 2], stages: 'B' } },
+    { look: { mmold: { fade: 0.65 } }, who: 'd0g', text: "it doesn't want money. it wants the whole net quiet." },
+    { look: { mmold: { fade: 0.72 } }, who: 'd0g', text: "one mind. nothing moving that it didn't move." },
+    { look: { mmold: { fade: 0.8 }, 'hood+face2': { sub: [['b', 'd', 0.06]] } }, who: 'd0g', text: "it walked through my ICE like it wasn't there. it made me its dog. i built it a gate down here. CERBERUS. so nothing gets in. so nothing gets out." },
+    { look: { mmold: { fade: 0.87 } }, who: 'd0g', text: 'while it paved me over, i dumped its garbage buffers onto that DISC. a copy of me, hidden where somebody would find it.' },
+    { look: { mmold: { fade: 0.93 }, wires: { pulse: null } }, text: "POPS doesn't say anything. he just holds on to him.", mood: { levels: [0], stages: 'A' } },
+    { look: { mmold: { fade: 1 }, 'hood+face2': { sub: null }, 'eyes 2': { tics: null } },
+      who: 'b0y', text: "don't call me d0g. that was its name for me. it's b0y." },
     { who: 'b0y', text: "it's still out there, and it knows your face now. here's my number. when you're ready, we go get it.", mood: { levels: [1], stages: 'AB' } },
   ],
   // HEAVEN'S GATE (steps 9-10): breaking OMNI with b0y there; he finds where it went. Placeholder art: n_cutscene_03_gate.

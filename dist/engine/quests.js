@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.03']);
+NEON_FILES.push(['engine/quests.js', 'v16.04']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -363,12 +363,22 @@ const UPLOAD = { w: 26, rows: 3, in: 900, ms: 4200, back: [[0, 0], [0.28, 0.4], 
   col: '#4aa8ff', moldCh: '%&#*@;' };
 const uploadFill = u => { const b = UPLOAD.back; for (let i = 1; i < b.length; i++) if (u <= b[i][0]) { const [t0, f0] = b[i - 1], [t1, f1] = b[i]; return f0 + (f1 - f0) * (u - t0) / (t1 - t0); } return 1; };
 const uploadU = (sc, now) => sc.upI === sc.i ? Math.min(1, (now - sc.up) / UPLOAD.ms) : -1;   // -1: not started
+// Its top row on the page: its own rows, or (with a pic) under the art, or inside it (upload.at, a canvas row).
+const uploadTop = (fr, at) => !fr.pic ? at.top : at.top + (fr.upload.at != null ? fr.upload.at : picRows(fr.pic)[1] + 1) - picRows(fr.pic)[0];
+const uploadLabel = fr => fr.upload.from + '  >>  ' + fr.upload.to;
+// The screen columns each of its three rows covers (a pic's marks don't draw there): its label, its bar, its status.
+function uploadSpans(fr) {
+  const W = UPLOAD.w, mid = n => Math.floor((L.wc - n) / 2), n0 = uploadLabel(fr).length;
+  return [[mid(n0) - 1, mid(n0) + n0], [mid(W + 2) - 1, mid(W + 2) + W + 2], [mid(15) - 1, mid(15) + 15]];
+}
+// the fill as it goes: 'in' (filling), 'out' (the mold pushing it back), or null (not started, or in)
+const uploadWay = u => u <= 0 || u >= 1 ? null : uploadFill(Math.min(1, u + 0.01)) >= uploadFill(u) ? 'in' : 'out';
 function drawUpload(ctx, now, sc, fr, at, el, yOf, inView) {
   const { put, bg } = ctx, W = UPLOAD.w, x0 = Math.floor((L.wc - W - 2) / 2), cur = sc.lay[sc.i] === at;
   const u = cur ? uploadU(sc, now) : 1, fill = u < 0 ? 0 : uploadFill(u), lit = Math.round(fill * W), drawn = Math.min(1, el / UPLOAD.in);
-  const mold = G0D_COLS.mold, y0 = yOf(at.top), label = fr.upload.from + '  >>  ' + fr.upload.to;
+  const mold = G0D_COLS.mold, top = uploadTop(fr, at), y0 = yOf(top), label = uploadLabel(fr);
   if (inView(y0)) put(Math.floor((L.wc - label.length) / 2), y0, label, C.mid, 'hud');
-  const y1 = yOf(at.top + 1);
+  const y1 = yOf(top + 1);
   if (inView(y1)) {
     put(x0, y1, '[', C.mid, 'hud'); put(x0 + W + 1, y1, ']', C.mid, 'hud');
     for (let c = 0; c < W; c++) {
@@ -378,7 +388,7 @@ function drawUpload(ctx, now, sc, fr, at, el, yOf, inView) {
       put(x0 + 1 + c, y1, ch, c === lit && u > 0 && u < 1 ? C.danger : mold, 'hud');   // (where it meets the fill: the fight)
     }
   }
-  const y2 = yOf(at.top + 2);
+  const y2 = yOf(top + 2);
   if (inView(y2) && u >= 0) {
     const t = u >= 1 ? 'UPLOAD COMPLETE' : 'uploading ' + Math.round(fill * 100) + '%';
     put(Math.floor((L.wc - t.length) / 2), y2, t, u >= 1 ? UPLOAD.col : C.mid, 'hud', u >= 1);
@@ -404,18 +414,51 @@ function textTimes(fr) {
   return stripTimes.get(fr);
 }
 const typedBy = (fr, ms) => { const tt = textTimes(fr); let n = 0; while (n < tt.length && tt[n] <= ms) n++; return n; };
-const frameMs = fr => fr.title ? 0 : stripArtMs(fr) + (textTimes(fr).slice(-1)[0] || 0);
-function stripLayout(id) {   // where each frame sits on the page (rows)
-  let y = 0;
-  return QUEST_SCENES[id].map(fr => {
+// (a floor's walk, engine/scene_floor.js: the text types while they walk, but the frame waits for them to get there)
+const walkEnd = fr => fr.pic && !fr.pic.logo ? Math.max(0, ...picLayers(fr.pic).map((ly, k) => ly.floor ? layerAt(ly, k) + floorMs(ly, stripArt(fr.pic).layers[ly.n]) : 0)) : 0;
+const frameMs = fr => fr.title ? 0 : Math.max(stripArtMs(fr) + (textTimes(fr).slice(-1)[0] || 0), walkEnd(fr));
+// An upload inside a pic (upload.at: the canvas row its three rows start on) takes no rows of its own.
+const uploadRows = fr => fr.upload && !(fr.pic && fr.upload.at != null) ? UPLOAD.rows : 0;
+// where each frame sits on the page (rows). A pinned pic (pic.pin) stays put: the frames after it with no art of
+// their own take its text's place, one at a time, under it (their look changes its layers), till the next art.
+function stripLayout(id) {
+  let y = 0, pin = null;
+  return QUEST_SCENES[id].map((fr, i) => {
     if (fr.title) return null;
-    const top = y, rr = fr.pic ? picRows(fr.pic) : null, artH = rr ? rr[1] - rr[0] + 1 : fr.upload ? UPLOAD.rows : 0;
+    const lines = wrapText(fr.text, STRIP.w);
+    if (pin && !fr.pic && !fr.upload) {
+      const out = { top: pin.top, artH: 0, textTop: pin.base + (fr.who ? 1 : 0), lines, pin: pin.i };
+      pin.group.push(out); pin.bottom = Math.max(pin.bottom, out.textTop + lines.length);
+      for (const o of pin.group) o.bottom = pin.bottom;   // (one bottom for them all: the camera stays still)
+      y = pin.bottom + 2;
+      return out;
+    }
+    pin = null;
+    const top = y, rr = fr.pic ? picRows(fr.pic) : null, artH = (rr ? rr[1] - rr[0] + 1 : 0) + uploadRows(fr);
     y += artH ? artH + 1 : 0;
-    const lines = wrapText(fr.text, STRIP.w), textTop = y + (fr.who ? 1 : 0);
+    const base = y, textTop = y + (fr.who ? 1 : 0);
     y = textTop + lines.length;
     const out = { top, artH, textTop, lines, bottom: y };
+    if (fr.pic && fr.pic.pin) { out.pin = i; pin = { i, top, base, bottom: y, group: [out] }; }
     y += 2;
     return out;
+  });
+}
+// A pinned pic's layers as of the frame playing: each later frame's look ({ layer name: settings }) laid over them in
+// turn. A look's fade (0-1: how much of the layer is gone, the mold off b0y) eases in from the one before it.
+const PIN_FADE_MS = 2200;
+function pinnedLayers(lys, frames, lay, j, sc, now) {
+  if (!lay[j] || lay[j].pin !== j) return lys;
+  return lys.map(ly => {
+    let o = ly, from = ly.fade || 0, to = from, at = -1;
+    for (let k = j + 1; k <= sc.i; k++) {
+      const lk = lay[k] && lay[k].pin === j && frames[k].look && frames[k].look[ly.n];
+      if (!lk) continue;
+      o = Object.assign({}, o, lk);
+      if (lk.fade != null) { from = to; to = lk.fade; at = k; }
+    }
+    if (at >= 0) o = Object.assign({}, o, { fade: from + (to - from) * (at === sc.i ? Math.min(1, (now - sc.t0) / PIN_FADE_MS) : 1) });
+    return o;
   });
 }
 function buildStrip(ctx, now, sc, frames) {
@@ -436,8 +479,11 @@ function buildStrip(ctx, now, sc, frames) {
     if (!at) continue;
     const el = j < sc.i ? Infinity : now - sc.t0, textStart = stripArtMs(fr);
     if (fr.pic) {
-      const art = stripArt(fr.pic), [r0, r1] = picRows(fr.pic), x0 = Math.floor((L.wc - art.w) / 2), lys = picLayers(fr.pic);
+      const art = stripArt(fr.pic), [r0, r1] = picRows(fr.pic), x0 = Math.floor((L.wc - art.w) / 2), lys = pinnedLayers(picLayers(fr.pic), frames, lay, j, sc, now);
       const taken = new Set(), base = restAt(at);
+      // an upload in the art (upload.at): nothing draws behind its label, bar and status
+      const upU = fr.upload ? (j === sc.i ? uploadU(sc, now) : 1) : null;
+      if (fr.upload && fr.upload.at != null) uploadSpans(fr).forEach(([a, b], r) => { const sy = yOf(uploadTop(fr, at) + r); for (let X = a - x0; X < b - x0; X++) taken.add(X + ',' + sy); });
       // front to back: a mark hides what's behind it; a solid layer hides it all between its first and last mark on a row
       lys.map((ly, k) => [ly, k]).reverse().forEach(([ly, k]) => {
         const src = ly.fog || ly.fly ? null : art.layers[ly.n];
@@ -446,6 +492,12 @@ function buildStrip(ctx, now, sc, frames) {
         if (p <= 0) return;
         const shift = ly.par ? Math.round(ly.par * Math.max(0, cam - base)) : 0;
         const rowY = Y => yOf(at.top + Y - r0 + shift);   // a canvas row on the screen
+        // FLOOR: a SNEAKERNET-style floor plan, walked (engine/scene_floor.js)
+        if (ly.floor) { floorDraw({ ly, src, t, now, put, bg, rowY, inView, x0, r0, r1, taken, col: ly.col, live: j === sc.i, once: (key, f) => once(j + ':' + k + ':' + key, f) }); return; }
+        // PULSE: lights along its wires (engine/scene_floor.js); pulse.upload: blue in as the upload fills, red out as
+        // the mold pushes it back (pulse.in / pulse.out: those trains), nothing before or after
+        let PT = null;
+        if (ly.pulse) { const pu = ly.pulse, w = pu.upload ? (j === sc.i && upU != null ? uploadWay(upU) : null) : null; PT = pu.upload ? (w ? pulseTrains(Object.assign({ to: pu.to }, pu[w])) : null) : pulseTrains(pu); }
         // a slide: from an offset to where it's drawn, after it's in
         let dx = ly.off ? ly.off[0] : 0, dy = ly.off ? ly.off[1] : 0;   // (off: drawn this far from where it is in the save)
         if (ly.slide) {
@@ -497,7 +549,7 @@ function buildStrip(ctx, now, sc, frames) {
           if (!inView(sy)) return;
           const cueAt = CU ? row.indexOf(CU.match) : -1, rel = (syy + r - r0) / Math.max(1, r1 - r0);
           const hid = ly.hide ? new Set(ly.hide.flatMap(h => { const out = []; let i = row.indexOf(h); while (i >= 0) { for (let q = 0; q < h.length; q++) out.push(i + q); i = row.indexOf(h, i + 1); } return out; })) : null;
-          const blinkAt = BL ? row.indexOf(BL.match) : -1;
+          const blinkAt = BL ? row.indexOf(BL.match) : -1, meterAt = ly.meter ? row.indexOf(ly.meter) : -1;
           const tear = TC ? FX.tear(TR, now, r) : 0;
           if (ly.box) { const a = FX.boxIn(p, r, now), bc = FX.col(ly.box.col); bg(x0 + sx + dx + tear, sy, ly.box.w, bc, a); if (r < rows.length - 1) bg(x0 + sx + dx + tear, sy + 0.5, ly.box.w, bc, a); }   // a logo's block of color (the half step covers the gap between rows)
           // PROGRESS: the mark after progress.after on each row, top to bottom, lights up one by one, spinning
@@ -509,6 +561,17 @@ function buildStrip(ctx, now, sc, frames) {
             if (row[c] === ' ' || X < 0 || X >= art.w || taken.has(X + ',' + sy) || (hid && hid.has(c))) continue;
             // (the effects key on the mark's place in its layer, kx / ky, not where it's drawn: they ride along with a slide)
             const kx = sx + c, ky = syy + r, cell = { ch: row[c], ink: col, X: kx, Y: ky };
+            if (ly.clip && !inRects(ly.clip, kx, ky)) continue;   // clip: only the marks in those rects
+            if (ly.fade && FX.hash(kx, ky, 41) < ly.fade) continue;   // fade: that share of its marks gone (the mold off b0y)
+            if (ly.sub) {   // sub: [[from, to, share]]: marks shown as others (his b as a d), share of the time (default all)
+              const s = ly.sub.find(s => s[0] === cell.ch);
+              if (s && (s[2] == null || FX.hash(kx, ky, FX.step(now, 240)) < s[2])) { cell.ch = s[1]; if (s[2] != null) cell.ink = C.danger; }
+            }
+            if (meterAt >= 0 && c >= meterAt && c < meterAt + ly.meter.length && upU != null && upU >= 0) {   // meter: the upload's percent, then glitchy digits
+              const n = ly.meter.length, i = c - meterAt;
+              cell.ch = upU < 1 ? String(Math.round(uploadFill(upU) * 100)).padStart(n, '0')[i] : '0123456789'[Math.floor(FX.hash(c, r, FX.step(now, 160)) * 10)];
+              if (upU < 1) cell.ink = UPLOAD.col;
+            }
             if (blinkAt >= 0 && c >= blinkAt && c < blinkAt + BL.match.length) { const b = FX.blink(BL, now, c - blinkAt); if (b != null) cell.ch = b; }
             if (!FX.reveal(cell, p, FX.order(rel, ly.from, kx, ky), fl, gl, now)) continue;
             if (cueAt >= 0 && c >= cueAt && c < cueAt + CU.match.length) {   // the cue's marks
@@ -537,7 +600,9 @@ function buildStrip(ctx, now, sc, frames) {
             if (TN) FX.tint(cell, TN, TW ? FX.mask(TW, kx, ky, now, t) : 1);
             if (GW) FX.glitchOn(cell, gl, FX.mask(GW, kx, ky, now, t), now);
             if (FW && FX.flickerOff(cell, fl, FX.mask(FW, kx, ky, now, t), now)) continue;
-            put(x0 + X + tear, sy, cell.ch, cell.ink, 'hud');
+            const pl = PT && pulseAt(PT, src, kx, ky, now);
+            if (pl) { cell.ink = mixHex(cell.ink, pl.col, Math.min(1, pl.f * 1.3)); bg(x0 + X + tear, sy, 1, pl.col, pl.alpha * pl.f); }
+            put(x0 + X + tear, sy, cell.ch, cell.ink, 'hud', !!pl && pl.f > 0.6);
             taken.add(X + ',' + sy);
           }
           if (ly.cut && Y >= ly.cut.rows[0] && Y <= ly.cut.rows[1]) for (let X = 0; X < art.w; X++) if ((ly.cut.a || 1) * X + (ly.cut.b || 1) * Y >= ly.cut.c) taken.add(X + ',' + sy);   // CUT: hides what's behind past a line (a slot)
@@ -552,6 +617,7 @@ function buildStrip(ctx, now, sc, frames) {
       });
     }
     if (fr.upload) drawUpload(ctx, now, sc, fr, at, el, yOf, inView);
+    if (at.pin != null && lay.slice(j + 1, sc.i + 1).some(o => o && o.pin === at.pin)) continue;   // (under a pinned pic: a later line has its place)
     // its text, under the art (older frames dimmer), with a pause between sentences
     let budget = j < sc.i ? Infinity : typedBy(fr, el - textStart);
     if (j === sc.i) {   // a soft tick as each mark types in (a lower blip when someone's talking)

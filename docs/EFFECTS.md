@@ -95,3 +95,16 @@ Steps 1-3 change nothing you can see.
 - On a screen: `FX.apply(cells, 'glitch', { where: {...} }, now, t, origin)`.
 - The FX tab's MASK and TINT cards play a live preview: grey = strength, sample art glitching and tinting on it.
 - Nothing in the game uses a mask yet. It's waiting for the polish pass.
+
+## Floors, pulses and pinned pics (v16.04, PRODIGAL's new art)
+
+**Decided (Greg, 2026-11-29):** PRODIGAL's trace down to d0g is drawn the SNEAKERNET way, with fog of war, POPS leading and you behind. Red runs along d0g's wires on the slab. His face stays up for the rest of the scene. The upload sits on his chest: blue goes in along the wires as it fills, and red comes out as the mold pushes it back. The 000 on his hood counts the upload, his b flickers to a d, and the mold fades from "...doc?" to "it's b0y."
+
+These are cutscene layer options, in engine/scene_floor.js and engine/quests.js buildStrip. The full list is in the comment over QUEST_SCENES in data/quests.js.
+
+- `floor`: the layer drawn as a SNEAKERNET floor (its glyphs and colors copy sneakernet/look.js), walked: `{ pops: waypoints, you, delay, down, shown, cam }`. Fog of war: what you can see now is bright, what you've seen is dim, and the rest is dark. The frame waits for the walk to end.
+- `clip: [[x, y, w, h]]`: only the marks in those rects. This splits one save layer into several floors.
+- `pulse`: lights running along the layer's wires, into a point or out of it. Use `{ upload: true, in, out }` to follow an upload.
+- `sub: [[from, to, share]]`, `meter: '000'` (the upload's percent, then glitchy digits), `fade` (a share of the marks gone).
+- `pic.pin`: the pic stays put. The frames after it take its text's place, one at a time, and each frame's `look: { layer: settings }` changes its layers. A `fade` in a look eases in.
+- `upload.at`: the bar sits inside the pic, on that canvas row.

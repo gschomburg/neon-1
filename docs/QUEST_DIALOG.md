@@ -167,17 +167,27 @@ From POPS.
 
 #### SYSTEM FAILURE: step 5: TRACE ROUTE (`prodigal`)
 
-*POPS runs the serial off the DOGTAG. the trace bounces through five relays, then dives.*
+*POPS runs the serial off the DOGTAG. the trace bounces through three relays, then dives.*
 
 **POPS:** every time you beat d0g, i was able to inject some sniffer packets. now i can see where it comes from.
 
 **POPS:** it doesn't end in a corp. it ends under one. MEDIX. sub-basement three.
 
-**POPS:** i worked there, a long time ago. i patched people up.
+*MEDIX, after hours. the lights are out. POPS goes first. he doesn't need them.*
 
-*you go down together. the lights are out. mold up the walls, and one screen still on in the dark.*
+**POPS:** i worked here, a long time ago. i patched people up.
 
-*d0g is there, slumped in front of it. cables run out of his arms and into the wall. thin. barely breathing.*
+*the CAM over the stairs flickers and goes dark. POPS doesn't even look at it.*
+
+**POPS:** i looped it before we came. they're watching an empty room.
+
+*one floor down. mold climbs the walls here. the air is warm. too warm.*
+
+**POPS:** this was the long-term ward. the ones nobody came back for.
+
+*sub-basement three. pipes sweat on the walls. the server racks down here are still running, in the dark.*
+
+*d0g is there, on a slab between the racks. cables run out of his arms and into the wall. thin. barely breathing.*
 
 **POPS:** kid. kid, it's me.
 
