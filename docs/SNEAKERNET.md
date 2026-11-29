@@ -1673,7 +1673,8 @@ each, in this order: each one leans on the ones before it.
    - **REP:** the game's (`save.rep`, through the host's `rep`). In the game the tree form buys: tick a node you can
      reach and it's yours, at its price (`SNK.TIER_COST`: 10, 15, 70, 25, 100; about 1650 for all 40). No refunds.
      The demo keeps its tick-to-have form.
-   - **THE DECK:** a SNEAKERNET slot at the bottom, under BS2 (`DECK_PARTS` `snk`, drawn live, not in the board's art):
+   - **THE DECK:** a SNEAKERNET jack (it was at the bottom, under BS2; since 2026-11-29 it's on the left between the CREW
+     JACKS and UPL: `DECK_PARTS` `snk`, drawn live, not in the board's art):
      `+=SNK=+`, your skills owned of 40. Dim and LOCKED till FORTY DOLLARS opens it; then its card has
      `[ SKILL TREE ]` (and a second tap opens it), the tree form by itself over the deck (`SNK.openTree`; the root
      goes modal, the game's keys wait: `st.snkForm`). The kit's still picked as you go in (its dev form). The real
@@ -1755,7 +1756,7 @@ each, in this order: each one leans on the ones before it.
    - `dist/sneakernet/drum.js` (`SNK.makeDrum`) and `loadout.js` (`SNK.makeLoadout`): each a screen that sneakernet.js
      draws in place of a run (`SCREEN`), in the game's frame, in the skill tree's own palette (`SNK.TREE_PAL`, with
      green for QUICK; Greg, 2026-11-27), taking the taps, a drag, the wheel and the keys.
-   - **THE DRUM** opens from THE DECK's SNEAKERNET slot (its card's `[ SKILL TREE ]`, or a second tap: engine/snk_host.js
+   - **THE DRUM** opens from THE DECK's SNEAKERNET jack (its card's `[ SKILL TREE ]`, or a second tap: engine/snk_host.js
      `snkTree` -> `SNK.openDrum`). SKILLS and TOOLS, drag or tap a name to turn, a node's card with `[ BUY n REP ]` (the
      game's REP, its buy and deny sounds), a tree's card from its icon. `[< BACK]` (or Esc) is back to the deck.
    - **THE LOADOUT** is the start of every run in the game (in place of the kit form): a tab per tree's kit (its icon) and

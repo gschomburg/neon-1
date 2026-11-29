@@ -114,7 +114,7 @@ The ideas as they came:
   GAMBLE, AUCTION) are a batch.
 
 ### The deck and chips
-- [x] **The SNEAKERNET socket's place on the deck** (Greg, meat notes 2026-11-29; done 2026-11-29, v16.09: on the left between the
+- [x] **The SNEAKERNET jack's place on the deck** (was "socket": it's a jack, nothing slots in) (Greg, meat notes 2026-11-29; done 2026-11-29, v16.09: on the left between the
   CREW JACKS and UPL, a `--` trace out to mk III's; UPL didn't need to move): it gets mixed up with the BOSS sockets and
   SUDO. Put it on its own, on the left, or further down: maybe move UPL lower and put it between the crew and UPL, with
   a little circuit trace from the mk III section.

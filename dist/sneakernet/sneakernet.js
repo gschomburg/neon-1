@@ -2493,7 +2493,7 @@ SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; 
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
 SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }
   const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
-// SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET slot: engine/snk_host.js snkTree). Its BACK stops it.
+// SNK.openDrum(): THE DRUM by itself (THE DECK's SNEAKERNET jack: engine/snk_host.js snkTree). Its BACK stops it.
 SNK.openDrum = () => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); };
 SNK.stop = () => { closeScreen(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it

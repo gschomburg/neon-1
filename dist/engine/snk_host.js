@@ -85,7 +85,7 @@ function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floor
 // Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,
 // ?snk=BBS: the set runs; ?snk=1: a new seed), once the game has booted
 addEventListener('load', () => { const q = new URLSearchParams(location.search).get('snk'); if (q) setTimeout(() => snkOpen(q === '1' ? undefined : q), 600); });
-// THE DECK's SNEAKERNET slot (engine/deck_screen.js): THE DRUM, its skill tree (sneakernet/drum.js), over the deck as
+// THE DECK's SNEAKERNET jack (engine/deck_screen.js): THE DRUM, its skill tree (sneakernet/drum.js), over the deck as
 // SNEAKERNET's own screen (st.snk: the game draws nothing and takes no keys); its BACK closes it, back to the deck.
 function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!SNK.booted) SNK.boot(snkHost()); Sound.ui(); st.snk = true; snkDone = null; SNK.openDrum(); }
 // what THE DECK's slot shows: skills owned (save.snk), of all the tree's

@@ -595,7 +595,7 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
       } else if (fx.kind === 'dead') { flash(C.danger, 0.08, 0.3); shake(2, 0.25); }
     }
   }
-  { // SNEAKERNET's slot (drawn here, not in the deck's art): its tree, skills owned of all. Lit once FORTY DOLLARS opens
+  { // SNEAKERNET's jack (a jack, not a socket: no chip goes in. Drawn here, not in the deck's art): its tree, skills owned of all. Lit once FORTY DOLLARS opens
     // it (save.snkOpen); dim till then. On its own on the left, between the CREW JACKS and the UPLINK, a trace out to
     // the mk III section's (Greg, 2026-11-29: under BS2 it got mixed up with the BOSS sockets and SUDO).
     const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, n = snkOwned();
@@ -1012,7 +1012,7 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
     if (open) btns([['[ OPEN ]', C.accent, 'dkcrewo', deckCrewOpen]]);
   } else if (id === 'snk') {   // SNEAKERNET (the merge, step 5): its SKILL TREE, bought with REP (engine/snk_host.js snkTree)
     const on = !!save.snkOpen;
-    head('SNEAKERNET' + (on ? '' : ' · LOCKED'), on ? `skill tree · ${snkOwned()}/${snkNodeCount()} · ${save.rep || 0} REP` : 'an old port. 2400 baud.', on ? C.text : C.mid);
+    head('SNEAKERNET' + (on ? '' : ' · LOCKED'), on ? `skill tree · ${snkOwned()}/${snkNodeCount()} · ${save.rep || 0} REP` : 'an old jack. 2400 baud.', on ? C.text : C.mid);
     tick(1, on ? 'your skills, bought with REP: on in every sneak. augments and tools go in the kit you pick as you go in.' : 'something old plugs in here. DIALUP would know.');
     if (on) btns([['[ SKILL TREE ]', C.accent, 'dksnk', snkTree]]);
   } else if (id === 'uplink') {

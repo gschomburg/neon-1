@@ -116,6 +116,11 @@ Everything here is Claude's unless it says Greg. The socket count gets tuned onc
 - **Chip faces use both rows:** letters and symbols, e.g. DEADMAN is `DED` over `MAN`. The 3-letter code stays in
   the data. (Claude: a chip with a setting can show it, like SPOILS' `RWD` / `HP+` / `$$$`.)
 
+## The words (Greg, 2026-11-29)
+**Decided (Greg, 2026-11-29):** a **socket** takes a chip. A **jack** is where something plugs in that isn't a chip:
+the CREW JACKS (your crew), the UPLINK's jacks, and SNEAKERNET's jack (it opens THE DRUM, its skill tree). It's always
+**your deck**; mk III and mk IV are its **upgrades**; "board" only means THE BOARD.
+
 ## The name
 Greg likes "board" better than "deck", but THE BOARD is already the REP screen. Options:
 - **THE BOARD morphs into it (Claude's pick).** The bulletin board you post REP on turns into a circuit board, and the
