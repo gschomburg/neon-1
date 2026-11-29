@@ -14,7 +14,7 @@ module.exports = { name: 'repposts', body: `
   check(Object.entries(lad).every(([b, ks]) => ks.every((k, i) => { const u = LEGACY.find(p => p.key === k), up = LEGACY.find(p => p.key === (i ? ks[i - 1] : b)); return u && u.ladder === b && u.needs === up.key && u.tier === up.tier + 1; })), 'the ladders: a level up each, each needs the one before');
   const lg0 = Object.assign({}, save.legacy);
   Object.assign(save.legacy, { dms: 1, dms2: 1, dms3: 1, hard: 1, hard2: 1 });
-  check(legacyLv('dms') === 3 && legacyLv('hard') === 2 && postLv('hard') === 1, 'legacyLv counts the ladder: DEADMAN III is 3, HARDENED II is 2');
+  check(legacyLv('dms') === 3 && legacyLv('hard') === 2 && postLv('hard') === 1, 'legacyLv counts the ladder: LAST WILL III is 3, HARDENED II is 2');
   save.legacy = lg0;
   check(REP_SUBS.map(s => s[1]).join(' ') === 'MSGS GUEST USER ELITE SYSOP', 'REP has its sub-tabs: ' + REP_SUBS.map(s => s[1]).join(' '));
   // batch 2 (v15.41): CLOUT, BAIT SHOP, SURGE, POWER TAP, DEEP WATER, BACKDOOR

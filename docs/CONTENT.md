@@ -313,7 +313,7 @@ Everything is seeded: the same seed gives the same map, layers and offers.
 ## REP and THE BOARD
 
 - **REP earned** = layers + 3 x corps breached + perfects + credits earned / 40 + 10 x sectors cleared.
-- **Cash out** (after a sector clear) banks all of it. **Dying banks none** (DEADMAN keeps 25% / 50%).
+- **Cash out** (after a sector clear) banks all of it. **Dying banks none** (LAST WILL keeps 25% / 40% / 50%; the DEADMAN chip adds 50% on top, up to all of it).
   Practice runs earn none.
 - **THE BOARD** (from the title):
 
@@ -324,7 +324,7 @@ Everything is seeded: the same seed gives the same map, layers and offers.
 | FIELD KIT | start with a PATCH | 50 |
 | WIDE BELT | +1 item slot | 120 |
 | SHORTLIST | the starter perk offers 4 mods | 60 |
-| DEADMAN | dying keeps 25% / 50% of the REP | 80, 200 |
+| LAST WILL (was DEADMAN) | dying keeps 25% / 40% / 50% of the REP (the DEADMAN chip adds 50%, up to 100%) | 80, 200, 400 |
 
 ---
 

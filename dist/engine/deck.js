@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.06']);
+NEON_FILES.push(['engine/deck.js', 'v16.07']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -685,8 +685,13 @@ function deckCredits(cr, run) {
 }
 // REP a run is worth (engine/save.js repFor): FAME +20%, TAXED +25%, HARDCORE +50%
 const deckRepMult = run => !run || !run.chips ? 1 : (chipOn('FM2', run) ? 1.2 : 1) * run.chips.reduce((m, k) => m * (1 + (DECK_HEAT_REP[k] || 0)), 1);
-// dying (engine/runend.js endRun): DEADMAN keeps half; BLACK BOX puts your best mod in the LOCKER
-const deckDeadman = run => chipOn('OB1', run) && run.depth >= 30 ? 1 : chipOn('DM5', run) ? 0.5 : 0;   // (OBITUARY: past 30, all of it)
+// dying (engine/runend.js endRun): DEADMAN adds half to what LAST WILL keeps; OBITUARY keeps it all past 30; BLACK BOX
+// puts your best mod in the LOCKER
+const deckDeadman = run => chipOn('OB1', run) && run.depth >= 30 ? 1 : chipOn('DM5', run) ? 0.5 : 0;
+// The share of a run's REP that dying keeps (Greg, 2026-11-29): THE BOARD's LAST WILL (25%, 40%, 50%: engine/save.js
+// LEGACY 'dms') plus the chips, up to all of it. (The texts in data/chips.js DM5 and engine/save.js say these numbers.)
+const LAST_WILL = [0, 0.25, 0.4, 0.5];
+const deathRepShare = run => Math.min(1, LAST_WILL[Math.min(3, legacyLv('dms'))] + deckDeadman(run));
 // BLACK BOX (Greg, 2026-11-22): your best mod, a step lower, into the WORKBENCH's LOCKER (no picking). It says what went,
 // or why nothing did (no WORKBENCH, the locker full).
 function deckBlackBox(run) {

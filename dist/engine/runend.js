@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.06']);
+NEON_FILES.push(['engine/runend.js', 'v16.07']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -87,9 +87,9 @@ async function endRun(win) {
     if (win) save.wins++;
     if (newBest) save.best = run.depth;
   }
-  // REP: cashing out banks it all; dying banks nothing (DEADMAN keeps a part).
+  // REP: cashing out banks it all; dying banks nothing (LAST WILL and the DEADMAN chip keep a part).
   const repWorth = repFor(run);
-  const rep = run.practice ? 0 : win ? repWorth : Math.floor(repWorth * Math.max(0.25 * Math.min(3, legacyLv('dms')), deckDeadman(run)));   // (DEADMAN: the post, or the chip)
+  const rep = run.practice ? 0 : win ? repWorth : Math.floor(repWorth * deathRepShare(run));
   deckSavePath(run);   // the path you took (FORGET-ME-NOT, a chip: engine/deck.js)
   if (!win) { deckBlackBox(run); deckSelfDestruct(run); deckDeath(run); }   // BLACK BOX (a chip): your best mod to the LOCKER; INSURANCE, DEAD DROP
   else deckCashedOut(run);   // (WIND-UP's power)
@@ -303,7 +303,7 @@ function openUplink() {
     if (link) B('[ WORKBENCH ]', 'uplbench', () => { if (st.transitioning) return; st.uplink = null; swapTo(() => openBench({ id: 'uplink' + run.sector, type: 'uplink' }, openUplink)); });
     if (canSac()) B(`[ SACRIFICE: ${zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT'}, no fee ]`, 'sacrifice', sacrifice);   // (a chip)
     X({ box: true, text: run.practice ? `${sp('END')}   ${sp('RUN')}` : `${sp('EARN')}   ${sp(repFor(run))}   ${sp('REP')}`, sub: subCash, id: 'cash', onTap: cashOut, minW: w, col: C.rep });
-    if (!run.practice) T(legacyLv('dms') ? `dying later keeps ${25 * Math.min(3, legacyLv('dms'))}% of your REP.` : 'die later and you bank nothing.', C.dim);
+    if (!run.practice) { const k = deathRepShare(run); T(k > 0 ? `dying later keeps ${Math.round(k * 100)}% of your REP.` : 'die later and you bank nothing.', C.dim); }
     { const ql = questCarryLine(); if (ql) T(ql, C.rep); }   // (the DISC, the DOGTAG: engine/quests.js)
   }, '> uplink: what do you carry?', { full: true });
 }

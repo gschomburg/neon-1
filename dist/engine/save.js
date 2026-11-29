@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.06']);
+NEON_FILES.push(['engine/save.js', 'v16.07']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -88,7 +88,7 @@ const BOARD_LEVELS = [{ name: 'GUEST' }, { name: 'USER', need: 4 }, { name: 'ELI
 const LEGACY = [
   // ---- 1 GUEST
   // Ladders (Greg, 2026-11-22): a post's next level is its own post on the level above (ladder: the first one's key;
-  // needs: the one before). legacyLv(first) counts the whole ladder. HARDENED, SEED MONEY, RESTOCK, DEADMAN, BETTER DROPS,
+  // needs: the one before). legacyLv(first) counts the whole ladder. HARDENED, SEED MONEY, RESTOCK, LAST WILL, BETTER DROPS,
   // LOYALTY CARD.
   { key: 'hard',  tier: 1, name: 'HARDENED',   desc: '+1 starting integrity.',          costs: [40] },
   { key: 'cash',  tier: 1, name: 'SEED MONEY', desc: 'start with +25cr.',               costs: [20] },
@@ -96,7 +96,7 @@ const LEGACY = [
   { key: 'belt',  tier: 1, name: 'GEAR SLOT',  desc: '+1 gear slot.',                   costs: [120] },
   { key: 'restock', tier: 1, name: 'RESTOCK',  desc: '2 rerolls at every market (was 1).', costs: [30] },
   { key: 'picky', tier: 1, name: 'SHORTLIST',  desc: 'the starter perk offers 4 mods.', costs: [60] },
-  { key: 'dms',   tier: 1, name: 'DEADMAN',    desc: 'dying keeps 25% of the REP you would have banked.', costs: [80] },
+  { key: 'dms',   tier: 1, name: 'LAST WILL',  desc: 'dying keeps 25% of the REP you would have banked.', costs: [80] },   // (was DEADMAN: that's the chip now, and they add. engine/deck.js LAST_WILL)
   { key: 'wind',  tier: 1, name: 'SECOND WIND', desc: 'heal 1 integrity at the start of every new sector.', costs: [50] },
   { key: 'lucky', tier: 1, name: 'LUCKY START', chip: 'LS1', desc: 'start every run with a random common gear. once you have a deck: the LUCKY START chip (BOOT).', costs: [40] },
   { key: 'stray', tier: 1, name: 'STRAY',      desc: 'a stray bug follows you: every run starts with a pet.', costs: [60] },
@@ -104,7 +104,7 @@ const LEGACY = [
   { key: 'hard2', tier: 2, ladder: 'hard', needs: 'hard', name: 'HARDENED II', desc: '+2 starting integrity (was +1).', costs: [100] },
   { key: 'cash2', tier: 2, ladder: 'cash', needs: 'cash', name: 'SEED MONEY II', desc: 'start with +50cr (was +25).', costs: [40] },
   { key: 'restock2', tier: 2, ladder: 'restock', needs: 'restock', name: 'RESTOCK II', desc: '3 rerolls at every market (was 2).', costs: [60] },
-  { key: 'dms2', tier: 2, ladder: 'dms', needs: 'dms', name: 'DEADMAN II', desc: 'dying keeps 50% of the REP you would have banked (was 25%).', costs: [200] },
+  { key: 'dms2', tier: 2, ladder: 'dms', needs: 'dms', name: 'LAST WILL II', desc: 'dying keeps 40% of the REP you would have banked (was 25%).', costs: [200] },
   { key: 'drops', tier: 2, name: 'BETTER DROPS', desc: '1 in 10 mods, gear and chips roll rarer.', costs: [150] },
   { key: 'remote', tier: 2, name: 'REMOTE ACCESS', needs: 'bench', desc: 'after the public node, your WORKBENCH opens: take things out of its LOCKER, shred, build.', costs: [200] },   // (was the LOCKER post, one stored mod: Greg, 2026-11-22. engine/panels.js openStartReward)
   { key: 'bench', tier: 2, name: 'WORKBENCH', desc: 'every safehouse gets a workbench: shred gear and mods into letters, spell a code to build one.', costs: [150] },   // (engine/bench.js)
@@ -121,7 +121,7 @@ const LEGACY = [
   { key: 'market', tier: 3, name: 'LOYALTY CARD', desc: 'every market is 5% cheaper, the fence too.', costs: [200] },   // (engine/deck.js shopMult; Greg, 2026-11-22: all markets)
   { key: 'hard3', tier: 3, ladder: 'hard', needs: 'hard2', name: 'HARDENED III', desc: '+3 starting integrity (was +2).', costs: [300] },
   { key: 'cash3', tier: 3, ladder: 'cash', needs: 'cash2', name: 'SEED MONEY III', desc: 'start with +75cr (was +50).', costs: [80] },
-  { key: 'dms3', tier: 3, ladder: 'dms', needs: 'dms2', name: 'DEADMAN III', desc: 'dying keeps 75% of the REP you would have banked (was 50%).', costs: [400] },
+  { key: 'dms3', tier: 3, ladder: 'dms', needs: 'dms2', name: 'LAST WILL III', desc: 'dying keeps 50% of the REP you would have banked (was 40%).', costs: [400] },
   { key: 'power', tier: 3, name: 'POWER TAP', desc: '+1 power for your deck (its cell).', costs: [300] },   // (engine/deck.js deckPower)
   { key: 'surge', tier: 3, name: 'SURGE', desc: '+1 charge for THE SHELL, every run (with a SHELL chip).', costs: [250] },   // (engine/deck.js deckCharges)
   { key: 'bait', tier: 3, name: 'BAIT SHOP', desc: 'casts at the pier cost half.', costs: [150] },   // (engine/fishing.js fishCost)
