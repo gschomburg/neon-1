@@ -181,9 +181,11 @@ const FX_LOOKS = {
   eyewipe: { chance: 0.15, level: 1, count: 6, big: 0.25, linger: 600, letters: 0.05, noise: 0.15, word: 'g0d' },
   // TAB SLIDE: Changing tabs (engine/effects.js tabSlide): the old page slides `dist` cells away and the new one
   // slides in behind it, over the first `slide` of `ms`. A scramble front starts at `lead` on the trailing edge and
-  // sweeps the same way, lagging the slide: ahead of it the old page as it is, under it a `band` of noise (cells
-  // wide), behind it the new page. It leaves the far edge as the time runs out. Off with REDUCED effects.
-  tabslide: { ms: 760, dist: 15, slide: 0.6, lead: 0.08, band: 24 },
+  // sweeps the same way, lagging the slide: ahead of it the old page as it is (its edge crumbling to noise over
+  // `crumble` cells), under it a `band` of noise (cells wide), behind it the new page, each character settling in at
+  // its own point in the back half of the band, the back edge `ragged` cells either way row by row. It leaves the far
+  // edge as the time runs out. Off with REDUCED effects.
+  tabslide: { ms: 760, dist: 15, slide: 0.5, lead: 0.08, band: 24, crumble: 5, ragged: 4 },
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },

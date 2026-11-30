@@ -443,9 +443,13 @@ function applySlide(cells, now) {
   }
   const W = s.x1 - s.x0 + 1, B = T.band;
   s.dxOld = m * Math.round(T.dist * e); s.dxNew = -m * Math.round(T.dist * (1 - e));
-  s.f = clamp((p - T.lead) / (1 - T.lead), 0, 1) * (W + B) - 0.5;   // the front, in cells from the trailing edge
+  const R = T.ragged, tail = B + R;   // (the band's back end, at its most ragged)
+  s.f = clamp((p - T.lead) / (1 - T.lead), 0, 1) * (W + tail + 1) - 0.5;   // the front, in cells from the trailing edge
   const u = x => m > 0 ? x - s.x0 : s.x1 - x;   // a column's place along the sweep
   const front = cy => s.f + (charJitter(0, cy, 9) - 0.5) * 2;   // (a little ragged, row by row)
+  // the back end: ragged row by row (up to `ragged` cells either way), and each character settles at its own point in
+  // the back half of the band, so the last of it is still decoding after the slide has stopped
+  const settle = (cx, cy) => B * (0.5 + 0.5 * charJitter(cx, cy, 8)) + (charJitter(1, cy, 11) - 0.5) * 2 * R;
   const at = new Map(), key = (x, y) => x + ',' + y, onScreen = x => x >= 0 && x < L.wc;
   // the old page: as it is ahead of the front
   for (const c of s.old) {
@@ -453,10 +457,12 @@ function applySlide(cells, now) {
     const x = Math.round(c.cx + s.dxOld), y = Math.round(c.cy);
     if (!onScreen(x)) continue;
     const d = u(x) - front(y);   // > 0: ahead of the front
-    if (d > 0) at.set(key(x, y), Object.assign({}, c, { cx: x, own: 'wipe' }));
+    // (its edge crumbles: within `crumble` cells of the front, a character turns to noise at its own moment)
+    if (d > 0 && !(d < T.crumble && charJitter(c.cx, c.cy, 10) > d / T.crumble)) at.set(key(x, y), Object.assign({}, c, { cx: x, own: 'wipe' }));
+    else if (d > 0) at.set(key(x, y), { ch: noiseCh(), cx: x, cy: c.cy, col: C.mid, own: 'wipe', bold: c.bold });
     else if (d > -B) at.set(key(x, y), { ch: noiseCh(), cx: x, cy: c.cy, col: d > -1.5 ? C.bright : C.mid, own: 'wipe', bold: c.bold });
   }
-  // the new page: noise under the front, itself behind it (the band's back third settling in)
+  // the new page: noise under the front, itself behind it (settling in a character at a time over the band's back half)
   for (const c of cells) {
     if (!inB(c)) continue;
     const x = Math.round(c.cx + s.dxNew), y = Math.round(c.cy);
@@ -464,7 +470,7 @@ function applySlide(cells, now) {
     const d = u(x) - front(y);
     if (d > 0) continue;
     const k = key(x, y);
-    if (d <= -B || (d < -B * 0.66 && charJitter(c.cx, c.cy, 8) < (-d - B * 0.66) / (B * 0.34))) at.set(k, Object.assign({}, c, { cx: x }));
+    if (-d >= settle(c.cx, c.cy)) at.set(k, Object.assign({}, c, { cx: x }));
     else at.set(k, { ch: noiseCh(), cx: x, cy: c.cy, col: d > -1.5 ? C.bright : d < -B * 0.5 ? c.col : C.mid, own: 'wipe', bold: c.bold });
   }
   return cells.filter(c => !inB(c)).concat([...at.values()]);
@@ -478,7 +484,8 @@ function slideBgs(bgs) {
   const inB = b => b.cy >= s.top && b.cy < s.bot && !(s.same && s.same.has(b.cy));
   // columns ahead of the front / behind the band, as [lo, hi)
   const ahead = m > 0 ? [Math.ceil(s.x0 + s.f), L.wc] : [0, Math.floor(s.x1 - s.f) + 1];
-  const behind = m > 0 ? [0, Math.floor(s.x0 + s.f - B) + 1] : [Math.ceil(s.x1 - s.f + B), L.wc];
+  const tail = B + T.ragged;   // (behind the most ragged back end)
+  const behind = m > 0 ? [0, Math.floor(s.x0 + s.f - tail) + 1] : [Math.ceil(s.x1 - s.f + tail), L.wc];
   const clip = (b, dx, [lo, hi]) => { const x0 = Math.max(lo, 0, b.cx + dx), x1 = Math.min(hi, L.wc, b.cx + dx + b.w); return x1 > x0 ? Object.assign({}, b, { cx: x0, w: x1 - x0 }) : null; };
   const out = bgs.filter(b => !inB(b));
   for (const b of s.oldBgs) { if (!inB(b)) continue; const o = clip(b, s.dxOld, ahead); if (o) out.push(o); }
