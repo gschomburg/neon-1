@@ -35,6 +35,8 @@ module.exports = { name: 'cardfx', body: `
   check(off === 0, 'the picker: nothing off the sides (' + off + ')');
   hit('cpdone').onTap(); await sleep(200);
   check(!hit('cpk0') && !!hit('pcolorN'), 'DONE: the card again');
+  hit('pcolorN').onTap(); await sleep(200); hit('cpk1').onTap(); hit('cpk1').onTap(); await sleep(200);
+  check(profile().style === 1 && !hit('cpk0'), 'a double tap on a swatch: it is yours, and the picker closes');
   // the card in each moving color: nothing off the sides
   for (const s of PLAYER_STYLES.filter(s => s.fx)) { prof.style = names.indexOf(s.name); let o = 0; for (let k = 0; k < 6; k++) { await sleep(150); o += buildScene(performance.now()).filter(c => c.own !== 'fx' && (c.cx < 0 || c.cx >= L.wc)).length; } check(o === 0, 'YOU in ' + s.name + ': nothing off the sides'); }
   prof.style = 0; persist();

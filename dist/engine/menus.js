@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.25']);
+NEON_FILES.push(['engine/menus.js', 'v16.26']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -216,11 +216,11 @@ function crewItems() {
 }
 // A BOARD tab with something new on it: a * after its name (THE BOARD's tabs, and your deck's copy of them: engine/deck.js deckHeader)
 const boardStar = k => (k === 'feats' && Object.keys(save.unseen || {}).length > 0) || (k === 'rep' && repNew()) || (k === 'you' && save.newTitle) || (k === 'quests' && questsNew());
-// THE BOARD > YOU: the card color picker (Greg, 2026-11-30: batch 5). Tap the color's name: a box over the card with
+// THE BOARD > YOU: the card color picker, COLORS (Greg, 2026-11-30: batch 5). Tap the color's name: a box over the card with
 // every card color in a grid of 4 (Greg: 4 across, 8 down, boxed), a swatch each (its name, on its colors, moving if it
 // moves), yours in brackets, the locked ones dim (CHROMATOPHORE opens them). A tap makes it yours; DONE, [X] or Esc
-// closes it. Under the grid: the one you're on, and if it moves.
-const CP_COLS = 4, CP_W = 7;
+// closes it (or a double tap on a swatch: take it and close). Under the grid: the one you're on, and if it moves.
+const CP_COLS = 4, CP_W = 7, CP_TAP = { i: -1, t: 0 };
 const cpGridRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 - 1;
 const colorPickRows = () => cpGridRows() + 7;   // the top, a gap, the grid (a row and a gap each), a gap, the name, a gap, DONE, the bottom
 const cpLabel = n => { const t = n.length > CP_W ? n.slice(0, CP_W - 1) + '.' : n, l = Math.floor((CP_W - t.length) / 2); return (' '.repeat(l) + t).padEnd(CP_W); };
@@ -228,12 +228,14 @@ function drawColorPick(ctx, y0, prof, done) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
   // the box (like the deck's popups): a frame, the title on its top, [X] at the right
-  put(bx, y0, '+' + '-'.repeat(bw - 2) + '+', C.mid, 'board');
-  put(bx + 2, y0, ' CARD COLOR ', C.bright, 'board', true);
+  // (the top border is drawn around its title and [X], not under them: two marks in one cell both show)
+  const ttl = ' COLORS ';
+  put(bx, y0, '+-', C.mid, 'board'); put(bx + 2, y0, ttl, C.bright, 'board', true);
+  put(bx + 2 + ttl.length, y0, '-'.repeat(bw - 8 - ttl.length) + ' ', C.mid, 'board'); put(bx + bw - 2, y0, '-+', C.mid, 'board');
   for (let r = 1; r < h - 1; r++) { put(bx, y0 + r, '|', C.mid, 'board'); put(bx + bw - 1, y0 + r, '|', C.mid, 'board'); }
   put(bx, y0 + h - 1, '+' + '-'.repeat(bw - 2) + '+', C.mid, 'board');
-  hl(bx + bw - 4, y0, 3, 1, 'cpx'); put(bx + bw - 4, y0, '[X]', C.mid, 'board', true);
-  addHit(bx + bw - 4, y0, 3, 1, { kind: 'btn', id: 'cpx', onTap: done });
+  hl(bx + bw - 5, y0, 3, 1, 'cpx'); put(bx + bw - 5, y0, '[X]', C.mid, 'board', true);
+  addHit(bx + bw - 5, y0, 3, 1, { kind: 'btn', id: 'cpx', onTap: done });
   const n = PLAYER_STYLES.length;
   for (let i = 0; i < n; i++) {
     const s = PLAYER_STYLES[i], x = x0 + (i % CP_COLS) * (CP_W + 1), y = y0 + 2 + Math.floor(i / CP_COLS) * 2, open = styleOpen(i), text = cpLabel(s.name);
@@ -247,7 +249,10 @@ function drawColorPick(ctx, y0, prof, done) {
     hl(x, y, CP_W, 1, 'cpk' + i);
     addHit(x, y, CP_W, 1, { kind: 'btn', id: 'cpk' + i, onTap: () => {
       if (!open) { Sound.deny(); return setMsg('> ' + s.name.toLowerCase() + ': locked. CHROMATOPHORE (THE BOARD) opens it.', C.dim); }
+      const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < 450;   // a double tap: take it and close (Greg, 2026-11-30)
+      CP_TAP.i = dbl ? -1 : i; CP_TAP.t = t;
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
+      if (dbl) done();
     } });
   }
   const yb = y0 + 2 + cpGridRows() + 1, me = styleOf(prof.style), label = me.name + (me.fx ? '  · it moves' : '');
