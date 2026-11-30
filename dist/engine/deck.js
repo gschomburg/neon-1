@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.19']);
+NEON_FILES.push(['engine/deck.js', 'v16.20']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -77,19 +77,26 @@ const DECK_PICKERS = ['nemesis'];
 const archivePool = () => modsFound('minor', 'gen', 'corp').filter(k => save.seen[k] && !MODS[k].quest && !MODS[k].hidden)
   .sort((a, b) => MODS[a].name.localeCompare(MODS[b].name));
 // GEARBOX (its chip, GB1; Greg, 2026-11-30): a stack of a gear you've found, every run. Gear a market could sell (no
-// loot, quest gear, chips or corrupted software), no exotics. The stack by its rarity (Greg: 4 / 3 / 2 / 1).
+// loot, quest gear, chips or corrupted software), no exotics. The stack by its rarity (Greg: 4 / 3 / 2 / 1). Any tier of
+// one you've seen (Greg, 2026-11-30: a higher one comes with fewer, so it's fair; no tracking of the tiers you've seen).
+// The pick is an id: 'frag' (its first tier) or 'frag|2'.
 const GEARBOX_STACK = { scrap: 4, common: 4, rare: 3, epic: 2, legendary: 1 };
-const gearboxN = k => GEARBOX_STACK[ITEMS[k].rarity] || 1;
+const gearId = id => { const [key, t] = String(id).split('|'); return { key, tier: +t || 0 }; };
+const gearboxN = id => { const { key, tier } = gearId(id); return GEARBOX_STACK[itemView(key, tier).rarity] || 1; };
+// every tier of the pool's gear, as ids
+const gearTiers = ks => ks.flatMap(k => (ITEMS[k].tiers || [{}]).map((_, t) => t ? k + '|' + t : k));
 const gearboxPool = () => shopGear().filter(k => save.seen[k] && !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic')
   .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
 // The box chips (the picker popup, engine/deck_screen.js deckBoxPicker): what each one picks from, and its pick. The
 // dev deck picks from everything.
 const DECK_BOXES = { mod: { chip: 'AR1', post: 'archive', field: 'archive', name: 'MODBOX' }, gear: { chip: 'GB1', post: 'gearbox', field: 'gearbox', name: 'GEARBOX' } };
 const deckBoxDef = kind => kind === 'mod' ? MODS : ITEMS;
+// what a pick shows: a mod's def, or a gear at its tier (name, rarity, desc, tip)
+const deckBoxIt = (kind, id) => kind === 'mod' ? MODS[id] : itemView(gearId(id).key, gearId(id).tier);
 function deckBoxPool(kind) {
-  const def = deckBoxDef(kind), real = !DECK || DECK.real;
-  const ks = kind === 'mod' ? (real ? archivePool() : modsFound('minor', 'gen', 'corp')) : (real ? gearboxPool() : Object.keys(ITEMS).filter(k => shopGear().includes(k) && !ITEMS[k].chip && !ITEMS[k].corrupt));
-  return ks.slice().sort((a, b) => RARITY_ORDER.indexOf(def[a].rarity) - RARITY_ORDER.indexOf(def[b].rarity) || def[a].name.localeCompare(def[b].name));
+  const real = !DECK || DECK.real, it = id => deckBoxIt(kind, id);
+  const ks = kind === 'mod' ? (real ? archivePool() : modsFound('minor', 'gen', 'corp')) : gearTiers(real ? gearboxPool() : shopGear().filter(k => !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic'));
+  return ks.slice().sort((a, b) => RARITY_ORDER.indexOf(it(a).rarity) - RARITY_ORDER.indexOf(it(b).rarity) || it(a).name.localeCompare(it(b).name));
 }
 function deckBoxSet(kind, key) {
   const d = DECK, b = DECK_BOXES[kind];
@@ -361,7 +368,10 @@ function deckRunStart(run, opts = {}) {
   if (chipOn('KN8', run)) { mods(['burner']); give('wall', 2); give('frag', 1); }   // KNIGHT
   if (chipOn('CL3', run)) { mods(['failsafe']); give('patch', 2); }   // CLERIC
   if (chipOn('AR1', run) && archivePool().includes(save.archive)) mods([save.archive]);   // MODBOX (THE BOARD's chip): the mod you picked
-  if (chipOn('GB1', run) && gearboxPool().includes(save.gearbox)) give(save.gearbox, gearboxN(save.gearbox));   // GEARBOX (the same): a stack of the gear you picked
+  if (chipOn('GB1', run) && save.gearbox && gearboxPool().includes(gearId(save.gearbox).key)) {   // GEARBOX (the same): a stack of the gear you picked, at its tier
+    const { key, tier } = gearId(save.gearbox), t = Math.min(tier, ((ITEMS[key].tiers || [{}]).length - 1));
+    for (let i = 0; i < gearboxN(save.gearbox); i++) if (!addItem(key, t)) break;
+  }
   if (chipOn('BP1', run)) run.freeBuild = true;   // FREE PRESS (engine/bench.js benchBuild)
   deckFireEvent(run);   // INTO THE FIRE: sector 1's event (sector 1 made again, with it)
   if (chipOn('MM4', run)) run.lastPath = deckLastPath(run.seed);   // FORGET-ME-NOT
@@ -868,7 +878,7 @@ const deckMkNow = () => legacyLv('fuse') ? 4 : legacyLv('deck3') ? 3 : 2;
 function deckReal() {
   const sd = save.deck, owned = DECK_SWITCHES.filter(k => legacyLv(k));
   const nem = owned.includes('nemesis') && !(sd.off || []).includes('nemesis') && CORPS[save.nemesis] ? save.nemesis : null;
-  const arc = MODS[save.archive] ? save.archive : null, gbx = ITEMS[save.gearbox] ? save.gearbox : null;   // (MODBOX's mod, GEARBOX's gear: the picker sets them)
+  const arc = MODS[save.archive] ? save.archive : null, gbx = save.gearbox && ITEMS[gearId(save.gearbox).key] ? save.gearbox : null;   // (MODBOX's mod, GEARBOX's gear: the picker sets them)
   const d = Object.assign(deckView(), {
     real: true, mk: deckMkNow(), fuse: legacyLv('fuse') > 0, blown: !!sd.blown, spoils: sd.spoils || 0, glyph: sd.fav != null && ART_GLYPHS[sd.fav] ? sd.fav : null, favB: DECK_FAV_B[sd.favB] ? sd.favB : 'loot',   // (glyph: an ART_GLYPHS index, saved as fav)
    

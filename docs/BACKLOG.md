@@ -62,7 +62,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    - THE CPU lists THE ARCHIVE (and the gear chip) beside STRAY and LOST LOOT, once you own it, slotted or not. If it
      isn't slotted, it says so. PICK there opens the same popup.
    - The pick stays when you take the chip out (save.archive does that today; the gear chip needs the same).
-   - **Idea (Greg, 2026-11-30):** GEARBOX could let you pick a higher tier of a gear (FRAG's rare version...), and the
+   - [x] Built v16.20. **Decided (Greg, 2026-11-30):** every tier unlocks once you have seen the gear (no tracking of tiers).
+     GEARBOX could let you pick a higher tier of a gear (FRAG's rare version...), and the
      stack would follow that tier's rarity, so a stronger pick comes with fewer. MODBOX stays at the base tier (a mod has
      no charges to balance it). Not built: GEARBOX gives the base tier today.
 
@@ -560,6 +561,8 @@ corp (its sub-basement).
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
 ## Medium and small
+- **tests/pets is flaky under the full suite** (2026-11-30): its keep-apart and first-to-sleep samples failed once in
+  the full run and pass alone. Make them less timing-bound when it gets in the way.
 - **The neon editor: an update pass** (Greg, meat notes 2026-11-22): cover the new stuff (the deck's chips and crew
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How

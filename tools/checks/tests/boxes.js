@@ -13,6 +13,7 @@ module.exports = { name: 'boxes', body: `
   save.seen.frag = true; save.seen.tracer = true;
   check(gearboxPool().includes('frag') && !gearboxPool().some(k => ITEMS[k].value || ITEMS[k].quest || ITEMS[k].chip), 'GEARBOX: gear you have found, no loot, quest gear or chips');
   check(GEARBOX_STACK.common === 4 && GEARBOX_STACK.rare === 3 && GEARBOX_STACK.epic === 2 && GEARBOX_STACK.legendary === 1, 'the stacks: 4 / 3 / 2 / 1');
+  check(deckBoxPool('gear').includes('frag|3') && gearboxN('frag') === 4 && gearboxN('frag|1') === 3 && gearboxN('frag|3') === 1, 'every tier of a gear you have seen; a higher one, fewer (2026-11-30)');
   // the picker, from the CPU: both listed, GEARBOX not slotted
   save.deck = Object.assign(deckFreshSave(), { slots: { PSU: 'RX9', BT2: 'AR1' }, order: ['PSU', 'BT2'] }); save.deck.chips.AR1 = 1; save.deck.chips.GB1 = 1; save.deck.chips.RX9 = 1;
   save.legacy = Object.assign(save.legacy || {}, { archive: 1, gearbox: 1 }); save.archive = null; save.gearbox = null; persist();
@@ -25,8 +26,8 @@ module.exports = { name: 'boxes', body: `
   sc = screen(); say(sc.text);
   check(DECK.pick && DECK.pick.id === 'BOX' && /ASSIGN/.test(sc.text) && /FRAG/.test(sc.text), 'PICK in the CPU: the GEARBOX picker, with FRAG in it');
   check(sc.off === 0, 'the picker: nothing off the sides');
-  DECK.pick.sel = 'frag'; DECK.pick.keys.go(); await sleep(200);
-  check(save.gearbox === 'frag' && DECK.cpu && !DECK.pick, 'ASSIGN: saved, and back to the CPU');
+  DECK.pick.sel = 'frag|1'; DECK.pick.keys.go(); await sleep(200);
+  check(save.gearbox === 'frag|1' && DECK.cpu && !DECK.pick, 'ASSIGN: saved, and back to the CPU');
   // from the chip's card: MODBOX in BT2
   DECK.cpu = null; deckSelect({ kind: 'socket', id: 'BT2' }); await sleep(200);
   sc = screen();
@@ -37,7 +38,7 @@ module.exports = { name: 'boxes', body: `
   // a run: GEARBOX slotted too, the stack comes
   save.deck.slots.BT1 = 'GB1'; save.deck.order.push('BT1'); persist();
   B.startRun('GEARBOX', false); await settle('start');
-  const n = (st.run.items || []).filter(it => it && it.key === 'frag').reduce((a, it) => a + (it.n || 1), 0);
+  say(JSON.stringify(st.run.items)); const n = (st.run.items || []).filter(it => it && it.key === 'frag' && (it.tier || 0) === 1).reduce((a, it) => a + (it.n || 1), 0);
   check(st.run.mods.includes('tracer'), 'MODBOX: the run starts with tracer');
-  check(n === gearboxN('frag'), 'GEARBOX: the run starts with ' + gearboxN('frag') + ' FRAG (' + n + ')');
+  check(n === 3, 'GEARBOX: the run starts with 3 rare FRAG (' + n + ')');
 ` };
