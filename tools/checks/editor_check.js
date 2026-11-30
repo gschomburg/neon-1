@@ -38,6 +38,21 @@ const script = `(async () => {
     for (const b of nodes.concat(tools)) { b.click(); const t = document.getElementById('tDetail').textContent; if (t.length < 30) { out.fails.push('the tree tab: ' + (b.dataset.node || b.dataset.tool) + ' says nothing'); break; } }
     { const b = document.querySelector('#tTrees [data-tool="drill"]'); b.click(); const t = document.getElementById('tDetail').textContent; check(/LVL 1/.test(t) && /LVL 2/.test(t) && /heard within 4/.test(t), 'the tree tab: a tool shows its LVL 1 and LVL 2'); }
     out.log.push(nodes.length + ' nodes and ' + tools.length + ' tools on the tree tab');
+    // TESTING's save and G0D.exe buttons (THE SHELL's commands through engine/editor.js TEST.sh; Greg's batch 2026-11-29)
+    NEON_ED.setMode('test'); await sleep(200);
+    const btn = cmd => document.querySelector('#test button[data-x="sh"][data-cmd="' + cmd + '"]');
+    const seenCorps = () => w.eval('CODEX_CORPS.filter(c => corpStat(c).breached > 0).length');
+    btn('codex.all').click(); await sleep(600);
+    const all = seenCorps();
+    btn('codex.forget').click(); await sleep(600);
+    check(all > 50 && seenCorps() === 0, 'unlock codex / forget corps: ' + all + ' breached, then ' + seenCorps());
+    const sp = document.querySelector('select.xg0[data-k="speed"]'); sp.value = '4'; sp.dispatchEvent(new Event('change')); await sleep(600);
+    check(w.eval('save.g0dx.speed') === 4, 'G0D.exe speed from the picker: ' + w.eval('save.g0dx.speed'));
+    const pop0 = w.eval('g0dxCfg().popups'); btn('g0dexe.popups').click(); await sleep(600);
+    check(w.eval('g0dxCfg().popups') === !pop0, 'the popups switch flips it');
+    btn('g0dexe.log').click(); await sleep(600);
+    check(/g0dexe.log/.test(document.getElementById('xOut').textContent), 'its log shows in the output box: ' + document.getElementById('xOut').textContent.slice(0, 40));
+    out.log.push('the TESTING save and G0D.exe buttons');
   } catch (e) { out.fails.push(String(e.stack || e)); }
   const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
 })();`;

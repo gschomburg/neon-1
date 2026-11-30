@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.15']);
+NEON_FILES.push(['engine/editor.js', 'v16.16']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -354,6 +354,15 @@ if (EDITOR) {
   const toSector = (to, ev) => shellToSector(to, ev, endRun);   // to: 1-based
   const TEST = {
     god: () => { st.god = !st.god; },
+    // THE SHELL's commands, from the editor's buttons (UNLOCK CODEX, RESET LEGACY, G0D.exe's settings...): one way to do
+    // each thing (engine/shell.js SHELL_CMDS). What a command says comes back to the editor's output box (test-out).
+    sh: async m => {
+      const c = SHELL_CMDS.find(x => x.name === m.cmd);
+      if (!c) throw new Error('no shell command ' + m.cmd);
+      st.dev = false;
+      const out = await c.run((m.args || []).map(String));
+      post({ type: 'test-out', cmd: m.cmd, text: out == null ? '' : String(out) });
+    },
     debug: () => { st.debug = !st.debug; },
     free: () => { st.freeTravel = !st.freeTravel; st.mapSel = null; },
     stopclocks: () => { st.editorHold = !st.editorHold; },   // the layer clocks hold still (on: for looking at a scene) or run
@@ -533,7 +542,7 @@ if (EDITOR) {
       event: ev, fence: run ? (run.fence || []).length : 0, mods: run ? run.mods.length : 0, feats: Object.keys(save.feats || {}), rep: save.rep || 0, quest: (save.quests && save.quests.pops && save.quests.pops.step) || 'none', qopen: questOpen(),
       deckdrops: DECK_ALWAYS, deck: save.deck ? { chips: Object.values(save.deck.chips || {}).reduce((a, b) => a + b, 0), kinds: Object.keys(save.deck.chips || {}).length, mk: deckMkNow(), slotted: Object.keys(save.deck.slots || {}).length } : null,
       runChips: run ? run.chips || [] : [],
-      g0d: st.g0d ? st.g0d.key : '', g0dStill: !!(st.g0d && st.g0d.still), g0dBar: st.g0dBar || '', g0df: st.g0df && st.mode === 'g0df' ? st.g0df.stage : '', g0dfCfg: G0DF };
+      g0d: st.g0d ? st.g0d.key : '', g0dStill: !!(st.g0d && st.g0d.still), g0dBar: st.g0dBar || '', g0df: st.g0df && st.mode === 'g0df' ? st.g0df.stage : '', g0dfCfg: G0DF, g0dx: g0dxCfg(), g0dxOn: g0dxOn(), g0dxLeft: run && run.g0dx ? run.g0dx.left : null };
     const s = JSON.stringify(m);
     if (s !== lastTest) { lastTest = s; post(m); }
   }, 300);

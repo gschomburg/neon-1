@@ -1,6 +1,6 @@
 // NeoN+1 engine/help.js: HOW TO PLAY.
 'use strict';
-NEON_FILES.push(['engine/help.js', 'v16.15']);
+NEON_FILES.push(['engine/help.js', 'v16.16']);
 
 // ---------------- How to play ----------------
 // Two main tabs, each with a strip of sub-tabs under it (drawSubTabs, like THE CODEX's). Greg, 2026-11-23: BASICS
@@ -153,6 +153,20 @@ function buildRunsPage(T, X) {
   T('');
   H('THE UPLINK');
   P('beat a sector boss and you can push on to the next sector, but carrying your mods costs bandwidth: every mod has a fee by its rarity. keep what you can pay for, sell the rest, or cash out.');
+  // (the touch-up, Greg's batch 2026-11-29: exotics, ads, leaving a run, the controls)
+  T('');
+  H('EXOTICS');
+  P('the rarest mods: they bend the rules. now and then a black market sells one or a data cache offers one (CACHE KEY: more often). shred one at a WORKBENCH and you can build it.');
+  T('');
+  H('ADS');
+  P('now and then an ad pops up between layers. close it with its [x]; some of their buttons do things. SETTINGS turns ads off.');
+  T('');
+  H('LEAVING A RUN');
+  P('close the game mid-run and the run waits: the title says CONTINUE, and you pick up after the last layer you passed.');
+  T('');
+  H('CONTROLS');
+  P('tap a node to pick it. tap gear to see it, tap again to use it (or set gear to TAP ONCE in the menu). drag gear up to the TRASH to throw it away.');
+  P('on a keyboard: arrows and ENTER pick nodes, 1-9 use gear, ESC is the menu, M the music, N the sound.');
 }
 
 function buildBoardPage(T, X) {

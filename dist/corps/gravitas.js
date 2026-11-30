@@ -1,6 +1,6 @@
 // NeoN+1 corps/gravitas.js
 'use strict';
-NEON_FILES.push(['corps/gravitas.js', 'v16.15']);
+NEON_FILES.push(['corps/gravitas.js', 'v16.16']);
 // Its boss mod: ANTIGRAV (antigrav), defined with the others in data/mods.js (their order there
 // decides reward rolls), its effect in engine/run.js or engine/active.js.
 
@@ -90,4 +90,4 @@ defineModFx('antigrav', 'board', {
 });
 
 // the codex, once you've beaten it
-CORP_TELL.gravitas = "a second in, and after every miss, gravity: everything falls and stacks. the real node is lighter than air: it rises a row.";
+CORP_TELL.gravitas = "a second in, and after every miss, gravity: everything falls and stacks. the real node is lighter than air: it rises a row. TILT here is a free drop.";   // (the TILT line: its onGear, above. Greg's batch, 2026-11-29)

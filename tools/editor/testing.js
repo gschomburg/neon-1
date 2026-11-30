@@ -1,7 +1,7 @@
 // ---------------- Testing: cheats and jumps on the running game (engine/editor.js 'test') ----------------
 (() => {
   const { $, toGame, onGame, esc } = NEON_ED;
-  let state = null, evNames = {};
+  let state = null, evNames = {}, evFirst = null;   // (evFirst: two events at once, the first one clicked)
   const log = (t, bad) => { const l = $('#xLog'); l.textContent = t; l.classList.toggle('bad', !!bad); };
   const send = (act, extra = {}) => { if (act !== 'lootview') log(act + '...'); toGame(Object.assign({ type: 'test', act }, extra)); };
   // The loot report, following the map: asks about once a second while it's on and this tab is up (quietly)
@@ -11,6 +11,12 @@
     for (const b of document.querySelectorAll('#test button.tg')) b.classList.toggle('on', !!(x && x[b.dataset.x]));
     for (const b of document.querySelectorAll('#xFeats button[data-x="feat"]')) b.classList.toggle('on', !!(x && (x.feats || []).includes(b.dataset.key)));
     { const dk = x && x.deck; $('#xDeck').textContent = dk ? `your deck: mk ${['', '', 'II', 'III', 'IV'][dk.mk]}  ·  ${dk.chips} chips (${dk.kinds} kinds)  ·  ${dk.slotted} slotted${x.run ? '  ·  on this run: ' + (x.runChips.join(' ') || 'none') : ''}` : 'no deck yet (USER on THE BOARD, or "unlock all chips")'; }
+    // G0D.exe's settings (the save's, engine/g0dexe.js g0dxCfg): the pickers and the switches show what's set
+    if (x && x.g0dx) {
+      for (const s of document.querySelectorAll('select.xg0')) if (document.activeElement !== s) s.value = String(x.g0dx[s.dataset.k]);
+      for (const b of document.querySelectorAll('#test button[data-on]')) { const on = !!x.g0dx[b.dataset.k]; b.textContent = on ? b.dataset.on : b.dataset.off; b.classList.toggle('on', on); }
+      $('#xG0Now').textContent = x.g0dxLeft == null ? '' : `on your belt: ${x.g0dxOn ? 'on' : 'off'}, ${x.g0dxLeft} clicks left`;
+    }
     if (!x || !x.run) { $('#xState').textContent = 'no run: click "new test run" or a sector event'; return; }
     $('#xState').textContent = `sector ${x.sector}${x.event ? ' // ' + (evNames[x.event] || x.event) : ''}  ·  ${x.credits}cr  ·  INT ${x.int}/${x.maxInt}  ·  REP ${x.rep}  ·  quest: ${x.quest}${x.qopen ? '' : ' (closed)'}  ·  ${x.mods} mods${x.fence ? '  ·  fence: ' + x.fence : ''}  ·  ${x.mode}${x.god ? '  ·  GOD' : ''}${x.free ? '  ·  free travel' : ''}${x.tabMusic ? '  ·  music tab playing' : ''}`;
   };
@@ -25,6 +31,7 @@
       $('#xAnoms').innerHTML = (m.anomalies || []).map(([k, n, tag, d]) => `<button data-x="anomaly" data-key="${esc(k)}" title="${esc(d)}">${esc(tag)} ${esc(n)}</button>`).join('') + '<button data-x="anomaly" data-key="">none</button>';
     }
     if (m.type === 'test-state') { state = m; drawState(); }
+    if (m.type === 'test-out') { const o = $('#xOut'); o.textContent = m.text ? '> ' + m.cmd + '\n' + m.text : ''; o.style.display = m.text ? 'block' : 'none'; }   // what a shell command said (engine/editor.js sh)
     if (m.type === 'loot-view') { const p = $('#xLoot'); if (p.textContent !== m.text) { const top = p.scrollTop; p.textContent = m.text; p.scrollTop = top; } p.style.display = 'block'; }
     if (m.type === 'test-done' && !(m.act === 'lootview' && m.ok)) log(m.ok ? m.act + ': done' : m.act + ': ' + m.error, !m.ok);   // (the loot report shows itself)
     if (m.type === 'mod-set' && m.ok === false) log('give: ' + m.error, true);
@@ -44,6 +51,13 @@
     if (act === 'qwins') return send('qwins', { n: $('#xQWins').value });
     if (act === 'qscene') return send('qscene', { key: b.dataset.key });
     if (act === 'sector') return send('sector', { n: +b.dataset.n });
+    if (act === 'sh') return send('sh', { cmd: b.dataset.cmd });
+    // two sector events at once: the first click waits for the second (engine/map.js addSector takes 'a+b')
+    if (act === 'event' && $('#xEvPair').checked) {
+      if (!evFirst) { evFirst = b.dataset.key; b.classList.add('on'); return log('now the second event'); }
+      const pair = evFirst + '+' + b.dataset.key; evFirst = null; for (const e of document.querySelectorAll('#xEvents button.on')) e.classList.remove('on');
+      return send('event', { key: pair });
+    }
     if (act === 'event' || act === 'anomaly') return send(act, { key: b.dataset.key });
     if (act === 'feat') return send('feat', { key: b.dataset.key, on: !(state && (state.feats || []).includes(b.dataset.key)) });
     if (act === 'featbox') return send('featbox', { key: b.dataset.key });
@@ -53,6 +67,7 @@
     if (act === 'deckbelt' || act === 'deckadd') return send(act, { key: $('#xChip').value });
     send(act);
   });
+  for (const s of document.querySelectorAll('select.xg0')) s.addEventListener('change', () => send('sh', { cmd: s.dataset.cmd, args: [s.value] }));   // G0D.exe's pickers
   // give: every mod and gear (from dist/data/mods.js, loaded for the gear & mods tab)
   if (typeof MODS !== 'undefined' && typeof ITEMS !== 'undefined') {
     const steps = d => (d.tiers || [{}]).map(t => Object.assign({}, d, t).rarity);

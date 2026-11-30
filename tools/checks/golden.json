@@ -1,7 +1,7 @@
 {
  "note": "Made by tools/checks/check.js --accept. A hash of what the game makes; see the top of tools/checks/check.js.",
  "data": {
-  "ADS": "b2d502a4b7",
+  "ADS": "8fa7d8ffa2",
   "ANOMALIES": "16c042b7c0",
   "BENCH": "274c11c9f6",
   "BOARD_FX": "abf8e67d5f",
@@ -12,7 +12,7 @@
   "CONFIG": "b516b9c201",
   "CORPS": "f2626eeee4",
   "CORP_ART": "5ed626aac2",
-  "CORP_TELL": "9a7527401c",
+  "CORP_TELL": "78e2105ab2",
   "COVER": "219323a779",
   "DECK_CELL": "e624073de2",
   "DECK_CHARGES": "814d8fe6ff",

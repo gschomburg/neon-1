@@ -1,6 +1,6 @@
 // NeoN+1 corps/entropy.js
 'use strict';
-NEON_FILES.push(['corps/entropy.js', 'v16.15']);
+NEON_FILES.push(['corps/entropy.js', 'v16.16']);
 // Its boss reward: ANCHOR gear x2 (anchor), defined with the gear in data/mods.js (ITEMS),
 // its effect in engine/active.js.
 
@@ -71,4 +71,4 @@ CORPS.entropy = {
 };
 
 // the codex, once you've beaten it
-CORP_TELL.entropy = "every few seconds the board shuffles and the decoys get new glyphs. the real node keeps its glyph through every shuffle. deeper in, one decoy keeps its glyph through the first one too: wait for the second.";
+CORP_TELL.entropy = "every few seconds the board shuffles and the decoys get new glyphs. the real node keeps its glyph through every shuffle. deeper in, one decoy keeps its glyph through the first one too: wait for the second. SHAKE here sets off a shuffle.";   // (the SHAKE line: its onGear, above)

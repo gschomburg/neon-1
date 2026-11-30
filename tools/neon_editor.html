@@ -272,6 +272,33 @@
     &nbsp; REP <input id="xRep" type="number" value="500" min="0"> <button data-x="rep">set</button>
   </div>
   </details>
+  <details class="xgrp" data-g="save" open><summary>Your save <small>THE SHELL's commands, as buttons (engine/shell.js)</small></summary>
+  <div class="row">
+    <button data-x="sh" data-cmd="codex.all" title="everything seen, every corp breached once">unlock codex</button>
+    <button data-x="sh" data-cmd="codex.forget" title="every corp back to 0 breaches: G0D.exe knows none of them again">forget corps</button>
+    <button data-x="sh" data-cmd="legacy.reset" title="THE BOARD's unlocks and REP back to 0 (not the rest of the save)">reset THE BOARD</button>
+    <button data-x="sh" data-cmd="gear.fill" title="one of every gear onto your belt (a run needed)">fill gear</button>
+    <button data-x="sh" data-cmd="deck.pops" title="POPS's deck training again, as the first time you open your deck">deck training again</button>
+  </div>
+  </details>
+  <details class="xgrp" data-g="g0dx" open><summary>G0D.exe <small>its settings are kept in the save; give it, then tap it on your belt (engine/g0dexe.js)</small></summary>
+  <div class="row">
+    <button data-x="sh" data-cmd="g0dexe" title="G0D.exe on your belt (a run needed)">give G0D.exe</button>
+    speed <select class="xg0" data-cmd="g0dexe.speed" data-k="speed"><option>1</option><option>2</option><option>4</option></select>
+    clicks <select class="xg0" data-cmd="g0dexe.clicks" data-k="clicks"><option>100</option><option>250</option><option>500</option><option>1000</option><option>9999</option></select>
+    knows a corp after <select class="xg0" data-cmd="g0dexe.knows" data-k="beaten"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> wins
+    <span id="xG0Now" class="dim"></span>
+  </div>
+  <div class="row">
+    <button data-x="sh" data-cmd="g0dexe.popups" data-k="popups" data-on="popups: it clicks them" data-off="popups: it waits">popups</button>
+    <button data-x="sh" data-cmd="g0dexe.wins" data-k="countWins" data-on="its wins count" data-off="its wins don't count">wins</button>
+    <button data-x="sh" data-cmd="g0dexe.build" data-k="build" data-on="workbench: shred + build" data-off="workbench: shred only">workbench</button>
+    <button data-x="sh" data-cmd="g0dexe.phish" data-k="phish" data-on="phish: ALL OF IT" data-off="phish: skip">phish</button>
+    <button data-x="sh" data-cmd="g0dexe.risky" data-k="handoff" data-on="risky: hand back" data-off="risky: go on">risky</button>
+    <button data-x="sh" data-cmd="g0dexe.log" title="its last 20 decisions, this run">its log</button>
+  </div>
+  <pre id="xOut" style="display:none; max-height:300px; overflow:auto; margin:6px 0; padding:8px; background:#0b0f12; border:1px solid #234; font-size:12px; white-space:pre-wrap"></pre>
+  </details>
   <details class="xgrp" data-g="loot"><summary>Loot <small>what a node on the map could give, read off the seed with what you carry now (nothing is taken; the run stays scored)</small></summary>
   <div class="row">
     <button data-x="lootview" title="tap a node on the game's map first (or it's the one you're on)">show loot for the map node</button>
@@ -295,7 +322,7 @@
   <div class="row"><span class="qs">7 G0D MODE</span> <button data-x="h3av3n" title="the H3AV3N seed, as if you typed it: a QUEST run from sector 1 (CERBERUS, then heaven)">H3AV3N run</button> <button data-x="qscene" data-key="h3av3n" title="the ending's cutscene, after G0D falls (the rewards screen and POPS's call after it aren't shown: they'd add REP to your save)">ENDING scene</button> <span class="dim">each step of heaven: the screen picker, or the g0d prototypes tab</span></div>
   </details>
   <details class="xgrp" data-g="sector"><summary>Sector <small>events, jumps, anomalies, THE FENCE</small></summary>
-  <h2>Sector events <small>click one: a new run, straight to sector 2 with that event (its card first)</small></h2>
+  <h2>Sector events <small>click one: a new run, straight to sector 2 with that event (its card first)</small> <label><input type="checkbox" id="xEvPair"> two at once (click two)</label></h2>
   <div class="row" id="xEvents"></div>
   <h2>Jump</h2>
   <div class="row">

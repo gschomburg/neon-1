@@ -1,7 +1,7 @@
 // NeoN+1 sneakernet/data/feats.js: SNEAKERNET's SNEAKERNET's feats, in the game's shape (data/feats.js: id, name, text, stat, n, title, say).
 // Moved out of sneakernet.js (the merge, step 1b). Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/data/feats.js', 'v16.15']);
+NEON_FILES.push(['sneakernet/data/feats.js', 'v16.16']);
 var SNK = window.SNK = window.SNK || {};
 SNK.FEATS = [
   { id: 'cardboard', name: 'CARDBOARD', text: 'hide in a box for 10 turns in a row.', stat: 'bestBox', n: 10, say: 'a box. nobody looks twice at a box.' },   // (batch G2)

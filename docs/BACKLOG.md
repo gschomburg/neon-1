@@ -16,14 +16,11 @@ kept, with their decisions.
 Each item is described where it already sits below (or in the doc named). Pick a batch and say go. "Greg:" marks an
 item that needs your call first. (The first batch, the small fixes, is done: v16.12.)
 1. [x] G0D.exe's loose ends: done 2026-11-29 (v16.15, SPEC).
-2. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
-   (Polish); the ad line "you are the product!" (Polish). Greg: the
-   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line, and emotes for more
-   hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
-3. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
-   (Medium and small, the neon editor); pick a pair of sector events (6. Anomalies); replay the deck's POPS training
-   (docs/DECK.md). Then its update pass for the deck, chips, crew jacks and posts. Greg, if worth it: RUN: ALL <corp>,
-   RUN: DEV1, the intro replays, the stats TESTER toggle.
+2. [x] Copy: done 2026-11-29 (v16.16). Left for Greg's calls: SYSTEM FAILURE step 2's name on the QUESTS page (THE
+   DISC or MEDIX TECH: REVIEW), RTFM's line, emotes for more hackers (Enemy and ally hackers). Keyword colors: the UI pass.
+3. [x] The editor's TESTING buttons: done 2026-11-29 (v16.16). Left: its update pass for the deck, chips, crew jacks and
+   posts (Medium and small, the neon editor). Greg, if worth it: RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats
+   TESTER toggle.
 4. **The deck, more to see:** a list of all your deck's bonuses (Playtest notes, UI); b0y's LVL 2 on your crew, how
    crew levels go up and where the next one shows (Playtest notes, Bugs).
 5. **Card colors:** the color picker popup (the UI pass) and the 5 animated colors, for 32 (8. Achievements and
@@ -554,16 +551,8 @@ corp (its sub-basement).
   drive-only nodes differently (dimmer, or a little car mark).
 - **The neon editor** (meat notes 2026-11-06): clean up the UI; terminal-style commands with autocomplete? (Justin's
   music viewer is in: the music tab's piano roll.)
-  - **Dev menu buttons the editor's TESTING doesn't have yet** (Greg, 2026-11-08: "add that and maybe anything else
-    useful to the editor as buttons as well"). The editor has god, show real, free travel, credits, INT, heal, REP and
-    the screen jumps already. Each one below is in the game's dev menu (engine/dev.js) already, so it's wiring it to
-    the editor (engine/editor.js TEST + tools/editor/testing.js). Missing:
-    - **UNLOCK CODEX:** every corp breached once, everything seen (dev.js `seenall`). With it, a **FORGET CORPS** button
-      (every corp back to 0 breaches; not in the dev menu either), and maybe a breaches number, to test G0D.exe knowing and guessing.
-    - **G0D.exe:** its settings (speed, clicks, wins before it knows a corp, popups, its wins count, workbench build,
-      phish, risky hand-off), on/off, and its decision log (run.g0dx.log) shown in the editor while it plays.
-    - **RESET LEGACY** (THE BOARD's unlocks only: the editor's "wipe progression" resets everything) and **FILL GEAR**
-      (one of every gear).
+  - **Dev menu buttons the editor's TESTING doesn't have yet** (Greg, 2026-11-08). Built v16.16: UNLOCK CODEX, FORGET
+    CORPS, G0D.exe's settings and log, RESET THE BOARD, FILL GEAR. Left, if they're worth a button:
     - The corp tester's **RUN: ALL <corp>** and **RUN: DEV1** seeds, if the editor's own breach doesn't cover them.
     - **Intro replays** (first boot / short) and the stats **TESTER** toggle, if they're worth a button there.
 - **Code cleanups left from the arch pass** (the user, 2026-11-05: "keep those all around so we can hit them when it makes sense"). Do each one with the feature that needs it, not on its own. Details: docs/ARCHITECTURE.md.
