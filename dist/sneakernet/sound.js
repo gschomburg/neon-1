@@ -6,7 +6,7 @@
 // Kept quiet and short: it's a stealth game, and a step happens every turn.
 // Loads after sneakernet/loadout.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/sound.js', 'v16.17']);
+NEON_FILES.push(['sneakernet/sound.js', 'v16.18']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeSound = host => {

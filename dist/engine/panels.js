@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.17']);
+NEON_FILES.push(['engine/panels.js', 'v16.18']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -302,7 +302,7 @@ function openShop(node) {
   const sellArea = { top: 0 }, buyArea = { top: 0 };   // the lists scroll (a big LOOT bag; a long market)
   const pad = (T, used) => { for (let i = used; i < listRows(); i++) T(''); };
   // BUY / SELL: tabs under the terminal (Greg, 2026-11-21: they were buttons at the bottom; the panel's own BLACK
-  // MARKET and credits lines are gone: the header has both). LEAVE (or HEAD FIRST's JACK OUT) is top right in the header.
+  // MARKET and credits lines are gone: the header has both). LEAVE (or HEAD FIRST's UPLINK: where it goes, Greg 2026-11-30) is top right in the header.
   // (Greg, 2026-11-21: regular tabs, like THE BOARD's, not the sub-tab strip)
   const tabs = X => X({ gap: 1, row: [['buy', 'BUY'], ['sell', 'SELL']].map(([v, t]) => ({ text: `[${t}]`, id: v + 'v', sel: view === v,
     onTap: () => { if (view === v) return; view = v; if (v === 'sell') { sellSel = 0; sellArea.top = 0; } Sound.ui(); } })) });
@@ -388,7 +388,7 @@ function openShop(node) {
       else X({ box: true, text: 'B U Y', sub: o.free ? 'FREE' : `${priceOf(o)}cr`, id: 'buy', onTap: () => buy(o), minW: 18 });
     }
     T(SEP, C.dim);   // (REROLL is a row in the list, 1 a market, more with RESTOCK)
-  }, '> the market is open.', { leave: node.exit ? { text: '[JACK OUT >]', onTap: () => { if (!st.transitioning) swapTo(() => sectorClear(false)); } } : { text: '[LEAVE >]', onTap: leavePanel } });
+  }, '> the market is open.', { leave: node.exit ? { text: '[UPLINK >]', onTap: () => { if (!st.transitioning) swapTo(() => sectorClear(false)); } } : { text: '[LEAVE >]', onTap: leavePanel } });
 }
 
 // A reward screen: header lines, then a list of mods to pick one from (or skip).

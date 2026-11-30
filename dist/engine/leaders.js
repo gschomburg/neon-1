@@ -11,7 +11,7 @@
 // never on TODAY / ALL TIME: memorizing a map shouldn't win those. Other runs go on TODAY / ALL TIME and their seed's
 // board (so a replay has the first run to beat). Every score says if you'd beaten G0D (data.g0d: tracked, not shown).
 'use strict';
-NEON_FILES.push(['engine/leaders.js', 'v16.17']);
+NEON_FILES.push(['engine/leaders.js', 'v16.18']);
 
 const LB_ENDPOINT = 'https://s3iz.com/glx/api/';
 const LB_TABS = [{ key: 'day', label: 'TODAY' }, { key: 'all', label: 'ALL TIME' }, { key: 'seeds', label: 'SEEDS' }];
@@ -172,6 +172,7 @@ function lbOverLines() {
     const x0 = Math.floor((L.wc - 15) / 2), lt = p.letT || [];
     p.letters.forEach((ch, k) => benchBlock(ctx, x0 + k * 6, y, ch, { t0: lt[k] || 0, seed: k,
       chip: k === p.cur ? { fg: C.bg, bg: C.accent } : { fg: C.bright, bg: mixHex(C.bg, C.bright, 0.14) } }));
+    p.letters.forEach((ch, k) => ctx.addHit(x0 + k * 6, y, 3, 3, { kind: 'btn', id: 'lbl' + k, onTap: pick(k, 1) }));   // a tap on the big letter: the same as [^] (Greg, 2026-11-30)
   } });
   out.push({ gap: 3, row: [0, 1, 2].map(k => ({ text: '[v]', id: 'lbd' + k, onTap: pick(k, -1) })) });
   const rude = lbRude(p.letters.join(''));

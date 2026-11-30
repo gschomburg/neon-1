@@ -1,5 +1,5 @@
 // tools/checks/tests/pets.js: several pets at once (engine/pet.js; Greg's batch 7, 2026-11-29). Every pet you get
-// stays (no one waves bye), up to PET_MAX; they keep apart while they walk; when you're idle they fall asleep one by
+// stays (no one waves bye), one little pet out at a time ([P], 2026-11-30); they keep apart while they walk; when you're idle they fall asleep one by
 // one, and a sleepy one goes to lie down next to a sleeper (or bumps it awake). An older save's run.pet carries over.
 // Run by tools/test.js.
 module.exports = { name: 'pets', body: `
@@ -11,9 +11,19 @@ module.exports = { name: 'pets', body: `
   petRoll(run, 'companion');
   check(petsOf().length === 3, 'no second COMPANION pet');
   goatJoins(run); petRoll(run, 'startfish', 'fish');
-  check(petsOf().length === PET_MAX && !petsOf().some(p => p.kind === 'cat' || p.kind === 'dog'), 'a 5th sends the oldest off: ' + petsOf().map(p => p.kind).join(' '));
+  check(petsOf().length === 5, 'all five stay with the run: ' + petsOf().map(p => p.kind).join(' '));
+  // the pet button (Greg, 2026-11-30): one little pet out at a time; the fish came last, so it is out
+  const outK = () => petsOut().map(o => o.p.kind).sort().join(' ');
+  check(outK() === ['fish', 'goat', petsOf()[0].kind].sort().join(' '), 'out: the last little pet, the COMPANION one, the GOAT (' + outK() + ')');
+  await sleep(200); buildScene(performance.now()); check(hits.some(h => h.id === 'petbtn'), 'the [P] button is on the rule');
+  petCycle(); check(!/bug|fish|chick/.test(outK()) && save.petPick === 'none', '[P] after the last one: none (' + outK() + ')');
+  petCycle(); check(/bug/.test(outK()) && !/fish|chick/.test(outK()), '[P]: round again to the first, the bug (' + outK() + ')');
+  petCycle(); check(/chick/.test(outK()) && !/bug/.test(outK()), '[P]: then the chick (' + outK() + ')');
+  run.petOut = 'bug'; run.pets = run.pets.filter(p => p.kind !== 'chick'); hatchEgg(); check(/chick/.test(outK()) && !/bug/.test(outK()), 'an EGG mid-run: the chick comes out, the bug hides');
+  petCompToggle(); check(!/cat|dog/.test(outK()), 'COMPANION tapped again: its pet hides'); petCompToggle(); check(/cat|dog/.test(outK()), 'and comes back');
+  save.petPick = null;
   // walking: they keep apart (sampled; now and then one passes)
-  run.pets = petsOf().slice(0, 3); st.petS = null; st.lastInput = performance.now();
+  run.pets = petsOf().filter(p => p.kind !== 'bug' && p.kind !== 'fish'); run.petOut = 'chick'; st.petS = null; st.lastInput = performance.now();
   let close = 0, samples = 0;
   for (let i = 0; i < 60; i++) { st.lastInput = performance.now(); await sleep(150); const xs = (st.petS || []).slice(0, 3).map(s => s.x); for (let a = 0; a < xs.length; a++) for (let b = a + 1; b < xs.length; b++) { samples++; if (Math.abs(xs[a] - xs[b]) < PET_W - 2) close++; } }
   check(samples > 0 && close / samples < 0.25, 'they keep apart: overlapping ' + close + ' of ' + samples);

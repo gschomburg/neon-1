@@ -3,7 +3,7 @@
 // rule over the mods opens the LOOT screen: everything you have, how many, what it's worth together; tap one for
 // what it is. It's a pause (the clock stops). Loot sells at a black market (SELL); it can't be used.
 'use strict';
-NEON_FILES.push(['engine/loot.js', 'v16.17']);
+NEON_FILES.push(['engine/loot.js', 'v16.18']);
 
 // A loot stack's label: CHROME, or CHROMEx12 (no brackets (the user, 2026-10-30); a plain count: the bag has no cap, so no hex).
 const lootLabel = s => s.n > 1 ? `${ITEMS[s.key].name}x${s.n}` : ITEMS[s.key].name;
@@ -196,7 +196,7 @@ function bossLoot(node, sector = false) {
   const disc = !sector && node.corp === DISC_CORP && discCan() && addItem('disc', 0) ? [ITEMS.disc.name.toLowerCase()] : [];   // the quest's DISC (engine/quests.js)
   return disc.concat(dropLoot(r, lo + Math.floor(r() * (hi - lo + 1)), sector ? 1 : 0));
 }
-const lootLine = got => got.length ? [[('+ loot: ' + got.join(', ')).slice(0, 34), C.money]] : [];   // (fish: only from a PIER)   // (boss gear: only from its boss)
+const lootLine = got => got.length ? [[('L: ' + got.join(', ')).slice(0, 34), C.money]] : [];   // (just L:, Greg 2026-11-30: '+ loot:' was more than it needed)   // (fish: only from a PIER)   // (boss gear: only from its boss)
 
 // Credits or an item. Returns a short text for the message line.
 function grantLoot(r, tier) {

@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.17']);
+NEON_FILES.push(['engine/scene.js', 'v16.18']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -312,6 +312,7 @@ function buildScene(now, collectHits, raw = false) {
   buildTray(ctx, boardEnd + 2);
   buildLootBtn(ctx, boardEnd + 1);   // [$], the LOOT bag, at the rule's right end (engine/loot.js)
   buildBoyBtn(ctx, boardEnd + 1);   // [b], b0y, at its left end (H3AV3N: engine/heaven.js)
+  buildPetBtn(ctx, boardEnd + 1);   // [P], which little pet is out (after [b] when it is there: engine/pet.js)
   buildPet(ctx, boardEnd + 1);   // the pet, sitting on the rule over the tray, over the buttons there too (engine/pet.js)
 
   // Footer: the run's seed, small and out of the way.

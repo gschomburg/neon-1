@@ -34,14 +34,14 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
    And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).
-9. **Small fixes** (meat notes, 2026-11-30):
+9. [x] **Small fixes** (meat notes, 2026-11-30): done 2026-11-30 (v16.18), all but b0y's card art (Greg's call):
    - The BLACK ICE anomaly's intro text runs off the edges: shorten it or wrap it.
    - The end screen's initials: tapping the big letter moves on to the next letter, the same as tapping up.
    - The corp rewards screen: drop "+ loot:", just `(GBP) L: duds, duds`.
    - A flipped sector (the boss up front, a store at the end): its button says JACK OUT; make it say UPLINK, since
      that's where it goes.
    - b0y's card art: update it (Greg: new art, or should Claude draft one in asXii?).
-10. **The pet button** (meat notes, 2026-11-30). A `[P]` button down in the lower left, where b0y's `[b]` sits on the
+10. [x] **The pet button** (meat notes, 2026-11-30): done 2026-11-30 (v16.18). No key for [P] yet. A `[P]` button down in the lower left, where b0y's `[b]` sits on the
    H3AV3N quest; the buttons line up there, so `[P]` takes `[b]`'s place when b0y isn't around and moves over when he is.
    - It cycles through the pets you have, one on the bar at a time: the bug, the fish, the chick (not the COMPANION's
      pet or the GOAT), plus one "none" stop. With only the bug it's an on and off toggle.

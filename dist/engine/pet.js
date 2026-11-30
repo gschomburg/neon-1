@@ -3,13 +3,16 @@
 // you've been idle, dance on the beat when the music plays, run over when one sniffs something out (COMPANION, the
 // GOAT), and a tap pets one. Looks only: they never change play.
 // More than one (Greg, 2026-11-29): every pet you get stays (COMPANION's cat or dog, STRAY's bug, CATPHISH's fish, the
-// EGG's chick, the GOAT), up to PET_MAX. They keep apart (a walker turns back before it reaches another), each falls
-// asleep on its own, a sleepy one goes and lies down next to one that's asleep, and now and then one bumps a sleeper
-// awake instead.
+// EGG's chick, the GOAT). They keep apart (a walker turns back before it reaches another), each falls asleep on its
+// own, a sleepy one goes and lies down next to one that's asleep, and now and then one bumps a sleeper awake instead.
+// The pet button (Greg, 2026-11-30: "4 at a time might be a bit much"): the little pets (the bug, the fish, the chick)
+// come out one at a time, picked with [P] on the rule's left end (and a "none" stop). The COMPANION's pet hides with a
+// second tap on its mod (its effect stays). The GOAT always shows: it eats your stuff. So the bar holds 3 at most.
 'use strict';
-NEON_FILES.push(['engine/pet.js', 'v16.17']);
+NEON_FILES.push(['engine/pet.js', 'v16.18']);
 
-const PET_MAX = 4;   // on the tray line at once (each is 9 wide; a phone's line is about 36): a 5th sends the oldest off
+const PET_MAX = 5;   // a run's pets, one of each source (only up to 3 are out at once: petsOut)
+const PET_LITTLE = ['bug', 'fish', 'chick'];   // the ones [P] picks between
 const PET_W = 9;
 
 // The run's pets (an older save's run.pet becomes the first)
@@ -27,6 +30,7 @@ function petRoll(run, why = 'pet', kind = null) {
   const r = rngFor(run.seed, why, run.depth || 0, (run.mods || []).length);
   const p = { kind: kind || (r() < 0.5 ? 'cat' : 'dog'), name: pickR(PET_NAMES.filter(n => !pets.some(q => q.name === n)), r) || pickR(PET_NAMES, r), role };
   pets.push(p);
+  if (PET_LITTLE.includes(p.kind)) run.petOut = p.kind;   // a new little pet is the one out (the one that was hides)
   let gone = null;
   if (pets.length > PET_MAX) { gone = pets.shift(); if (st.petS) st.petS.shift(); }
   if (st.mode === 'play' || st.mode === 'map' || st.mode === 'panel') setTimeout(() => setMsg(`> ${p.name} the ${p.kind} follows you.${gone ? ` ${gone.name.toLowerCase()} waves bye.` : ''}`, C.accent), 400);
@@ -36,6 +40,44 @@ function petRoll(run, why = 'pet', kind = null) {
 function startPet(run) {
   if (postOn('stray')) petRoll(run, 'start', 'bug');   // (postOn: the deck can switch it off)
   if (featDone('catphish')) petRoll(run, 'startfish', 'fish');
+  const pick = save.petPick;   // the one you had out last time ('none' too), when it's here
+  if (pick === 'none' || petsOf(run).some(p => p.kind === pick)) run.petOut = pick;
+}
+// The pets out on the bar: the little one picked ([P]), the COMPANION's unless hidden, the GOAT. With their index in
+// run.pets (their state, petS, goes by it).
+function petsOut(run = st.run) {
+  const ps = petsOf(run), little = ps.filter(p => PET_LITTLE.includes(p.kind));
+  const pick = run && run.petOut === 'none' ? null : (little.find(p => p.kind === (run && run.petOut)) || little[little.length - 1]);
+  return ps.map((p, i) => ({ p, i })).filter(({ p }) => PET_LITTLE.includes(p.kind) ? p === pick : !(p.role === 'companion' && run.compHide));
+}
+// [P]: the next little pet, then none, then round again. Remembered for the next run (save.petPick).
+function petCycle() {
+  const run = st.run, kinds = petsOf(run).filter(p => PET_LITTLE.includes(p.kind)).map(p => p.kind).concat('none');
+  const cur = (petsOut(run).find(o => PET_LITTLE.includes(o.p.kind)) || { p: { kind: 'none' } }).p.kind;
+  const next = kinds[(kinds.indexOf(cur) + 1) % kinds.length];
+  run.petOut = next; save.petPick = next; persist();
+  Sound.tick();
+  const p = petsOf(run).find(q => q.kind === next);
+  setMsg(p ? `> ${p.name} the ${p.kind} comes out.` : '> the pets stay in.', C.accent);
+}
+// The COMPANION's mod, tapped again: its pet hides or comes back (its sniffing goes on either way).
+function petCompToggle() {
+  const run = st.run, p = petsOf(run).find(q => q.role === 'companion'); if (!p) return false;
+  run.compHide = !run.compHide; Sound.tick();
+  setMsg(run.compHide ? `> ${p.name} hides. still sniffing.` : `> ${p.name} comes back out.`, C.accent);
+  return true;
+}
+// The [P] button: at the rule's left end, after b0y's [b] when that's there. Only with a little pet.
+const petBtnX = () => typeof boyOn === 'function' && (boyOn() || boyTrayOn()) ? 4 : 0;
+function buildPetBtn(ctx, y) {
+  const run = st.run;
+  if (!run || run.ended || (st.mode !== 'play' && st.mode !== 'map') || st.mp) return;
+  if (!petsOf(run).some(p => PET_LITTLE.includes(p.kind))) return;
+  const { put, bg, addHit } = ctx, x = petBtnX(), out = petsOut(run).some(o => PET_LITTLE.includes(o.p.kind));
+  clearRect(ctx.cells, x, y, 3, 1);
+  put(x, y, '[P]', out ? C.accent : C.dim, 'ui', true);
+  if (st.hoverBtn === 'petbtn') bg(x, y, 3, C.accent, 0.2);
+  addHit(x, y, 3, 1, { kind: 'btn', id: 'petbtn', onTap: petCycle, noFocus: true });
 }
 // The GOAT (MONTY's zonk): ZONK the goat joins.
 function goatJoins(run) {
@@ -64,7 +106,7 @@ function hatchEgg() {
   setTimeout(() => setMsg(`> it hatches! ${p.name} the chick.`, C.money), 450);
 }
 const hasChick = () => petsOf().some(p => p.kind === 'chick');   // (the EGG: not twice)
-const petOf = () => { const ps = st.run && !st.run.ended ? petsOf() : []; return ps.length ? ps[0] : null; };   // (any pet: the first)
+const petOf = () => { const ps = st.run && !st.run.ended ? petsOut() : []; return ps.length ? ps[0].p : null; };   // (any pet that's out: the first)
 // Mirrored (facing left)
 const PET_FLIP = { '(': ')', ')': '(', '/': '\\', '\\': '/', '<': '>', '>': '<', '[': ']', ']': '[', '{': '}', '}': '{' };
 const petFlip = l => [...l].reverse().map(c => PET_FLIP[c] || c).join('');
@@ -94,7 +136,7 @@ function petSniff(t, who = null) {
 }
 // A hacker came in: maybe a line about a pet (data/pets.js PET_LINES), about half the time.
 function petHacker(h) {
-  const ps = st.run && !st.run.ended ? petsOf() : []; if (!ps.length || Math.random() < 0.5) return;
+  const ps = st.run && !st.run.ended ? petsOut().map(o => o.p) : []; if (!ps.length || Math.random() < 0.5) return;
   const p = pickR(ps, Math.random), pool = PET_LINES[h.id] || (h.side === 'bad' ? PET_LINES.rival[p.kind] : null);
   if (!pool) return;
   const line = pickR(pool, Math.random).replace(/\{pet\}/g, p.name).replace(/\{hk\}/g, hkName(h.id).toLowerCase());
@@ -103,17 +145,17 @@ function petHacker(h) {
 
 // Drawn on the rule over the tray (y = the rule; its top line sits just above). In play and on the map.
 function buildPet(ctx, y) {
-  const ps = st.run && !st.run.ended ? petsOf() : [];
-  if (!ps.length || (st.mode !== 'play' && st.mode !== 'map') || st.mp) return;
+  const out = st.run && !st.run.ended ? petsOut() : [];
+  if (!out.length || (st.mode !== 'play' && st.mode !== 'map') || st.mp) return;
   const { now } = ctx, maxX = Math.max(1, L.wc - PET_W - 1), idle = now - (st.lastInput || now);
-  const ss = ps.map((p, i) => petS(i));
+  const ps = out.map(o => o.p), ss = out.map(o => petS(o.i));   // (from here on, i is a place in ss: the ones out)
   // who's asleep this frame: idle past its own sleepiness, and not just bumped awake
   if (idle < 15000) for (const s of ss) s.curl = false;   // (you're back: nobody's curled up)
   const asleep = ss.map(s => (idle > s.sleepy || s.curl) && now - s.wokeAt > s.sleepy);
-  ps.forEach((p, i) => petStep(ctx, y, p, i, ss, asleep, idle, maxX));
+  ps.forEach((p, k) => petStep(ctx, y, p, k, ss, asleep, idle, maxX, out[k].i));
 }
 // One pet's frame: what it does, then it's drawn.
-function petStep(ctx, y, p, i, ss, asleep, idle, maxX) {
+function petStep(ctx, y, p, i, ss, asleep, idle, maxX, gi = i) {
   const { now, put, addHit } = ctx, s = ss[i], look = PETS[p.kind] || PETS.cat;
   s.y = y;
   const beat = Music.beat && save.musicOn && Music.beat();
@@ -163,5 +205,5 @@ function petStep(ctx, y, p, i, ss, asleep, idle, maxX) {
   if (mode === 'sleep') put(x + 7, y - 2 - (Math.floor((now + i * 350) / 700) % 2), 'z', C.mid, 'fx');
   if (mode === 'sniff' && now - s.sniffAt > 900) put(x + 3, y - 2, '!', C.accent, 'fx', true);
   if (now - s.heartAt < 900) put(x + 3, y - 2 - Math.floor((now - s.heartAt) / 300), '<3', C.danger, 'fx', true);
-  addHit(x, y - 1, PET_W, 2, { kind: 'btn', id: 'pet' + (i || ''), onTap: () => petPet(i), noFocus: true });
+  addHit(x, y - 1, PET_W, 2, { kind: 'btn', id: 'pet' + (gi || ''), onTap: () => petPet(gi), noFocus: true });
 }

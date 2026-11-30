@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.17']);
+NEON_FILES.push(['engine/run.js', 'v16.18']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -297,7 +297,7 @@ async function corpIntro() {
     T(c.tier ? `TIER ${c.tier}${def.level ? '   LV ' + def.level : ''}` : '', C.mid);
     wrapText(def.intel || '', 31).forEach(l => T(l, C.text));   // (a long one wraps: G0D MAZE's ran off a phone's screen)
     (wrapText(rules, 31).length ? wrapText(rules, 31) : ['']).forEach(l => T(l, C.mid));   // (MONTY's and SIMON's ran off a phone's screen)
-    if (c.mod) T(`+ ${ANOMALIES[c.mod].name}: ${ANOMALIES[c.mod].desc}`, C.money);
+    if (c.mod) wrapText(`+ ${ANOMALIES[c.mod].name}: ${ANOMALIES[c.mod].desc}`, 31).forEach(l => T(l, C.money));   // (BLACK ICE's ran off the edges: Greg's meat notes, 2026-11-30)
     spoilLines.slice(0, 3).forEach((l, j) => T(j === 2 && spoilLines.length > 3 ? l.slice(0, 28) + '...' : l, C.money));
     T('');
     boot.forEach(([text, col], i) => X({ text: text.padEnd(31), col, reveal: i, revealId: 'boot' + i }));

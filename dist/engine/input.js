@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.17']);
+NEON_FILES.push(['engine/input.js', 'v16.18']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -274,6 +274,7 @@ function gameDown(e) {
     if (st.run.fakeAim && holds('fake') && !st.pause) return fakeMod(key);   // FAKE: this tap picks the mod
     const active = MODS[key].active;
     if (active && (oneTap || st.selMod === h.i)) activateMod(key);
+    else if (st.selMod === h.i && key === 'companion' && petCompToggle()) {}   // COMPANION, tapped again: its pet hides or comes back (engine/pet.js)
     else if (st.selMod === h.i) st.selMod = -1;
     else { st.selMod = h.i; Sound.tick(); }
   }

@@ -1,6 +1,6 @@
 // NeoN+1 data/mods.js: Rarity tiers, items and mods: names, icons, tips, descriptions, prices. (Their effects are in engine/.)
 'use strict';
-NEON_FILES.push(['data/mods.js', 'v16.17']);
+NEON_FILES.push(['data/mods.js', 'v16.18']);
 
 // The ladder (the user, 2026-10-25): scrap (white) > common (green) > rare (blue) > epic (purple) > legendary (orange)
 // > exotic (gold). Legendary is as high as an upgrade goes; corp (boss) mods are legendary and never upgrade. Exotics
@@ -382,7 +382,7 @@ const MODS = {
   snipe:         { name: 'SNIPE',          short: 'SNP', kind: 'corp', corp: 'bidblitz', rarity: 'legendary', icon: '-+->', anim: 'wave', tip: '100cr+: lock 1 ICE a layer.', desc: 'while you hold 100cr or more, every layer starts with 1 ICE locked.' },
   omerta:        { name: 'OMERTA',         short: 'OMT', kind: 'corp', corp: 'famiglia', rarity: 'legendary', icon: '$-_-', anim: 'cycle', tip: `ICE costs ${Math.round(ECON.omerta.pct * 100)}% cr (${costInt(ECON.omerta.min)}+).`, desc: `an ICE hit costs ${Math.round(ECON.omerta.pct * 100)}% of your credits (at least ${costInt(ECON.omerta.min)}cr) instead of integrity, while you can pay.` },
   letitride:     { name: 'LET IT RIDE',    short: 'LIR', kind: 'corp', corp: 'luckeez', rarity: 'legendary', icon: '777>', anim: 'scramble', tip: `perfect: bet the pay. x${ECON.modx.letitride} or 0.`, desc: `after a perfect, that layer's pay rides on the next one: another perfect pays it back x${ECON.modx.letitride}; anything else loses it.` },
-  companion:     { name: 'COMPANION',      short: 'PET', kind: 'corp', corp: 'bytepets', rarity: 'legendary', icon: '(o.)', anim: 'wave', tip: 'a pet sniffs out 1 ICE/corp.', desc: `a pet follows you. once per corp, at a random moment, it sniffs out and locks 1 ICE, for a ${costInt(ECON.companion)}cr treat.` },
+  companion:     { name: 'COMPANION',      short: 'PET', kind: 'corp', corp: 'bytepets', rarity: 'legendary', icon: '(o.)', anim: 'wave', tip: 'a pet sniffs out 1 ICE/corp.', desc: `a pet follows you. once per corp, at a random moment, it sniffs out and locks 1 ICE, for a ${costInt(ECON.companion)}cr treat. tap the mod twice: your pet hides (it still sniffs).` },
   chancecard:    { name: 'CHANCE CARD',    short: 'CHC', kind: 'corp', corp: 'pawnbros', rarity: 'legendary', icon: '[?]$', anim: 'scramble', tip: 'every corp: draw a card.', desc: `every corp's first layer draws a card: lock 1 ICE, +${earnInt(ECON.mods.chancecard)}cr, +3s, nothing, or (rarely) -1 integrity.` },
   queuenumber:   { name: 'QUEUE NUMBER',   short: 'QUE', kind: 'corp', corp: 'form27b', rarity: 'legendary', icon: '#27.', anim: 'cycle', tip: 'hit ICE: +n/-n to the real.', desc: 'ICE you hit shows how many nodes away the real node is, in reading order (+3: three nodes later).' },
   continue:      { name: 'CONTINUE?',      short: 'CNT', kind: 'corp', corp: 'chuckecache', rarity: 'legendary', icon: '1UP?', anim: 'blink', tip: 'die: pay to keep going. 1x/corp', desc: `once per corp, when you would die: 10 seconds to pay and keep going at 1 integrity. ${costInt(ECON.continue)}cr, +${costInt(ECON.continue)} every time you use it.` },
