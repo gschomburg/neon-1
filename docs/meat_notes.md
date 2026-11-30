@@ -13,7 +13,9 @@ sneakernet
 misc notes
 ***********************
 - i think the black ice anomaly intro text is a little too long it's going off the edges
-- put an unpin option on the workbench build page to remove pinned items
+- workbench
+    - put an unpin option on the workbench build page to remove pinned items
+    - maybe a way to combine 3 of the same letters into something that you don't have (randomly) i'm tryingt o think up ways to get more numbers, they still seem kind of hard to come by
 
 
 chips

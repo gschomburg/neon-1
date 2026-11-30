@@ -13,6 +13,29 @@ Checked against the code 2026-11-08: items built already that were still listed 
 feats, more pets, the DISC on the line, corrupted software at the PIER, the quests tab hint, BIG DATA, the cutscene
 track, Justin's music viewer, KERNEL, NEMESIS, STARTER POOL, TIME IS MONEY); partly built ones say what's left.
 
+## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
+Each item is described where it already sits below. Pick a batch and say go.
+1. **Small fixes** (no decisions needed): the DISC's cash-out call after you die (Bugs); TELL LIGHT says TELL ON when
+   the tell happens to point true (Bugs, TELEPHONIX); swap the mute keys, N sounds and M music (UI); HAD3S and H3AV3N
+   locked down, no NEMESIS boost in a quest seed (Medium and small); the training's capitals (UI); tests/g0dexe.js's
+   flake (Medium and small, Bugs).
+2. **Lists and keys:** sub-tabs in the arrow keys, then the slide between them (UI); the codex's cut-off tells, its
+   details box grows to fit (Polish, Codex and menus); lists with an info box, all above or all below (UI).
+3. **The deck, more to see:** a list of all your deck's bonuses (UI); b0y's LVL 2 on your crew, how crew levels go up
+   and where the next one shows (Bugs).
+4. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
+   (Medium and small, the neon editor); then its update pass for the deck, chips, crew jacks and posts.
+5. **Little fun bits:** press F to pay respects (REP and chip ideas); H3AV3N's maze gets an intro or a b0y popup
+   (Quests and story); pets you can toggle (Medium and small).
+6. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
+   sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke and HOLO flicker.
+
+**Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
+POPS's popup flicker, still there?; the BLACK ICE intro note (meat notes, unfinished).
+
+Stale, checked 2026-11-29: "The ELITE level needs things to buy" (Balance) was done, so it's off the list: ELITE has real
+posts and the placeholders are gone (engine/save.js GONE_POSTS). "asXii size presets" belongs in asXii's TODO.
+
 ## Next up: THE SHELL and the deck (Greg, 2026-11-20: "a list of stuff i can have you work on tomorrow")
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md.
 - **CRON** and more BOSS chips: CRON brings back the refill every sector, and with it charges that last the whole run
@@ -174,7 +197,6 @@ The ideas as they came:
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
   let it go below -250 at the UPLINK.
 - **FRAG:** does it show explosions? A plop where each will land, then staggered radial booms. **Built v16.02.**
-- **The ELITE level** needs things to buy: its three posts are placeholders (engine/save.js elite1-3).
 
 ## Big features: the next layer of the game
 
