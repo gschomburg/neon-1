@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.24']);
+NEON_FILES.push(['engine/fx.js', 'v16.25']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -437,43 +437,62 @@ const FX = (() => {
         if (a > 0.03) o.bg(i, c, a);
       });
     },
-    // CORRUPT: d0g's glitch, now and then: letters swap to glitch marks, the row tears a cell sideways
+    // CORRUPT: d0g's glitch, now and then: letters swap to glitch marks, the row tears a cell sideways. `small` of the
+    // flashes only hit a patch (`r` cells around a spot); after one, `spots` little patches stay glitched a while longer
+    // (up to `after` ms), each going on its own: an aftershock (Greg, 2026-11-30).
     corrupt(L, now, text, row, rows, seed, o) {
-      const n = Math.floor(now / L.every), ph = now - n * L.every - hash(n, seed, 5) * (L.every - L.ms);
-      if (ph < 0 || ph >= L.ms) return;
-      const f = Math.floor(now / 60);
-      if (hash(n, row, seed) < L.tear) o.shift(hash(f, row, 9) < 0.5 ? -1 : 1);
-      for (let i = 0; i < text.length; i++) if (hash(i + f * 31, row, seed) < L.share) {
-        const ch = FX_GLITCH[Math.floor(hash(i, f, row) * FX_GLITCH.length)];
-        if (text[i] === ' ') o.put(i, ch, L.col); else o.set(i, ch, L.col, true);
+      const n = Math.floor(now / L.every), ph = now - n * L.every - hash(n, seed, 5) * (L.every - L.ms - L.after);
+      if (ph < 0 || ph >= L.ms + L.after) return;
+      const f = Math.floor(now / 60), small = hash(n, seed, 8) < L.small;
+      const cx = hash(n, seed, 6) * text.length, cy = hash(n, seed, 7) * rows;
+      const near = (i, x, y, r) => Math.hypot((i - x) / 2, row - y) < r;
+      const glitch = (i, share) => { if (hash(i + f * 31, row, seed) >= share) return; const ch = FX_GLITCH[Math.floor(hash(i, f, row) * FX_GLITCH.length)]; if (text[i] === ' ') o.put(i, ch, L.col); else o.set(i, ch, L.col, true); };
+      if (ph < L.ms) {   // the flash
+        if (!small && hash(n, row, seed) < L.tear) o.shift(hash(f, row, 9) < 0.5 ? -1 : 1);
+        for (let i = 0; i < text.length; i++) if (!small || near(i, cx, cy, L.r)) glitch(i, L.share);
+      }
+      for (let j = 0; j < L.spots; j++) {   // the aftershocks: inside where it hit, each lasting its own while
+        const end = L.ms + L.after * (0.3 + 0.7 * hash(n, j, seed + 9)); if (ph >= end) continue;
+        const sx = small ? cx + (hash(n, j, 4) - 0.5) * L.r * 2 : hash(n, j, seed + 10) * text.length, sy = small ? cy + (hash(n, j, 3) - 0.5) * L.r : hash(n, j, seed + 11) * rows;
+        for (let i = 0; i < text.length; i++) if (near(i, sx, sy, 1.3)) glitch(i, 0.7);
       }
     },
-    // SIGNAL: a blob of noise washes over the card now and then, and fades
+    // SIGNAL: a blob of noise washes over the card now and then, and fades. Its size varies: from half `size` to all of it.
     signal(L, now, text, row, rows, seed, o) {
       const n = Math.floor(now / L.every), ph = now - n * L.every;
       if (ph >= L.ms) return;
-      const k = ph / L.ms, env = Math.sin(k * Math.PI), f = Math.floor(now / 90);
+      const k = ph / L.ms, env = Math.sin(k * Math.PI), f = Math.floor(now / 90), size = L.size * (0.5 + 0.5 * hash(n, seed, 3));
       const cx = (hash(n, seed, 1) * 1.4 - 0.2 + k * 0.4) * text.length, cy = hash(n, seed, 2) * rows;
       for (let i = 0; i < text.length; i++) {
-        const d = Math.hypot((i - cx) / 2, row - cy) / L.size, v = (1 - d) * env + (noise2(i * 0.6, row, f) - 0.5) * 0.5;
+        const d = Math.hypot((i - cx) / 2, row - cy) / size, v = (1 - d) * env + (noise2(i * 0.6, row, f) - 0.5) * 0.5;
         if (v <= 0.2) continue;
         o.bg(i, L.col, Math.min(1, v) * L.alpha);
         if (hash(i, row, f) < v * 0.8) { const ch = FX_NOISE[Math.floor(hash(i, f, row) * FX_NOISE.length)]; if (text[i] === ' ') o.put(i, ch, L.col2); else o.set(i, ch, L.col2, false); }
       }
     },
-    // BLOOM: mold creeps in from a spot or two, sits, and dies back (once a cycle; a new spot each time)
+    // BLOOM: `blobs` patches of mold, each on its own clock (a cycle of about `ms`, give or take a third): it creeps in
+    // for `grow` of it, sits till `hold`, dies back, then comes up somewhere else. Each is a lumpy shape (noise around
+    // its edge), mostly under half of `size`, now and then all of it (Greg, 2026-11-30: out of step, not circles).
     bloom(L, now, text, row, rows, seed, o) {
-      const n = Math.floor(now / L.ms), k = (now - n * L.ms) / L.ms;
-      const grow = k < L.grow ? k / L.grow : k < L.hold ? 1 : k < 0.92 ? 1 - (k - L.hold) / (0.92 - L.hold) : 0;
-      if (grow <= 0) return;
-      const spots = [0, 1].map(j => [hash(n, j, seed + 1) * text.length, hash(n, j, seed + 2) * rows]);
-      const R = grow * L.size;
+      const blobs = [];
+      for (let j = 0; j < L.blobs; j++) {
+        const per = L.ms * (0.7 + 0.6 * hash(j, seed, 51)), t = now + hash(j, seed, 52) * per, n = Math.floor(t / per), k = (t - n * per) / per;
+        const g = k < L.grow ? k / L.grow : k < L.hold ? 1 : k < 0.92 ? 1 - (k - L.hold) / (0.92 - L.hold) : 0;
+        if (g <= 0) continue;
+        const big = hash(n, j, seed + 53);
+        blobs.push({ j, n, R: g * L.size * (0.25 + 0.75 * big * big), x: hash(n, j, seed + 1) * text.length, y: hash(n, j, seed + 2) * rows });
+      }
+      if (!blobs.length) return;
       for (let i = 0; i < text.length; i++) {
-        const d = Math.min(...spots.map(([sx, sy]) => Math.hypot((i - sx) / 2, row - sy))) + hash(i, row, n) * 1.2;
-        if (d >= R) continue;
-        const depth = Math.min(1, (R - d) / 2.5), ramp = [L.r1, L.r2, L.r3], col = ramp[Math.min(ramp.length - 1, Math.floor(depth * ramp.length))];
+        let best = -Infinity, bn = 0;
+        for (const b of blobs) {
+          const dx = (i - b.x) / 2, dy = row - b.y, a = Math.atan2(dy, dx), wob = 0.6 + 0.8 * noise2(Math.cos(a) * 1.3 + b.n * 3.1, Math.sin(a) * 1.3 + b.j * 5.7, 61);
+          const over = b.R * wob - Math.hypot(dx, dy); if (over > best) { best = over; bn = b.n; }
+        }
+        if (best <= 0) continue;
+        const depth = Math.min(1, best / 2.5), ramp = [L.r1, L.r2, L.r3], col = ramp[Math.min(ramp.length - 1, Math.floor(depth * ramp.length))];
         o.bg(i, col, 0.35 + depth * 0.5);
-        if (text[i] === ' ') { if (hash(i, row, n + 7) < 0.6) o.put(i, L.ch[Math.min(L.ch.length - 1, Math.floor(depth * L.ch.length))], L.col); }
+        if (text[i] === ' ') { if (hash(i, row, bn + 7) < 0.6) o.put(i, L.ch[Math.min(L.ch.length - 1, Math.floor(depth * L.ch.length))], L.col); }
         else o.set(i, null, L.col, true);
       }
     },
@@ -507,12 +526,35 @@ const FX = (() => {
         if (a > 0.03) { o.bg(i, L.col, a); if (a > L.alpha * 0.5 && text[i] !== ' ') o.set(i, null, L.col, true); }
       }
     },
-    // PLASMA: embers breathing in spots
+    // PLASMA: blobs of ember glow (a soft noise, `size` cells, drifting slowly) breathing in and out, once an `ms`, each
+    // part of a blob a little out of step (Greg, 2026-11-30: blobbier, not single cells)
     embers(L, now, text, row, rows, seed, o) {
+      const dx = now / 9000, b0 = now / L.ms * Math.PI * 2;
       for (let i = 0; i < text.length; i++) {
-        if (hash(i, row, seed + 11) >= L.share) continue;
-        const a = Math.max(0, Math.sin(now / L.ms * Math.PI * 2 + hash(i, row, seed + 12) * 6.3)) * L.alpha;
+        const v = noise2(i / L.size + dx + seed, row * 2 / L.size, 71);
+        if (v < 0.5) continue;
+        const a = (v - 0.5) / 0.5 * (0.5 + 0.5 * Math.sin(b0 + noise2(i / 7, row / 3, 72) * 4)) * L.alpha;
         if (a > 0.03) o.bg(i, L.col, a);
+      }
+    },
+    // SUNSET: the color shifts slowly toward col and back, once an `ms`, through a still noise (`size` cells): some
+    // spots get there sooner than others (Greg, 2026-11-30)
+    shift(L, now, text, row, rows, seed, o) {
+      for (let i = 0; i < text.length; i++) {
+        const v = noise2(i / L.size + seed, row * 2 / L.size, 81), a = (Math.sin(now / L.ms * Math.PI * 2 - v * L.spread) + 1) / 2 * L.alpha;
+        if (a > 0.03) o.bg(i, L.col, a);
+      }
+    },
+    // AMBER: the deck's tech blobs (engine/deck_screen.js DECK_TECH) popping up on the blank cells: `count` at a time
+    // in a row, each lasting `life` (its first `flash` in col2), then `gap`, then somewhere else
+    tech(L, now, text, row, rows, seed, o) {
+      const set = L.set.split('|'), per = L.life + L.gap;
+      for (let j = 0; j < L.count; j++) {
+        const t = now + hash(j, row, seed + 91) * per, n = Math.floor(t / per), ph = t - n * per;
+        if (ph >= L.life) continue;
+        const b = set[Math.floor(hash(n, j, row + 92) * set.length)], x = Math.floor(hash(n, j, row + 93) * (text.length - b.length));
+        if ([...b].some((_, k) => text[x + k] !== ' ')) continue;
+        for (let k = 0; k < b.length; k++) o.put(x + k, b[k], ph < L.flash ? L.col2 : L.col);
       }
     },
     // VOID: stars that come and go on the blank cells

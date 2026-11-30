@@ -1,6 +1,6 @@
 // NeoN+1 corps/tempo.js
 'use strict';
-NEON_FILES.push(['corps/tempo.js', 'v16.24']);
+NEON_FILES.push(['corps/tempo.js', 'v16.25']);
 // Its boss mod: ON BEAT (onbeat), defined with the others in data/mods.js (their order there
 // decides reward rolls), its effect in engine/run.js or engine/active.js.
 

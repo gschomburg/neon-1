@@ -7,7 +7,7 @@ module.exports = { name: 'cardfx', body: `
   const names = PLAYER_STYLES.map(s => s.name);
   check(PLAYER_STYLES.length === 32, '32 card colors (' + PLAYER_STYLES.length + ')');
   const moving = PLAYER_STYLES.filter(s => s.fx).map(s => s.name + ':' + s.fx).join(' ');
-  check(['BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
+  check(['BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars', 'SUNSET:shift', 'AMBER:tech'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
   check(['BOREALIS', 'CORRUPT', 'SIGNAL', 'BLOOM', 'KABOOM'].every(n => PLAYER_STYLES[names.indexOf(n)].locked), 'the new five are locked (CHROMATOPHORE)');
   // each effect does something over a few seconds, on a 5-row card, and stays in its row
   for (const s of PLAYER_STYLES.filter(s => s.fx)) {

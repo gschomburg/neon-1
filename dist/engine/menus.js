@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.24']);
+NEON_FILES.push(['engine/menus.js', 'v16.25']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -216,25 +216,27 @@ function crewItems() {
 }
 // A BOARD tab with something new on it: a * after its name (THE BOARD's tabs, and your deck's copy of them: engine/deck.js deckHeader)
 const boardStar = k => (k === 'feats' && Object.keys(save.unseen || {}).length > 0) || (k === 'rep' && repNew()) || (k === 'you' && save.newTitle) || (k === 'quests' && questsNew());
-// THE BOARD > YOU: the card color picker (Greg, 2026-11-30: batch 5). Tap the color's name: every card color in a
-// grid, a swatch each (its first letters, on its colors, moving if it moves), yours in brackets, the locked ones dim
-// (CHROMATOPHORE opens them). A tap makes it yours; DONE closes it. Under the grid: the one you're on, and if it moves.
-const CP_COLS = 6, CP_W = 4;
-const colorPickRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 + 5;   // the title and a gap, the grid (a row and a gap each), the name, a gap, DONE
-// two letters each, told apart (BLOOD BL, BLOOM BM...)
-function colorCodes() {
-  const used = new Set();
-  return PLAYER_STYLES.map(s => { const n = s.name.replace(/[^A-Z0-9]/g, '') || '??';
-    for (let j = 1; j < n.length; j++) { const c = n[0] + n[j]; if (!used.has(c)) { used.add(c); return c; } }
-    return n.slice(0, 2); });
-}
+// THE BOARD > YOU: the card color picker (Greg, 2026-11-30: batch 5). Tap the color's name: a box over the card with
+// every card color in a grid of 4 (Greg: 4 across, 8 down, boxed), a swatch each (its name, on its colors, moving if it
+// moves), yours in brackets, the locked ones dim (CHROMATOPHORE opens them). A tap makes it yours; DONE, [X] or Esc
+// closes it. Under the grid: the one you're on, and if it moves.
+const CP_COLS = 4, CP_W = 7;
+const cpGridRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 - 1;
+const colorPickRows = () => cpGridRows() + 7;   // the top, a gap, the grid (a row and a gap each), a gap, the name, a gap, DONE, the bottom
+const cpLabel = n => { const t = n.length > CP_W ? n.slice(0, CP_W - 1) + '.' : n, l = Math.floor((CP_W - t.length) / 2); return (' '.repeat(l) + t).padEnd(CP_W); };
 function drawColorPick(ctx, y0, prof, done) {
-  const { put, bg, addHit, now } = ctx, hl = ctx.hl || (() => {}), codes = colorCodes();
-  const gw = CP_COLS * (CP_W + 1) - 1, x0 = Math.floor((L.wc - gw) / 2);
-  put(x0, y0, 'CARD COLOR', C.mid, 'board');
+  const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
+  const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
+  // the box (like the deck's popups): a frame, the title on its top, [X] at the right
+  put(bx, y0, '+' + '-'.repeat(bw - 2) + '+', C.mid, 'board');
+  put(bx + 2, y0, ' CARD COLOR ', C.bright, 'board', true);
+  for (let r = 1; r < h - 1; r++) { put(bx, y0 + r, '|', C.mid, 'board'); put(bx + bw - 1, y0 + r, '|', C.mid, 'board'); }
+  put(bx, y0 + h - 1, '+' + '-'.repeat(bw - 2) + '+', C.mid, 'board');
+  hl(bx + bw - 4, y0, 3, 1, 'cpx'); put(bx + bw - 4, y0, '[X]', C.mid, 'board', true);
+  addHit(bx + bw - 4, y0, 3, 1, { kind: 'btn', id: 'cpx', onTap: done });
   const n = PLAYER_STYLES.length;
   for (let i = 0; i < n; i++) {
-    const s = PLAYER_STYLES[i], x = x0 + (i % CP_COLS) * (CP_W + 1), y = y0 + 2 + Math.floor(i / CP_COLS) * 2, open = styleOpen(i), text = ' ' + codes[i] + ' ';
+    const s = PLAYER_STYLES[i], x = x0 + (i % CP_COLS) * (CP_W + 1), y = y0 + 2 + Math.floor(i / CP_COLS) * 2, open = styleOpen(i), text = cpLabel(s.name);
     if (open) {
       bg(x, y, CP_W, s.bg, 1);
       const from = ctx.cells ? ctx.cells.length : null;
@@ -248,7 +250,7 @@ function drawColorPick(ctx, y0, prof, done) {
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
     } });
   }
-  const yb = y0 + 2 + Math.ceil(n / CP_COLS) * 2, me = styleOf(prof.style), label = me.name + (me.fx ? '  · it moves' : '');
+  const yb = y0 + 2 + cpGridRows() + 1, me = styleOf(prof.style), label = me.name + (me.fx ? '  · it moves' : '');
   put(Math.floor((L.wc - label.length) / 2), yb, label, C.text, 'board', true);
   const d = '[ DONE ]', dx = Math.floor((L.wc - d.length) / 2);
   hl(dx, yb + 2, d.length, 1, 'cpdone');

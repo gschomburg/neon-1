@@ -1,6 +1,6 @@
 // NeoN+1 corps/entropy.js
 'use strict';
-NEON_FILES.push(['corps/entropy.js', 'v16.24']);
+NEON_FILES.push(['corps/entropy.js', 'v16.25']);
 // Its boss reward: ANCHOR gear x2 (anchor), defined with the gear in data/mods.js (ITEMS),
 // its effect in engine/active.js.
 

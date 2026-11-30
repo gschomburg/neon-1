@@ -165,6 +165,8 @@ unlocked by REP, and some quests unlock REP.
     (today only by shredding the corrupted software it brings up); a use for digits in mods (docs/DECK.md: a code with a digit makes a chip). Letter
     counts: no recipe uses I; digits 1-9 none; J, Q once.
   - **Unpin** (meat notes, 2026-11-30): the build page needs a way to take a pinned item off.
+  - **Corrupted software, a sure digit** (meat notes, 2026-11-30): shredding one always gives at least one number, or
+    a * (rarer). Another way to get digits, with the three-of-a-kind idea below.
   - **Letters, especially digits, are hard to get** (meat notes, 2026-11-30): 4, 6, 7, 8 and 9 are rare, and Greg has
     one 5. Idea: put three of the same letter in and get a random letter you don't have.
   - **`* * *`: three wildcards** (Greg, 2026-11-21, an idea; not built). Today it lists the first three recipes that fit
@@ -191,6 +193,9 @@ unlocked by REP, and some quests unlock REP.
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
 
 ### 3. Quests and RPG elements
+- **FORTY DOLLARS needs work** (Greg's meat notes, 2026-11-30; docs/FORTY_DOLLARS.md): the intro is hard to follow:
+  having DIALUP and finding the ad isn't clear. Make it less cryptic. Maybe a good place for a dialog tree, so you can at
+  least answer him. (Greg's note trails off: "having dialup and finding the ad feels is"... ask what it feels like.)
 - **More than one quest at a time** (a quest log: a list that scrolls, the active quests, then the completed ones).
   **Decided (Greg, 2026-11-06):** wait until there's a second quest (probably the first crew quest). Until then,
   anything added to SYSTEM FAILURE shouldn't assume it's the only one.
@@ -563,8 +568,6 @@ corp (its sub-basement).
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
 ## Medium and small
-- **tests/pets is flaky under the full suite** (2026-11-30): its keep-apart and first-to-sleep samples failed once in
-  the full run and pass alone. Make them less timing-bound when it gets in the way.
 - **The neon editor: an update pass** (Greg, meat notes 2026-11-22): cover the new stuff (the deck's chips and crew
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How

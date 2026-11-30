@@ -10,7 +10,7 @@
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.24']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.25']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -124,7 +124,7 @@ window.NEON_PALETTES = {
     { name: 'MATRIX', fg: '#39ff6a', bg: '#000000', locked: true, fx: 'rain' },
     { name: 'VOID',   fg: '#8a7dff', bg: '#000000', locked: true, fx: 'stars' },
     { name: 'RUST',   fg: '#ffcfa8', bg: '#7a2e12', locked: true },
-    { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true },
+    { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true, fx: 'shift' },
     { name: 'MINT',   fg: '#063a2a', bg: '#7dffc8', locked: true },
     { name: 'ROUGE',  fg: '#ff5c8f', bg: '#3a0a1e', locked: true },
     { name: 'COBALT', fg: '#9cc8ff', bg: '#0b1f5c', locked: true },
@@ -132,7 +132,7 @@ window.NEON_PALETTES = {
     { name: 'BUBBLEGUM', fg: '#5a0a3a', bg: '#ff9ad5', locked: true },
     { name: 'LAGOON', fg: '#b8fff0', bg: '#0a4a44', locked: true },
     { name: 'BRUISE', fg: '#d6ff4a', bg: '#3b1650', locked: true },
-    { name: 'AMBER',  fg: '#ffb000', bg: '#000000', locked: true },
+    { name: 'AMBER',  fg: '#ffb000', bg: '#000000', locked: true, fx: 'tech' },
     { name: 'STEEL',  fg: '#0e1a24', bg: '#8fa3b3', locked: true },
     { name: 'CANDY',  fg: '#ffffff', bg: '#e0115f', locked: true },
     { name: 'LILAC',  fg: '#2a1040', bg: '#d9b8ff', locked: true },

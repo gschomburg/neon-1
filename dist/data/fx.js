@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.24']);
+NEON_FILES.push(['data/fx.js', 'v16.25']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -91,22 +91,31 @@ const FX_LOOKS = {
   // drift across, `size` cells wide, a pass every `ms`, a stripe running through them, at most `alpha`.
   aurora: { col: '#3dff9a', col2: '#2ad4ff', col3: '#b45cff', size: 9, ms: 5200, alpha: 0.6 },
   // CARD: CORRUPT: once an `every` (somewhere in it), for `ms`: `share` of the letters glitch (in col), and a row
-  // tears a cell sideways `tear` of the time (d0g's glitch).
-  corrupt: { every: 2600, ms: 260, share: 0.22, tear: 0.4, col: '#ff3b6b' },
-  // CARD: SIGNAL: once an `every`, a blob of noise `size` across washes over the card for `ms` and fades: bg col (at
-  // most `alpha`), its marks col2.
+  // tears a cell sideways `tear` of the time (d0g's glitch). `small` of the flashes only hit a patch `r` cells across;
+  // after each, `spots` little patches stay glitched up to `after` longer, each on its own (an aftershock).
+  corrupt: { every: 2600, ms: 260, share: 0.22, tear: 0.4, col: '#ff3b6b', small: 0.5, r: 3, spots: 2, after: 900 },
+  // CARD: SIGNAL: once an `every`, a blob of noise washes over the card for `ms` and fades: half of `size` across to
+  // all of it, bg col (at most `alpha`), its marks col2.
   signal: { every: 3400, ms: 1500, size: 5, alpha: 0.5, col: '#4a6a8a', col2: '#b8d8ff' },
-  // CARD: BLOOM: once an `ms`, mold grows from two spots for `grow` of it, `size` cells out, holds till `hold`, then
-  // dies back. r1-r3: its colors, thin to thick; ch: its marks, thin to thick; col: its marks' and the text's color.
-  bloom: { ms: 9000, grow: 0.4, hold: 0.6, size: 7, r1: '#4f6120', r2: '#6f8a2a', r3: '#9fc13a', ch: '.,:;%#', col: '#d8ff70' },
+  // CARD: BLOOM: `blobs` patches of mold, each on its own clock (about `ms` a cycle): it grows for `grow` of it, a
+  // lumpy shape mostly under half of `size` cells, holds till `hold`, then dies back and comes up elsewhere. r1-r3:
+  // its colors, thin to thick; ch: its marks, thin to thick; col: its marks' and the text's color.
+  bloom: { ms: 9000, grow: 0.4, hold: 0.6, size: 7, blobs: 4, r1: '#4f6120', r2: '#6f8a2a', r3: '#9fc13a', ch: '.,:;%#', col: '#d8ff70' },
   // CARD: KABOOM: `share` of the cells, now and then: they heat up over `heat` (col, then col2, at most `alpha`; the
   // text glows hot), then pop: the letter and `bits` bits of noise fall apart and fly off (the game's crumble, at
   // `power`), and the cell stays empty for `pop`, then rests `rest`.
   kaboom: { heat: 1800, pop: 700, rest: 2600, share: 0.08, alpha: 0.75, col: '#ff9a3c', col2: '#ff4a1c', hot: '#fff3c0', bits: 3, power: 0.45 },
   // CARD: CHROME SHINE: a shine `size` cells wide sweeps across in `ms`, once an `every`, at most `alpha`.
   shine: { every: 3800, ms: 700, size: 2, alpha: 0.55, col: '#ffffff' },
-  // CARD: PLASMA EMBERS: `share` of the cells breathe an ember (col, at most `alpha`), once an `ms`.
-  embers: { share: 0.14, ms: 2400, alpha: 0.45, col: '#ff5a1c' },
+  // CARD: PLASMA EMBERS: blobs of ember glow (a soft noise, `size` cells, drifting slowly) breathe in and out once an
+  // `ms` (col, at most `alpha`).
+  embers: { size: 4.5, ms: 2400, alpha: 0.45, col: '#ff5a1c' },
+  // CARD: SUNSET SHIFT: the color shifts slowly toward col and back, once an `ms`, through a still noise `size` cells
+  // across: some spots get there sooner (`spread`: by how much). At most `alpha`.
+  shift: { col: '#e0408f', ms: 16000, size: 10, spread: 4, alpha: 0.7 },
+  // CARD: AMBER TECH: the deck's tech blobs (set, split by |) pop up on the blank cells: `count` at a time in a row,
+  // each lasting `life` (its first `flash` in col2, then col), then `gap`, then somewhere else.
+  tech: { set: 'o|#|=o=|[]|0x|::|<>|+|*|1o|=#', count: 1, life: 1100, gap: 2600, flash: 140, col: '#8a5a00', col2: '#ffe08a' },
   // CARD: VOID STARS: `share` of the blank cells twinkle: through ch, `step` ms a step, then wait `gap`.
   stars: { share: 0.12, ch: '.+*+.', step: 130, gap: 2400, col: '#cfc8ff' },
   // CARD: MATRIX RAIN: `share` of the columns rain code (set) down the blank cells, a cell every `ms`, a tail `tail`
