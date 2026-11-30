@@ -120,5 +120,6 @@ These are cutscene layer options, in engine/scene_floor.js and engine/quests.js 
 - **SWEEP** (`FX.sweepOn(k, x, w)`): LOADING's wipe across the floor.
 - **BOOM** (`FX.boom(t, put, ink)`): a CHARGE's or a MINE's marks flying out. `ink` maps a palette name to a color, so a place with its own palette draws it in that palette.
 - **BREATHE** (`FX.breathe(now, period)`): the training's boxes, THE LOADOUT's title.
+- **TWINKLE** (`FX.twinkle(now, seed, spots)`, v16.17): glints that come and go at a set of spots. A quest item: around the LOOT bag's `[£]` while you carry one, and its row in the bag.
 - The shake isn't in the library (it's pixels: engine/effects.js). DENY uses the game's `shake()` through `host.shake`, with a new `'no'` style (side to side).
 - Each card on the FX tab has a show button that opens SNEAKERNET with it (engine/editor.js `fxsnk`).

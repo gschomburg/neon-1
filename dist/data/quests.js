@@ -26,7 +26,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.16']);
+NEON_FILES.push(['data/quests.js', 'v16.17']);
 
 const QUEST_INFO = {
   pops: {
@@ -106,6 +106,10 @@ const QUEST_LINES = {
   raid: ["it's me. b0y.", "OMNI was the first corp it took. from there it was only a matter of time before it spread through the rest.",
     "i'm riding with you till we get there: tap [b] in a corp and i'm in."],
   // ...and right after that call, a popup like the training's, in his blue, its arrow on his [b] (engine/heaven.js boyTrayHint)
+  // H3AV3N: the first time you walk into G0D MAZE, b0y explains the pattern (engine/heaven.js HEAVEN.maze onEnter; Greg's
+  // batch 7, 2026-11-29: make the pattern more of a thing)
+  mazeIntro: ["G0D's maze. i've been in here before. in my head.", "every layer, one node is the way on. the rest go nowhere.",
+    "the way is the codex order: prompt, diamond, the cross, storage unit, uplink, the watcher.", "six right and we're out. go wrong and it lets us wander, then throws us back to the start. lost? tap [b]."],
   raidHint: ["that's me, down there. in a corp, tap [b] and i'm in. once a corp."],
   // ---- ROOT: PAPERWORK (engine/quests.js rootStart...) ----
   // POPS's deck call at USER gets this line while ROOT isn't on your crew (engine/deck.js deckIntroCall)

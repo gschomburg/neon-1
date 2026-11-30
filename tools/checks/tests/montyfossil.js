@@ -50,7 +50,7 @@ module.exports = { name: 'montyfossil', body: `
   check(st.run.carUsed === st.run.sector && !carOn(), 'driving off the links uses it for the sector');
   // the GOAT: your pet is ZONK, and once a corp it eats an ICE
   addMod('goat');
-  check(st.run.pet && st.run.pet.kind === 'goat' && st.run.pet.name === 'ZONK', 'the GOAT: a goat named ZONK follows you');
+  check(petsOf().some(p => p.kind === 'goat' && p.name === 'ZONK'), 'the GOAT: a goat named ZONK follows you');
   node.corp = 'basic'; node.tier = 2; startCorp(node, 3); await ready(); lv = st.lv;
   goatEats(lv);
   check(lv.tiles.some(t => t.lockedBy === 'goat'), 'the goat eats an ICE');

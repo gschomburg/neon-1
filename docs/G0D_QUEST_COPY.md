@@ -335,6 +335,7 @@ Terminal: `> uplink: no signal.` Then: `> b0y: the uplink's dead. we go up.`
 
 - Intel: "prompt. diamond. cross. st#%age. upl@#k. wa%#..."
 - Rules: follow the codex. every node is a perfect.
+- **b0y's call, the first time you walk in** (`mazeIntro`): G0D's maze. i've been in here before. in my head. / every layer, one node is the way on. the rest go nowhere. / the way is the codex order: prompt, diamond, the cross, storage unit, uplink, the watcher. / six right and we're out. go wrong and it lets us wander, then throws us back to the start. lost? tap [b].
 - b0y: the codex order. watch:
 - The clue at the bottom of the board:
   `b0y: prompt. diamond. cross.`

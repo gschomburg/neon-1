@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.16']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.17']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -356,7 +356,7 @@ function deckLines(T, B, X) {
   st.scroll = null;
   deckPersist();
   X({ h: 5, draw: (ctx, y) => deckHeader(ctx, y) });
-  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : deckPicker)(ctx, y, sa); else if (d.cpu) deckCpu(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
+  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : deckPicker)(ctx, y, sa); else if (d.cpu) deckCpu(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else if (d.view === 'on') deckActiveList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
   X({ h: DECK_CARD_H, draw: (ctx, y) => deckCard(ctx, y) });
 }
 
@@ -382,12 +382,14 @@ function deckHeader(ctx, y) {
   else {
     g.put(0, y + 1, 'DECK · DEV', C.danger, true); deckBtn(ctx, g, W - 7, y + 1, '[LEAVE]', C.mid, 'dkleave', () => deckLeave());
   }
-  // the sub-tabs: SLOTS and CHIPS, in a strip (the same look as engine/textboard.js drawSubTabs), the power on the right
+  // the sub-tabs: SLOTS, CHIPS and ON, in a strip (the same look as engine/textboard.js drawSubTabs), the power on the right
   g.bg(0, y + 3, W, 1, C.dim, 0.35);
   const tab = (v, label, id, x) => { const s = ` ${label} `, on = d.view === v; if (on) g.bg(x, y + 3, s.length, 1, C.accent, 1);
     deckBtn(ctx, g, x, y + 3, s, on ? C.bg : C.bright, id, () => { if (d.view === v) return; d.view = v; d.pick = null; d.cpu = null; d.carry = null; Sound.tick(); }); return x + s.length + 1; };
-  const x2 = tab('board', 'SLOTS', 'dktb', 1); const x3 = tab('chips', `CHIPS ${deckOwned().length}`, 'dktc', x2);
-  const pwt = `PWR ${pw.used}/${pw.budget}` + (pw.fuse ? ` F${pw.fuse.used}/${pw.fuse.budget}` : '') + (pw.off.length ? ` !${pw.off.length}` : ''), mkt = `mk ${deckMk(d.mk)} `;
+  const x2 = tab('board', 'SLOTS', 'dktb', 1); const x3a = tab('chips', `CHIPS ${deckOwned().length}`, 'dktc', x2), x3 = tab('on', 'ON', 'dkto', x3a);   // (ON: everything doing something, deckActiveList)
+  let pwt = `PWR ${pw.used}/${pw.budget}` + (pw.fuse ? ` F${pw.fuse.used}/${pw.fuse.budget}` : '') + (pw.off.length ? ` !${pw.off.length}` : '');
+  if (W - pwt.length < x3) pwt = `PWR ${pw.used}/${pw.budget}`;   // (tight: the fuse and the count give way to the tabs)
+  const mkt = `mk ${deckMk(d.mk)} `;
   g.put(W - pwt.length, y + 3, pwt, pw.off.length ? C.danger : C.money, !!pw.off.length);
   if (W - pwt.length - mkt.length >= x3 + 1) g.put(W - pwt.length - mkt.length, y + 3, mkt, C.money);   // (the mk gives way when it's tight)
   g.put(0, y + 4, rule(W), C.dim);
@@ -659,6 +661,34 @@ function deckChipList(ctx, y0, sa) {
     });
   }
   const sc = deckRows(ctx, g, 0, W, y0, sa, items, d.list, 'dkl');
+  st.scroll = sc.line; d.keyStep = sc.step;
+  g.flush();
+}
+
+// ON (Greg, 2026-11-29: "a list of all the deck bonuses"): everything doing something for your runs, in one list. The
+// chips running (slotted, powered; the ones with no power after), your crew plugged in with their boons, and THE
+// BOARD's posts you own (switched off ones say so). A post that gives a chip isn't listed: its chip is, when it's in.
+// A long line scrolls (FX.ticker). A chip's row picks it, like the CHIPS list.
+function deckActiveList(ctx, y0, sa) {
+  const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [], t0 = d.onT0 || (d.onT0 = performance.now());
+  const head = (name, col) => { if (items.length) items.push({ h: 1, draw: () => {} }); items.push({ h: 1, draw: (g, ctx, y) => { g.put(1, y, `-- ${name} `, col); g.put(5 + name.length, y, rule(W - 7 - name.length), C.dim); } }); };
+  const line = (name, text, col, key, i) => items.push({ h: 2, stop: true, draw: (g, ctx, y) => {
+    if (key && d.sel.kind === 'chip' && d.sel.key === key) g.bg(0, y, W, 2, C.accent, 0.18);
+    g.put(2, y, name, col, true);
+    g.put(2, y + 1, text.length > W - 3 ? FX.ticker(text, W - 3, t0 + i * 700, ctx.now, 6) : text, C.text);
+    if (key) { ctx.hl(0, y, W, 2, 'dko_' + key, false); ctx.addHit(0, y, W, 2, { kind: 'btn', id: 'dko_' + key, onTap: () => { deckSelect({ kind: 'chip', key }); Sound.tick(); } }); }
+  } });
+  let n = 0;
+  const slotted = Object.entries(d.slots).filter(([, k]) => DECK_CHIPS[k]), on = slotted.filter(([s]) => pw.on.has(s) || DECK_CHIPS[d.slots[s]][1] === 'psu'), off = slotted.filter(e => !on.includes(e));
+  if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], C.bright, k, n++)); }
+  if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++)); }
+  const crew = deckOpen(3) ? deckJacked() : [];
+  if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : ''), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++)); }
+  const posts = d.real && typeof LEGACY !== 'undefined' ? LEGACY.filter(u => postLv(u.key) > 0 && !u.chip) : [];
+  if (posts.length) { head('THE BOARD', C.rep); posts.forEach(u => { const sw = legacyLv(u.key) > 0 && !postOn(u.key); line(u.name + (sw ? ' (off)' : ''), u.levels ? u.levels[Math.min(postLv(u.key), u.levels.length) - 1] : u.desc, sw ? C.mid : C.bright, null, n++); }); }
+  if (!items.length) items.push({ h: 2, draw: (g, ctx, y) => { g.put(2, y, 'nothing on yet.', C.mid); g.put(2, y + 1, 'slot a chip, or buy posts on THE BOARD.', C.dim); } });
+  d.onList = d.onList || {};
+  const sc = deckRows(ctx, g, 0, W, y0, sa, items, d.onList, 'dkon');
   st.scroll = sc.line; d.keyStep = sc.step;
   g.flush();
 }

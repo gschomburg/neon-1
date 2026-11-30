@@ -103,6 +103,13 @@ From POPS.
 > **B0Y:** OMNI was the first corp it took. from there it was only a matter of time before it spread through the rest.  
 > **B0Y:** i'm riding with you till we get there: tap [b] in a corp and i'm in.  
 
+**mazeIntro**
+
+> **POPS:** G0D's maze. i've been in here before. in my head.  
+> **POPS:** every layer, one node is the way on. the rest go nowhere.  
+> **POPS:** the way is the codex order: prompt, diamond, the cross, storage unit, uplink, the watcher.  
+> **POPS:** six right and we're out. go wrong and it lets us wander, then throws us back to the start. lost? tap [b].  
+
 **raidHint**
 
 > **B0Y:** that's me, down there. in a corp, tap [b] and i'm in. once a corp.  

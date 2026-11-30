@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.16']);
+NEON_FILES.push(['engine/bench.js', 'v16.17']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -113,7 +113,7 @@ const bookKind = () => (st.bench && st.bench.bkKind) || 'gear';
 const bookList = () => bookCodes().filter(c => benchRecipes()[c].kind === bookKind());
 function bookPickKind(k) {
   const b = st.bench; if (!b || b.bkKind === k) return;
-  b.bkKind = k; b.bkSel = 0; b.bkArea = { top: 0 }; b.bkT = performance.now(); Sound.tick();
+  b.bkKind = k; b.bkSel = 0; b.bkArea = { top: 0 }; b.bkT = performance.now(); Sound.benchTab();
   const codes = bookList(), R = benchRecipes(), i = codes.findIndex(c => save.seen[R[c].key] && recipeKnown(R[c]));
   if (i > 0) b.bkSel = i;
 }
@@ -233,6 +233,7 @@ function benchLeave() {
 function benchTab(t) {
   const b = st.bench;
   if (!b || b.tab === t || benchBusy()) return;
+  Sound.benchTab();   // (the bench's own sounds: engine/sound.js, Greg's batch 6)
   if (b.tab === 'build') b.kb = { up: false, t0: performance.now() };
   swapTo(() => {
     b.tab = t;
@@ -263,19 +264,19 @@ function benchPlace(ch, i) {
     if (i == null || i > 3 || b.slots[i]) i = b.slots.slice(0, 4).findIndex(s => !s);
     if (i < 0) return Sound.deny();
     b.slots[i] = ch; b.slotT[i] = performance.now();
-    return Sound.lamp();
+    return Sound.slotIn();
   }
   if (isBlank(ch)) {   // the BLANK slot: a chip. A digit waiting in the x slot can't stay (chips don't stack)
     if (b.slots[4]) return Sound.deny();
     if (b.slots[3]) benchUnplace(3);
     b.slots[4] = ch; b.slotT[4] = performance.now();
-    return Sound.lamp();
+    return Sound.slotIn();
   }
   if (benchChipMode()) {   // spelling a chip: digits are letters now (CD2, LW1); no x slot
     if (i == null || i > 2 || b.slots[i]) i = b.slots.slice(0, 3).findIndex(s => !s);
     if (i < 0) return Sound.deny();
     b.slots[i] = ch; b.slotT[i] = performance.now();
-    return Sound.lamp();
+    return Sound.slotIn();
   }
   if (i === 4) i = 3;   // (the extra slot: a digit dropped on it)
   if (isMult(ch)) i = 3;   // digits 2-9 go in the x slot
@@ -283,13 +284,13 @@ function benchPlace(ch, i) {
   if (i == null) i = b.slots.slice(0, 3).findIndex(s => !s);
   if (i < 0 || (i === 3 && !isMult(ch)) || (i < 3 && isMult(ch))) return Sound.deny();
   b.slots[i] = ch; b.slotT[i] = performance.now();
-  Sound.lamp();
+  Sound.slotIn();
 }
 function benchUnplace(i, quiet = false) {
   const b = st.bench, ch = b.slots[i];
   if (!ch) return;
   b.slots[i] = null;
-  if (!quiet && (i < 3 || !isMult(ch))) { b.fx.push({ ch, x: i < 3 ? b.slotX[i] : BENCH_BLANK_X, y: b.slotY, t0: performance.now() }); Sound.tick(); }
+  if (!quiet && (i < 3 || !isMult(ch))) { b.fx.push({ ch, x: i < 3 ? b.slotX[i] : BENCH_BLANK_X, y: b.slotY, t0: performance.now() }); Sound.slotOut(); }
   if (!benchWordMode() && b.slots[3] && !isMult(b.slots[3])) benchUnplace(3, quiet);   // the last of a word's letters out: the 4th slot is the x slot again
   if (i === 4) for (const j of [0, 1, 2]) if (isDigit(b.slots[j])) benchUnplace(j, quiet);   // the BLANK out: no more digits in the letter slots
 }
@@ -406,7 +407,7 @@ function shredKind() {
   return b.shKind;
 }
 const benchShredShown = () => { const k = shredKind(); return benchShredList().filter(e => e.kind === k); };
-function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.tick(); }
+function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.benchTab(); }
 const shredCode = e => e.kind === 'mod' ? MODS[e.key].short : ITEMS[e.key].corrupt ? '???' : ITEMS[e.key].chip ? (ITEMS[e.key].chip.replace(/[^A-Z0-9]/g, '') || 'CHP') : itemShort(e.key);   // (a chip: its code's letters, not its face)
 // Corrupted software: random components (any letter, I likelier: no recipe uses it), maybe a digit, maybe a *.
 const BENCH_RANDOM = 'ABCDEFGHIIIJKLMNOPQRSTUVWXYZ0';
@@ -491,7 +492,7 @@ function benchFanfare(rarity, up) {
   if (lvl >= 4) { flash(col, 0.3, 0.7); shake(4, 0.3); Sound.bossWin(); fireworkShow(4, 220, 'panel'); }
   else if (lvl === 3) { flash(col, 0.25, 0.5); Sound.jingle(); fireworkShow(2, 200, 'panel'); }
   else if (lvl === 2 || up) { flash(col, 0.18, 0.4); Sound.loot(); }
-  else Sound.buy();
+  else Sound.drawerOpen();   // (a plain one: the drawer, engine/sound.js)
 }
 // A mod in the locker that you already have: taking it upgrades yours (addMod). 'maxed': yours can't go higher.
 const benchUpNote = e => e.kind !== 'mod' || !has(e.key) ? null : modMaxed(e.key) ? 'maxed' : 'upgrade';
@@ -533,7 +534,7 @@ function benchStore(e) {
   if (e.kind === 'mod') removeMod(e.key); else st.run.items.splice(st.run.items.indexOf(e.stack), 1);
   persist();
   benchSay(`> ${name} -> the locker${e.kind === 'mod' ? ' (unequipped)' : ''}.`);
-  Sound.buy();
+  Sound.drawerShut();
 }
 
 // ---- keys (a real keyboard): letters, digits, * type; backspace, enter; esc leaves
@@ -548,10 +549,10 @@ function benchKey(k) {
   if (tk && !tutAllows('key', tk)) { tutNo(); return true; }
   if (k.length === 1 && /[a-z0-9*#]/.test(k)) {   // a letter types uppercase; ROOT's lowercase ones when you're spelling it, or have no uppercase one
     const up = k.toUpperCase(), lo = /[a-z]/.test(k) && isWordCh(k) && benchHave(k) > 0 && (benchWordMode() || benchHave(up) <= 0);
-    Sound.keyclick(); benchPlace(lo ? k : up); return true;
+    Sound.benchKey(); benchPlace(lo ? k : up); return true;
   }
-  if (k === 'backspace') { Sound.keyclick(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); return true; }
-  if (k === 'enter') { Sound.keyclick(); benchBuild(); return true; }
+  if (k === 'backspace') { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); return true; }
+  if (k === 'enter') { Sound.benchKey(); benchBuild(); return true; }
   return false;
 }
 
@@ -1096,8 +1097,8 @@ function benchKeys(now) {
     top: G.top + off, live: b.kb.up && k >= 1 && !benchBusy(),
     special: BENCH_SPECIAL.concat(...BENCH_WORDS.map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0),   // (the special words' letters: ROOT's)
     count: benchHave,
-    del: () => { Sound.keyclick(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); },
-    enter: { label: 'ENTER', onTap: () => { Sound.keyclick(); benchBuild(); } },
+    del: () => { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); },
+    enter: { label: 'ENTER', onTap: () => { Sound.benchKey(); benchBuild(); } },
     press: pch ? { ch: pch, px: press.px, py: press.py } : null,
     gate: (bid, fn) => st.tut && !tutAllows('btn', bid) ? tutNo : fn,   // (the training gates them: engine/tutorial.js)
   });
@@ -1124,7 +1125,7 @@ function benchPointer(type, e) {
     if (benchBusy() || b.tab !== 'build' || (st.tut && st.tut.pop && st.tut.pop.ok)) return false;   // (a training popup takes the tap: engine/tutorial.js)
     const h = hitAt(px, py);
     if (h && h.kind === 'benchkey' && !tutAllows('key', h.key)) { tutNo(); return true; }
-    if (h && h.kind === 'benchkey') { b.press = { kind: 'benchkey', key: h.key, x: px, y: py, moved: false }; Sound.keyclick(); return true; }
+    if (h && h.kind === 'benchkey') { b.press = { kind: 'benchkey', key: h.key, x: px, y: py, moved: false }; Sound.benchKey(); return true; }
     if (h && h.kind === 'benchslot' && b.slots[h.slot]) { b.press = { kind: 'benchslot', slot: h.slot, x: px, y: py, moved: false }; return true; }
     return false;
   }

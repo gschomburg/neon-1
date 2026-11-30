@@ -3,7 +3,7 @@
 // rule over the mods opens the LOOT screen: everything you have, how many, what it's worth together; tap one for
 // what it is. It's a pause (the clock stops). Loot sells at a black market (SELL); it can't be used.
 'use strict';
-NEON_FILES.push(['engine/loot.js', 'v16.16']);
+NEON_FILES.push(['engine/loot.js', 'v16.17']);
 
 // A loot stack's label: CHROME, or CHROMEx12 (no brackets (the user, 2026-10-30); a plain count: the bag has no cap, so no hex).
 const lootLabel = s => s.n > 1 ? `${ITEMS[s.key].name}x${s.n}` : ITEMS[s.key].name;
@@ -62,7 +62,7 @@ function lootLines() {
     const items = rows.map((s, i) => {
       const v = itemView(s.key, s.tier), q = ITEMS[s.key].quest;
       return { list: true, id: 'lt' + i, onTap: () => { lootUI.sel = i; Sound.tick(); }, sel: i === lootUI.sel,
-        name: lootLabel(s), chip: v.rarity, col: C.bright, right: q ? 'QUEST' : 'LOOT', rightCol: q ? C.rep : C.mid };
+        name: lootLabel(s), chip: v.rarity, col: C.bright, right: q ? (FX.twinkle(performance.now(), i + 2, 3).map(g => g.ch)[0] || ' ') + ' QUEST' : 'LOOT', rightCol: q ? C.rep : C.mid };   // (a quest item glints: FX.twinkle)
     });
     scrollFollow(lootUI.area, lootUI.sel, items.length, listH);
     scrollArea(X, T, lootUI.area, items, listH, 'lta');
@@ -155,6 +155,12 @@ function buildLootBtn(ctx, y) {
   if (blink) bg(x, y, 3, C.money, 1);
   put(x, y, dropping ? '[' + dropping + ']' : '[£]', blink ? C.bg : n ? C.money : C.dim, 'ui', !!n);
   if (hov && !blink) bg(x, y, 3, C.money, 0.2);
+  // carrying a quest item (the DISC, the DOGTAG): glints around the button (FX.twinkle; meat notes 2026-10-29: the quest
+  // object sparkles). Spots: the row over it, and left of it.
+  if (!blink && !st.pause && (run.loot || []).some(s => ITEMS[s.key].quest)) {
+    const spots = [[-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0]], c = FX.col(FX_LOOKS.twinkle.col);
+    for (const g of FX.twinkle(now, 1, spots.length)) put(x + spots[g.at][0], y + spots[g.at][1], g.ch, c, 'fx');
+  }
   addHit(x, y, 3, 1, { kind: 'btn', id: 'loot', onTap: openLoot, noFocus: true });
 }
 

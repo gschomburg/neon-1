@@ -1,6 +1,6 @@
 // NeoN+1 engine/sound.js: Sound effects (generated).
 'use strict';
-NEON_FILES.push(['engine/sound.js', 'v16.16']);
+NEON_FILES.push(['engine/sound.js', 'v16.17']);
 
 // ---------------- Sound ----------------
 // Everything is synthesized with Web Audio. Two buses: effects and music,
@@ -334,6 +334,27 @@ const Sound = (() => {
     keyclick: () => { tone(1900 + Math.random() * 500, 0.008, { type: 'square', vol: 0.1 }); noise(0.018, { vol: 0.12, freq: 4200 }); tone(150 + Math.random() * 40, 0.035, { type: 'sine', vol: 0.28, slide: 0.7 }); },
     // a build that didn't take: it fizzles and burns out
     fizzle: () => { noise(0.55, { vol: 0.3, freq: 2600, to: 180 }); tone(240, 0.5, { type: 'sawtooth', vol: 0.16, slide: 0.3 }); for (let i = 0; i < 7; i++) noise(0.025, { vol: 0.2, freq: 1500 + Math.random() * 4000, delay: 0.05 + Math.random() * 0.4 }); tone(70, 0.3, { type: 'sine', vol: 0.4, slide: 0.6, delay: 0.35 }); },
+    // The WORKBENCH's own sounds (Greg's batch 6, 2026-11-29: a sound pass on the bench; engine/bench.js). A key: a
+    // click down and a soft thock under it, like a real keyboard. A letter into a slot: a chunk; out: the same, rising.
+    // A tab: a two-step switch. The LOCKER: a drawer sliding open (take) or shut (store), then its catch.
+    benchKey: () => { tone(2100 + Math.random() * 500, 0.007, { type: 'square', vol: 0.09 }); noise(0.018, { vol: 0.1, freq: 3600 }); tone(150 + Math.random() * 30, 0.035, { type: 'sine', vol: 0.2, slide: 0.7 }); },
+    slotIn: () => { tone(320, 0.045, { type: 'square', vol: 0.15, slide: 0.55 }); noise(0.03, { vol: 0.14, freq: 1800 }); tone(1250, 0.02, { type: 'sine', vol: 0.06, delay: 0.03 }); },
+    slotOut: () => { tone(200, 0.045, { type: 'square', vol: 0.12, slide: 1.7 }); noise(0.025, { vol: 0.1, freq: 2600 }); },
+    benchTab: () => { tone(700, 0.02, { type: 'square', vol: 0.1 }); tone(1050, 0.022, { type: 'square', vol: 0.09, delay: 0.028 }); },
+    drawerOpen: () => { noise(0.17, { vol: 0.17, freq: 1300, to: 420 }); tone(210, 0.05, { type: 'square', vol: 0.16, delay: 0.15 }); },
+    drawerShut: () => { noise(0.15, { vol: 0.17, freq: 420, to: 1300 }); tone(130, 0.07, { type: 'square', vol: 0.24, slide: 0.6, delay: 0.14 }); noise(0.04, { vol: 0.2, freq: 900, delay: 0.14 }); },
+    // Traced by a rival (their logo over your death: engine/runend.js hkDeathFor): a bad-news wah-wah, jingly, like a
+    // game show's losing horn played on bells. Four steps down, the last one long and wobbling. (Greg, meat notes
+    // 2026-10-28: more jingly, bad-news sounding)
+    rivalWah: () => {
+      [[392, 0.2], [370, 0.2], [349, 0.2], [330, 0.9]].forEach(([f, len], i) => {
+        const d = 0.05 + i * 0.26;
+        tone(f, len, { type: 'triangle', vol: 0.32, slide: i === 3 ? 0.94 : 0.99, delay: d });
+        tone(f * 2, len * 0.6, { type: 'sine', vol: 0.12, delay: d });
+        tone(f * 4.02, 0.06, { type: 'sine', vol: 0.07, delay: d });   // the bell's strike
+        if (i === 3) for (let k = 0; k < 6; k++) tone(f * (k % 2 ? 0.985 : 1.012), 0.11, { type: 'triangle', vol: 0.1, delay: d + 0.15 + k * 0.11 });   // the wobble
+      });
+    },
     // YOUR DECK (engine/deck.js). A chip seats and powers up: a click, a hum rising, and a chime that grows with its
     // rarity (lvl 0 common .. 4 exotic).
     chipIn: (lvl = 0) => {

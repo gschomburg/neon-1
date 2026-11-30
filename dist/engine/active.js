@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.16']);
+NEON_FILES.push(['engine/active.js', 'v16.17']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {
@@ -777,7 +777,7 @@ const GEAR = {
   },
   worm: { ok: c => !!c.run.wormAim || (c.onMap && wormTargets().length > 0) },   // armed: a tap cancels (ARMS)
   encore: { ok: () => !st.transitioning },   // a tap turns it on or off (toggleEncore)
-  egg: { ok: () => !st.transitioning && !st.mp && !(st.run.pet && st.run.pet.kind === 'chick'), use() { hatchEgg(); } },   // EGG: anywhere (not twice); a pet (engine/pet.js)
+  egg: { ok: () => !st.transitioning && !st.mp && !hasChick(), use() { hatchEgg(); } },   // EGG: anywhere (not twice); a pet (engine/pet.js)
   swap: { ok: () => swapOk(), use() { swapHealth(); } },
   fake: { ok: c => !!c.run.fakeAim || (!st.transitioning && c.run.mods.some(fakeable)) },   // armed: a tap cancels (ARMS)
   pass: { ok: () => false },   // on the UPLINK screen

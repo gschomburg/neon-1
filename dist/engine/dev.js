@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.16']);
+NEON_FILES.push(['engine/dev.js', 'v16.17']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -97,7 +97,12 @@ function trackLines() {
     { text: 'test' },
     { text: '[ boss win ]', id: 'trwin', onTap: test(() => Sound.bossWin(), 3600) },
     { text: '[ game over ]', id: 'trdeath', onTap: test(() => Sound.death(), 3800) },
+    { text: '[ by a rival ]', id: 'trrival', onTap: test(() => { Sound.death(); setTimeout(() => Sound.rivalWah(), 1100); }, 4200) },   // (as engine/runend.js plays it)
   ] });
+  // the WORKBENCH's own sounds (engine/sound.js, Greg's batch 6), to hear them one by one
+  const sb = ks => ks.map(([t, k]) => ({ text: '[' + t + ']', id: 'trb' + t, onTap: () => Sound[k]() }));   // (two rows: a phone's width)
+  lines.push({ gap: 1, row: [{ text: 'bench' }, ...sb([['key', 'benchKey'], ['in', 'slotIn'], ['out', 'slotOut'], ['tab', 'benchTab']])] });
+  lines.push({ gap: 1, row: [{ text: '     ' }, ...sb([['take', 'drawerOpen'], ['store', 'drawerShut'], ['burn', 'fizzle']])] });
   T(SEP, C.dim);
   B('[ back ]', 'trback', () => { st.devPage = null; st.preview = null; st.devTop = 0; Sound.ui(); });
   return lines;

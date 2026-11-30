@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.16']);
+NEON_FILES.push(['data/fx.js', 'v16.17']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -84,6 +84,9 @@ const FX_LOOKS = {
   // BREATHE: a 0-1 wave, out and back, once a `period` (SNEAKERNET's training boxes grow and fade on it; THE LOADOUT's
   // title shines on its own, slower one).
   breathe: { period: 1634 },
+  // TWINKLE: glints that come and go: each of `count` goes through `ch` (`ms` a step), then waits `gap` ms and comes
+  // back at another spot (a quest item: the [£] while you carry one, its row in the LOOT bag).
+  twinkle: { ch: '.+*+.', ms: 110, gap: 900, count: 2, col: 'rep' },
   // DECRYPT: text as ciphertext (the codex's unfound entries): letters are `set` characters, re-rolled every `idleMs`
   // at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows
   // through; a newly found one decodes over `dur`.

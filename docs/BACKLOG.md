@@ -21,15 +21,13 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 3. [x] The editor's TESTING buttons: done 2026-11-29 (v16.16). Left: its update pass for the deck, chips, crew jacks and
    posts (Medium and small, the neon editor). Greg, if worth it: RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats
    TESTER toggle.
-4. **The deck, more to see:** a list of all your deck's bonuses (Playtest notes, UI); b0y's LVL 2 on your crew, how
-   crew levels go up and where the next one shows (Playtest notes, Bugs).
+4. [x] The deck, more to see: done 2026-11-29 (v16.17).
 5. **Card colors:** the color picker popup (the UI pass) and the 5 animated colors, for 32 (8. Achievements and
    cosmetics). Together, so the picker's swatches animate from the start. Greg: which effects (northern lights, d0g's
    glitch, the RIPPED run...) and their names.
-6. **Sound:** dying to a rival gets a wah-wah (Enemy and ally hackers); the bench's sounds (a failed build, keys,
-   slots, tabs, locker: 1. Gear).
-7. **Little fun bits:** H3AV3N's maze gets an intro or a b0y popup (Playtest notes, Quests and story); the quest item
-   sparkles (3. Quests). Greg: pets you can toggle needs a call first, how several pets act together (Medium and small).
+6. [x] Sound: done 2026-11-29 (v16.17). Greg: have a listen (the dev menu's tracks page plays each one).
+7. [x] Little fun bits: done 2026-11-29 (v16.17): the maze's call, the quest item's glint, several pets. **Decided
+   (Greg, 2026-11-29):** every pet is out at once on the bar, so no toggle buttons; they keep apart and nap together.
 8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
    sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
@@ -74,10 +72,6 @@ chips at the workbench and SELF DESTRUCT are built.)
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
 
-### Bugs to look into
-- **b0y to LVL 2 on your crew** (Greg, meat notes 2026-11-24): is there a way? There's no REP buy for it. Maybe it's
-  because Greg's only at 7/10. Check how crew levels go up, and whether b0y's next level shows anywhere.
-
 ### Training
 - **Open:** a little flicker of POPS's popups between one and the next, now and then (Greg saw it at the start of
   "STORE puts things in it for later...", on desktop). The audit's likeliest cause, fixed after v15.59: the header row
@@ -89,8 +83,6 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **Sub-tabs: slide between them, and arrow keys** (Greg, meat notes 2026-11-29). On a list with sub-tabs (THE BOARD's
   REP page, the BOOK, SHRED, the LOCKER), switching slides the content left or right. And the sub-tabs aren't in the
   keyboard's arrow-around yet (engine/keyboard.js): they should be. (The UI pass, at the top.)
-- **A list of all your deck's bonuses** (Greg, meat notes 2026-11-29: "might be interesting"). Every chip, crew jack and
-  post that's doing something, in one place. Maybe a page on the deck's CPU, or THE SHELL's `deck` command.
 - **THE BOARD's name:** "BBS board"? Or a better name for the whole section (it was up for a rename once). BBS = bulletin
   board system. More names (Greg, meat notes 2026-11-24): LEGACY, CLOUT.
 - **The quest list** (Greg, meat notes 2026-11-24): once there are more quests, a short scroll area (about 5 lines) with
@@ -98,7 +90,6 @@ chips at the workbench and SELF DESTRUCT are built.)
   FAILURE). Wait till there are more quests.
 
 ### Quests and story
-- **The H3AV3N maze:** make the pattern more of a thing: a better intro, or a little popup from b0y.
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as. (PRODIGAL, v16.04, does it for the
   trace to the sub-basement; the MEDIX scene itself is still as it was.)
@@ -145,8 +136,6 @@ unlocked by REP, and some quests unlock REP.
     can show the colours).
   - How safehouse gear works (install anything? swap?). Leaning: you can't swap out an equipped mod; maybe you can
     only shred it, or unequip it.
-  - **Sounds:** a failed craft (the components burning), a sound pass on the whole bench (keys, slots, tabs, the
-    locker, take / store), better key-press sounds.
 - **Fishing mods** (Greg, 2026-11-11: could be fun): mods or gear that change fishing. **Dropped:** unlocking the PIER
   with a feat (Greg, 2026-11-11: not needed).
 - **Gear to concept:** more gear with bonuses, even if it's only worth selling (SHARD and BOND are the first).
@@ -191,7 +180,6 @@ unlocked by REP, and some quests unlock REP.
   - **POPS's old corp:** a quest that unlocks when you call POPS in the corp he used to work for.
   - **Safehouses need something cooler** (meat notes 2026-10-29): they keep some mods from a run you died in (that part: DECK.md's BLACK BOX), or offer
     crew CALL gear. Probably a REP unlock. Or simpler: a boosted safehouse, 2 INT and an item or two.
-  - **The quest object sparkles** (meat notes 2026-10-29): a twinkle / glitter effect on it.
 - **G0D:**
   - **G0D as an acronym:** **Decided (Greg, 2026-11-11):** a MEDIX lab label, batch G, generation 0 (QUESTS.md "What
     G0D is"). Still open: where the game lets that slip (a crash unit's label, a codex line, the ending's art).
@@ -421,8 +409,6 @@ corp (its sub-basement).
 - **Still open:** per-hacker emotes (only GG_EZ and HYPE have them); multiplayer on the new cursor; more hackers (RTFM: its line is not "real
   time fun machine"; names from the user's notes: **s3iz**, **alpha haxor**, **kupreg**, **circo 77**, **Doctor kitten
   face**); balance from play. Using a crew member's logo (as yours) makes their calls less rare.
-- **Dying to a rival** (meat notes 2026-10-28): better sounds on that screen (their logo over your death): a wah-wah,
-  but more jingly, bad-news sounding.
 - **Allies, more:** give crew mods, tie them to your history with that hacker. Mods on good hackers. (Crew LVL 2 posts
   are built: POPS's is TRACER.)
 
@@ -542,10 +528,6 @@ corp (its sub-basement).
   `node tools/test.js` runs now: data round-trips, then check.js, then the 39 test pages (all at once, a Chrome each),
   then the playtest (split over several Chromes). Ideas: time each stage; start check.js, the pages and the playtest
   together (they don't depend on each other); a pool of 16-24 pages instead of all 39 at once (32 threads here).
-- **Pets you can toggle** (meat notes 2026-11-07): a small button in the loot bar, like b0y's on the left (if b0y's
-  is there, shift it right so they don't overlap), that turns a pet on or off. Today it's one pet a run: COMPANION, the
-  EGG's chick, STRAY's bug and CATPHISH's fish don't stack (with STRAY and CATPHISH, the seed picks one). Maybe they
-  can all be out at once, each with its own toggle ([p] [f]... by name). Open: how several pets behave together.
 - **If the C.A.R. confuses** (Greg, 2026-11-07: "i think it'll be fine", keep it as a potential fix): with the C.A.R.
   every node in the sector looks reachable, so the map doesn't show which moves are a drive. Fix if it comes up: draw the
   drive-only nodes differently (dimmer, or a little car mark).

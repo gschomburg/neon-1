@@ -6,7 +6,7 @@
 //   3+. (next) the fight as the boss, the fake win, the final stand, the collapse.
 // The heaven corps aren't in CORPS (so they never come up in a normal run): corpDef looks here too (engine/corps.js).
 'use strict';
-NEON_FILES.push(['engine/heaven.js', 'v16.16']);
+NEON_FILES.push(['engine/heaven.js', 'v16.17']);
 
 const HEAVEN = {};
 
@@ -146,7 +146,10 @@ HEAVEN.maze = {
   rules: () => 'follow the codex. every node is a perfect.',
   bossDesc: '',
   counts: () => Array.from({ length: 200 }, () => G0DF.mazeNodes[0]),
-  onEnter(c) { c.maze = { depth: 1, path: 0, lost: 0, label: '1A' }; },
+  onEnter(c) {
+    c.maze = { depth: 1, path: 0, lost: 0, label: '1A' };
+    if (!save.mazeTold) { save.mazeTold = true; persist(); CALL_QUEUE.push({ who: 'b0y', lines: QUEST_LINES.mazeIntro, hold: true }); }   // the first time in: b0y on the pattern (data/quests.js). hold: the maze's 6s clock waits while you read (engine/run.js updateTimer)
+  },
   progLabel: c => (c.maze ? 'LAYER ' + c.maze.label : ''),
   // the right node (if you're on the path) wears the next glyph; the rest are random, now and then another path glyph
   dress(lv, k) {

@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.16']);
+NEON_FILES.push(['engine/run.js', 'v16.17']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -532,7 +532,7 @@ function lockTile(t, col, source = 'purge') {
 
 function updateTimer(dt) {
   const tm = st.timer;
-  if (!tm || st.mode !== 'play' || st.busy || st.transitioning || st.dev || st.shell || st.pause || st.editorHold || (st.corp && st.corp.held)) return;   // the shell is open; mode.hold / the editor's TESTING tab (stop clocks) holds them still
+  if (!tm || st.mode !== 'play' || st.busy || st.transitioning || st.dev || st.shell || st.pause || st.editorHold || (st.corp && st.corp.held) || (st.callBox && st.callBox.hold)) return;   // the shell is open; mode.hold / the editor's; a call that holds the clock (b0y's in the maze) TESTING tab (stop clocks) holds them still
   if (st.lv && st.lv.holdUntil && performance.now() < st.lv.holdUntil) return;   // ESPRESSO, FREEZE FRAME
   tm.left -= dt * ((st.lv && st.lv.clockRate) || 1);   // TIMEWARP
   const sec = Math.ceil(tm.left);

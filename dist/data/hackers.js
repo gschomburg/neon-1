@@ -23,7 +23,7 @@
 //   lvl2    crew: their LVL 2 upgrade (THE BOARD), fixed
 // How each one plays is engine/hackers.js (HK_AI); they come in through the RIVAL anomaly (rivals) and CALL gear (crew).
 'use strict';
-NEON_FILES.push(['data/hackers.js', 'v16.16']);
+NEON_FILES.push(['data/hackers.js', 'v16.17']);
 
 const HACKERS = {
   // ================= bad hackers =================
@@ -355,7 +355,7 @@ Object.assign(HACKERS, {
   // b0y: d0g, back (the main quest, docs/QUESTS.md: TRACE ROUTE). quest: he joins at the end of the PRODIGAL scene,
   // never by calls or THE BOARD; a plain CALL can't bring him before that.
   b0y: {
-    name: 'b0y', side: 'good', hp: 4, quest: true, split: true,
+    name: 'b0y', side: 'good', hp: 4, quest: true, lvl2Post: true, split: true,   // (lvl2Post: his LVL 2 is a post at 10 calls, like ROOT's. Greg, 2026-11-29: it was missing, so 10/10 led nowhere)
     style: { fg: "#4aa8ff", bg: "#06162e" },
     enter: "doc said you'd call.",
     clue: ["not that one.","closer.","that one. trust me."],

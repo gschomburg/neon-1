@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.16']);
+NEON_FILES.push(['engine/runend.js', 'v16.17']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -57,6 +57,7 @@ async function die() {
   await wait(1100);
   st.hkDeath = hkDeathFor();   // a hacker's last word as the screen falls apart
   if (st.hkDeath) st.hkDeath.t0 = performance.now();
+  if (st.hkDeath && st.hkDeath.side === 'bad') Sound.rivalWah();   // a rival traced you: the bad-news wah-wah under their logo (engine/sound.js)
   await endRun(false);
 }
 

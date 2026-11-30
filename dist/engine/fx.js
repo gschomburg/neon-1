@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.16']);
+NEON_FILES.push(['engine/fx.js', 'v16.17']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -409,7 +409,16 @@ const FX = (() => {
   }
   // BREATHE: a 0-1 wave, out and back, once a `period` (the training's boxes; THE LOADOUT's title gives its own period).
   const breathe = (now, period = FX_LOOKS.breathe.period) => (Math.sin(now * 2 * Math.PI / period) + 1) / 2;
-  return { hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  // TWINKLE: glints that come and go (a quest item). spots: how many places one can show; returns [{ at, ch }] for now.
+  const twinkle = (now, seed, spots) => {
+    const T = FX_LOOKS.twinkle, len = T.ch.length * T.ms, per = len + T.gap, out = [];
+    for (let k = 0; k < T.count; k++) {
+      const t = now + k * per / T.count + seed * 97, n = Math.floor(t / per), ph = t - n * per;
+      if (ph < len) out.push({ at: Math.floor(hash(n, k, seed) * spots), ch: T.ch[Math.floor(ph / T.ms)] });
+    }
+    return out;
+  };
+  return { hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();
