@@ -67,13 +67,19 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      no charges to balance it). Not built: GEARBOX gives the base tier today.
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
-- **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI).
-- **The FEAT box over the win page:** a solid background of its own (Greg: the REP color?) (2. REP and THE BOARD, the BUYBACK line).
+- **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI). **Decided (Greg, 2026-11-30):**
+  - The slide: the content under the tabs slides about 10 cells left or right while its text scrambles, and the next
+    page slides in and decrypts: like the big screen wipe, sideways, without so much of its pattern. Most tabs get it;
+    skip any where it causes trouble.
+  - The keys are a cursor: on the sub-tabs, up goes to the main tabs; left / right switch within the row you're on. In
+    a list, up / down scroll it, and up from its top reaches the sub-tabs; left / right in a list with sub-tabs
+    switch the sub-tab.
+- **The FEAT box over the win page:** a solid background of its own (2. REP and THE BOARD, the BUYBACK line).
+  **Decided (Greg, 2026-11-30):** he hadn't been bothered by it; feats should wear the feat / REP colors.
 - **THE SHELL on a narrow window:** it ran past the right edge at 400px in a headless shot (REVIEW). Check it.
 - **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
 - **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
   rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
-- **ICE EATER's feel:** a crunch, a chomp glyph, X-AXIS tinting the warned row (docs/EXOTICS.md).
 - [x] Built v16.23 (batch 5). **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
@@ -81,9 +87,14 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 - **Text that isn't checked for width** (meat notes, 2026-11-30): LIFTED WALLET's line on the bench's gear SHRED
   page runs too long, and there are probably others. Sweep the bench's pages (and other screens) for lines drawn
   without a width check.
-- **Greg's calls:** SACRIFICE as a big box beside PAY at the UPLINK; pinning a quest on the QUESTS page; the LOCKER's
-  COMPS letters 3x2; the INT bar's fold animation; the "rooted" mark (saved in run history, shown nowhere); the intro
-  only on a fresh start (INTRO_ALWAYS); the C.A.R.'s drive-only nodes, if it confuses (REVIEW, Polish, Medium and small).
+- **Greg's calls (decided 2026-11-30):** SACRIFICE becomes a big box beside PAY at the UPLINK: yes. The intro's NEWB /
+  LEET screen: only on a fresh save. **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
+  "rooted" mark, because tracking it is enough (keep tracking it). Still open: pinning a quest on the QUESTS page; the INT
+  bar's fold animation; the C.A.R.'s drive-only nodes, if it confuses.
+
+### Effects to add (Greg, 2026-11-30: kept apart from the UI pass)
+- **ICE EATER's feel:** a crunch sound when you eat an ICE, a chomp glyph on the node as it goes, and X-AXIS tinting
+  the warned row and leaving it lit for the layer (docs/EXOTICS.md).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
