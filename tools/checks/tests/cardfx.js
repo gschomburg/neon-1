@@ -7,7 +7,7 @@ module.exports = { name: 'cardfx', body: `
   const names = PLAYER_STYLES.map(s => s.name);
   check(PLAYER_STYLES.length === 32, '32 card colors (' + PLAYER_STYLES.length + ')');
   const moving = PLAYER_STYLES.filter(s => s.fx).map(s => s.name + ':' + s.fx).join(' ');
-  check(['BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars', 'SUNSET:shift', 'AMBER:tech'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
+  check(['BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars', 'SUNSET:shift', 'AMBER:tech', 'LAGOON:ripple'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
   check(['BOREALIS', 'CORRUPT', 'SIGNAL', 'BLOOM', 'KABOOM'].every(n => PLAYER_STYLES[names.indexOf(n)].locked), 'the new five are locked (CHROMATOPHORE)');
   // each effect does something over a few seconds, on a 5-row card, and stays in its row
   for (const s of PLAYER_STYLES.filter(s => s.fx)) {
@@ -19,6 +19,15 @@ module.exports = { name: 'cardfx', body: `
       shift: () => { ops++; } });
     check(ops > 20 && outside === 0, s.name + ' (' + s.fx + '): ' + ops + ' marks in 12s, none outside the card');
   }
+  // what's open (Greg, 2026-11-30): the first 12 (NEON to PLASMA) from the start; a feat opens most of the rest; CHROMATOPHORE all
+  { const l0 = save.legacy, f0 = save.feats; save.legacy = {}; save.feats = {};
+    const open = PLAYER_STYLES.map((s, i) => styleOpen(i)); check(open.slice(0, 12).every(Boolean) && !open.slice(12).some(Boolean), 'with nothing: the first 12 are open, the rest locked');
+    const lag = names.indexOf('LAGOON'); save.feats.castaway = Date.now(); check(styleOpen(lag) && featColors('castaway')[0] === 'LAGOON', 'CAST AWAY opens LAGOON');
+    check(featColors('beat_d0g')[0] === 'CORRUPT' && featColors('g0dslayer')[0] === 'BLOOM', 'd0g x5 opens CORRUPT, G0D SLAYER opens BLOOM');
+    check(featPage({ feat: 'castaway' }).some(r => /unlocked color: LAGOON/.test(r.t)), 'the feat box says: unlocked color: LAGOON');
+    check(PLAYER_STYLES.filter(s => s.feat).every(s => FEAT_BY_ID[s.feat]), 'every color feat is a real feat');
+    save.feats = {}; save.legacy = { chroma: 1 }; check(PLAYER_STYLES.every((s, i) => styleOpen(i)), 'CHROMATOPHORE: all of them');
+    save.legacy = l0; save.feats = f0; }
   // the picker: tap the color's name on YOU
   save.legacy = Object.assign(save.legacy || {}, { chroma: 0 }); const prof = profile(); prof.style = 0; persist();
   openBoard('you'); await sleep(500);

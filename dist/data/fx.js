@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.26']);
+NEON_FILES.push(['data/fx.js', 'v16.27']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -113,6 +113,9 @@ const FX_LOOKS = {
   // CARD: SUNSET SHIFT: the color shifts slowly toward col and back, once an `ms`, through a still noise `size` cells
   // across: some spots get there sooner (`spread`: by how much). At most `alpha`.
   shift: { col: '#e0408f', ms: 16000, size: 10, spread: 4, alpha: 0.7 },
+  // CARD: LAGOON RIPPLES: water: a few waves roll across the background, sharp at their crests (col, at most `alpha`),
+  // `size` = how wide (cells), a pass about every `ms`.
+  ripple: { col: '#7fffe6', ms: 3600, size: 3, alpha: 0.4 },
   // CARD: AMBER TECH: the deck's tech blobs (set, split by |) pop up on the blank cells: `count` at a time in a row,
   // each lasting `life` (its first `flash` in col2, then col), then `gap`, then somewhere else.
   tech: { set: 'o|#|=o=|[]|0x|::|<>|+|*|1o|=#', count: 1, life: 1100, gap: 2600, flash: 140, col: '#8a5a00', col2: '#ffe08a' },

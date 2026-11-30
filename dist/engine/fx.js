@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.26']);
+NEON_FILES.push(['engine/fx.js', 'v16.27']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -543,6 +543,16 @@ const FX = (() => {
       for (let i = 0; i < text.length; i++) {
         const v = noise2(i / L.size + seed, row * 2 / L.size, 81), a = (Math.sin(now / L.ms * Math.PI * 2 - v * L.spread) + 1) / 2 * L.alpha;
         if (a > 0.03) o.bg(i, L.col, a);
+      }
+    },
+    // LAGOON: water: a few waves (Gerstner-ish: sharp crests, wide troughs) rolling across the background, lighter at
+    // their crests (col), at most `alpha`; a pass about every `ms` (Greg, 2026-11-30: subtle)
+    ripple(L, now, text, row, rows, seed, o) {
+      const t = now / L.ms * Math.PI * 2;
+      for (let i = 0; i < text.length; i++) {
+        const v = 0.5 * Math.sin(i / L.size + row * 0.9 - t) + 0.3 * Math.sin(i / (L.size * 1.9) - row * 0.6 - t * 0.7 + 1.3) + 0.2 * Math.sin((i + row * 2) / (L.size * 3.1) - t * 0.45 + seed);
+        const crest = Math.pow((v + 1) / 2, 3) * L.alpha;
+        if (crest > 0.03) o.bg(i, L.col, crest);
       }
     },
     // AMBER: the deck's tech blobs (engine/deck_screen.js DECK_TECH) popping up on the blank cells: `count` at a time

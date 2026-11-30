@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.26']);
+NEON_FILES.push(['engine/menus.js', 'v16.27']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -248,7 +248,7 @@ function drawColorPick(ctx, y0, prof, done) {
     if (i === prof.style) { put(x - 1, y, '[', C.accent, 'board', true); put(x + CP_W, y, ']', C.accent, 'board', true); }
     hl(x, y, CP_W, 1, 'cpk' + i);
     addHit(x, y, CP_W, 1, { kind: 'btn', id: 'cpk' + i, onTap: () => {
-      if (!open) { Sound.deny(); return setMsg('> ' + s.name.toLowerCase() + ': locked. CHROMATOPHORE (THE BOARD) opens it.', C.dim); }
+      if (!open) { const ft = s.feat && FEAT_BY_ID[s.feat]; Sound.deny(); return setMsg('> ' + s.name.toLowerCase() + ': locked. ' + (ft ? 'the feat ' + ft.name + ' (' + ft.text.replace(/\.$/, '') + '), or CHROMATOPHORE.' : 'CHROMATOPHORE (THE BOARD) opens it.'), C.dim); }
       const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < 450;   // a double tap: take it and close (Greg, 2026-11-30)
       CP_TAP.i = dbl ? -1 : i; CP_TAP.t = t;
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
@@ -386,7 +386,7 @@ function openBoard(tab) {
       x({ text: f.name, col: featDone(f.id) ? C.rep : C.bright, bold: true });
       { const fl = wrapText(f.text, 34); t(fl[0] || '', C.text); t(fl[1] || '', C.text); }   // (2 rows: some run to 45)
       t(featProgText(f), featDone(f.id) ? C.rep : C.mid);
-      t(f.title ? `gives the title "${f.title}"` : '', C.rep);
+      { const g = (f.title ? [`title "${f.title}"`] : []).concat(featColors(f.id).map(n => 'color ' + n)), s = g.join(' · '); t(s ? (s.length <= 28 ? 'gives the ' + s : s) : '', C.rep); }   // (a card color too: data/palettes.js feat)
       t(SEP, C.dim);
       const d1 = panel.length;
       const items = lines.map((l, i) => l.hdr

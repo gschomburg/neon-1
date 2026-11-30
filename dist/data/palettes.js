@@ -10,7 +10,7 @@
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.26']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.27']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -107,7 +107,8 @@ window.NEON_PALETTES = {
   },
   // Player color styles: the colors of your name and logo (PROFILE > COLOR, multiplayer). Saved
   // profiles store a style by its position here, so add new ones at the end. locked: CHROMATOPHORE opens it.
-  // fx: it moves (engine/fx.js CARD_FX; its settings are data/fx.js, the same key).
+  // fx: it moves (engine/fx.js CARD_FX; its settings are data/fx.js, the same key). feat: a locked one opens with
+  // that feat too (data/feats.js id; the feat says so).
   styles: [
     { name: 'NEON',   fg: '#3cf0ff', bg: '#06303a' },
     { name: 'TOXIC',  fg: '#9dff3c', bg: '#16300a' },
@@ -119,27 +120,27 @@ window.NEON_PALETTES = {
     { name: 'ICE',    fg: '#0b2a4a', bg: '#bfe6ff' },
     { name: 'PAPER',  fg: '#111111', bg: '#efe9da' },
     { name: 'HAZARD', fg: '#111111', bg: '#ffb000' },
-    { name: 'CHROME', fg: '#e8eef2', bg: '#4a5560', locked: true, fx: 'shine' },
-    { name: 'PLASMA', fg: '#ff9a3c', bg: '#3a1406', locked: true, fx: 'embers' },
-    { name: 'MATRIX', fg: '#39ff6a', bg: '#000000', locked: true, fx: 'rain' },
-    { name: 'VOID',   fg: '#8a7dff', bg: '#000000', locked: true, fx: 'stars' },
-    { name: 'RUST',   fg: '#ffcfa8', bg: '#7a2e12', locked: true },
-    { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true, fx: 'shift' },
-    { name: 'MINT',   fg: '#063a2a', bg: '#7dffc8', locked: true },
+    { name: 'CHROME', fg: '#e8eef2', bg: '#4a5560', fx: 'shine' },
+    { name: 'PLASMA', fg: '#ff9a3c', bg: '#3a1406', fx: 'embers' },
+    { name: 'MATRIX', fg: '#39ff6a', bg: '#000000', locked: true, fx: 'rain', feat: 'sudo' },
+    { name: 'VOID',   fg: '#8a7dff', bg: '#000000', locked: true, fx: 'stars', feat: 'depth100' },
+    { name: 'RUST',   fg: '#ffcfa8', bg: '#7a2e12', locked: true, feat: 'shredder' },
+    { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true, fx: 'shift', feat: 'runs100' },
+    { name: 'MINT',   fg: '#063a2a', bg: '#7dffc8', locked: true, feat: 'loaded' },
     { name: 'ROUGE',  fg: '#ff5c8f', bg: '#3a0a1e', locked: true },
-    { name: 'COBALT', fg: '#9cc8ff', bg: '#0b1f5c', locked: true },
-    { name: 'LAVA',   fg: '#ffe14a', bg: '#8a1206', locked: true },
-    { name: 'BUBBLEGUM', fg: '#5a0a3a', bg: '#ff9ad5', locked: true },
-    { name: 'LAGOON', fg: '#b8fff0', bg: '#0a4a44', locked: true },
-    { name: 'BRUISE', fg: '#d6ff4a', bg: '#3b1650', locked: true },
-    { name: 'AMBER',  fg: '#ffb000', bg: '#000000', locked: true, fx: 'tech' },
-    { name: 'STEEL',  fg: '#0e1a24', bg: '#8fa3b3', locked: true },
-    { name: 'CANDY',  fg: '#ffffff', bg: '#e0115f', locked: true },
+    { name: 'COBALT', fg: '#9cc8ff', bg: '#0b1f5c', locked: true, feat: 'mk4' },
+    { name: 'LAVA',   fg: '#ffe14a', bg: '#8a1206', locked: true, feat: 'speedrun' },
+    { name: 'BUBBLEGUM', fg: '#5a0a3a', bg: '#ff9ad5', locked: true, feat: 'petpet' },
+    { name: 'LAGOON', fg: '#b8fff0', bg: '#0a4a44', locked: true, fx: 'ripple', feat: 'castaway' },
+    { name: 'BRUISE', fg: '#d6ff4a', bg: '#3b1650', locked: true, feat: 'bruteforce' },
+    { name: 'AMBER',  fg: '#ffb000', bg: '#000000', locked: true, fx: 'tech', feat: 'chipmaker' },
+    { name: 'STEEL',  fg: '#0e1a24', bg: '#8fa3b3', locked: true, feat: 'layers500' },
+    { name: 'CANDY',  fg: '#ffffff', bg: '#e0115f', locked: true, feat: 'whale' },
     { name: 'LILAC',  fg: '#2a1040', bg: '#d9b8ff', locked: true },
-    { name: 'BOREALIS', fg: '#e8fff6', bg: '#06141f', locked: true, fx: 'aurora' },
-    { name: 'CORRUPT', fg: '#ff9ab0', bg: '#14060c', locked: true, fx: 'corrupt' },
-    { name: 'SIGNAL', fg: '#e8f6ff', bg: '#16202c', locked: true, fx: 'signal' },
-    { name: 'BLOOM',  fg: '#e7ffb0', bg: '#141c0c', locked: true, fx: 'bloom' },
-    { name: 'KABOOM', fg: '#ffe9c4', bg: '#2a1208', locked: true, fx: 'kaboom' },
+    { name: 'BOREALIS', fg: '#e8fff6', bg: '#06141f', locked: true, fx: 'aurora', feat: 'kinds25' },
+    { name: 'CORRUPT', fg: '#ff9ab0', bg: '#14060c', locked: true, fx: 'corrupt', feat: 'beat_d0g' },
+    { name: 'SIGNAL', fg: '#e8f6ff', bg: '#16202c', locked: true, fx: 'signal', feat: 'confcall' },
+    { name: 'BLOOM',  fg: '#e7ffb0', bg: '#141c0c', locked: true, fx: 'bloom', feat: 'g0dslayer' },
+    { name: 'KABOOM', fg: '#ffe9c4', bg: '#2a1208', locked: true, fx: 'kaboom', feat: 'byathread' },
   ],
 };

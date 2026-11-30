@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.26']);
+NEON_FILES.push(['engine/feats.js', 'v16.27']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -197,6 +197,7 @@ function featPage(it) {
     for (const l of wrapText(f.say || f.text, FEAT_W - 2)) out.push({ t: l, col: C.text });
     if (f.title) { out.push({ t: '' }); out.push({ t: `unlocked title: ${f.title}`, col: C.rep, bold: true }); }
     if (f.logo) { out.push({ t: '' }); out.push({ t: `unlocked logo: ${HACKERS[f.logo].name}`, col: C.rep, bold: true }); }
+    for (const n of featColors(f.id)) { out.push({ t: '' }); out.push({ t: `unlocked color: ${n}`, col: C.rep, bold: true }); }   // (a card color: data/palettes.js feat)
     for (const u of LEGACY.filter(u => u.pm === f.id)) { out.push({ t: '' }); out.push({ t: `new post: ${u.name}`, col: C.rep, bold: true }); out.push({ t: '(THE BOARD > REP)', col: C.mid }); }
   } else for (const l of it.lines) {
     // { chip: key }: the chip's face (3 x 2, BOSS 5 x 2) with its name, and its rarity and group under it (Greg, 2026-11-21)

@@ -1,6 +1,6 @@
 // NeoN+1 engine/multiplayer.js: Online multiplayer, profiles, INFO.
 'use strict';
-NEON_FILES.push(['engine/multiplayer.js', 'v16.26']);
+NEON_FILES.push(['engine/multiplayer.js', 'v16.27']);
 
 // ---------------- Online multiplayer ----------------
 // 2-6 players take turns on one seeded run ("Jenga" rules, elimination):
@@ -123,7 +123,9 @@ function randomizeProfile(prof) {
 // (NEON only if it didn't load).
 const PLAYER_STYLES = (window.NEON_PALETTES && window.NEON_PALETTES.styles) || [{ name: 'NEON', fg: '#3cf0ff', bg: '#06303a' }];
 // locked: CHROMATOPHORE (a SYSOP post on THE BOARD, engine/save.js) opens them. stepStyle: the next open one.
-const styleOpen = i => !PLAYER_STYLES[i].locked || (typeof legacyLv === 'function' && legacyLv('chroma') > 0);
+// open: not locked, or CHROMATOPHORE (every one), or its feat done (Greg, 2026-11-30: feats open some: data/palettes.js feat)
+const styleOpen = i => { const s = PLAYER_STYLES[i]; return !s.locked || (typeof legacyLv === 'function' && legacyLv('chroma') > 0) || !!(s.feat && typeof featDone === 'function' && featDone(s.feat)); };
+const featColors = id => PLAYER_STYLES.filter(s => s.feat === id).map(s => s.name);   // the colors a feat opens (its box and the FEATS page say so)
 function stepStyle(cur, d) { const n = PLAYER_STYLES.length; let i = cur || 0; for (let k = 0; k < n; k++) { i = ((i + d) % n + n) % n; if (styleOpen(i)) return i; } return cur || 0; }
 const styleOf = i => PLAYER_STYLES[((i % PLAYER_STYLES.length) + PLAYER_STYLES.length) % PLAYER_STYLES.length];
 const randomName = () => {
