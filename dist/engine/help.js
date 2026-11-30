@@ -1,6 +1,6 @@
 // NeoN+1 engine/help.js: HOW TO PLAY.
 'use strict';
-NEON_FILES.push(['engine/help.js', 'v16.33']);
+NEON_FILES.push(['engine/help.js', 'v16.34']);
 
 // ---------------- How to play ----------------
 // Two main tabs, each with a strip of sub-tabs under it (drawSubTabs, like THE CODEX's). Greg, 2026-11-23: BASICS
@@ -35,14 +35,37 @@ const HELP_W = 32;
 // Keywords in HOW TO PLAY text, in their game colors (the user, 2026-10-28; THE BASICS first): ICE in the danger color,
 // INT like the HUD's INT bars (not the word integrity), credits in money. kwCols(text) gives a colorAt for the line.
 const HELP_KW = [[/\bICE\b/g, 'danger'], [/\bINT\b/g, 'accent'], [/\bcredits?\b|\b\d+cr\b/g, 'money']];
+// Mod, gear and chip names in their rarity's color (Greg, the UI pass 2026-11-30; HOW TO PLAY and the codex's text).
+// Built once, on first use: names in capitals, whole words only. Skipped: names under 4 letters (SIM, EGG), names
+// that change (corrupted software), crew names (POPS is a person more often than his CALL gear), and a name two
+// things share in different rarities (PHISH), KW_SKIP. Mods win over gear, gear over chips (PURGE).
+let KW_NAMES = null;
+const KW_SKIP = ['CODEX', 'GEAR'];   // chips named after a screen or a word the pages use plainly
+function kwNames() {
+  if (KW_NAMES) return KW_NAMES;
+  const by = {}, clash = new Set(), crew = new Set(Object.values(typeof HACKERS === 'object' ? HACKERS : {}).map(h => String(h.name || '').toUpperCase()));
+  const add = (name, rarity) => {
+    if (typeof name !== 'string' || name.length < 4 || name !== name.toUpperCase() || crew.has(name) || KW_SKIP.includes(name) || !RARITY[rarity] || RARITY[rarity].hidden) return;
+    if (by[name] === undefined) by[name] = rarity;
+  };
+  const fixed = o => { const d = Object.getOwnPropertyDescriptor(o, 'name'); return d && !d.get; };
+  for (const k in MODS) if (!MODS[k].hidden && fixed(MODS[k])) add(MODS[k].name, MODS[k].rarity);
+  const gear = {}; for (const k in ITEMS) if (!ITEMS[k].quest && !ITEMS[k].chip && fixed(ITEMS[k])) { const n = ITEMS[k].name; if (gear[n] && gear[n] !== ITEMS[k].rarity) clash.add(n); gear[n] = ITEMS[k].rarity; }
+  for (const n in gear) if (by[n] === undefined) add(n, gear[n]);
+  if (typeof DECK_CHIPS === 'object') for (const c of Object.values(DECK_CHIPS)) if (by[c[0]] === undefined) add(c[0], c[2]);
+  for (const n of clash) delete by[n];
+  const list = Object.keys(by).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, m => '\\' + m));
+  return (KW_NAMES = { by, re: list.length ? new RegExp('(?<![A-Za-z0-9_])(' + list.join('|') + ')(?![A-Za-z0-9_])', 'g') : null });
+}
 function kwCols(text, base = C.text) {
-  const at = [];
-  for (const [re, col] of HELP_KW) for (const m of String(text).matchAll(re)) for (let i = 0; i < m[0].length; i++) at[m.index + i] = col;
-  return i => at[i] ? C[at[i]] : base;
+  const at = [], s = String(text), nm = kwNames();
+  if (nm.re) for (const m of s.matchAll(nm.re)) for (let i = 0; i < m[0].length; i++) at[m.index + i] = rarityCol(nm.by[m[0]]);
+  for (const [re, col] of HELP_KW) for (const m of s.matchAll(re)) for (let i = 0; i < m[0].length; i++) at[m.index + i] = C[col];
+  return i => at[i] || base;
 }
 function helpKit(T, X) {
   const H = text => X({ text: text.padEnd(HELP_W), col: C.accent, bold: true });
-  const P = (str, indent = 0) => wrapText(str, HELP_W - indent).forEach(l => T((' '.repeat(indent) + l).padEnd(HELP_W), C.text));
+  const P = (str, indent = 0) => wrapText(str, HELP_W - indent).forEach(l => { const t = (' '.repeat(indent) + l).padEnd(HELP_W); X({ text: t, colorAt: kwCols(t) }); });   // (keywords in color)
   return { H, P };
 }
 

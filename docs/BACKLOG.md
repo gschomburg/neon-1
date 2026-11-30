@@ -79,7 +79,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 - [x] **THE SHELL on a narrow window:** checked 2026-11-30 (v16.33): it sizes to the game's column and fits at the
   narrowest headless window (504px; headless Chrome won't go narrower). Greg: a glance on your phone.
 - **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
-- **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
+- [x] Done 2026-11-30 (v16.34). **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
   rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
 - [x] Built v16.23 (batch 5). **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
@@ -505,7 +505,7 @@ corp (its sub-basement).
   2026-11-06): "you are the product!"
 - **Codex and menus pass** (with HOW TO PLAY):
   - **HOW TO PLAY pass:** touch it up (corps and tells on THE BASICS; gestures, exotics, ads, run resume).
-  - **Keyword highlighting in text** (started v13.75 on HOW TO PLAY > THE BASICS: ICE, INT, credits; next the other HOW TO PLAY pages and the codex, the user's aim: neater): ICE in red, credits in money, mod names in their rarity...
+  - [x] Done 2026-11-30 (v16.34): **Keyword highlighting in text** on every HOW TO PLAY page and the codex's mod, gear and chip text: ICE in red, INT, credits in money, mod, gear and chip names in their rarity (help.js kwCols).
 - **The training sim** may need a little redesign (meat notes 2026-11-06).
 - **PHONE PASS:** (the user, 2026-10-31, as a home-screen app on an older, smaller iPhone: it works, but everything feels small; the text size is set by the widest screens fitting the width) bigger, roomier buttons (the tray, lists; ~44px); more room for long text (codex, mod
   descriptions, detail boxes, the clash screen); the swap screen's row spacing; the spacing / copy on the pick

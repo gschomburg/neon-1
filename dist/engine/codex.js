@@ -1,6 +1,6 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.33']);
+NEON_FILES.push(['engine/codex.js', 'v16.34']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
@@ -246,7 +246,7 @@ function openCodex(want) {
         X({ text: c[0], chip: c[2], bold: true });
         X({ text: `${RARITY[c[2]].label} // ${DECK_GROUPS[c[1]][0]} chip // power ${c[3]}`, col: C.mid, chips: true });
         const wh = wrapText(cxChipWhere(ck), 34), dl = wrapText(c[4], 34).slice(0, 12 - 4 - wh.length);
-        dl.forEach(l => T(l.padEnd(34), C.text));
+        dl.forEach(l => X({ text: l.padEnd(34), colorAt: kwCols(l) }));
         T('');
         wh.forEach(l => T(l, C.mid));
         T(deckHave(ck) ? `${ck}: in your deck.` : `${ck}: not yours yet.`, deckHave(ck) ? C.accent : C.dim);
@@ -263,9 +263,9 @@ function openCodex(want) {
       X({ badge: k });
       const sg = STAGES[m.stage];   // when it fires (the trigger order)
       X({ text: `${RARITY[m.rarity].label} // ${kind} // ${sg.order ? sg.order + '.' : ''}${sg.label}`, col: C.mid, chips: true });
-      const tiers = m.tiers ? m.tiers.map((_, i) => tierView(m, i)) : [];
+      const tiers = m.tiers ? m.tiers.map((_, i) => tierView(m, i)) : [];   // (the text: keywords and names in their colors, help.js kwCols)
       const d = wrapText(m.codex || m.desc, 34).slice(0, 12 - 3 - tiers.length - (tiers.length ? 1 : 0) - cxWhereOwn(modWhere(m), cxShellTop('mod', k)));
-      d.forEach(l => T(l.padEnd(34), C.text));
+      d.forEach(l => X({ text: l.padEnd(34), colorAt: kwCols(l) }));
       if (tiers.length) { T(''); tiers.forEach(v => X({ text: `${tierLabel(v).padEnd(7)}${v.tip}`.padEnd(34), col: C.text, chips: true })); }
       const own = cxWhere(X, T, modWhere(m), cxShellTop('mod', k));
       for (let i = 3 + d.length + tiers.length + (tiers.length ? 1 : 0) + own; i < 12; i++) T('');
@@ -275,7 +275,7 @@ function openCodex(want) {
       const boss = it.corp && CORPS[it.corp];   // boss gear: which boss gives it, how many
       const from = `from: ${boss ? `${boss.name} boss (x${boss.gear ? boss.gear.n : 1}).` : it.where || ITEM_WHERE}`, shTop = cxShellTop('gear', k);
       const dl = wrapText(it.codex || it.desc, 34).slice(0, 12 - 3 - tiers.length - (tiers.length ? 1 : 0) - cxWhereOwn(from, shTop));
-      dl.forEach(l => T(l.padEnd(34), C.text));
+      dl.forEach(l => X({ text: l.padEnd(34), colorAt: kwCols(l) }));
       if (tiers.length) { T(''); tiers.forEach(v => X({ text: `${RARITY[v.rarity].label.padEnd(7)}${v.tip}`.padEnd(34), col: C.text, chips: true })); }
       const own = cxWhere(X, T, from, shTop);
       for (let i = 3 + dl.length + tiers.length + (tiers.length ? 1 : 0) + own; i < 12; i++) T('');
