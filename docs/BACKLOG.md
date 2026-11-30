@@ -592,7 +592,6 @@ A word or a rough idea, kept in case it fits something later. Not planned work. 
 - **Corps:** (Greg, meat notes 2026-11-22) a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).
 - **A drug dealer corp** (the user, 2026-10-27).
 - **RED TAPE:** a mod or gear (just the name so far). **B1BL3** (meat notes 2026-10-31): a portable codex (gear).
-- **A rogue-like color palette** (Greg, meat notes 2026-11-22).
 - Cyberware in names and flavor: implants as gear, chrome on the runner card. (MEDIX CHROME CLINIC is an ad already.)
 - **Base building: expanding the safe house?** (Greg, meat notes 2026-11-29: an idea, a question mark.)
 - **BOOTLEG** (Greg, 2026-11-21: "good for something later"): a name to use. It was up for the ripped chips (a

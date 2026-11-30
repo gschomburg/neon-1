@@ -10,7 +10,7 @@
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.12']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.13']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -32,6 +32,7 @@ window.NEON_PALETTES = {
     c_burgertron:   { name: 'BURGERTRON', bg: '#ffed24', dim: '#b9c58d', mid: '#000000', text: '#482f05', bright: '#191a13', accent: '#0f4080', danger: '#d60a33', dangerDim: '#d91aff', money: '#5d4e09', rep: '#5413eb', note: 'ketchup + mustard' },
     c_nimbus:       { name: 'NIMBUS', bg: '#59595f', dim: '#000000', mid: '#ffffff', text: '#aeff9e', bright: '#ffffff', accent: '#4dc0fe', danger: '#ff5a6a', dangerDim: '#c70024', money: '#fec939', rep: '#d8c9fb', note: 'sky blue' },
     c_playtime:     { name: 'PLAYTIME', bg: '#360c0c', dim: '#75e182', mid: '#a46455', text: '#cba59b', bright: '#fcfcfc', accent: '#11a5b0', danger: '#ff3a24', dangerDim: '#fe9b90', money: '#feb816', rep: '#ad8df6', note: 'toy blue + yellow' },
+    rouge:          { name: 'ROUGE', bg: '#1c0812', dim: '#4d1f30', mid: '#a8566f', text: '#f2b9c9', bright: '#fff0f4', accent: '#ff5c8f', danger: '#ff4a1c', dangerDim: '#7c2418', money: '#ffc48c', rep: '#cf9bff', note: 'rouge: blush on wine, ICE in scarlet (Greg, 2026-11-29: not a corp, a player palette)' },
     // locked: unlocked by beating the corp (for now: hidden from SETTINGS)
     c_chronos:      { name: 'CHRONOS', hidden: true, bg: '#020a04', dim: '#12331a', mid: '#2f6e3c', text: '#5fd47a', bright: '#b8ffc8', accent: '#39ff6a', danger: '#ff5c5c', dangerDim: '#5a1f1f', money: '#d8ff6a', rep: '#a17ef5', note: 'was the GREEN CRT player palette (its old look: green terminal)' },
     c_mirror:       { name: 'MIRRORLINE', hidden: true, bg: '#f2efe6', dim: '#cfc9ba', mid: '#8a8376', text: '#3b3a36', bright: '#111111', accent: '#0077a8', danger: '#c4122c', dangerDim: '#d99aa2', money: '#9a6a00', rep: '#7b49f0', note: 'was the PAPER player palette (its old look: light: icy white + deep blue)' },
