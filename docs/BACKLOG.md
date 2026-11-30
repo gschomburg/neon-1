@@ -14,25 +14,27 @@ kept, with their decisions.
 
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 Each item is described where it already sits below (or in the doc named). Pick a batch and say go. "Greg:" marks an
-item that needs your call first.
-1. [x] Small fixes: done 2026-11-29 (v16.12, SPEC).
-2. **The deck, more to see:** a list of all your deck's bonuses (UI); b0y's LVL 2 on your crew, how crew levels go up
-   and where the next one shows (Bugs).
+item that needs your call first. (The first batch, the small fixes, is done: v16.12.)
+1. **G0D.exe's loose ends** (no calls needed): a game key pauses it too (arrows + Enter on the map); a full belt drops
+   a spare CALL, not a new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS) (Big features, 3).
+   And check THE BOARD shows the ending's three unlocks as paid posts (4. The end game).
+2. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
+   and keyword colors on its other pages and the codex (Polish); the ad line "you are the product!" (Polish). Greg: the
+   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line, and emotes for more
+   hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
 3. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
    (Medium and small, the neon editor); pick a pair of sector events (6. Anomalies); replay the deck's POPS training
    (docs/DECK.md). Then its update pass for the deck, chips, crew jacks and posts. Greg, if worth it: RUN: ALL <corp>,
    RUN: DEV1, the intro replays, the stats TESTER toggle.
-4. **G0D.exe's loose ends:** a game key pauses it too (arrows + Enter on the map); a full belt drops a spare CALL, not a
-   new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS). (Big features, 3: G0D.exe.) And THE
-   BOARD showing the ending's three unlocks as paid posts (4. The end game): check it does.
-5. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
-   and keyword colors on its other pages and the codex (Polish); the ad line "you are the product!" (Polish). Greg: the
-   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line, and emotes for more
-   hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
+4. **The deck, more to see:** a list of all your deck's bonuses (Playtest notes, UI); b0y's LVL 2 on your crew, how
+   crew levels go up and where the next one shows (Playtest notes, Bugs).
+5. **Card colors:** the color picker popup (the UI pass) and the 5 animated colors, for 32 (8. Achievements and
+   cosmetics). Together, so the picker's swatches animate from the start. Greg: which effects (northern lights, d0g's
+   glitch, the RIPPED run...) and their names.
 6. **Sound:** dying to a rival gets a wah-wah (Enemy and ally hackers); the bench's sounds (a failed build, keys,
    slots, tabs, locker: 1. Gear).
-7. **Little fun bits:** H3AV3N's maze gets an intro or a b0y popup
-   (Quests and story); pets you can toggle (Medium and small); the quest item sparkles (3. Quests).
+7. **Little fun bits:** H3AV3N's maze gets an intro or a b0y popup (Playtest notes, Quests and story); the quest item
+   sparkles (3. Quests). Greg: pets you can toggle needs a call first, how several pets act together (Medium and small).
 8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
    sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
@@ -41,11 +43,11 @@ item that needs your call first.
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI).
-- **The FEAT box over the win page:** a solid background of its own (Greg: the REP color?) (2. REP and THE BOARD).
+- **The FEAT box over the win page:** a solid background of its own (Greg: the REP color?) (2. REP and THE BOARD, the BUYBACK line).
 - **THE SHELL on a narrow window:** it ran past the right edge at 400px in a headless shot (REVIEW). Check it.
 - **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
 - **ICE EATER's feel:** a crunch, a chomp glyph, X-AXIS tinting the warned row (docs/EXOTICS.md).
-- **A color picker for your card** (Greg, 2026-11-29): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
+- **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
   dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
