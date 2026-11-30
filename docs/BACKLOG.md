@@ -402,6 +402,11 @@ unlocked by REP, and some quests unlock REP.
 - The feats cover the achievement list (first win, NAKED, OMNIVORE, layer 50 / 100, perfect streaks, SPEEDRUN, BIG
   SPENDER, EASY COME, G0D SLAYER, WITH A SHOE / INFIDEL), and titles and logos unlock from them. Still open:
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
+- **Animate the rest of the locked card colors** (Greg, 2026-11-30): a pass through the 20 locked colors, giving a
+  little animation to the ones that don't move yet: RUST, MINT, ROUGE, COBALT, LAVA, BUBBLEGUM, BRUISE, STEEL, CANDY,
+  LILAC. Each is an fx (engine/fx.js CARD_FX, its settings in data/fx.js, its card in tools/data/fx_file.js, its key in
+  tools/editor/palette.js CARD_FX_KEYS). Ideas to start from: LAVA bubbling and glowing, RUST flaking off like KABOOM's
+  crumble, STEEL a cold sheen, BUBBLEGUM bubbles that pop, CANDY a stripe, MINT a cool sparkle.
 - [x] **Animated card colors**: built v16.23 (batch 5). **Decided (Greg, 2026-11-30):** a style's `fx` (one system, not
   one-offs); names BOREALIS, CORRUPT, SIGNAL, BLOOM, KABOOM; CHROME, PLASMA, MATRIX, VOID move too; it plays on the cards
   and logo blocks, and your name's one line (the title screen, the end screens). Not yet: the race's chips, the
