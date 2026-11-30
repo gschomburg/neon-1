@@ -508,7 +508,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   Charges back, it saves you again. (And SHELL got **CAPACITOR**, CA4: just charges.)
 - **The socket** (Greg, 2026-11-15): a normal 3x2 socket, next to the stick. The stick is its readout and shows
   the slotted chip's name, top to bottom. It's 5 tall inside; a longer name
-  (DEADMAN) scrolls through it (**Decided (Greg, 2026-11-15)**). **Then (Greg, 2026-11-16; to do):** it swaps to the
+  (DEADMAN) scrolls through it (**Decided (Greg, 2026-11-15)**). **Then (Greg, 2026-11-16; built):** it swaps to the
   next part instead, with a little character-swap effect. The socket goes right of the stick, where the glyph
   was (Greg: there's room for a normal chip there), wired to it by the stick's tabs.
 - **1UP:** b0y's crash unit, from beating G0D. Back to the start of the corp.
@@ -878,8 +878,8 @@ engine/deck.js)" where it lives. tools/checks/tests/chips.js checks them.
   glitches the screen, worse every time, +10%).
 - **BETA** (`DECK_BETA`: what each one is missing). They show BETA in your deck and never drop; the editor's "unlock
   all chips" and THE SHELL give them. HEADSTART, FRESH and the theme chips (CASINO, CLOCK, DARK), EVENTS, ADWARE, SAFE
-  ROUTE, PIER PASS, ALMANAC, FORGET-ME-NOT, GAMBLE, AUCTION, SALVAGE, HEIRLOOM, SPORE CELL (its power works; the mold
-  isn't drawn yet). Most are map work, or need the placeholder corps so seeds hold still (Seeds, above).
+  ROUTE, PIER PASS, ALMANAC, FORGET-ME-NOT, GAMBLE, AUCTION, SALVAGE, HEIRLOOM, SPORE CELL (its power works, and the mold
+  creeps over the deck: v15.46). Most are map work, or need the placeholder corps so seeds hold still (Seeds, above).
 
 **The sources** (each on its own seeded stream, so a seed's other rolls stay put; BETA chips never come from any):
 - DATA CACHEs (20%) and PIER gear catches (25%), as before.

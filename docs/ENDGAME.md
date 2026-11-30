@@ -92,7 +92,7 @@ those runs get **a leaderboard of their own** (any game played this way).
     - Typed seeds never go on TODAY / ALL TIME, for anyone (memorizing a map shouldn't win the main boards).
     - Each seed-board entry carries whether you'd beaten G0D; the board marks only those (gold rank or initials,
       "gold = beat G0D"; or call it LEET). The only call-outs today: "practice" and "quest".
-    - Open: REP on typed seeds for everyone (Claude's pick: then typed seeds aren't practice at all) or none until G0D.
+    - REP on typed seeds: for everyone (built v14.44: a typed seed is `seeded`, not practice; it earns REP and ranks only on the seed boards).
     - The end-game rewards then: the 1UP, REPLAYS (POPS's log), the gold mark, and something fun instead (a G0D
       palette, G0D's logo to use, later G0D's eye). POPS's ending line about replays counting gets rewritten.
   - Goes well with **a daily seed** (BACKLOG, parked): the same seed for everyone each day, its board the SEED tab. It
