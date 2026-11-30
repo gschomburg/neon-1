@@ -1,6 +1,6 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.11']);
+NEON_FILES.push(['engine/codex.js', 'v16.12']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
@@ -21,6 +21,7 @@ function cxWhere(X, T, where, top) {
   X({ text: CX_SHELL + ' ' + where, col: C.mid, moreChips: [{ from: 0, len: CX_SHELL.length, r: top }] });
   return 0;
 }
+const CX_TELL_PAGE = 5000;   // ms a page of a long tell shows (the corps tab)
 const CODEX_ROWS = 23; // height of the list window, including "more" rows (the tabs take two rows)
 
 function wrapText(str, w) {
@@ -189,13 +190,16 @@ function openCodex(want) {
         fit(d.bossDesc || '', C.dangerDim);
         T('');
         // The tell: ciphertext until you've beaten this corp (its first line, and a hint), then it decodes once.
-        const tl = pad(wrapText('tell: ' + CORP_TELL[key], 34), 3), on = tellKnown(key);   // (breached, or CODEX decoded it all)
-        const line = (t, i) => i ? cxName('tell_' + key + i, t, on, 0, now) : 'tell: ' + cxName('tell_' + key + i, t.slice(6), on, 0, now);   // ('tell: ' stays clear)
+        // A tell longer than 3 rows takes turns in pages of 3 (73 of 81 ran longer and were cut off: Greg, 2026-11-29). Its
+        // box doesn't grow: the list would move as you pick corps (docs/LAYOUT.md). The page shows on the breached row.
+        const all = wrapText('tell: ' + CORP_TELL[key], 34), pages = Math.max(1, Math.ceil(all.length / 3)), on = tellKnown(key);   // (on: breached, or CODEX decoded it all)
+        const pg = pages > 1 ? Math.floor((now - cxTick.t0) / CX_TELL_PAGE) % pages : 0, tl = pad(all.slice(pg * 3, pg * 3 + 3), 3);
+        const line = (t, i) => (i += pg * 3) ? cxName('tell_' + key + i, t, on, 0, now) : 'tell: ' + cxName('tell_' + key + i, t.slice(6), on, 0, now);   // ('tell: ' stays clear)
         const bits = !on && save.codexBits ? save.codexBits[key] || 0 : 0;   // CODEX (a chip): thirds decoded by dying here
-        const tell = on ? tl.map(line) : bits ? tl.map((t, i) => cxTellPart(t, bits, FX.seedOf('tell_' + key + i), now)) : [line(tl[0], 0), 'beat this corp to log its tell.', ''];
+        const tell = on ? tl.map(line) : bits ? tl.map((t, i) => cxTellPart(t, bits, FX.seedOf('tell_' + key + (i + pg * 3)), now)) : [line(all[0], -pg * 3), 'beat this corp to log its tell.', ''];
         tell.forEach((t, i) => T(t, on ? C.accent : bits || i === 0 ? C.mid : C.dim));
         fit(d.gear ? `boss gear: ${ITEMS[d.gear.key].name} x${d.gear.n}` : d.mods ? `mods: ${d.mods.map(m => MODS[m].name).join(', ')}` : 'mods: none', C.mid);
-        T(`breached ${rec.breached}   lost ${rec.lost}` + (bits ? `   decoded ${bits}/3` : ''), C.text);
+        T(`breached ${rec.breached}   lost ${rec.lost}` + (bits ? `   decoded ${bits}/3` : '') + ((on || bits) && pages > 1 ? `   tell ${pg + 1}/${pages}` : ''), C.text);
       }
     } else if (isHk()) {
       // 12 rows: the face in their colors, name and side, the shtick, the lore

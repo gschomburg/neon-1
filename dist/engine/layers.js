@@ -1,6 +1,6 @@
 // NeoN+1 engine/layers.js: Layers: the grid, picking the real node, glyphs, the corp dressing a layer.
 'use strict';
-NEON_FILES.push(['engine/layers.js', 'v16.11']);
+NEON_FILES.push(['engine/layers.js', 'v16.12']);
 
 // ---------------- Layers ----------------
 function gridFor(n) {
@@ -101,9 +101,10 @@ function genLayer(ctx) {
   // Corp kit: the corp dresses the nodes ($ nodes stay as they are). The tell goes on the
   // real node, or on a random node when this layer doesn't follow the tell.
   const lv = { n, cols, rows, tiles };
+  let tellTile = null;
   if (ctx.dress && n > 1) {
     const dressable = tiles.filter(t => !t.loaded);
-    const tellTile = follow || ctx.alwaysFollow ? safe : pickR(dressable, r);
+    tellTile = follow || ctx.alwaysFollow ? safe : pickR(dressable, r);
     ctx.dress(lv, { r, follow, real: safe, tellTile, tiles: dressable, tier: ctx.tier || 1, boss: !!ctx.boss, idx,
       carry: ctx.carry || null, corpR: rngFor(seed, 'corp', nodeId), seed });
   }
@@ -111,6 +112,9 @@ function genLayer(ctx) {
   tiles.sort((a, b) => a.cell - b.cell);
   // TELL LIGHT (THE BOARD): is this layer's tell on? (a tell here: a position tell with somewhere to point, or a corp's own)
   lv.hasTell = n > 1 && (!!(targets && targets.length) || !!ctx.dress);
-  lv.tellOn = lv.hasTell && (follow || !!ctx.alwaysFollow);
+  // (a layer that doesn't follow its tell can still point true by chance: the random pick is the real node. Then it says
+  // TELL ON, so TELL LIGHT never says OFF while the tell is right. Greg, TELEPHONIX, 2026-11-29)
+  const byChance = ctx.dress ? tellTile === safe : !!(targets && targets.includes(safe.cell));
+  lv.tellOn = lv.hasTell && (follow || !!ctx.alwaysFollow || byChance);
   return Object.assign(lv, { safe: tiles.findIndex(t => t.safe), safeCell: { col: safe.col, row: safe.row } });
 }

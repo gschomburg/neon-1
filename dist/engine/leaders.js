@@ -11,7 +11,7 @@
 // never on TODAY / ALL TIME: memorizing a map shouldn't win those. Other runs go on TODAY / ALL TIME and their seed's
 // board (so a replay has the first run to beat). Every score says if you'd beaten G0D (data.g0d: tracked, not shown).
 'use strict';
-NEON_FILES.push(['engine/leaders.js', 'v16.11']);
+NEON_FILES.push(['engine/leaders.js', 'v16.12']);
 
 const LB_ENDPOINT = 'https://s3iz.com/glx/api/';
 const LB_TABS = [{ key: 'day', label: 'TODAY' }, { key: 'all', label: 'ALL TIME' }, { key: 'seeds', label: 'SEEDS' }];
@@ -199,7 +199,7 @@ function lbOverKeys(prev) {
     if (k === 'enter') { lbUpload(); return true; }
     return prev ? prev(k) : false;
   };
-  h.typing = true;   // letters reach it before the game's own letter keys (M mute, N music)
+  h.typing = true;   // letters reach it before the game's own letter keys (M music, N sound effects)
   return h;
 }
 

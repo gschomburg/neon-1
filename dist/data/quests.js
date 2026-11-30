@@ -26,7 +26,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.11']);
+NEON_FILES.push(['data/quests.js', 'v16.12']);
 
 const QUEST_INFO = {
   pops: {
@@ -90,6 +90,8 @@ const QUEST_LINES = {
   foundOld: ["the disc. you've got it again.", "beat the sector boss, CASH OUT at the UPLINK with it."],
   // you pick it up after dying with one
   foundAgain: ["you lost it last time. there was another copy out there.", "this time: sector boss, then CASH OUT with it."],
+  // you picked it up, then died before his call came through (it shows on the end screen in place of the three above)
+  foundDead: ["kid. that disc you found.", "i recognize that hash. next time... don't die with it.", "there's another copy out there."],
   // the UPLINK, holding it
   uplink: ["you made the checkpoint with the disc.", "CASH OUT here and bring it to me."],
   // the results after cashing out with it ([ TAKE IT TO POPS ] / [ LATER ])

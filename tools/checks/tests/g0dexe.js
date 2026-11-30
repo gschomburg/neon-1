@@ -30,7 +30,7 @@ module.exports = { name: 'g0dexe', body: `
   say('log: ' + (st.run.g0dx.log || []).join(' / '));
   // a corp you haven't beaten: it guesses (more clicks than layers, most of the time)
   corpStat('basic').breached = 0;
-  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; await settle('leave'); st.run.ended = false; st.corp = null; B.toMap(); await sleep(1200); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await ready(); st.run.g0dx.on = was; };
+  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; for (let i = 0; i < 40 && (st.hkCard || st.busy); i++) { if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); } await sleep(50); } await settle('leave');   /* (a hand-off card that came up as it stopped held the layer: the flake, 2026-11-08) */ st.run.ended = false; st.corp = null; B.toMap(); await sleep(1200); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await ready(); st.run.g0dx.on = was; };
   const at = () => 'mode ' + st.mode + ' busy ' + !!st.busy + ' trans ' + !!st.transitioning + ' on ' + g0dxOn() + ' left ' + st.run.g0dx.left + ' lv ' + !!st.lv;
   await fresh(3);
   const used0 = st.run.g0dx.used;

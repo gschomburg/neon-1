@@ -1,6 +1,6 @@
 // NeoN+1 engine/map.js: The overworld map, corp picking by level, corp modifiers.
 'use strict';
-NEON_FILES.push(['engine/map.js', 'v16.11']);
+NEON_FILES.push(['engine/map.js', 'v16.12']);
 
 // ---------------- Overworld map ----------------
 // The map is made of sectors stacked upward. Each sector has 6 steps: its start (the
@@ -195,7 +195,7 @@ function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap
     let corps = test === 'all' ? [0, 1, 2].map(j => order[(s * 12 + (ls - 1) * 3 + j) % order.length])
       : test ? [test, test, test] : pickCorps(r, targetLevel(s, ls), 3, boost);
     if (same) corps = [same, same, same];
-    else if (!test && !qev) corps = corpFavor(corps, fav, seed, s, ls, targetLevel(s, ls));   // NEMESIS, FRESH, CASINO... (engine/deck.js deckFavor)
+    else if (!test && !questSeed(seed)) corps = corpFavor(corps, fav, seed, s, ls, targetLevel(s, ls));   // NEMESIS, FRESH, CASINO... (engine/deck.js deckFavor). Not in a quest seed: HAD3S and H3AV3N are curated (Greg, 2026-11-15; H3AV3N has no event, so !qev let it through)
     if (has('gauntlet')) types[1] = ls === 3 ? 'shop' : 'corp';
     if (qev && s === 0 && ls === 2) { const lane = types.indexOf('corp'); if (lane >= 0) corps[lane] = 'medix'; }   // HAD3S: MEDIX in sector 1 (where b0y ended up: docs/QUESTS.md)
     if (has('headfirst') && ls === 1) continue;   // HEAD FIRST: row 1 is the boss (below)

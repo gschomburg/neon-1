@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.11']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.12']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -1006,7 +1006,7 @@ function pickLock(f, x, y) {
 // In the game's shape (data/feats.js: id, name, text, stat, n, title, say), so they port as lines. In the game they stay
 // hidden till SNEAKERNET is unlocked. Here: a record of its own (neon.sneakernet.record: the numbers, and the feats done),
 // kept in this browser; the training counts only for its own feat (as the game's practice runs don't count).
-// Waiting on the CARDBOARD BOX (not built): a feat for hiding in one.
+// The CARDBOARD feat (hide in a box: sneakernet/data/feats.js) counts here.
 const SNK_FEATS = SNK.FEATS;   // (data/feats.js)
 const REC = (() => { try { return JSON.parse(localStorage.getItem('neon.sneakernet.record')) || {}; } catch (e) { return {}; } })();
 REC.stats = REC.stats || {}; REC.done = REC.done || [];

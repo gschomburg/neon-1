@@ -903,7 +903,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   comment had swallowed the line). Now one function, `takePayload`.
 - **Notes, 2026-11-24 (Greg):**
   - **Decoy loot is a passive,** not gear: taking the payload, the ALARM waits a few turns before it starts (more
-    time to get going). Not built.
+    time to get going). Built (batch J: sneakernet/data/chips.js).
   - **PEEK and plants:** plants don't block sight (yours or theirs: `see: 1`), so there's nothing to lean round; no
     peek from inside or beside one is needed.
   - **Noise:** your footsteps make no noise; no crouch or sneak mechanic, and it may not need one. Bombs and the like
@@ -982,7 +982,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
     keeps out of ducts, and otherwise wanders a little at random.
 - (The passive ideas from round 2 are all built: TAGGED, REMOTE (was BACKDOOR), LOW PROFILE, NIGHT EYES, SPRINTER's free step,
   TURNCOAT, KNEE PADS, EARS, DODGE, SABOTEUR. So are both terminal ideas, REVERSE BELTS and FRIENDLY CAMS, and the
-  contextual PEEK. Still open from them: PEEK from inside a plant.)
+  contextual PEEK. PEEK from inside a plant: dropped, plants don't block sight, so there's nothing to peek round.)
 - **Loadouts (later, just ideas):** a mix of passives plus 1 or 2 gear items. Unlocked by playing SNEAKERNET, or in the
   main game. Could need its own deck-style screen, or sit at the bottom of the deck as chips.
 
@@ -1046,13 +1046,13 @@ each. The rest are for discussion, below them.
 Built in the demo 2026-11-25 (`SNK_FEATS`, in the game's feat shape, so they port as lines). The demo keeps its own
 record in the browser (`neon.sneakernet.record`). A feat says so on the message line, and YOUR KIT lists them all, done
 or how far. The training counts only for its own feat, as the game's practice runs don't count.
-- [ ] **Hidden till SNEAKERNET is unlocked,** mostly. (The game's side: on the port.)
+- [x] **Hidden till SNEAKERNET is unlocked,** mostly (the merge: shown once it's open or you've played EPISODE 1). (The game's side: on the port.)
 - [x] **I LIVE HERE:** hide in a plant for 20 turns in a row.
 - [x] **SNAKE** (a title): 30 takedowns, all told. Claude's take: takedowns by hand only, not DARTS.
-- [ ] **Hide in a box:** the CARDBOARD BOX is in now, but this waits for the merge (below).
+- [x] **Hide in a box:** built as CARDBOARD (10 turns in a box: sneakernet/data/feats.js).
 - **Decided (Greg, 2026-11-26): no more feats till the merge.** Once SNEAKERNET is in NEON, add a few more (hide in a
   box among them).
-- [ ] **Escape feats, for the merge (Greg, 2026-11-27):** one for getting off THE ROOF, maybe an extra one for
+- [x] (built with the merge: FIRST JUMP, FREE YOUR MIND, BELIEVE, THE DOOR, WHITE RABBIT) **Escape feats, for the merge (Greg, 2026-11-27):** one for getting off THE ROOF, maybe an extra one for
   jumping off it (a ROPE or GRAPPLE at LVL 2, off THE EDGE), and maybe more for the other ways out. Greg: Matrix
   quotes would be funny for one or both ("free your mind", "he's beginning to believe", "I can only show you the
   door"), and some of them should give titles. The list (Greg, 2026-11-27: these, no plain OFF THE ROOF one):

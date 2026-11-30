@@ -33,6 +33,13 @@ module.exports = { name: 'fixes1129b', body: `
   // DEVELOPER: its card keeps what it does secret till it's bought
   { const u = LEGACY.find(p => p.key === 'backdoor'); check(u.secret && !u.secret.includes('dev.'), 'DEVELOPER: a cover line, no dev.start in it'); }
 
+  // the codex: a long tell takes turns in pages of 3 (FOSSIL's is 12 rows), the page on the breached row
+  { const keep = JSON.stringify(save.corpStats), seen0 = JSON.stringify(save.seen); for (const c of CODEX_CORPS) { corpStat(c).breached = 1; save.seen['corp_' + c] = 1; }
+    CX_LAST.tab = 'corps'; CX_LAST.sel = CODEX_CORPS.indexOf('fossil'); CX_LAST.top = 0; openCodex('corps'); await sleep(300);
+    const p1 = rowOf(buildScene(performance.now()), 'breached'); await sleep(5200); const p2 = rowOf(buildScene(performance.now()), 'breached');
+    check(p1.includes('tell 1/') && p2.includes('tell 2/'), 'the codex: a long tell pages (' + p1.trim() + ' -> ' + p2.trim() + ')');
+    leavePanel(); await sleep(300); save.corpStats = JSON.parse(keep); save.seen = JSON.parse(seen0); }
+
   // the end screen: lots of chips wrap, nothing off the sides
   { const keep = st.run.items.slice();
     st.run.items = ['RF4', 'GR8', 'SD6', 'DM5', 'CD2', 'LW1'].filter(k => ITEMS['chip_' + k]).map(k => ({ key: 'chip_' + k, tier: 0, n: 1 }));

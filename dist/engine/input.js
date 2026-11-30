@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.11']);
+NEON_FILES.push(['engine/input.js', 'v16.12']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -367,8 +367,8 @@ function gameKey(e) {
     return g0dfHurt(st.g0df, 0, 'flatlined.', null);
   }
   if (st.keyHandler && st.keyHandler.typing && !st.dev && k.length === 1 && st.keyHandler(k)) return;   // typing (leaderboard initials)
-  if (k === 'm' && !st.dev) return toggleMute();
-  if (k === 'n' && !st.dev) return toggleMusic();
+  if (k === 'm' && !st.dev) return toggleMusic();   // M music, N sound effects (Greg, 2026-11-24; was the other way; engine/snk_host.js too)
+  if (k === 'n' && !st.dev) return toggleMute();
   if (k === 'escape') {
     if (st.dev) return toggleDev();
     if (st.pause) return togglePause();

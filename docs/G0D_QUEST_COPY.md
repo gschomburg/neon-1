@@ -58,6 +58,11 @@ Terminal: `> QUEST: SYSTEM FAILURE`
 > **POPS:** you lost it last time. there was another copy out there.
 > **POPS:** this time: sector boss, then CASH OUT with it.
 
+**You picked it up, then died before his call came through** (`foundDead`, on the end screen in place of the three above)
+> **POPS:** kid. that disc you found.
+> **POPS:** i recognize that hash. next time... don't die with it.
+> **POPS:** there's another copy out there.
+
 *Quest card, holding it:* **GET OUT WITH THE DISC**: you have the DISC. beat the sector boss, then CASH OUT at the UPLINK with it.
 *Quest card, lost it:* you lost the DISC. another copy is out there. try MEDIX again, or any loot node, market or the PIER.
 

@@ -1,6 +1,6 @@
 // tools/checks/tests/snk_menu.js: the game's menu over SNEAKERNET (Greg, 2026-11-28). Its NeoN+1 (top left) and Esc
 // open the game's menu (engine/snk_host.js snkPauseLines: the settings, LEAVE SNEAKERNET); while it's up the run under
-// it gets no keys or taps; LEAVE (tap twice) stops it partway, and a job's onDone gets over: false. M mutes in it.
+// it gets no keys or taps; LEAVE (tap twice) stops it partway, and a job's onDone gets over: false. N mutes in it (M is the music).
 // Run by tools/test.js (a headless page, tools/checks/harness.js).
 module.exports = { name: 'snk_menu', body: `
   await settle();
@@ -20,8 +20,8 @@ module.exports = { name: 'snk_menu', body: `
   kd('Escape'); await sleep(60);
   check(st.pause === true, 'Esc with nothing out: the menu again');
   togglePause(); await sleep(30);
-  const mu = !!save.muted; kd('m'); await sleep(30);
-  check(!!save.muted !== mu && SNK.on, 'M mutes in SNEAKERNET'); kd('m');
+  const mu = !!save.muted; kd('n'); await sleep(30);
+  check(!!save.muted !== mu && SNK.on, 'N mutes in SNEAKERNET'); kd('n');
   { const t1 = D().S.turn; TABS.away = true; kd('.'); await sleep(60); const still = D().S.turn === t1; TABS.away = false;   // (. : a wait, SNEAKERNET's; not a tap or Enter, which take the game back: a reload)
     check(still, 'another tab has the game: no keys reach the run'); kd('.'); await sleep(60); check(D().S.turn === t1 + 1, 'back: they do'); }
   SNK.stop(); await sleep(60);

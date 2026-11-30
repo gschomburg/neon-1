@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.11']);
+NEON_FILES.push(['engine/quests.js', 'v16.12']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -98,7 +98,7 @@ function questGot(key) {
   q.seen = true; q.news = true; persist();
   Sound.loot && setTimeout(() => Sound.shield(), 120);
   if (st.mode === 'play' && st.lv) setMsg(`> QUEST: ${QUEST_INFO.pops.name}`, C.rep);
-  queueCall('pops', first ? QUEST_LINES.found : q.lost ? QUEST_LINES.foundAgain : QUEST_LINES.foundOld);
+  queueCall('pops', first ? QUEST_LINES.found : q.lost ? QUEST_LINES.foundAgain : QUEST_LINES.foundOld, null, null, QUEST_LINES.foundDead);
   q.lost = false; persist();
   if (questOf('pops').step === 'find') questCard('pops');   // the step turns into GET OUT WITH THE DISC
 }
@@ -254,7 +254,7 @@ function rootRecover() {
 
 // ---------------- The CALL box ----------------
 const CALL_QUEUE = [];
-function queueCall(who, lines, btn = null, onClose = null) { CALL_QUEUE.push({ who, lines, btn, onClose }); }   // (onClose: put away without a button)
+function queueCall(who, lines, btn = null, onClose = null, dead = null) { CALL_QUEUE.push({ who, lines, btn, onClose, dead }); }   // (dead: its lines if you died before it came up: callTick)   // (onClose: put away without a button)
 // A QUEST card (the call box, no face): the quest's name, the step you're on now, its goal (and seed).
 function questCard(id) {
   const info = QUEST_INFO[id], v = questView(id), cd = v.name === v.step.name && v.step.card;   // (card: its own words for the popup, while you aren't holding the item)
@@ -262,7 +262,9 @@ function questCard(id) {
 }
 function callTick(now) {
   if (st.callBox || st.featBox || (st.qScene && !sceneDark(now)) || !CALL_QUEUE.length || !featCalm()) return;   // (after a scene: over its dark)
-  st.callBox = Object.assign(CALL_QUEUE.shift(), { t0: now });
+  const c = CALL_QUEUE.shift();
+  if (c.dead && st.result && !st.result.win && !st.result.sector && st.mode === 'over') c.lines = c.dead;   // (the DISC: found, then died before POPS got through. Greg, 2026-11-29)
+  st.callBox = Object.assign(c, { t0: now });
   st.kbFocus = st.hoverBtn = null;
   Sound.shield();
 }

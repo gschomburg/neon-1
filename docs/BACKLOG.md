@@ -14,27 +14,52 @@ feats, more pets, the DISC on the line, corrupted software at the PIER, the ques
 track, Justin's music viewer, KERNEL, NEMESIS, STARTER POOL, TIME IS MONEY); partly built ones say what's left.
 
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
-Each item is described where it already sits below. Pick a batch and say go.
-1. **Small fixes** (no decisions needed): the DISC's cash-out call after you die (Bugs); TELL LIGHT says TELL ON when
-   the tell happens to point true (Bugs, TELEPHONIX); swap the mute keys, N sounds and M music (UI); HAD3S and H3AV3N
-   locked down, no NEMESIS boost in a quest seed (Medium and small); the training's capitals (UI); tests/g0dexe.js's
-   flake (Medium and small, Bugs).
-2. **Lists and keys:** sub-tabs in the arrow keys, then the slide between them (UI); the codex's cut-off tells, its
-   details box grows to fit (Polish, Codex and menus); lists with an info box, all above or all below (UI).
-3. **The deck, more to see:** a list of all your deck's bonuses (UI); b0y's LVL 2 on your crew, how crew levels go up
+Each item is described where it already sits below (or in the doc named). Pick a batch and say go. "Greg:" marks an
+item that needs your call first.
+1. [x] **Small fixes** (done 2026-11-29, v16.12): the DISC's call after you die; TELL LIGHT says TELL ON when the tell
+   points true by chance; M music, N sound effects; no NEMESIS swaps in HAD3S or H3AV3N; the training's MODS; the
+   G0D.exe test's flake (likely: a hand-off card held the layer); and the codex's long tells take turns in pages of 3.
+2. **The deck, more to see:** a list of all your deck's bonuses (UI); b0y's LVL 2 on your crew, how crew levels go up
    and where the next one shows (Bugs).
-4. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
-   (Medium and small, the neon editor); then its update pass for the deck, chips, crew jacks and posts.
-5. **Little fun bits:** press F to pay respects (REP and chip ideas); H3AV3N's maze gets an intro or a b0y popup
-   (Quests and story); pets you can toggle (Medium and small).
-6. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
-   sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke and HOLO flicker.
+3. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
+   (Medium and small, the neon editor); pick a pair of sector events (6. Anomalies); replay the deck's POPS training
+   (docs/DECK.md). Then its update pass for the deck, chips, crew jacks and posts.
+4. **G0D.exe's loose ends:** a game key pauses it too (arrows + Enter on the map); a full belt drops a spare CALL, not a
+   new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS). (Big features, 3: G0D.exe.)
+5. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
+   and keyword colors on its other pages and the codex (Polish); the ad line "you are the product!" (Polish). Greg: the
+   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line (Enemy and ally hackers).
+6. **Sound:** dying to a rival gets a wah-wah (Enemy and ally hackers); the bench's sounds (a failed build, keys,
+   slots, tabs, locker: 1. Gear).
+7. **Little fun bits:** press F to pay respects (REP and chip ideas); H3AV3N's maze gets an intro or a b0y popup
+   (Quests and story); pets you can toggle (Medium and small); the quest item sparkles (3. Quests).
+8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
+   sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
+   "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
+   And a briefing for a first sneak without the training.
+
+### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
+- **Sub-tabs in the arrow keys, then sliding between them** (UI, below).
+- **The FEAT box over the win page:** a solid background of its own (Greg: the REP color?) (2. REP and THE BOARD).
+- **THE SHELL on a narrow window:** it ran past the right edge at 400px in a headless shot (REVIEW). Check it.
+- **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
+- **ICE EATER's feel:** a crunch, a chomp glyph, X-AXIS tinting the warned row (docs/EXOTICS.md).
+- **Greg's calls:** SACRIFICE as a big box beside PAY at the UPLINK; pinning a quest on the QUESTS page; the LOCKER's
+  COMPS letters 3x2; the INT bar's fold animation; the "rooted" mark (saved in run history, shown nowhere); the intro
+  only on a fresh start (INTRO_ALWAYS); the C.A.R.'s drive-only nodes, if it confuses (REVIEW, Polish, Medium and small).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
-POPS's popup flicker, still there?; the BLACK ICE intro note (meat notes, unfinished).
+POPS's popup flicker, still there?; the BLACK ICE intro note (meat notes, unfinished); THE FENCE 10% off with BUYBACK
+(price and level); where G0D's acronym slips out; more pirate references (where); SNEAKERNET's CAM pause, SABOTEUR +
+REMOTE, DUCT RAT anywhere, its own wipes; music shifting per sector; G0D's voice in stage 3; G0D's mold and eyes, where.
 
 Stale, checked 2026-11-29: "The ELITE level needs things to buy" (Balance) was done, so it's off the list: ELITE has real
-posts and the placeholders are gone (engine/save.js GONE_POSTS). "asXii size presets" belongs in asXii's TODO.
+posts and the placeholders are gone (engine/save.js GONE_POSTS). "Lists with an info box" (UI) was done 2026-11-23:
+every list puts its details under it. "asXii size presets" belongs in asXii's TODO. Tidied in the other docs
+2026-11-29 (said open, but built): DECOY LOOT, PAGER, the CARDBOARD and escape feats, hidden-till-open feats
+(SNEAKERNET.md, SNEAKERNET_KIT.md), SELF DESTRUCT (DECK.md), the intro's sounds (MUSIC.md); PEEK from a plant dropped.
+Still to check: DECK.md's CRASH stick to-do and SPORE CELL's mold, ENDGAME.md's REP on typed seeds, events in
+sector 1 (INTO THE FIRE?).
 
 ## Next up: THE SHELL and the deck (Greg, 2026-11-20: "a list of stuff i can have you work on tomorrow")
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md.
@@ -61,7 +86,7 @@ Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md.
 Filed from the meat notes as written; nothing here is checked or built yet unless it says so.
 
 ### Bugs to look into
-- **The DISC's "cash out with it" call after you die** (Greg, meat notes 2026-11-29): early in SYSTEM FAILURE you
+- [x] (v16.12: foundDead, its own lines on the end screen) **The DISC's "cash out with it" call after you die** (Greg, meat notes 2026-11-29): early in SYSTEM FAILURE you
   found the DISC in a corp, then died in that corp, and POPS's call about cashing out with it came up on the death
   screen. Change the copy when you're dead ("that disc you found, next time... don't die"), or don't queue it then.
 Looked at 2026-11-21 (v15.30). Fixed: SIMON's boss intro wraps (and MONTY's and FOSSIL's: engine/run.js
@@ -77,7 +102,7 @@ buildBossIntro); ROOT's cutscene hides the bench keyboard (engine/bench.js bench
   because Greg's only at 7/10. Check how crew levels go up, and whether b0y's next level shows anywhere.
 - [x] **The REP page's private messages** (Greg, meat notes 2026-11-24): "crew: brick LVL 2" runs into the "#####-----
   5/10". Maybe drop the #### bars and just show 5/10 (or 2/5). Done 2026-11-29 (v16.08): a locked post shows 5/10.
-- **TELEPHONIX's TELL LIGHT:** the corp side looks right: when a layer doesn't follow its tell, the dial points at a
+- [x] (v16.12: it says TELL ON when the pick lands true by chance, engine/layers.js) **TELEPHONIX's TELL LIGHT:** the corp side looks right: when a layer doesn't follow its tell, the dial points at a
   random node, and TELL LIGHT says TELL OFF. The quirk: that random node can be the real one, so TELL OFF shows while
   the dial is right (for every corp that dresses its nodes; engine/layers.js lv.tellOn). Open for Greg: what did you
   see? (TELL ON with a wrong dial would be a real bug.) Maybe say TELL ON whenever the tell happens to point true.
@@ -114,7 +139,7 @@ buildBossIntro); ROOT's cutscene hides the bench keyboard (engine/bench.js bench
    BRUTE FORCE, for a feat, a post or a chip.
 5. [x] (v15.45) The rewards-screen chips (HEIRLOOM's [ TO LOCKER ], SALVAGE, GAMBLE, AUCTION) and BENCH LINK.
 
-The ideas as they came:
+The ideas as they came (all built by the five batches above, 2026-11-29: kept for the history):
 - **Full shell access:** the secret to `dev.start` / `dev.stop`. Expensive, and hidden. (Today dev mode makes a run
   practice, so it can't farm anything.) Maybe a private message from a feat, or a SYSOP post that doesn't show until
   you're SYSOP.
@@ -175,16 +200,16 @@ The ideas as they came:
   post that's doing something, in one place. Maybe a page on the deck's CPU, or THE SHELL's `deck` command.
 - **Decided (Greg, 2026-11-21), built v15.32:** keep `[< TITLE]`; LEAVE is `[LEAVE >]`. Both brighter, the arrow nudges
   its way now and then and a shimmer slides across (engine/scene.js wayOutBtn). The market's BUY / SELL are regular tabs.
-- **Lists with an info box:** standardize above or below. FEATS shows it above, REP below (REP also has its buy area;
+- [x] (done 2026-11-23: every list's details sit under it) **Lists with an info box:** standardize above or below. FEATS shows it above, REP below (REP also has its buy area;
   maybe those just sit closer). The codex is above. Look at them all together.
 - **THE BOARD's name:** "BBS board"? Or a better name for the whole section (it was up for a rename once). BBS = bulletin
   board system. More names (Greg, meat notes 2026-11-24): LEGACY, CLOUT.
-- **The mute keys** (Greg, meat notes 2026-11-24): swap them: N for sound effects, M for music (today M mutes and N is
+- [x] (v16.12) **The mute keys** (Greg, meat notes 2026-11-24): swap them: N for sound effects, M for music (today M mutes and N is
   music: engine/input.js, engine/leaders.js).
 - **The quest list** (Greg, meat notes 2026-11-24): once there are more quests, a short scroll area (about 5 lines) with
   the quest's info below it, in place of the < > arrows. And highlight the main quest while it's active (SYSTEM
   FAILURE). Wait till there are more quests.
-- **The training's text:** make the capitals match (MOD is capitalized, mods isn't: maybe that's fine).
+- [x] (v16.12: the one prose MODS is mods; tab names stay in capitals) **The training's text:** make the capitals match (MOD is capitalized, mods isn't: maybe that's fine).
 - The LOOT bag's CLOSE is fine as it is (Greg).
 
 ### Quests and story
@@ -723,7 +748,7 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   "integrity" mentions (the header says INT; INT everywhere, or only where space is tight). **Ad copy** (meat notes
   2026-11-06): "you are the product!"
 - **Codex and menus pass** (with HOW TO PLAY):
-  - **Corp tells get cut off in the codex** (found 2026-11-21; talk about it later): a corp's page shows 3 lines of its tell
+  - [x] (v16.12: pages of 3 that take turns, the page on the breached row; the box doesn't grow, so nothing moves) **Corp tells get cut off in the codex** (found 2026-11-21; talk about it later): a corp's page shows 3 lines of its tell
     (engine/codex.js, pad(..., 3)) and 73 of the 81 tells wrap longer (4-6 most; FOSSIL 12, UPSIDE 10, BLACKOUT 9).
     Ways: the details box grows to fit and the list takes what's left (Claude's pick, like the end screen's map); the
     lines take turns in 3-line pages (FX.swapLines); tap the tell to read it whole; or shorter tells (a copy pass).
@@ -826,7 +851,7 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
   every node in the sector looks reachable, so the map doesn't show which moves are a drive. Fix if it comes up: draw the
   drive-only nodes differently (dimmer, or a little car mark).
 - **Bugs** (Greg, meat notes 2026-11-08):
-  - [ ] **tests/g0dexe.js is flaky** (Claude, 2026-11-08): about 1 run in 3 of the full `node tools/test.js --quick`
+  - [x] (v16.12: likely a hand-off card holding the layer as it stopped; it closes it now. Watch for it) **tests/g0dexe.js is flaky** (Claude, 2026-11-08): about 1 run in 3 of the full `node tools/test.js --quick`
     it fails at a different step ("stuck: leave mode=play", the hand-off card); alone it passes. Its waits are probably
     too tight when the suite's Chromes run side by side.
 - **The neon editor** (meat notes 2026-11-06): clean up the UI; terminal-style commands with autocomplete? (Justin's
@@ -872,7 +897,7 @@ slots and give you different things; gems are like letter unlocks"). Mockups: `d
 - **Code cleanups left from the arch pass** (the user, 2026-11-05: "keep those all around so we can hit them when it makes sense"). Do each one with the feature that needs it, not on its own. Details: docs/ARCHITECTURE.md.
   - **One popup card (`drawCard`):** with the next new kind of popup.
   - **Per-seed definitions:** when a new seed comes in (crew quests), so HAD3S / H3AV3N / the next one are mostly data.
-- **Lock HAD3S and H3AV3N down** (Greg, 2026-11-15: "those should be curated"): no weighting in any of their sectors.
+- [x] (v16.12: no corpFavor in any quest seed, engine/map.js) **Lock HAD3S and H3AV3N down** (Greg, 2026-11-15: "those should be curated"): no weighting in any of their sectors.
   Today NEMESIS changes their corps: HAD3S's corps (all but MYCONET, CERBERUS, MEDIX) and H3AV3N's sector 1 go through
   the weighted `pickCorps` in `addSector` (engine/map.js); heaven's own sector doesn't. Fix: no boost when
   `questSeed(seed)` is set. Play both through after. (docs/DECK.md "Seeds")

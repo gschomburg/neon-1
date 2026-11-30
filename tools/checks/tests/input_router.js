@@ -7,18 +7,18 @@ module.exports = { name: 'input_router', body: `
   const kd = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   const names = () => INPUT_LAYERS.map(l => l.name);
   check(names()[0] === 'away' && names()[1] === 'shell' && names()[names().length - 1] === 'game', 'the stack: away, shell, ..., game (' + names().join(' ') + ')');
-  // a layer on top takes the key: the game's M doesn't mute
+  // a layer on top takes the key: the game's N doesn't mute
   let got = 0, ret;
   inputLayer({ name: 'test', z: 200, on: () => true, key: () => { got++; return ret; } });
-  const mu = !!save.muted; kd('m'); await sleep(20);
+  const mu = !!save.muted; kd('n'); await sleep(20);
   check(got === 1 && !!save.muted === mu, 'a layer on top takes the key: the game gets none');
-  ret = 'pass'; kd('m'); await sleep(20);
-  check(got === 2 && !!save.muted !== mu, "'pass': it goes on to the game (M mutes)");
-  kd('m');   // (back)
+  ret = 'pass'; kd('n'); await sleep(20);
+  check(got === 2 && !!save.muted !== mu, "'pass': it goes on to the game (N mutes)");
+  kd('n');   // (back)
   // off: skipped
-  INPUT_LAYERS.find(l => l.name === 'test').on = () => false; ret = undefined; const g0 = got; kd('m'); await sleep(20);
+  INPUT_LAYERS.find(l => l.name === 'test').on = () => false; ret = undefined; const g0 = got; kd('n'); await sleep(20);
   check(got === g0 && !!save.muted !== mu, 'a layer that is off: skipped');
-  kd('m');
+  kd('n');
   // the same name again replaces it; then take it out
   inputLayer({ name: 'test', z: 200, on: () => false });
   check(names().filter(n => n === 'test').length === 1, 'the same name: one layer');

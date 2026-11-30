@@ -9,7 +9,7 @@
 //   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten): one way to say it per line,
 //          picked at random.
 'use strict';
-NEON_FILES.push(['data/tutorial.js', 'v16.11']);
+NEON_FILES.push(['data/tutorial.js', 'v16.12']);
 
 const TUT_COPY = [
   // the public net
@@ -18,7 +18,7 @@ const TUT_COPY = [
   { id: "nodes", text: "every layer is a set of NODES. find the real one and you're through to the next layer.", arrow: false },
   { id: "public", text: "this is the public net, the way in. one node, and it's real.", act: "tap the node" },
   // the reward
-  { id: "reward", part: "the reward", text: "after a corp you get a reward. MODS stay with you the whole run and bend the rules a little." },
+  { id: "reward", part: "the reward", text: "after a corp you get a reward. mods stay with you the whole run and bend the rules a little." },
   { id: "tracer", text: "this one's TRACER: when you hit ICE, it points toward the real node." },
   { id: "take", text: "", act: "tap TAKE" },
   // the map

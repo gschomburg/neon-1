@@ -190,7 +190,7 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 - Every tappable thing is a hit with an `id` (`addHit`). Hits are at least 40 pixels each way (finger-sized), whatever
   the text.
 - **Keys:** arrows move the cursor (`st.kbFocus`) over the buttons, top to bottom; Enter / Space press. In a layer:
-  arrows move between nodes, 1-9 use gear. M mutes, N toggles the music, ` (backtick) opens THE SHELL. A screen can take
+  arrows move between nodes, 1-9 use gear. M toggles the music, N mutes the sound effects, ` (backtick) opens THE SHELL. A screen can take
   keys first with `st.keyHandler` (return true when it used one; `.typing = true` to get letters).
 - The hover look is the same everywhere: the button keeps its color, a background highlight goes under it, and the
   keyboard cursor adds a `>` to its left.

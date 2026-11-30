@@ -58,6 +58,12 @@ From POPS.
 > **POPS:** you lost it last time. there was another copy out there.  
 > **POPS:** this time: sector boss, then CASH OUT with it.  
 
+**foundDead**
+
+> **POPS:** kid. that disc you found.  
+> **POPS:** i recognize that hash. next time... don't die with it.  
+> **POPS:** there's another copy out there.  
+
 **uplink**: You reach the UPLINK with the DISC.
 
 > **POPS:** you made the checkpoint with the disc.  

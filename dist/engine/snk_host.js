@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.11']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.12']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -22,7 +22,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
     down: h.down, move: h.move, up: h.up, cancel: h.cancel, wheel: h.wheel,
     key: (e, k) => {
       const typing = e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'm' || k === 'n')) return k === 'm' ? toggleMute() : toggleMusic();
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'm' || k === 'n')) return k === 'm' ? toggleMusic() : toggleMute();   // (M music, N sound effects: engine/input.js)
       h.key(e);
     } }),
   // the meta (the merge, step 5): its save (one key, save.snk: the tree, the kit, the custom loadout), the game's REP

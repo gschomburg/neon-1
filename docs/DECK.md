@@ -519,7 +519,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   1UP (Greg). CRYO was also too much to keep track of; Greg likes the name for something else.
 - **BLACK BOX:** when you die, one mod goes to the LOCKER: you choose which, if the LOCKER has room (Greg).
   - Or (Greg): when you cash out or die, all your mods and gear get shredded into components. **Greg (2026-11-21):** a
-    decent idea to keep, maybe as its own CRASH chip (not a REP buy). Not built.
+    decent idea to keep, maybe as its own CRASH chip (not a REP buy). Built v15.52 as SELF DESTRUCT (on a death only).
 - **EJECT:** cash out from anywhere, once a run.
 - **A mod saves you** (Greg): a killing blow takes a mod instead, if you have one. It's a shield, not a death, so it
   goes somewhere else (OVERVOLT, or a gear).

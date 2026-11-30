@@ -113,7 +113,7 @@ Write notes under any item, on its **Notes:** line.
 - **LONG ARM** (NPG, epic, built): take loot you can see from any distance (a LOOT CACHE, or the payload itself).
   Notes:
   >> kit and we make it do more than just loot, like if you have sabotuer it maybe works too and through cameras!
-- **DECOY LOOT** (idea, Greg 2026-11-24: a passive, not gear): when you take the payload, the ALARM waits a few turns
+- **DECOY LOOT** (idea, Greg 2026-11-24: a passive, not gear; built, batch J): when you take the payload, the ALARM waits a few turns
   before it starts.
   Notes:
   >> skill probably
@@ -357,8 +357,7 @@ The `>>` notes above are Greg's sort. What came of talking them through:
   reinforcements), walks onto your floor or wakes up (a takedown, DARTS) shows in its colors for 1 turn, wherever it
   is, then greys out where it was, as with a FLARE. It ties to the new way out. Nothing else does it: WIRETAP is live
   but near, TAGGED follows the ones you pick, LOADING SCREEN is the whole floor once as you arrive (and since 2026-11-26, a stairs you've seen is a live camera on its room). (The demo's "a
-  PATROL comes to." only says so if you can see it.) The name is from the BEEPER note. Not built: the demo's NP9 is
-  still the old EARS.
+  PATROL comes to." only says so if you can see it.) The name is from the BEEPER note. Built: NP9 is PAGER (sneakernet/data/chips.js).
 - **ECHO takes the near sense** (Greg): as well as the floor's outlines, patrols within 5 cells show through walls,
   dimmed (the old EARS, shorter). Some passive awareness without an augment.
 - **WIRETAP stays as it is**, on its own now: every patrol within 9 cells, live, through walls.
