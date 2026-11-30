@@ -48,7 +48,7 @@ item that needs your call first.
 - **A color picker for your card** (Greg, 2026-11-29): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
-  dimmed or locked. (27 colors today, 32-33 with the animated ones below: check it fits a phone's 23 rows.)
+  dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
 - **Greg's calls:** SACRIFICE as a big box beside PAY at the UPLINK; pinning a quest on the QUESTS page; the LOCKER's
   COMPS letters 3x2; the INT bar's fold animation; the "rooted" mark (saved in run history, shown nowhere); the intro
   only on a fresh start (INTRO_ALWAYS); the C.A.R.'s drive-only nodes, if it confuses (REVIEW, Polish, Medium and small).
@@ -376,8 +376,8 @@ unlocked by REP, and some quests unlock REP.
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
 - **Animated card colors** (Greg, 2026-11-29). Some card colors move: an overall color shift like the northern lights,
   or glitchier, like d0g's effect; the hot (RIPPED) chips' magenta run is another look to borrow. **Decided (Greg):**
-  the effect is part of the color itself (not a title's). Add 6 more colors for it, each with its effect (Greg: "so our
-  palette total is 32"; 27 + 6 is 33, so 5 or 6: his call). The effects go in engine/fx.js like the rest; the chip is
+  the effect is part of the color itself (not a title's). Add 5 more colors for it, each with its effect, for 32 in all
+  (Greg, 2026-11-29). The effects go in engine/fx.js like the rest; the chip is
   drawn in a few places (the name chip, THE BOARD's card, a race, the boss rewards logo), so each needs to animate.
   Probably locked behind CHROMATOPHORE too, or a REP buy of their own.
 
