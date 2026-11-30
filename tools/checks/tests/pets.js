@@ -23,15 +23,18 @@ module.exports = { name: 'pets', body: `
   petCompToggle(); check(!/cat|dog/.test(outK()), 'COMPANION tapped again: its pet hides'); petCompToggle(); check(/cat|dog/.test(outK()), 'and comes back');
   save.petPick = null;
   // walking: they keep apart (sampled; now and then one passes)
+  const onMap = async () => { CALL_QUEUE.length = 0; st.callBox = null; st.evCard = null; if (st.mode !== 'map') { B.toMap(); await sleep(900); } };   // (pets only walk on the map or in play: nothing may take the screen meanwhile)
+  await onMap();
   run.pets = petsOf().filter(p => p.kind !== 'bug' && p.kind !== 'fish'); run.petOut = 'chick'; st.petS = null; st.lastInput = performance.now();
   let close = 0, samples = 0;
   for (let i = 0; i < 60; i++) { st.lastInput = performance.now(); await sleep(150); const xs = (st.petS || []).slice(0, 3).map(s => s.x); for (let a = 0; a < xs.length; a++) for (let b = a + 1; b < xs.length; b++) { samples++; if (Math.abs(xs[a] - xs[b]) < PET_W - 2) close++; } }
-  check(samples > 0 && close / samples < 0.35, 'they keep apart: overlapping ' + close + ' of ' + samples);
+  check(samples > 0 && close / samples < 0.35, 'they keep apart: overlapping ' + close + ' of ' + samples + ' (mode ' + st.mode + ')');
   // idle: one sleeps first, then the rest go to sleep too (next to it, or one bumps it awake)
-  st.lastInput = performance.now() - 16000; await sleep(900);   // (time for a frame or two on a busy machine)
+  await onMap(); const mode0 = st.mode;
+  st.lastInput = performance.now() - 16000; for (let k = 0; k < 12; k++) { buildScene(performance.now()); await sleep(60); }   // (draw frames ourselves: a busy run may draw none while it waits)
   const sleeping = () => (st.petS || []).filter((s, i) => s.napAt).length;
   const first = sleeping();
-  { const sl = (st.petS || []).slice(0, 3).map(q => q.sleepy); check(sl.length === 3 && sl[0] < sl[1] && sl[1] < sl[2] && first >= 1, 'idle 16s: they drop off one by one (sleepy ' + sl.join(' ') + '; asleep ' + first + ')'); }   // (was: exactly one asleep at 400ms, which a slow run missed; the stagger is the point)
+  { const sl = (st.petS || []).slice(0, 3).map(q => q.sleepy); check(sl.length === 3 && sl[0] < sl[1] && sl[1] < sl[2] && (first >= 1 || (st.petS || []).some(q => q.wokeAt > 0)), 'idle 16s: they drop off one by one, or one gets bumped awake (sleepy ' + sl.join(' ') + '; asleep ' + first + '; mode ' + mode0 + '/' + st.mode + ')'); }   // (was: exactly one asleep at 400ms, which a slow run missed; the stagger is the point)
   st.lastInput = performance.now() - 40000; for (let i = 0; i < 80 && sleeping() < 3; i++) { st.lastInput = performance.now() - 40000; await sleep(200); }
   const bumps = (st.petS || []).some(s => s.wokeAt > 0);   // (wokeAt starts at -1e9: never)
   check(sleeping() >= 2 || bumps, 'idle longer: they lie down together, or one bumps a sleeper awake (asleep ' + sleeping() + ', bumped ' + bumps + ')');
