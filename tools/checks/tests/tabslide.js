@@ -13,15 +13,15 @@ module.exports = { name: 'tabslide', body: `
   await frames(3);
   check(st.slide && st.slide.same && st.slide.same.size > 0, 'rows the same on both pages hold still: ' + (st.slide && st.slide.same ? st.slide.same.size : 0));
   check(st.slide && st.slide.dxOld <= 0, 'the old page goes left');
-  await sleep(600); await frames(2);
+  await sleep(FX_LOOKS.tabslide.ms + 220); await frames(2);
   check(!st.slide, 'it ends');
   st.keyHandler('arrowleft'); check(st.slide && st.slide.dir === -1, 'arrow left slides the other way');
-  await sleep(600);
+  await sleep(FX_LOOKS.tabslide.ms + 220);
   // a main tab: under the main tabs
   const mainRow = rowOf('htab0');
   hits.find(x => x.id === 'htab1').onTap();
   check(st.slide && st.slide.top === mainRow + 1, 'a main tab slides under the main tabs');
-  await sleep(600);
+  await sleep(FX_LOOKS.tabslide.ms + 220);
   // REDUCED: none
   save.effects = 'reduced';
   st.keyHandler('arrowright'); check(!st.slide, 'no slide with REDUCED effects');
@@ -30,14 +30,14 @@ module.exports = { name: 'tabslide', body: `
   // THE CODEX
   openCodex('items'); await sleep(700);
   st.keyHandler('arrowright'); check(!!st.slide, 'THE CODEX slides');
-  await sleep(600);
+  await sleep(FX_LOOKS.tabslide.ms + 220);
   // THE BOARD
   openBoard(); await sleep(800); CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
   st.keyHandler('arrowright'); check(!!st.slide, 'THE BOARD slides');
   // another screen while it slides: it stops
   openHelp('intro'); await frames(3);
   check(!st.slide, 'another screen stops it');
-  await sleep(600);
+  await sleep(FX_LOOKS.tabslide.ms + 220);
   // the arrows as a cursor (engine/textboard.js tabKeys): HOW TO PLAY
   const key = async k => { st.keyHandler(k); await sleep(80); };
   st.kbFocus = st.hoverBtn = null;

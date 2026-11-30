@@ -405,9 +405,9 @@ function applyWipe(cells, now) {
 
 // ---------- the tab slide ----------
 // Changing tabs (Greg, the UI pass 2026-11-30): what's under the tab strip slides a few cells sideways (data/fx.js
-// tabslide.dist) while it scrambles away, and the new page slides in from the other side and decodes. The screen wipe
-// turned on its side, without its fill. dir 1: to the next tab (the old page goes left, the new one comes in from the
-// right); -1 the other way. Call it BEFORE the tab changes: it snapshots the screen as it is. anchor: the id of a button
+// tabslide), the new page in behind the old, while a scramble front sweeps across the same way, a little behind the
+// slide: the screen wipe turned on its side, without its fill. dir 1: to the next tab (the text moves left, the new
+// page comes in from the right); -1 the other way. Call it BEFORE the tab changes: it snapshots the screen as it is. anchor: the id of a button
 // on the tab strip; the rows under it slide, down to the board's end (no anchor drawn: the whole board).
 // While it runs, buildScene draws it (applySlide) instead of the board's decode, and its backgrounds slide too
 // (slideBgs). It stops if the screen changes under it (another panel, a wipe).
@@ -418,9 +418,8 @@ function tabSlide(dir, anchor) {
   st.slide = null;
   const old = buildScene(performance.now(), false, true).filter(inB);   // (raw: no transitions; it sets st.frameBgs to its own)
   const oldBgs = (st.frameBgs || []).filter(inB);
-  st.slide = { t0: performance.now(), dir: Math.sign(dir), top, bot, old, oldBgs, mode: st.mode, fn: st.panelFn, dxOld: 0, dxNew: 0, pOut: 0, pIn: 0 };
+  st.slide = { t0: performance.now(), dir: Math.sign(dir), top, bot, old, oldBgs, mode: st.mode, fn: st.panelFn, dxOld: 0, dxNew: 0 };
 }
-const slideEase = { in: q => q * q, out: q => 1 - (1 - q) * (1 - q) };
 function applySlide(cells, now) {
   const s = st.slide, T = FX_LOOKS.tabslide, p = (now - s.t0) / T.ms;
   if (p >= 1 || st.mode !== s.mode || st.panelFn !== s.fn) {
@@ -432,41 +431,58 @@ function applySlide(cells, now) {
   const rowSig = list => { const m = new Map(); for (const c of [...list].sort((a, b) => a.cx - b.cx)) { const y = Math.round(c.cy); m.set(y, (m.get(y) || '') + c.cx + c.ch + c.col + '|'); } return m; };
   if (!s.same) { const a = rowSig(s.old), b = rowSig(cells.filter(c => c.cy >= s.top && c.cy < s.bot)); s.same = new Set(); for (let y = s.top; y < s.bot; y++) if ((a.get(y) || '') === (b.get(y) || '')) s.same.add(y); }
   const inB = c => c.cy >= s.top && c.cy < s.bot && !s.same.has(Math.round(c.cy));
-  const pOut = clamp(p / T.out, 0, 1), pIn = clamp((p - T.lead) / (1 - T.lead), 0, 1);
-  s.pOut = pOut; s.pIn = pIn;
-  s.dxOld = -s.dir * Math.round(T.dist * slideEase.in(pOut));
-  s.dxNew = s.dir * Math.round(T.dist * (1 - slideEase.out(pIn)));
-  const at = new Map(), key = c => Math.round(c.cx) + ',' + Math.round(c.cy), onScreen = x => x >= 0 && x < L.wc;
-  // the old page: drops out a character at a time as it goes, scrambling first
-  if (pOut < 1) for (const c of s.old) {
-    if (!inB(c)) continue;
-    const j = charJitter(c.cx, c.cy, 5), cx = c.cx + s.dxOld;
-    if (j < pOut || !onScreen(cx)) continue;
-    const scr = charJitter(c.cx, c.cy, 6) < pOut * T.scramble * 2;
-    const o = { ch: scr ? noiseCh() : c.ch, cx, cy: c.cy, col: scr ? C.mid : c.col, own: 'wipe', bold: c.bold };
-    at.set(key(o), o);
+  // Both pages slide the same way (m: the way the text moves, against the tab's way), over the first `slide` of the
+  // time: the old one out by `dist`, the new one in from `dist` behind it. The scramble is a front (Greg, 2026-11-30)
+  // that starts at `lead` on the trailing edge and sweeps the same way, lagging the slide: ahead of it the old page,
+  // as it is; under it, a `band` of noise; behind it the new page, the last of the band's noise settling into it.
+  // It leaves the far edge as the time runs out.
+  const m = -s.dir, q = clamp(p / T.slide, 0, 1), e = q * q * (3 - 2 * q);
+  if (s.x0 == null) {   // the sweep covers what's drawn (old and new pages) and the slide's reach, not the empty sides
+    const xs = s.old.concat(cells.filter(inB)).map(c => Math.round(c.cx));
+    s.x0 = Math.max(0, Math.min(...xs, L.wc) - T.dist); s.x1 = Math.min(L.wc - 1, Math.max(...xs, 0) + T.dist);
   }
-  // the new page: comes in a character at a time, noise first, then itself
-  if (pIn > 0) for (const c of cells) {
+  const W = s.x1 - s.x0 + 1, B = T.band;
+  s.dxOld = m * Math.round(T.dist * e); s.dxNew = -m * Math.round(T.dist * (1 - e));
+  s.f = clamp((p - T.lead) / (1 - T.lead), 0, 1) * (W + B) - 0.5;   // the front, in cells from the trailing edge
+  const u = x => m > 0 ? x - s.x0 : s.x1 - x;   // a column's place along the sweep
+  const front = cy => s.f + (charJitter(0, cy, 9) - 0.5) * 2;   // (a little ragged, row by row)
+  const at = new Map(), key = (x, y) => x + ',' + y, onScreen = x => x >= 0 && x < L.wc;
+  // the old page: as it is ahead of the front
+  for (const c of s.old) {
     if (!inB(c)) continue;
-    const j = charJitter(c.cx, c.cy, 7), cx = c.cx + s.dxNew;
-    if (j > pIn * 1.5 || !onScreen(cx)) continue;
-    const clear = charJitter(c.cx, c.cy, 8) < (pIn - (1 - T.scramble)) / T.scramble;
-    const o = clear ? Object.assign({}, c, { cx }) : { ch: noiseCh(), cx, cy: c.cy, col: pIn > 0.6 ? c.col : C.mid, own: 'wipe', bold: c.bold };
-    at.set(key(o), o);
+    const x = Math.round(c.cx + s.dxOld), y = Math.round(c.cy);
+    if (!onScreen(x)) continue;
+    const d = u(x) - front(y);   // > 0: ahead of the front
+    if (d > 0) at.set(key(x, y), Object.assign({}, c, { cx: x, own: 'wipe' }));
+    else if (d > -B) at.set(key(x, y), { ch: noiseCh(), cx: x, cy: c.cy, col: d > -1.5 ? C.bright : C.mid, own: 'wipe', bold: c.bold });
+  }
+  // the new page: noise under the front, itself behind it (the band's back third settling in)
+  for (const c of cells) {
+    if (!inB(c)) continue;
+    const x = Math.round(c.cx + s.dxNew), y = Math.round(c.cy);
+    if (!onScreen(x)) continue;
+    const d = u(x) - front(y);
+    if (d > 0) continue;
+    const k = key(x, y);
+    if (d <= -B || (d < -B * 0.66 && charJitter(c.cx, c.cy, 8) < (-d - B * 0.66) / (B * 0.34))) at.set(k, Object.assign({}, c, { cx: x }));
+    else at.set(k, { ch: noiseCh(), cx: x, cy: c.cy, col: d > -1.5 ? C.bright : d < -B * 0.5 ? c.col : C.mid, own: 'wipe', bold: c.bold });
   }
   return cells.filter(c => !inB(c)).concat([...at.values()]);
 }
-// The slide's backgrounds: the band's own come off; the old page's slide out with it, the new page's in with it (once
-// its text is mostly there). bgs: the frame's backgrounds; returns the ones to draw.
+// The slide's backgrounds: the band's own come off; the old page's (slid with it) show ahead of the front, the new
+// page's (slid with it) behind the band. bgs: the frame's backgrounds; returns the ones to draw.
 function slideBgs(bgs) {
   const s = st.slide;
-  if (!s) return bgs;
+  if (!s || s.f == null) return bgs;
+  const T = FX_LOOKS.tabslide, m = -s.dir, B = T.band;
   const inB = b => b.cy >= s.top && b.cy < s.bot && !(s.same && s.same.has(b.cy));
-  const clip = (b, dx) => { const x0 = Math.max(0, b.cx + dx), x1 = Math.min(L.wc, b.cx + dx + b.w); return x1 > x0 ? Object.assign({}, b, { cx: x0, w: x1 - x0 }) : null; };
+  // columns ahead of the front / behind the band, as [lo, hi)
+  const ahead = m > 0 ? [Math.ceil(s.x0 + s.f), L.wc] : [0, Math.floor(s.x1 - s.f) + 1];
+  const behind = m > 0 ? [0, Math.floor(s.x0 + s.f - B) + 1] : [Math.ceil(s.x1 - s.f + B), L.wc];
+  const clip = (b, dx, [lo, hi]) => { const x0 = Math.max(lo, 0, b.cx + dx), x1 = Math.min(hi, L.wc, b.cx + dx + b.w); return x1 > x0 ? Object.assign({}, b, { cx: x0, w: x1 - x0 }) : null; };
   const out = bgs.filter(b => !inB(b));
-  if (s.pOut < 0.6) for (const b of s.oldBgs) { const o = clip(b, s.dxOld); if (o) out.push(o); }
-  if (s.pIn > 0.5) for (const b of bgs) if (inB(b)) { const o = clip(b, s.dxNew); if (o) out.push(o); }
+  for (const b of s.oldBgs) { if (!inB(b)) continue; const o = clip(b, s.dxOld, ahead); if (o) out.push(o); }
+  for (const b of bgs) if (inB(b)) { const o = clip(b, s.dxNew, behind); if (o) out.push(o); }
   return out;
 }
 

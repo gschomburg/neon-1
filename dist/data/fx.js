@@ -179,11 +179,11 @@ const FX_LOOKS = {
   // up to `linger` ms after the new screen's front passes them, then glitch out. `letters` of the fill and `noise` of
   // the breakdown noise are red `word` letters. They look like G0D'S EYES (its in / out, blink, glitch, color).
   eyewipe: { chance: 0.15, level: 1, count: 6, big: 0.25, linger: 600, letters: 0.05, noise: 0.15, word: 'g0d' },
-  // TAB SLIDE: Changing tabs (engine/effects.js tabSlide): what's under the tab strip slides `dist` cells sideways
-  // over `ms`. The old page goes in the first `out` of it, scrambling (`scramble`: how much of the time a character is
-  // noise) and dropping out a character at a time; the new page starts at `lead` and slides in from the other side,
-  // noise first, then itself. Off with REDUCED effects.
-  tabslide: { ms: 380, dist: 10, out: 0.55, lead: 0.3, scramble: 0.5 },
+  // TAB SLIDE: Changing tabs (engine/effects.js tabSlide): the old page slides `dist` cells away and the new one
+  // slides in behind it, over the first `slide` of `ms`. A scramble front starts at `lead` on the trailing edge and
+  // sweeps the same way, lagging the slide: ahead of it the old page as it is, under it a `band` of noise (cells
+  // wide), behind it the new page. It leaves the far edge as the time runs out. Off with REDUCED effects.
+  tabslide: { ms: 760, dist: 10, slide: 0.6, lead: 0.08, band: 8 },
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },
