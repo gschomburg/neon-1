@@ -65,7 +65,7 @@ const PETS = {
   },
 };
 // Where a pet comes from: COMPANION (a cat or a dog, and its trick), STRAY on THE BOARD (a bug, every run), the CATPHISH
-// feat (a fish, every run), the EGG (a chick). Owning both STRAY and CATPHISH: the run's seed picks which one comes.
+// feat (a fish, every run), the EGG (a chick), MONTY's GOAT. They all come along, up to 4 (engine/pet.js PET_MAX).
 
 // What happens in the terminal when a hacker comes in and you have a pet (about half the time). {pet}: its name,
 // {hk}: the hacker's.
