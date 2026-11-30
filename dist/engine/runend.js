@@ -305,7 +305,7 @@ function openUplink() {
     // SACRIFICE (a chip): a big box beside PAY, like ENTER | PIER (Greg, 2026-11-30; it was a small button between them).
     // Side by side the boxes are 16 wide at most: short labels, the amounts on the second line.
     if (canSac()) X({ boxes: [ok ? { text: sp('PAY'), sub: t.fee + 'cr', id: 'push', onTap: go, col: C.money } : { text: sp('SHORT'), sub: 'need ' + short + 'cr', id: 'push', onTap: go, disabled: true, disCol: C.danger },
-      { text: 'SACRIFICE', sub: zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT',   // (its price, as PAY shows its credits) id: 'sacrifice', onTap: sacrifice, col: C.danger }] });
+      { text: 'SACRIFICE', sub: zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT', id: 'sacrifice', onTap: sacrifice, col: C.danger }] });   // (its sub: its price, as PAY's is its credits)
     else X(ok ? { box: true, text: `${sp('PAY')}   ${sp(t.fee + 'cr')}`, sub: subPush, id: 'push', onTap: go, minW: w, col: C.money }
       : { box: true, text: `${sp('REMOVE')}   ${sp('MODS')}`, sub: subPush, id: 'push', onTap: go, minW: w, disabled: true, disCol: C.danger });
     if (link) B('[ WORKBENCH ]', 'uplbench', () => { if (st.transitioning) return; st.uplink = null; swapTo(() => openBench({ id: 'uplink' + run.sector, type: 'uplink' }, openUplink)); });
