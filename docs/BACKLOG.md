@@ -27,12 +27,40 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    glitch, the RIPPED run...) and their names.
 6. [x] Sound: done 2026-11-29 (v16.17). Greg: have a listen (the dev menu's tracks page plays each one).
 7. [x] Little fun bits: done 2026-11-29 (v16.17): the maze's call, the quest item's glint, several pets. **Decided
-   (Greg, 2026-11-29):** every pet is out at once on the bar, so no toggle buttons; they keep apart and nap together.
+   (Greg, 2026-11-29):** every pet is out at once on the bar; they keep apart and nap together. (Changed 2026-11-30:
+   batch 10, the pet button. Greg: "4 at a time might be a bit much".)
 8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
    sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
    And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).
+9. **Small fixes** (meat notes, 2026-11-30):
+   - The BLACK ICE anomaly's intro text runs off the edges: shorten it or wrap it.
+   - The end screen's initials: tapping the big letter moves on to the next letter, the same as tapping up.
+   - The corp rewards screen: drop "+ loot:", just `(GBP) L: duds, duds`.
+   - A flipped sector (the boss up front, a store at the end): its button says JACK OUT; make it say UPLINK, since
+     that's where it goes.
+   - b0y's card art: update it (Greg: new art, or should Claude draft one in asXii?).
+10. **The pet button** (meat notes, 2026-11-30). A `[P]` button down in the lower left, where b0y's `[b]` sits on the
+   H3AV3N quest; the buttons line up there, so `[P]` takes `[b]`'s place when b0y isn't around and moves over when he is.
+   - It cycles through the pets you have, one on the bar at a time: the bug, the fish, the chick (not the COMPANION's
+     pet or the GOAT), plus one "none" stop. With only the bug it's an on and off toggle.
+   - A pet you get mid-run (an EGG) joins the cycle and becomes the one out; the one that was out hides.
+   - The COMPANION: tapping its mod hides or shows its pet on screen, not its effect.
+   - The GOAT: no toggle for now. It eats your stuff, so it should be easy to see.
+   - So the bar holds at most 3: the one you picked, the COMPANION's and the GOAT. The keep apart and nap together code
+     stays for those.
+11. **THE ARCHIVE's picker, and a chip for gear** (meat notes, 2026-11-30):
+   - A second boot chip like THE ARCHIVE, for gear: every run starts with a stack of the gear you picked. Its name should
+     match THE ARCHIVE (Greg said GEARBOX "or something"; ideas: THE VAULT, THE STOCKROOM, THE DEPOT). Greg asked if
+     it's THE ARCHIVE's LVL II: he settled on two chips. Its post on THE BOARD: Greg, which tier and price?
+   - The stack by rarity: 4 or 5 of a common, 2 or 3 of most things, 1 of a very strong one.
+   - The picker: tapping PICK on the chip's card opens a popup. A scroll list of every mod (or gear) you can pick,
+     sorted by rarity, like a store. Tap one: its info shows under the list, with an ASSIGN button that closes the
+     popup. The gear chip's works the same.
+   - THE CPU lists THE ARCHIVE (and the gear chip) beside STRAY and LOST LOOT, once you own it, slotted or not. If it
+     isn't slotted, it says so. PICK there opens the same popup.
+   - The pick stays when you take the chip out (save.archive does that today; the gear chip needs the same).
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI).
@@ -46,12 +74,15 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
   dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
+- **Text that isn't checked for width** (meat notes, 2026-11-30): LIFTED WALLET's line on the bench's gear SHRED
+  page runs too long, and there are probably others. Sweep the bench's pages (and other screens) for lines drawn
+  without a width check.
 - **Greg's calls:** SACRIFICE as a big box beside PAY at the UPLINK; pinning a quest on the QUESTS page; the LOCKER's
   COMPS letters 3x2; the INT bar's fold animation; the "rooted" mark (saved in run history, shown nowhere); the intro
   only on a fresh start (INTRO_ALWAYS); the C.A.R.'s drive-only nodes, if it confuses (REVIEW, Polish, Medium and small).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
-POPS's popup flicker, still there?; the BLACK ICE intro note (meat notes, unfinished); THE FENCE 10% off with BUYBACK
+POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
 (price and level); where G0D's acronym slips out; SNEAKERNET's CAM pause, SABOTEUR +
 REMOTE, DUCT RAT anywhere, its own wipes; music shifting per sector; G0D's voice in stage 3; G0D's mold and eyes, where.
 
@@ -129,6 +160,9 @@ unlocked by REP, and some quests unlock REP.
   - **DIVINE** red letters (from G0D; the bench's SPECIAL row waits for them); wildcards (*) from fishing
     (today only by shredding the corrupted software it brings up); a use for digits in mods (docs/DECK.md: a code with a digit makes a chip). Letter
     counts: no recipe uses I; digits 1-9 none; J, Q once.
+  - **Unpin** (meat notes, 2026-11-30): the build page needs a way to take a pinned item off.
+  - **Letters, especially digits, are hard to get** (meat notes, 2026-11-30): 4, 6, 7, 8 and 9 are rare, and Greg has
+    one 5. Idea: put three of the same letter in and get a random letter you don't have.
   - **`* * *`: three wildcards** (Greg, 2026-11-21, an idea; not built). Today it lists the first three recipes that fit
     ("* FITS N: PICK ONE"), always the same three. Idea: three wildcards build something super good, and always the
     same thing, like an exotic mod or an exotic / BOSS chip. Maybe work it into a quest. Dropped for now: a random roll.
