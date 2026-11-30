@@ -48,5 +48,16 @@ module.exports = { name: 'cardfx', body: `
   check(profile().style === 1 && !hit('cpk0'), 'a double tap on a swatch: it is yours, and the picker closes');
   // the card in each moving color: nothing off the sides
   for (const s of PLAYER_STYLES.filter(s => s.fx)) { prof.style = names.indexOf(s.name); let o = 0; for (let k = 0; k < 6; k++) { await sleep(150); o += buildScene(performance.now()).filter(c => c.own !== 'fx' && (c.cx < 0 || c.cx >= L.wc)).length; } check(o === 0, 'YOU in ' + s.name + ': nothing off the sides'); }
+  // a locked one: its name and buttons to its feat (FEATS) and CHROMATOPHORE (REP), not a long message (2026-11-30)
+  const txt = () => { const rows = {}; for (const c of buildScene(performance.now())) { const y = Math.round(c.cy), x = Math.round(c.cx); if (x < 0 || x >= L.wc) continue; (rows[y] = rows[y] || Array(L.wc).fill(' '))[x] = c.ch; } return Object.values(rows).map(r => r.join('')).join(String.fromCharCode(10)); };
+  save.legacy.chroma = 0; save.feats = {}; prof.style = 0; persist(); openBoard('you'); await sleep(400);
+  hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('LAGOON')).onTap(); await sleep(200);
+  check(/LAGOON  . locked/.test(txt()) && !!hit('cpfeat') && !!hit('cpchroma') && profile().style === 0, 'LAGOON, locked: its name, [ CAST AWAY > ] and [ CHROMATOPHORE > ]');
+  hit('cpfeat').onTap(); await sleep(300);
+  check(/cast 250 times/.test(txt()) && !hit('cpk0'), 'CAST AWAY: the FEATS page, on that feat');
+  openBoard('you'); await sleep(300); hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('ROUGE')).onTap(); await sleep(200);
+  check(!hit('cpfeat') && !!hit('cpchroma'), 'ROUGE: CHROMATOPHORE only');
+  hit('cpchroma').onTap(); await sleep(300);
+  { const tx = txt(); say(tx); check((/CHROMATOPHORE/.test(tx) || /SYSOP/.test(tx)) && !hit('cpk0'), 'CHROMATOPHORE: the REP page, on its post (or SYSOP, still locked)'); }
   prof.style = 0; persist();
 ` };

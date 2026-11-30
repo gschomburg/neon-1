@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.28']);
+NEON_FILES.push(['engine/menus.js', 'v16.29']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -219,10 +219,11 @@ const boardStar = k => (k === 'feats' && Object.keys(save.unseen || {}).length >
 // THE BOARD > YOU: the card color picker, COLORS (Greg, 2026-11-30: batch 5). Tap the color's name: a box over the card with
 // every card color in a grid of 4 (Greg: 4 across, 8 down, boxed), a swatch each (its name, on its colors, moving if it
 // moves), yours in brackets, the locked ones dim (CHROMATOPHORE opens them). A tap makes it yours; DONE, [X] or Esc
-// closes it (or a double tap on a swatch: take it and close). Under the grid: the one you're on, and if it moves.
-const CP_COLS = 4, CP_W = 7, CP_TAP = { i: -1, t: 0 };
+// closes it (or a double tap on a swatch: take it and close). A locked one, tapped: its name, a button to the feat
+// that opens it (FEATS) and one to CHROMATOPHORE (REP) (Greg, 2026-11-30: not a long message). Under the grid: the one you're on, and if it moves.
+const CP_COLS = 4, CP_W = 7, CP_TAP = { i: -1, t: 0 }, CP_PEEK = { i: -1 };   // (PEEK: the locked one tapped, shown under the grid)
 const cpGridRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 - 1;
-const colorPickRows = () => cpGridRows() + 7;   // the top, a gap, the grid (a row and a gap each), a gap, the name, a gap, DONE, the bottom
+const colorPickRows = () => cpGridRows() + 9;   // the top, a gap, the grid (a row and a gap each), a gap, the name, 2 rows (a locked one's buttons), a gap, DONE, the bottom
 const cpLabel = n => { const t = n.length > CP_W ? n.slice(0, CP_W - 1) + '.' : n, l = Math.floor((CP_W - t.length) / 2); return (' '.repeat(l) + t).padEnd(CP_W); };
 // A feat's color on the FEATS page: 'color:' and the color's swatch, the picker's look (on its colors, moving if it moves)
 function featColorRow(ctx, y, name) {
@@ -234,7 +235,7 @@ function featColorRow(ctx, y, name) {
   ctx.put(x, y, text, s.fg, 'board', true);
   styleFx(ctx, s, x, y, text, 0, 1, from);
 }
-function drawColorPick(ctx, y0, prof, done) {
+function drawColorPick(ctx, y0, prof, done, go) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
   // the box (like the deck's popups): a frame, the title on its top, [X] at the right
@@ -258,19 +259,25 @@ function drawColorPick(ctx, y0, prof, done) {
     if (i === prof.style) { put(x - 1, y, '[', C.accent, 'board', true); put(x + CP_W, y, ']', C.accent, 'board', true); }
     hl(x, y, CP_W, 1, 'cpk' + i);
     addHit(x, y, CP_W, 1, { kind: 'btn', id: 'cpk' + i, onTap: () => {
-      if (!open) { const ft = s.feat && FEAT_BY_ID[s.feat]; Sound.deny(); return setMsg('> ' + s.name.toLowerCase() + ': locked. ' + (ft ? 'the feat ' + ft.name + ' (' + ft.text.replace(/\.$/, '') + '), or CHROMATOPHORE.' : 'CHROMATOPHORE (THE BOARD) opens it.'), C.dim); }
+      if (!open) { CP_PEEK.i = i; Sound.deny(); return; }   // (locked: under the grid, its name and the ways to it)
+      CP_PEEK.i = -1;
       const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < 450;   // a double tap: take it and close (Greg, 2026-11-30)
       CP_TAP.i = dbl ? -1 : i; CP_TAP.t = t;
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
       if (dbl) done();
     } });
   }
-  const yb = y0 + 2 + cpGridRows() + 1, me = styleOf(prof.style), label = me.name + (me.fx ? '  · it moves' : '');
-  put(Math.floor((L.wc - label.length) / 2), yb, label, C.text, 'board', true);
-  const d = '[ DONE ]', dx = Math.floor((L.wc - d.length) / 2);
-  hl(dx, yb + 2, d.length, 1, 'cpdone');
-  put(dx, yb + 2, d, C.accent, 'board', true);
-  addHit(dx, yb + 2, d.length, 1, { kind: 'btn', id: 'cpdone', onTap: done });
+  const yb = y0 + 2 + cpGridRows() + 1, me = styleOf(prof.style), mid = t => Math.floor((L.wc - t.length) / 2);
+  const btn = (yy, t, id, fn) => { const bx2 = mid(t); hl(bx2, yy, t.length, 1, id); put(bx2, yy, t, C.accent, 'board', true); addHit(bx2, yy, t.length, 1, { kind: 'btn', id, onTap: fn }); };
+  const pk = PLAYER_STYLES[CP_PEEK.i];
+  if (pk && !styleOpen(CP_PEEK.i)) {   // a locked one: its name, then the feat that opens it (a button to it; one you haven't found: says so) and CHROMATOPHORE
+    const lab = pk.name + '  · locked'; put(mid(lab), yb, lab, C.dim, 'board', true);
+    const ft = pk.feat && FEAT_BY_ID[pk.feat];
+    if (ft && featShown(ft)) btn(yb + 1, '[ ' + ft.name + ' > ]', 'cpfeat', () => go && go.feat(ft.id));
+    else if (ft) { const t = "a feat you haven't found yet"; put(mid(t), yb + 1, t, C.dim, 'board'); }
+    btn(yb + 2, '[ CHROMATOPHORE > ]', 'cpchroma', () => go && go.post('chroma'));
+  } else { const lab = me.name + (me.fx ? '  · it moves' : ''); put(mid(lab), yb, lab, C.text, 'board', true); }
+  btn(yb + 4, '[ DONE ]', 'cpdone', done);
 }
 function openBoard(tab) {
   featSweep();   // SYSOP, MK IV, COLLECTOR, MOVED IN: saves from before those feats get them here (engine/feats.js)
@@ -287,6 +294,11 @@ function openBoard(tab) {
   let featSel = (() => { const ls = featLines(), i = ls.findIndex(l => l.f && featUnseen(l.f.id)); return i >= 0 ? i : ls.findIndex(l => l.f); })();
   scrollFollow(featS, featSel, featLines().length, FEAT_LIST_ROWS);
   let colorPick = false;   // YOU: the card color picker is open (in place of the card)
+  // the picker's ways to a locked color: its feat on FEATS, CHROMATOPHORE on REP (that tab, that line picked)
+  const colorGo = {
+    feat: id => { const ls = featLines(), i = ls.findIndex(l => l.f && l.f.id === id); if (i < 0) return; featSel = i; scrollFollow(featS, featSel, ls.length, FEAT_LIST_ROWS); setTab('feats'); },
+    post: key => { const u = LEGACY.find(p => p.key === key); if (!u) return; repSub = u.tier; repS.top = 0; const ls = repLines(repSub), i = ls.findIndex(l => l.post && l.post.key === key); repSel = i >= 0 ? i : repFirst(); scrollFollow(repS, repSel, ls.length, REP_LIST_ROWS); setTab('rep'); },
+  };
   const setTab = k => { if (k === tab) return; if (tab === 'you') boardFixLogo(); tab = k; colorPick = false; Sound.tick(); if (k === 'you') seeTitles(); };
   if (tab === 'you') seeTitles();
   const back = () => { boardFixLogo(); swapTo(showTitle); };
@@ -318,7 +330,7 @@ function openBoard(tab) {
       // your card, all in your player color: logo, name, title, record
       const prof = profile(), sty = styleOf(st.cardTry != null && st.cardTry >= 0 ? st.cardTry : prof.style), W = 32;   // (cardTry: the editor's FX tab showing a card color)
       const mid = (s, w = W) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
-      if (colorPick) { x({ h: colorPickRows(), draw: (ctx, y) => drawColorPick(ctx, y, prof, () => { colorPick = false; Sound.tick(); }) }); used += colorPickRows() - 1; for (; used < BOARD_BODY; used++) T(''); T(''); return; }   // (the board's own padding, as at its end)
+      if (colorPick) { x({ h: colorPickRows(), draw: (ctx, y) => drawColorPick(ctx, y, prof, () => { colorPick = false; Sound.tick(); }, colorGo) }); used += colorPickRows() - 1; for (; used < BOARD_BODY; used++) T(''); T(''); return; }   // (the board's own padding, as at its end)
       const cardRows = hackerArt(prof.logo).length + 6;
       let cr = 0;
       const card = (s, bold = false) => x({ text: mid(s), col: sty.fg, bgCol: sty.bg, bold, sty, fxRow: cr++, fxRows: cardRows });   // (sty: a color that moves: engine/multiplayer.js styleFx)
@@ -336,7 +348,7 @@ function openBoard(tab) {
         { text: '[ < ]', id: idp + 'L', onTap: () => step(-1) }, { text: mid(name, 15), id: idp + 'N', onTap: open || (() => step(1)) }, { text: '[ > ]', id: idp, onTap: () => step(1) }] });
       pick('logo', logoOf(prof.logo).name, 'plogo', d => stepBoardLogo(prof, d));
       pick('title', ttl || 'none yet', 'ptitle', d => stepTitle(prof, d));
-      pick('color', sty.name, 'pcolor', d => { prof.style = stepStyle(prof.style, d); persist(); Sound.tick(); }, () => { colorPick = true; Sound.ui(); });   // (locked colors: CHROMATOPHORE; a tap on the name: the picker)
+      pick('color', sty.name, 'pcolor', d => { prof.style = stepStyle(prof.style, d); persist(); Sound.tick(); }, () => { colorPick = true; CP_PEEK.i = -1; Sound.ui(); });   // (locked colors: CHROMATOPHORE; a tap on the name: the picker)
       t('');
       x({ row: [
         { text: '[ NEW NAME ]', id: 'pname', onTap: () => { prof.name = randomName(); persist(); Sound.tick(); } },
