@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.22']);
+NEON_FILES.push(['engine/editor.js', 'v16.23']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -393,7 +393,8 @@ if (EDITOR) {
     },
     qscene: m => playScene(m && m.key && QUEST_SCENES[m.key] ? m.key : 'disc'),
     // the FX tab's "show" (tools/data/fx_file.js LOOKS[].show): a scene frame on a loop, a hacker's card or death screen
-    fxoff: () => fxShowOff(),
+    fxoff: () => { fxShowOff(); st.cardTry = null; },
+    fxyou: m => { fxShowOff(); st.cardTry = PLAYER_STYLES.findIndex(s => s.fx === m.key); openBoard('you'); },   // a card color's effect: your card, in the color that has it (not saved: st.cardTry)
     fxscene: m => {
       if (!QUEST_SCENES[m.key] || !QUEST_SCENES[m.key][m.frame]) throw new Error('no such scene frame');
       fxShowOff(); playScene(m.key);

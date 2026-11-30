@@ -10,7 +10,7 @@
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.22']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.23']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -107,6 +107,7 @@ window.NEON_PALETTES = {
   },
   // Player color styles: the colors of your name and logo (PROFILE > COLOR, multiplayer). Saved
   // profiles store a style by its position here, so add new ones at the end. locked: CHROMATOPHORE opens it.
+  // fx: it moves (engine/fx.js CARD_FX; its settings are data/fx.js, the same key).
   styles: [
     { name: 'NEON',   fg: '#3cf0ff', bg: '#06303a' },
     { name: 'TOXIC',  fg: '#9dff3c', bg: '#16300a' },
@@ -118,10 +119,10 @@ window.NEON_PALETTES = {
     { name: 'ICE',    fg: '#0b2a4a', bg: '#bfe6ff' },
     { name: 'PAPER',  fg: '#111111', bg: '#efe9da' },
     { name: 'HAZARD', fg: '#111111', bg: '#ffb000' },
-    { name: 'CHROME', fg: '#e8eef2', bg: '#4a5560', locked: true },
-    { name: 'PLASMA', fg: '#ff9a3c', bg: '#3a1406', locked: true },
-    { name: 'MATRIX', fg: '#39ff6a', bg: '#000000', locked: true },
-    { name: 'VOID',   fg: '#8a7dff', bg: '#000000', locked: true },
+    { name: 'CHROME', fg: '#e8eef2', bg: '#4a5560', locked: true, fx: 'shine' },
+    { name: 'PLASMA', fg: '#ff9a3c', bg: '#3a1406', locked: true, fx: 'embers' },
+    { name: 'MATRIX', fg: '#39ff6a', bg: '#000000', locked: true, fx: 'rain' },
+    { name: 'VOID',   fg: '#8a7dff', bg: '#000000', locked: true, fx: 'stars' },
     { name: 'RUST',   fg: '#ffcfa8', bg: '#7a2e12', locked: true },
     { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true },
     { name: 'MINT',   fg: '#063a2a', bg: '#7dffc8', locked: true },
@@ -135,5 +136,10 @@ window.NEON_PALETTES = {
     { name: 'STEEL',  fg: '#0e1a24', bg: '#8fa3b3', locked: true },
     { name: 'CANDY',  fg: '#ffffff', bg: '#e0115f', locked: true },
     { name: 'LILAC',  fg: '#2a1040', bg: '#d9b8ff', locked: true },
+    { name: 'BOREALIS', fg: '#e8fff6', bg: '#06141f', locked: true, fx: 'aurora' },
+    { name: 'CORRUPT', fg: '#ff9ab0', bg: '#14060c', locked: true, fx: 'corrupt' },
+    { name: 'SIGNAL', fg: '#e8f6ff', bg: '#16202c', locked: true, fx: 'signal' },
+    { name: 'BLOOM',  fg: '#e7ffb0', bg: '#141c0c', locked: true, fx: 'bloom' },
+    { name: 'KABOOM', fg: '#ffe9c4', bg: '#2a1208', locked: true, fx: 'kaboom' },
   ],
 };

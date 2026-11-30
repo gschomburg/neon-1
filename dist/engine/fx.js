@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.22']);
+NEON_FILES.push(['engine/fx.js', 'v16.23']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -418,7 +418,128 @@ const FX = (() => {
     }
     return out;
   };
-  return { hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  // ---------- CARD COLORS: a player color that moves (data/palettes.js styles, fx: one of these) ----------
+  // (Greg, 2026-11-30: batch 5.) One row of a card at a time: text is the row's text, row / rows where it sits in the
+  // card (a one-line name: 0 / 1), seed tells two cards apart. Everything comes from the time and the cell, so a card
+  // drawn row by row (or again next frame) agrees with itself. o: bg(i, col, a) tints cell i; put(i, ch, col) draws on
+  // a blank cell; set(i, ch, col, bold) changes a cell of the text (null: keep); shift(dx) moves the row's text.
+  // engine/multiplayer.js styleFx is the one caller (it gives o for the textboard, the intro and the picker).
+  // A new one: a function here, its settings in data/fx.js (same key), its card in tools/data/fx_file.js LOOKS, and its
+  // key in tools/editor/palette.js CARD_FX_KEYS (the PALETTE tab's "moves" list).
+  const CARD_FX = {
+    // BOREALIS: bands of color sliding across, a stripey noise drifting through them
+    aurora(L, now, text, row, rows, seed, o) {
+      const cols = [L.col, L.col2, L.col3];
+      for (let i = 0; i < text.length; i++) cols.forEach((c, b) => {
+        const v = noise2(i / L.size - now / L.ms * (1 + b * 0.35) + seed, row * 0.45 + b * 5.3, 17 + b);
+        const stripe = 0.75 + 0.25 * Math.sin(i * 1.1 - now / 260 + row * 0.8 + b);
+        const a = Math.max(0, (v - 0.45) / 0.55) * stripe * L.alpha;
+        if (a > 0.03) o.bg(i, c, a);
+      });
+    },
+    // CORRUPT: d0g's glitch, now and then: letters swap to glitch marks, the row tears a cell sideways
+    corrupt(L, now, text, row, rows, seed, o) {
+      const n = Math.floor(now / L.every), ph = now - n * L.every - hash(n, seed, 5) * (L.every - L.ms);
+      if (ph < 0 || ph >= L.ms) return;
+      const f = Math.floor(now / 60);
+      if (hash(n, row, seed) < L.tear) o.shift(hash(f, row, 9) < 0.5 ? -1 : 1);
+      for (let i = 0; i < text.length; i++) if (hash(i + f * 31, row, seed) < L.share) {
+        const ch = FX_GLITCH[Math.floor(hash(i, f, row) * FX_GLITCH.length)];
+        if (text[i] === ' ') o.put(i, ch, L.col); else o.set(i, ch, L.col, true);
+      }
+    },
+    // SIGNAL: a blob of noise washes over the card now and then, and fades
+    signal(L, now, text, row, rows, seed, o) {
+      const n = Math.floor(now / L.every), ph = now - n * L.every;
+      if (ph >= L.ms) return;
+      const k = ph / L.ms, env = Math.sin(k * Math.PI), f = Math.floor(now / 90);
+      const cx = (hash(n, seed, 1) * 1.4 - 0.2 + k * 0.4) * text.length, cy = hash(n, seed, 2) * rows;
+      for (let i = 0; i < text.length; i++) {
+        const d = Math.hypot((i - cx) / 2, row - cy) / L.size, v = (1 - d) * env + (noise2(i * 0.6, row, f) - 0.5) * 0.5;
+        if (v <= 0.2) continue;
+        o.bg(i, L.col, Math.min(1, v) * L.alpha);
+        if (hash(i, row, f) < v * 0.8) { const ch = FX_NOISE[Math.floor(hash(i, f, row) * FX_NOISE.length)]; if (text[i] === ' ') o.put(i, ch, L.col2); else o.set(i, ch, L.col2, false); }
+      }
+    },
+    // BLOOM: mold creeps in from a spot or two, sits, and dies back (once a cycle; a new spot each time)
+    bloom(L, now, text, row, rows, seed, o) {
+      const n = Math.floor(now / L.ms), k = (now - n * L.ms) / L.ms;
+      const grow = k < L.grow ? k / L.grow : k < L.hold ? 1 : k < 0.92 ? 1 - (k - L.hold) / (0.92 - L.hold) : 0;
+      if (grow <= 0) return;
+      const spots = [0, 1].map(j => [hash(n, j, seed + 1) * text.length, hash(n, j, seed + 2) * rows]);
+      const R = grow * L.size;
+      for (let i = 0; i < text.length; i++) {
+        const d = Math.min(...spots.map(([sx, sy]) => Math.hypot((i - sx) / 2, row - sy))) + hash(i, row, n) * 1.2;
+        if (d >= R) continue;
+        const depth = Math.min(1, (R - d) / 2.5), ramp = [L.r1, L.r2, L.r3], col = ramp[Math.min(ramp.length - 1, Math.floor(depth * ramp.length))];
+        o.bg(i, col, 0.35 + depth * 0.5);
+        if (text[i] === ' ') { if (hash(i, row, n + 7) < 0.6) o.put(i, L.ch[Math.min(L.ch.length - 1, Math.floor(depth * L.ch.length))], L.col); }
+        else o.set(i, null, L.col, true);
+      }
+    },
+    // KABOOM: cells heat up, glow, and pop in a little burst; then they're fine again. A few at a time, all over.
+    kaboom(L, now, text, row, rows, seed, o) {
+      const per = L.heat + L.pop + L.rest;
+      const at = (i, r) => {   // a cell's state now: { k } heating (0-1), { p } popping (0-1), or null
+        const off = hash(i, r, seed) * per, t = now + off, n = Math.floor(t / per), ph = t - n * per;
+        if (hash(i + n * 13, r, seed + 3) >= L.share) return null;
+        return ph < L.heat ? { k: ph / L.heat } : ph < L.heat + L.pop ? { p: (ph - L.heat) / L.pop } : null;
+      };
+      for (let i = 0; i < text.length; i++) {
+        const s = at(i, row); if (!s) continue;
+        if (s.k != null) { o.bg(i, s.k < 0.6 ? L.col : L.col2, s.k * L.alpha); if (text[i] !== ' ') o.set(i, null, s.k > 0.5 ? L.hot : null, s.k > 0.5); }
+        else if (s.p < 0.3) { o.bg(i, L.hot, 0.8); o.set(i, null, L.col, true); }
+      }
+      // the bursts: marks thrown out from a popping cell, onto this row (from this row and the ones above and below)
+      for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) for (let i = 0; i < text.length; i++) {
+        const s = at(i, r); if (!s || s.p == null) continue;
+        boom(s.p * L.boom, (dx, dy, ch, c) => { const x = i + dx; if (r + dy === row && x >= 0 && x < text.length && text[x] === ' ') o.put(x, ch, c); }, nm => nm, Object.assign({}, FX_LOOKS.boom, { ms: L.boom, ch: L.ch, col: L.col2, col2: L.col, spread: 1 }));
+      }
+    },
+    // CHROME: a shine sweeps across now and then
+    shine(L, now, text, row, rows, seed, o) {
+      const n = Math.floor(now / L.every), ph = now - n * L.every;
+      if (ph >= L.ms) return;
+      const head = ph / L.ms * (text.length + 8) - 4;
+      for (let i = 0; i < text.length; i++) {
+        const a = Math.max(0, 1 - Math.abs(i - head + row * 0.7) / L.size) * L.alpha;
+        if (a > 0.03) { o.bg(i, L.col, a); if (a > L.alpha * 0.5 && text[i] !== ' ') o.set(i, null, L.col, true); }
+      }
+    },
+    // PLASMA: embers breathing in spots
+    embers(L, now, text, row, rows, seed, o) {
+      for (let i = 0; i < text.length; i++) {
+        if (hash(i, row, seed + 11) >= L.share) continue;
+        const a = Math.max(0, Math.sin(now / L.ms * Math.PI * 2 + hash(i, row, seed + 12) * 6.3)) * L.alpha;
+        if (a > 0.03) o.bg(i, L.col, a);
+      }
+    },
+    // VOID: stars that come and go on the blank cells
+    stars(L, now, text, row, rows, seed, o) {
+      const steps = L.ch.length, len = steps * L.step, per = len + L.gap;
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] !== ' ' || hash(i, row, seed + 21) >= L.share) continue;
+        const t = now + hash(i, row, seed + 22) * per, ph = t % per;
+        if (ph < len) o.put(i, L.ch[Math.floor(ph / L.step)], L.col);
+      }
+    },
+    // MATRIX: falling code down a few columns (on the blank cells)
+    rain(L, now, text, row, rows, seed, o) {
+      const span = rows + L.tail + 2;
+      for (let i = 0; i < text.length; i++) {
+        if (hash(i, 0, seed + 31) >= L.share) continue;
+        const head = ((now / L.ms + hash(i, 1, seed + 31) * span) % span) - 1, d = head - row;
+        if (d < 0 || d > L.tail || text[i] !== ' ') continue;
+        const ch = L.set[Math.floor(hash(i, row, Math.floor(now / 110)) * L.set.length)];
+        o.put(i, ch, d < 1 ? L.col2 : L.col);
+      }
+    },
+  };
+  function card(kind, now, text, row, rows, seed, o) {
+    const fn = CARD_FX[kind], L = FX_LOOKS[kind];
+    if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
+  }
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

@@ -1,6 +1,6 @@
 // NeoN+1 engine/screens.js: Screens made of lines: the title, results, reveals.
 'use strict';
-NEON_FILES.push(['engine/screens.js', 'v16.22']);
+NEON_FILES.push(['engine/screens.js', 'v16.23']);
 
 // ---------- circuit traces (the title's, and the intro card's wires: engine/intro.js) ----------
 // Which way each trace char connects (n e s w). Two cells link when each has a port facing the other.
@@ -324,7 +324,7 @@ function overLines() {
     lines.push({ text: `SECTOR ${r.n} CLEARED`, col: C.accent, bold: true });
     T(r.skipped ? `${r.boss} skipped. no reward.` : `${r.boss} is yours.`, r.skipped ? C.dangerDim : C.text);
     { const prof = profile(), sty = styleOf(prof.style);
-      lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true }); }
+      lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true, sty }); }
     // a rival on the boss: did you beat them, or did they take the last node? (on the blank line, so the screen's rows don't grow)
     if (r.foe && HACKERS[r.foe.id]) T(r.foe.escaped ? `${hkName(r.foe.id).toLowerCase()} escaped. no win.` : `${hkName(r.foe.id).toLowerCase()} beaten.`, r.foe.escaped ? C.danger : C.rep);
     else T('');
@@ -342,13 +342,13 @@ function overLines() {
   if (r.win) {
     lines.push({ text: 'JACKED OUT CLEAN', col: C.accent, bold: true });
     { const prof = profile(), sty = styleOf(prof.style);
-      lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true }); }
+      lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true, sty }); }
     T(`${r.sectors} sector${r.sectors === 1 ? '' : 's'} cleared`, C.text);
     T('');
   } else {
   T('CONNECTION TERMINATED', C.danger);
   { const prof = profile(), sty = styleOf(prof.style);   // your persona, in your colors
-    lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true }); }
+    lines.push({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true, sty }); }
   if (r.diedAt) T(`traced in ${r.diedAt}`, C.dangerDim);
   T('');
   }

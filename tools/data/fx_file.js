@@ -22,6 +22,7 @@
   const PROD_EYES = { label: 'PRODIGAL: the eyes', scene: 'prodigal', frame: 17 }, GATE = { label: 'GATE', scene: 'gate', frame: 1 };
   const CODEX = { label: 'the codex', codex: true }, MOLDWIPE = { label: 'a transition (at the G0D tab\'s mold level)', moldwipe: true };
   const TITLE = { label: 'the title screen', title: true }, EYEWIPE = { label: 'a transition (at the G0D tab\'s eyes level)', eyewipe: true };
+  const YOU = { label: 'your card (THE BOARD > YOU)', you: true };   // (the editor shows the card color that uses it)
   const CARD = { label: 'd0g\'s rival card', card: 'd0g' }, DEATH = { label: 'd0g\'s death screen', death: 'd0g' }, MOLD = { label: 'mold glitch (G0D)', g0d: 'glitch' };
   // SNEAKERNET's shows (engine/editor.js fxsnk): a run with an augment on, a boom by you, the training
   const SNK_ECHO = { label: 'SNEAKERNET: ECHO', snk: 'echo' }, SNK_LOADING = { label: 'SNEAKERNET: LOADING', snk: 'loading' };
@@ -107,6 +108,34 @@
     { key: 'twinkle', title: 'TWINKLE', show: [],
       note: 'glints that come and go: each of `count` goes through `ch` (`ms` a step), then waits `gap` ms and comes back at another spot (a quest item: the [£] while you carry one, its row in the LOOT bag).',
       fields: [f('ch', 'chars', 'steps'), f('ms', 'ms', 'a step'), f('gap', 'ms', 'then waits'), f('count', 'num', 'glints'), f('col', 'col', 'color')] },
+    // the card colors (data/palettes.js styles, fx; engine/fx.js CARD_FX), shown on THE BOARD > YOU
+    { key: 'aurora', title: 'CARD: BOREALIS', show: [YOU],
+      note: 'card colors are #hex (a card looks the same whatever the palette). Three bands (col, col2, col3) drift across, `size` cells wide, a pass every `ms`, a stripe running through them, at most `alpha`.',
+      fields: [f('col', 'col', 'band 1'), f('col2', 'col', 'band 2'), f('col3', 'col', 'band 3'), f('size', 'cells', 'band size'), f('ms', 'ms', 'a pass'), f('alpha', 'share', 'strength')] },
+    { key: 'corrupt', title: 'CARD: CORRUPT', show: [YOU],
+      note: 'once an `every` (somewhere in it), for `ms`: `share` of the letters glitch (in col), and a row tears a cell sideways `tear` of the time (d0g\'s glitch).',
+      fields: [f('every', 'ms', 'every'), f('ms', 'ms', 'for'), f('share', 'share', 'letters'), f('tear', 'share', 'tears'), f('col', 'col', 'color')] },
+    { key: 'signal', title: 'CARD: SIGNAL', show: [YOU],
+      note: 'once an `every`, a blob of noise `size` across washes over the card for `ms` and fades: bg col (at most `alpha`), its marks col2.',
+      fields: [f('every', 'ms', 'every'), f('ms', 'ms', 'for'), f('size', 'cells', 'blob size'), f('alpha', 'share', 'strength'), f('col', 'col', 'wash'), f('col2', 'col', 'marks')] },
+    { key: 'bloom', title: 'CARD: BLOOM', show: [YOU],
+      note: 'once an `ms`, mold grows from two spots for `grow` of it, `size` cells out, holds till `hold`, then dies back. r1-r3: its colors, thin to thick; ch: its marks, thin to thick; col: its marks\' and the text\'s color.',
+      fields: [f('ms', 'ms', 'a cycle'), f('grow', 'share', 'grows for'), f('hold', 'share', 'holds till'), f('size', 'cells', 'size'), f('r1', 'col', 'thin'), f('r2', 'col', 'thicker'), f('r3', 'col', 'thickest'), f('ch', 'chars', 'marks'), f('col', 'col', 'color')] },
+    { key: 'kaboom', title: 'CARD: KABOOM', show: [YOU],
+      note: '`share` of the cells, now and then: they heat up over `heat` (col, then col2, at most `alpha`; the text glows hot), pop over `pop` (marks ch thrown out for `boom`), and rest for `rest`.',
+      fields: [f('heat', 'ms', 'heats up'), f('pop', 'ms', 'pops'), f('rest', 'ms', 'rests'), f('share', 'share', 'cells'), f('alpha', 'share', 'glow'), f('col', 'col', 'warm'), f('col2', 'col', 'hot'), f('hot', 'col', 'the text, hot'), f('ch', 'chars', 'mark'), f('boom', 'ms', 'burst')] },
+    { key: 'shine', title: 'CARD: CHROME SHINE', show: [YOU],
+      note: 'a shine `size` cells wide sweeps across in `ms`, once an `every`, at most `alpha`.',
+      fields: [f('every', 'ms', 'every'), f('ms', 'ms', 'sweeps in'), f('size', 'cells', 'width'), f('alpha', 'share', 'strength'), f('col', 'col', 'color')] },
+    { key: 'embers', title: 'CARD: PLASMA EMBERS', show: [YOU],
+      note: '`share` of the cells breathe an ember (col, at most `alpha`), once an `ms`.',
+      fields: [f('share', 'share', 'cells'), f('ms', 'ms', 'a breath'), f('alpha', 'share', 'strength'), f('col', 'col', 'color')] },
+    { key: 'stars', title: 'CARD: VOID STARS', show: [YOU],
+      note: '`share` of the blank cells twinkle: through ch, `step` ms a step, then wait `gap`.',
+      fields: [f('share', 'share', 'cells'), f('ch', 'chars', 'steps'), f('step', 'ms', 'a step'), f('gap', 'ms', 'then waits'), f('col', 'col', 'color')] },
+    { key: 'rain', title: 'CARD: MATRIX RAIN', show: [YOU],
+      note: '`share` of the columns rain code (set) down the blank cells, a cell every `ms`, a tail `tail` long (col; its head col2).',
+      fields: [f('share', 'share', 'columns'), f('ms', 'ms', 'a cell every'), f('tail', 'num', 'tail'), f('set', 'chars', 'code'), f('col', 'col', 'color'), f('col2', 'col', 'head')] },
     { key: 'decrypt', title: 'DECRYPT', show: [CODEX],
       note: 'text as ciphertext (the codex\'s unfound entries): letters are `set` characters, re-rolled every `idleMs` at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows through; a newly found one decodes over `dur`.',
       fields: [f('set', 'chars', 'cipher'), f('idleMs', 'ms', 'churn at rest'), f('ms', 'ms', 'churn decoding'), f('dur', 'ms', 'decode takes'), f('hint', 'share', 'shows through, all found')] },

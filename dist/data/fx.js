@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.22']);
+NEON_FILES.push(['data/fx.js', 'v16.23']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -87,6 +87,30 @@ const FX_LOOKS = {
   // TWINKLE: glints that come and go: each of `count` goes through `ch` (`ms` a step), then waits `gap` ms and comes
   // back at another spot (a quest item: the [£] while you carry one, its row in the LOOT bag).
   twinkle: { ch: '.+*+.', ms: 110, gap: 900, count: 2, col: 'rep' },
+  // CARD: BOREALIS: card colors are #hex (a card looks the same whatever the palette). Three bands (col, col2, col3)
+  // drift across, `size` cells wide, a pass every `ms`, a stripe running through them, at most `alpha`.
+  aurora: { col: '#3dff9a', col2: '#2ad4ff', col3: '#b45cff', size: 9, ms: 5200, alpha: 0.6 },
+  // CARD: CORRUPT: once an `every` (somewhere in it), for `ms`: `share` of the letters glitch (in col), and a row
+  // tears a cell sideways `tear` of the time (d0g's glitch).
+  corrupt: { every: 2600, ms: 260, share: 0.22, tear: 0.4, col: '#ff3b6b' },
+  // CARD: SIGNAL: once an `every`, a blob of noise `size` across washes over the card for `ms` and fades: bg col (at
+  // most `alpha`), its marks col2.
+  signal: { every: 3400, ms: 1500, size: 5, alpha: 0.5, col: '#4a6a8a', col2: '#b8d8ff' },
+  // CARD: BLOOM: once an `ms`, mold grows from two spots for `grow` of it, `size` cells out, holds till `hold`, then
+  // dies back. r1-r3: its colors, thin to thick; ch: its marks, thin to thick; col: its marks' and the text's color.
+  bloom: { ms: 9000, grow: 0.4, hold: 0.6, size: 7, r1: '#4f6120', r2: '#6f8a2a', r3: '#9fc13a', ch: '.,:;%#', col: '#d8ff70' },
+  // CARD: KABOOM: `share` of the cells, now and then: they heat up over `heat` (col, then col2, at most `alpha`; the
+  // text glows hot), pop over `pop` (marks ch thrown out for `boom`), and rest for `rest`.
+  kaboom: { heat: 1800, pop: 450, rest: 2600, share: 0.08, alpha: 0.75, col: '#ff9a3c', col2: '#ff4a1c', hot: '#fff3c0', ch: '*', boom: 420 },
+  // CARD: CHROME SHINE: a shine `size` cells wide sweeps across in `ms`, once an `every`, at most `alpha`.
+  shine: { every: 3800, ms: 700, size: 2, alpha: 0.55, col: '#ffffff' },
+  // CARD: PLASMA EMBERS: `share` of the cells breathe an ember (col, at most `alpha`), once an `ms`.
+  embers: { share: 0.14, ms: 2400, alpha: 0.45, col: '#ff5a1c' },
+  // CARD: VOID STARS: `share` of the blank cells twinkle: through ch, `step` ms a step, then wait `gap`.
+  stars: { share: 0.12, ch: '.+*+.', step: 130, gap: 2400, col: '#cfc8ff' },
+  // CARD: MATRIX RAIN: `share` of the columns rain code (set) down the blank cells, a cell every `ms`, a tail `tail`
+  // long (col; its head col2).
+  rain: { share: 0.3, ms: 140, tail: 3, set: '0123456789ABCDEF', col: '#1f8f3a', col2: '#b8ffc8' },
   // DECRYPT: text as ciphertext (the codex's unfound entries): letters are `set` characters, re-rolled every `idleMs`
   // at rest, every `ms` while decoding. As you find more of a codex tab, up to `hint` of each unfound name shows
   // through; a newly found one decodes over `dur`.

@@ -1,6 +1,6 @@
 // NeoN+1 engine/multiplayer.js: Online multiplayer, profiles, INFO.
 'use strict';
-NEON_FILES.push(['engine/multiplayer.js', 'v16.22']);
+NEON_FILES.push(['engine/multiplayer.js', 'v16.23']);
 
 // ---------------- Online multiplayer ----------------
 // 2-6 players take turns on one seeded run ("Jenga" rules, elimination):
@@ -82,7 +82,24 @@ function logoBlock(logo, name, sty) {
   const art = hackerArt(logo), tag = `${logoMark(logo)} ${name}`;
   const w = Math.max(tag.length, ...art.map(l => l.length)) + 2;
   const mid = s => { const l = Math.floor((w - s.length) / 2); return (' '.repeat(l) + s).padEnd(w); };
-  return [...art, tag].map(l => ({ text: mid(l), col: sty.fg, bgCol: sty.bg, bold: true }));
+  const rows = art.length + 1;
+  return [...art, tag].map((l, k) => ({ text: mid(l), col: sty.fg, bgCol: sty.bg, bold: true, sty, fxRow: k, fxRows: rows }));   // (sty: a color that moves, styleFx)
+}
+// A card color that moves (data/palettes.js styles, fx; engine/fx.js CARD_FX; Greg, 2026-11-30): one row of it, drawn
+// over the row's text at x, y. row / rows: where the row sits in its card (a one-line name: 0 / 1). from: where the
+// row's cells start in ctx.cells (the text's own letters can glitch, glow, tear). own: the cells' owner. Called by
+// engine/textboard.js (a line with sty, or a button with style), the intro's logo, THE BOARD's color picker.
+function styleFx(ctx, sty, x, y, text, row = 0, rows = 1, from = null, own = 'board') {
+  if (!sty || !sty.fx || !FX.card) return;
+  const cells = ctx.cells, mine = from != null && cells ? cells.slice(from).filter(c => c.cy === y && c.cx >= x && c.cx < x + text.length) : [];
+  const at = i => mine.find(c => c.cx === x + i);
+  const seed = (sty.name || '').length * 7 + x;
+  FX.card(sty.fx, ctx.now || performance.now(), text, row, rows, seed, {
+    bg: (i, col, a) => ctx.bg(x + i, y, 1, col, a),
+    put: (i, ch, col) => { if (!at(i)) ctx.put(x + i, y, ch, col, own, false); },
+    set: (i, ch, col, bold) => { const c = at(i); if (!c) return; if (ch) c.ch = ch; if (col) c.col = col; if (bold != null) c.bold = bold; },
+    shift: dx => { for (const c of mine) c.cx += dx; },
+  });
 }
 // RANDOMIZE ALL: a new name, logo and color at once.
 function randomizeProfile(prof) {
@@ -203,7 +220,7 @@ function openMultiplayer() {
     T('last one standing wins.', C.danger);
     T('');
     T('you are', C.mid);
-    { const sty = styleOf(prof.style); X({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true }); }
+    { const sty = styleOf(prof.style); X({ text: ` ${logoMark(prof.logo)} ${prof.name} `, col: sty.fg, bgCol: sty.bg, bold: true, sty }); }
     X({ row: [
       { text: '[ NEW NAME ]', id: 'mpname', onTap: () => { prof.name = randomName(); persist(); Sound.tick(); } },
       { text: '[ LOGO ]', id: 'mplogo', onTap: () => stepLogo(prof, 1) },

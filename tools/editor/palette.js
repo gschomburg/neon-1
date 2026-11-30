@@ -360,6 +360,8 @@
   }
 
   // ---------------- Player styles ----------------
+  // a style that moves: fx, one of the card effects (the same list as dist/engine/fx.js CARD_FX; their settings: the FX tab)
+  const CARD_FX_KEYS = ['', 'aurora', 'corrupt', 'signal', 'bloom', 'kaboom', 'shine', 'embers', 'stars', 'rain'];
   function renderStyles() {
     const t = $('#styles'); t.innerHTML = '';
     data.styles.forEach((s, i) => {
@@ -370,7 +372,9 @@
       name.oninput = () => { before(); s.name = name.value.toUpperCase(); chip.textContent = ` <#> ${s.name} `; changed(false); };
       const pick = (k) => { const p = el('input', { type: 'color', value: s[k] }); p.oninput = () => { before(); s[k] = p.value; paint(); changed(false); }; return p; };
       const c = contrast(s.fg, s.bg);
-      t.append(el('tr', {}, el('td', { className: 'mono', textContent: String(i + 1).padStart(2) }), el('td', {}, name), el('td', {}, 'text ', pick('fg')), el('td', {}, 'back ', pick('bg')), el('td', {}, chip),
+      const fx = el('select', {}); for (const k of CARD_FX_KEYS) fx.append(el('option', { value: k, textContent: k || '(still)' })); fx.value = s.fx || '';
+      fx.onchange = () => { before(); if (fx.value) s.fx = fx.value; else delete s.fx; changed(false); };
+      t.append(el('tr', {}, el('td', { className: 'mono', textContent: String(i + 1).padStart(2) }), el('td', {}, name), el('td', {}, 'text ', pick('fg')), el('td', {}, 'back ', pick('bg')), el('td', {}, 'moves ', fx), el('td', {}, chip),
         el('td', { className: c >= 4.5 ? 'good' : c >= 3 ? 'meh' : 'badc', textContent: c.toFixed(2) + ':1' })));
     });
   }

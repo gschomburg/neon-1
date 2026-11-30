@@ -22,9 +22,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    posts (Medium and small, the neon editor). Greg, if worth it: RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats
    TESTER toggle.
 4. [x] The deck, more to see: done 2026-11-29 (v16.17).
-5. **Card colors:** the color picker popup (the UI pass) and the 5 animated colors, for 32 (8. Achievements and
-   cosmetics). Together, so the picker's swatches animate from the start. Greg: which effects (northern lights, d0g's
-   glitch, the RIPPED run...) and their names.
+5. [x] **Card colors:** done 2026-11-30 (v16.23): the picker and 5 colors that move (BOREALIS, CORRUPT, SIGNAL, BLOOM,
+   KABOOM), and CHROME, PLASMA, MATRIX and VOID move too. Greg: have a look, and tune them in the editor's FX tab.
 6. [x] Sound: done 2026-11-29 (v16.17). Greg: have a listen (the dev menu's tracks page plays each one).
 7. [x] Little fun bits: done 2026-11-29 (v16.17): the maze's call, the quest item's glint, several pets. **Decided
    (Greg, 2026-11-29):** every pet is out at once on the bar; they keep apart and nap together. (Changed 2026-11-30:
@@ -75,7 +74,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 - **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
   rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
 - **ICE EATER's feel:** a crunch, a chomp glyph, X-AXIS tinting the warned row (docs/EXOTICS.md).
-- **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
+- [x] Built v16.23 (batch 5). **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
   dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
@@ -398,7 +397,10 @@ unlocked by REP, and some quests unlock REP.
 - The feats cover the achievement list (first win, NAKED, OMNIVORE, layer 50 / 100, perfect streaks, SPEEDRUN, BIG
   SPENDER, EASY COME, G0D SLAYER, WITH A SHOE / INFIDEL), and titles and logos unlock from them. Still open:
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
-- **Animated card colors** (Greg, 2026-11-29). Some card colors move: an overall color shift like the northern lights,
+- [x] **Animated card colors**: built v16.23 (batch 5). **Decided (Greg, 2026-11-30):** a style's `fx` (one system, not
+  one-offs); names BOREALIS, CORRUPT, SIGNAL, BLOOM, KABOOM; CHROME, PLASMA, MATRIX, VOID move too; it plays on the cards
+  and logo blocks, and your name's one line (the title screen, the end screens). Not yet: the race's chips, the
+  multiplayer lobby's lines beyond your own, the leaderboard. (Greg, 2026-11-29) Some card colors move: an overall color shift like the northern lights,
   or glitchier, like d0g's effect; the hot (RIPPED) chips' magenta run is another look to borrow. **Decided (Greg):**
   the effect is part of the color itself (not a title's). Add 5 more colors for it, each with its effect, for 32 in all
   (Greg, 2026-11-29). The effects go in engine/fx.js like the rest; the chip is

@@ -93,6 +93,7 @@
     else if (s.eyewipe) toGame({ type: 'test', act: 'eyewipe' });
     else if (s.title) toGame({ type: 'test', act: 'fxtitle' });
     else if (s.card) toGame({ type: 'test', act: 'fxcard', key: s.card });
+    else if (s.you) toGame({ type: 'test', act: 'fxyou', key: L.key });   // (a card color: engine/editor.js fxyou)
     else if (s.death) toGame({ type: 'test', act: 'fxdeath', key: s.death });
     else if (s.g0d) { toGame({ type: 'test', act: 'fxoff' }); toGame({ type: 'test', act: 'g0d', key: s.g0d }); }
     toast('showing ' + s.label);
