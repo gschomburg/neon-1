@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.29']);
+NEON_FILES.push(['engine/fx.js', 'v16.30']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -587,7 +587,77 @@ const FX = (() => {
         o.put(i, ch, d < 1 ? L.col2 : L.col);
       }
     },
+    // RUST: patina (col) creeping in and out in patches, and now and then a flake falls off (o.pop: the crumble, in
+    // the rust and patina colors), rarer than KABOOM's pops, no heat first (Greg, 2026-11-30)
+    patina(L, now, text, row, rows, seed, o) {
+      const per = L.flake + L.gap;
+      for (let i = 0; i < text.length; i++) {
+        const v = noise2(i / L.size + seed, row * 2 / L.size, 101), a = Math.max(0, (v - 0.5) / 0.5) * L.alpha * (0.65 + 0.35 * Math.sin(now / L.ms * Math.PI * 2 + v * 5));
+        if (a > 0.03) o.bg(i, L.col, a);
+        const off = hash(i, row, seed + 102) * per, t = now + off, n = Math.floor(t / per), ph = t - n * per;
+        if (ph < L.flake && hash(i + n * 17, row, seed + 103) < L.share) {
+          if (text[i] !== ' ') o.set(i, ' ', null, null);
+          if (o.pop) o.pop(i, i + ',' + row + ',' + n, { hot: L.col2, col: L.col, col2: L.col2, bits: L.bits, power: L.power });
+        }
+      }
+    },
+    // LAVA: PLASMA's blobs, hotter: their cores go yellow and near white (the letters there go dark), and dark cracks
+    // run through them (a thin line where a second noise crosses its middle) (Greg, 2026-11-30)
+    magma(L, now, text, row, rows, seed, o) {
+      const dx = now / 12000, b0 = now / L.ms * Math.PI * 2;
+      for (let i = 0; i < text.length; i++) {
+        const v = noise2(i / L.size + dx + seed, row * 2 / L.size, 111), crack = Math.abs(noise2(i / (L.size * 0.7) - dx, row * 2 / (L.size * 0.7), 112) - 0.5);
+        if (v < 0.45) continue;
+        const heat = Math.min(1, (v - 0.45) / 0.55 * (0.75 + 0.25 * Math.sin(b0 + v * 6)));
+        if (crack < L.crack && heat > 0.3) { o.bg(i, L.dark, 0.85); continue; }   // (cracks only in the hot crust, not scattered)
+        o.bg(i, heat < 0.5 ? L.col : heat < 0.88 ? L.col2 : L.col3, 0.3 + heat * 0.65);
+        if (heat > 0.75 && text[i] !== ' ') o.set(i, null, L.dark, true);
+      }
+    },
+    // STEEL: a wide sheen: a bright line with a gradient trailing off behind it, sliding across, stopping, sliding
+    // back, stopping, then resting (Greg, 2026-11-30: like CHROME, wider, not just one pass)
+    sheen(L, now, text, row, rows, seed, o) {
+      // the legs: [how long, what]: slide right, stop (at the right), slide left, stop (at the left), rest (gone)
+      const w = text.length + L.tail * 2, legs = [[L.ms, 'right'], [L.hold, 'atRight'], [L.ms, 'left'], [L.hold, 'atLeft'], [L.rest, 'rest']];
+      let ph = now % legs.reduce((a, l) => a + l[0], 0), pos = 0, dir = 1;
+      for (const [d, what] of legs) {
+        if (ph >= d) { ph -= d; continue; }
+        if (what === 'rest') return;
+        const k = ph / d, e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);   // (eased in and out)
+        if (what === 'right') { pos = e; dir = 1; } else if (what === 'left') { pos = 1 - e; dir = -1; } else if (what === 'atRight') { pos = 1; dir = 1; } else { pos = 0; dir = -1; }
+        break;
+      }
+      const head = pos * w - L.tail;
+      for (let i = 0; i < text.length; i++) {
+        const d = (i - head + row * 0.5) * dir;   // > 0: ahead of the line; < 0: behind it (the gradient)
+        const a = Math.abs(d) < 0.8 ? L.alpha : d < 0 ? L.alpha * 0.45 * Math.pow(Math.max(0, 1 + d / L.tail), 2) : 0;
+        if (a > 0.03) { o.bg(i, L.col, a); if (a > L.alpha * 0.7 && text[i] !== ' ') o.set(i, null, L.ink, true); }
+      }
+    },
+    // BUBBLEGUM: bubbles (. o O) float up the blank cells, wobbling, and pop (* then gone) partway up
+    bubbles(L, now, text, row, rows, seed, o) {
+      const per = L.rise * (rows + 2) + L.gap;
+      for (let j = 0; j < L.count; j++) {
+        const t = now + hash(j, seed, 121) * per, n = Math.floor(t / per), ph = t - n * per;
+        const x0 = Math.floor(hash(n, j, seed + 122) * text.length), size = Math.floor(hash(n, j, seed + 123) * L.ch.length);
+        const top = Math.floor(hash(n, j, seed + 124) * Math.max(1, rows - 1)), y = rows - ph / L.rise;   // it rises from just under the card
+        const x = Math.max(0, Math.min(text.length - 1, x0 + Math.round(Math.sin(ph / 400 + j) * 0.6)));
+        if (y < top) { if (top - y < L.popMs / L.rise && Math.round(top) === row && text[x] === ' ') o.put(x, '*', L.col2); continue; }   // popped
+        if (Math.round(y) === row && text[x] === ' ') o.put(x, L.ch[size], L.col);
+      }
+    },
+    // COBALT: a scanline (a CRT's) rolling slowly down the card, a soft glow behind it, now and then a flicker
+    scan(L, now, text, row, rows, seed, o) {
+      const span = rows + L.tail + 2, y = (now / L.ms) % span - 1, d = y - row;
+      if (d < -0.6 || d > L.tail) return;
+      const flick = hash(Math.floor(now / 70), seed, 131) < L.flicker ? 0.4 : 1;
+      const a = (d < 0.6 ? L.alpha : L.alpha * 0.5 * (1 - d / L.tail)) * flick;
+      for (let i = 0; i < text.length; i++) o.bg(i, L.col, a * (0.85 + 0.15 * hash(i, row, Math.floor(now / 120))));
+    },
   };
+  // Effects that share a way of moving, with their own settings (FX_LOOKS, the same key): MINT twinkles like VOID,
+  // CANDY and ROUGE shift like SUNSET, BRUISE blotches like PLASMA, LILAC drifts like BOREALIS (Greg, 2026-11-30)
+  Object.assign(CARD_FX, { sparkle: CARD_FX.stars, melon: CARD_FX.shift, blush: CARD_FX.shift, blotch: CARD_FX.embers, haze: CARD_FX.aurora });
   function card(kind, now, text, row, rows, seed, o) {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);

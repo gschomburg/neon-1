@@ -1,6 +1,6 @@
 // NeoN+1 engine/multiplayer.js: Online multiplayer, profiles, INFO.
 'use strict';
-NEON_FILES.push(['engine/multiplayer.js', 'v16.29']);
+NEON_FILES.push(['engine/multiplayer.js', 'v16.30']);
 
 // ---------------- Online multiplayer ----------------
 // 2-6 players take turns on one seeded run ("Jenga" rules, elimination):
@@ -99,12 +99,12 @@ function styleFx(ctx, sty, x, y, text, row = 0, rows = 1, from = null, own = 'bo
     put: (i, ch, col) => { if (!at(i)) ctx.put(x + i, y, ch, col, own, false); },
     set: (i, ch, col, bold) => { const c = at(i); if (!c) return; if (ch) c.ch = ch; if (col) c.col = col; if (bold != null) c.bold = bold; },
     shift: dx => { for (const c of mine) c.cx += dx; },
-    pop: (i, key) => {   // KABOOM: once a pop, the cell falls apart (engine/effects.js explode)
+    pop: (i, key, look = null) => {   // KABOOM (RUST: its own colors): once a pop, the cell falls apart (engine/effects.js explode)
       const k = sty.name + ':' + x + ',' + y + ':' + key;
       if (STYLE_POPS.has(k) || reduced()) return;
       STYLE_POPS.set(k, performance.now());
       if (STYLE_POPS.size > 200) for (const [kk, t] of STYLE_POPS) if (performance.now() - t > 8000) STYLE_POPS.delete(kk);
-      const K = FX_LOOKS.kaboom, ch = text[i] !== ' ' ? text[i] : noiseCh(), cx = pxX(x + i), cy = pxY(y), bits = [{ ch, x: cx, y: cy, col: K.hot, bg: K.col2 }];   // (pxX / pxY: a cell's middle)
+      const K = look || FX_LOOKS.kaboom, ch = text[i] !== ' ' ? text[i] : noiseCh(), cx = pxX(x + i), cy = pxY(y), bits = [{ ch, x: cx, y: cy, col: K.hot, bg: K.col2 }];   // (pxX / pxY: a cell's middle)
       for (let b = 0; b < K.bits; b++) bits.push({ ch: noiseCh(), x: cx + (Math.random() - 0.5) * L.cw, y: cy + (Math.random() - 0.5) * L.chh * 0.5, col: b % 2 ? K.col : K.col2 });
       explode(bits, cx, cy + L.chh * 0.3, { power: K.power, grav: 1.4, life: [0.35, 0.8] });
     },

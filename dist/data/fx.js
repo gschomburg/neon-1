@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.29']);
+NEON_FILES.push(['data/fx.js', 'v16.30']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -116,6 +116,37 @@ const FX_LOOKS = {
   // CARD: LAGOON RIPPLES: water: a few waves roll across the background, sharp at their crests (col, at most `alpha`),
   // `size` = how wide (cells), a pass about every `ms`.
   ripple: { col: '#7fffe6', ms: 3600, size: 3, alpha: 0.4 },
+  // CARD: RUST PATINA: patina (col) creeps in and out in patches `size` cells across, at most `alpha`, once an `ms`;
+  // `share` of the cells now and then flake off (the crumble, col2 and col, `bits` bits at `power`), empty for
+  // `flake`, then `gap`.
+  patina: { col: '#3fa58c', col2: '#c4622d', size: 5, ms: 9000, alpha: 0.45, share: 0.02, flake: 600, gap: 5000, bits: 2, power: 0.3 },
+  // CARD: LAVA MAGMA: blobs of heat `size` cells across, breathing once an `ms`: col, then col2, their cores col3 (the
+  // letters there go dark); dark cracks (dark) where a second noise crosses its middle, `crack` thick.
+  magma: { col: '#ff6a1c', col2: '#ffd23a', col3: '#fff6d8', dark: '#2a0600', size: 7, ms: 3400, crack: 0.022 },
+  // CARD: STEEL SHEEN: a bright line (col; letters under it ink) with a gradient `tail` cells behind it: it slides
+  // across in `ms`, holds `hold`, slides back, holds, then rests `rest`. At most `alpha`.
+  sheen: { col: '#ffffff', ink: '#0e1a24', ms: 900, hold: 700, rest: 3200, tail: 7, alpha: 0.55 },
+  // CARD: MINT SPARKLE: like VOID's stars: `share` of the blank cells sparkle (through ch, `step` ms a step, then wait
+  // `gap`).
+  sparkle: { share: 0.1, ch: '.+*+.', step: 120, gap: 2600, col: '#0f8f68' },
+  // CARD: BUBBLEGUM BUBBLES: `count` bubbles (ch: small to big) float up the blank cells, a row every `rise`,
+  // wobbling, and pop partway (* in col2 for `popMs`); then `gap` before the next.
+  bubbles: { count: 8, ch: '.oO', rise: 380, gap: 1200, popMs: 180, col: '#ffffff', col2: '#5a0a3a' },
+  // CARD: CANDY MELON: like SUNSET: the color shifts slowly toward col (a watermelon green) and back, once an `ms`,
+  // through a still noise `size` cells across (`spread`: how out of step). At most `alpha`.
+  melon: { col: '#4dff88', ms: 18000, size: 10, spread: 4, alpha: 0.32 },
+  // CARD: ROUGE BLUSH: like SUNSET: a blush (col) comes and goes in patches, once an `ms`, through a still noise
+  // `size` cells across (`spread`: how out of step). At most `alpha`.
+  blush: { col: '#a8245a', ms: 14000, size: 8, spread: 3, alpha: 0.6 },
+  // CARD: COBALT SCANLINE: a CRT scanline (col) rolls down the card, a row every `ms`, a glow `tail` rows behind it,
+  // at most `alpha`; it flickers `flicker` of the time.
+  scan: { col: '#5a8cff', ms: 900, tail: 2, alpha: 0.4, flicker: 0.04 },
+  // CARD: BRUISE BLOTCHES: like PLASMA: blotches (col) `size` cells across, drifting, coming up and fading once an
+  // `ms`, at most `alpha`.
+  blotch: { size: 5, ms: 5200, alpha: 0.5, col: '#7d2fa0' },
+  // CARD: LILAC HAZE: like BOREALIS, softer: three pale bands (col, col2, col3) drifting across, `size` cells wide, a
+  // pass every `ms`, at most `alpha`.
+  haze: { col: '#f2d4ff', col2: '#ffc8e8', col3: '#c8b8ff', size: 12, ms: 9000, alpha: 0.4 },
   // CARD: AMBER TECH: the deck's tech blobs (set, split by |) pop up on the blank cells: `count` at a time in a row,
   // each lasting `life` (its first `flash` in col2, then col), then `gap`, then somewhere else.
   tech: { set: 'o|#|=o=|[]|0x|::|<>|+|*|1o|=#', count: 1, life: 1100, gap: 2600, flash: 140, col: '#8a5a00', col2: '#ffe08a' },

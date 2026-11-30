@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.29']);
+NEON_FILES.push(['engine/menus.js', 'v16.30']);
 
 // ---------------- Settings ----------------
 function openSettings() {

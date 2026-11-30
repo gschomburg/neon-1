@@ -361,7 +361,7 @@
 
   // ---------------- Player styles ----------------
   // a style that moves: fx, one of the card effects (the same list as dist/engine/fx.js CARD_FX; their settings: the FX tab)
-  const CARD_FX_KEYS = ['', 'aurora', 'corrupt', 'signal', 'bloom', 'kaboom', 'shine', 'embers', 'stars', 'rain', 'shift', 'tech', 'ripple'];
+  const CARD_FX_KEYS = ['', 'aurora', 'corrupt', 'signal', 'bloom', 'kaboom', 'shine', 'embers', 'stars', 'rain', 'shift', 'tech', 'ripple', 'patina', 'magma', 'sheen', 'sparkle', 'bubbles', 'melon', 'blush', 'scan', 'blotch', 'haze'];
   function renderStyles() {
     const t = $('#styles'); t.innerHTML = '';
     data.styles.forEach((s, i) => {
