@@ -36,7 +36,8 @@ module.exports = { name: 'jacks', body: `
   B.startRun('JACKS', false); await settle('start');
   const run = st.run;
   check(jackLv('nana') === 1 && jackLv('baud') === 1, 'the jacks are on for the run: ' + JSON.stringify(run.jacks));
-  check(run.items.some(x => x.key === 'patch'), 'NANA: a PATCH');
+  check(!run.items.some(x => x.key === 'patch'), 'NANA: no PATCH at the start (2026-11-30: it comes as you clear a sector)');
+  deckSector(run); check(run.items.some(x => x.key === 'patch'), 'NANA: a PATCH once the sector is cleared');
   run.jacks = {}; const c0 = deckClock(); run.jacks = { baud: 2 }; check(deckClock() === c0 + 2, 'BAUD LVL 2: clocks +2s');
   run.jacks = { mother: 1 }; check(deckRepairPrice(40) === 20, 'MOTHER: heals half');
   run.jacks = { mother: 2 }; run.sector = 0; check(deckRepairPrice(40) === 0, 'MOTHER LVL 2: the first a sector is free');
