@@ -308,7 +308,7 @@ function openBoard(tab) {
       const lv = postLv(u.key), max = lv >= u.costs.length, cost = u.costs[lv], open = postOpen(u);
       t(SEP, C.dim);
       x({ text: u.name, col: C.bright, bold: true });
-      const desc = u.levels ? u.levels[Math.min(lv, u.levels.length - 1)] : u.desc, dl = wrapText(desc, 32);
+      const desc = u.secret && !lv ? u.secret : u.levels ? u.levels[Math.min(lv, u.levels.length - 1)] : u.desc,   /* (secret: engine/save.js DEVELOPER) */ dl = wrapText(desc, 32);
       // Up to 4 rows: the longest post needs 4 (Greg, 2026-11-23: they were cut off at 2). Always 4, so BUY stays put.
       for (let k = 0; k < REP_DESC_ROWS; k++) t(dl[k] || '', C.text);
       // the line under it: how it opens, its steps, or what it holds (LOCKER, NEMESIS)

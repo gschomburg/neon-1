@@ -30,6 +30,9 @@ module.exports = { name: 'fixes1129b', body: `
     DECK = real; const t = deckRepText('INSTALL', 'fuse'); check(t.includes('123/' + deckCost('fuse')), 'INSTALL: have/cost: ' + t);
     save.rep = rep0; }
 
+  // DEVELOPER: its card keeps what it does secret till it's bought
+  { const u = LEGACY.find(p => p.key === 'backdoor'); check(u.secret && !u.secret.includes('dev.'), 'DEVELOPER: a cover line, no dev.start in it'); }
+
   // the end screen: lots of chips wrap, nothing off the sides
   { const keep = st.run.items.slice();
     st.run.items = ['RF4', 'GR8', 'SD6', 'DM5', 'CD2', 'LW1'].filter(k => ITEMS['chip_' + k]).map(k => ({ key: 'chip_' + k, tier: 0, n: 1 }));

@@ -146,7 +146,8 @@ const LEGACY = [
   // DEVELOPER (Greg, 2026-11-22; was BACKDOOR till 2026-11-25: SNEAKERNET's exotic mod has that name now, and this may
   // move to a DEV tier of its own after SYSOP; its key stays 'backdoor', so saves keep it): the secret. dev.start / dev.stop always work if you know them; this puts them in THE SHELL's
   // list (engine/shell.js SHELL_DEV).
-  { key: 'backdoor', tier: 4, name: 'DEVELOPER', desc: 'the secret: THE SHELL shows you dev.start (every command, no charges, but the run turns practice) and dev.stop.', costs: [1500] },
+  // secret: what its card says till it's bought (Greg, 2026-11-29: its text IS the secret; read it and you could just type dev.start).
+  { key: 'backdoor', tier: 4, name: 'DEVELOPER', secret: 'classified. what it does is the secret: buy it and see.', desc: 'the secret: THE SHELL shows you dev.start (every command, no charges, but the run turns practice) and dev.stop.', costs: [1500] },
   { key: 'dealer2', tier: 4, ladder: 'dealer', needs: 'dealer', name: 'CHIP DEALER II', desc: 'the catalog has 5 chips (was 3), one of them rare or better.', costs: [600] },
   { key: 'layer', tier: 4, name: '+1 LAYER', chip: 'LY1', desc: 'gives you the +1 LAYER chip (BIOS) for your deck: every corp has one more layer. more REP, more risk.', costs: [500] },   // (engine/run.js corpPlan)
   { key: 'gcollect', tier: 4, needs: 'deck3', name: 'COLLECTOR', desc: "a bonus for your deck's GLYPH: every tap on your glyph counts; at 10, a free mod.", costs: [500] },
