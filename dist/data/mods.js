@@ -232,7 +232,7 @@ const ITEMS = {
   encore: { key: 'encore', name: 'ENCORE', price: 45, rarity: 'rare', desc: 'tap to turn it on: the next gear you use goes off twice. tap again: off.', tip: 'next gear: twice.',
     codex: 'one more time. tap it and it glows: the next gear you use goes off twice (two FRAGs, two PATCHes, two LOTTO tickets), and one ENCORE is spent then. tap it again to turn it off. gear that moves you, aims or clears a layer can\'t go twice: ENCORE stays on for the next one that can. a stack still only doubles.' },
   egg:    { key: 'egg',    name: 'EGG',    price: 30, rarity: 'common', desc: 'use it: it hatches. a pet for the run.', tip: 'hatch a pet.',
-    codex: 'warm, and it twitches. use it anywhere and it hatches a chick that follows you for the rest of the run. a pet you already had waves goodbye.' },
+    codex: 'warm, and it twitches. use it anywhere and it hatches a chick that follows you for the rest of the run, beside any pets you already have.' },
   exorcist: { key: 'exorcist', name: 'EXORCIST', price: 45, rarity: 'rare', desc: 'in a corp: a rival hacker is kicked out of this corp.', tip: 'kick a rival out.',
     codex: 'the power of root compels you. in a corp with a rival hacker in it: they are thrown out, their bars and all, for the rest of the corp. the epic one throws them out of the whole run: they never come back.',
     tiers: [{}, { rarity: 'epic', desc: 'in a corp: a rival hacker is kicked out, and never comes back this run.', tip: 'kick a rival out for good.' }] },
