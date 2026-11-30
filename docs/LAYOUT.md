@@ -124,12 +124,17 @@ draws a few pixel layers on top.
 | **Training popup** | POPS teaching: a yellow tag with an arrow, or a small "do this" line by his face | about 27 wide, in pixels | `tutKit`'s `say` / `ask` (tutorial.js) |
 | **Hint** | a training-style popup in a normal run | as the training's | `showHint(pop)` |
 | **FEAT band** | a feat earned mid-layer, in the message line | 36 | feats.js |
+| **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker and CREW JACKS, THE BOARD's COLORS | the screen's width (COLORS: 35) | `deckBox` (deck_screen.js), `drawColorPick` (menus.js) |
 
 - The queues wait for a calm moment (`featCalm`: no ad, card, wipe, transition, death...) and show one at a time.
 - Boxes are centered on the whole screen.
 - **Popup looks:** the CALL box, FEAT box and quest scenes are the dark purple *quest* look (the palette's REP color
   16% into its background); cards and ads are *plain* (the palette's background). A framed box keeps its frame on the
   palette's background (SPEC.md "Popup looks").
+- **A box in a screen** (the deck's windows, COLORS): a `+---+` frame, its title in the top border, `[X]` at the top
+  right, and a DONE (or the part's action) at the bottom; Esc closes it first, before the screen. Draw the border
+  *around* the title and `[X]`, not under them: two marks in one cell both show (COLORS showed dashes through its
+  title and `[X]`, 2026-11-30).
 
 ## 6. UI parts
 
@@ -153,6 +158,12 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   and the swap all do it. Keep the card one height whatever is picked (pad short text), so the action doesn't jump.
   A screen that draws its details first can move them: note `lines.length` before and after, then
   `lines.push(...lines.splice(d0, d1 - d0))` after the list (codex.js, bench.js `benchBookLines`).
+- **Pickers** (the deck's chip picker, CREW JACKS, MODBOX / GEARBOX, COLORS): a tap picks, a second tap on the same one
+  soon after (450 ms, `DECK_DOUBLE_MS`) takes it and closes. What's picked shows under the list or grid, with its action
+  button. **A locked choice** shows its name and buttons to where you open it (its feat on FEATS, its post on REP:
+  COLORS), not a long message: a message that names the way runs long and wraps (Greg, 2026-11-30).
+- **What a thing gives, a row each:** "gives", then `title: "..."`, then `color:` and the color's swatch (the FEATS
+  page). Keep the rows there when it gives less, so the list under it doesn't jump.
 - **An item's head:** `{ badge: modKey }` (a mod's badge), `{ gearHead: key, text }`, `{ tileInfo: glyph, lines }`
   (a node drawn beside 5 lines).
 - **Chips:** `putChip` (tray.js): text on its rarity's chip; `chipOf(rarity)` gives the colors.
@@ -174,6 +185,12 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   off; **bright** names and headings.
 - Rarity is always its chip (`chipOf`): the same colors in every palette.
 - A corp can bring its own palette for its layers (corp colors in SETTINGS).
+- **Player card colors are the exception:** `PLAYER_STYLES` (data/palettes.js `styles`) are fixed hex, so a player
+  looks the same on every screen and every palette. A card color can move (`fx`; engine/fx.js `CARD_FX`, its settings
+  in data/fx.js). Anywhere you draw a player's colors, let them move: a text line with `sty` (and `fxRow` / `fxRows` /
+  `fxAll` on a card of several rows; `logoBlock` gives them), a button line with `style`, or your own drawing calling
+  `styleFx(ctx, sty, x, y, text, row, rows, from, own, all)` after it puts the text (from: `ctx.cells.length` before).
+  Not drawn yet: the race's chips, other players' lines in multiplayer, the leaderboard.
 
 ## 8. Transitions and timing
 
@@ -183,7 +200,9 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   `st.boardStart`).
 - `openPanel(..., { reveal: true })`: after a boss, the title types in and the lines come in one by one.
 - Things that move on their own use `performance.now()` and the `FX` helpers (fx.js; their settings: data/fx.js), and
-  are still when the effects setting is REDUCED (`reduced()`).
+  are still when the effects setting is REDUCED (`reduced()`). (The card colors: `styleFx` checks it; they were
+  moving under REDUCED till v16.32.) An effect a card draws comes from the time and the cell alone (it's drawn row by
+  row, every frame); one that fires once (a crumble) keys itself so it goes off once (`STYLE_POPS`).
 
 ## 9. Input
 
@@ -219,6 +238,8 @@ All 182 glyphs, faces, logos and pictures fit their budgets (checked 2026-11-23)
 - A REP post's description: 4 lines at 32 wide (REP_DESC_ROWS, engine/menus.js; THE BOARD's body is BOARD_BODY rows on every tab, so a taller card means raising it).
 - Feat names and titles: 16 at most. POPS's "do this" line: about 22. A glyph's lore lines: under 26.
 - Lines in a CALL or FEAT box: 32 wide (they wrap). Your hacker name on the deck's CPU: 13.
+- Card color names: 9 at most (BUBBLEGUM); COLORS' swatches show 7 (longer ones are cut: BUBBLE., BOREAL.). The
+  color line on YOU fits 15.
 - Lowercase for what people say; CAPITALS for names of things (mods, gear, corps, screens, buttons).
 
 ## 12. A new screen or feature: the checklist

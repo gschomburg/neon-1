@@ -1,6 +1,6 @@
 // NeoN+1 engine/multiplayer.js: Online multiplayer, profiles, INFO.
 'use strict';
-NEON_FILES.push(['engine/multiplayer.js', 'v16.31']);
+NEON_FILES.push(['engine/multiplayer.js', 'v16.32']);
 
 // ---------------- Online multiplayer ----------------
 // 2-6 players take turns on one seeded run ("Jenga" rules, elimination):
@@ -92,7 +92,7 @@ function logoBlock(logo, name, sty) {
 // engine/textboard.js (a line with sty, or a button with style), the intro's logo, THE BOARD's color picker.
 // all: every row's text of the card (a drip starts under a letter: ROUGE), when the caller has it.
 function styleFx(ctx, sty, x, y, text, row = 0, rows = 1, from = null, own = 'board', all = null) {
-  if (!sty || !sty.fx || !FX.card) return;
+  if (!sty || !sty.fx || !FX.card || reduced()) return;   // (REDUCED effects: the card holds still, its plain colors: docs/LAYOUT.md 8)
   const cells = ctx.cells, mine = from != null && cells ? cells.slice(from).filter(c => c.cy === y && c.cx >= x && c.cx < x + text.length) : [];
   const at = i => mine.find(c => c.cx === x + i);
   const seed = (sty.name || '').length * 7 + x;
