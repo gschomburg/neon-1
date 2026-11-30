@@ -1,7 +1,7 @@
 // NeoN+1 engine/textboard.js: centered text screens (buildTextBoard), the big box button (drawBox), text fields
 // (Field, drawField), info tile rows and offer pops. Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/textboard.js', 'v16.30']);
+NEON_FILES.push(['engine/textboard.js', 'v16.31']);
 
 // Big boxed primary button. 3 rows, or 4 with a subtitle.
 function drawBox(ctx, y, ln) {
@@ -276,7 +276,7 @@ function buildTextBoard(ctx, lines, area = null) {
         for (let i = 0; i < ln.text.length; i++) if (ln.text[i] !== ' ') put(x + i, y, ln.text[i], ln.colorAt(i), 'board', ln.boldAt ? !!ln.boldAt(i) : !!ln.bold);
       } else put(x, y, ln.text, ln.col, 'board', !!ln.bold);
       if (ln.bgCol) bg(x, y, ln.text.length, ln.bgCol, ln.bgA != null ? ln.bgA : 1);
-      if (ln.sty && ln.sty.fx) styleFx(ctx, ln.sty, x, y, ln.text, ln.fxRow || 0, ln.fxRows || 1, startIdx);   // a card color that moves (engine/multiplayer.js)
+      if (ln.sty && ln.sty.fx) styleFx(ctx, ln.sty, x, y, ln.text, ln.fxRow || 0, ln.fxRows || 1, startIdx, 'board', ln.fxAll);   // a card color that moves (engine/multiplayer.js)
       if (ln.tap) {   // a tappable text line (a leaderboard row): {id, onTap}
         if (st.hoverBtn === ln.tap.id) bg(x, y, ln.text.length, C.accent, 0.2);
         addHit(x, y, ln.text.length, 1, { kind: 'btn', id: ln.tap.id, onTap: ln.tap.onTap });

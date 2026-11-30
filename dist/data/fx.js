@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.30']);
+NEON_FILES.push(['data/fx.js', 'v16.31']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -135,18 +135,19 @@ const FX_LOOKS = {
   // CARD: CANDY MELON: like SUNSET: the color shifts slowly toward col (a watermelon green) and back, once an `ms`,
   // through a still noise `size` cells across (`spread`: how out of step). At most `alpha`.
   melon: { col: '#4dff88', ms: 18000, size: 10, spread: 4, alpha: 0.32 },
-  // CARD: ROUGE BLUSH: like SUNSET: a blush (col) comes and goes in patches, once an `ms`, through a still noise
-  // `size` cells across (`spread`: how out of step). At most `alpha`.
-  blush: { col: '#a8245a', ms: 14000, size: 8, spread: 3, alpha: 0.6 },
   // CARD: COBALT SCANLINE: a CRT scanline (col) rolls down the card, a row every `ms`, a glow `tail` rows behind it,
   // at most `alpha`; it flickers `flicker` of the time.
   scan: { col: '#5a8cff', ms: 900, tail: 2, alpha: 0.4, flicker: 0.04 },
   // CARD: BRUISE BLOTCHES: like PLASMA: blotches (col) `size` cells across, drifting, coming up and fading once an
   // `ms`, at most `alpha`.
   blotch: { size: 5, ms: 5200, alpha: 0.5, col: '#7d2fa0' },
-  // CARD: LILAC HAZE: like BOREALIS, softer: three pale bands (col, col2, col3) drifting across, `size` cells wide, a
-  // pass every `ms`, at most `alpha`.
-  haze: { col: '#f2d4ff', col2: '#ffc8e8', col3: '#c8b8ff', size: 12, ms: 9000, alpha: 0.4 },
+  // CARD: ROUGE BLEEDS: it bleeds (THE SPILL's drips): a drop forms under a letter (ch: forming, then falling) for
+  // `form`, falls down the blank cells a row every `fall`, a trail (trail, col2) behind it, till a letter or the
+  // bottom; it stays `linger`. `count` drops, `gap` between.
+  bleed: { count: 9, ch: '\'"', trail: ':.', form: 700, fall: 300, linger: 600, gap: 1200, col: '#e0103a', col2: '#7a0a24' },
+  // CARD: LILAC PETALS: petals (ch) fall through the blank cells, a row every `fall`, drifting left `drift` cells a
+  // row on a breeze, swaying a little; `count` of them, `gap` between, in col or col2.
+  petals: { count: 6, ch: 'o0O', fall: 520, drift: 1.4, gap: 900, col: '#ffffff', col2: '#8a4ad0' },
   // CARD: AMBER TECH: the deck's tech blobs (set, split by |) pop up on the blank cells: `count` at a time in a row,
   // each lasting `life` (its first `flash` in col2, then col), then `gap`, then somewhere else.
   tech: { set: 'o|#|=o=|[]|0x|::|<>|+|*|1o|=#', count: 1, life: 1100, gap: 2600, flash: 140, col: '#8a5a00', col2: '#ffe08a' },

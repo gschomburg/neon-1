@@ -7,7 +7,7 @@
 //   4. A first run: NEWB or LEET, under your logo and name (tap them to shuffle). NEWB starts the training, LEET the title.
 // Screens change with the game's wipe. A tap skips ahead.
 'use strict';
-NEON_FILES.push(['engine/intro.js', 'v16.30']);
+NEON_FILES.push(['engine/intro.js', 'v16.31']);
 
 // For now (the user, 2026-10-26, while we work on it): every launch plays all of it, NEWB / LEET too.
 // Later: NEWB / LEET only the first time (save.bootSeen).
@@ -371,7 +371,7 @@ function introPick(ctx, now) {
   // your logo and name: tap to shuffle them
   const block = logoBlock(p.logo, p.name, styleOf(p.style)), by = 4;
   const bw = block[0].text.length, bx = Math.floor((L.wc - bw) / 2);
-  block.forEach((ln, k) => { bg(bx, by + k, bw, ln.bgCol, 1); const from = ctx.cells ? ctx.cells.length : null; put(bx, by + k, ln.text, ln.col, 'hud', true); styleFx(ctx, ln.sty, bx, by + k, ln.text, k, block.length, from, 'hud'); });
+  block.forEach((ln, k) => { bg(bx, by + k, bw, ln.bgCol, 1); const from = ctx.cells ? ctx.cells.length : null; put(bx, by + k, ln.text, ln.col, 'hud', true); styleFx(ctx, ln.sty, bx, by + k, ln.text, k, block.length, from, 'hud', ln.fxAll); });
   addHit(bx, by, bw, block.length, { kind: 'btn', id: 'shuffle', onTap: () => { randomizeProfile(profile()); Sound.tick(); } });
   putC(by + block.length + 1, st.hoverBtn === 'shuffle' ? '- tap to shuffle -' : 'tap to shuffle', st.hoverBtn === 'shuffle' ? C.accent : C.dim);
   // NEWB or LEET

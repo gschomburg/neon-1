@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.30']);
+NEON_FILES.push(['engine/menus.js', 'v16.31']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -332,12 +332,12 @@ function openBoard(tab) {
       const mid = (s, w = W) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
       if (colorPick) { x({ h: colorPickRows(), draw: (ctx, y) => drawColorPick(ctx, y, prof, () => { colorPick = false; Sound.tick(); }, colorGo) }); used += colorPickRows() - 1; for (; used < BOARD_BODY; used++) T(''); T(''); return; }   // (the board's own padding, as at its end)
       const cardRows = hackerArt(prof.logo).length + 6;
-      let cr = 0;
-      const card = (s, bold = false) => x({ text: mid(s), col: sty.fg, bgCol: sty.bg, bold, sty, fxRow: cr++, fxRows: cardRows });   // (sty: a color that moves: engine/multiplayer.js styleFx)
+      let cr = 0; const cardAll = [];   // (every row's text: an effect can cross rows, ROUGE's drips)
+      const card = (s, bold = false) => { cardAll[cr] = mid(s); x({ text: mid(s), col: sty.fg, bgCol: sty.bg, bold, sty, fxRow: cr++, fxRows: cardRows, fxAll: cardAll }); };   // (sty: a color that moves: engine/multiplayer.js styleFx)
       const ttl = titleOf(prof);
       card('');
       const locked = !logoUnlocked(logoOf(prof.logo));
-      hackerArt(prof.logo).forEach((l, k) => { if (locked && k === 3) { cr++; x({ text: mid(lockedLogoText(logoOf(prof.logo)).slice(0, W)), col: C.bg, bgCol: C.danger, bold: true }); } else card(l, true); });
+      hackerArt(prof.logo).forEach((l, k) => { if (locked && k === 3) { cardAll[cr++] = ''; x({ text: mid(lockedLogoText(logoOf(prof.logo)).slice(0, W)), col: C.bg, bgCol: C.danger, bold: true }); } else card(l, true); });
       card(`${logoMark(prof.logo)} ${prof.name}`, true);
       card(ttl ? `"${ttl}"` : '');
       card(`access ${accessName()}`);

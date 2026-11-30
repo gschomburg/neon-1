@@ -11,8 +11,8 @@ module.exports = { name: 'cardfx', body: `
   check(['BOREALIS', 'CORRUPT', 'SIGNAL', 'BLOOM', 'KABOOM'].every(n => PLAYER_STYLES[names.indexOf(n)].locked), 'the new five are locked (CHROMATOPHORE)');
   // each effect does something over a few seconds, on a 5-row card, and stays in its row
   for (const s of PLAYER_STYLES.filter(s => s.fx)) {
-    let ops = 0, outside = 0; const text = '   ' + 'SOME NAME'.padEnd(20) + '   ';
-    for (let t = 0; t < 12000; t += 97) for (let row = 0; row < 5; row++) FX.card(s.fx, t, text, row, 5, 3, {
+    let ops = 0, outside = 0; const text = '   ' + 'SOME NAME'.padEnd(20) + '   ', blank = ' '.repeat(text.length), card = [text, blank, text, blank, blank];   // (a card: rows of text and blank rows: ROUGE's drops fall from a letter into the blanks)
+    for (let t = 0; t < 12000; t += 97) for (let row = 0; row < 5; row++) FX.card(s.fx, t, card[row], row, 5, 3, { rowText: r => card[r] || '',
       bg: (i, c, a) => { ops++; if (i < 0 || i >= text.length || !(a >= 0)) outside++; },
       put: (i, ch) => { ops++; if (i < 0 || i >= text.length || !ch) outside++; },
       set: (i) => { ops++; if (i < 0 || i >= text.length) outside++; },
