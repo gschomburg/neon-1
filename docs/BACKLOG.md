@@ -2,7 +2,7 @@
 
 The one list of open work: features to build, and ideas waiting their turn. Nothing here is built.
 When something gets built, take it off this list and log it in SPEC.md's version log (§16n).
-New ideas and "n:" notes go here. Details live in the docs each item points to.
+New ideas and "n:" notes go here; a loose word or a rough one-liner goes in "Loose ideas and words", near the end. Details live in the docs each item points to.
 
 - Things for the user to look at or test: `docs/REVIEW.md`.
 - This list before each cleanup, with the built items and their design history: `docs/archive/BACKLOG_2026-11-29.md`
@@ -31,7 +31,7 @@ item that needs your call first.
    hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
 6. **Sound:** dying to a rival gets a wah-wah (Enemy and ally hackers); the bench's sounds (a failed build, keys,
    slots, tabs, locker: 1. Gear).
-7. **Little fun bits:** press F to pay respects (REP and THE BOARD); H3AV3N's maze gets an intro or a b0y popup
+7. **Little fun bits:** H3AV3N's maze gets an intro or a b0y popup
    (Quests and story); pets you can toggle (Medium and small); the quest item sparkles (3. Quests).
 8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
    sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
@@ -51,7 +51,7 @@ item that needs your call first.
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; the BLACK ICE intro note (meat notes, unfinished); THE FENCE 10% off with BUYBACK
-(price and level); where G0D's acronym slips out; more pirate references (where); SNEAKERNET's CAM pause, SABOTEUR +
+(price and level); where G0D's acronym slips out; SNEAKERNET's CAM pause, SABOTEUR +
 REMOTE, DUCT RAT anywhere, its own wipes; music shifting per sector; G0D's voice in stage 3; G0D's mold and eyes, where.
 
 (The stale items found 2026-11-29 are out, here and in the other docs: the archive has them.)
@@ -68,7 +68,6 @@ chips at the workbench and SELF DESTRUCT are built.)
   chips: crew plug in, and the glyph has its bonus (Greg, 2026-11-22).
 - **SPORE CELL and ADWARE** are built but BETA (they never drop) till there's a way to get them: SPORE CELL from the
   M0LD, ADWARE from an ad corp's boss (Greg, 2026-11-22).
-- **BRUTE FORCE:** a name kept for later, for a feat, a post or a chip (Greg, 2026-11-22).
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
 
@@ -83,10 +82,6 @@ chips at the workbench and SELF DESTRUCT are built.)
   frame with no target kept the last place, and wipes don't lay popups out. Greg to look again.
 - **Open: CORP TRAINING's name** (Greg, 2026-11-23): BASICS reads best, but the BASICS tab is right above it. NEWB?
 
-### REP and THE BOARD
-- **Press F to pay respects** (misc, later: Greg, 2026-11-22): when a boss goes down, an `F` flashes for a moment; tap it
-  (or press F) and it counts toward a feat (PAID RESPECTS, 50), maybe a line from POPS the first time. Nothing in the run.
-
 ### UI
 - **Sub-tabs: slide between them, and arrow keys** (Greg, meat notes 2026-11-29). On a list with sub-tabs (THE BOARD's
   REP page, the BOOK, SHRED, the LOCKER), switching slides the content left or right. And the sub-tabs aren't in the
@@ -100,7 +95,6 @@ chips at the workbench and SELF DESTRUCT are built.)
   FAILURE). Wait till there are more quests.
 
 ### Quests and story
-- **More pirate references** (Greg, meat notes 2026-11-24).
 - **The H3AV3N maze:** make the pattern more of a thing: a better intro, or a little popup from b0y.
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as. (PRODIGAL, v16.04, does it for the
@@ -135,7 +129,6 @@ unlocked by REP, and some quests unlock REP.
 - **Gear ideas (the user, 2026-10-27):**
   - **SHORT** (short circuit): fries 2 ICE that sit next to each other. (BLAST is an aimed 2x2, so SHORT is close to a
     small BLAST. Keep it only if it gets its own twist.)
-  - **Gear names to use:** CHMOD, POKE, JUMP (no effects yet).
 - **THE WORKBENCH, what's still open** (built v14.12-v14.15; the whole design talk is in the archive):
   - Keyboard design tweaks and the line over it (the user: not sure yet). The look: off-white / beige Commodore
     colors (the user: leaning, just a note).
@@ -151,7 +144,6 @@ unlocked by REP, and some quests unlock REP.
     only shred it, or unequip it.
   - **Sounds:** a failed craft (the components burning), a sound pass on the whole bench (keys, slots, tabs, the
     locker, take / store), better key-press sounds.
-- **Scrap mods:** maybe 2 other worthless ones.
 - **Fishing mods** (Greg, 2026-11-11: could be fun): mods or gear that change fishing. **Dropped:** unlocking the PIER
   with a feat (Greg, 2026-11-11: not needed).
 - **Gear to concept:** more gear with bonuses, even if it's only worth selling (SHARD and BOND are the first).
@@ -182,9 +174,6 @@ unlocked by REP, and some quests unlock REP.
   the corp events. (Also: the deck's CREW jacks, docs/DECK.md.)
 - **Challenge quests:** the first OMNI stage with few mods (none, or nothing above epic); carry a worthless scrap mod
   through 3 stages (BOX OF WIRES fits).
-- "You thought this was a game": a REP unlock that changes the game (unlocks quests).
-- **Quest items (the user, 2026-10-26):** MOUSE (an old ball mouse) and MUG (a cold coffee mug off a sysadmin's desk).
-  **FLOPPY** (2026-10-27): a floppy disk gear you insert in a terminal somewhere to start a quest.
 - **Hidden entrances:** a nuked / removed corp's node stays on the map and leads somewhere strange; a secret ad (or an
   ad + a mod you own) starts something (ADS.md "Secret ads"); ads you can buy from (a puppy for a quest); an emoji
   with a quest purpose.
@@ -287,7 +276,6 @@ unlocked by REP, and some quests unlock REP.
   (GAUNTLET the sector event is built: one line, no choices, one market.)
 - **A daily seed** and a daily leaderboard (none today): a pinned row on LEADERBOARD > SEEDS.
 - **A mod you always start with:** moved to docs/DECK.md (the BOOT chip STARTER).
-- **CODEX** (the track) might be good for the credits or the cutscenes (meat notes 2026-10-31).
 
 ### 5. The map and run structure
 - **Different markets** (the user, meat notes 2026-10-28): black market / grey market / open market.
@@ -306,23 +294,19 @@ unlocked by REP, and some quests unlock REP.
 
 ### 6. Anomalies and sector events (design: `docs/SECTOR_EVENTS.md`)
 - **Still open:** a THREAT level later; tying the sector boss to the
-  event further (parked; it already carries the event's anomaly). Idea: ICE STORM.
-- **Other ideas (Claude's):** TAXED, AUDITED, RANSOM, BACKWARDS, a trace meter.
+  event further (parked; it already carries the event's anomaly).
 - **Overlapping events, still open:** more scales (quests, REP level: the user, 2026-11-04, 'quests or other things can
   start to scale those values'); the editor's TESTING picking a pair; turn RAT RACE / CHEF'S CHOICE down to 3-4 after
   the d0g quest is real (today the scale keys off beating d0g as a rival).
 - **Decided (Greg, 2026-11-05):** don't worry about sector event balance or tiers for now; the recent updates (stacking,
   weights, scales) should even them out.
 - **New event ideas** (meat notes 2026-11-06, later):
-  - **Glitching up:** each ICE hit and derez adds more glitch filter over the screen, like chroma separation.
-  - **Dying moves you:** a death restarts you somewhere else.
   - **More ads** (meat notes 2026-11-15): an event that brings up more ads, for when you want them: ads that heal
     you (moved to docs/DECK.md: the BIOS chip ADWARE), or hacking ads for loot.
 - **Event tiers, later** (the user, 2026-10-30: not now): harder events only deeper. For now the rule stands: sector 1
   is clean, and from sector 2 any event can show up.
 
 ### 7. New corps
-- **Ideas** (Greg, meat notes 2026-11-22): a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).
 - **A graphics card corp** (Greg, meat notes 2026-11-25), an NVIDIA parody (a name of our own, not theirs: VRAMCORP,
   TENSORA, NVIDIOT).
   - **Decided (Greg, 2026-11-25):** it's **NVY** ("envy": NVIDIA's name is from *invidia*, Latin for envy). Three
@@ -354,7 +338,6 @@ unlocked by REP, and some quests unlock REP.
     cursor. Fake-outs between phases: a fake crash, a fake update prompt, black with its name.
   - The trick has to be findable: after a couple of fails, a hint (b0y or POPS).
   - Open: how many phases.
-- **A drug dealer corp** (the user, 2026-10-27).
 - From CORPS.md, not built: UNICORN (very rare), MAGIC (stage magic), ALARMS, the chain corp, the case corp
   (upper / lower case), the stock market corp. CORPS.md marks every built corp `(built)` on its heading.
 - From the old ideas list, not built: bad security (passwords that rotate: BUDGETWALL / PASSWORD123), the dating app
@@ -362,7 +345,6 @@ unlocked by REP, and some quests unlock REP.
   crossword. KERNEL (the seed corp) reseeding the map from its boss. THE CHOIR as a "ministry" (a per-corp word instead of "corp").
 - A second boss mod for the corps that have one (71 corp mods left; 11 corps give boss gear instead, v13.62).
 - **CHUCK E. CACHE has a 1UP in its logo** (meat notes 2026-11-06): do something with that once 1UPs are unlocked? **Decided (Greg, 2026-11-15):** a mod, not a deck chip.
-- **RED TAPE:** a mod or gear (just the name so far). **B1BL3** (meat notes 2026-10-31): a portable codex (gear).
 - **A corp with a denser grid** (Greg, 2026-11-23: "a corp that had a 1/2 or 3/4 grid tile size"). The 4 x 4 board
   sets the whole 36 x 38 screen (docs/LAYOUT.md section 1), so the board area (34 x 23) has to stay as it is. Dropped:
   adding more and more nodes as you go deeper, because the game feels good at 16 (Greg, 2026-11-23). The grids that
@@ -385,13 +367,11 @@ unlocked by REP, and some quests unlock REP.
     blinking?
 
 ### 8. Achievements and cosmetics
-- (Greg, meat notes 2026-11-22) A rogue-like color palette. (The feat for dying while fishing is FISH FOOD, v15.54; DANGEROUS CATCH, v15.56, is the way to die there.)
 - The feats cover the achievement list (first win, NAKED, OMNIVORE, layer 50 / 100, perfect streaks, SPEEDRUN, BIG
   SPENDER, EASY COME, G0D SLAYER, WITH A SHOE / INFIDEL), and titles and logos unlock from them. Still open:
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
 
 ### 9. Lean more cyberpunk
-- Cyberware in names and flavor: implants as gear, chrome on the runner card. (MEDIX CHROME CLINIC is an ad already.)
 - **The city's name** (meat notes 2026-11-21, lore): base it on a Midwestern region, not the east or west coast or
   Tokyo. The rust belt. Ideas: Nokomis, P City, Grand Forks, Sioux City.
 
@@ -429,7 +409,6 @@ corp (its sub-basement).
 
 ## Low priority
 
-- **Base building: expanding the safe house?** (Greg, meat notes 2026-11-29: an idea, a question mark.)
 
 ### Enemy and ally hackers (low: the user 2026-10-29, "we don't need any more"; the lore was great)
 - **Still open:** per-hacker emotes (only GG_EZ and HYPE have them); multiplayer on the new cursor; more hackers (RTFM: its line is not "real
@@ -593,6 +572,32 @@ corp (its sub-basement).
 - **Browser back = BACK** on menu pages (the user, 2026-10-29: it only came up once; a can of worms for that pass) (and ask before leaving a run or a room).
 - **Going public:** drop the page's `noindex`; maybe the game's own domain.
 
+## Loose ideas and words (Greg, 2026-11-29: "it's not a great idea, but maybe it'll fit somewhere")
+A word or a rough idea, kept in case it fits something later. Not planned work. A new one-liner goes here too.
+
+- **BRUTE FORCE:** a name kept for later, for a feat, a post or a chip (Greg, 2026-11-22).
+- **Press F to pay respects** (misc, later: Greg, 2026-11-22): when a boss goes down, an `F` flashes for a moment; tap it
+  (or press F) and it counts toward a feat (PAID RESPECTS, 50), maybe a line from POPS the first time. Nothing in the run.
+- **More pirate references** (Greg, meat notes 2026-11-24).
+- **Gear names to use:** CHMOD, POKE, JUMP (no effects yet).
+- **Scrap mods:** maybe 2 other worthless ones.
+- "You thought this was a game": a REP unlock that changes the game (unlocks quests).
+- **Quest items (the user, 2026-10-26):** MOUSE (an old ball mouse) and MUG (a cold coffee mug off a sysadmin's desk).
+  **FLOPPY** (2026-10-27): a floppy disk gear you insert in a terminal somewhere to start a quest.
+- **CODEX** (the track) might be good for the credits or the cutscenes (meat notes 2026-10-31).
+- **ICE STORM:** a sector event (a name so far).
+- **Sector events** (Claude's): TAXED, AUDITED, RANSOM, BACKWARDS, a trace meter.
+- **Glitching up:** each ICE hit and derez adds more glitch filter over the screen, like chroma separation.
+- **Dying moves you:** a death restarts you somewhere else.
+- **Corps:** (Greg, meat notes 2026-11-22) a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).
+- **A drug dealer corp** (the user, 2026-10-27).
+- **RED TAPE:** a mod or gear (just the name so far). **B1BL3** (meat notes 2026-10-31): a portable codex (gear).
+- **A rogue-like color palette** (Greg, meat notes 2026-11-22).
+- Cyberware in names and flavor: implants as gear, chrome on the runner card. (MEDIX CHROME CLINIC is an ad already.)
+- **Base building: expanding the safe house?** (Greg, meat notes 2026-11-29: an idea, a question mark.)
+- **BOOTLEG** (Greg, 2026-11-21: "good for something later"): a name to use. It was up for the ripped chips (a
+  pirated copy fits the fence), but RIPPED won.
+
 ## Parked (later, when the user says)
 - **THE DEAL** (a mod, parked 2026-11-07 when MONTY's prize became the C.A.R. / GOAT): once a layer, after your first ICE hit,
   every node goes dark but the real one and one other. A good fit for another game-show corp.
@@ -603,8 +608,6 @@ corp (its sub-basement).
 - **MULTIPLAYER: shelved** (it works and stays in; finish the core game first). Later: maybe p5.party instead of
   Firebase; co-op (NeoN+m, Keep Talking style); a roulette mode.
 - **Music:** the engine pass and fewer, better tracks: docs/MUSIC.md.
-- **BOOTLEG** (Greg, 2026-11-21: "good for something later"): a name to use. It was up for the ripped chips (a
-  pirated copy fits the fence), but RIPPED won.
 - **Analytics:** the play stats are collected (greglytics); reading them (which corps beat people, what gets bought).
 
 ## Probably not (Greg: ideas kept, but unlikely)
