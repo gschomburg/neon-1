@@ -23,12 +23,15 @@ item that needs your call first.
    and where the next one shows (Bugs).
 3. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
    (Medium and small, the neon editor); pick a pair of sector events (6. Anomalies); replay the deck's POPS training
-   (docs/DECK.md). Then its update pass for the deck, chips, crew jacks and posts.
+   (docs/DECK.md). Then its update pass for the deck, chips, crew jacks and posts. Greg, if worth it: RUN: ALL <corp>,
+   RUN: DEV1, the intro replays, the stats TESTER toggle.
 4. **G0D.exe's loose ends:** a game key pauses it too (arrows + Enter on the map); a full belt drops a spare CALL, not a
-   new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS). (Big features, 3: G0D.exe.)
+   new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS). (Big features, 3: G0D.exe.) And THE
+   BOARD showing the ending's three unlocks as paid posts (4. The end game): check it does.
 5. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
    and keyword colors on its other pages and the codex (Polish); the ad line "you are the product!" (Polish). Greg: the
-   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line (Enemy and ally hackers).
+   QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line, and emotes for more
+   hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
 6. **Sound:** dying to a rival gets a wah-wah (Enemy and ally hackers); the bench's sounds (a failed build, keys,
    slots, tabs, locker: 1. Gear).
 7. **Little fun bits:** press F to pay respects (REP and chip ideas); H3AV3N's maze gets an intro or a b0y popup
@@ -36,7 +39,8 @@ item that needs your call first.
 8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
    sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
-   And a briefing for a first sneak without the training.
+   And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
+   step on it (docs/SNEAKERNET.md).
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Sub-tabs in the arrow keys, then sliding between them** (UI, below).
