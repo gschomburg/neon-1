@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.23']);
+NEON_FILES.push(['engine/fx.js', 'v16.24']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -477,7 +477,9 @@ const FX = (() => {
         else o.set(i, null, L.col, true);
       }
     },
-    // KABOOM: cells heat up, glow, and pop in a little burst; then they're fine again. A few at a time, all over.
+    // KABOOM: cells heat up, glow, and pop: the letter and a few bits of it fall apart and fly off (o.pop: the game's
+    // crumble, engine/effects.js explode, like an INT hit or scraping mold), the cell sits empty, then it's back. A few
+    // at a time, all over. (Greg, 2026-11-30.) o.pop(i, key) comes every frame of the pop: key tells pops apart.
     kaboom(L, now, text, row, rows, seed, o) {
       const per = L.heat + L.pop + L.rest;
       const at = (i, r) => {   // a cell's state now: { k } heating (0-1), { p } popping (0-1), or null
@@ -488,12 +490,11 @@ const FX = (() => {
       for (let i = 0; i < text.length; i++) {
         const s = at(i, row); if (!s) continue;
         if (s.k != null) { o.bg(i, s.k < 0.6 ? L.col : L.col2, s.k * L.alpha); if (text[i] !== ' ') o.set(i, null, s.k > 0.5 ? L.hot : null, s.k > 0.5); }
-        else if (s.p < 0.3) { o.bg(i, L.hot, 0.8); o.set(i, null, L.col, true); }
-      }
-      // the bursts: marks thrown out from a popping cell, onto this row (from this row and the ones above and below)
-      for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) for (let i = 0; i < text.length; i++) {
-        const s = at(i, r); if (!s || s.p == null) continue;
-        boom(s.p * L.boom, (dx, dy, ch, c) => { const x = i + dx; if (r + dy === row && x >= 0 && x < text.length && text[x] === ' ') o.put(x, ch, c); }, nm => nm, Object.assign({}, FX_LOOKS.boom, { ms: L.boom, ch: L.ch, col: L.col2, col2: L.col, spread: 1 }));
+        else {   // popped: gone for now (the pieces are flying)
+          if (text[i] !== ' ') o.set(i, ' ', null, null);
+          const off = hash(i, row, seed) * per;
+          if (o.pop) o.pop(i, i + ',' + row + ',' + Math.floor((now + off) / per));
+        }
       }
     },
     // CHROME: a shine sweeps across now and then

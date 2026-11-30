@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.23']);
+NEON_FILES.push(['engine/save.js', 'v16.24']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({

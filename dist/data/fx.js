@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.23']);
+NEON_FILES.push(['data/fx.js', 'v16.24']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -100,8 +100,9 @@ const FX_LOOKS = {
   // dies back. r1-r3: its colors, thin to thick; ch: its marks, thin to thick; col: its marks' and the text's color.
   bloom: { ms: 9000, grow: 0.4, hold: 0.6, size: 7, r1: '#4f6120', r2: '#6f8a2a', r3: '#9fc13a', ch: '.,:;%#', col: '#d8ff70' },
   // CARD: KABOOM: `share` of the cells, now and then: they heat up over `heat` (col, then col2, at most `alpha`; the
-  // text glows hot), pop over `pop` (marks ch thrown out for `boom`), and rest for `rest`.
-  kaboom: { heat: 1800, pop: 450, rest: 2600, share: 0.08, alpha: 0.75, col: '#ff9a3c', col2: '#ff4a1c', hot: '#fff3c0', ch: '*', boom: 420 },
+  // text glows hot), then pop: the letter and `bits` bits of noise fall apart and fly off (the game's crumble, at
+  // `power`), and the cell stays empty for `pop`, then rests `rest`.
+  kaboom: { heat: 1800, pop: 700, rest: 2600, share: 0.08, alpha: 0.75, col: '#ff9a3c', col2: '#ff4a1c', hot: '#fff3c0', bits: 3, power: 0.45 },
   // CARD: CHROME SHINE: a shine `size` cells wide sweeps across in `ms`, once an `every`, at most `alpha`.
   shine: { every: 3800, ms: 700, size: 2, alpha: 0.55, col: '#ffffff' },
   // CARD: PLASMA EMBERS: `share` of the cells breathe an ember (col, at most `alpha`), once an `ms`.
