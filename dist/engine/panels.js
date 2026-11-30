@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.10']);
+NEON_FILES.push(['engine/panels.js', 'v16.11']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -484,7 +484,7 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
       }
       if (o.kind === 'gear') {   // a stack of gear: its name on its rarity chip, xN
         X({ list: true, id: 'opt' + i, onTap: () => { sel = i; Sound.tick(); }, sel: i === sel, name: `${v.name} x${o.n}`, gear: o.key, gearTier: o.tier, col: mc, faded: locked,
-          right: `${(v.tier ? RARITY[v.rarity].label : '').padStart(6)} gear`, rightCol: mc, reveal: i, revealId: 'opt' + i, rarity: v.rarity, seenKey: o.key });
+          right: `${(v.tier ? RARITY[v.rarity].label : '').padStart(6)} ${ITEMS[o.key].chip ? 'chip' : 'gear'}`, rightCol: mc, reveal: i, revealId: 'opt' + i, rarity: v.rarity, seenKey: o.key });
         return;
       }
       X({

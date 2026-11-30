@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.10']);
+NEON_FILES.push(['engine/mapview.js', 'v16.11']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -274,9 +274,9 @@ function nodeInfo(n) {
     return { lines, action: 'B R E A C H' };
   }
   if (n.type === 'shop') { T('BLACK MARKET', C.money); T('gear and mods for credits.'); if (n.exit) T('the way out: leave it and the sector is clear.', C.accent); }
-  if (n.type === 'cache') { T('DATA CACHE', C.money); T('loot, then pick a mod.'); }
+  if (n.type === 'cache') { T('DATA CACHE', C.money); T(legacyLv('dealer') && !st.run.tutorial && deckDrops() ? 'loot, a mod, then the CHIP DEALER.' : 'loot, then pick a mod.'); }   // (the CHIP DEALER: Greg, 2026-11-22; engine/panels.js cache node)
   if (n.type === 'pier') { T('THE PIER', C.accent); T(`phish the data stream. ${fishCost()}cr a cast.`); T('who knows what bites.', C.dim); }
-  if (n.type === 'repair') { T('SAFEHOUSE', C.accent); T(`heal ${CONFIG.repairAmount}, then pick a mod.`); }
+  if (n.type === 'repair') { T('SAFEHOUSE', C.accent); T(benchOpen() && !st.mp ? `heal ${CONFIG.repairAmount}, a mod, the WORKBENCH.` : `heal ${CONFIG.repairAmount}, then pick a mod.`); }   // (the WORKBENCH: Greg, 2026-11-29; engine/panels.js repair node)
   if (n.type === 'fence') { const k = (st.run.fence || []).length; T('THE FENCE', C.money); T(k ? `${k} stolen mod${k > 1 ? 's' : ''} for sale. yours.` : 'stolen mods end up here.'); T('then on to the sector boss.', C.dim); }
   return { lines, action: 'E N T E R' };
 }

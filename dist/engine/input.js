@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.10']);
+NEON_FILES.push(['engine/input.js', 'v16.11']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -244,6 +244,8 @@ function gameDown(e) {
   }
   // G0D.exe is playing: a tap of your own on the game takes over (it pauses; its own gear switches it: engine/g0dexe.js)
   if (g0dxOn() && !st.pause && !st.dev && (['tile', 'cell', 'node', 'peek', 'mod'].includes(h.kind) || (h.kind === 'item' && st.run.items[h.i] && st.run.items[h.i].key !== 'g0dexe'))) g0dxPause('paused: you took over.');
+  // its own gear, while it plays: one tap pauses it, in two-tap mode too (Greg, 2026-11-29: the first tap only showed its info)
+  if (g0dxOn() && !st.pause && !st.dev && h.kind === 'item' && st.run.items[h.i] && st.run.items[h.i].key === 'g0dexe') { g0dxPause('paused. tap it to go on.'); st.selItem = -1; return; }
   const oneTap = save.tapMode === 'one';
   if (h.kind === 'tile' && coinOn() && !st.busy && !st.coin) {
     // COIN FLIP: a press waits: a quick tap picks, a hold (or a drag up) brings the coin up

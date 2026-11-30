@@ -1,6 +1,6 @@
 // NeoN+1 engine/screens.js: Screens made of lines: the title, results, reveals.
 'use strict';
-NEON_FILES.push(['engine/screens.js', 'v16.10']);
+NEON_FILES.push(['engine/screens.js', 'v16.11']);
 
 // ---------- circuit traces (the title's, and the intro card's wires: engine/intro.js) ----------
 // Which way each trace char connects (n e s w). Two cells link when each has a port facing the other.
@@ -374,7 +374,13 @@ function overLines() {
   if (r.mods.length) {
     for (let i = 0; i < r.mods.length; i += 5) extras.push({ gap: 2, row: r.mods.slice(i, i + 5).map(k => ({ badge: k, plain: true, tier: r.modTier[k] || 0 })) });
   } else extras.push({ text: 'no mods: a naked run', col: C.dim });
-  extras.push(r.items.length ? { gap: 1, row: r.items.map(x => ({ text: itemLabel(x), chip: itemView(x.key, x.tier).rarity })) } : { text: 'no gear', col: C.dim });
+  // the gear: as many rows as it takes (Greg, 2026-11-29: chips' long names ran off the sides on one row)
+  if (!r.items.length) extras.push({ text: 'no gear', col: C.dim });
+  else { let row = [], w = -1;
+    for (const x of r.items) { const b = { text: itemLabel(x), chip: itemView(x.key, x.tier).rarity };
+      if (row.length && w + 1 + b.text.length > L.wc - 2) { extras.push({ gap: 1, row }); row = []; w = -1; }
+      row.push(b); w += 1 + b.text.length; }
+    extras.push({ gap: 1, row }); }
   extras.push({ text: '' });
   // the bottom: the leaderboard block (ranks, initials, UPLOAD) until you upload, then the buttons
   const lb = lbOverLines(), lbOpen = lb && !(st.lbPost && st.lbPost.uploaded);

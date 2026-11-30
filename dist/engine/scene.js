@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.10']);
+NEON_FILES.push(['engine/scene.js', 'v16.11']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -236,7 +236,21 @@ function buildScene(now, collectHits, raw = false) {
       if (st.hoverBtn === 'corpact' && canAct) bg(ax, 7, actLabel.length, C.accent, 0.2);
       addHit(ax, 7, actLabel.length, 1, { kind: 'btn', id: 'corpact', noFocus: true, onTap: () => { const a2 = corpHook('action', st.lv); if (a2 && a2.ok && !st.busy && st.mode === 'play') a2.use(); else Sound.deny(); } });
     }
-    if (st.timer) {
+    // A clock and a corp's hint (a tell, like DIALTONE's beeps): the clock shrinks to its seconds and the hint goes
+    // beside it, so a timer never hides a tell (Greg, 2026-11-29). Mod notes take turns with the hint. A hint pinned
+    // to a column (h.x: TOLLGATE's gate) takes turns with the whole clock instead.
+    const th = st.timer && !st.mp ? corpHook('hint', st.lv, now) || null : null;
+    const thTurn = th && th.x != null && Math.floor(now / 2500) % 2;
+    if (th && th.x == null) {
+      const low = st.timer.left <= 3, sec = `${Math.ceil(st.timer.left)}s`, room = (act ? L.wc - actLabel.length - 1 : L.wc) - 5;
+      put(0, 7, sec, low ? C.danger : C.text, 'hud', low);
+      const showNotes = notes && (th.text.length + notes.length + 2 <= room || Math.floor(now / 2500) % 2);
+      const fits = !notes || th.text.length + notes.length + 2 <= room;
+      if (fits || !showNotes) put(5, 7, th.text.slice(0, room), th.col || C.text);
+      if (showNotes) putR(7, notes.slice(0, room), C.accent);
+    } else if (thTurn) {
+      put(th.x, 7, th.text.slice(0, L.wc - th.x), th.col || C.text);
+    } else if (st.timer) {
       const w = notes || act ? 10 : 20, f = Math.max(0, st.timer.left / st.timer.max);
       const fill = Math.ceil(f * w);
       const low = st.timer.left <= 3;

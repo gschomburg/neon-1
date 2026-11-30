@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.10']);
+NEON_FILES.push(['data/chips.js', 'v16.11']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -45,7 +45,7 @@ const DECK_CHIPS = {
   // CRASH: when you die
   DM5: ['DEADMAN', 'crash', 'epic', 1, "dying keeps 50% more of the REP you would have banked, on top of THE BOARD's LAST WILL (all of it at most).", ['DED', 'MAN'], 'die: keep 50% more REP.', { tags: ['you'] }],
   '1UP': ['1UP', 'crash', 'exotic', 3, "b0y's crash unit, from beating G0D: die in a corp and CONTINUE? from its start, the way you went in. it charges again every sector.", ['1UP', 'b0y'], "die: back to the corp's start.", { tags: ['you'], noDrop: 1 }],   // (engine/oneup.js oneUpOpen; never drops: deckGift)
-  SD6: ['SELF DESTRUCT', 'crash', 'rare', 1, 'die and every mod and gear on you goes up: their letters land at your WORKBENCH.', ['*!*', 'SDX'], 'die: it all turns to letters.', { tags: ['you'] }],   // (deckSelfDestruct)
+  SD6: ['SELF DESTRUCT', 'crash', 'rare', 1, 'when you die, it shreds every mod and gear on you (not loot or chips). the letters land at your WORKBENCH.', ['*!*', 'SDX'], 'die: your mods and gear shred.', { tags: ['you'] }],   // (deckSelfDestruct)
   BB7: ['BLACK BOX', 'crash', 'rare', 2, "when you die, your best mod goes into your WORKBENCH's LOCKER, a step lower (if there's room).", ['[#]', 'BOX'], 'a mod survives your death.', { tags: ['you'] }],
   // SPOILS: what corp bosses give
   SP3: ['SPOILS', 'spoils', 'common', 0, 'a switch for corp bosses: take the REWARDS, or skip them for a HEAL (2 INT) or for CASH (60cr).', ['SPL', null], 'take boss rewards, a heal, or cash.', { tags: ['rules'], noDrop: 1 }],

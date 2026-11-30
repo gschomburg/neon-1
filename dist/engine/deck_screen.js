@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.10']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.11']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -995,9 +995,9 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
   } else if (id === 'fuse') {
     head('THE FUSE · mk IV power', d.blown ? 'BLOWN' : d.fuse ? `installed · ${pw.fuse.used} of ${pw.fuse.budget} used` : `not installed · power ${DECK_FUSE_PWR}`, d.blown ? C.danger : d.fuse ? C.money : C.mid);
     tick(1, d.blown ? 'a rival breached your deck and blew it. mk IV is dark until you replace it.' : d.fuse ? 'mk IV is lit. a boss that breaches your deck goes for it (the TEST shows it).' : 'its own power for the bottom board: SUDO and BOSS chips run on it, not the cell. a SYSOP post, after mk III.');
-    if (!d.fuse) btns([[`[ INSTALL · ${deckCost('fuse')} REP ]`, C.rep, 'dkinst', deckFuseIn]]);
+    if (!d.fuse) btns([[deckRepText('INSTALL', 'fuse'), deckRepCol('fuse'), 'dkinst', deckFuseIn]]);   // (have/cost, like every REP button: Greg, 2026-11-29)
     else if (!d.blown && !d.real) btns([['[ TEST: BREACH ]', C.danger, 'dkbreach', () => { d.blown = true; Sound.deny(); deckSay('BREACH: a rival blew your fuse.', C.danger); d.tick = { text: 'FUSE BLOWN. mk IV dark.', t: performance.now() }; }]]);
-    else if (d.blown) btns([['[ REPLACE · 100 REP ]', C.rep, 'dkrepl', () => deckBuy(null, 100, () => { d.blown = false; Sound.buy(); deckSay('new fuse. mk IV lit again.'); })]]);
+    else if (d.blown) btns([[`[ REPLACE · ${DECK.rep}/${DECK_REPLACE} REP ]`, DECK.rep >= DECK_REPLACE ? C.rep : C.mid, 'dkrepl', () => deckBuy(null, DECK_REPLACE, () => { d.blown = false; Sound.buy(); deckSay('new fuse. mk IV lit again.'); })]]);
   } else if (id === 'readout') {
     head('READOUT', `cell: ${pw.left} left · ${pw.used} of ${pw.budget} used`, C.money);
     tick(1, 'the cell in PSU powers mk II and III; the FUSE powers mk IV. each chip costs 0-3, shown on its socket. the oldest chips get power first.');
@@ -1022,7 +1022,7 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
     const m = id === 'hdr3' ? 3 : 4;
     head(`EXPANSION · mk ${deckMk(m)}`, deckOpen(m) ? 'plugged in' : 'empty', deckOpen(m) ? C.money : C.mid);
     tick(1, m === 3 ? 'the mk III upgrade plugs in here: the CPU, 600 REP (ELITE).' : 'the mk IV upgrade plugs in here. it needs the FUSE for power.');
-    if (m === 3 && d.mk < 3) btns([['[ mk III · ' + deckCost('deck3') + ' REP ]', C.rep, 'dkmk3', deckUpgrade3]]);
+    if (m === 3 && d.mk < 3) btns([[deckRepText('mk III', 'deck3'), deckRepCol('deck3'), 'dkmk3', deckUpgrade3]]);
   }
 }
 // The upgrades are THE BOARD's posts (engine/save.js LEGACY: DECK mk III, THE FUSE): the real deck buys them there
@@ -1034,6 +1034,7 @@ const deckCost = key => { const u = typeof LEGACY !== 'undefined' && LEGACY.find
 const deckPostOpen = key => postOpen(LEGACY.find(p => p.key === key));
 const deckRepText = (what, key) => `[ ${what} · ${DECK.rep}/${deckCost(key)} REP ]`;
 const deckRepCol = key => DECK.rep >= deckCost(key) ? C.rep : C.mid;
+const DECK_REPLACE = 100;   // a new fuse after a breach blew it (not a post: REP only)
 function deckBuy(key, cost, done) {
   const d = DECK;
   if (d.real && key) {

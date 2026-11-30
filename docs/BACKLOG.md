@@ -142,8 +142,14 @@ The ideas as they came:
 - [x] **The UPLINK: say when you carry chips you don't own** (Greg, meat notes 2026-11-29), so there's a reason to cash out.
   Just a line of text, not a popup. Done v16.09: "cash out: +2 chips for your deck." under the EARN box (engine/deck.js
   deckNewChips: new ones, each once; LOST LOOT's count).
-- **The map's node card** (Greg, meat notes 2026-11-22): once the WORKBENCH and the CHIP DEALER are unlocked, say so
-  when you highlight a safehouse or a DATA CACHE (engine/mapview.js nodeInfo): "a WORKBENCH", "then the CHIP DEALER".
+- [x] **The map's node card** (Greg, meat notes 2026-11-22, again 2026-11-29; done 2026-11-29, v16.11): once the
+  WORKBENCH and the CHIP DEALER are unlocked, say so when you highlight a safehouse or a DATA CACHE (engine/mapview.js
+  nodeInfo): "heal 2, a mod, the WORKBENCH.", "loot, a mod, then the CHIP DEALER."
+- **Sub-tabs: slide between them, and arrow keys** (Greg, meat notes 2026-11-29). On a list with sub-tabs (THE BOARD's
+  REP page, the BOOK, SHRED, the LOCKER), switching slides the content left or right. And the sub-tabs aren't in the
+  keyboard's arrow-around yet (engine/keyboard.js): they should be.
+- **A list of all your deck's bonuses** (Greg, meat notes 2026-11-29: "might be interesting"). Every chip, crew jack and
+  post that's doing something, in one place. Maybe a page on the deck's CPU, or THE SHELL's `deck` command.
 - **Decided (Greg, 2026-11-21), built v15.32:** keep `[< TITLE]`; LEAVE is `[LEAVE >]`. Both brighter, the arrow nudges
   its way now and then and a shimmer slides across (engine/scene.js wayOutBtn). The market's BUY / SELL are regular tabs.
 - **Lists with an info box:** standardize above or below. FEATS shows it above, REP below (REP also has its buy area;

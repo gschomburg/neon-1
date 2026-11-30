@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.10']);
+NEON_FILES.push(['engine/bench.js', 'v16.11']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -448,7 +448,7 @@ function benchTeach(got, learned) {
   const bs = benchSave();
   if (got && got.some(isBlank) && !bs.blankSeen) { bs.blankSeen = true; persist(); queueCall('pops', ["that's a BLANK. an empty chip.",
     "at a workbench it goes in the little slot after the letters. then spell a chip's code: two letters and a digit, like CD2.",
-    "it builds that chip, straight into your deck. you can make any chip you've seen."]); }
+    "it builds that chip right into your deck. no cash out: it's built at home. any chip you've seen, you can make."]); }   // (Greg, 2026-11-29: he read "straight into your deck" as the BLANK; it's the chip you build)
   if (learned && !bs.bpSeen) { bs.bpSeen = true; persist(); queueCall('pops', ['you took it apart, so now you know how it goes together. a blueprint.',
     'exotics need one to build. shred one and you learn it. look it up in the BOOK.']); }
 }
@@ -960,7 +960,7 @@ function benchBookLines(T, B, X, lines) {
   const code = codes[b.bkSel], rc = R[code], v = recipeView(rc), seen = !!save.seen[rc.key] && recipeKnown(rc), lock = recipeLocked(rc), miss = benchMissing(code);
   if (seen) {
     X(rc.kind === 'mod' ? { badge: rc.key, badgeTier: 0 } : { gearHead: rc.key, gearTier: 0, text: v.name });
-    T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind}`, C.mid);
+    T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29)
     T((rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '').slice(0, L.wc), C.text);   // (a chip: its short text; the belt tip is long)
   } else { T('???', C.dim); T('not found yet.', C.mid); T(rc.kind === 'chip' ? 'see one to log it.' : 'own one to log it. or spell it.', C.dim); }
   X({ h: 3, draw: (ctx, y) => {
@@ -980,8 +980,9 @@ function benchBookLines(T, B, X, lines) {
   const rows = Math.max(6, L.hc - 1 - 6 - 11 - 1 - (rq ? 1 : 0));
   const items = codes.map((c, i) => {
     const r = R[c], s = !!save.seen[r.key] && recipeKnown(r), vv = recipeView(r), mm = benchMissing(c), lk = recipeLocked(r);
-    return s ? { list: true, id: 'bk' + i, sel: i === b.bkSel, onTap: () => pick(i), name: vv.name, faded: !!mm || lk,
-      right: (pins.includes(c) ? '* ' : '') + (lk ? 'blueprint' : mm ? 'need ' + missText(mm) : 'ready'), rightCol: lk ? C.dangerDim : mm ? BENCH_MISS.fg : C.accent,
+    const own = r.kind === 'chip' && deckHave(r.chip);   // (a chip your deck has: OWNED, like the belt and the CHIP DEALER. Greg, 2026-11-29)
+    return s ? { list: true, id: 'bk' + i, sel: i === b.bkSel, onTap: () => pick(i), name: vv.name, faded: !!mm || lk || own,
+      right: (pins.includes(c) ? '* ' : '') + (own ? 'OWNED' : lk ? 'blueprint' : mm ? 'need ' + missText(mm) : 'ready'), rightCol: own ? C.mid : lk ? C.dangerDim : mm ? BENCH_MISS.fg : C.accent,
       ...(r.kind === 'mod' ? { badge: r.key, badgeTier: 0 } : { gear: r.key, gearTier: 0 }) }
       : { list: true, id: 'bk' + i, sel: i === b.bkSel, onTap: () => pick(i), name: '???', faded: true, right: 'not found', rightCol: C.dim };
   });
