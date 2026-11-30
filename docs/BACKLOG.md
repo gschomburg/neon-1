@@ -62,6 +62,9 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    - THE CPU lists THE ARCHIVE (and the gear chip) beside STRAY and LOST LOOT, once you own it, slotted or not. If it
      isn't slotted, it says so. PICK there opens the same popup.
    - The pick stays when you take the chip out (save.archive does that today; the gear chip needs the same).
+   - **Idea (Greg, 2026-11-30):** GEARBOX could let you pick a higher tier of a gear (FRAG's rare version...), and the
+     stack would follow that tier's rarity, so a stronger pick comes with fewer. MODBOX stays at the base tier (a mod has
+     no charges to balance it). Not built: GEARBOX gives the base tier today.
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI).
