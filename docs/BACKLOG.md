@@ -76,7 +76,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
     switch the sub-tab.
 - **The FEAT box over the win page:** a solid background of its own (2. REP and THE BOARD, the BUYBACK line).
   **Decided (Greg, 2026-11-30):** he hadn't been bothered by it; feats should wear the feat / REP colors.
-- **THE SHELL on a narrow window:** it ran past the right edge at 400px in a headless shot (REVIEW). Check it.
+- [x] **THE SHELL on a narrow window:** checked 2026-11-30 (v16.33): it sizes to the game's column and fits at the
+  narrowest headless window (504px; headless Chrome won't go narrower). Greg: a glance on your phone.
 - **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
 - **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
   rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
@@ -84,7 +85,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
   letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
   dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
-- **Text that isn't checked for width** (meat notes, 2026-11-30): LIFTED WALLET's line on the bench's gear SHRED
+- [x] Done 2026-11-30 (v16.33): SHRED, THE FENCE, GEARBOX's tip; tests/benchwidth checks the bench's pages. **Text that isn't checked for width** (meat notes, 2026-11-30): LIFTED WALLET's line on the bench's gear SHRED
   page runs too long, and there are probably others. Sweep the bench's pages (and other screens) for lines drawn
   without a width check.
 - **Greg's calls (decided 2026-11-30):** SACRIFICE becomes a big box beside PAY at the UPLINK: yes. The intro's NEWB /

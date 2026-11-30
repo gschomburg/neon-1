@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.32']);
+NEON_FILES.push(['data/chips.js', 'v16.33']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -34,7 +34,7 @@ const DECK_CHIPS = {
   // BOOT: what a run starts with (engine/deck.js deckRunStart)
   PG0: ['PURGE', 'boot', 'common', 0, 'start every run with a PURGE. it comes with your deck. swap it out for something better.', ['PRG', '<x>'], 'start with a PURGE.', { tags: ['you'], noDrop: 1 }],   // (before the deck everyone starts with one: CONFIG.startItems)
   AR1: ['MODBOX', 'boot', 'legendary', 2, "start every run with a mod you've found: tap PICK on this chip's card (or in the CPU). no exotics. (THE BOARD: MODBOX)", ['[M]', 'MBX'], 'start with the mod you picked.', { tags: ['you'], noDrop: 1 }],   // (THE ARCHIVE till v16.19)
-  GB1: ['GEARBOX', 'boot', 'legendary', 2, "start every run with a stack of gear you've found: tap PICK on this chip's card (or in the CPU). 4 of a common, 3 rare, 2 epic, 1 legendary. (THE BOARD: GEARBOX)", ['[G]', 'GBX'], 'start with a stack of the gear you picked.', { tags: ['you'], noDrop: 1 }],   // (Greg, 2026-11-30; engine/deck.js GEARBOX_STACK)
+  GB1: ['GEARBOX', 'boot', 'legendary', 2, "start every run with a stack of gear you've found: tap PICK on this chip's card (or in the CPU). 4 of a common, 3 rare, 2 epic, 1 legendary. (THE BOARD: GEARBOX)", ['[G]', 'GBX'], 'a stack of the gear you picked.', { tags: ['you'], noDrop: 1 }],   // (Greg, 2026-11-30; engine/deck.js GEARBOX_STACK)
   FA1: ['FIRST AID', 'boot', 'common', 1, 'start every run with a PATCH. (THE BOARD: FIRST AID)', ['[+]', 'AID'], 'start with a PATCH.', { tags: ['you'], noDrop: 1 }],
   LS1: ['LUCKY START', 'boot', 'common', 1, 'start every run with a random common gear. (THE BOARD: LUCKY START)', ['7?7', 'LCK'], 'start with a common gear.', { tags: ['you'], noDrop: 1 }],
   TF1: ['TRUST FUND', 'boot', 'common', 1, 'start every run with +60cr.', ['$$$', '+60'], 'start with +60cr.', { tags: ['you'] }],

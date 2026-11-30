@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.32']);
+NEON_FILES.push(['engine/runend.js', 'v16.33']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -285,7 +285,7 @@ function openUplink() {
       right: '-' + Math.round(t.raw * ECON.uplink.pass), rightCol: usePass ? C.money : C.dim });
     // the list gets what the rest of the screen leaves (the rest: ~22 rows)
     const link = chipOn('SR4', run) && benchOpen();   // BENCH LINK (a chip): the WORKBENCH from here
-    const rest = 23 + (leverage() ? 1 : 0) + (t.cut ? 1 : 0) + (questCarryLine() ? 1 : 0) + (canSac() ? 1 : 0) + (link ? 1 : 0);   // (the quest's reminder line, below)
+    const rest = 23 + (leverage() ? 1 : 0) + (t.cut ? 1 : 0) + (questCarryLine() ? 1 : 0) + (link ? 1 : 0);   // (SACRIFICE sits beside PAY: no row of its own)   // (the quest's reminder line, below)
     const rows = Math.max(1, Math.min(items.length, L.hc - 2 - rest));
     if (items.length) scrollArea(X, T, area, items, rows, 'upl');
     else T('no mods to carry.', C.dim);
@@ -302,10 +302,13 @@ function openUplink() {
     const subPush = ok ? `- enter sector ${run.sector + 2} -` : `- need ${short}cr more to move on -`;
     const subCash = run.practice ? '- practice: no REP -' : '- cash out: end the run -';
     const w = Math.max(30, subPush.length + 8, subCash.length + 8);   // the two buttons the same width (drawBox pads 8)
-    X(ok ? { box: true, text: `${sp('PAY')}   ${sp(t.fee + 'cr')}`, sub: subPush, id: 'push', onTap: go, minW: w, col: C.money }
+    // SACRIFICE (a chip): a big box beside PAY, like ENTER | PIER (Greg, 2026-11-30; it was a small button between them).
+    // Side by side the boxes are 16 wide at most: short labels, the amounts on the second line.
+    if (canSac()) X({ boxes: [ok ? { text: sp('PAY'), sub: t.fee + 'cr', id: 'push', onTap: go, col: C.money } : { text: sp('SHORT'), sub: 'need ' + short + 'cr', id: 'push', onTap: go, disabled: true, disCol: C.danger },
+      { text: 'SACRIFICE', sub: zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT',   // (its price, as PAY shows its credits) id: 'sacrifice', onTap: sacrifice, col: C.danger }] });
+    else X(ok ? { box: true, text: `${sp('PAY')}   ${sp(t.fee + 'cr')}`, sub: subPush, id: 'push', onTap: go, minW: w, col: C.money }
       : { box: true, text: `${sp('REMOVE')}   ${sp('MODS')}`, sub: subPush, id: 'push', onTap: go, minW: w, disabled: true, disCol: C.danger });
     if (link) B('[ WORKBENCH ]', 'uplbench', () => { if (st.transitioning) return; st.uplink = null; swapTo(() => openBench({ id: 'uplink' + run.sector, type: 'uplink' }, openUplink)); });
-    if (canSac()) B(`[ SACRIFICE: ${zombie() ? '+' + sacGive() + ' ROT' : '-' + sacGive() + ' INT'}, no fee ]`, 'sacrifice', sacrifice);   // (a chip)
     X({ box: true, text: run.practice ? `${sp('END')}   ${sp('RUN')}` : `${sp('EARN')}   ${sp(repFor(run))}   ${sp('REP')}`, sub: subCash, id: 'cash', onTap: cashOut, minW: w, col: C.rep });
     { const n = deckNewChips(run); if (n) T(`cash out: +${n} chip${n > 1 ? 's' : ''} for your deck.`, C.accent); }   // (new ones: engine/deck.js deckNewChips)
     if (!run.practice) { const k = deathRepShare(run); T(k > 0 ? `dying later keeps ${Math.round(k * 100)}% of your REP.` : 'die later and you bank nothing.', C.dim); }

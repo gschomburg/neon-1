@@ -1,7 +1,7 @@
 // NeoN+1 engine/events.js: the SECTOR EVENT card (what a new sector rolled) and THE FENCE (THIEF's stolen mods,
 // sold back). The events themselves: data/events.js; the roll: engine/map.js addSector.
 'use strict';
-NEON_FILES.push(['engine/events.js', 'v16.32']);
+NEON_FILES.push(['engine/events.js', 'v16.33']);
 
 // ---------------- The SECTOR EVENT card ----------------
 // It comes up over a new sector's map once the climb settles (toMap), and again from the map's sector label.
@@ -164,8 +164,9 @@ function openFence(node) {
       if (row.fc) {
         const why = chipWhyNot(row.fc), ik = deckChipItem(row.fc.key);
         X({ gearHead: ik, gearTier: 0, text: `${DECK_CHIPS[row.fc.key][0]}: RIPPED` });
-        T(DECK_CHIPS[row.fc.key][6] + ' rivals come for it.', C.text);
-        if (why) { T(''); T(why, C.dangerDim); T(''); }
+        const tl = wrapText(DECK_CHIPS[row.fc.key][6] + ' rivals come for it.', 34).slice(0, 2);   // (a long one wraps: SY4's ran to 51; the gap above why gives the room)
+        tl.forEach(l => T(l, C.text));
+        if (why) { if (tl.length < 2) T(''); T(why, C.dangerDim); T(''); }
         else X({ box: true, text: 'B U Y   I T', sub: `${row.fc.price}cr`, id: 'fchip', onTap: buyChip, minW: 18 });
       } else {
         const o = row.o, v = modView(o.key, o.tier), why = whyNot(o);

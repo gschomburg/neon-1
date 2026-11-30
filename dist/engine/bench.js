@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.32']);
+NEON_FILES.push(['engine/bench.js', 'v16.33']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -854,10 +854,11 @@ function benchShredLines(T, B, X) {
   else if (e) {
     const v = shredView(e), code = shredCode(e);
     X(e.kind === 'mod' ? { badge: e.key, badgeTier: e.tier } : { gearHead: e.key, gearTier: e.tier, text: v.name });
-    T(v.tip || v.desc || '', C.text);
+    const txt = wrapText(v.tip || v.desc || '', 34).slice(0, 2);   // (a long one wraps to 2 rows, the blank under SHRED gives the room: LIFTED WALLET ran off, Greg 2026-11-30)
+    txt.forEach(l => T(l, C.text)); if (!txt.length) T('');
     T(benchBound(e) ? (benchBp(shredRecipeCode(e)) ? 'bound to you. it won\'t come apart.' : 'bound to you: a shred learns its blueprint. it stays.') : e.kind === 'mod' ? 'an equipped mod. it goes for good.' : e.kind === 'loot' ? `loot. it sells for ${gearValue(e.key, e.tier)}cr.` : `gear${e.n > 1 ? `, you have ${e.n}` : ''}.`, e.kind === 'mod' ? C.dangerDim : C.mid);
     X({ box: true, text: 'S H R E D', sub: ITEMS[e.key] && ITEMS[e.key].corrupt ? '- ? ? ? -' : `- ${code.split('').join(' ')} + ? -`, id: 'bkshred', onTap: () => benchShred(benchShredShown()[b.shSel]), minW: 22, col: C.danger });
-    T('');
+    if (txt.length < 2) T('');
   } else for (let i = 0; i < 8; i++) T('');
   T(SEP, C.dim);
   T(b.log[b.log.length - 1].replace(/^> /, ''), C.accent);

@@ -7,11 +7,12 @@
 //   4. A first run: NEWB or LEET, under your logo and name (tap them to shuffle). NEWB starts the training, LEET the title.
 // Screens change with the game's wipe. A tap skips ahead.
 'use strict';
-NEON_FILES.push(['engine/intro.js', 'v16.32']);
+NEON_FILES.push(['engine/intro.js', 'v16.33']);
 
-// For now (the user, 2026-10-26, while we work on it): every launch plays all of it, NEWB / LEET too.
-// Later: NEWB / LEET only the first time (save.bootSeen).
-const INTRO_ALWAYS = true;
+// NEWB / LEET only on a fresh save (Greg, 2026-11-30; it played every launch while we worked on it, 2026-10-26): the
+// first time (save.bootSeen), and not on a save that has runs already. ?intro in the URL brings it back, for testing.
+const INTRO_ALWAYS = false;
+const introForced = () => { try { return new URLSearchParams(location.search).has('intro'); } catch (e) { return false; } };
 
 // The music from the title card on (the NEWB / LEET pick too): WATCHPOINT's ON CAMERA, at level 2 (the user's pick).
 // The intro's music (the user, 2026-10-31: TERMINAL VELOCITY, with some adjustments): it fades up on stage 1 (A) at
@@ -118,7 +119,7 @@ const INTRO_T = {
 
 function startIntro() {
   const p = profile(), r = rngFor(String(p.name), 'intro');
-  st.boot = { stage: 'login', t0: performance.now(), first: INTRO_ALWAYS || !save.bootSeen, r,
+  st.boot = { stage: 'login', t0: performance.now(), first: INTRO_ALWAYS || introForced() || (!save.bootSeen && !(save.runs > 0)), r,
     port: 1024 + (hashStr(String(p.name)) >>> 0) % 60000, hops: 2 + Math.floor(r() * 6), where: introSpot(r), said: {} };
   introNetToday(st.boot);
 }

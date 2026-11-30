@@ -1,6 +1,6 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.32']);
+NEON_FILES.push(['engine/codex.js', 'v16.33']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
