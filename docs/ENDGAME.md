@@ -25,7 +25,7 @@ After G0D FINAL STAND, in order:
 
 **REPLAYS** (engine/menus.js): a [REPLAYS] on the title's seed row once you've beaten G0D. POPS's log: your 10 deepest seeds (`save.bestSeeds`, built from your history the first time) and the 5 you played last. Tap one to run it.
 
-Not done: showing the unlocks as already-paid posts on THE BOARD (they're listed on H3AV3N CLEARED).
+Built v16.15: the unlocks show on THE BOARD as private messages from G0D SLAYER, already owned (engine/save.js GIFT_POSTS); H3AV3N CLEARED lists them too.
 
 ## Built v14.44: seed boards (2026-11-05)
 

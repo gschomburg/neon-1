@@ -15,11 +15,9 @@ kept, with their decisions.
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 Each item is described where it already sits below (or in the doc named). Pick a batch and say go. "Greg:" marks an
 item that needs your call first. (The first batch, the small fixes, is done: v16.12.)
-1. **G0D.exe's loose ends** (no calls needed): a game key pauses it too (arrows + Enter on the map); a full belt drops
-   a spare CALL, not a new catch; check it stops cleanly in quest runs (H3AV3N, HAD3S, CERBERUS) (Big features, 3).
-   And check THE BOARD shows the ending's three unlocks as paid posts (4. The end game).
+1. [x] G0D.exe's loose ends: done 2026-11-29 (v16.15, SPEC).
 2. **Copy:** codex hints for the gear reactions (TILT in GRAVITAS, SHAKE in ENTROPY: 1. Gear); HOW TO PLAY's touch-up
-   and keyword colors on its other pages and the codex (Polish); the ad line "you are the product!" (Polish). Greg: the
+   (Polish); the ad line "you are the product!" (Polish). Greg: the
    QUESTS page calls SYSTEM FAILURE step 2 THE DISC, its card MEDIX TECH (REVIEW); RTFM's line, and emotes for more
    hackers (only GG_EZ and HYPE have them) (Enemy and ally hackers).
 3. **The editor's TESTING buttons:** UNLOCK CODEX + FORGET CORPS, G0D.exe's settings and log, RESET LEGACY, FILL GEAR
@@ -46,6 +44,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 - **The FEAT box over the win page:** a solid background of its own (Greg: the REP color?) (2. REP and THE BOARD, the BUYBACK line).
 - **THE SHELL on a narrow window:** it ran past the right edge at 400px in a headless shot (REVIEW). Check it.
 - **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
+- **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
+  rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
 - **ICE EATER's feel:** a crunch, a chomp glyph, X-AXIS tinting the warned row (docs/EXOTICS.md).
 - **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
   tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
@@ -207,14 +207,12 @@ unlocked by REP, and some quests unlock REP.
     - **The quest to get it** (Greg, meat notes 2026-11-22): a cult racing you to bind G0D; DIVINE letters, G0D'S
       EYE, a ritual route, stacked corps. docs/QUESTS.md "The G0D.exe quest: the cult". **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
-    - **After Greg watches it:** a game key pauses it too (arrows + Enter on the map); a full belt drops a spare (the
-      7th CALL) instead of throwing back new catches (a WARP); quest runs untested (H3AV3N's maze, fight and broken
-      UPLINK, HAD3S, CERBERUS's digging: it should stop with "it doesn't know this screen"); workbench building barely
-      tried; tuning (the map scores, what it buys and rerolls, when it taps $ nodes, the 1s think at 1x).
+    - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
+      when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
     - **Its face** is a placeholder eye (data/art/faces.js `g0dexe`): redraw in the ART tab.
 
 ### 4. The end game (details: docs/ENDGAME.md)
-- **The ending's leftovers:** the art (placeholders to redraw); the three unlocks as already-paid posts on THE BOARD.
+- **The ending's leftovers:** the art (placeholders to redraw).
 - **KITCHEN and ZER0** (the terminal's log in the ending) are only art today. Hide a seed or two in there that are
   real special seeds (the gauntlet, below, or fun made-up ones). **Decided (Greg, 2026-11-06):** not now; later.
 - **An end game quest: from a hacking game to a hacker game** (Greg, 2026-11-06: "this and rebuilding god as a ai

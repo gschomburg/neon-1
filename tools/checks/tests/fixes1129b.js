@@ -40,6 +40,11 @@ module.exports = { name: 'fixes1129b', body: `
     check(p1.includes('tell 1/') && p2.includes('tell 2/'), 'the codex: a long tell pages (' + p1.trim() + ' -> ' + p2.trim() + ')');
     leavePanel(); await sleep(300); save.corpStats = JSON.parse(keep); save.seen = JSON.parse(seen0); }
 
+  // the ending's gifts on THE BOARD: the 1UP, REPLAYS, the gold mark, yours (OWNED) once you've beaten G0D, nothing to buy
+  { const was = save.beatG0D; save.beatG0D = false; const before = ['oneup', 'replays', 'goldmark'].map(postLv).join('');
+    save.beatG0D = true; const after = ['oneup', 'replays', 'goldmark'].map(postLv).join(''); save.beatG0D = was;
+    check(before === '000' && after === '111' && LEGACY.filter(u => u.gift).every(u => u.pm === 'g0dslayer' && u.costs[0] === 0), 'the three ending gifts: owned once G0D is beaten (' + before + ' -> ' + after + ')'); }
+
   // the end screen: lots of chips wrap, nothing off the sides
   { const keep = st.run.items.slice();
     st.run.items = ['RF4', 'GR8', 'SD6', 'DM5', 'CD2', 'LW1'].filter(k => ITEMS['chip_' + k]).map(k => ({ key: 'chip_' + k, tier: 0, n: 1 }));

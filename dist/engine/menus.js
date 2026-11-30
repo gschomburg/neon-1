@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.14']);
+NEON_FILES.push(['engine/menus.js', 'v16.15']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -321,7 +321,7 @@ function openBoard(tab) {
       } else if (postNeeds(u)) t(`needs ${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`, C.mid);
       else t(u.costs.length > 1 ? `level ${lv} of ${u.costs.length}` : '', C.mid);
       if (!open) { t(''); t('a private message. not yet.', C.dim); t(''); }
-      else if (max) { t(''); t('owned.', C.accent); t(''); }
+      else if (max) { t(''); t(u.gift ? 'a gift for beating G0D. yours.' : 'owned.', C.accent); t(''); }   // (gift: the ending's, engine/save.js GIFT_POSTS)
       else x({ box: true, text: `B U Y  ${cost} REP`, id: 'buy', onTap: () => buy(u), minW: 20, disabled: (save.rep || 0) < cost || postNeeds(u) });
       t(SEP, C.dim);
     } else if (tab === 'feats') {

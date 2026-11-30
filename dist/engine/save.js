@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.14']);
+NEON_FILES.push(['engine/save.js', 'v16.15']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -154,6 +154,12 @@ const LEGACY = [
   { key: 'jack3', tier: 4, needs: 'deck3', name: 'PARTY LINE', desc: 'a third CREW JACK on your deck: one more of your crew plugged in.', costs: [600] },   // (engine/deck.js deckJackMax)
   { key: 'market2', tier: 4, ladder: 'market', needs: 'market', name: 'LOYALTY CARD II', desc: 'every market is 10% cheaper (was 5%).', costs: [400] },
   // ---- PRIVATE MESSAGES (a feat opens them)
+  // The ending's gifts (docs/ENDGAME.md; Greg's batch, 2026-11-29): beat G0D and they're here, already yours. Nothing to
+  // buy: postLv gives them (GIFT_POSTS). What they do is built elsewhere: the 1UP chip (engine/oneup.js), REPLAYS
+  // (engine/menus.js), the gold mark (engine/leaders.js, the seed boards).
+  { key: 'oneup', pm: 'g0dslayer', gift: true, name: '1UP', desc: "b0y's crash unit, a CRASH chip in your deck: die in a corp and CONTINUE? from its start. it charges every sector.", costs: [0] },
+  { key: 'replays', pm: 'g0dslayer', gift: true, name: 'REPLAYS', desc: "POPS's log: [REPLAYS] on the title's seed row. your 10 deepest seeds and your last 5; tap one to run it.", costs: [0] },
+  { key: 'goldmark', pm: 'g0dslayer', gift: true, name: 'THE GOLD MARK', desc: 'on the seed boards, your rank shows in gold: you beat G0D.', costs: [0] },
   { key: 'bossloot', pm: 'bosshunter', name: 'BOSS LOOT', desc: 'boss gear (FLARE, BEES...) can turn up in black markets.', costs: [180] },
   // SYSOP's post, once FORTY DOLLARS is done (docs/FORTY_DOLLARS.md "REGISTERED"): his old board, read-only. A corp you've
   // breached shows its tell on its card on the map (engine/mapview.js), as its codex entry has it.
@@ -165,7 +171,9 @@ for (const [id, h] of Object.entries(HACKERS)) if (h.side === 'good' && (!h.ques
   ...(h.quest ? [] : [{ key: 'crew_' + id, pm: 'call_' + id, crew: id, name: 'CREW: ' + h.name, desc: h.name + ' joins your crew: their own call gear turns up in markets and loot.', costs: [120] }]),
   { key: 'crew2_' + id, pm: 'call10_' + id, needs: 'crew_' + id, crew: id, name: 'CREW: ' + h.name + ' LVL 2', desc: h.lvl2 || '', costs: [200] });
 // postLv: this post's own level (what it costs next, OWNED). legacyLv: what it does, its whole ladder (HARDENED + II + III).
-const postLv = key => (save.legacy && save.legacy[key]) || 0;
+// the ending's gift posts: yours once you've beaten G0D (LEGACY's gift: true)
+const GIFT_POSTS = { oneup: 1, replays: 1, goldmark: 1 };
+const postLv = key => (save.legacy && save.legacy[key]) || (GIFT_POSTS[key] && save.beatG0D ? 1 : 0);
 const LADDERS = {}; for (const u of LEGACY) if (u.ladder) (LADDERS[u.ladder] = LADDERS[u.ladder] || []).push(u.key);
 const legacyLv = key => postLv(key) + (LADDERS[key] || []).reduce((a, k) => a + postLv(k), 0);
 const boughtOn = t => LEGACY.filter(u => u.tier === t && postLv(u.key) > 0).length;

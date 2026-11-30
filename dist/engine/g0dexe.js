@@ -18,7 +18,7 @@
 // st.g0dxD: the driver's moment to moment state (its cursor off the board, the flight, what it's waiting on)
 // save.g0dx: the dev settings (g0dxCfg)
 'use strict';
-NEON_FILES.push(['engine/g0dexe.js', 'v16.14']);
+NEON_FILES.push(['engine/g0dexe.js', 'v16.15']);
 
 // ---------- settings ----------
 const G0DX_CLICKS = [100, 250, 500, 1000, 9999];
@@ -174,6 +174,24 @@ function g0dxJunkSlot() {
   st.run.items.forEach((s, i) => { if (!isLoot(s.key) && !ITEMS[s.key].quest && !g0dxUses(s.key)) { const v = gearValue(s.key, s.tier); if (v < val) { val = v; best = i; } } });
   return best;
 }
+// A belt full of gear it uses (Greg, 2026-11-08: seven CALLs, and it threw a WARP back): a spare goes instead. A spare
+// is a slot whose kind it holds twice or more (CALLs count as one kind), not the new gear's own kind: the cheapest of
+// the CALLs first (it has plenty), then of the rest. Never G0D.exe itself.
+const g0dxKind = k => k.startsWith('call') ? 'call' : Object.keys(G0DX_GEAR).find(g => G0DX_GEAR[g].includes(k)) || k;
+function g0dxSpareSlot(newKey) {
+  const items = st.run.items, nk = g0dxKind(newKey), n = {};
+  items.forEach(s => { if (g0dxUses(s.key) && s.key !== 'g0dexe') n[g0dxKind(s.key)] = (n[g0dxKind(s.key)] || 0) + 1; });
+  let best = -1, score = Infinity;
+  items.forEach((s, i) => {
+    const kd = g0dxKind(s.key);
+    if (s.key === 'g0dexe' || ITEMS[s.key].quest || isLoot(s.key) || kd === nk || (n[kd] || 0) < 2) return;
+    const v = (kd === 'call' ? 0 : 1e6) + gearValue(s.key, s.tier);
+    if (v < score) { score = v; best = i; }
+  });
+  return best;
+}
+// Room for a new gear it wants: junk first, then a spare (-1: none, it lets this one go)
+const g0dxRoomSlot = newKey => { const j = g0dxJunkSlot(); return j >= 0 ? j : g0dxSpareSlot(newKey); };
 // Money mods (Greg: it keeps these through the UPLINK): their tip or text talks credits, pay or loot
 const g0dxMoneyMod = k => !!MODS[k] && /credit|\bcr\b|\$|\bpay|loot|market|cache|interest/i.test(`${MODS[k].tip || ''} ${MODS[k].desc || ''}`);
 const g0dxLvl = r => (RARITY[r] || {}).lvl || 0;
@@ -368,7 +386,7 @@ function g0dxPanelPlan(D) {
 function g0dxPickReward(opts) {
   const run = st.run;
   const modOk = o => o.kind !== 'gear' && MODS[o.key] && modRoom(o.key) && !clashWith(o.key);
-  const gearOk = o => o.kind === 'gear' && g0dxUses(o.key) && (itemRoom(o.key, o.tier) || g0dxJunkSlot() >= 0);
+  const gearOk = o => o.kind === 'gear' && g0dxUses(o.key) && (itemRoom(o.key, o.tier) || g0dxRoomSlot(o.key) >= 0);
   return opts.find(o => modOk(o) && g0dxMoneyMod(o.key)) || opts.find(o => gearOk(o) && G0DX_GEAR.map.includes(o.key)) || opts.find(gearOk)
     || opts.find(o => modOk(o) && g0dxLvl(modView(o.key).rarity) >= 3) || null;
 }
@@ -378,7 +396,7 @@ function g0dxChoicePlan() {
     const i = ch.options.indexOf(o), name = o.kind === 'gear' ? ITEMS[o.key].name : MODS[o.key].name;
     const why = o.kind === 'gear' ? '' : g0dxMoneyMod(o.key) ? ' (money)' : ' (to sell at the uplink)';
     return { at: g0dxAt(g0dxBtn('opt' + i) || g0dxBtn('take')), say: `takes ${name.toLowerCase()}${why}.`,
-      act: () => { if (o.kind === 'gear' && !itemRoom(o.key, o.tier)) { const j = g0dxJunkSlot(); if (j >= 0) trashItem(j); } ch.take(o); } };
+      act: () => { if (o.kind === 'gear' && !itemRoom(o.key, o.tier)) { const j = g0dxRoomSlot(o.key); if (j >= 0) trashItem(j); } ch.take(o); } };
   }
   const b = g0dxBtn('skip');
   return { at: g0dxAt(b), act: () => ch.take(null), say: ch.options.length ? 'nothing it wants. takes the credits.' : null };
@@ -463,9 +481,9 @@ function g0dxFishHold(f, now) {
 function g0dxFishPlan(now) {
   const f = st.fish, phish = g0dxCfg().phish;
   if (f.card) {   // landed: keep it (PHISH and loot go in the bag); gear it uses with the belt full: junk out first; else back it goes
-    const key = fishKeepKey(f.card.out), tier = f.card.out.tier, junk = g0dxJunkSlot();
+    const key = fishKeepKey(f.card.out), tier = f.card.out.tier, junk = g0dxRoomSlot(key);
     const room = itemRoom(key, tier), make = !room && g0dxUses(key) && junk >= 0;
-    if (room || make) return { at: g0dxAt(g0dxBtn('fkeep')), act: () => { if (!itemRoom(key, tier)) trashItem(g0dxJunkSlot()); fishKeep(); }, say: make ? `makes room for ${ITEMS[key].name.toLowerCase()}.` : null };
+    if (room || make) return { at: g0dxAt(g0dxBtn('fkeep')), act: () => { if (!itemRoom(key, tier)) trashItem(g0dxRoomSlot(key)); fishKeep(); }, say: make ? `makes room for ${ITEMS[key].name.toLowerCase()}.` : null };
     return { at: g0dxAt(g0dxBtn('fback')), act: () => fishThrowBack(), say: `throws back ${ITEMS[key].name.toLowerCase()}.` };
   }
   if (f.reel) return 'wait';   // (g0dxFishHold has the line)

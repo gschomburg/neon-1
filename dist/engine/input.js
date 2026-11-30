@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.14']);
+NEON_FILES.push(['engine/input.js', 'v16.15']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -383,6 +383,12 @@ function gameKey(e) {
   const overlay = st.dev || st.pause;
   if (!overlay) {
     if (st.keyHandler && st.keyHandler(k)) return;
+    // G0D.exe is playing: a game key of yours takes over, like a tap (gameDown). Its own gear's number only pauses it.
+    if (g0dxOn() && st.run && (st.mode === 'play' || st.mode === 'map') && (arrow || k === 'enter' || k === ' ' || /^[1-9]$/.test(e.key))) {
+      const it = /^[1-9]$/.test(e.key) && st.run.items[Number(e.key) - 1];
+      g0dxPause(it && it.key === 'g0dexe' ? 'paused. tap it to go on.' : 'paused: you took over.');
+      if (it && it.key === 'g0dexe') return;
+    }
     if (/^[1-9]$/.test(e.key) && st.run && (st.mode === 'play' || st.mode === 'map')) return useItem(Number(e.key) - 1);
     if (st.mode === 'play' && st.lv) {
       if (st.coin && !st.coin.flipAt) {   // COIN FLIP: left / right picks a side, enter flips
