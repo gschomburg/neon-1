@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.27']);
+NEON_FILES.push(['engine/menus.js', 'v16.28']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -104,7 +104,7 @@ const hkMet = id => statOf('hack:met:' + id) > 0 || statOf('hack:call:' + id) > 
 const featShown = f => (!f.hacker || hkMet(f.hacker)) && (f.group !== 'heaven' || save.heavenSeen || featDone(f.id))   // (H3AV3N's: once you've been)
   && (f.group !== 'snk' || save.snkOpen || statOf('snk:infTrained') > 0 || featDone(f.id));   // (SNEAKERNET's: once you've played EPISODE 1, or it's open)
 const featsShown = () => FEATS.filter(featShown);
-const FEAT_LIST_ROWS = BOARD_BODY - 8;   // FEATS: the count, the list, then 7 lines of detail (its text gets 2 rows: audit 2026-11-23)
+const FEAT_LIST_ROWS = BOARD_BODY - 10;   // FEATS: the count, the list, then 9 lines of detail (its text gets 2 rows: audit 2026-11-23; what it gives 3: 2026-11-30)
 // A progress bar: 10 wide (fewer for small counts).
 function featBar(v, n) { const w = n >= 10 ? 10 : Math.max(1, n), k = Math.min(w, Math.floor(v / n * w)); return '#'.repeat(k) + '-'.repeat(w - k); }
 const featProgText = f => featDone(f.id) ? 'done' : `${featBar(featProgress(f), featNeed(f))} ${featProgress(f)}/${featNeed(f)}`;
@@ -224,6 +224,16 @@ const CP_COLS = 4, CP_W = 7, CP_TAP = { i: -1, t: 0 };
 const cpGridRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 - 1;
 const colorPickRows = () => cpGridRows() + 7;   // the top, a gap, the grid (a row and a gap each), a gap, the name, a gap, DONE, the bottom
 const cpLabel = n => { const t = n.length > CP_W ? n.slice(0, CP_W - 1) + '.' : n, l = Math.floor((CP_W - t.length) / 2); return (' '.repeat(l) + t).padEnd(CP_W); };
+// A feat's color on the FEATS page: 'color:' and the color's swatch, the picker's look (on its colors, moving if it moves)
+function featColorRow(ctx, y, name) {
+  const s = PLAYER_STYLES.find(q => q.name === name); if (!s) return;
+  const lab = 'color: ', text = ' ' + name + ' ', x0 = Math.floor((L.wc - lab.length - text.length) / 2), x = x0 + lab.length;
+  ctx.put(x0, y, lab, C.rep, 'board');
+  ctx.bg(x, y, text.length, s.bg, 1);
+  const from = ctx.cells ? ctx.cells.length : null;
+  ctx.put(x, y, text, s.fg, 'board', true);
+  styleFx(ctx, s, x, y, text, 0, 1, from);
+}
 function drawColorPick(ctx, y0, prof, done) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
@@ -386,7 +396,11 @@ function openBoard(tab) {
       x({ text: f.name, col: featDone(f.id) ? C.rep : C.bright, bold: true });
       { const fl = wrapText(f.text, 34); t(fl[0] || '', C.text); t(fl[1] || '', C.text); }   // (2 rows: some run to 45)
       t(featProgText(f), featDone(f.id) ? C.rep : C.mid);
-      { const g = (f.title ? [`title "${f.title}"`] : []).concat(featColors(f.id).map(n => 'color ' + n)), s = g.join(' · '); t(s ? (s.length <= 28 ? 'gives the ' + s : s) : '', C.rep); }   // (a card color too: data/palettes.js feat)
+      // what it gives, a row each (Greg, 2026-11-30): gives / title: "..." / color: and the color's swatch, moving like
+      // the picker's. Always 3 rows, so the list under it doesn't jump.
+      { const rows = (f.title ? [{ t: `title: "${f.title}"` }] : []).concat(featColors(f.id).map(n => ({ color: n })));
+        t(rows.length ? 'gives' : '', C.mid);
+        for (let k = 0; k < 2; k++) { const r = rows[k]; if (r && r.color) x({ h: 1, draw: (ctx, y) => featColorRow(ctx, y, r.color) }); else t(r ? r.t : '', C.rep); } }
       t(SEP, C.dim);
       const d1 = panel.length;
       const items = lines.map((l, i) => l.hdr
