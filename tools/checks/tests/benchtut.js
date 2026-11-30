@@ -25,7 +25,7 @@ module.exports = { name: 'benchtut', body: `
   for (const p of ['runs', 'board', 'deck', 'bench', 'pier']) { await tap('hsub_' + p); shot('help_' + p); }
   check(HELP_PAGES[HELP_LAST.page].id === 'pier', 'the last sub-tab is remembered');
   st.keyHandler('arrowright'); await sleep(200);
-  check(HELP_PAGES[HELP_LAST.page].id === 'intro', 'right from the last sub-tab wraps to BASICS > INTRO');
+  check(HELP_PAGES[HELP_LAST.page].id === 'runs', 'right in the page from the last sub-tab wraps round its own group (the cursor keys, 2026-11-30)');
 
   // ---- TRAINING: the WORKBENCH one is locked without the post
   save.legacy = save.legacy || {}; save.legacy.bench = 0;

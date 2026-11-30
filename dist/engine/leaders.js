@@ -11,7 +11,7 @@
 // never on TODAY / ALL TIME: memorizing a map shouldn't win those. Other runs go on TODAY / ALL TIME and their seed's
 // board (so a replay has the first run to beat). Every score says if you'd beaten G0D (data.g0d: tracked, not shown).
 'use strict';
-NEON_FILES.push(['engine/leaders.js', 'v16.34']);
+NEON_FILES.push(['engine/leaders.js', 'v16.35']);
 
 const LB_ENDPOINT = 'https://s3iz.com/glx/api/';
 const LB_TABS = [{ key: 'day', label: 'TODAY' }, { key: 'all', label: 'ALL TIME' }, { key: 'seeds', label: 'SEEDS' }];
@@ -241,8 +241,9 @@ function openLeaders() {
       .then(d => { got[name] = d && d.entries ? { state: 'ok', data: front ? lbBestPerSeed(d) : d } : { state: 'err' }; },
             () => { got[name] = { state: 'err' }; });
   };
-  const show = key => { if (st.lbTab === key && !st.lbSeed) return; st.lbTab = key; st.lbSeed = null; st.lbPick = null; Sound.tick(); load(); };
-  const go = d => { const i = LB_TABS.indexOf(tab()); show(LB_TABS[(i + d + LB_TABS.length) % LB_TABS.length].key); };
+  // (the page slides: engine/effects.js tabSlide)
+  const show = (key, d) => { if (st.lbTab === key && !st.lbSeed) return; tabSlide(d || Math.sign(LB_TABS.findIndex(t => t.key === key) - LB_TABS.indexOf(tab())), 'lbt' + tab().key); st.lbTab = key; st.lbSeed = null; st.lbPick = null; Sound.tick(); load(); };
+  const go = d => { const i = LB_TABS.indexOf(tab()); show(LB_TABS[(i + d + LB_TABS.length) % LB_TABS.length].key, d); };
   const openSeed = seed => { st.lbSeed = seed; st.lbPick = null; Sound.ui(); load(); };
   const back = () => { if (seedsTab() && st.lbSeed) { st.lbSeed = null; Sound.tick(); load(); } else swapTo(showTitle); };
   const playSeed = seed => { if (st.transitioning) return; st.seed = seed; st.practice = false; st.seeded = true; startRun(seed, false, { seeded: true }); };

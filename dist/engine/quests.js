@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.34']);
+NEON_FILES.push(['engine/quests.js', 'v16.35']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -794,7 +794,7 @@ function questBoardLines(T, X) {
   const info = QUEST_INFO[id], v = questView(id), at = v.at, step = v.step;
   if (ids.length > 1) {
     const news = ids.some(i => i !== id && save.quests[i].news), k = ids.indexOf(id);
-    const go = d => { st.questTab = ids[(k + d + ids.length) % ids.length]; Sound.tick(); };
+    const go = d => { tabSlide(d, 'qprev'); st.questTab = ids[(k + d + ids.length) % ids.length]; Sound.tick(); };   // (the page slides: engine/effects.js)
     X({ gap: 1, row: [{ text: news ? '[*< ]' : '[ < ]', id: 'qprev', onTap: () => go(-1) }, { text: ` ${info.name} `, col: C.rep, bold: true }, { text: news ? '[ >*]' : '[ > ]', id: 'qnext', onTap: () => go(1) }] });
   } else X({ text: info.name, col: C.rep, bold: true });
   T(`from ${info.from}` + (ids.length > 1 ? `  ·  ${ids.indexOf(id) + 1} of ${ids.length}` : ''), C.mid);

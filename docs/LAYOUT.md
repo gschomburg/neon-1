@@ -149,6 +149,10 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 - **Main tabs:** a row of `[NAME]` buttons, the one you're on lit (`sel`). **Sub-tabs:** `drawSubTabs` (textboard.js), a
   strip across the row, no brackets, the one you're on filled in. Use it for any tabs inside tabs. Budget: each tab is
   its name + 2, plus 1 between tabs, inside 36.
+- **Changing tabs slides the page** (Greg, 2026-11-30): call `tabSlide(dir, anchorId)` (effects.js) before the tab
+  changes. The rows under the anchor (a button on the tab strip) slide `FX_LOOKS.tabslide.dist` cells, the old page
+  scrambling out and the new one decoding in; rows the same on both pages hold still. Skip it where a screen already has
+  its own transition (the bench's main tabs wipe, for the keyboard's rise).
 - **Lists:** `scrollArea(X, T, s, items, rows)` (codex.js): exactly `rows` lines, with `[ ^ ^ ^  more  ^ ^ ^ ]` /
   `[ v v v  more  v v v ]` rows when it doesn't fit; the wheel and swipes scroll it (`st.scroll`). `scrollFollow` keeps
   the picked line in view. A list row: `{ list: true, id, sel, onTap, name, right, rightCol, badge | gear }`.
@@ -211,6 +215,10 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 - **Keys:** arrows move the cursor (`st.kbFocus`) over the buttons, top to bottom; Enter / Space press. In a layer:
   arrows move between nodes, 1-9 use gear. M toggles the music, N mutes the sound effects, ` (backtick) opens THE SHELL. A screen can take
   keys first with `st.keyHandler` (return true when it used one; `.typing = true` to get letters).
+- **Tabs and the keys** (Greg, 2026-11-30): the arrows are a cursor. On a tab row, left / right switch tabs in that row;
+  up from the sub-tabs goes to the main tabs. In the page, up / down move through it, up from its top goes to the
+  sub-tabs, and left / right switch the sub-tab. A tabbed screen's `st.keyHandler` hands its arrows to `tabKeys`
+  (textboard.js): HOW TO PLAY, THE CODEX, THE BOARD.
 - The hover look is the same everywhere: the button keeps its color, a background highlight goes under it, and the
   keyboard cursor adds a `>` to its left.
 - Give the way out the id `back` so the keys land on it.

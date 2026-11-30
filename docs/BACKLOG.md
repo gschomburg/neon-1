@@ -67,7 +67,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      no charges to balance it). Not built: GEARBOX gives the base tier today.
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
-- **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI). **Decided (Greg, 2026-11-30):**
+- [x] Done 2026-11-30 (v16.35): HOW TO PLAY, THE CODEX, THE BOARD, the bench's sub-tabs, the market, QUESTS, the leaderboard (the bench's main tabs keep their wipe). **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI). **Decided (Greg, 2026-11-30):**
   - The slide: the content under the tabs slides about 10 cells left or right while its text scrambles, and the next
     page slides in and decrypts: like the big screen wipe, sideways, without so much of its pattern. Most tabs get it;
     skip any where it causes trouble.

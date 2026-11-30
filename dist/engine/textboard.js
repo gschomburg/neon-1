@@ -1,7 +1,7 @@
 // NeoN+1 engine/textboard.js: centered text screens (buildTextBoard), the big box button (drawBox), text fields
 // (Field, drawField), info tile rows and offer pops. Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/textboard.js', 'v16.34']);
+NEON_FILES.push(['engine/textboard.js', 'v16.35']);
 
 // Big boxed primary button. 3 rows, or 4 with a subtitle.
 function drawBox(ctx, y, ln) {
@@ -130,6 +130,37 @@ function drawSubTabs(ctx, y, items, gap = 1) {
     ctx.addHit(x, y, s.length, 1, { kind: 'btn', id: t.id, onTap: t.onTap });
     x += s.length + gap;
   }
+}
+// The arrow keys over a tabbed screen, as a cursor (Greg, the UI pass 2026-11-30). On a tab row, left / right switch tabs
+// in that row (the cursor goes along), up from the sub-tabs goes to the main tabs, down goes back toward the page. In the
+// page, up / down move through it (move(d): false when it can't go further up: then up goes to the sub-tabs, or the main
+// tabs when there are none), and left / right switch the sub-tab (the main tab when there are none).
+// main / sub: { ids: [the tab buttons' ids], on: the index of the one that's on, go(i, d): switch to tab i (d: the way,
+// for the slide) }. sub: null when the screen has none. HOW TO PLAY, THE CODEX, THE BOARD.
+function tabKeys(k, { main, sub, move }) {
+  const f = st.kbFocus, zone = main.ids.includes(f) ? 'main' : sub && sub.ids.includes(f) ? 'sub' : 'body';
+  const focus = id => { st.kbFocus = st.hoverBtn = id; };
+  const step = (row, d) => { const i = (row.on + d + row.ids.length) % row.ids.length; row.go(i, d); return i; };
+  const lr = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0;
+  if (lr) {
+    if (zone === 'main') focus(main.ids[step(main, lr)]);
+    else if (zone === 'sub') focus(sub.ids[step(sub, lr)]);
+    else step(sub || main, lr);
+    return true;
+  }
+  if (k === 'arrowup') {
+    if (zone === 'main') return true;
+    if (zone === 'sub') { focus(main.ids[main.on]); Sound.tick(); return true; }
+    if (!move(-1)) { focus(sub ? sub.ids[sub.on] : main.ids[main.on]); Sound.tick(); }
+    return true;
+  }
+  if (k === 'arrowdown') {
+    if (zone === 'main' && sub) { focus(sub.ids[sub.on]); Sound.tick(); return true; }
+    if (zone !== 'body') { st.kbFocus = st.hoverBtn = null; Sound.tick(); return true; }
+    move(1);
+    return true;
+  }
+  return false;
 }
 function buildTextBoard(ctx, lines, area = null) {
   const { now, put, putC, addHit, bg, cells, collectHits } = ctx;

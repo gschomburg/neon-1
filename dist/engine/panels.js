@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.34']);
+NEON_FILES.push(['engine/panels.js', 'v16.35']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -305,7 +305,7 @@ function openShop(node) {
   // MARKET and credits lines are gone: the header has both). LEAVE (or HEAD FIRST's UPLINK: where it goes, Greg 2026-11-30) is top right in the header.
   // (Greg, 2026-11-21: regular tabs, like THE BOARD's, not the sub-tab strip)
   const tabs = X => X({ gap: 1, row: [['buy', 'BUY'], ['sell', 'SELL']].map(([v, t]) => ({ text: `[${t}]`, id: v + 'v', sel: view === v,
-    onTap: () => { if (view === v) return; view = v; if (v === 'sell') { sellSel = 0; sellArea.top = 0; } Sound.ui(); } })) });
+    onTap: () => { if (view === v) return; tabSlide(v === 'sell' ? 1 : -1, 'buyv'); view = v; if (v === 'sell') { sellSel = 0; sellArea.top = 0; } Sound.ui(); } })) });
   // LEVERAGE's limit and HAGGLE's cut (they sat on the credits line): a line under the tabs, only when there's something to say
   const notes = () => [leverage() ? `limit ${creditFloor()}cr` : '', has('haggle') ? `haggle -${Math.round(tv('haggle', ECON.haggle) * 100)}%` : ''].filter(Boolean).join('  ');
 

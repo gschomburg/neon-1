@@ -1,6 +1,6 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.34']);
+NEON_FILES.push(['engine/effects.js', 'v16.35']);
 
 // ---------------- Effects ----------------
 const parts = [];
@@ -400,6 +400,73 @@ function applyWipe(cells, now) {
     const ending = eOut > outT.travel + LIT_HOLD - 160;
     for (const c of w.lit) out.push(Object.assign({}, c, { ch: ending && Math.random() < 0.6 ? noiseCh() : c.ch, col: C.accent, bold: true }));
   }
+  return out;
+}
+
+// ---------- the tab slide ----------
+// Changing tabs (Greg, the UI pass 2026-11-30): what's under the tab strip slides a few cells sideways (data/fx.js
+// tabslide.dist) while it scrambles away, and the new page slides in from the other side and decodes. The screen wipe
+// turned on its side, without its fill. dir 1: to the next tab (the old page goes left, the new one comes in from the
+// right); -1 the other way. Call it BEFORE the tab changes: it snapshots the screen as it is. anchor: the id of a button
+// on the tab strip; the rows under it slide, down to the board's end (no anchor drawn: the whole board).
+// While it runs, buildScene draws it (applySlide) instead of the board's decode, and its backgrounds slide too
+// (slideBgs). It stops if the screen changes under it (another panel, a wipe).
+function tabSlide(dir, anchor) {
+  if (!dir || reduced() || st.wipe) { st.slide = null; return; }
+  const h = anchor ? hits.find(x => x.id === anchor) : null;
+  const top = h ? h.cr[1] + h.cr[3] : BOARD_Y, bot = fullScreen() ? L.hc - 1 : BOARD_Y + L.gh, inB = c => c.cy >= top && c.cy < bot;   // (a full screen: down to the footer)
+  st.slide = null;
+  const old = buildScene(performance.now(), false, true).filter(inB);   // (raw: no transitions; it sets st.frameBgs to its own)
+  const oldBgs = (st.frameBgs || []).filter(inB);
+  st.slide = { t0: performance.now(), dir: Math.sign(dir), top, bot, old, oldBgs, mode: st.mode, fn: st.panelFn, dxOld: 0, dxNew: 0, pOut: 0, pIn: 0 };
+}
+const slideEase = { in: q => q * q, out: q => 1 - (1 - q) * (1 - q) };
+function applySlide(cells, now) {
+  const s = st.slide, T = FX_LOOKS.tabslide, p = (now - s.t0) / T.ms;
+  if (p >= 1 || st.mode !== s.mode || st.panelFn !== s.fn) {
+    if (st.boardStart >= s.t0 && st.boardStart < s.t0 + 100) st.boardStart = -1e9;   // (the tab's own decode-in: the slide was it)
+    st.slide = null; return cells;
+  }
+  // rows the same on both pages (a rule, the "more" rows, the frame) hold still: found on the first frame, so a line that
+  // moves of its own (a ticker) doesn't flicker in and out of it
+  const rowSig = list => { const m = new Map(); for (const c of [...list].sort((a, b) => a.cx - b.cx)) { const y = Math.round(c.cy); m.set(y, (m.get(y) || '') + c.cx + c.ch + c.col + '|'); } return m; };
+  if (!s.same) { const a = rowSig(s.old), b = rowSig(cells.filter(c => c.cy >= s.top && c.cy < s.bot)); s.same = new Set(); for (let y = s.top; y < s.bot; y++) if ((a.get(y) || '') === (b.get(y) || '')) s.same.add(y); }
+  const inB = c => c.cy >= s.top && c.cy < s.bot && !s.same.has(Math.round(c.cy));
+  const pOut = clamp(p / T.out, 0, 1), pIn = clamp((p - T.lead) / (1 - T.lead), 0, 1);
+  s.pOut = pOut; s.pIn = pIn;
+  s.dxOld = -s.dir * Math.round(T.dist * slideEase.in(pOut));
+  s.dxNew = s.dir * Math.round(T.dist * (1 - slideEase.out(pIn)));
+  const at = new Map(), key = c => Math.round(c.cx) + ',' + Math.round(c.cy), onScreen = x => x >= 0 && x < L.wc;
+  // the old page: drops out a character at a time as it goes, scrambling first
+  if (pOut < 1) for (const c of s.old) {
+    if (!inB(c)) continue;
+    const j = charJitter(c.cx, c.cy, 5), cx = c.cx + s.dxOld;
+    if (j < pOut || !onScreen(cx)) continue;
+    const scr = charJitter(c.cx, c.cy, 6) < pOut * T.scramble * 2;
+    const o = { ch: scr ? noiseCh() : c.ch, cx, cy: c.cy, col: scr ? C.mid : c.col, own: 'wipe', bold: c.bold };
+    at.set(key(o), o);
+  }
+  // the new page: comes in a character at a time, noise first, then itself
+  if (pIn > 0) for (const c of cells) {
+    if (!inB(c)) continue;
+    const j = charJitter(c.cx, c.cy, 7), cx = c.cx + s.dxNew;
+    if (j > pIn * 1.5 || !onScreen(cx)) continue;
+    const clear = charJitter(c.cx, c.cy, 8) < (pIn - (1 - T.scramble)) / T.scramble;
+    const o = clear ? Object.assign({}, c, { cx }) : { ch: noiseCh(), cx, cy: c.cy, col: pIn > 0.6 ? c.col : C.mid, own: 'wipe', bold: c.bold };
+    at.set(key(o), o);
+  }
+  return cells.filter(c => !inB(c)).concat([...at.values()]);
+}
+// The slide's backgrounds: the band's own come off; the old page's slide out with it, the new page's in with it (once
+// its text is mostly there). bgs: the frame's backgrounds; returns the ones to draw.
+function slideBgs(bgs) {
+  const s = st.slide;
+  if (!s) return bgs;
+  const inB = b => b.cy >= s.top && b.cy < s.bot && !(s.same && s.same.has(b.cy));
+  const clip = (b, dx) => { const x0 = Math.max(0, b.cx + dx), x1 = Math.min(L.wc, b.cx + dx + b.w); return x1 > x0 ? Object.assign({}, b, { cx: x0, w: x1 - x0 }) : null; };
+  const out = bgs.filter(b => !inB(b));
+  if (s.pOut < 0.6) for (const b of s.oldBgs) { const o = clip(b, s.dxOld); if (o) out.push(o); }
+  if (s.pIn > 0.5) for (const b of bgs) if (inB(b)) { const o = clip(b, s.dxNew); if (o) out.push(o); }
   return out;
 }
 

@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.34']);
+NEON_FILES.push(['engine/bench.js', 'v16.35']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -113,6 +113,7 @@ const bookKind = () => (st.bench && st.bench.bkKind) || 'gear';
 const bookList = () => bookCodes().filter(c => benchRecipes()[c].kind === bookKind());
 function bookPickKind(k) {
   const b = st.bench; if (!b || b.bkKind === k) return;
+  tabSlide(Math.sign(BOOK_TABS.findIndex(t => t[0] === k) - BOOK_TABS.findIndex(t => t[0] === b.bkKind)), 'bks_' + b.bkKind);   // (the page slides: engine/effects.js)
   b.bkKind = k; b.bkSel = 0; b.bkArea = { top: 0 }; b.bkT = performance.now(); Sound.benchTab();
   const codes = bookList(), R = benchRecipes(), i = codes.findIndex(c => save.seen[R[c].key] && recipeKnown(R[c]));
   if (i > 0) b.bkSel = i;
@@ -407,7 +408,7 @@ function shredKind() {
   return b.shKind;
 }
 const benchShredShown = () => { const k = shredKind(); return benchShredList().filter(e => e.kind === k); };
-function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.benchTab(); }
+function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; tabSlide(Math.sign(SHRED_TABS.findIndex(t => t[0] === k) - SHRED_TABS.findIndex(t => t[0] === b.shKind)), 'shs_' + b.shKind); b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.benchTab(); }
 const shredCode = e => e.kind === 'mod' ? MODS[e.key].short : ITEMS[e.key].corrupt ? '???' : ITEMS[e.key].chip ? (ITEMS[e.key].chip.replace(/[^A-Z0-9]/g, '') || 'CHP') : itemShort(e.key);   // (a chip: its code's letters, not its face)
 // Corrupted software: random components (any letter, I likelier: no recipe uses it), maybe a digit, maybe a *.
 const BENCH_RANDOM = 'ABCDEFGHIIIJKLMNOPQRSTUVWXYZ0';
@@ -614,6 +615,13 @@ function benchRow(ctx, y, code, rarity, name, right, rightCol, id, onTap, faded 
 }
 // Where things land: the LOCKER tab (its middle, row 4) and the [£] over the keyboard.
 const BENCH_TABS = ['build', 'shred', 'book', 'locker'];
+// The LOCKER's sub-tabs, in their order on the strip (LOST: with LOST LOOT). A change slides (engine/effects.js tabSlide).
+const LOCKER_VIEWS = ['take', 'store', 'comps', 'lost'];
+function benchLockerView(v) {
+  const b = st.bench; if (!b || b.lkView === v) return;
+  tabSlide(Math.sign(LOCKER_VIEWS.indexOf(v) - LOCKER_VIEWS.indexOf(b.lkView)), 'lv' + b.lkView);
+  b.lkView = v; b.lkT = performance.now(); Sound.tick();
+}
 function benchTabX(t) { const labs = BENCH_TABS.map(x => `[${x.toUpperCase()}]`), w = labs.join(' ').length; let x = Math.floor((L.wc - w) / 2); for (let i = 0; i < BENCH_TABS.indexOf(t); i++) x += labs[i].length + 1; return x; }
 const benchLockerSpot = () => ({ x: benchTabX('locker') + 4, y: 4 });
 const benchLootRow = () => Math.max(20, Math.floor((benchKbGeom().top - L.oy) / L.chh) - 1);
@@ -639,7 +647,7 @@ function benchLines(T, B, X, lines) {
     });
   } });
   // sub-tabs (engine/textboard.js drawSubTabs): the BOOK's GEAR MODS CHIPS, the LOCKER's TAKE STORE, SHRED's GEAR MODS LOOT (Greg, 2026-11-21)
-  if (b.tab === 'locker') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, [['take', 'TAKE'], ['store', 'STORE'], ['comps', 'COMPS']].concat(lostOn() ? [['lost', 'LOST' + (st.run && (st.run.lost || []).length ? ' ' + st.run.lost.length : '')]] : []).map(([v, t]) => ({ id: 'lv' + v, text: t, on: b.lkView === v, onTap: () => { if (b.lkView !== v) { b.lkView = v; b.lkT = performance.now(); Sound.tick(); } } }))) });
+  if (b.tab === 'locker') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, [['take', 'TAKE'], ['store', 'STORE'], ['comps', 'COMPS']].concat(lostOn() ? [['lost', 'LOST' + (st.run && (st.run.lost || []).length ? ' ' + st.run.lost.length : '')]] : []).map(([v, t]) => ({ id: 'lv' + v, text: t, on: b.lkView === v, onTap: () => benchLockerView(v) }))) });
   else if (b.tab === 'book') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, BOOK_TABS.map(([k, t]) => ({ id: 'bks_' + k, text: t, on: bookKind() === k, onTap: () => bookPickKind(k) }))) });
   else if (b.tab === 'shred') { const all = benchShredList(), on = shredKind(); X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, SHRED_TABS.map(([k, t]) => { const n = all.filter(e => e.kind === k).length; return { id: 'shs_' + k, text: n ? `${t} ${n}` : t, on: on === k, onTap: () => shredPickKind(k) }; })) }); }
   else T('');

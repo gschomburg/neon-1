@@ -1,6 +1,6 @@
 // NeoN+1 engine/screen.js: The canvas, layout, and the game state (st).
 'use strict';
-NEON_FILES.push(['engine/screen.js', 'v16.34']);
+NEON_FILES.push(['engine/screen.js', 'v16.35']);
 
 // ---------------- Canvas & layout ----------------
 const cv = document.getElementById('screen');
@@ -80,6 +80,7 @@ const st = {
   timer: null,
   msg: '', msgCol: '', msgT: 0,
   boardStart: 0,
+  slide: null,   // a tab change sliding (engine/effects.js tabSlide)
   wipe: null,             // board transition in progress
   hideBoard: false, hideAll: false,
   debug: false,           // show the real node (dev menu)

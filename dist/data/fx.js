@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.34']);
+NEON_FILES.push(['data/fx.js', 'v16.35']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -179,6 +179,11 @@ const FX_LOOKS = {
   // up to `linger` ms after the new screen's front passes them, then glitch out. `letters` of the fill and `noise` of
   // the breakdown noise are red `word` letters. They look like G0D'S EYES (its in / out, blink, glitch, color).
   eyewipe: { chance: 0.15, level: 1, count: 6, big: 0.25, linger: 600, letters: 0.05, noise: 0.15, word: 'g0d' },
+  // TAB SLIDE: Changing tabs (engine/effects.js tabSlide): what's under the tab strip slides `dist` cells sideways
+  // over `ms`. The old page goes in the first `out` of it, scrambling (`scramble`: how much of the time a character is
+  // noise) and dropping out a character at a time; the new page starts at `lead` and slides in from the other side,
+  // noise first, then itself. Off with REDUCED effects.
+  tabslide: { ms: 380, dist: 10, out: 0.55, lead: 0.3, scramble: 0.5 },
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },

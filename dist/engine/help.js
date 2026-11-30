@@ -1,6 +1,6 @@
 // NeoN+1 engine/help.js: HOW TO PLAY.
 'use strict';
-NEON_FILES.push(['engine/help.js', 'v16.34']);
+NEON_FILES.push(['engine/help.js', 'v16.35']);
 
 // ---------------- How to play ----------------
 // Two main tabs, each with a strip of sub-tabs under it (drawSubTabs, like THE CODEX's). Greg, 2026-11-23: BASICS
@@ -304,8 +304,13 @@ function buildTrayPage(T, X) {
 function openHelp(want) {
   const wi = HELP_PAGES.findIndex(p => p.id === want);
   let page = wi >= 0 ? wi : clamp(HELP_LAST.page, 0, HELP_PAGES.length - 1), top = 0;   // top: first content line shown (pages scroll when they're too tall)
-  const show = i => { page = HELP_LAST.page = (i + HELP_PAGES.length) % HELP_PAGES.length; top = 0; st.boardStart = performance.now(); Sound.tick(); };
-  const go = d => show(page + d);
+  // (the page slides sideways: under the sub-tabs for one in the same main tab, under the main tabs for another; d: which
+  // way, for the arrow keys' wrap from the last page to the first)
+  const show = (i, d) => {
+    const to = (i + HELP_PAGES.length) % HELP_PAGES.length;
+    tabSlide(to === page ? 0 : d || Math.sign(to - page), helpTabOf(to) === helpTabOf(page) ? 'hsub_' + HELP_PAGES[page].id : 'htab0');
+    page = HELP_LAST.page = to; top = 0; st.boardStart = performance.now(); Sound.tick();
+  };
   const CONTENT_ROWS = 29;   // the content window; every tab uses the same height (screen is full height; the sub-tab strip took a row)
   const rowsOf = ln => ln.box ? (ln.sub ? 4 : 3) : ln.tileInfo ? TILE_H : 1;
 
@@ -395,30 +400,32 @@ function openHelp(want) {
     T('');   // (the way out is top left: [< TITLE]; the training is a button at the top of THE BASICS)
   }, '> manual loaded.', { full: true, top: TO_TITLE });
   st.scroll = scrollBy;   // mouse wheel and swipe
-  // Keys: left/right = every sub-tab in order (into the next main tab at the end, like THE CODEX), 1-2 = the main tabs,
-  // up/down = scroll (when the page scrolls), esc = back.
+  // Keys (the UI pass, Greg 2026-11-30): the arrows are a cursor over the tabs and the page (engine/textboard.js
+  // tabKeys). In the page: up / down scroll (TRAINING: they go through its buttons); past the bottom the cursor goes to
+  // the way out, and up from there comes back. 1-2 = the main tabs, esc = back.
   st.keyHandler = k => {
-    const focusTab = () => { st.kbFocus = st.hoverBtn = 'htab' + helpTabOf(page); };   // cursor follows the active tab
-    if (k === 'arrowleft') { go(-1); focusTab(); return true; }
-    if (k === 'arrowright') { go(1); focusTab(); return true; }
-    if (/^[1-9]$/.test(k) && Number(k) <= HELP_TABS.length) { show(HELP_PAGES.indexOf(HELP_TABS[Number(k) - 1].pages[0])); focusTab(); return true; }
-    // Scrolling pages: up/down scroll; past the bottom the cursor moves to BACK, and up
-    // from BACK resumes scrolling. At the very top, up puts the cursor on the tab.
-    if ((k === 'arrowup' || k === 'arrowdown') && maxTopOf(flatRows(HELP_PAGES[page])) > 0) {
-      const max = maxTopOf(flatRows(HELP_PAGES[page]));
-      const focus = (id) => { st.kbFocus = st.hoverBtn = id; Sound.tick(); };
-      const unfocus = () => { st.kbFocus = st.hoverBtn = null; };
-      if (k === 'arrowdown') {
-        if (st.kbFocus === 'back') return true;
-        if (st.kbFocus && st.kbFocus.startsWith('htab')) unfocus();
-        if (top < max) scrollBy(1); else focus('back');
-      } else {
-        if (st.kbFocus === 'back') { unfocus(); Sound.tick(); return true; }
-        if (top > 0) scrollBy(-1); else focus('htab' + helpTabOf(page));
-      }
-      return true;
-    }
+    if (/^[1-9]$/.test(k) && Number(k) <= HELP_TABS.length) { show(HELP_PAGES.indexOf(HELP_TABS[Number(k) - 1].pages[0])); st.kbFocus = st.hoverBtn = 'htab' + (Number(k) - 1); return true; }
     if (k === 'escape') { swapTo(showTitle); return true; }
-    return false;
+    const ti = helpTabOf(page), group = HELP_TABS[ti].pages;
+    const focus = id => { st.kbFocus = st.hoverBtn = id; Sound.tick(); };
+    const move = d => {
+      if (st.kbFocus === 'back') { if (d < 0) focus(null); return true; }
+      const max = maxTopOf(flatRows(HELP_PAGES[page]));
+      if (max > 0) {
+        if (d > 0) { if (top < max) scrollBy(1); else focus('back'); return true; }
+        if (top > 0) { scrollBy(-1); return true; }
+        return false;
+      }
+      // a page that doesn't scroll: through its buttons (TRAINING's boxes), top to bottom
+      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !/^(htab|hsub_|back$|hup$|hdn$)/.test(id)), i = btns.indexOf(st.kbFocus);
+      if (d > 0) { if (i < btns.length - 1) focus(btns[i + 1]); else focus('back'); return true; }
+      if (i > 0) { focus(btns[i - 1]); return true; }
+      return false;
+    };
+    return tabKeys(k, {
+      main: { ids: HELP_TABS.map((_, i) => 'htab' + i), on: ti, go: (i, d) => show(HELP_PAGES.indexOf(HELP_TABS[i].pages[0]), d) },
+      sub: { ids: group.map(p => 'hsub_' + p.id), on: group.indexOf(HELP_PAGES[page]), go: (i, d) => show(HELP_PAGES.indexOf(group[i]), d) },
+      move,
+    });
   };
 }

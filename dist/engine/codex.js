@@ -1,6 +1,6 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.34']);
+NEON_FILES.push(['engine/codex.js', 'v16.35']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
@@ -138,7 +138,14 @@ function openCodex(want) {
     : tab === 'sectors' ? SECTOR_EVENTS[key.slice(3)].name : tab === 'glyphs' ? GLYPH_BY_KEY[key].name : (tab === 'mods' ? MODS : ITEMS)[key].name;
   // Corps: a short list and a taller details box.
   const rowsFor = () => tab === 'corps' ? CODEX_ROWS - 5 : tab === 'glyphs' ? CODEX_ROWS : CODEX_ROWS - 7;   // details: corps 10 rows, mods / items / chips 12, glyphs 5
-  const setTab = name => { if (name === tab) return; tab = name; sel = 0; top = 0; Sound.tick(); };
+  // (the page slides sideways: under the sub-tabs for one in the same main tab, under the main tabs for another; d: which
+  // way, for the arrow keys' wrap from the last sub-tab to the first)
+  const setTab = (name, d) => {
+    if (name === tab) return;
+    const all = cxTabs().flatMap(t => t[2]), same = main()[2].includes(name);
+    tabSlide(d || Math.sign(all.indexOf(name) - all.indexOf(tab)), same ? 'cxs_' + tab : 'tab_' + main()[0]);
+    tab = name; sel = 0; top = 0; Sound.tick();
+  };
   const scrollBy = d => { const n = entries().length; const t = nextTop(top, d, maxTop(n, rowsFor())); if (t !== top) { top = t; Sound.tick(); } };
   // Keep the selected entry inside the list window.
   const follow = () => {
@@ -324,28 +331,25 @@ function openCodex(want) {
     lines.push(...lines.splice(d0, d1 - d0));   // (the details, under the list)
   }, '> codex open.', { full: true, top: TO_TITLE });
 
-  // Keys: left/right = sub-tabs, up/down = move through the list, esc = back.
+  // Keys (the UI pass, Greg 2026-11-30): the arrows are a cursor over the tabs and the list (engine/textboard.js
+  // tabKeys). In the list: up / down move through it; up from its first entry goes to the sub-tabs, past its last the
+  // cursor goes to the way out (and up from there comes back). esc = back.
   st.keyHandler = k => {
-    if (k === 'arrowleft' || k === 'arrowright') {
-      // every sub-tab in order, into the next main tab at the end (Greg, 2026-11-21)
-      const all = cxTabs().flatMap(t => t[2]), i = all.indexOf(tab);
-      setTab(all[(i + (k === 'arrowright' ? 1 : all.length - 1)) % all.length]);
-      st.kbFocus = st.hoverBtn = 'tab_' + main()[0];   // cursor follows the active tab
-      return true;
-    }
-    if (k === 'arrowup' || k === 'arrowdown') {
-      // Past the last entry the cursor moves to BACK; up from BACK returns to the list.
-      const n = entries().length;
-      if (k === 'arrowdown' && st.kbFocus === 'back') return true;
-      if (k === 'arrowup' && st.kbFocus === 'back') { st.kbFocus = st.hoverBtn = null; Sound.tick(); return true; }
-      if (k === 'arrowdown' && sel >= n - 1) { st.kbFocus = st.hoverBtn = 'back'; Sound.tick(); return true; }
-      sel = clamp(sel + (k === 'arrowdown' ? 1 : -1), 0, n - 1);
-      follow();
-      Sound.tick();
-      return true;
-    }
     if (k === 'escape') { swapTo(showTitle); return true; }
-    return false;
+    const m = main(), subsOf = m[2];
+    const move = d => {
+      const n = entries().length;
+      if (st.kbFocus === 'back') { if (d < 0) { st.kbFocus = st.hoverBtn = null; Sound.tick(); } return true; }
+      if (d > 0 && sel >= n - 1) { st.kbFocus = st.hoverBtn = 'back'; Sound.tick(); return true; }
+      if (d < 0 && sel <= 0) return false;
+      sel = clamp(sel + d, 0, n - 1); follow(); Sound.tick();
+      return true;
+    };
+    return tabKeys(k, {
+      main: { ids: tabs.map(t => 'tab_' + t[0]), on: tabs.indexOf(m), go: (i, d) => setTab(tabs[i][2][0], d) },
+      sub: { ids: subsOf.map(s => 'cxs_' + s), on: subsOf.indexOf(tab), go: (i, d) => setTab(subsOf[i], d) },
+      move,
+    });
   };
   st.scroll = scrollBy;   // mouse wheel and swipe
 }

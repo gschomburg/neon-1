@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.34']);
+NEON_FILES.push(['engine/menus.js', 'v16.35']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -289,7 +289,7 @@ function openBoard(tab) {
   const repFirst = () => { const ls = repLines(repSub), i = ls.findIndex(l => l.post && postUnseen(l.post.key)); return i >= 0 ? i : ls.findIndex(l => l.post); };
   let repSel = repFirst(), repTick = {};
   scrollFollow(repS, repSel, repLines(repSub).length, REP_LIST_ROWS);
-  const setRepSub = k => { if (k === repSub) return; repSub = k; repS.top = 0; repSel = repFirst(); scrollFollow(repS, repSel, repLines(repSub).length, REP_LIST_ROWS); Sound.tick(); };
+  const setRepSub = (k, d) => { if (k === repSub) return; tabSlide(d || Math.sign(REP_SUBS.findIndex(s => s[0] === k) - REP_SUBS.findIndex(s => s[0] === repSub)), 'rps_' + repSub); repSub = k; repS.top = 0; repSel = repFirst(); scrollFollow(repS, repSel, repLines(repSub).length, REP_LIST_ROWS); Sound.tick(); };
   // FEATS starts on the first new one (or the first feat)
   let featSel = (() => { const ls = featLines(), i = ls.findIndex(l => l.f && featUnseen(l.f.id)); return i >= 0 ? i : ls.findIndex(l => l.f); })();
   scrollFollow(featS, featSel, featLines().length, FEAT_LIST_ROWS);
@@ -299,7 +299,7 @@ function openBoard(tab) {
     feat: id => { const ls = featLines(), i = ls.findIndex(l => l.f && l.f.id === id); if (i < 0) return; featSel = i; scrollFollow(featS, featSel, ls.length, FEAT_LIST_ROWS); setTab('feats'); },
     post: key => { const u = LEGACY.find(p => p.key === key); if (!u) return; repSub = u.tier; repS.top = 0; const ls = repLines(repSub), i = ls.findIndex(l => l.post && l.post.key === key); repSel = i >= 0 ? i : repFirst(); scrollFollow(repS, repSel, ls.length, REP_LIST_ROWS); setTab('rep'); },
   };
-  const setTab = k => { if (k === tab) return; if (tab === 'you') boardFixLogo(); tab = k; colorPick = false; Sound.tick(); if (k === 'you') seeTitles(); };
+  const setTab = (k, d) => { if (k === tab) return; if (tab === 'you') boardFixLogo(); tabSlide(d || Math.sign(BOARD_TABS.findIndex(b => b[0] === k) - BOARD_TABS.findIndex(b => b[0] === tab)), 'tbf'); tab = k; colorPick = false; Sound.tick(); if (k === 'you') seeTitles(); };
   if (tab === 'you') seeTitles();
   const back = () => { boardFixLogo(); swapTo(showTitle); };
   const buy = u => {   // (engine/save.js buyPost)
@@ -433,29 +433,33 @@ function openBoard(tab) {
   st.keyHandler = k => {
     if (k === 'escape' && colorPick) { colorPick = false; Sound.tick(); return true; }   // (the color picker first)
     if (k === 'escape') { back(); return true; }
-    if (k === 'arrowleft' || k === 'arrowright') {
-      const i = BOARD_TABS.findIndex(b => b[0] === tab), nx = BOARD_TABS[(i + (k === 'arrowright' ? 1 : BOARD_TABS.length - 1)) % BOARD_TABS.length];
-      setTab(nx[0]); st.kbFocus = st.hoverBtn = nx[2];
-      return true;
-    }
-    if (k === 'arrowup' || k === 'arrowdown') {
-      const d = k === 'arrowdown' ? 1 : -1;
-      if (tab === 'rep') {
-        const lines = repLines(repSub), picks = lines.map((l, i) => l.post ? i : -1).filter(i => i >= 0), j = picks.indexOf(repSel);
-        if (!picks.length) return true;
-        repSel = picks[clamp(j + d, 0, picks.length - 1)];
-        scrollFollow(repS, repSel, lines.length, REP_LIST_ROWS); Sound.tick();
+    // The arrows (the UI pass, Greg 2026-11-30): a cursor over the tabs and the list (engine/textboard.js tabKeys). REP's
+    // levels are its sub-tabs. In a list, up / down move through it, and up from its first entry goes to the tabs.
+    // YOU, CREW and QUESTS: up / down go through their buttons the usual way, up from the first goes to the tabs.
+    const move = d => {
+      const list = (lines, isPick, selNow, setSel, area, rows) => {
+        const picks = lines.map((l, i) => isPick(l) ? i : -1).filter(i => i >= 0), j = picks.indexOf(selNow);
+        if (!picks.length) return d > 0;
+        if (d < 0 && j <= 0) return false;
+        const nx = picks[clamp(j + d, 0, picks.length - 1)]; setSel(nx);
+        scrollFollow(area, nx, lines.length, rows); Sound.tick();
         return true;
-      }
-      if (tab === 'feats') {
-        const lines = featLines(), picks = lines.map((l, i) => l.f ? i : -1).filter(i => i >= 0), j = picks.indexOf(featSel);
-        featSel = picks[clamp(j + d, 0, picks.length - 1)];
-        scrollFollow(featS, featSel, lines.length, FEAT_LIST_ROWS); Sound.tick();
-        return true;
-      }
-      if (tab === 'crew') { if (st.scroll) st.scroll(d); return true; }
-    }
-    return false;
+      };
+      if (tab === 'rep') return list(repLines(repSub), l => l.post, repSel, v => { repSel = v; }, repS, REP_LIST_ROWS);
+      if (tab === 'feats') return list(featLines(), l => l.f, featSel, v => { featSel = v; }, featS, FEAT_LIST_ROWS);
+      // the others: their buttons, top to bottom (not the tabs, the way out or DECK)
+      const tabIds = BOARD_TABS.map(b => b[2]).concat(['tbd', 'back']);
+      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !tabIds.includes(id) && !/^rps_/.test(id)), i = btns.indexOf(st.kbFocus);
+      if (d > 0) { if (i < btns.length - 1) { st.kbFocus = st.hoverBtn = btns[i + 1]; Sound.tick(); } return true; }
+      if (i > 0) { st.kbFocus = st.hoverBtn = btns[i - 1]; Sound.tick(); return true; }
+      return false;
+    };
+    const ri = REP_SUBS.findIndex(s => s[0] === repSub);
+    return tabKeys(k, {
+      main: { ids: BOARD_TABS.map(b => b[2]), on: BOARD_TABS.findIndex(b => b[0] === tab), go: (i, d) => setTab(BOARD_TABS[i][0], d) },
+      sub: tab === 'rep' ? { ids: REP_SUBS.map(s => 'rps_' + s[0]), on: ri, go: (i, d) => setRepSub(REP_SUBS[i][0], d) } : null,
+      move,
+    });
   };
 }
 
