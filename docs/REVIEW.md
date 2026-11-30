@@ -39,7 +39,7 @@ runs (batch 4).
 - [ ] **CREW JACKS** (v15.47): 1 power each (2 at LVL 2), boons every run. b0y every layer at LVL 2 is strong. Is PARTY
   LINE (a 3rd jack, SYSOP 600) worth it?
 - [ ] **Your GLYPH** (v15.48): about 1 layer in 5 in plain corps. Prices 300 / 300 / 500.
-- [ ] **THE BOARD's prices** (v15.36-v15.44, all guesses): LOYALTY CARD 200/400, THE ARCHIVE 800, CHROMATOPHORE 500,
+- [ ] **THE BOARD's prices** (v15.36-v15.44, all guesses): LOYALTY CARD 200/400, MODBOX (was THE ARCHIVE) 800, GEARBOX 600 (v16.19), CHROMATOPHORE 500,
   CODEX 250, RELIC 800, POWER TAP 300/600, SURGE 250/500, BAIT SHOP 150, CLOUT 1000, DEEP WATER 400, DEVELOPER 1500,
   CHIP DEALER 300/600, SACRIFICE 300, +1 LAYER 500, BIG LOCKER 200, LAST WILL 80 and up.
 - [ ] **ADWARE and SPORE CELL** (v15.46, still BETA: try them on the dev deck). They need a way to drop (BACKLOG).

@@ -50,7 +50,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    - The GOAT: no toggle for now. It eats your stuff, so it should be easy to see.
    - So the bar holds at most 3: the one you picked, the COMPANION's and the GOAT. The keep apart and nap together code
      stays for those.
-11. **THE ARCHIVE's picker, and a chip for gear** (meat notes, 2026-11-30):
+11. [x] **THE ARCHIVE's picker, and a chip for gear** (meat notes, 2026-11-30): done 2026-11-30 (v16.19). **Decided
+   (Greg, 2026-11-30):** THE ARCHIVE is renamed MODBOX, the gear chip is GEARBOX (tier 4, 600 REP), stacks 4 / 3 / 2 / 1.
    - A second boot chip like THE ARCHIVE, for gear: every run starts with a stack of the gear you picked. Its name should
      match THE ARCHIVE (Greg said GEARBOX "or something"; ideas: THE VAULT, THE STOCKROOM, THE DEPOT). Greg asked if
      it's THE ARCHIVE's LVL II: he settled on two chips. Its post on THE BOARD: Greg, which tier and price?

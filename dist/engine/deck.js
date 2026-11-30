@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.18']);
+NEON_FILES.push(['engine/deck.js', 'v16.19']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -67,14 +67,35 @@ const DECK_POSTS = ['HARDENED', 'SEED MONEY', 'GEAR SLOT', 'RESTOCK', 'SECOND WI
 // BOARD posts you can set for a run (THE BOARD's LEGACY keys, engine/save.js: their names and text come from there).
 // Only the ones with a real choice (Greg, 2026-11-15): STARTER POOL changes what the starter perk offers, STRAY is a pet
 // you might not want along, NEMESIS picks a corp (it cycles, or none). Posts that only help (TELL LIGHT, LUCKY START)
-// are just on. NEMESIS picks a corp ([<] CORP [>]: the PICKERS). (THE ARCHIVE was one too, v15.36-v15.37: it's a chip now.)
+// are just on. NEMESIS picks a corp ([<] CORP [>]: the PICKERS). (THE ARCHIVE was one too, v15.36-v15.37: it's a chip now, MODBOX.)
 // LOST LOOT's is KEEP / SHRED, not on / off (DECK_SWITCH_TEXT).
 const DECK_SWITCHES = ['starter', 'stray', 'nemesis', 'lostloot'];
 const DECK_SWITCH_TEXT = { lostloot: ['[keep]', '[shred]'] };
 const DECK_PICKERS = ['nemesis'];
-// THE ARCHIVE's mods (its chip, AR1): any you've found (seen), but no exotics, quest mods or hidden ones (deckRunStart)
+// MODBOX's mods (its chip, AR1; it was THE ARCHIVE till v16.19): any you've found (seen), but no exotics, quest mods
+// or hidden ones (deckRunStart)
 const archivePool = () => modsFound('minor', 'gen', 'corp').filter(k => save.seen[k] && !MODS[k].quest && !MODS[k].hidden)
   .sort((a, b) => MODS[a].name.localeCompare(MODS[b].name));
+// GEARBOX (its chip, GB1; Greg, 2026-11-30): a stack of a gear you've found, every run. Gear a market could sell (no
+// loot, quest gear, chips or corrupted software), no exotics. The stack by its rarity (Greg: 4 / 3 / 2 / 1).
+const GEARBOX_STACK = { scrap: 4, common: 4, rare: 3, epic: 2, legendary: 1 };
+const gearboxN = k => GEARBOX_STACK[ITEMS[k].rarity] || 1;
+const gearboxPool = () => shopGear().filter(k => save.seen[k] && !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic')
+  .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+// The box chips (the picker popup, engine/deck_screen.js deckBoxPicker): what each one picks from, and its pick. The
+// dev deck picks from everything.
+const DECK_BOXES = { mod: { chip: 'AR1', post: 'archive', field: 'archive', name: 'MODBOX' }, gear: { chip: 'GB1', post: 'gearbox', field: 'gearbox', name: 'GEARBOX' } };
+const deckBoxDef = kind => kind === 'mod' ? MODS : ITEMS;
+function deckBoxPool(kind) {
+  const def = deckBoxDef(kind), real = !DECK || DECK.real;
+  const ks = kind === 'mod' ? (real ? archivePool() : modsFound('minor', 'gen', 'corp')) : (real ? gearboxPool() : Object.keys(ITEMS).filter(k => shopGear().includes(k) && !ITEMS[k].chip && !ITEMS[k].corrupt));
+  return ks.slice().sort((a, b) => RARITY_ORDER.indexOf(def[a].rarity) - RARITY_ORDER.indexOf(def[b].rarity) || def[a].name.localeCompare(def[b].name));
+}
+function deckBoxSet(kind, key) {
+  const d = DECK, b = DECK_BOXES[kind];
+  d[b.field] = key || null;
+  if (d.real) { save[b.field] = key || null; persist(); }
+}
 const deckPost = k => (typeof LEGACY !== 'undefined' && LEGACY.find(u => u.key === k)) || { name: k.toUpperCase(), desc: '' };
 const deckCorps = () => [null].concat(Object.keys(CORPS).sort((a, b) => CORPS[a].name.localeCompare(CORPS[b].name)));
 // CREW JACKS (mk III; Greg, 2026-11-22): no chips. Plug in crew you've hired (THE BOARD's CREW posts) and their boon is
@@ -339,7 +360,8 @@ function deckRunStart(run, opts = {}) {
   if (chipOn('RG6', run)) { mods(['pickpocket']); give('split', 1); give('shake', 1); }   // ROGUE
   if (chipOn('KN8', run)) { mods(['burner']); give('wall', 2); give('frag', 1); }   // KNIGHT
   if (chipOn('CL3', run)) { mods(['failsafe']); give('patch', 2); }   // CLERIC
-  if (chipOn('AR1', run) && archivePool().includes(save.archive)) mods([save.archive]);   // THE ARCHIVE (THE BOARD's chip): the mod you picked on its card
+  if (chipOn('AR1', run) && archivePool().includes(save.archive)) mods([save.archive]);   // MODBOX (THE BOARD's chip): the mod you picked
+  if (chipOn('GB1', run) && gearboxPool().includes(save.gearbox)) give(save.gearbox, gearboxN(save.gearbox));   // GEARBOX (the same): a stack of the gear you picked
   if (chipOn('BP1', run)) run.freeBuild = true;   // FREE PRESS (engine/bench.js benchBuild)
   deckFireEvent(run);   // INTO THE FIRE: sector 1's event (sector 1 made again, with it)
   if (chipOn('MM4', run)) run.lastPath = deckLastPath(run.seed);   // FORGET-ME-NOT
@@ -795,7 +817,7 @@ function deckDev() {
     real: false, rep: 2400, mk: 2, fuse: false, blown: false, spoils: 0, glyph: Math.max(0, ART_GLYPHS.findIndex(g => g.name === 'THE WATCHER')), favB: 'loot', crew: new Set(['pops']),
     slots: { PSU: 'SC1', BT1: 'LD3', BI1: 'QT0', CRS: 'DM5', SPL: 'SP3', SH1: 'WH0' },
     order: ['PSU', 'BT1', 'BI1', 'CRS', 'SPL', 'SH1'],   // the sockets in the order their chips went in: power goes oldest first
-    sw: new Set(['starter', 'stray']), nemesis: CORPS.burgertron ? 'burgertron' : null, archive: null,
+    sw: new Set(['starter', 'stray']), nemesis: CORPS.burgertron ? 'burgertron' : null, archive: null, gearbox: null,
   });
   return DECK_DEV;
 }
@@ -846,12 +868,12 @@ const deckMkNow = () => legacyLv('fuse') ? 4 : legacyLv('deck3') ? 3 : 2;
 function deckReal() {
   const sd = save.deck, owned = DECK_SWITCHES.filter(k => legacyLv(k));
   const nem = owned.includes('nemesis') && !(sd.off || []).includes('nemesis') && CORPS[save.nemesis] ? save.nemesis : null;
-  const arc = MODS[save.archive] ? save.archive : null;   // (THE ARCHIVE's mod: its chip's card sets it)
+  const arc = MODS[save.archive] ? save.archive : null, gbx = ITEMS[save.gearbox] ? save.gearbox : null;   // (MODBOX's mod, GEARBOX's gear: the picker sets them)
   const d = Object.assign(deckView(), {
     real: true, mk: deckMkNow(), fuse: legacyLv('fuse') > 0, blown: !!sd.blown, spoils: sd.spoils || 0, glyph: sd.fav != null && ART_GLYPHS[sd.fav] ? sd.fav : null, favB: DECK_FAV_B[sd.favB] ? sd.favB : 'loot',   // (glyph: an ART_GLYPHS index, saved as fav)
    
     crew: new Set((sd.crew || []).map(c => String(c).toLowerCase()).filter(c => DECK_JACKS[c])), chips: Object.assign({}, sd.chips), slots: Object.assign({}, sd.slots), order: (sd.order || []).slice(),
-    sw: new Set(owned.filter(k => !DECK_PICKERS.includes(k) && !(sd.off || []).includes(k))), nemesis: nem, archive: arc, overclock: !!sd.overclock, seenMk: sd.seenMk || 2,
+    sw: new Set(owned.filter(k => !DECK_PICKERS.includes(k) && !(sd.off || []).includes(k))), nemesis: nem, archive: arc, gearbox: gbx, overclock: !!sd.overclock, seenMk: sd.seenMk || 2,
   });
   for (const id of Object.keys(d.slots)) if (id !== DECK_KIT_SOCKET && DECK_KITS.includes(d.slots[id])) {   // (a KIT outside the KIT socket: a save from before it)
     const k = d.slots[id]; delete d.slots[id]; d.order = d.order.filter(i => i !== id);
@@ -885,10 +907,6 @@ const deckFull = d => DECK_SOCKETS.filter(s => s.g !== 'glyph' && deckOpen(s.mk)
 const deckSwitches = () => DECK.real ? DECK_SWITCHES.filter(k => legacyLv(k)) : DECK_SWITCHES;
 // NEMESIS cycles through: the corps you've breached and none (every corp on the dev deck)
 const deckNemPool = () => DECK.real ? [null].concat(nemesisPool()) : deckCorps();
-// THE ARCHIVE cycles through: the mods you've found and none (every one on the dev deck). Its chip's card steps it; the
-// real deck keeps it in save.archive.
-function deckArcStep() { const d = DECK, cs = deckArcPool(); d.archive = cs[(cs.indexOf(d.archive) + 1) % cs.length]; if (d.real) { save.archive = d.archive; persist(); } Sound.tick(); }
-const deckArcPool = () => [null].concat(DECK.real ? archivePool() : modsFound('minor', 'gen', 'corp').sort((a, b) => MODS[a].name.localeCompare(MODS[b].name)));
 let deckArtRows = null;
 function deckArt() {   // the board, flat: every layer in order, but the ones drawn live
   if (deckArtRows) return deckArtRows;

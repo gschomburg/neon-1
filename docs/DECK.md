@@ -446,13 +446,16 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
 
 ### BOOT (2): what a run starts with
 - **Decided (Greg, 2026-11-22), built v15.38:** anything that starts you with mods or gear is a BOOT chip (PURGE, FIRST AID,
-  LUCKY START, THE ARCHIVE too). BT1 is the KIT socket: a KIT (a bundle, at most 3 mods and 2 kinds of gear, so it never
+  LUCKY START, MODBOX too). BT1 is the KIT socket: a KIT (a bundle, at most 3 mods and 2 kinds of gear, so it never
   fills your mod bar or belt) only goes there. The rest (one mod, one gear stack, or no items) go in either socket.
 - **STARTER:** pick a mod you've found; it can show up in the starter perk. Or a stronger one: you always start with
   it.
-- **ARCHIVE:** start with any mod you've found. (Built v15.36 as THE ARCHIVE, a SYSOP post that's a CPU setting like
-  NEMESIS, not a chip.)
-- **PET:** pick which pet comes along: the chick, STRAY's bug, CATPHISH's fish. **Greg (2026-11-16):** COMPANION is a mod that
+- **MODBOX:** start with any mod you've found. (Built v15.36 as THE ARCHIVE, a SYSOP post that's a CPU setting like
+  NEMESIS, not a chip; a chip since v15.38; renamed MODBOX v16.19.) **GEARBOX** (v16.19): the same for a stack of gear,
+  by its rarity (4 common, 3 rare, 2 epic, 1 legendary). **Decided (Greg, 2026-11-30):** two chips, not one with a
+  LVL II. Both pick in a popup (engine/deck_screen.js deckBoxPicker: a list by rarity, ASSIGN), from the chip's card or
+  the CPU, which lists them once you own the post, slotted or not.
+- **PET:** (built v16.18 another way: the [P] button in a run picks the little pet that's out.) pick which pet comes along: the chick, STRAY's bug, CATPHISH's fish. **Greg (2026-11-16):** COMPANION is a mod that
   does something, so it isn't a PET pick: either COMPANION's pet always comes when the mod is on, or it comes along
   with your REP pet. Setting your earned pet is the good part.
 - **KIT:** start with a given gear.

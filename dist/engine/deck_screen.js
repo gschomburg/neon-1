@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.18']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.19']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -356,7 +356,7 @@ function deckLines(T, B, X) {
   st.scroll = null;
   deckPersist();
   X({ h: 5, draw: (ctx, y) => deckHeader(ctx, y) });
-  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : deckPicker)(ctx, y, sa); else if (d.cpu) deckCpu(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else if (d.view === 'on') deckActiveList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
+  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : d.pick.id === 'BOX' ? deckBoxPicker : deckPicker)(ctx, y, sa); else if (d.cpu) deckCpu(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else if (d.view === 'on') deckActiveList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
   X({ h: DECK_CARD_H, draw: (ctx, y) => deckCard(ctx, y) });
 }
 
@@ -864,6 +864,76 @@ function deckCrewRow(g, ctx, y, k, inn, pw, IX, IW) {
   const r = dark && Math.floor(ctx.now / 500) % 2 ? 'NO POWER' : 'LVL ' + lv + ' · PWR ' + lv; g.put(IX + IW - r.length - 1, y, r, dark ? C.danger : C.mid, dark);
   g.put(IX + 5, y + 1, FX.ticker(DECK_JACKS[k][lv - 1], IW - 6, p.t0, ctx.now, 6), C.text);
 }
+// MODBOX / GEARBOX's picker (Greg, 2026-11-30): a popup like CREW JACKS and the chip picker. The list (NONE, then every
+// mod or gear you can pick, by rarity, like a store); a tap picks, a double tap assigns; under it the one you picked:
+// name, rarity (and the stack, for gear), its text, [ ASSIGN ]. Opened from the chip's card or the CPU.
+const deckBoxKind = key => key === 'AR1' ? 'mod' : key === 'GB1' ? 'gear' : null;
+const deckBoxLine = kind => { const d = DECK, b = DECK_BOXES[kind], k = d[b.field], def = deckBoxDef(kind);
+  return k ? 'every run starts with: ' + (kind === 'gear' ? gearboxN(k) + ' ' : '') + def[k].name : 'nothing yet. pick a ' + kind + '.'; };
+const deckBoxBtn = key => deckBoxKind(key) ? [['[ PICK ]', C.accent, 'dkbox', () => deckBoxOpen(deckBoxKind(key))]] : [];
+function deckBoxOpen(kind) {
+  const d = DECK; d.carry = null;
+  d.pick = { id: 'BOX', kind, s: { top: 0 }, t0: performance.now(), back: d.cpu ? 'cpu' : null }; d.cpu = null;
+  Sound.ui();
+}
+function deckBoxClose() { const d = DECK, back = d.pick && d.pick.back; d.pick = null; if (back === 'cpu') d.cpu = { t0: performance.now() }; }
+function deckBoxGo(k) {
+  const d = DECK, p = d.pick, b = DECK_BOXES[p.kind], def = deckBoxDef(p.kind);
+  deckBoxSet(p.kind, k === 'NONE' ? null : k);
+  Sound.buy(); deckSay(k === 'NONE' ? b.name + ': nothing.' : b.name + ': ' + def[k].name + '.');
+  deckBoxClose();
+}
+function deckBoxPicker(ctx, y0, sa) {
+  const d = DECK, p = d.pick, g = deckGrid(ctx), b = DECK_BOXES[p.kind], def = deckBoxDef(p.kind), cur = d[b.field];
+  const W = Math.min(L.wc, DECK_ART_W), X0 = Math.floor((L.wc - W) / 2), IX = X0 + 1, IW = W - 2, LR = Math.max(5, sa - 3 - DECK_PICK_INFO);
+  const keys = ['NONE'].concat(deckBoxPool(p.kind));
+  deckBox(ctx, g, y0, sa, X0, W, sa, C.accent, b.name, deckBoxClose);
+  const inn = deckSlotOf(b.chip);
+  g.put(X0 + 2, y0 + 1, (inn ? (p.kind === 'mod' ? "a mod you've found, every run." : "a stack of gear you've found, every run.") : 'not slotted: slot it in BOOT.').slice(0, W - 4), inn ? C.dim : C.danger);
+  if (keys.length < 2) {
+    wrapText('nothing to pick yet: find ' + (p.kind === 'mod' ? 'mods' : 'gear') + ' on your runs and they show up here.', IW - 2).forEach((l, j) => g.put(IX + 1, y0 + 3 + j, l, C.mid));
+    p.keys = null; g.flush(); return;
+  }
+  if (p.sel == null || !keys.includes(p.sel)) p.sel = cur && keys.includes(cur) ? cur : keys[1];
+  const items = [], idx = {};
+  keys.forEach((k, i) => { if (i) items.push(deckSep(IX, IW)); idx[k] = items.length; items.push({ h: 2, stop: true, draw: (g, ctx, y) => deckBoxRow(g, ctx, y, k, cur, IX, IW) }); });
+  const sc = deckRows(ctx, g, IX, IW, y0 + 2, LR, items, p.s, 'dkbx');
+  if (!p.shown) { sc.show(idx[p.sel]); p.shown = true; }
+  st.scroll = sc.line; d.keyStep = null;
+  const go = () => deckBoxGo(p.sel);
+  p.keys = { go, move: dd => { const i = keys.indexOf(p.sel), j = clamp(i + dd, 0, keys.length - 1); if (j !== i) { p.sel = keys[j]; sc.show(idx[p.sel]); Sound.tick(); } } };
+  const iy = y0 + 2 + LR;
+  g.put(X0, iy, '|' + '-'.repeat(W - 2) + '|', C.accent);
+  // the one you picked: its name, its rarity (gear: the stack), its text, the button
+  const k = p.sel, x = IX + 1, w = IW - 2, y = iy + 1, mine = k === cur || (k === 'NONE' && !cur);
+  if (k === 'NONE') { g.put(x, y, 'NONE', C.bright, true); g.put(x, y + 1, 'start runs without one.', C.mid); }
+  else {
+    const it = def[k];
+    g.put(x, y, it.name, C.bright, true);
+    g.put(x, y + 1, (it.rarity || '') + (p.kind === 'gear' ? ' · ' + gearboxN(k) + ' a run' : ''), rarityCol(it.rarity));
+    wrapText(it.desc || it.tip || '', w).slice(0, 4).forEach((l, j) => g.put(x, y + 2 + j, l, C.text));
+  }
+  deckBtn(ctx, g, x, y + 6, mine ? '[ ASSIGNED ]' : '[ ASSIGN ]', mine ? C.bright : C.accent, 'dkgo', go);
+  g.flush();
+}
+function deckBoxRow(g, ctx, y, k, cur, IX, IW) {
+  const d = DECK, p = d.pick, id = 'dkbx_' + k, def = deckBoxDef(p.kind), it = def[k];
+  if (p.sel === k) g.bg(IX, y, IW, 2, C.accent, 0.18);
+  ctx.hl(IX, y, IW, 2, id, false);
+  ctx.addHit(IX, y, IW, 2, { kind: 'btn', id, onTap: () => {   // a tap picks; a double tap assigns, like the other pickers
+    const t = performance.now(), dbl = p.tap && p.tap.k === k && t - p.tap.t < DECK_DOUBLE_MS;
+    p.tap = dbl ? null : { k, t };
+    if (dbl) return deckBoxGo(k);
+    if (p.sel !== k) { p.sel = k; Sound.tick(); } } });
+  const mine = k === cur || (k === 'NONE' && !cur);
+  if (k === 'NONE') { g.put(IX + 1, y, 'NONE', C.mid, true); g.put(IX + 1, y + 1, 'nothing at the start', C.dim); }
+  else {
+    g.put(IX + 1, y, it.name, rarityCol(it.rarity), true);
+    if (p.kind === 'gear') g.put(IX + 2 + it.name.length, y, 'x' + gearboxN(k), C.mid);
+    g.put(IX + 1, y + 1, FX.ticker(it.tip || it.desc || '', IW - 2, p.t0, ctx.now, 6), C.text);
+  }
+  if (mine) g.put(IX + IW - 9, y, 'ASSIGNED', C.accent);
+}
 function deckJackToggle(k) {
   const d = DECK, max = deckJackMax(), name = HACKERS[k].name;
   if (d.crew.has(k)) { d.crew.delete(k); Sound.tick(); return deckSay(name + ' unplugged.'); }
@@ -914,12 +984,12 @@ function deckCpu(ctx, y0, sa) {
   // can see them lit; the room goes to the switches, each with its text). NEMESIS cycles through the corps, or none.
   head('SETTINGS · for your next run');
   const sws = deckSwitches();
-  if (!sws.length) { g.put(x, y++, 'none yet: STARTER POOL, STRAY and', C.dim); g.put(x, y++, 'NEMESIS (THE BOARD) can go here.', C.dim); }
+  if (!sws.length) { g.put(x, y++, 'none yet: STARTER POOL, STRAY', C.dim); g.put(x, y++, 'and NEMESIS (THE BOARD) go here.', C.dim); }
   sws.forEach((k, i) => {
     const pk = DECK_PICKERS.includes(k), on = pk ? !!d[k] : d.sw.has(k), p = deckPost(k);
     g.put(x, y, p.name, on ? C.bright : C.mid, on);
     if (pk) {   // [<] CORP [>] / [<] MOD [>] (Greg, 2026-11-16: lots of corps; like THE BOARD's NEMESIS picker). The name steps forward too.
-      const pool = k === 'nemesis' ? deckNemPool : deckArcPool, nameOf = v => k === 'nemesis' ? CORPS[v].name : MODS[v].name;
+      const pool = deckNemPool, nameOf = v => CORPS[v].name;
       const step = dd => { const cs = pool(); d[k] = cs[((cs.indexOf(d[k]) + dd) % cs.length + cs.length) % cs.length]; Sound.tick(); };
       const nw = Math.min(13, w - 9 - p.name.length), n = (d[k] ? nameOf(d[k]) : 'none').slice(0, nw), l = Math.floor((nw - n.length) / 2);
       const bx = x + w - (nw + 8);
@@ -933,6 +1003,16 @@ function deckCpu(ctx, y0, sa) {
     g.put(x, y + 1, FX.ticker(p.desc, w, d.cpu.t0 + i * 900, ctx.now, 6), on ? C.text : C.dim);
     y += 2;
   });
+  // MODBOX and GEARBOX (Greg, 2026-11-30: with STRAY and LOST LOOT): once you own the post, slotted or not. [ PICK ]
+  // opens the picker; not slotted, the second line says so.
+  for (const kind of ['mod', 'gear']) {
+    const b = DECK_BOXES[kind]; if (d.real && !legacyLv(b.post)) continue;
+    const inn = deckSlotOf(b.chip), pick = d[b.field], def = deckBoxDef(kind), lbl = (pick ? def[pick].name : 'PICK').slice(0, 15);
+    g.put(x, y, b.name, inn ? C.bright : C.mid, !!inn);
+    deckBtn(ctx, g, x + w - lbl.length - 4, y, '[ ' + lbl + ' ]', C.accent, 'dkbox' + kind, () => deckBoxOpen(kind));
+    g.put(x, y + 1, inn ? deckBoxLine(kind).slice(0, w) : 'not slotted: slot it in BOOT.', inn ? C.text : C.danger);
+    y += 2;
+  }
   // a line of lore, at the bottom
   const ly = y0 + sa - 2;
   if (ly > y) g.put(x, ly, 'MEDIX NC-1 · rev 2', C.dim);
@@ -968,7 +1048,7 @@ function deckCard(ctx, y0) {
     g.put(x + meta.length, y, c[1] === 'psu' ? `power ${deckCellPower(key)}` : `PWR ${c[3]}`, off ? C.danger : C.mid);
     if (off && Math.floor(now / 500) % 2) g.put(W - 9, y, 'NO POWER', C.danger, true);
     g.bg(x, y + 1, c[0].length + 2, 1, ch.bg, 1); g.put(x + 1, y + 1, c[0], ch.fg, true);
-    tick(x + 1, key === 'SP3' ? 'bosses: ' + DECK_SPOILS[d.spoils][2] : key === 'AR1' ? 'every run starts with: ' + (d.archive ? MODS[d.archive].name : 'nothing yet. pick a mod.') : sid && deckShellPending(deckSock(sid)) ? 'no shell yet: get ROOT on your crew (THE BOARD > QUESTS).' : c[6]);
+    tick(x + 1, key === 'SP3' ? 'bosses: ' + DECK_SPOILS[d.spoils][2] : deckBoxKind(key) ? deckBoxLine(deckBoxKind(key)) : sid && deckShellPending(deckSock(sid)) ? 'no shell yet: get ROOT on your crew (THE BOARD > QUESTS).' : c[6]);
     return x;
   };
   if (sel.kind === 'chip') {
@@ -977,7 +1057,7 @@ function deckCard(ctx, y0) {
     chipRows(sel.key, where);
     // VIEW: the board, scrolled to its socket (Greg, 2026-11-21)
     const view = () => { const s = deckSock(where); d.view = 'board'; d.pick = null; d.carry = null; deckSelect({ kind: 'socket', id: where }); deckShow(s.y, s.h, deckViewRows()); Sound.tick(); };
-    btns([['[ SLOT ]', C.accent, 'dkslot', () => deckCarry(sel.key)], ...(where ? [['[ PULL ]', C.bright, 'dkpull', () => deckPull(where)], ['[ VIEW ]', C.bright, 'dkview', view]] : [])], c[1] === 'boss' ? 10 : 8);
+    btns([['[ SLOT ]', C.accent, 'dkslot', () => deckCarry(sel.key)], ...(where ? [['[ PULL ]', C.bright, 'dkpull', () => deckPull(where)], ['[ VIEW ]', C.bright, 'dkview', view]] : []), ...deckBoxBtn(sel.key)], c[1] === 'boss' ? 10 : 8);
   } else if (sel.kind === 'socket') {
     const s = deckSock(sel.id), key = d.slots[s.id], open = deckOpen(s.mk), [gn, , gt] = DECK_GROUPS[s.g], gc = deckGroupCol(s.g);
     if (s.g === 'glyph') {
@@ -995,7 +1075,7 @@ function deckCard(ctx, y0) {
     } else if (key) {
       frame(s); chipRows(key, s.id);
       btns([['[ CHANGE ]', C.accent, 'dkchg', () => deckPick(s.id)], ...(key === 'SP3' ? [[`[ ${DECK_SPOILS[d.spoils][0]} > ]`, C.money, 'dkspl', () => { d.spoils = (d.spoils + 1) % 3; Sound.tick(); }]] : []),
-        ...(key === 'AR1' ? [[`[ ${(d.archive ? MODS[d.archive].name : 'PICK').slice(0, 11)} > ]`, C.accent, 'dkarc', deckArcStep]] : [])], s.w + 3);
+        ...deckBoxBtn(key)], s.w + 3);
     } else {
       frame(s);
       const n = deckOwned().filter(k => deckFits(k, s)).length;

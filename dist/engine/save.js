@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.18']);
+NEON_FILES.push(['engine/save.js', 'v16.19']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -115,7 +115,7 @@ const LEGACY = [
   { key: 'tellscope', tier: 2, name: 'TELL LIGHT', desc: 'every corp layer says if its tell is on: TELL ON / TELL OFF.', costs: [150] },   // (the user: know if a tell is active)
   // ---- 3 ELITE: your deck's mk III (engine/deck.js; you get the deck itself at USER), and placeholders
   // placeholder: a post that does nothing yet, so the level can be filled out and tried (Greg, 2026-11-16: swap them
-  // for real ones later). HEAT, the quests, THE ARCHIVE are ideas for these levels (docs/PROGRESSION.md, docs/DECK.md).
+  // for real ones later). HEAT, the quests, MODBOX (then THE ARCHIVE) are ideas for these levels (docs/PROGRESSION.md, docs/DECK.md).
   { key: 'deck3', tier: 3, name: 'DECK mk III', desc: 'the middle board for your deck: the GLYPH, OVERVOLT and the crew jacks.', costs: [600] },
   { key: 'biglocker', tier: 3, name: 'BIG LOCKER', needs: 'bench', desc: "+5 slots in the workbench's LOCKER.", costs: [200] },   // (engine/bench.js benchLockerMax; Greg, 2026-11-22: on ELITE, in ELITE POST 1's place)
   { key: 'market', tier: 3, name: 'LOYALTY CARD', desc: 'every market is 5% cheaper, the fence too.', costs: [200] },   // (engine/deck.js shopMult; Greg, 2026-11-22: all markets)
@@ -134,8 +134,11 @@ const LEGACY = [
   { key: 'codex', tier: 3, name: 'CODEX', chip: 'CX5', desc: "gives you the CODEX chip (CRASH) for your deck: die in a corp you haven't beaten and a piece of its tell decodes.", costs: [250] },
   // ---- 4 SYSOP: the FUSE (your deck's mk IV, after mk III), and placeholders
   { key: 'fuse', tier: 4, name: 'THE FUSE', needs: 'deck3', desc: "mk IV for your deck: the bottom board, on the fuse's own power. SUDO, BOSS, HEAT.", costs: [1500] },
-  // THE ARCHIVE: a BOOT chip (v15.38, Greg: mods and gear at the start are chips); you pick its mod on its card (engine/deck.js)
-  { key: 'archive', tier: 4, name: 'THE ARCHIVE', chip: 'AR1', desc: "gives you THE ARCHIVE chip (BOOT) for your deck: pick a mod you've found on its card, and every run starts with it.", costs: [800] },
+  // MODBOX (THE ARCHIVE till v16.19; its key stays 'archive' for saves): a BOOT chip (v15.38, Greg: mods and gear at the
+  // start are chips); you pick its mod in a popup, from its card or the CPU (engine/deck_screen.js deckBoxPicker).
+  // GEARBOX (Greg, 2026-11-30): the same for a stack of gear.
+  { key: 'archive', tier: 4, name: 'MODBOX', chip: 'AR1', desc: "gives you the MODBOX chip (BOOT) for your deck: pick a mod you've found, and every run starts with it.", costs: [800] },
+  { key: 'gearbox', tier: 4, name: 'GEARBOX', chip: 'GB1', desc: "gives you the GEARBOX chip (BOOT) for your deck: pick a gear you've found, and every run starts with a stack of it.", costs: [600] },
   { key: 'chroma', tier: 4, name: 'CHROMATOPHORE', desc: 'every palette in SETTINGS, and more colors for your card.', costs: [500] },   // (engine/core.js playerPalettes, engine/multiplayer.js styleOpen)
   { key: 'relic', tier: 4, name: 'RELIC', chip: 'RC1', desc: 'gives you the RELIC chip (SPOILS) for your deck: now and then a corp boss adds an exotic mod to its picks.', costs: [800] },
   { key: 'fuse2', tier: 4, needs: 'fuse', name: 'FUSE II', desc: '+4 power for mk IV, the bottom board (the FUSE: 8, now 12).', costs: [600] },   // (engine/deck.js deckPower)
