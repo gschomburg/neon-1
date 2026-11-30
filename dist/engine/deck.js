@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.21']);
+NEON_FILES.push(['engine/deck.js', 'v16.22']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -113,7 +113,7 @@ const deckCorps = () => [null].concat(Object.keys(CORPS).sort((a, b) => CORPS[a]
 // (HYPE), deckLayer (b0y), deckCharges (ROOT), engine/mapview.js nodeInfo (POPS).
 const DECK_JACKS = {
   pops: ['one corp a sector shows its tell on the map', 'two corps a sector show their tell on the map'],
-  nana: ['a PATCH each sector you clear', 'two PATCHes each sector you clear'],
+  nana: ['a rare PATCH each sector you clear', 'two rare PATCHes each sector you clear'],
   brick: ['your first ICE hit each sector is blocked', 'your first ICE hit in each corp is blocked'],
   null: ['once a sector, a rival comes in on 1 bar', "once a sector, a rival's out the moment it comes in"],
   dialup: ['a TUNNEL each sector you clear', 'a TUNNEL and a SKIP each sector you clear'],
@@ -512,8 +512,8 @@ const deckWasPath = (run, a, b) => { const p = run.lastPath; if (!p) return fals
 // start: the run's start. NANA's and DIALUP's gear waits for a sector you clear (Greg, 2026-11-30): at the start, with a
 // KIT and GEARBOX, the belt could be full and it was lost without a word. (deckSector: the next sector, after the uplink.)
 function deckJackSector(run, start = false) {
-  const got = [], give = (key, n, who) => { let k = 0; for (let i = 0; i < n; i++) if (addItem(key, 0)) k++; if (k) got.push(who + ' +' + (k > 1 ? k + ' ' : '') + ITEMS[key].name); else got.push(who + ': no room on your belt'); };
-  if (jackLv('nana', run) && !start) give('patch', jackLv('nana', run), 'NANA');
+  const got = [], give = (key, n, who, tier = 0) => { let k = 0; for (let i = 0; i < n; i++) if (addItem(key, tier)) k++; if (k) got.push(who + ' +' + (k > 1 ? k + ' ' : '') + (tier ? itemView(key, tier).rarity + ' ' : '') + ITEMS[key].name); else got.push(who + ': no room on your belt'); };
+  if (jackLv('nana', run) && !start) give('patch', jackLv('nana', run), 'NANA', 2);   // rare PATCHes, +3 INT (its top tier; it starts at scrap) (Greg, 2026-11-30: they come later now, so better ones)
   if (jackLv('dialup', run) && !start) { give('tunnel', 1, 'DIALUP'); if (jackLv('dialup', run) > 1) give('skip', 1, 'DIALUP'); }
   if (jackLv('kludge', run) > 1 && benchOpen()) { const ch = benchBonusLetter(); if (ch) { benchAdd([ch]); persist(); got.push('KLUDGE +' + ch); } }
   if (got.length) setTimeout(() => { if (st.run === run) setMsg('> crew: ' + got.join(', ') + '.', C.accent); }, 2200);
