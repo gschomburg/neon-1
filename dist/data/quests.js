@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.46']);
+NEON_FILES.push(['data/quests.js', 'v16.47']);
 
 const QUEST_INFO = {
   pops: {

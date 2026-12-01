@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.46']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.47']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -137,6 +137,8 @@ const TUT = [
   ] },
   { id: 'start', floor: 0, when: () => true, lines: [
     'remember: in here you\'re NEW_USER. they catch it, they ban the account. not you.',
+    // (INT, Greg, 2026-12-01: what a real job costs you; the training never takes it)
+    'in a real job you\'ve got INT, top right. a guard\'s grab takes one. so does a scuffle, or a SCANNER\'s beam. run out and the job\'s over.\n\nin here, they just send you back a room.',
     'to move, press anywhere and drag: a stick comes up under your finger. or the arrow keys. one step is one turn.',
     'WAIT (space) lets a turn go by without moving. sometimes that\'s the best move there is.',
     'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
@@ -163,7 +165,7 @@ const TUT = [
   ], act: 'get past the CAM: out the door at the top, up the hall', hl: () => S.y >= 12 ? [EP1.doorCD] : [[27, 8]], done: f => inRect(EP1.D) || f.pats.some(p => p.guard && S.vis[p.y][p.x]) },
   { id: 'guard', floor: 0, when: f => { const g = f.pats.find(p => p.guard); return g && S.vis[g.y][g.x]; }, lines: [
     'a GUARD (G). guards stand at a post and look around.\n\nthis one hasn\'t looked around since \'99.',
-    'get behind it, then ACTIONS: TAKE DOWN (or just step into it). it\'s out for a while, a z, and it clears your ALERT meter too.\n\nfrom the front, it grabs you. so, the back.',
+    'get behind it, then ACTIONS: TAKE DOWN (or just step into it). it\'s out for a while, a z, and it clears your ALERT meter too.\n\nfrom the front it\'s a scuffle: it goes down, but it costs you INT. so, the back.',
   ], act: 'take the GUARD down from behind: ACTIONS', hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) },
   { id: 'toE', floor: 0, when: () => true, act: 'on down the hall to the next room', hl: () => S.x >= 19 ? [[19, 5]] : [[12, 5]], done: () => S.vis[EP1.chips[1]][EP1.chips[0]] },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], lines: [
@@ -195,12 +197,16 @@ const TUT = [
   ], act: 'open the CAPTCHA DOOR: the sticky note (n) has it', hl: () => { if (S.info && S.info.x === EP1.note[0] && S.info.y === EP1.note[1]) S.tut.note = true; return S.tut.note ? useAt(EP1.captcha) : [EP1.note]; }, done: f => !f.captcha.get(EP1.captcha + '').locked },
   { id: 'payload', floor: 1, when: f => f.payload && S.vis[f.payload.y][f.payload.x], lines: [
     'there. the file ($). in a real job, that\'s the PAYLOAD: what you came in for.',
-    'the second you take it, an ALARM starts counting down, top right. when it runs out, SECURITY comes in, and more of it every few turns. so: out, before then.\n\nyour trail (•) shows the way you came in.',
+    'the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in. more every few turns. so: out, before then.',
+    'your trail (•) marks the way you came in. follow it back out.',
     '...the rule he banned me for. upload before you download.\n\nwe\'ll be uploading.',
   ], act: 'take the file ($)', hl: () => [EP1.payload], done: () => S.have },
   { id: 'out', floor: null, when: () => true, lines: [
     'go. ...don\'t run. well. run a little.',
-    'the FIRE EXIT (◘) is right here: out now, but it\'s loud.\n\nyour door (⌂), back up the stairs, is the clean way out. either one ends the demo.',
+    // (Greg, 2026-12-01: push the clean ways out; the bonuses are engine/snk_nodes.js SNK_NODE.rep)
+    'the FIRE EXIT (◘)\'s right here. out now, but it\'s loud. everybody hears it.',
+    'a good sneaker leaves the way they came in: your door (⌂), back up the stairs. out there, it pays best. more if nobody saw you and nothing tripped.',
+    'door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands.\n\nin here, any way out ends the demo.',
   ], act: 'get out: the FIRE EXIT (◘), or your door (⌂)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) || (S.fi === 1 && onIt(EP1.up)) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire, EP1.up] : [[5, 21]], done: () => S.over },
 ];
 // the training's locks (Greg, 2026-11-25): a door shut till a beat's done ([door, floor, the beat])
@@ -1202,6 +1208,9 @@ function peek(dx, dy) {
 // THE PAYLOAD: it's yours, the ALARM starts (stepping on it, or LONG ARM from afar: the way out is counted from you)
 function takePayload(f) {
   const out = outTurns(S.fi, S.x, S.y);
+  // the trail drawn is the way in (Greg, 2026-12-01): each floor's, as long as it is now. f.trail goes on growing (a
+  // WATCHDOG follows it to you); the draw stops at trailIn.
+  if (!S.have) for (const g of [...S.floors, S.roof]) if (g) g.trailIn = (g.trail || []).length;
   S.have = true; S.payN = (S.payN || 0) + 1; S.payAt = { fi: S.fi, x: f.payload.x, y: f.payload.y }; f.payload = null; f.trip = 0;   // (payAt: where SECURITY heads, batch D)
   S.alarm = Math.ceil((Math.ceil((isFinite(out) ? out : 40) * OUT_PACE) + OUT_SPARE) * (pass('NPN') ? pass('NPN').alarm : 1)) + (pass('NQ1') ? pass('NQ1').wait : 0);   // (DECOY LOOT: batch J)   // (HEAD START: longer; batch E7, was SPRINTER's)
   say(S.payN > 1 ? 'the second one. the ALARM starts again from here.' : 'you have it. ALARM. get out: your trail shows the way.' + (S.floors.some(g => g.payload) ? ' (there\'s another.)' : ''), C.danger); flashT = performance.now();
@@ -1789,7 +1798,7 @@ function drawFrame() {
   for (const c of f.cams) if (!c.dead && !(c.off > 0)) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, x, y)) camCells.add(x + ',' + y);
   const patCells = new Set();
   for (const p of f.pats) if (!p.dead && !p.stun && !(p.ko > 0) && !(p.blind > 0) && !p.mimic && S.vis[p.y][p.x]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, x, y)) patCells.add(x + ',' + y);
-  const trail = new Set(S.have ? f.trail.map(([x, y]) => x + ',' + y) : []);
+  const trail = new Set(S.have ? f.trail.slice(0, f.trailIn == null ? f.trail.length : f.trailIn).map(([x, y]) => x + ',' + y) : []);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
     if (c !== ' ' && !vis && !seen && pass('NPM')) {   // (ECHO: the shape, not the thing. walls, doors, halls brighter; the rooms' floors fainter)

@@ -275,6 +275,8 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 1. **Your door** (`start`). Sign: **RULE 1: READ THE RULES.** "welcome, NEW USER. tap things."
    > **DIALUP:** remember: in here you're NEW_USER. they catch it, they ban the account. not you. **(REWRITTEN: the scene says it in full now)**
    >
+   > **DIALUP:** in a real job you've got INT, top right. a guard's grab takes one. so does a scuffle, or a SCANNER's beam. run out and the job's over. in here, they just send you back a room. **(NEW, Greg 2026-12-01: INT, which the training never takes)**
+   >
    > **DIALUP:** to move, press anywhere and drag: a stick comes up under your finger. or the arrow keys. one step is one turn. **(REWRITTEN: Greg's note, explain the stick)**
    >
    > **DIALUP:** WAIT (space) lets a turn go by without moving. sometimes that's the best move there is.
@@ -306,7 +308,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 5. **The guard post** (`guard`). Sign: **RULE 3: RESPECT THE MODS.** "the mods are always watching."
    > **DIALUP:** a GUARD (G). guards stand at a post and look around. this one hasn't looked around since '99.
    >
-   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, a z, and it clears your ALERT meter too. from the front, it grabs you. so, the back.
+   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, a z, and it clears your ALERT meter too. from the front it's a scuffle: it goes down, but it costs you INT. so, the back. **(REWRITTEN: the real rule; "it grabs you" was only the training's)**
 6. **The chip rack** (`chips`).
    > **DIALUP:** a CHIP RACK (S). he leaves his chips lying around. a chip is another PASSIVE: always on, for the rest of the run. you'll find racks like this in the corps too.
    >
@@ -336,13 +338,22 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 12. **The vault** (`payload`). Sign: **RULE 7: NO LEECHING.** "upload before you download."
     > **DIALUP:** there. the file ($). in a real job, that's the PAYLOAD: what you came in for.
     >
-    > **DIALUP:** the second you take it, an ALARM starts counting down, top right. when it runs out, SECURITY comes in, and more of it every few turns. so: out, before then. your trail (•) shows the way you came in.
+    > **DIALUP:** the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in. more every few turns. so: out, before then. **(REWRITTEN: nothing comes in the training)**
+    >
+    > **DIALUP:** your trail (•) marks the way you came in. follow it back out. **(REWRITTEN, Greg 2026-12-01: the trail is drawn up to the pickup now, the way in only)**
     >
     > **DIALUP:** ...the rule he banned me for. upload before you download. we'll be uploading. **(NEW: pays off the ban, and points at the job)**
 13. **Out** (`out`).
     > **DIALUP:** go. ...don't run. well. run a little.
     >
-    > **DIALUP:** the FIRE EXIT (◘) is right here: out now, but it's loud. your door (⌂), back up the stairs, is the clean way out. either one ends the demo.
+    > **DIALUP:** the FIRE EXIT (◘)'s right here. out now, but it's loud. everybody hears it.
+    >
+    > **DIALUP:** a good sneaker leaves the way they came in: your door (⌂), back up the stairs. out there, it pays best. more if nobody saw you and nothing tripped.
+    >
+    > **DIALUP:** door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands. in here, any way out ends the demo.
+
+    **(REWRITTEN, Greg 2026-12-01: push the clean ways out.)** The bonuses are real (engine/snk_nodes.js): your door 8
+    REP, any other way 4; never seen +4, seen once or twice +2. The training has no ROOF; every corp's run does.
 
 ---
 
