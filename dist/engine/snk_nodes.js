@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.45']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.46']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door, else another way out; ghost: never seen; quiet: seen 1-2 times)

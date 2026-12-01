@@ -5,7 +5,7 @@
 // game's, or the editor's copy of it).
 // Loads after sneakernet/gen.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/look.js', 'v16.45']);
+NEON_FILES.push(['sneakernet/look.js', 'v16.46']);
 var SNK = window.SNK = window.SNK || {};
 
 // SNEAKERNET's colors from one of the game's palettes (data/palettes.js: p) and its rarity chips (chips): what
@@ -64,9 +64,9 @@ function machineGlyph(f, x, y) {
   if ((n || s0) && !(e && w)) return '│';
   return e || w ? '─' : '●';
 }
-const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'S': '♦', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']', 'k': '▭', '7': '7' };
+const GLYPH = { '.': '·', '+': '+', '<': '▲', '>': '▼', 'E': '⌂', 'F': '◘', 'K': '▾', 'p': '▪', 'v': '▫', 'r': '▒', 'd': '▄', 'g': 'Y', 'u': '&', '=': '=', '"': '"', 'b': '>', 'x': 'x', 'T': 'T', 'L': '£', 'R': 'R', 'B': 'B', 'Q': 'S', 'V': 'V', 'C': 'c', 'N': 'n', 'j': '%', 'H': 'H', 'w': '▓', 'o': '▁', 's': '≡', 'I': '¶', 'A': '☺', 'X': '□', '|': '¦', '~': '≈', 'q': '■', 'h': '▬', 'J': 'J', 'O': '*', 'Z': '0', '[': '[', ']': ']', 'k': '▭', '7': '7' };
 // the tiles' colors, by palette slot (looked up as it draws, so a palette switch takes)
-const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'S': 'money', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };
+const TCOL = { '.': 'dim', '+': 'text', '<': 'bright', '>': 'bright', 'E': 'accent', 'F': 'green', 'K': 'green', 'p': 'mid', 'v': 'rare', 'r': 'mid', 'd': 'mid', 'g': 'green', 'u': 'bright', '=': 'mid', '"': 'green', 'b': 'mid', 'x': 'leg', 'T': 'accent', 'L': 'money', 'R': 'green', 'B': 'rep', 'Q': 'rare', 'm': 'mid', '#': 'mid', 'V': 'money', 'C': 'rare', 'N': 'money', 'j': 'mid', 'H': 'accent', 'w': 'dim', 'o': 'danger', 's': 'rare', 'I': 'money', 'A': 'mid', 'X': 'money', '|': 'rare', '~': 'mid', 'q': 'mid', 'h': 'mid', 'J': 'money', 'O': 'rare', 'Z': 'rep', '[': 'rare', ']': 'rare', 'k': 'text', '7': 'money' };
 function drawFloorCard(cvs, f, fs, C, labels = true, tf = 14) {   // (C: a palette, as the game's; labels: the rooms' tags; tf: their size)
   const cw = fs * CHAR_W, ch = fs * LINE_H, dpr = window.devicePixelRatio || 1;
   cvs.width = MW * cw * dpr; cvs.height = MH * ch * dpr; cvs.style.width = MW * cw + 'px'; cvs.style.height = MH * ch + 'px';

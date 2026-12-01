@@ -263,7 +263,7 @@ account, the account's a trial, and OFFICEVERSE is old on purpose.
 *Point:* each room teaches one thing; the wall signs are SYSOP's rules (RULE 1 to 7, no rule 5).
 
 *Applied (Greg's note: "make sure we update the symbols"):* checked against the game's glyphs (sneakernet/look.js):
-every symbol in these lines is the real one (♦ ▄ Y ▪ ¢ G S ▼ T ▫ P ? n $ • ◘ ⌂ ¶). Only docs/NEW_USER.md's old draft had
+every symbol in these lines is the real one (R ▄ Y ▪ ¢ G S ▼ T ▫ P ? n $ • ◘ ⌂ ¶). Only docs/NEW_USER.md's old draft had
 stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 
 *Your note: "each time you die/get caught in sneakernet should we increment the new_user"*
@@ -282,8 +282,9 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    > **DIALUP:** you can tap anything to see what it is: walls, doors, bots, signs. start with that sign on the wall. SYSOP's rules. he loves it when people read the rules.
 
    *Task:* tap the sign on the wall (¶) to read it.
-2. **The supply drop** (`supply1`).
-   > **DIALUP:** SYSOP leaves supplies lying around. that ♦ is a SUPPLY DROP. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
+2. **The RE-UP** (`supply1`). (Greg, 2026-12-01: was a SUPPLY DROP, ♦, a tile only the training had. A RE-UP is in
+   every corp. This one has just the FLARE; a corp's has +1 INT and +1 of each tool you carry.)
+   > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP: a tool, or INT. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
    >
    > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it for a second. next room.
 3. **The dark room** (`dark`, `flare`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"
@@ -321,7 +322,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    >
    > **DIALUP:** a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one, then it locks you out. get to it behind the shelves and the desks, where the CAM can't see you.
 9. **The hall** (`darts`).
-   > **DIALUP:** another drop. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.
+   > **DIALUP:** another RE-UP. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.
 10. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
     > **DIALUP:** a PATROL (P). they're bots. they've been walking that loop since '99. they're tired. they're not blind.
     >

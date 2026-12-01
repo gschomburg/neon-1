@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.45']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.46']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {
@@ -40,7 +40,6 @@ const T = {
   // (the set floors, 2026-11-25: a sign in a wall, a rule to tap and read; an AFK avatar, idle since 1999: in the way,
   // but nothing to it)
   'I': { walk: 0, see: 0 }, 'A': { walk: 0, see: 1 },
-  'S': { walk: 1, see: 1, station: 1 },   // (a SUPPLY DROP: gear to take, EPISODE 1. Walk over it, as a cache)
 };
 function newFloor(name) {
   const t = Array.from({ length: MH }, () => Array(MW).fill(' '));
@@ -225,7 +224,7 @@ function setFloor(f, spec) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const c = at(f, x, y); if (c === '<') f.up = { x, y }; if (c === '>') f.down = { x, y }; }
   return f;
 }
-// EPISODE 1, F1: THE LOBBY (Greg, 2026-11-25: round 2). Your door (a supply drop: a FLARE), a dark room (the hiding
+// EPISODE 1, F1: THE LOBBY (Greg, 2026-11-25: round 2). Your door (a RE-UP: a FLARE), a dark room (the hiding
 // places; the FLARE shows the CAM ahead), a CAM room; a hall up to a short guard post (a dumb GUARD, its back to you: a
 // takedown); a hall to the stairwell (a CHIP RACK: pick a passive), the stairs.
 function floorEp1a() {
@@ -243,13 +242,13 @@ function floorEp1a() {
     dark: [[10, 13, 18, 20]],
     signs: [[1, 15, 'RULE 1: READ THE RULES.', 'welcome, NEW USER. tap things.'], [14, 21, 'RULE 2: NO LURKING.', 'lurkers will be seen. -SYSOP'],
       [27, 2, 'RULE 3: RESPECT THE MODS.', 'the mods are always watching.'], [8, 2, 'FILE AREAS: DOWNSTAIRS.', 'mind the step.']],
-    stations: [[...EP1.supply1, 'S', { gear: 'flare', n: 1 }], [...EP1.chips, 'Q', { chips: ['NPM', 'NPC'] }]],   // (ECHO or TAGGED: both help with F2's patrol; ECHO was EARS, batch E)
+    stations: [[...EP1.supply1, 'R', { gear: 'flare', n: 1 }], [...EP1.chips, 'Q', { chips: ['NPM', 'NPC'] }]],   // (ECHO or TAGGED: both help with F2's patrol; ECHO was EARS, batch E)
     cams: [[...EP1.cam1, Math.atan2(-16, -6)]],
     guards: [[...EP1.guard, 0, -1, { dumb: true }]],   // (a dumb GUARD: never looks about, its back to the door you come in by)
   });
 }
 // EPISODE 1, F2: THE FILE AREAS (round 2). The landing is split by a wall: a CAM on its bottom wall stares at the door
-// on and doesn't turn, so you kill it: the TERMINAL, reached behind shelves and desks. A hall (a supply drop: DARTS) to
+// on and doesn't turn, so you kill it: the TERMINAL, reached behind shelves and desks. A hall (a RE-UP: DARTS) to
 // a PATROL's loop round the shelves (a vent in its corner: a duct round the loop), a hall down to the vault's CAPTCHA
 // DOOR (its glyph on a sticky note in the loop room), the payload and the FIRE EXIT.
 function floorEp1b() {
@@ -264,7 +263,7 @@ function floorEp1b() {
     rooms: [['the landing', 1, 1, 14, 11], ['the loop', 21, 1, 35, 13], ['the vault', 21, 16, 35, 21]],
     halls: [[[15, 3], [20, 3]], [[28, 14], [28, 15]]],
     signs: [[5, 11, 'RULE 4: NO HACKING.', 'terminals are for staff only.'], [28, 1, 'RULE 6: STAY ON TOPIC.', 'off-topic users will be removed.'], [24, 21, 'RULE 7: NO LEECHING.', 'upload before you download.']],
-    stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarmoff', 'lights'] }], [...EP1.supply2, 'S', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
+    stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarmoff', 'lights'] }], [...EP1.supply2, 'R', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
     cams: [[...EP1.cam2, Math.atan2(-14, 2), true]],   // (fixed, on the door on)
     pats: [[[[33, 11], [23, 11], [23, 3], [33, 3], [33, 10]], true]],
     ducts: [[EP1.vent, [22, 14], [28, 14], [28, 15]]],

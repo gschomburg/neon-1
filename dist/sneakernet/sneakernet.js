@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.45']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.46']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -81,7 +81,7 @@ const INFO = {
   'k': ['A BED', 'step in: full cover, as a plant.'], '7': ['A SLOT MACHINE', 'USE beside it: one pull. loud.'],
   'Z': ['THE ORACLE', 'an old chatbot. USE beside it: ask it one thing.'],
   'X': ['A CARDBOARD BOX', 'step in and stand still: full cover. (BOX WALK: walk in it; seen moving, you\'re seen.)'],
-  'I': ['A SIGN', ''], 'S': ['A SUPPLY DROP', 'ACTIONS on or by it: tools to take.'], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
+  'I': ['A SIGN', ''], 'A': ['AN AFK AVATAR', 'idle since 1999. it sees nothing.'],
 };
 
 // ---------- a floor ----------
@@ -142,8 +142,8 @@ const TUT = [
     'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
   ], act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
   { id: 'supply1', floor: 0, when: () => true, lines: [
-    'SYSOP leaves supplies lying around. that ♦ is a SUPPLY DROP.\n\nstand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
-  ], act: 'take the supply drop (♦): stand on it, ACTIONS', hl: () => useAt(EP1.supply1), done: f => !f.stations.has(EP1.supply1 + '') },
+    'SYSOP leaves supplies lying around. that R is a RE-UP: a tool, or INT.\n\nstand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
+  ], act: 'take the FLARE from the RE-UP (R): stand on it, ACTIONS', hl: () => useAt(EP1.supply1), done: f => f.stations.get(EP1.supply1 + '').used },
   { id: 'toB', floor: 0, when: () => true, lines: [
     'a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom.\n\nhang on to it for a second. next room.',
   ], act: 'go through the door (+) to the next room', hl: () => [[9, 16]], done: () => inRect(EP1.B) },
@@ -181,8 +181,8 @@ const TUT = [
   ], act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => useAt(EP1.term), done: f => camAt(f, EP1.cam2).off > 0 },
   { id: 'toHall', floor: 1, when: () => true, act: 'out the door on (+)', hl: () => [EP1.doorL], done: () => S.vis[EP1.supply2[1]][EP1.supply2[0]] },
   { id: 'darts', floor: 1, when: f => S.vis[EP1.supply2[1]][EP1.supply2[0]], lines: [
-    'another drop. DARTS this time.\n\na dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.',
-  ], act: 'take the DARTS (♦)', hl: () => useAt(EP1.supply2), done: f => !f.stations.has(EP1.supply2 + '') },
+    'another RE-UP. DARTS this time.\n\na dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.',
+  ], act: 'take the DARTS from the RE-UP (R)', hl: () => useAt(EP1.supply2), done: f => f.stations.get(EP1.supply2 + '').used },
   { id: 'toLoop', floor: 1, when: () => true, act: 'on through the next door (+)', hl: () => [[21, 3]], done: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]) },
   { id: 'patrol', floor: 1, when: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]), lines: [
     'a PATROL (P). they\'re bots. they\'ve been walking that loop since \'99.\n\nthey\'re tired. they\'re not blind.',
@@ -698,12 +698,12 @@ function stationMenu(kind, f, key) {
   // (batch K) a JUNCTION BOX: the power, once; a TELEPORTER: to its other pad (not spent)
   if (kind === 'J') return { title: 'JUNCTION BOX', line: 'a fat red switch.', opts: [['POWER OFF', 'every room dark for 25 turns, the belts stopped.', () => { f.powerOff = 25; say('the JUNCTION BOX clunks. the power\'s out, 25 turns.', C.accent); }]] };
   if (kind === 'O') { const st = f.stations.get(key); return { title: 'TELEPORTER', line: 'it hums.', keep: true, opts: [['GO', 'to the other pad.', () => { const [x, y] = st.to.split(',').map(Number); S.x = x; S.y = y; S.slide = null; say('zap. the other pad.', C.rare); }]] }; }
+  // a set floor's RE-UP (EPISODE 1: Greg, 2026-12-01, in place of its SUPPLY DROPs): its one tool, new to you or not
+  if (kind === 'R' && (f.stations.get(key) || {}).gear) { const st = f.stations.get(key), it = SNK_ITEMS[st.gear], have = gear(st.gear), room = have || S.gear.length < GEAR_SLOTS;
+    return { title: 'RE-UP', line: room ? 'one of these.' : 'no room: ' + GEAR_SLOTS + ' kinds of tool at most.', opts: room ? [['+' + st.n + ' ' + itemName(it), itemDesc(it), () => { if (have) have.n += st.n; else S.gear.push({ key: st.gear, n: st.n }); say('RE-UP: +' + st.n + ' ' + itemName(it) + '. it\'s in the tray.', C.green); }]] : [] }; }
   if (kind === 'R') return { title: 'RE-UP', line: 'one of these.', opts: [
     ['+1 INT', 'INT ' + S.int + '/' + S.intMax, () => { S.int = Math.min(S.intMax, S.int + 1); say('RE-UP: +1 INT.', C.green); }],
     ...S.gear.map(({ key: k }) => ['+1 ' + SNK_ITEMS[k].name, 'you have ' + gear(k).n, () => { gear(k).n++; say('RE-UP: +1 ' + SNK_ITEMS[k].name + '.', C.green); }])] };
-  // a SUPPLY DROP (EPISODE 1): its one piece of gear, into a free slot or onto what you carry
-  if (kind === 'S') { const st = f.stations.get(key), it = SNK_ITEMS[st.gear], have = gear(st.gear), room = have || S.gear.length < GEAR_SLOTS;
-    return { title: 'SUPPLY DROP', line: room ? 'take it.' : 'no room: ' + GEAR_SLOTS + ' kinds of tool at most.', opts: room ? [[itemName(it) + ' x' + st.n, itemDesc(it), () => { if (have) have.n += st.n; else S.gear.push({ key: st.gear, n: st.n }); say('you take ' + itemName(it) + ' x' + st.n + '. it\'s in the tray.', C.money); }]] : [] }; }
   if (kind === 'B') return { title: 'BAG SWAP', line: 'your loadout for another (all new).', opts: loadoutOpts(S.kit) };
   // A CHIP RACK: 2 passives you don't have (its own draw, from the seed); take one and it's yours for the run
   // a CHIP RACK (Greg, 2026-11-25): 2 skills you don't have and 1 augment, any (the tree's); pick one, yours for the
@@ -795,7 +795,7 @@ function chooseStation(i) {
   if (p.keep) { S.popup = null; tick(); look(); return draw(); }   // (VENDING: not spent; each go a turn)
   f.stations.get(p.key).used = true; S.popup = null;
   // (a LOOT CACHE you've taken from is gone: Greg, 2026-11-24)
-  if (p.kind === 'L' || p.kind === 'S') { const [x, y] = p.key.split(',').map(Number); set(f, x, y, '.'); f.stations.delete(p.key); }
+  if (p.kind === 'L') { const [x, y] = p.key.split(',').map(Number); set(f, x, y, '.'); f.stations.delete(p.key); }
   tick(); look(); draw();
 }
 /// THE ROOF (Greg, 2026-11-24; SNEAKERNET.md, Special floors): up the stairs from F1 (THE RING's bottom right). Outside: no
@@ -1182,7 +1182,7 @@ function act(dx, dy) {
     if (c === 'v') say(S.inDuct ? 'a vent. USE climbs out.' : 'a vent. USE drops into the duct.', C.rare);
     else if (S.inDuct) { /* (under the floor: what's up there isn't yours to use) */ }
     else if ('<>EFK'.includes(c)) say(INFO[c][0].toLowerCase() + '. USE ' + (c === '<' ? 'goes up.' : c === '>' ? 'goes down.' : 'leaves.'), C.accent);
-    else if ('LRBQS'.includes(c) && f.stations.get(S.x + ',' + S.y) && !f.stations.get(S.x + ',' + S.y).used) say(INFO[c][0].toLowerCase() + '. ACTIONS: use it.', C.accent);   // (one you walk over)
+    else if ('LRBQ'.includes(c) && f.stations.get(S.x + ',' + S.y) && !f.stations.get(S.x + ',' + S.y).used) say(INFO[c][0].toLowerCase() + '. ACTIONS: use it.', C.accent);   // (one you walk over)
     else coverNote(f, S.msgT === msgT0);
   }
   look();
@@ -1369,7 +1369,7 @@ function use() {
 // [label, note, do it, short label]: what you stand on (stairs, a way out, a vent), a station or an open door beside
 // you, a PEEK each way there's an edge to lean round (peekDirs, worked out in look()), a CAM or the SCANNER beside you
 // to wreck (SABOTEUR). One: the button is that thing. More: it opens a menu of them (a plain popup).
-const STATION_NAME = { '7': 'SLOTS', Z: 'ORACLE', J: 'JUNCTION', O: 'TELEPORT', S: 'SUPPLY', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
+const STATION_NAME = { '7': 'SLOTS', Z: 'ORACLE', J: 'JUNCTION', O: 'TELEPORT', T: 'TERMINAL', L: 'LOOT CACHE', R: 'RE-UP', B: 'BAG SWAP', Q: 'CHIP RACK', V: 'VENDING', C: 'COFFEE' };
 const ARROW = (dx, dy) => dx > 0 ? '►' : dx < 0 ? '◄' : dy > 0 ? '▼' : '▲';
 function actions() {
   if (!S || S.over) return [];
@@ -2393,12 +2393,12 @@ $('dev-timed').addEventListener('change', () => toggleTimed());
 $('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[data-kit]'); if (b) closeLoadouts(b.dataset.kit); });
 $('kit-close').addEventListener('click', () => closeLoadouts());
 // CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
-// supply drop, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
+// RE-UP, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
 function popClose() {
   const p = S.popup;
   if (p && S.tut && p.title === 'DIALUP') return chooseStation(0);
   if (p && S.tut && p.ask) return deny('DIALUP: "go on. ask me something."');   // (your question: pick one)
-  if (p && S.tut && (p.kit || ['SUPPLY DROP', 'CHIP RACK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
+  if (p && S.tut && (p.kit || ['RE-UP', 'CHIP RACK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
   S.popup = null; draw();
 }
 for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));

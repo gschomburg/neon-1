@@ -55,7 +55,7 @@ differs:
   - **Always a next step** (Greg, 2026-11-25): where the next thing can't be seen yet, a walking task fills the gap
     ("go through the door (+) to the next room"), its box on the door to head for. A playthrough has no step without a
     popup or a task line.
-  - **CLOSE in the training:** on DIALUP's popup it's his OK. On the task's own popup (the supply drop, the chip rack,
+  - **CLOSE in the training:** on DIALUP's popup it's his OK. On the task's own popup (the RE-UP, the chip rack,
     the terminal, the kit pick) it's a wrong move: it shakes and stays. Esc does the same.
   - **One thing in focus** (Greg, 2026-11-25): a task's box is on the one thing that's next, unless two things each
     lead on (the patrol: the door past it, the vent, your DARTS). Away from it, the box is on the thing; on it or beside
@@ -204,7 +204,7 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
 1. **Your door: READ THE RULES.**
    - It teaches moving (the stick or the arrow keys), tapping a thing to read it, and WAIT. Your door `⌂` is behind
      you.
-   - A **supply drop** `♦` holds a FLARE (ACTIONS on it). Nothing here can hurt you.
+   - A **RE-UP** `R` holds a FLARE (it was a supply drop, ♦, till 2026-12-01: a tile no corp has) (ACTIONS on it). Nothing here can hurt you.
    - DIALUP: "...connected. you're NEW_USER now. nobody knows it's me."
 2. **The dark room: NO LURKING (1).**
    - It teaches dark and lit rooms, and cover: a desk you crouch behind, a plant you hide in, a pillar that blocks
@@ -232,7 +232,7 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
    - A wall splits it. Its CAM sits on the bottom wall, staring at the door on, and doesn't turn: you won't get past
      it. Kill it from the TERMINAL (CAMS OFF), reached up behind the shelves and the desks, out of its sight.
    - DIALUP: "rule five's my favorite." (No rule five is on the wall. The signs skip from 4 to 6.)
-7. **The hall: a supply drop** of DARTS.
+7. **The hall: a RE-UP** of DARTS.
    - DIALUP: "here. for the bots."
 8. **The loop room: STAY ON TOPIC.**
    - It teaches the PATROL (Greg, 2026-11-25): its view, its loop. Wait for it to pass, take it out from behind (as
