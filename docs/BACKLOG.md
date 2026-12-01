@@ -156,6 +156,11 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as. (PRODIGAL, v16.04, does it for the
   trace to the sub-basement; the MEDIX scene itself is still as it was.)
+- **FORTY DOLLARS' copy pass** (Greg, 2026-12-01): docs/FORTY_DOLLARS_COPY.md, every beat in order, Claude's rewrites
+  in. Waiting on Greg's read, then "apply the copy doc" (some beats need code: the sign-up screen in the dial-up scene,
+  a reply choice in a scene, THE BBS's first line).
+- **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: FORTY DOLLARS' step 2).
+  The scene's own music should come in, as it does the first time.
 
 ### Balance
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
