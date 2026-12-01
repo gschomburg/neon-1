@@ -346,11 +346,13 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 13. **Out** (`out`).
     > **DIALUP:** go. ...don't run. well. run a little.
     >
-    > **DIALUP:** the FIRE EXIT (◘)'s right here. out now, but it's loud. everybody hears it.
-    >
     > **DIALUP:** a good sneaker leaves the way they came in: your door (⌂), back up the stairs. out there, it pays best. more if nobody saw you and nothing tripped.
     >
-    > **DIALUP:** door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands. in here, any way out ends the demo.
+    > **DIALUP:** door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands.
+    >
+    > **DIALUP:** the FIRE EXIT (◘)'s the quick way. out now, but it's loud. everybody hears it. but none of that matters right now. just go out the fire exit.
+
+    *Task:* out the FIRE EXIT (◘). (Greg, 2026-12-01: the demo points there. Your door still ends it, if you went back up.)
 
     **(REWRITTEN, Greg 2026-12-01: push the clean ways out.)** The bonuses are real (engine/snk_nodes.js): your door 8
     REP, any other way 4; never seen +4, seen once or twice +2. The training has no ROOF; every corp's run does.

@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.47']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.48']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -204,10 +204,10 @@ const TUT = [
   { id: 'out', floor: null, when: () => true, lines: [
     'go. ...don\'t run. well. run a little.',
     // (Greg, 2026-12-01: push the clean ways out; the bonuses are engine/snk_nodes.js SNK_NODE.rep)
-    'the FIRE EXIT (◘)\'s right here. out now, but it\'s loud. everybody hears it.',
     'a good sneaker leaves the way they came in: your door (⌂), back up the stairs. out there, it pays best. more if nobody saw you and nothing tripped.',
-    'door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands.\n\nin here, any way out ends the demo.',
-  ], act: 'get out: the FIRE EXIT (◘), or your door (⌂)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) || (S.fi === 1 && onIt(EP1.up)) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire, EP1.up] : [[5, 21]], done: () => S.over },
+    'door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands.',
+    'the FIRE EXIT (◘)\'s the quick way. out now, but it\'s loud. everybody hears it.\n\nbut none of that matters right now. just go out the fire exit.',
+  ], act: 'out the FIRE EXIT (◘)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire] : [[5, 21]], done: () => S.over },   // (Greg, 2026-12-01: the demo points at the fire exit; your door still ends it, if you went back up)
 ];
 // the training's locks (Greg, 2026-11-25): a door shut till a beat's done ([door, floor, the beat])
 const TUT_LOCKS = [[[9, 16], 0, 'supply1'], [[19, 17], 0, 'flare'], [[19, 5], 0, 'guard'], [EP1.doorL, 1, 'hack'], [[21, 3], 1, 'darts']];
