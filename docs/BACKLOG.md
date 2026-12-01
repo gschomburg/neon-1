@@ -74,11 +74,11 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
   - The keys are a cursor: on the sub-tabs, up goes to the main tabs; left / right switch within the row you're on. In
     a list, up / down scroll it, and up from its top reaches the sub-tabs; left / right in a list with sub-tabs
     switch the sub-tab.
-- **The FEAT box over the win page:** a solid background of its own (2. REP and THE BOARD, the BUYBACK line).
+- [x] Closed 2026-11-30: left as it is (it has the REP colors already). **The FEAT box over the win page:** a solid background of its own (2. REP and THE BOARD, the BUYBACK line).
   **Decided (Greg, 2026-11-30):** he hadn't been bothered by it; feats should wear the feat / REP colors.
 - [x] **THE SHELL on a narrow window:** checked 2026-11-30 (v16.33): it sizes to the game's column and fits at the
   narrowest headless window (504px; headless Chrome won't go narrower). Greg: a glance on your phone.
-- **The training's "do this" pill** over the bench's log line now and then (REVIEW). Greg: is it OK.
+- [x] Closed 2026-11-30 (Greg: "that's fine for now"). **The training's "do this" pill** over the bench's log line now and then.
 - [x] Done 2026-11-30 (v16.34). **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
   rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
 - [x] Built v16.23 (batch 5). **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
