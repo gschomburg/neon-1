@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.40']);
+NEON_FILES.push(['engine/quests.js', 'v16.41']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -146,7 +146,7 @@ function questD0g(h) {
   if (q.d0g >= need && !hasLoot('dogtag')) setTimeout(() => addItem('dogtag'), 1500);
 }
 const runHad3s = () => startRun('HAD3S', false);
-// THE BOARD > QUESTS: [ PLAY IT ] on a step with a seed (HAD3S, H3AV3N): set it like a typed seed and start
+// THE BOARD > QUESTS: the seed's big button on a step with one (HAD3S, H3AV3N): set it like a typed seed and start
 function questPlaySeed(seed) {
   if (st.transitioning || st.run) return;
   st.seed = seed; st.practice = false; st.seeded = false;
@@ -814,14 +814,17 @@ function questBoardLines(T, X) {
   { const cl = questCounterLine(id); if (cl) { T(''); X({ text: cl, col: C.bright, bold: true }); } }   // (a step's counter: DOG DAYS' d0g wins)
   if (step.letters) { T(''); X({ h: 1, draw: (ctx, y) => rootLettersRow(ctx, Math.floor((L.wc - 32) / 2), y) }); }   // (PAPERWORK: r o o t, the ones you have)
   if (step.seed) {   // the seed POPS gave you, and (off the title, no run waiting) a link that starts it (the user, 2026-11-06)
+    // (a big button, the seed on it: Greg, 2026-12-01; was seed: X [ PLAY IT ]. Greyed while a run's going)
     T('');
-    if (st.run || st.savedRun) X({ text: `seed: ${step.seed}`, col: C.rep, bold: true });
-    else X({ gap: 2, row: [{ text: `seed: ${step.seed}`, col: C.rep }, { text: '[ PLAY IT ]', id: 'qplay', onTap: () => questPlaySeed(step.seed) }] });
+    const busy = !!(st.run || st.savedRun);
+    X({ box: true, text: spacedOut(step.seed), sub: busy ? '- after this run -' : '- start run -', id: 'qplay', onTap: () => questPlaySeed(step.seed), minW: 30, col: C.rep, disabled: busy });
   }
   if (step.snk) {   // a SNEAKERNET run the step plays (FORTY DOLLARS' EPISODE 1: engine/forty.js), off a corp
+    // (the sub line: the number from the OFFICEVERSE ad, data/ads.js, the line with quest: 'number')
     T('');
-    if (fortyCanDial()) X({ box: true, text: spacedOut('DIAL IN'), id: 'qdial', onTap: () => fortyDialIn(step), minW: 30 });
-    else T('[ DIAL IN ]: from the map, or off a run.', C.dim);
+    const num = ((ADS.officeverse && ADS.officeverse.screens.flat().find(l => l.quest === 'number')) || {}).t;
+    const can = fortyCanDial();
+    X({ box: true, text: spacedOut('DIAL IN'), sub: can ? (num ? `- ${num} -` : '') : '- from the map, or off a run -', id: 'qdial', onTap: () => fortyDialIn(step), minW: 30, disabled: !can });
   }
   T('');
   // the steps done: the last QUEST_DONE_SHOWN (a long quest's list pushed the page past THE BOARD's rows under the list)

@@ -11,7 +11,7 @@ module.exports = { name: 'quests', body: `
   window.questCard = id => cards.push(id);
   const lastCall = () => calls[calls.length - 1] || {};
   const board = () => { const out = []; questBoardLines(t => out.push({ text: t }), x => out.push(x)); return out; };
-  const boxOf = () => board().find(x => x.box);
+  const boxOf = () => board().find(x => x.box && x.id === 'qgive');   // (the step's goTo box; a seed's is a box too, v16.41)
   const replayOf = () => { const r = board().find(x => x.id === 'qreplay'); if (!r) return null; scenes.length = 0; r.onTap(); return scenes[0]; };
   // a scene ending: what sceneEnd does after the scene sc.id
   const endScene = id => { st.qScene = { id, i: 0, t0: 0 }; sceneEnd(); };

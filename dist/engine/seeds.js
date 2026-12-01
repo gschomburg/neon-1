@@ -1,4 +1,4 @@
-// NeoN+1 engine/seeds.js: QUEST SEEDS, the seeds that are a quest's own run (type it on the title, or [ PLAY IT ] on THE
+// NeoN+1 engine/seeds.js: QUEST SEEDS, the seeds that are a quest's own run (type it on the title, or its big button on THE
 // BOARD > QUESTS). Each one's rules in one place, so a new one (BAUD's race, the cult's seed: docs/QUESTS.md) is an
 // entry here plus its own story code, not edits all over the engine. Loads before engine/map.js.
 // A seed (SEED_DEFS[id]; run.quest is the id):
@@ -14,7 +14,7 @@
 //   uplink(run) the UPLINK's stand-in, or null for the usual one (H3AV3N's broken one in sector 1)
 //   sector(run) makes the next sector's map itself: true if it did (H3AV3N: sector 2 is heaven)
 'use strict';
-NEON_FILES.push(['engine/seeds.js', 'v16.40']);
+NEON_FILES.push(['engine/seeds.js', 'v16.41']);
 
 const SEED_DEFS = {
   // DOG DAYS (POPS's quest, step 5: engine/quests.js, engine/had3s.js): two sectors of THE HUNT, only the dog
