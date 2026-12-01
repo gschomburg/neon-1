@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.36']);
+NEON_FILES.push(['engine/feats.js', 'v16.37']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -205,7 +205,7 @@ function featPage(it) {
     if (l && l.chip && DECK_CHIPS[l.chip]) {
       const c = DECK_CHIPS[l.chip], pad = ' '.repeat((c[1] === 'boss' ? 5 : 3) + 2);
       out.push({ t: pad + c[0], chipFace: l.chip, col: C.bright, bold: true });
-      out.push({ t: pad + `${RARITY[c[2]].label.toLowerCase()} ${DECK_GROUPS[c[1]][0]}` + (l.lost ? ', lost loot' : ''), col: C.mid });   // (lost: it came home from LOST LOOT, engine/deck.js)
+      out.push({ t: pad + `${RARITY[c[2]].label.toLowerCase()} ${DECK_GROUPS[c[1]][0]}`, col: C.mid });
     } else if (l && l.comps) {
       // { comps: [characters] }: components, each a 2x2 chip with its count after it, like the LOCKER's COMPS (meat notes,
       // Greg 2026-11-30: the shredded line said BLANK and ran letters together). FEAT_COMPS_PER a row, a row of air between.

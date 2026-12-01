@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.36']);
+NEON_FILES.push(['engine/active.js', 'v16.37']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {
@@ -890,7 +890,8 @@ function trashItem(slot) {
   if (--stack.n <= 0) run.items.splice(slot, 1);
   st.selItem = -1; st.hoverItem = -1;
   Sound.trash();
-  setMsg(`> trashed ${name.toLowerCase()}.`, C.mid);
+  const got = pocketShred(stack.key, stack.tier || 0);   // THE POCKET SHREDDER (a SYSOP post: engine/bench.js): the components go to your WORKBENCH
+  setMsg(got ? `> shredded ${name.toLowerCase()}: ${pocketText(got)}` : `> trashed ${name.toLowerCase()}.`, got ? C.money : C.mid);
   if (!reduced()) {   // it crumbles into the bin
     const t = trashSpot(), col = rarityCol(ITEMS[stack.key].rarity);
     const cells = [...('[' + name + ']')].map((ch, i) => ({ ch, x: pxX(t.x + t.w / 2 - name.length / 2 + i), y: pxY(t.y), col }));

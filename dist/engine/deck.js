@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.36']);
+NEON_FILES.push(['engine/deck.js', 'v16.37']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -253,11 +253,11 @@ function deckFishChip(out, f) {
   return { kind: 'gear', key: deckChipItem(key), tier: 0, rarity: DECK_CHIPS[key][2], chip: true };
 }
 // Cashing out (engine/runend.js endRun): the chips in your belt go home. Dying: they're gone.
-// The chips cashing out would add to your deck: the ones you don't own, on your belt or in LOST, each once (a second
-// one shreds: deckHome below). The UPLINK says how many (Greg, 2026-11-29: a reason to cash out).
-const deckNewChips = run => !save.deck || run.practice || run.tutorial || st.mp ? 0 : new Set(run.items.map(s => deckItemChip(s.key)).concat((run.lost || []).map(x => deckItemChip(x.key))).filter(k => k && !deckHave(k))).size;
+// The chips cashing out would add to your deck: the ones on your belt you don't own, each once (a second one shreds:
+// deckHome below; LOST LOOT stays at the bench). The UPLINK says how many (Greg, 2026-11-29: a reason to cash out).
+const deckNewChips = run => !save.deck || run.practice || run.tutorial || st.mp ? 0 : new Set(run.items.map(s => deckItemChip(s.key)).filter(k => k && !deckHave(k))).size;
 function deckHome(run, win) {
-  const chips = run.items.filter(s => deckItemChip(s.key)).concat((run.lost || []).map(x => ({ key: x.key, n: 1 })));   // (LOST LOOT's come home too)
+  const chips = run.items.filter(s => deckItemChip(s.key));   // (LOST LOOT stays at the bench: take one onto your belt to bring it home)
   if (!win || !chips.length || !save.deck || (run.practice && !EDITOR) || run.tutorial || st.mp) return;   // (the editor: its runs are practice, and its save is its own)
   save.deck.chips = save.deck.chips || {};
   // A chip home is unlocked: no extras (Greg, 2026-11-21). One you had already shreds into components on its own
@@ -271,47 +271,63 @@ function deckHome(run, win) {
   if (home.length) { tally('chipsSmuggled', home.length); featSweep(); }   // SMUGGLER, COLLECTOR (engine/feats.js)
   const noShell = chips.some(s => deckNoShell(deckItemChip(s.key)));   // (a shell chip before ROOT: where to go)
   // each chip home as its face and name (engine/feats.js featPage); past 4, names only, so the box fits a phone
-  // (lost: it came home from LOST LOOT: says so, as a chip you don't remember carrying is a surprise. Meat notes 2026-11-30)
-  const lost = new Set((run.lost || []).map(x => deckItemChip(x.key))), onBelt = new Set(run.items.map(s => deckItemChip(s.key)).filter(Boolean));
-  const isLost = k => lost.has(k) && !onBelt.has(k);
-  const lines = home.length ? ['chips home:', '', ...home.slice(0, 4).map(k => ({ chip: k, lost: isLost(k) })), ...home.slice(4).map(k => '  ' + DECK_CHIPS[k][0] + (isLost(k) ? ' (lost loot)' : '')), '', 'slot them: THE BOARD > DECK.'] : [];
+  const lines = home.length ? ['chips home:', '', ...home.slice(0, 4).map(k => ({ chip: k })), ...home.slice(4).map(k => '  ' + DECK_CHIPS[k][0]), '', 'slot them: THE BOARD > DECK.'] : [];
   // the components they came apart into: 2x2 chips with counts (engine/feats.js featPage comps)
   if (shred.length) lines.push(...(lines.length ? [''] : []), 'had already, shredded:', ...shred.map(n => '  ' + n), '', { comps: got });
   FEAT_QUEUE.push({ head: 'YOUR DECK', lines: lines.concat(noShell && home.length ? ['', 'shell chips need THE SHELL.', rootStep() ? 'get ROOT: THE BOARD > QUESTS.' : 'open your deck. something lives in it.'] : []) });
 }
 
-// ---------- LOST LOOT (a REP post, USER; Greg, 2026-11-23: docs/BACKLOG.md) ----------
-// A chip that drops with your belt full (a DATA CACHE's or a reward's swap: KEEP WHAT I HAVE, or a chip you swap out; a
-// rival's drop; a PIER catch) goes to run.lost, up to LOST_MAX. You get them at a WORKBENCH (engine/bench.js: LOCKER >
-// LOST), and they come home when you cash out (deckHome). Full: one goes, shredded into components (it's the new one
-// when it's the least worth keeping): chips you own first, then the lowest rarity, then the oldest. The deck's CPU
-// switch: KEEP, or SHRED (every lost chip shreds at once). Returns what happened, for the message line, or null (no
-// post: lost, as before).
+// ---------- LOST LOOT (a REP post, USER; Greg, 2026-11-23; reworked 2026-11-30: docs/BACKLOG.md) ----------
+// A shelf at your WORKBENCH that lasts, like the LOCKER (save.bench.lost: [{ key, at }]). A chip that comes to you with
+// your belt full (a DATA CACHE's or a reward's swap: KEEP WHAT I HAVE, or a chip you swap out; a rival's drop; a PIER
+// catch) goes on it, up to LOST_MAX. It stays through deaths and cash outs: nothing comes home from it on its own. TAKE
+// at a WORKBENCH (engine/bench.js: LOCKER > LOST) puts one on your belt, and from there it's a belt chip: cash out to
+// keep it (a RIPPED one brings the heat then). SHRED there breaks one into components. Full: one goes, shredded (it's
+// the new one when it's the least worth keeping): chips you own first, then the lowest rarity, then the oldest. The
+// deck's CPU switch: KEEP, or SHRED (every one shreds at once). Never from a practice run or a training. Returns what
+// happened, for the message line, or null (no post: lost, as before).
 const LOST_MAX = 4;
 const lostOn = () => legacyLv('lostloot') > 0 && !!save.bench;
+// the shelf (save.bench.lost). A run saved before the rework kept its own (run.lost): it moves onto the shelf.
+function lostList() {
+  if (!save.bench) save.bench = { letters: {}, locker: [], pins: [] };
+  const l = save.bench.lost || (save.bench.lost = []);
+  const run = st.run;
+  if (run && run.lost && run.lost.length && !run.practice && !run.tutorial) { for (const x of run.lost.splice(0)) if (l.length < LOST_MAX) l.push(x); persist(); }
+  return l;
+}
 function lostLoot(ik, run = st.run) {
   const k = deckItemChip(ik);
   if (!k || !run || !lostOn()) return null;
-  const real = !run.practice && !run.tutorial;   // (practice: a chip that goes is just gone; nothing lands on your real bench: audit 2026-11-23)
-  const name = DECK_CHIPS[k][0], shred = kk => real ? benchAutoShred(kk).map(ch => isBlank(ch) ? 'BLANK' : ch).join(' ') : 'practice, nothing kept';
+  const name = DECK_CHIPS[k][0];
+  if (run.practice || run.tutorial) return `${name}: no room. practice: it's gone.`;   // (nothing lands on your real bench: audit 2026-11-23)
+  const shred = kk => benchAutoShred(kk).map(ch => isBlank(ch) ? '#' : ch).join(' ');
   if (!postOn('lostloot')) return `${name} shredded: ${shred(k)}.`;
-  const pool = run.lost || (run.lost = []);
-  const add = { key: ik, at: run.lostN = (run.lostN || 0) + 1 };
-  if (pool.length < LOST_MAX) { pool.push(add); return `${name} went to LOST LOOT (${pool.length}/${LOST_MAX}).`; }
+  const pool = lostList();
+  const add = { key: ik, at: save.bench.lostN = (save.bench.lostN || 0) + 1 };
+  if (pool.length < LOST_MAX) { pool.push(add); persist(); return `${name} went to LOST LOOT (${pool.length}/${LOST_MAX}).`; }
   const worth = x => { const c = deckItemChip(x.key); return [deckHave(c) > 0 ? 0 : 1, RARITY_ORDER.indexOf(DECK_CHIPS[c][2]), x.at]; };
   const cmp = (a, b) => { const p = worth(a), q = worth(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; };
   const out = pool.concat(add).sort(cmp)[0];
   const outName = DECK_CHIPS[deckItemChip(out.key)][0], bits = shred(deckItemChip(out.key));
-  if (out === add) return `LOST LOOT full: ${name} shredded (${bits}).`;
-  pool.splice(pool.indexOf(out), 1, add);
+  if (out === add) { persist(); return `LOST LOOT full: ${name} shredded (${bits}).`; }
+  pool.splice(pool.indexOf(out), 1, add); persist();
   return `${name} went to LOST LOOT. full: ${outName} shredded (${bits}).`;
 }
 // TAKE at the WORKBENCH: onto your belt
-function lostTake(i, run = st.run) {
-  const x = run && run.lost && run.lost[i];
-  if (!x || !itemRoom(x.key, 0)) return Sound.deny();
-  run.lost.splice(i, 1); addItem(x.key, 0); Sound.buy();
+function lostTake(i) {
+  const l = lostList(), x = l[i];
+  if (!x || !st.run || !itemRoom(x.key, 0)) return Sound.deny();
+  l.splice(i, 1); addItem(x.key, 0); persist(); Sound.buy();
   return ITEMS[x.key].name;
+}
+// SHRED at the WORKBENCH: into components (returns them, for the log)
+function lostShred(i) {
+  const l = lostList(), x = l[i];
+  if (!x) return Sound.deny();
+  l.splice(i, 1);
+  const got = benchAutoShred(deckItemChip(x.key)); persist();
+  return { name: ITEMS[x.key].name, got };
 }
 
 // ---------- the chips in a run ----------

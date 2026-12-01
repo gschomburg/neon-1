@@ -1,8 +1,9 @@
-// tools/checks/tests/lostloot.js: LOST LOOT (a REP post, engine/deck.js lostLoot, v15.57): a chip that drops with your belt
-// full goes to a pool of 4 (the swap's KEEP WHAT I HAVE, a chip swapped out, the PIER's KEEP); full, the least worth
-// keeping is shredded (owned first, then the lowest rarity, then the oldest: it can be the new one); the deck's switch
-// set to SHRED shreds them all at once; the WORKBENCH's LOCKER > LOST takes one onto your belt; cashing out brings the
-// rest home. Without the post: lost, as before. Run by tools/test.js (tools/checks/harness.js).
+// tools/checks/tests/lostloot.js: LOST LOOT (a REP post, engine/deck.js lostLoot, v15.57; a shelf that lasts, 2026-11-30):
+// a chip that comes with your belt full goes on a shelf of 4 at the WORKBENCH (the swap's KEEP WHAT I HAVE, a chip
+// swapped out, the PIER's KEEP); full, the least worth keeping is shredded (owned first, then the lowest rarity, then the
+// oldest: it can be the new one); the deck's switch set to SHRED shreds them all at once; LOCKER > LOST takes one onto
+// your belt or shreds it. It stays through a cash out and into the next run; nothing from practice. Without the post:
+// lost, as before. Run by tools/test.js (tools/checks/harness.js).
 module.exports = { name: 'lostloot', body: `
   const tb = id => hits.find(h => h.id === id);
   await settle();
@@ -16,7 +17,7 @@ module.exports = { name: 'lostloot', body: `
   const run = st.run; run.practice = false;
   const plain = r => Object.keys(DECK_CHIPS).filter(k => DECK_CHIPS[k][2] === r && !deckHave(k) && !DECK_RIPPED.includes(k) && DECK_CHIPS[k][1] !== 'boss' && ITEMS[deckChipItem(k)]);
   const com = plain('common'), epic = plain('epic');
-  const ik = k => deckChipItem(k), pool = () => (run.lost || []).map(x => deckItemChip(x.key));
+  const ik = k => deckChipItem(k), pool = () => (save.bench.lost || []).map(x => deckItemChip(x.key));
   const fill = () => { run.items = []; while (run.items.length < run.beltSlots) run.items.push({ key: ['patch', 'purge', 'ping', 'route', 'warp', 'flare'][run.items.length], tier: 0, n: 1 }); };
   fill();
 
@@ -61,7 +62,7 @@ module.exports = { name: 'lostloot', body: `
 
   // a chip swapped out of the belt
   run.items[0] = { key: ik(com[8]), tier: 0, n: 1 };
-  run.lost.pop();
+  save.bench.lost.pop();
   openHelp(); await sleep(300);
   openSwap('item', 'warp', 0, null); await sleep(300);
   hits.find(h => h.id === 'sw0').onTap(); await sleep(100);
@@ -80,8 +81,21 @@ module.exports = { name: 'lostloot', body: `
   tb('bklost').onTap(); await sleep(200);
   check(run.items.some(s => s.key === ik(first)) && !pool().includes(first), 'TAKE: onto your belt');
 
-  // cash out: the rest come home
+  // SHRED: one into components
+  const second = pool()[0], l2 = benchCount();
+  check(tb('bklostshred'), 'SHRED');
+  tb('bklostshred').onTap(); await sleep(200);
+  check(!pool().includes(second) && benchCount() > l2, 'SHRED: off the shelf, into components');
+
+  // a shelf that lasts (Greg, 2026-11-30): cashing out leaves it; nothing comes home from it
   const rest = pool();
   deckHome(run, true);
-  check(rest.length && rest.every(k => deckHave(k) > 0), 'cash out: LOST LOOT comes home (' + rest.join() + ')');
+  check(rest.length && rest.every(k => !deckHave(k)) && pool().join() === rest.join(), 'cash out: LOST LOOT stays at the bench, nothing comes home (' + rest.join() + ')');
+  // the next run: still there
+  B.startRun('LOSTLOOT2', false); await settle('start');
+  check(pool().join() === rest.join(), 'a new run: the shelf is as it was');
+  // practice: nothing lands on it
+  st.run.practice = true; fill();
+  const m4 = lostLoot(ik(com[9]));
+  check(!pool().includes(com[9]) && /practice/.test(m4 || ''), 'practice: nothing on the shelf (' + m4 + ')');
 ` };

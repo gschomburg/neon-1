@@ -1,7 +1,7 @@
 // NeoN+1 engine/tray.js: the mod tray and mod badges (drawBadge, putChip, buildTray). Moved out of engine/scene.js
 // (2026-11-05). buildScene (engine/scene.js) calls buildTray each frame.
 'use strict';
-NEON_FILES.push(['engine/tray.js', 'v16.36']);
+NEON_FILES.push(['engine/tray.js', 'v16.37']);
 
 // A mod's key color (its rarity chip's background).
 const modColor = m => rarityCol(m.rarity);
@@ -144,7 +144,7 @@ function buildTray(ctx, y) {
     const t = trashSpot(), over = gearOverTrash(), s = run.items[gp.i], name = '[' + ITEMS[s.key].name + ']';
     // over the trash, the gear drops into it: the trash shows its name (solid red); otherwise [ TRASH ] and the gear on your
     // cursor (a finger covers it, so on touch it rides one row up)
-    const lab = over ? name : '[ TRASH ]', tw = Math.max(t.w, lab.length + 2), tx = Math.floor((L.wc - tw) / 2);
+    const lab = over ? name : pocketOn() ? '[ SHRED ]' : '[ TRASH ]', tw = Math.max(t.w, lab.length + 2), tx = Math.floor((L.wc - tw) / 2);   // (SHRED: THE POCKET SHREDDER, engine/bench.js)
     clearRect(ctx.cells, tx, t.y, tw, 1);   // (the rule line doesn't show through)
     bg(tx, t.y, tw, C.danger, over ? 1 : 0.25);
     put(tx + Math.floor((tw - lab.length) / 2), t.y, lab, over ? C.bg : C.danger, 'fx', true);

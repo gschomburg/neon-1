@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.36']);
+NEON_FILES.push(['engine/bench.js', 'v16.37']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -169,6 +169,7 @@ function benchJudge() {
   const s = st.bench.slots.slice(0, 3);
   if (s.some(x => !x)) return { kind: 'partial' };
   const w = s.join(''), R = benchRecipes(), pool = benchPool();
+  if (!benchChipMode() && s[0] === s[1] && s[1] === s[2] && /[A-Z0-9]/.test(s[0]) && !R[w]) return { kind: 'trade', w, ch: s[0] };   // three of a kind (benchTrade; ZZZ is SNOOZE's)
   if (w.includes('*')) {
     const fit = pool.filter(rc => !recipeLocked(rc) && [0, 1, 2].every(i => w[i] === '*' || rc.code[i] === w[i])).map(rc => rc.code);
     return fit.length === 1 ? { kind: 'ok', code: fit[0], wild: true } : fit.length ? { kind: 'pick', fit, w } : { kind: 'bad', w };
@@ -178,6 +179,25 @@ function benchJudge() {
   if (benchChipMode() && R[w] && R[w].kind !== 'chip') return { kind: 'notchip', w };
   const near = pool.find(rc => !recipeLocked(rc) && [0, 1, 2].filter(i => rc.code[i] === w[i]).length === 2);
   return near ? { kind: 'near', code: near.code, w } : { kind: 'bad', w };
+}
+// THREE OF A KIND (Greg, 2026-11-30: digits and some letters are hard to come by): three of one component in the slots
+// (AAA, 777) trade for one of the component you have the fewest of. Only components some recipe uses (no I), not the
+// one you put in. Not a recipe: the BOOK doesn't list it. ZZZ is SNOOZE's code, so three Zs build that instead.
+const BENCH_TRADE_N = 3;
+function benchTradeFewest(ch) {
+  const used = new Set(Object.keys(benchRecipes()).join('').split('').filter(c => /[A-Z0-9]/.test(c) && c !== ch)), letters = benchSave().letters;
+  const n = c => letters[c] || 0, low = Math.min(...[...used].map(n));
+  return [...used].filter(c => n(c) === low).sort();
+}
+function benchTrade(ch) {
+  const b = st.bench, letters = benchSave().letters, pick = benchTradeFewest(ch);
+  if (!pick.length || (letters[ch] || 0) < BENCH_TRADE_N) return Sound.deny();
+  letters[ch] -= BENCH_TRADE_N; if (letters[ch] <= 0) delete letters[ch];
+  const got = pickR(pick, Math.random);
+  benchAdd([got]); persist();
+  b.slots = [null, null, null, null, null];
+  benchConfetti(b.slotX[1] + 1, b.slotY + 1, 10); Sound.buy();
+  benchSay(`> trade ${ch}${ch}${ch}: +1 ${got}.`);
 }
 // The codes that fit what's typed so far (a * fits anything).
 function benchMatches() {
@@ -335,6 +355,7 @@ function benchBuild(code = null, force = false) {
     return Sound.charge(BENCH.build.charge / 1000);
   }
   if (benchWordMode()) return Sound.deny();   // (a word's letters never go into anything else)
+  if (j.kind === 'trade' && !code) return benchTrade(j.ch);   // (three of a kind: ENTER trades too)
   if (!code) {
     if (j.kind === 'ok') code = j.code;
     else if ((j.kind === 'near' || j.kind === 'bad') && force) code = '?';
@@ -410,13 +431,14 @@ function shredKind() {
 const benchShredShown = () => { const k = shredKind(); return benchShredList().filter(e => e.kind === k); };
 function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; tabSlide(Math.sign(SHRED_TABS.findIndex(t => t[0] === k) - SHRED_TABS.findIndex(t => t[0] === b.shKind)), 'shs_' + b.shKind); b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.benchTab(); }
 const shredCode = e => e.kind === 'mod' ? MODS[e.key].short : ITEMS[e.key].corrupt ? '???' : ITEMS[e.key].chip ? (ITEMS[e.key].chip.replace(/[^A-Z0-9]/g, '') || 'CHP') : itemShort(e.key);   // (a chip: its code's letters, not its face)
-// Corrupted software: random components (any letter, I likelier: no recipe uses it), maybe a digit, maybe a *.
+// Corrupted software: random components (any letter, I likelier: no recipe uses it), always a digit or (c.wild of the
+// time) a * instead (meat notes, Greg 2026-11-30: digits are hard to get), and c.digit a second digit.
 const BENCH_RANDOM = 'ABCDEFGHIIIJKLMNOPQRSTUVWXYZ0';
 function corruptShred(c) {
   const got = [], n = c.n[0] + Math.floor(Math.random() * (c.n[1] - c.n[0] + 1));
   for (let i = 0; i < n; i++) got.push(BENCH_RANDOM[Math.floor(Math.random() * BENCH_RANDOM.length)]);
+  got.push(Math.random() < c.wild ? '*' : benchDigit());
   if (Math.random() < c.digit) got.push(benchDigit());
-  if (Math.random() < c.wild) got.push('*');
   return got;
 }
 const shredView = e => e.kind === 'mod' ? modView(e.key, e.tier) : itemView(e.key, e.tier);
@@ -454,6 +476,32 @@ function benchTeach(got, learned) {
   if (learned && !bs.bpSeen) { bs.bpSeen = true; persist(); queueCall('pops', ['you took it apart, so now you know how it goes together. a blueprint.',
     'exotics need one to build. shred one and you learn it. look it up in the BOOK.']); }
 }
+// What a shred gives (the bench's SHRED, and the POCKET SHREDDER: the same components). It learns the blueprint and
+// records the shred (give.mod / give.gear) too; the caller banks the components (benchAdd).
+function benchShredRoll(e) {
+  const cor = e.kind !== 'mod' && ITEMS[e.key].corrupt, v = shredView(e);
+  const letters = cor ? ['?', '?', '?'] : shredCode(e).split('').filter(ch => /[A-Z0-9]/.test(ch)), got = cor ? corruptShred(cor) : letters.slice();
+  if (!cor && Math.random() < BENCH.bonus) got.push(benchBonusLetter());
+  if (!cor && Math.random() < (BENCH.wild[v.rarity] || 0)) got.push('*');
+  if (!cor && Math.random() < (BENCH.digit[v.rarity] || 0)) got.push(benchDigit());
+  if (Math.random() < (cor ? BENCH.blank.corrupt : ITEMS[e.key] && ITEMS[e.key].chip ? BENCH.blank.chip : 0)) got.push(BENCH_BLANK);   // a BLANK: mostly from chips
+  const learned = cor ? null : benchLearn(benchShredBpCode(e));   // a blueprint: exotics
+  if (!cor && !benchTutOn()) { const sh = save.shredded || (save.shredded = {}); sh[e.key] = Math.max(sh[e.key] == null ? -1 : sh[e.key], e.tier || 0); }   // its top tier: give.mod / give.gear's epic+ (engine/deck.js deckGiveTiers)
+  return { cor, v, letters, got, learned };
+}
+// THE POCKET SHREDDER (a SYSOP post, Greg 2026-11-30): gear you throw away (the TRASH; the PIER's THROW BACK) comes apart
+// into the same components the bench's SHRED gives, banked at your WORKBENCH. Not in a practice run or a training.
+// Returns the components (for the message line), or null when it's off (the item is just gone, as before).
+const pocketOn = () => legacyLv('shredder') > 0 && benchOpen() && !!st.run && !st.run.practice && !st.run.tutorial && !benchTutOn();
+function pocketShred(key, tier = 0) {
+  if (!pocketOn() || !ITEMS[key] || ITEMS[key].quest) return null;
+  const { got, learned } = benchShredRoll({ kind: 'gear', key, tier });
+  benchAdd(got); persist();
+  tally('shreds');   // SHREDDER (engine/feats.js)
+  benchTeach(got, learned);
+  return got;
+}
+const pocketText = got => got.map(ch => isBlank(ch) ? '#' : ch).join(' ');
 function benchShred(e) {
   const b = st.bench;
   if (!e || !b || benchBusy()) return;
@@ -465,14 +513,7 @@ function benchShred(e) {
     benchSay(`> ${v.name.toLowerCase()} is bound to you: it stays.`); benchSay(`> blueprint: ${code} (${v.name}) is in the BOOK.`); benchTeach(null, learned);
     flash(rarityCol(v.rarity), 0.25, 0.5); return Sound.jingle();
   }
-  const cor = e.kind !== 'mod' && ITEMS[e.key].corrupt, v = shredView(e);
-  const letters = cor ? ['?', '?', '?'] : shredCode(e).split('').filter(ch => /[A-Z0-9]/.test(ch)), got = cor ? corruptShred(cor) : letters.slice();
-  if (!cor && Math.random() < BENCH.bonus) got.push(benchBonusLetter());
-  if (!cor && Math.random() < (BENCH.wild[v.rarity] || 0)) got.push('*');
-  if (!cor && Math.random() < (BENCH.digit[v.rarity] || 0)) got.push(benchDigit());
-  if (Math.random() < (cor ? BENCH.blank.corrupt : ITEMS[e.key] && ITEMS[e.key].chip ? BENCH.blank.chip : 0)) got.push(BENCH_BLANK);   // a BLANK: mostly from chips
-  const learned = cor ? null : benchLearn(benchShredBpCode(e));   // a blueprint: exotics
-  if (!cor && !benchTutOn()) { const sh = save.shredded || (save.shredded = {}); sh[e.key] = Math.max(sh[e.key] == null ? -1 : sh[e.key], e.tier || 0); }   // its top tier: give.mod / give.gear's epic+ (engine/deck.js deckGiveTiers)
+  const { cor, v, letters, got, learned } = benchShredRoll(e);
   if (e.kind === 'mod') removeMod(e.key);
   else if (--e.stack.n <= 0) e.list.splice(e.list.indexOf(e.stack), 1);
   benchAdd(got);
@@ -647,7 +688,7 @@ function benchLines(T, B, X, lines) {
     });
   } });
   // sub-tabs (engine/textboard.js drawSubTabs): the BOOK's GEAR MODS CHIPS, the LOCKER's TAKE STORE, SHRED's GEAR MODS LOOT (Greg, 2026-11-21)
-  if (b.tab === 'locker') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, [['take', 'TAKE'], ['store', 'STORE'], ['comps', 'COMPS']].concat(lostOn() ? [['lost', 'LOST' + (st.run && (st.run.lost || []).length ? ' ' + st.run.lost.length : '')]] : []).map(([v, t]) => ({ id: 'lv' + v, text: t, on: b.lkView === v, onTap: () => benchLockerView(v) }))) });
+  if (b.tab === 'locker') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, [['take', 'TAKE'], ['store', 'STORE'], ['comps', 'COMPS']].concat(lostOn() ? [['lost', 'LOST' + (lostList().length ? ' ' + lostList().length : '')]] : []).map(([v, t]) => ({ id: 'lv' + v, text: t, on: b.lkView === v, onTap: () => benchLockerView(v) }))) });
   else if (b.tab === 'book') X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, BOOK_TABS.map(([k, t]) => ({ id: 'bks_' + k, text: t, on: bookKind() === k, onTap: () => bookPickKind(k) }))) });
   else if (b.tab === 'shred') { const all = benchShredList(), on = shredKind(); X({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, SHRED_TABS.map(([k, t]) => { const n = all.filter(e => e.kind === k).length; return { id: 'shs_' + k, text: n ? `${t} ${n}` : t, on: on === k, onTap: () => shredPickKind(k) }; })) }); }
   else T('');
@@ -683,8 +724,11 @@ function benchBuildLines(T, B, X) {
         const lc = m >= 0 ? (left.splice(m, 1), BENCH_MISS) : letterChip(ch);
         ctx.bg(x, y, 1, lc.bg, 1); put(x, y, ch, lc.fg, 'board', true);
       });
-      put(24, y, miss.length ? 'need ' + missText(miss.join('')) : 'ready', miss.length ? BENCH_MISS.fg : C.accent, 'board');
-      ctx.addHit(1, y, L.wc - 2, 1, { kind: 'btn', id: 'pin' + code, onTap: () => benchFill(code) });
+      put(24, y, (miss.length ? 'need ' + miss.join('') : 'ready').slice(0, L.wc - 28), miss.length ? BENCH_MISS.fg : C.accent, 'board');
+      ctx.addHit(1, y, L.wc - 5, 1, { kind: 'btn', id: 'pin' + code, onTap: () => benchFill(code) });
+      // [x]: unpin it here (meat notes, Greg 2026-11-30: the BOOK was the only place to take a pin off)
+      put(L.wc - 4, y, '[x]', st.hoverBtn === 'unpin' + code ? C.bright : C.mid, 'board');
+      ctx.addHit(L.wc - 4, y, 3, 1, { kind: 'btn', id: 'unpin' + code, onTap: () => { const p = benchSave(); p.pins = p.pins.filter(x => x !== code); persist(); Sound.tick(); } });
     });
     // the prompt: $ build, a frame round three plain 3x3 slots, the x slot for a digit
     const sy = y0 + 9; b.slotY = sy; b.slotX = [10, 14, 18];
@@ -740,6 +784,12 @@ function benchBuildLines(T, B, X) {
       put(x0 + 4, ry, nm, C.bright, 'board', true);
       benchBtn(ctx, x0 + 4 + nm.length + 2, ry, btn, j.wild ? C.money : C.accent, 'bkbuild', () => benchBuild());
     }
+    if (j.kind === 'trade') {   // three of a kind (benchTrade): the three, what they're for, [ TRADE ]
+      const cc = letterChip(j.ch), nm = 'TRADE 3', btn = '[ TRADE ]', x0 = Math.floor((L.wc - (3 + 1 + nm.length + 2 + btn.length)) / 2), ry = sy + 4;
+      ctx.bg(x0, ry, 3, cc.bg, 1); put(x0, ry, j.w, cc.fg, 'board', true);
+      put(x0 + 4, ry, nm, C.bright, 'board', true);
+      benchBtn(ctx, x0 + 4 + nm.length + 2, ry, btn, C.accent, 'bkbuild', () => benchTrade(j.ch));
+    }
     // under the prompt: what fits / what went wrong
     const y = sy + 5;
     if (j.kind === 'partial') {
@@ -758,6 +808,12 @@ function benchBuildLines(T, B, X) {
       const note = rc.kind === 'chip' ? 'a chip: it goes into your deck.' : d && rc.kind === 'mod' ? `x${d}: mods don't stack.` : d ? `x${d}: ${Math.round(BENCH.multi * 100)}% you get ${d}.` : 'it goes up to the locker.';
       put(Math.floor((L.wc - note.length) / 2), y + 1, note, d ? C.money : C.dim, 'board');
       { const r2 = '[ CLEAR ]'; benchBtn(ctx, Math.floor((L.wc - r2.length) / 2), y + 2, r2, C.mid, 'bkclear', () => [4, 3, 2, 1, 0].forEach(i => benchUnplace(i))); }   // a way out of a good recipe too (Greg, 2026-11-21)
+    } else if (j.kind === 'trade') {
+      const few = benchTradeFewest(j.ch), have = benchSave().letters[few[0]] || 0;
+      const l1 = 'you get one of your fewest comps:', l2 = (few.length <= 8 ? (few.length > 1 ? 'one of: ' : '') + few.join(' ') : few.length + ' of them') + ` (you have ${have})`;
+      put(Math.floor((L.wc - l1.length) / 2), y, l1.slice(0, L.wc), C.text, 'board');
+      put(Math.floor((L.wc - l2.length) / 2), y + 1, l2, C.money, 'board');
+      { const r2 = '[ CLEAR ]'; benchBtn(ctx, Math.floor((L.wc - r2.length) / 2), y + 2, r2, C.mid, 'bkclear', () => [4, 3, 2, 1, 0].forEach(i => benchUnplace(i))); }
     } else if (j.kind === 'pick') {
       put(1, y - 1, `* FITS ${j.fit.length}: PICK ONE`, C.money, 'board');
       j.fit.slice(0, 3).forEach((code, i) => { const v = recipeView(benchRecipes()[code]); benchRow(ctx, y + i, code, v.rarity, v.name, 'build', C.accent, 'pk' + code, () => benchBuild(code)); });
@@ -1047,10 +1103,10 @@ function benchLockerLines(T, B, X) {
   T(b.log[b.log.length - 1].replace(/^> /, ''), C.accent);
 }
 
-// The LOCKER's LOST: LOST LOOT (a REP post: engine/deck.js lostLoot), the chips that dropped with your belt full. TAKE puts
-// one on your belt; the rest come home when you cash out.
+// The LOCKER's LOST: LOST LOOT (a REP post: engine/deck.js lostLoot), the chips that dropped with your belt full. A shelf
+// that lasts (Greg, 2026-11-30): TAKE puts one on your belt (cash out with it to keep it), SHRED breaks it into components.
 function benchLostLines(T, X) {
-  const b = st.bench, run = st.run, lost = (run && run.lost) || [];
+  const b = st.bench, lost = lostList();
   T(`lost loot  ${lost.length}/${LOST_MAX}`, C.rep);
   T('');
   b.lsSel = clamp(b.lsSel || 0, 0, Math.max(0, lost.length - 1));
@@ -1062,10 +1118,14 @@ function benchLostLines(T, X) {
   const e = lost[b.lsSel];
   if (e) { const v = itemView(e.key, 0); X({ gearHead: e.key, gearTier: 0, text: v.name });
     const tip = v.tip || '', t0 = b.lsT || 0; X({ h: 1, draw: (ctx, y) => { const s = FX.ticker(tip, L.wc - 2, t0, ctx.now, 6); ctx.put(Math.floor((L.wc - s.length) / 2), y, s, C.text, 'ui'); } });   // (a chip's text is long: a ticker)
-    const room = itemRoom(e.key, 0);
-    X({ box: true, text: 'T A K E', sub: room ? '- onto your belt -' : '- your belt is full -', id: 'bklost', minW: 22, disabled: !room,
-      onTap: () => { const n = lostTake(b.lsSel); if (n) benchSay(`> ${n.toLowerCase()}: onto your belt.`); } }); }
-  else { T('nothing lost.', C.mid); T('a chip that drops with your belt full', C.dim); T('lands here. cash out to keep it.', C.dim); T(''); T(''); }
+    const room = itemRoom(e.key, 0), rip = ITEMS[e.key].ripped;
+    X({ boxes: [
+      { text: 'TAKE', sub: room ? (rip ? 'rivals want it' : 'onto belt') : 'belt full', id: 'bklost', disabled: !room, disCol: C.mid, col: C.accent,
+        onTap: () => { const n = lostTake(b.lsSel); if (n) benchSay(`> ${n.toLowerCase()}: onto your belt. cash out with it to keep it.`); } },
+      { text: 'SHRED', sub: 'into comps', id: 'bklostshred', col: C.money,
+        onTap: () => { const r = lostShred(b.lsSel); if (r) { benchSay(`> ${r.name.toLowerCase()} shredded: ${r.got.join(' ')}`); Sound.buy(); } } },
+    ] }); }
+  else { T('nothing lost.', C.mid); T('a chip that comes with your belt full', C.dim); T('waits here, run after run.', C.dim); T(''); T(''); }
   T(SEP, C.dim);
   T(b.log[b.log.length - 1].replace(/^> /, ''), C.accent);
 }

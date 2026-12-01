@@ -1,6 +1,6 @@
 // NeoN+1 engine/help.js: HOW TO PLAY.
 'use strict';
-NEON_FILES.push(['engine/help.js', 'v16.36']);
+NEON_FILES.push(['engine/help.js', 'v16.37']);
 
 // ---------------- How to play ----------------
 // Two main tabs, each with a strip of sub-tabs under it (drawSubTabs, like THE CODEX's). Greg, 2026-11-23: BASICS
@@ -238,13 +238,13 @@ function buildBenchPage(T, X) {
   P('take apart gear, mods or loot. each comes apart into components: the letters of its code (PURGE is PRG), sometimes a bonus letter, a * or a digit. corrupted software gives weirder stuff.');
   T('');
   H('BUILD');
-  P('spell a code on the keyboard and hit ENTER. a * fits any letter. a digit after the letters is a chance to build that many. a BLANK and a chip\'s code build that chip.');
+  P('spell a code on the keyboard and hit ENTER. a * fits any letter. a digit after the letters is a chance to build that many. a BLANK and a chip\'s code build that chip. three of one component (AAA) trade for one of the component you have the fewest of.');
   T('');
   H('THE BOOK');
   P('every code you can build, and what you\'re missing. pin 2 and they show over the keyboard.');
   T('');
   H('THE LOCKER');
-  P('what you build waits here, run after run (5 slots). take it onto your belt, or store things in it. your components are here too. with LOST LOOT (a REP post), so are the chips that dropped with your belt full: cash out to keep them.');
+  P('what you build waits here, run after run (5 slots). take it onto your belt, or store things in it. your components are here too. with LOST LOOT (a REP post), so are the chips that came with your belt full, run after run: take one onto your belt and cash out with it to keep it.');
   T('');
   H('EXOTICS');
   P('shred one and you learn its blueprint. then you can build it.');

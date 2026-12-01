@@ -1,6 +1,6 @@
 // NeoN+1 data/mods.js: Rarity tiers, items and mods: names, icons, tips, descriptions, prices. (Their effects are in engine/.)
 'use strict';
-NEON_FILES.push(['data/mods.js', 'v16.36']);
+NEON_FILES.push(['data/mods.js', 'v16.37']);
 
 // The ladder (the user, 2026-10-25): scrap (white) > common (green) > rare (blue) > epic (purple) > legendary (orange)
 // > exotic (gold). Legendary is as high as an upgrade goes; corp (boss) mods are legendary and never upgrade. Exotics
@@ -92,10 +92,10 @@ const ITEMS = {
       codex: 'a cold crypto wallet, keys and all. the rarest find there is: a black market pays a fortune for it (SELL).' },
   // Corrupted software (the user, 2026-11-04): loot like the rest (a market buys it), but shredded at a WORKBENCH
   // (engine/bench.js) it comes apart into random components: any letter (I too), often a digit, sometimes a *.
-  // corrupt: { n: [fewest, most] letters, digit: the chance of a digit, wild: of a * }
+  // corrupt: { n: [fewest, most] letters, digit: the chance of a second digit, wild: that the sure digit is a * (engine/bench.js corruptShred) }
   junkdata: { key: 'junkdata', get name() { return glitchName(['JUNK.DAT', 'J#NK.D4T', 'JUNK.???'], 1); }, price: 12, rarity: 'common', value: true, corrupt: { n: [2, 3], digit: 0.25, wild: 0.03 },
     where: '$ nodes, caches.', desc: 'corrupted software. a market takes it. a workbench shreds it: who knows what comes out.', tip: 'sell it, or shred it.',
-    codex: 'a dump of corrupted files. a black market gives you a little for it (SELL). shredded at a workbench, it comes apart into random components: letters you can\'t get anywhere else, sometimes a digit.' },
+    codex: 'a dump of corrupted files. a black market gives you a little for it (SELL). shredded at a workbench, it comes apart into random components: letters you can\'t get anywhere else, and always a digit (now and then a * instead).' },
   corrupt: { key: 'corrupt', get name() { return glitchName(['CORRUPT.EXE', 'C0RRUPT.EX3', 'CORR#PT.???'], 2); }, price: 35, rarity: 'rare', value: true, corrupt: { n: [3, 4], digit: 0.45, wild: 0.12 },
     where: '$ nodes, caches.', desc: 'a program that ate itself. sell it, or shred it at a workbench.', tip: 'sell it, or shred it.',
     codex: 'a program that ate itself. a black market buys it (SELL). shredded at a workbench: random components, often a digit, sometimes a wildcard.' },

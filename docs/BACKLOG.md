@@ -181,11 +181,14 @@ unlocked by REP, and some quests unlock REP.
   - **DIVINE** red letters (from G0D; the bench's SPECIAL row waits for them); wildcards (*) from fishing
     (today only by shredding the corrupted software it brings up); a use for digits in mods (docs/DECK.md: a code with a digit makes a chip). Letter
     counts: no recipe uses I; digits 1-9 none; J, Q once.
-  - **Unpin** (meat notes, 2026-11-30): the build page needs a way to take a pinned item off.
-  - **Corrupted software, a sure digit** (meat notes, 2026-11-30): shredding one always gives at least one number, or
+  - [x] Done 2026-11-30 (v16.37): an [x] on each pinned row. **Unpin** (meat notes, 2026-11-30): the build page needs a way to take a pinned item off.
+  - [x] Done 2026-11-30 (v16.37). **Corrupted software, a sure digit** (meat notes, 2026-11-30): shredding one always gives at least one number, or
     a * (rarer). Another way to get digits, with the three-of-a-kind idea below.
-  - **Letters, especially digits, are hard to get** (meat notes, 2026-11-30): 4, 6, 7, 8 and 9 are rare, and Greg has
+  - [x] Done 2026-11-30 (v16.37): three of a kind. **Letters, especially digits, are hard to get** (meat notes, 2026-11-30): 4, 6, 7, 8 and 9 are rare, and Greg has
     one 5. Idea: put three of the same letter in and get a random letter you don't have.
+    **Decided (Greg, 2026-11-30):** three of a kind typed at BUILD (AAA, 777): the BUILD button says it gives you the
+    component you have the least of. Not a recipe in the BOOK. ZZZ stays SNOOZE (the one code with a letter three
+    times), so three Zs can't be traded. Pocket shredder: the same components as the bench.
   - **`* * *`: three wildcards** (Greg, 2026-11-21, an idea; not built). Today it lists the first three recipes that fit
     ("* FITS N: PICK ONE"), always the same three. Idea: three wildcards build something super good, and always the
     same thing, like an exotic mod or an exotic / BOSS chip. Maybe work it into a quest. Dropped for now: a random roll.
@@ -208,13 +211,13 @@ unlocked by REP, and some quests unlock REP.
   - **Palettes unlock** by beating their corp (not built: SETTINGS offers every palette today). Big logos as unlocks.
   - **With the BUYBACK feat:** a REP unlock, THE FENCE 10% cheaper (Greg: price and level). The FEAT box over the win
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
-  - **The pocket shredder** (meat notes, Greg 2026-11-30). **Decided (Greg, 2026-11-30):** a SYSOP REP post. The
+  - [x] Done 2026-11-30 (v16.37): the TRASH and the PIER's THROW BACK (not KEEP WHAT I HAVE yet). **The pocket shredder** (meat notes, Greg 2026-11-30). **Decided (Greg, 2026-11-30):** a SYSOP REP post. The
     tray's TRASH becomes a shredder: gear you drop on it comes apart into components at your WORKBENCH. The same post
     turns other throw-aways into shreds: the PIER's THROW BACK becomes SHRED for gear and chips; maybe a reward's or a
     cache's KEEP WHAT I HAVE too (where it makes sense). Open: the same letters as the bench, or fewer.
   - **A cash-out shredder chip** (Claude, 2026-11-30: SELF DESTRUCT is the only chip that shreds, and only on a death):
     everything left on you shreds when you cash out. An idea, not decided.
-  - **LOST LOOT, reworked** (Greg, 2026-11-30). **Decided:** it's a shelf at the WORKBENCH that lasts, like the LOCKER
+  - [x] Done 2026-11-30 (v16.37). **LOST LOOT, reworked** (Greg, 2026-11-30). **Decided:** it's a shelf at the WORKBENCH that lasts, like the LOCKER
     (a separate tab). Only chips: one that comes with your belt full goes in (mostly rivals' ripped drops, PIER catches).
     It stays through deaths and cash outs; nothing comes home on its own. TAKE at a WORKBENCH puts one on your belt, and
     from there it's a belt chip: carry it to a cash out (a ripped one brings the heat then; its usual blurb says so, no
