@@ -1,6 +1,6 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.38']);
+NEON_FILES.push(['engine/codex.js', 'v16.39']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
@@ -39,26 +39,30 @@ function wrapText(str, w) {
 // A "more" row takes a slot at the top/bottom when there are entries that way.
 // A list that doesn't fit keeps both "more" rows (the user, 2026-10-30: a step is always one line): hasUp / hasDown say
 // the rows are there; canUp / canDown say there's more that way (a row with nothing more is drawn blank).
-function listWindow(top, n, rows = CODEX_ROWS) {
-  if (n <= rows) return { hasUp: false, hasDown: false, canUp: false, canDown: false, shown: n };
+// pad: the top "more" row is always there, blank when the list fits, so every list starts a row under what's above it,
+// scrolling or not (Greg, 2026-12-01: a short list sat right under the sub-tabs, a long one a row lower). scrollArea,
+// scrollFollow and the codex's list pass it; the help page and the end screen's map don't.
+function listWindow(top, n, rows = CODEX_ROWS, pad = false) {
+  if (n <= rows - (pad ? 1 : 0)) return { hasUp: pad, hasDown: false, canUp: false, canDown: false, shown: n };
   const shown = Math.min(rows - 2, n - top);
   return { hasUp: true, hasDown: true, canUp: top > 0, canDown: top + rows - 2 < n, shown };
 }
-const maxTop = (n, rows = CODEX_ROWS) => n <= rows ? 0 : n - (rows - 2);
+const maxTop = (n, rows = CODEX_ROWS, pad = false) => n <= rows - (pad ? 1 : 0) ? 0 : n - (rows - 2);
 const nextTop = (top, d, max) => clamp(top + d, 0, max);
 
 // The scroll area every list uses (THE BOARD's tabs; the codex draws the same thing by hand): `rows` lines high,
 // with the "more" rows at the top / bottom when there's more that way, the wheel and swipes scroll it.
 // s: { top } (the caller keeps it). items: X specs, one per line. Always draws exactly `rows` lines.
 function scrollArea(X, T, s, items, rows, idp = 'sa') {
-  const n = items.length, max = maxTop(n, rows);
+  const n = items.length, max = maxTop(n, rows, true);
   s.top = clamp(s.top || 0, 0, max);
-  const by = d => { const t = nextTop(s.top, d, maxTop(n, rows)); if (t !== s.top) { s.top = t; Sound.tick(); } };
-  const w = listWindow(s.top, n, rows);
+  const by = d => { const t = nextTop(s.top, d, max); if (t !== s.top) { s.top = t; Sound.tick(); } };
+  const w = listWindow(s.top, n, rows, true);
   let used = 0;
-  if (w.hasUp) { X({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: idp + 'up', onTap: () => by(-1) }); used++; }
+  // (a "more" row with nothing more that way is a plain blank line, not a button the keys could land on)
+  if (w.hasUp) { if (w.canUp) X({ text: '[ ^ ^ ^  more  ^ ^ ^ ]', invert: true, id: idp + 'up', onTap: () => by(-1) }); else T(''); used++; }
   for (let i = s.top; i < s.top + w.shown; i++) { X(items[i]); used++; }
-  if (w.hasDown) { X({ text: w.canDown ? '[ v v v  more  v v v ]' : '', invert: true, id: idp + 'dn', onTap: () => by(1) }); used++; }
+  if (w.hasDown) { if (w.canDown) X({ text: '[ v v v  more  v v v ]', invert: true, id: idp + 'dn', onTap: () => by(1) }); else T(''); used++; }
   for (; used < rows; used++) T('');
   st.scroll = by;
   return w;
@@ -68,11 +72,11 @@ function scrollFollow(s, idx, n, rows) {
   if (s.fIdx === idx && s.fN === n) return;   // only when the selection moves (else it fights a scroll by hand)
   s.fIdx = idx; s.fN = n;
   for (let i = 0; i < 4; i++) {
-    const w = listWindow(s.top, n, rows);
+    const w = listWindow(s.top, n, rows, true);
     if (idx < s.top) s.top = idx;
     else if (idx >= s.top + w.shown) s.top = idx - w.shown + 1;
     else break;
-    s.top = clamp(s.top, 0, maxTop(n, rows));
+    s.top = clamp(s.top, 0, maxTop(n, rows, true));
   }
 }
 
@@ -146,23 +150,23 @@ function openCodex(want) {
     tabSlide(d || Math.sign(all.indexOf(name) - all.indexOf(tab)), same ? 'cxs_' + tab : 'tab_' + main()[0]);
     tab = name; sel = 0; top = 0; Sound.tick();
   };
-  const scrollBy = d => { const n = entries().length; const t = nextTop(top, d, maxTop(n, rowsFor())); if (t !== top) { top = t; Sound.tick(); } };
+  const scrollBy = d => { const n = entries().length; const t = nextTop(top, d, maxTop(n, rowsFor(), true)); if (t !== top) { top = t; Sound.tick(); } };
   // Keep the selected entry inside the list window.
   const follow = () => {
     const n = entries().length, rows = rowsFor();
     for (let i = 0; i < 4; i++) {
-      const w = listWindow(top, n, rows);
+      const w = listWindow(top, n, rows, true);
       if (sel < top) top = sel;
       else if (sel >= top + w.shown) top = sel - w.shown + 1;
       else break;
-      top = clamp(top, 0, maxTop(n, rows));
+      top = clamp(top, 0, maxTop(n, rows, true));
     }
   };
 
   openPanel('CODEX', (T, B, X, lines) => {
     const list = entries(), n = list.length, rows = rowsFor();
     sel = clamp(sel, 0, n - 1);
-    top = clamp(top, 0, maxTop(n, rows));
+    top = clamp(top, 0, maxTop(n, rows, true));
     Object.assign(CX_LAST, { tab, sel, top });
     const found = list.filter(seenOf).length, now = performance.now();
     const cx = key => cxName(key, nameOf(key), seenOf(key), found / n, now);   // the name, or its ciphertext
@@ -291,7 +295,7 @@ function openCodex(want) {
     const d1 = lines.length;
 
     // The list window, with "more" rows when there are entries above/below.
-    const w = listWindow(top, n, rows);
+    const w = listWindow(top, n, rows, true);
     let used = 0;
     if (w.hasUp) { X({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: 'moreup', onTap: () => scrollBy(-1) }); used++; }
     for (let idx = top; idx < top + w.shown; idx++) {
