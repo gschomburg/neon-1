@@ -53,11 +53,11 @@ module.exports = { name: 'cardfx', body: `
   save.legacy.chroma = 0; save.feats = {}; prof.style = 0; persist(); openBoard('you'); await sleep(400);
   hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('LAGOON')).onTap(); await sleep(200);
   check(/LAGOON  . locked/.test(txt()) && !!hit('cpfeat') && !!hit('cpchroma') && profile().style === 0, 'LAGOON, locked: its name, [ CAST AWAY > ] and [ CHROMATOPHORE > ]');
-  hit('cpfeat').onTap(); await sleep(700);   // (past the tab slide)
+  hit('cpfeat').onTap(); await sleep(FX_LOOKS.tabslide.ms + 300);   // (past the tab slide)
   check(/cast 250 times/.test(txt()) && !hit('cpk0'), 'CAST AWAY: the FEATS page, on that feat');
   openBoard('you'); await sleep(300); hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('ROUGE')).onTap(); await sleep(200);
   check(!hit('cpfeat') && !!hit('cpchroma'), 'ROUGE: CHROMATOPHORE only');
-  hit('cpchroma').onTap(); await sleep(700);
+  hit('cpchroma').onTap(); await sleep(FX_LOOKS.tabslide.ms + 300);
   { const tx = txt(); say(tx); check((/CHROMATOPHORE/.test(tx) || /SYSOP/.test(tx)) && !hit('cpk0'), 'CHROMATOPHORE: the REP page, on its post (or SYSOP, still locked)'); }
   prof.style = 0; persist();
 ` };
