@@ -10,7 +10,7 @@
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.42']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.43']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -104,6 +104,7 @@ window.NEON_PALETTES = {
     c_hydra:        { name: 'HYDRA', hidden: true, bg: '#06120d', dim: '#1b3a2c', mid: '#3f7a5c', text: '#bfe8cf', bright: '#eafff2', accent: '#c06bff', danger: '#ff4b5c', dangerDim: '#5c1c26', money: '#e6d36a', rep: '#9a87f5', note: 'swamp green + venom violet' },
     c_blackout:     { name: 'BLACKOUT', hidden: true, bg: '#000000', dim: '#2a2a2a', mid: '#7a7a7a', text: '#d8d8d8', bright: '#ffffff', accent: '#ffe600', danger: '#ff2a2a', dangerDim: '#5a1010', money: '#ffb000', rep: '#9e7af4', note: 'pitch black + emergency yellow' },
     c_omni:         { name: 'OMNI', hidden: true, bg: '#080203', dim: '#3a0f14', mid: '#7a2a33', text: '#d79a9f', bright: '#ffe1e3', accent: '#ffb3c0', danger: '#ff1f3a', dangerDim: '#5e1018', money: '#ffc36e', rep: '#a07bf4', font: { weight: 700, bold: 800 }, note: 'red on black, heavy' },
+    c_mono:         { name: 'MONO', hidden: true, bg: '#080808', dim: '#2c2c2c', mid: '#6c6c6c', text: '#b8b8b8', bright: '#f2f2f2', accent: '#ffffff', danger: '#9a9a9a', dangerDim: '#3a3a3a', money: '#d6d6d6', rep: '#8c8c8c', note: 'greyscale: THE BYTE\'s code 00000001 (engine/deck_screen.js byteMono)' },
   },
   // Player color styles: the colors of your name and logo (PROFILE > COLOR, multiplayer). Saved
   // profiles store a style by its position here, so add new ones at the end. locked: CHROMATOPHORE opens it.

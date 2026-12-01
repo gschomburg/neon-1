@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.42']);
+NEON_FILES.push(['engine/deck.js', 'v16.43']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -137,6 +137,7 @@ const DECK_CODES = {
   '10110000': '0xB0: ringing b0y...',
   '01111111': 'DEL: access denied.',
   '10000000': '0x80: DOUBLE TIME armed for your next run.',
+  '00000001': '0x01: MONO.',   // (engine/deck_screen.js byteMono says the rest)
   '11010100': '0xD4: dialing (212) 1101-0100...',   // (212 in binary: the number on DIALUP's OFFICEVERSE ad, data/ads.js)
 };
 // A code that rings someone (engine/deck_screen.js byteCall; Greg, 2026-12-01). Their lines come up one at a time,

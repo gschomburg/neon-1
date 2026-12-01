@@ -44,4 +44,17 @@ module.exports = { name: 'bytecall', body: `
   await sleep(S.lines[0][0] + 300); await putAway();
   st.panelTitle = 'THE BOARD'; await sleep(300);
   check(!st.byteCall, 'leaving THE DECK: hung up');
+
+  // MONO (v16.43): 00000001 unlocks the hidden palette, a card the first time; again: back to BASIC
+  save.palsFound = []; save.palette = 'c_basic'; FEAT_QUEUE.length = 0; st.featBox = null;
+  check(!playerPalettes().includes('c_mono'), 'MONO: hidden at first');
+  DECK.bits = '00000001'.split('').map(Number); deckEnterByte();
+  check(save.palette === 'c_mono' && playerPalettes().includes('c_mono'), 'MONO: on, and SETTINGS has it now');
+  check(FEAT_QUEUE.concat(st.featBox ? st.featBox.items || [] : []).some(x => x.head === 'SECRET'), 'MONO: the card, the first time');
+  FEAT_QUEUE.length = 0; st.featBox = null;
+  deckEnterByte();
+  check(save.palette === DEFAULT_PALETTE && DEFAULT_PALETTE === 'c_basic', 'again: back to BASIC');
+  deckEnterByte();
+  check(save.palette === 'c_mono' && !FEAT_QUEUE.length, 'a third time: MONO, no card');
+  save.palette = 'c_basic'; refreshPalette();
 ` };

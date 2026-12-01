@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.42']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.43']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -1192,6 +1192,17 @@ function byteCallTick(bc) {
   showHint({ col: { tag: s.fg || CALLOUT.col.tag, ink: s.bg || CALLOUT.col.ink, hint: s.bg || CALLOUT.col.hint, shadow: CALLOUT.col.shadow }, face: bc.who, name: h.name, text: bc.lines[bc.i][1] });
   bc.pop = st.hint.pop;
 }
+// MONO, THE BYTE's 00000001 (Greg, 2026-12-01): a hidden palette. The first time, it's yours (save.palsFound: SETTINGS
+// offers it from then on, engine/core.js playerPalettes) and a card says so. Each time: on MONO, or back to BASIC if
+// you're on it.
+function byteMono() {
+  const d = DECK, first = !(save.palsFound || []).includes('c_mono');
+  if (first) { save.palsFound = (save.palsFound || []).concat('c_mono'); FEAT_QUEUE.push({ head: 'SECRET', lines: ['palette unlocked: MONO.', '', 'the color drains out.', 'enter it again for color.', '', 'MONO is in SETTINGS now too.'] }); }
+  const off = save.palette === 'c_mono';
+  save.palette = off ? DEFAULT_PALETTE : 'c_mono';
+  refreshPalette(); persist(); Sound.buy();
+  d.tick = { text: off ? '0x01: color back on.' : '0x01: MONO. the color drains out.', t: performance.now() };
+}
 function deckEnterByte() {
   const d = DECK, code = d.bits.join('');
   d.tick = { text: DECK_CODES[code] || 'NO CARRIER', t: performance.now() };
@@ -1199,6 +1210,7 @@ function deckEnterByte() {
   deckShow(22, 4, deckViewRows());   // the ticker answers on the board: bring it into view
   if (code === '01111111') setTimeout(() => d.bits.fill(0), 900);
   if (BYTE_CALLS[code]) byteCall(BYTE_CALLS[code]);
+  if (code === '00000001') byteMono();
   if (code === '00001111') {   // OVERCLOCK: the cell at F, and it stays on (saved) until you enter it again
     d.overclock = !d.overclock; Sound.buy();
     if (!d.overclock) d.tick = { text: '0x0F: OVERCLOCK off. your cell runs at its own power.', t: performance.now() };

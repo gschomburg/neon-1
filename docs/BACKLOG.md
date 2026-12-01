@@ -124,7 +124,7 @@ chips at the workbench and SELF DESTRUCT are built.)
     Build them or change their lines.
   - **No hints:** the card says hints are around the game (logos, posts, G0D, the codex), but there's only one: KERNEL's
     logo has `0x2A` (42). Each working code wants one. SYSOP's has the ad.
-  - Never built: **MONO** `00000001` (greyscale), the one Greg said to turn on first (2026-11-16); more whole-game effects
+  - MONO `00000001` is built (v16.43: a hidden palette). More whole-game effects
     (a constant glitch, chromatic aberration).
   - Calls for more crew (a line each, in their colors: one line in BYTE_CALLS).
 - **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
