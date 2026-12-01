@@ -9,10 +9,11 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.48']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.49']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
-// rep: the bonus for the payload out (door: your own door, else another way out; ghost: never seen; quiet: seen 1-2 times)
+// rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
+// seen 1-2 times). (The training's lines say so: sneakernet/sneakernet.js TUT 'out'.)
 const SNK_NODE = { odds: 0.25, floors: [2, 2, 3, 3, 4], rep: { door: 8, other: 4, ghost: 4, quiet: 2 } };
 const snkFloors = n => SNK_NODE.floors[Math.max(0, Math.min(4, (corpDef(n.corp).level || 1) - 1))];
 
@@ -35,8 +36,9 @@ function snkSneak(node) {
   (run.snkTried = run.snkTried || []).push(node.id); run.pending = { kind: 'snk', id: node.id }; saveRun();   // (pending: closed mid-sneak, the resume goes into the corp: engine/menus.js resumeRun)
   if (!snkOpen(`${run.seed}-${node.id}`, 'corp', r => snkCorpDone(node, r), { floors: snkFloors(node), name: d.name })) startCorp(node);
 }
-// the bonus REP for getting the payload out (r: SNK.result)
-const snkRep = r => (r.exit === 'door' ? SNK_NODE.rep.door : SNK_NODE.rep.other) + (!r.seen ? SNK_NODE.rep.ghost : r.seen <= 2 ? SNK_NODE.rep.quiet : 0);
+// the bonus REP for getting the payload out (r: SNK.result). THE ROOF pays as your door does (Greg, 2026-12-01: you
+// still go up through every floor, and call the hover and hold out); the FIRE EXIT and the rest, less.
+const snkRep = r => (r.exit === 'door' || r.exit === 'roof' ? SNK_NODE.rep.door : SNK_NODE.rep.other) + (!r.seen ? SNK_NODE.rep.ghost : r.seen <= 2 ? SNK_NODE.rep.quiet : 0);
 function snkCorpDone(node, r) {
   const run = st.run;
   if (!run) return;
