@@ -208,9 +208,18 @@ unlocked by REP, and some quests unlock REP.
   - **Palettes unlock** by beating their corp (not built: SETTINGS offers every palette today). Big logos as unlocks.
   - **With the BUYBACK feat:** a REP unlock, THE FENCE 10% cheaper (Greg: price and level). The FEAT box over the win
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
-  - **A pocket shredder** (meat notes, Greg 2026-11-30): a SYSOP REP post. The tray's TRASH becomes a shredder: what
-    you throw away comes apart into components, maybe fewer than at a bench, or the same since you can't shred mods
-    there (or maybe you can with it).
+  - **The pocket shredder** (meat notes, Greg 2026-11-30). **Decided (Greg, 2026-11-30):** a SYSOP REP post. The
+    tray's TRASH becomes a shredder: gear you drop on it comes apart into components at your WORKBENCH. The same post
+    turns other throw-aways into shreds: the PIER's THROW BACK becomes SHRED for gear and chips; maybe a reward's or a
+    cache's KEEP WHAT I HAVE too (where it makes sense). Open: the same letters as the bench, or fewer.
+  - **A cash-out shredder chip** (Claude, 2026-11-30: SELF DESTRUCT is the only chip that shreds, and only on a death):
+    everything left on you shreds when you cash out. An idea, not decided.
+  - **LOST LOOT, reworked** (Greg, 2026-11-30). **Decided:** it's a shelf at the WORKBENCH that lasts, like the LOCKER
+    (a separate tab). Only chips: one that comes with your belt full goes in (mostly rivals' ripped drops, PIER catches).
+    It stays through deaths and cash outs; nothing comes home on its own. TAKE at a WORKBENCH puts one on your belt, and
+    from there it's a belt chip: carry it to a cash out (a ripped one brings the heat then; its usual blurb says so, no
+    popup). That closes the hole where a ripped chip in LOST came home with no heat. Holds 4 (the least worth keeping
+    shreds when it's full), a SHRED button on the tab, the KEEP / SHRED switch stays, never from practice or training.
 
 ### 3. Quests and RPG elements
 - **FORTY DOLLARS needs work** (Greg's meat notes, 2026-11-30; docs/FORTY_DOLLARS.md): the intro is hard to follow:
