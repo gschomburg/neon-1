@@ -22,8 +22,8 @@ bought a copy, so every corp has his door: that's what SNEAKERNET is. Then **Y2K
 digits, '00 came out before '94, and it's been locked since New Year's 2000. The fix is a **patch** on SYSOP's own
 board, which still pushes updates out to every copy.
 
-**The payment is the patch.** SYSOP's board only takes uploads from registered users, and registering is forty
-dollars, mailed in with a key disk. So you register a fake account, NEW_USER, and the key disk has a little extra on
+**The payment is the patch.** SYSOP's board only takes uploads from registered users, and registering is 40cr,
+mailed in with a key disk. So you register a fake account, NEW_USER, and the key disk has a little extra on
 it. SYSOP takes the money and loads the disk. It has to be unseen: if he knows who sent it, he checks the disk.
 
 **The year is 2018** (SPEC §1, canon). So OFFICEVERSE is 24 years old, not thirty, and DIALUP's door has been locked
@@ -63,26 +63,27 @@ quest list; it's THE MALL's sign), OFFICEVERSE 94, PATCH TUESDAY.
 >
 > **DIALUP:** the fix goes on his board. it updates every copy. but he can't know it's from me.
 >
-> **DIALUP:** first, his number. it was on an old ad, and they still run. carry my CALL and i'll listen in: when the ad comes up on the map, tap the number.
+> **DIALUP:** first, his number. it was on an old ad, and they still run. watch the ads on the map. i'll be watching too.
 
 *Was:* "there's a board i used to call. SYSOP's. 1994." / "i owe him forty bucks. long story." / "i need his number.
 an old one. keep my CALL in your gear and keep your eyes on the ads."
 
->> i'm not sure we need to have dialup on the gear belt, seems unneccesary. we just gotta watch for the ad. maybe if we get to the ad he even has a quick call in like the call call ins in the deck when you enter the secret codes "hey, there's the ad, click the number"
+*Applied (Greg's note):* no CALL on your belt needed; you just watch for the ad, and DIALUP pops in when it's up (below,
+"DIALUP pops in"). **(needs code: the ad no longer waits on his CALL)**
 
 ---
 
 ### QUEST card, step 1: THE NUMBER (REWRITTEN)
-*Point:* the to-do, for when you come back to it later: what to carry, where to look, what to tap.
-> DIALUP needs SYSOP's old number. it's on an ad for OFFICEVERSE. carry DIALUP's CALL in your gear, and when the ad comes up on the map, tap the phone number.
+*Point:* the to-do, for when you come back to it later: where to look, what to tap.
+> DIALUP needs SYSOP's old number. it's on an old ad for OFFICEVERSE. watch the ads on the map: when it comes up, tap the phone number.
 
 ---
 
 ## Step 1: THE NUMBER
 
-### The ad: OFFICEVERSE ONLINE (KEPT)
+### The ad: OFFICEVERSE ONLINE (REWRITTEN: 40cr)
 *Point:* the find. A 1994 ad still running on the net; the number is the thing to tap. Its fine print sets up the
-forty dollars.
+40cr registration.
 ```
 *** OFFICEVERSE ONLINE ***
 the office of the future!
@@ -91,12 +92,22 @@ walk to work. from home.
 2400 baud. 3D. in COLOR.
 call today:
 (212) 1101-0100
-shareware. $40 to register.
+shareware. 40cr to register.
 (c) 1994 SYSOP SOFTWARE
 ```
 (1101-0100 is 212 in binary: it's also SYSOP's prank-call code on THE BYTE.)
 
->> maybe we switch it over to 40cr instead, unless we want to introduce $ as some old currency
+*Applied (Greg's note):* the money is **40cr** everywhere now (the ad, the shareware screen, the envelope, the scenes),
+the game's own currency. In the envelope it's a 40cr CREDSTICK (SNEAKERNET's loot already has credsticks).
+>> Claude: the other way was $ as old money (1994's dollars, before credits). It'd fit the period, but it's a second
+>> currency to explain. 40cr is simpler.
+
+---
+
+### NEW: DIALUP pops in over the ad (Greg, 2026-12-01)
+*Point:* so you can't miss it: the ad's up, and he tells you what to tap. One line, in his colors, as THE BYTE's calls
+come in. **(needs code: a byteCall-style line when the ad shows)**
+> **DIALUP:** there. that's the one. tap the number.
 
 ---
 
@@ -219,23 +230,49 @@ based, and what a kit is.
 > **DIALUP:** that's SNEAKERNET. you dial into a corp's old OFFICEVERSE and walk in the back door. my back door. once it works again. **(REWRITTEN: ties the mode to his door)**
 >
 > **DIALUP:** this one's SYSOP's own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like. get caught and you just go back a room.
+
+**NEW (Greg, 2026-12-01): your question** (a dialog tree in the training: you pick, it closes, his answer is the next
+popup) **(needs code: the dialog popup in SNEAKERNET's training)**
+*Point:* a breather in a long run of explaining, and three jokes that each slip in a fact: being caught only costs an
+account, the account's a trial, and OFFICEVERSE is old on purpose.
+- **[ if i die in OFFICEVERSE, do i die in real life? ]**
+  > **DIALUP:** what do you think this is, a movie? in here you go back a room. out there, they ban the account and we make a new one.
+- **[ are they going to charge me when the trial runs out? ]**
+  > **DIALUP:** don't worry about it. once my patch is in, that's taken care of.
+- **[ this looks worse than i remember. can we install graphics mods? ]**
+  > **DIALUP:** no. it's 1994 in there. those polygons are load-bearing.
+
+*Then, whichever you asked (Greg's ease-in):*
+> **DIALUP:** save your questions till we're done. where was i?
 >
-> **DIALUP:** it's turn based, like the old games. nothing moves till you do. take your time. i always did.
+> **DIALUP:** right. it's turn based, like the old games. nothing moves till you do. take your time. i always did.
 >
-> **DIALUP:** every time you go in, you pick a KIT first. a kit is a PASSIVE that's always on, and sometimes TOOLS. you start with a couple. play more, find CHIPS, and you build better ones in your DECK.
+> **DIALUP:** pick one of these starter kits. they're decent. real pros make their own: unlock skills and tools in your DECK, then build yourself a pro kit. **(REWRITTEN: Greg's note; the old line said you pick a kit every time)**
 
 *The kit pick:* **PICK A KIT**: GHOST / BRUTE. DIALUP: "for the demo, take GHOST. it's built for sneaking." BRUTE:
-"not that one. BRUTE's for walking through people. we're not here to punch anybody."
+"not that one. BRUTE's for walking through people. we're not here to punch anybody... yet"
 
 ---
 
 ### The rooms (KEPT, except where marked)
 *Point:* each room teaches one thing; the wall signs are SYSOP's rules (RULE 1 to 7, no rule 5).
 
+*Applied (Greg's note: "make sure we update the symbols"):* checked against the game's glyphs (sneakernet/look.js):
+every symbol in these lines is the real one (♦ ▄ Y ▪ ¢ G S ▼ T ▫ P ? n $ • ◘ ⌂ ¶). Only docs/NEW_USER.md's old draft had
+stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
+
+*Your note: "each time you die/get caught in sneakernet should we increment the new_user"*
+>> Claude: yes for a ban, no in the demo. In EPISODE 1 a catch sends you back a room, so no account is lost. A ban
+>> at THE BBS already makes NEW_USER2, NEW_USER3. Doing it for every ban in a corp's SNEAKERNET too would make the
+>> handle a running count of your bans (NEW_USER7). That's a nice bit of history, and it could go on your card.
+>> **(needs code)**
+
 1. **Your door** (`start`). Sign: **RULE 1: READ THE RULES.** "welcome, NEW USER. tap things."
    > **DIALUP:** remember: in here you're NEW_USER. they catch it, they ban the account. not you. **(REWRITTEN: the scene says it in full now)**
    >
-   > **DIALUP:** move with the stick or the arrow keys. one step is one turn. WAIT (space) lets a turn go by without moving. sometimes that's the best move there is.
+   > **DIALUP:** to move, press anywhere and drag: a stick comes up under your finger. or the arrow keys. one step is one turn. **(REWRITTEN: Greg's note, explain the stick)**
+   >
+   > **DIALUP:** WAIT (space) lets a turn go by without moving. sometimes that's the best move there is.
    >
    > **DIALUP:** you can tap anything to see what it is: walls, doors, bots, signs. start with that sign on the wall. SYSOP's rules. he loves it when people read the rules.
 
@@ -304,10 +341,10 @@ based, and what a kit is.
 ---
 
 ### The end screen: **E P I S O D E   1** (KEPT)
-*Point:* the shareware nag: the forty dollars is SYSOP's own price, and it's how the patch gets in.
+*Point:* the shareware nag: the 40cr is SYSOP's own price, and it's how the patch gets in.
 > thanks for playing EPISODE 1.
 > register for the full game:
-> send $40 to SYSOP, PO BOX 1994.
+> send 40cr to SYSOP, PO BOX 1994.
 
 ---
 
@@ -315,7 +352,7 @@ based, and what a kit is.
 *Point:* the real job, spelled out: why you pay, where THE BBS is, where the envelope goes, the one way to fail.
 > **DIALUP:** not bad for a new user.
 >
-> **DIALUP:** his board only takes uploads from registered users. so we register. forty dollars and a key disk, in an envelope.
+> **DIALUP:** his board only takes uploads from registered users. so we register. a 40cr credstick and a key disk, in an envelope.
 >
 > **DIALUP:** the disk's got a little extra on it. he loads it, the patch goes out to every copy, and my door opens.
 >
@@ -329,7 +366,7 @@ forty. plus interest." / "in, drop it on his desk, out. he can't know it was me.
 ---
 
 ### QUEST card, step 3: REGISTER (REWRITTEN)
-> next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. the envelope (the forty, and DIALUP's patch on a key disk) goes in the tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned.
+> next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. the envelope (a 40cr credstick, and DIALUP's patch on a key disk) goes in the tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned.
 
 ---
 
@@ -418,7 +455,7 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 *SYSOP's office, empty. the envelope in the tray. a chair turns.*
 > **SYSOP:** ...
 
-*he opens it. forty dollars, a key disk, and a note: "interest."*
+*he opens it. a 40cr credstick, a key disk, and a note: "interest."* **(needs art: a credstick, was bills)**
 > **SYSOP:** who left this.
 
 **NEW:** *he slides the disk in. the drive grinds. LOADING KEY... SENDING UPDATE TO 2,048 HOSTS.* **(needs art: his screen)**
