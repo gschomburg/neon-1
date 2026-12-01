@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.43']);
+NEON_FILES.push(['engine/dev.js', 'v16.44']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -254,13 +254,13 @@ function devMenuLines() {
       { text: '[training]', id: 'snktr', onTap: snk('TRAINING') },
       { text: '[the BBS]', id: 'snkbbs', onTap: snk('BBS') },
     ] });
-    // FORTY DOLLARS (engine/forty.js): set its step (none -> each step in turn). REGISTER shows THE BBS on the next run's map.
+    // NEW USER (engine/forty.js): set its step (none -> each step in turn). REGISTER shows THE BBS on the next run's map.
     const fs = [null, ...QUEST_INFO.dialup.steps.map(s => s.key)], cur = fortyStep();
     lines.push({ row: [{ text: `[40 dollars: ${cur || 'off'}]`, id: 'snk40', onTap: () => {
       const nx = fs[(fs.indexOf(cur) + 1) % fs.length];
       save.quests = save.quests || {}; if (nx) { questOf('dialup').step = nx; save.quests.dialup.news = true; } else delete save.quests.dialup;
       save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } },
-      // SNEAKERNET's ways in on the map (engine/snk_nodes.js), as FORTY DOLLARS' end gives: the next new map has them
+      // SNEAKERNET's ways in on the map (engine/snk_nodes.js), as NEW USER's end gives: the next new map has them
       { text: `[ways in: ${save.snkOpen ? 'on' : 'off'}]`, id: 'snkways', onTap: () => { save.snkOpen = !save.snkOpen; persist(); Sound.tick(); } }] }); }
   B('[ clear this sector ]', 'sclr', cheat(() => {
     const omni = `${SECTOR_STEPS * (run.sector + 1)}:1`;

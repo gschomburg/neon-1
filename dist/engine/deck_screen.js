@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.43']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.44']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -597,7 +597,7 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
       } else if (fx.kind === 'dead') { flash(C.danger, 0.08, 0.3); shake(2, 0.25); }
     }
   }
-  { // SNEAKERNET's jack (a jack, not a socket: no chip goes in. Drawn here, not in the deck's art): its tree, skills owned of all. Lit once FORTY DOLLARS opens
+  { // SNEAKERNET's jack (a jack, not a socket: no chip goes in. Drawn here, not in the deck's art): its tree, skills owned of all. Lit once NEW USER opens
     // it (save.snkOpen); dim till then. On its own on the left, between the CREW JACKS and the UPLINK, a trace out to
     // the mk III section's (Greg, 2026-11-29: under BS2 it got mixed up with the BOSS sockets and SUDO).
     const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, n = snkOwned();

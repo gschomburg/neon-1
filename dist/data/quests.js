@@ -13,7 +13,7 @@
 //   doneLine: what POPS says when you cash out with it (a QUEST_LINES key); its button is the next step's goTo
 //   scene: the cutscene that ends this step (a QUEST_SCENES id). Then a QUEST card shows the next step.
 //   replay: a scene this step played some other way (its own code), for THE BOARD's [ REPLAY THE SCENE ] once the
-//     step's done; unlike scene, it doesn't end the step (FORTY DOLLARS: engine/forty.js fortyReplay)
+//     step's done; unlike scene, it doesn't end the step (NEW USER: engine/forty.js fortyReplay)
 //   goTo: the words on the button that plays the scene (THE BOARD > QUESTS, and the call before it)
 //   crew: a hacker who joins your crew when this step ends
 //   counter: { key, label } a count on the quest's save (q[key]) shown as "label: n / need" (need: counter.need or wins)
@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.43']);
+NEON_FILES.push(['data/quests.js', 'v16.44']);
 
 const QUEST_INFO = {
   pops: {
@@ -64,10 +64,10 @@ const QUEST_INFO = {
       { key: 'done', name: 'MOVED IN', goal: 'ROOT is on your crew. THE SHELL is open: press ` (or tap [ SHELL ] in the pause menu).' },
     ],
   },
-  // DIALUP's crew quest, FORTY DOLLARS (docs/FORTY_DOLLARS.md): the way into SNEAKERNET. It starts at the end of your 3rd
+  // DIALUP's crew quest, NEW USER (docs/NEW_USER.md): the way into SNEAKERNET. It starts at the end of your 3rd
   // run with DIALUP on your crew (engine/forty.js). snk: a SNEAKERNET run this step plays ([ DIAL IN ] on THE BOARD).
   dialup: {
-    name: 'FORTY DOLLARS', from: 'DIALUP',
+    name: 'NEW USER', from: 'DIALUP',
     steps: [
       { key: 'number', name: 'THE NUMBER', replay: 'dialtone', goal: "DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number." },
       { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time." },
@@ -134,7 +134,7 @@ const QUEST_LINES = {
   rootShellHi: ['ROOT: oh. you found the door.', 'ROOT: help lists what you know. you know very little.'],
   // THE SHELL before ROOT: no shell yet (engine/shell.js)
   rootPending: 'paperwork pending.',
-  // ---- DIALUP: FORTY DOLLARS (engine/forty.js; docs/FORTY_DOLLARS.md "Calls") ----
+  // ---- DIALUP: NEW USER (engine/forty.js; docs/NEW_USER.md "Calls") ----
   // the end of your 3rd run with him on your crew: the quest starts (his CALL: data/mods.js call_dialup)
   dialupOwe: ['...hold the line. you got a minute?', "there's a board i used to call. SYSOP's. 1994.", 'i owe him forty bucks. long story.',
     'i need his number. an old one. keep my CALL in your gear and keep your eyes on the ads.'],
@@ -401,11 +401,11 @@ const QUEST_SCENES = {
     { text: 'something on the bench clicks into place. a prompt blinks: root@neon:~$', mood: { levels: [1, 2], stages: 'AB' } },
     { who: 'root', text: "i'm on your crew now. you're welcome. press ` and we'll talk." },
   ],
-  // ---- FORTY DOLLARS (docs/FORTY_DOLLARS.md "Cutscenes"). Art: asxii_art/n_cutscene_05_forty (Claude's placeholders,
+  // ---- NEW USER (docs/NEW_USER.md "Cutscenes"). Art: asxii_art/n_cutscene_05_forty (Claude's placeholders,
   // to redraw in asXii; tools/data/scene_art.js). NEW_USER in a line: the account's name (engine/forty.js fortyScene) ----
   // THE NUMBER: the dial-up, then SYSOP's title page
   dialtone: [
-    { title: ['FORTY DOLLARS', 'step 1: THE NUMBER'], mood: { levels: [0], stages: 'A' } },
+    { title: ['NEW USER', 'step 1: THE NUMBER'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [0, 8], layers: [{ n: 'phone', col: 'text' }, { n: 'handset', col: 'mid', at: 500, from: 'bottom' }] },
       text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
     { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },
@@ -416,7 +416,7 @@ const QUEST_SCENES = {
   ],
   // REGISTERED, nobody saw you
   registered: [
-    { title: ['FORTY DOLLARS', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
+    { title: ['NEW USER', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [27, 37], layers: [{ n: 'office', col: 'dim' }, { n: 'desk', col: 'mid', at: 300 }, { n: 'chair', col: 'text', at: 700 }, { n: 'envelope', col: 'money', at: 1000 }] },
       text: "SYSOP's office, empty. the envelope in the tray. a chair turns." },
     { who: 'sysop', text: '...' },
@@ -427,7 +427,7 @@ const QUEST_SCENES = {
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
   registeredSeen: [
-    { title: ['FORTY DOLLARS', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
+    { title: ['NEW USER', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [52, 59], layers: [{ n: 'crt', col: 'dim' }, { n: 'rec', col: 'danger', flicker: true }, { n: 'puppet', col: 'text', at: 600 }] },
       text: 'the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
     { who: 'sysop', text: 'NEW_USER. joined today. no posts.' },

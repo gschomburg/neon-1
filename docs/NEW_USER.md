@@ -1,4 +1,9 @@
-# FORTY DOLLARS: DIALUP's quest, and the way into SNEAKERNET
+# NEW USER: DIALUP's quest, and the way into SNEAKERNET
+
+**The story changed (Greg, 2026-12-01):** the quest was FORTY DOLLARS, and DIALUP was paying a debt. Now the
+forty-dollar registration carries DIALUP's patch for his Y2K-broken back door in OFFICEVERSE (SNEAKERNET is his door),
+and the game's year is 2018. The new story and every line are in docs/NEW_USER_COPY.md; this draft below is the old
+story, kept for how it was built.
 
 **Status:** in the game (2026-11-28, the merge's step 3): `dist/engine/forty.js` runs it, the words are in
 `dist/data/quests.js` (QUEST_INFO.dialup, the `dialup...` calls, the scenes `dialtone`, `registered`, `registeredSeen`)

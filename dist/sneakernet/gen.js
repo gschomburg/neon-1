@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.43']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.44']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {
@@ -178,7 +178,7 @@ function floorRing(seed = 'RING') {
   return f;
 }
 
-// ---------- SET FLOORS: EPISODE 1 (the training) and THE BBS (Greg, 2026-11-25; docs/FORTY_DOLLARS.md) ----------
+// ---------- SET FLOORS: EPISODE 1 (the training) and THE BBS (Greg, 2026-11-25; docs/NEW_USER.md) ----------
 // Floors made by hand, the same every time: newRun('TRAINING') plays the training sim (EPISODE 1), newRun('BBS') the real heist; the
 // floor viewer shows all four. Built with box() and set(), as THE RING is. A spec: rooms (a label for the viewer, and
 // the wall's bounds), dark rects, signs (a wall cell: a rule you tap to read), stations, CAMs, units, ducts, captcha.
@@ -328,7 +328,7 @@ const SET_FLOORS = { ep1a: floorEp1a, ep1b: floorEp1b, mall: floorMall, office: 
 // for its when, then speaks. Some doors are locked till a beat's done (TUT_LOCKS: a training lock, not a real one).
 // A beat that speaks is a checkpoint: caught in training, you're back where it started (trainingCaught).
 // The first beat is the kit pick: two kits, and it makes you take the training's (a passive, no gear: the gear comes
-// on the way). (The game's runs will open with a pick too: two default kits, or your deck's. docs/FORTY_DOLLARS.md)
+// on the way). (The game's runs will open with a pick too: two default kits, or your deck's. docs/NEW_USER.md)
 const camAt = (f, [x, y]) => f.cams.find(c => c.x === x && c.y === y);
 // Rooms by BSP (bspRooms: the floor cut in pieces, a room in each), some with pillars, joined by halls: the pairs the cuts
 // made (each cut joins its two sides, so it all joins up), plus a loop or two. A door where a hall meets a wall.

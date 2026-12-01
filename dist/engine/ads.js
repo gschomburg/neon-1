@@ -1,6 +1,6 @@
 // NeoN+1 engine/ads.js: the fake ads: when they show up, the ad box, and its two-screen turn.
 'use strict';
-NEON_FILES.push(['engine/ads.js', 'v16.43']);
+NEON_FILES.push(['engine/ads.js', 'v16.44']);
 
 // An ad comes up over whatever is on screen, in a bordered box nearly the screen's width, and
 // blocks everything under it until you close it. [x] (top right) shows up after a few seconds
@@ -21,7 +21,7 @@ const adsOn = () => save.ads !== false && !!st.run && !st.mp && !EDITOR;
 // together. Returns a promise that settles when the ad (if any) is closed.
 function adBreak(where) {
   const run = st.run;
-  if (typeof fortyAdNow === 'function' && fortyAdNow(where)) { run.adGap = 0; return showAd('officeverse'); }   // FORTY DOLLARS' number (engine/forty.js): ads off too
+  if (typeof fortyAdNow === 'function' && fortyAdNow(where)) { run.adGap = 0; return showAd('officeverse'); }   // NEW USER's number (engine/forty.js): ads off too
   if (!adsOn() || !run.corps || run.tutorial) return Promise.resolve();
   run.adGap = (run.adGap || 0) + 1;
   const c = st.corp;
@@ -68,7 +68,7 @@ function adTap(h, now) {
     if (chipOn('AD0') && st.run) { heal(1); closeAd('> ADWARE: thanks for clicking. you feel better.'); return; }
     return closeAd(h.msg);
   }
-  if (h.kind === 'adq') { closeAd(); return fortyAdTap(h.quest); }   // a quest's line (FORTY DOLLARS' number: engine/forty.js)
+  if (h.kind === 'adq') { closeAd(); return fortyAdTap(h.quest); }   // a quest's line (NEW USER's number: engine/forty.js)
   if (h.kind === 'adbox') { if (!adTurn()) setMsg('> nice try.', C.dim); }
 }
 function adKey(k, now) {

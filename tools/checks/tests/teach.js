@@ -75,9 +75,9 @@ module.exports = { name: 'teach', body: `
     st.keyHandler('arrowup'); st.keyHandler('arrowup'); await sleep(100);
     check(st.questTab === ids[0] && st.kbFocus === 'tbq', 'up, up: the first, then the tabs (' + st.kbFocus + ')');
     st.kbFocus = st.hoverBtn = null;
-    // FORTY DOLLARS plays its scenes from its own code: a step's replay gives the button (Greg, 2026-12-01)
+    // NEW USER plays its scenes from its own code: a step's replay gives the button (Greg, 2026-12-01)
     save.quests.dialup = Object.assign(save.quests.dialup || {}, { step: 'ep1', seen: true, news: false }); st.questTab = 'dialup'; await sleep(200);
-    check(tb('qreplay'), 'FORTY DOLLARS at EPISODE 1: [ REPLAY THE SCENE ] (dialtone)');
+    check(tb('qreplay'), 'NEW USER at EPISODE 1: [ REPLAY THE SCENE ] (dialtone)');
     check(fortyReplay('dialtone') === 'dialtone', 'THE NUMBER replays dialtone');
     save.quests.dialup.ghost = false;
     check(/^registeredSeen/.test(fortyReplay('registered')), 'REGISTER, seen: the seen ending: ' + fortyReplay('registered'));

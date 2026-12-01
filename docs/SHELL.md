@@ -116,7 +116,7 @@ tracks, copy or art.
 - `snk [seed]` (a run: TRAINING, BBS, a seed, or a new one), `snk.drum` (THE DRUM), `snk.leave` (leave partway, as
   its menu's LEAVE), `snk.open on|off` (unlocked: ways in, THE DECK slot, its feats), `snk.mark` (a way in beside
   the corps you can go to next), `snk.tree all|none`, `snk.help` (its help opens on its own again),
-  `dialup.step <step>` (FORTY DOLLARS)
+  `dialup.step <step>` (NEW USER)
 - In a run (`SNK.dev`, sneakernet.js): `snk.reveal [on|off]`, `snk.floor <n|roof>`, `snk.payload`, `snk.win`,
   `snk.int <n>`, `snk.calm` (ALERT empty, no chase, no backup), `snk.clock`, `snk.gear <tool> [n]`. Any of these
   makes that SNEAKERNET run count for nothing (no feats, no stats), and the NEON run under it practice.

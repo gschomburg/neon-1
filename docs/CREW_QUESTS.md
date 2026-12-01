@@ -17,7 +17,7 @@ their villains built in, and the counter you already see in play becomes the sto
 | BRICK | ICE MAN | re-frozen ICE costs ICE MAN a bar | THAW: it **unlocks RTFM** |
 | NULL | DOPPEL (via d0g) | the one AI d0g can't read | THE LIST |
 | NANA | GG_EZ | "LANGUAGE." he logs off | SUNDAY DINNER |
-| DIALUP | SYSOP | old BBS friends | FORTY DOLLARS |
+| DIALUP | SYSOP | old BBS friends | NEW USER |
 | BAUD | TURBO | races him: TURBO pays 2 bars | REMATCH |
 | MOTHER | LEECH | pulls it off you | THE FILE |
 | ROOT | PH1SH | his fakes don't show | PAPERWORK: it **unlocks ROOT** |
@@ -119,13 +119,13 @@ title, an ad), **REP**, a **new crew member**, or the rival **changing sides / l
   rival pool, and NANA LVL 2.
 - Uses: GG_EZ, a corp boss drop, a gear used on a rival, "flip a rival" (BACKLOG).
 
-### DIALUP: FORTY DOLLARS
+### DIALUP: NEW USER
 - **Decided (Greg, 2026-11-17):** DIALUP's quest introduces SNEAKERNET (the stealth mode) and comes up once he's on your
   crew. Claude's mash: docs/SNEAKERNET.md, "The intro quest". **Decided (Greg, 2026-11-17):** this quest is where you're
   introduced to SNEAKERNET; Greg will look over the rest of it again. The first take is below.
   **Decided (Greg, 2026-11-24):** it starts with a quick training sim, then the real heist; the sim can be reused. The
   rest (SNEAKERNET nodes beside corps once it's unlocked, the lore): docs/SNEAKERNET.md, "Decided (Greg, 2026-11-24)".
-  **The full draft** (steps, calls, cutscenes, the training floors): docs/FORTY_DOLLARS.md. Where it differs from the
+  **The full draft** (steps, calls, cutscenes, the training floors): docs/NEW_USER.md. Where it differs from the
   first take below, that file wins.
 - DIALUP owes SYSOP forty dollars from 1994. **Start:** a number: you've called DIALUP in a corp with SYSOP in it 3
   times (they're friends there: SYSOP stops denying nodes). DIALUP: "he still asks about the forty bucks."

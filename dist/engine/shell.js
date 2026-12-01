@@ -4,7 +4,7 @@
 // It's plain HTML over the canvas (a black field, white text, its own colours: the palettes don't touch it), so a
 // phone's keyboard, autocorrect and the browser's own text box all just work.
 'use strict';
-NEON_FILES.push(['engine/shell.js', 'v16.43']);
+NEON_FILES.push(['engine/shell.js', 'v16.44']);
 
 // ---------- helpers the commands share ----------
 // The editor's TESTING tab calls these too (engine/editor.js TEST), so the two can't drift. The ones that end a run
@@ -332,11 +332,11 @@ const SHELL_CMDS = shellGroups([
   { name: 'snk.tree', args: [{ name: 'all|none', of: fixed(['all', 'every skill'], ['none', 'no skills']) }], help: 'THE DRUM: own every skill, or none (no REP)', safe: true, run: a => {
     save.snk = save.snk || {}; save.snk.owned = a[0] === 'all' ? [].concat(...SNK.TREES.map(t => [t.root, ...t.L, ...t.R, t.cap])) : []; persist(); return snkOwned() + '/' + snkNodeCount() + ' owned'; } },
   { name: 'snk.help', help: 'its help opens on its own again (the next run)', safe: true, run: () => { if (save.snk) { delete save.snk.help; persist(); } } },
-  { name: 'dialup.step', args: [{ name: 'step', of: fixed(['none', 'no quest'], ...QUEST_INFO.dialup.steps.map(x => [x.key, x.name])) }], help: "FORTY DOLLARS: set DIALUP's quest step", safe: true, run: a => {
+  { name: 'dialup.step', args: [{ name: 'step', of: fixed(['none', 'no quest'], ...QUEST_INFO.dialup.steps.map(x => [x.key, x.name])) }], help: "NEW USER: set DIALUP's quest step", safe: true, run: a => {
     save.quests = save.quests || {}; save.legacy = save.legacy || {};
     if (a[0] === 'none') delete save.quests.dialup; else Object.assign(questOf('dialup'), { step: a[0], news: true });
     save.legacy.crew_dialup = 1; persist();   // (as the dev menu's [40 dollars])
-    return 'FORTY DOLLARS: ' + a[0] + (a[0] === 'register' ? ' (THE BBS on the next map)' : ''); } },
+    return 'NEW USER: ' + a[0] + (a[0] === 'register' ? ' (THE BBS on the next map)' : ''); } },
   // in a SNEAKERNET run (SNK.dev)
   { name: 'snk.reveal', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'SNEAKERNET: see the whole floor', run: a => snkDev().reveal(a[0] == null ? null : a[0] === 'on') },
   { name: 'snk.floor', args: [{ name: 'n|roof', of: fixed('1', '2', '3', '4', 'roof') }], help: 'SNEAKERNET: to a floor', run: a => snkDev().floor(a[0]) },

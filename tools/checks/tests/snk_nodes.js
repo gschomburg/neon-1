@@ -1,5 +1,5 @@
 // tools/checks/tests/snk_nodes.js: SNEAKERNET in a run (engine/snk_nodes.js; docs/SNEAKERNET.md "The merge plan" step 4).
-// Closed till FORTY DOLLARS opens it; then about 1 corp in 4 has a way in (never a boss); SNEAK plays its building
+// Closed till NEW USER opens it; then about 1 corp in 4 has a way in (never a boss); SNEAK plays its building
 // (floors by the corp's level); the payload out: the corp beaten, CR and bonus REP; out empty: the CR, then the corp;
 // caught: the corp, +1 ICE a layer. Run by tools/test.js (a headless page, tools/checks/harness.js).
 module.exports = { name: 'snk_nodes', body: `

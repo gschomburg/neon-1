@@ -1,6 +1,6 @@
 // NeoN+1 data/ads.js: the fake ads: their screens, text and art. (Shown by engine/ads.js.)
 'use strict';
-NEON_FILES.push(['data/ads.js', 'v16.43']);
+NEON_FILES.push(['data/ads.js', 'v16.44']);
 
 // An ad is 1 or 2 screens. A screen is a list of lines, up to ADS_W characters, drawn inside
 // the ad box from the top. A line: { t: text, c: color (a palette slot: text, dim, mid, bright,
@@ -465,7 +465,7 @@ const ADS = {
   },
   // ---- 2026-11-25 (Greg): the world's tech. OFFICEVERSE is SYSOP's 1994 walk-round office (docs/SNEAKERNET.md); its
   // rivals sell the upgrade. And the deck and the chips (docs/DECK.md) get ads of their own.
-  // OFFICEVERSE ONLINE: FORTY DOLLARS' THE NUMBER (docs/FORTY_DOLLARS.md; engine/forty.js). secret: never at random; it
+  // OFFICEVERSE ONLINE: NEW USER's THE NUMBER (docs/NEW_USER.md; engine/forty.js). secret: never at random; it
   // comes up while you carry DIALUP's CALL on the step. quest: tapping that line is the quest's (its number).
   officeverse: {
     name: 'OFFICEVERSE ONLINE', secret: true,

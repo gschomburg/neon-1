@@ -46,10 +46,10 @@ Everything here is Claude's unless it says Greg. Greg's starting points:
   post on THE BOARD, 120 REP), the quest comes up. It takes you into a quest seed with a SNEAKERNET node and a short
   training; after it, SNEAKERNET nodes start showing up in your runs. (The plan: "The intro quest" below.)
 
-## The intro quest: DIALUP, FORTY DOLLARS (Claude's take, 2026-11-17)
+## The intro quest: DIALUP, NEW USER (Claude's take, 2026-11-17)
 Mashed with DIALUP's quest in docs/CREW_QUESTS.md. Why him: "slow to get going, deadly once he's in", "bad in clock
 corps, great in big boards": a turn-based mode is his game. His rival SYSOP is already the subnet's floor boss, and
-FORTY DOLLARS already had THE BBS with a RULES page to read.
+NEW USER already had THE BBS with a RULES page to read.
 - **A heist in reverse.** You break in to pay SYSOP back the forty dollars (with interest), without him knowing.
 - **Start:** DIALUP calls once he's crew: "i owe a guy. i can't knock on the front door. he'd ban me." He gives you the
   board's old phone number.
@@ -63,7 +63,7 @@ FORTY DOLLARS already had THE BBS with a RULES page to read.
   SNEAKERNET button (or node) just stays hidden until it's unlocked, and before that the node plays as a normal corp.
 - **Later subnet quests:** KLUDGE's SPARE PARTS (the MUG off a sysadmin's desk; the SOCK), BRICK's THAW (a jailbreak
   floor), MOTHER's THE FILE (LEECH's office).
-- **Decided (Greg, 2026-11-17):** FORTY DOLLARS is where you're introduced to SNEAKERNET. How the rest of the quest goes,
+- **Decided (Greg, 2026-11-17):** NEW USER is where you're introduced to SNEAKERNET. How the rest of the quest goes,
   Greg will look over again.
 
 ## Round 2: five VAULT FLOOR maps (`docs/mockups/sneakernet_v2.html`)
@@ -141,7 +141,7 @@ against what the demo has become, plus new ones. Not decided.
 - **Walking out empty:** go back out your own door without the payload. You keep the loot you found and nothing else.
 - **Falling off the roof** stays the run ending (Greg's).
 
-1. **FORTY DOLLARS, the intro** (decided already). The demo's pieces fit the board's RULES:
+1. **NEW USER, the intro** (decided already). The demo's pieces fit the board's RULES:
    - Rule 1: moving, the stick and tapping for info.
    - Rule 2: a CAM and the ALERT meter.
    - Rule 3: THE RING's SCANNER.
@@ -211,7 +211,7 @@ close to THE GETAWAY, so it's folded into that one. A NUKE could open the same v
 5, then the rest.
 
 **Decided (Greg, 2026-11-24), from the 10:**
-- **FORTY DOLLARS is the intro.** It starts with a quick **training sim** (the RULES floors), then the real heist at
+- **NEW USER is the intro.** It starts with a quick **training sim** (the RULES floors), then the real heist at
   THE BBS. The sim is its own piece, so it can be reused: replayed later, or as the mode's how-to.
 - **Once it's unlocked: a SNEAKERNET node next to a corp on the map.** It's not a sector event card. It's a side node
   beside the corp, the way THE FENCE sits by the boss. Greg thinks the map has room.
@@ -339,7 +339,7 @@ it's the same vibe.
 **Decided (Greg, 2026-11-25): every run opens with a kit pick,** most likely a choice between 2 things: 2 default kits,
 or your deck's kit. You set your kit up in the deck, mostly. The training's version is simplified: it shows 2 kits and
 makes you take the one that shows off what it's teaching (GHOST, for its passive). The training's kit gives only a
-passive, and the gear comes on the way (docs/FORTY_DOLLARS.md).
+passive, and the gear comes on the way (docs/NEW_USER.md).
 
 ### The deck section (Claude's take; dropped for now)
 **Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
@@ -853,7 +853,7 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
 - **TAGGED, reworked (Greg, 2026-11-24):** marks stay on the unit. Tap a patrol, guard or drone you can see, then TAG
   (the info card). From then on you see it live, through walls, with an arrow the way it faces (a blue wash on it).
   3 at once; a 4th drops the oldest. CAMs you've seen stay marked, as before.
-- **Set floors: EPISODE 1 and THE BBS** (Greg, 2026-11-25; built the same day). DIALUP's quest (docs/FORTY_DOLLARS.md),
+- **Set floors: EPISODE 1 and THE BBS** (Greg, 2026-11-25; built the same day). DIALUP's quest (docs/NEW_USER.md),
   to try out in the demo, kept apart from the game's styles.
   - `?seed=TRAINING` or `?seed=BBS`, or the dev panel's buttons. The floor viewer lists all four floors.
   - The floors are made by hand (`setFloor`: rooms, dark areas, signs, stations, CAMs, units, ducts, a captcha).
@@ -1451,7 +1451,7 @@ each, in this order: each one leans on the ones before it.
     - A crew cursor's name (above).
     - A DIALUP line: "the old way. pigeons. 2 packets a day, and they come back."
 - **BEEPER** (Greg, 2026-11-25, misc notes): a nod to old tech.
-  - Claude's ideas: DIALUP briefs you by BEEPER in FORTY DOLLARS (a number to call back, then the phone); a gear that
+  - Claude's ideas: DIALUP briefs you by BEEPER in NEW USER (a number to call back, then the phone); a gear that
     beeps loudly when a patrol is near (a decoy that goes off by itself?); or an ad (a 2-way BEEPER, "now 1-way").
 
 ### More rooms, and what's left (Greg, 2026-11-25)
@@ -1593,7 +1593,7 @@ each, in this order: each one leans on the ones before it.
   of the board (not the peripherals).
 - **The demo page retires after the merge** (keeping both is too much). Quick ways in for testing go in the game's
   own dev menu (as `[ go fishing ]` is).
-- **The intro first:** FORTY DOLLARS (the training, then THE BBS) stands alone; then the node beside a corp.
+- **The intro first:** NEW USER (the training, then THE BBS) stands alone; then the node beside a corp.
 - **Keep SNEAKERNET separate from NEON's code** as much as it can be. It's self-contained; its augments and tools
   are like NEON's mods and chips but never work with them, so they don't go into `data/mods.js` or `data/chips.js`
   (a change to a mod shouldn't mean testing SNEAKERNET again). A shared shape is fine. What should be shared is the
@@ -1653,15 +1653,15 @@ each, in this order: each one leans on the ones before it.
    the game); the dev menu has a row `[sneakernet] [training] [the BBS]`; its music is the game's, its own place in
    `MUSIC_FOR` (`sneakernet`: LOOK BEHIND YOU, a first pick for Greg to change), the level from `SNK.mood()`:
    sneaking 1, a patrol chasing 2, the ALARM (or the payload in hand) 3, the result 0, the ALERT meter as urgency.
-3. [x] **FORTY DOLLARS:** DIALUP's crew quest, the training, THE BBS. Done (2026-11-28): `engine/forty.js` (how it
-   went: docs/FORTY_DOLLARS.md "Status"). SNEAKERNET runs for the game as a job: `SNK.start({ seed, job })`, its end
+3. [x] **NEW USER:** DIALUP's crew quest, the training, THE BBS. Done (2026-11-28): `engine/forty.js` (how it
+   went: docs/NEW_USER.md "Status"). SNEAKERNET runs for the game as a job: `SNK.start({ seed, job })`, its end
    screen just `[ CONTINUE ]`, and the host's `done(result)` gets `SNK.result()` (win, banned, dropped, seen...);
    `snkOpen(seed, job, onDone)` on the game's side.
 4. [x] **The node beside a corp:** beat it and the corp's beaten; fail it and the corp has more ICE; the rewards and the
    REP for your own door. Done (2026-11-28): `engine/snk_nodes.js`. **Decided (Greg, 2026-11-28):**
    - **A mark on the corp,** as THE BBS: a `▼` by it on the map, `[ BREACH ]` and `[ SNEAK ]` side by side on its
      card. Not a node of its own.
-   - **About 1 corp in 4,** by the seed, never a sector boss, once FORTY DOLLARS is done (`save.snkOpen`).
+   - **About 1 corp in 4,** by the seed, never a sector boss, once NEW USER is done (`save.snkOpen`).
    - **Floors by the corp's level:** LV1-2 2, LV3-4 3, LV5 4 (`SNK_NODE.floors`). The last has the payload.
    - **The loot you carry out is CR, for now.** Greg's ideas for later: a mod that turns it into loot, and now and then
      extra rewards for sneaking rather than breaching; all of it on the reward screen.
@@ -1686,7 +1686,7 @@ each, in this order: each one leans on the ones before it.
      The demo keeps its tick-to-have form.
    - **THE DECK:** a SNEAKERNET jack (it was at the bottom, under BS2; since 2026-11-29 it's on the left between the CREW
      JACKS and UPL: `DECK_PARTS` `snk`, drawn live, not in the board's art):
-     `+=SNK=+`, your skills owned of 40. Dim and LOCKED till FORTY DOLLARS opens it; then its card has
+     `+=SNK=+`, your skills owned of 40. Dim and LOCKED till NEW USER opens it; then its card has
      `[ SKILL TREE ]` (and a second tap opens it), the tree form by itself over the deck (`SNK.openTree`; the root
      goes modal, the game's keys wait: `st.snkForm`). The kit's still picked as you go in (its dev form). The real
      screens (THE DRUM, THE LOADOUT) are step 7. Its spot could be redrawn into the board's art in asXii later.

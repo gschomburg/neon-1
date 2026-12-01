@@ -1,4 +1,4 @@
-// NeoN+1 engine/forty.js: DIALUP's crew quest, FORTY DOLLARS (docs/FORTY_DOLLARS.md), the way into SNEAKERNET. The
+// NeoN+1 engine/forty.js: DIALUP's crew quest, NEW USER (docs/NEW_USER.md), the way into SNEAKERNET. The
 // game's side only: SNEAKERNET itself (dist/sneakernet/, SNK) plays the training and THE BBS, opened through
 // engine/snk_host.js snkOpen with a job, and hands back how it went (SNK.result).
 // The steps (data/quests.js QUEST_INFO.dialup): number -> ep1 -> register -> done.
@@ -11,7 +11,7 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.43']);
+NEON_FILES.push(['engine/forty.js', 'v16.44']);
 
 const FORTY = { runs: 3, adOdds: 0.5 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;

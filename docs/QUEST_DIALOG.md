@@ -341,7 +341,7 @@ From ROOT.
 - from **ACCOUNT TEAM**: **VERIFY YOUR ACCOUNT** odd activity on your bench. confirm this one: [ LOG IN ] / [ close ]
 - from **h0t_s1ngl3s**: **HOT SINGLES** in your sector want to meet this letter. [ CHAT ] / [ close ]
 
-## FORTY DOLLARS
+## NEW USER
 
 From DIALUP.
 
@@ -408,7 +408,7 @@ From DIALUP.
 
 ### Scenes
 
-#### FORTY DOLLARS: step 1: THE NUMBER (`dialtone`)
+#### NEW USER: step 1: THE NUMBER (`dialtone`)
 
 *a phone off the hook. a dial tone. ten beeps. a ring. two. three.*
 
@@ -420,7 +420,7 @@ From DIALUP.
 
 **DIALUP:** ...don't tell him i said that.
 
-#### FORTY DOLLARS: REGISTERED (`registered`)
+#### NEW USER: REGISTERED (`registered`)
 
 *SYSOP's office, empty. the envelope in the tray. a chair turns.*
 
@@ -434,7 +434,7 @@ From DIALUP.
 
 **DIALUP:** ...good.
 
-#### FORTY DOLLARS: PAID IN FULL (`registeredSeen`)
+#### NEW USER: PAID IN FULL (`registeredSeen`)
 
 *the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
 

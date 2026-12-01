@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.43']);
+NEON_FILES.push(['engine/quests.js', 'v16.44']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -104,7 +104,7 @@ function questGot(key) {
 }
 // The run ends: died with it, and it can drop again (more often for a while).
 function questRunEnd(run, win) {
-  if (run) fortyRunEnd(run);   // FORTY DOLLARS: a run with DIALUP on your crew (engine/forty.js)
+  if (run) fortyRunEnd(run);   // NEW USER: a run with DIALUP on your crew (engine/forty.js)
   if (!run || win) return;
   for (const id of questsOn()) { const s = questStepInfo(id); if (s.carry && (run.loot || []).some(x => x.key === s.carry)) { questOf(id).lost = true; persist(); } }
 }
@@ -819,7 +819,7 @@ function questBoardLines(T, X) {
     const busy = !!(st.run || st.savedRun);
     X({ box: true, text: spacedOut(step.seed), sub: busy ? '- after this run -' : '- start run -', id: 'qplay', onTap: () => questPlaySeed(step.seed), minW: 30, col: C.rep, disabled: busy });
   }
-  if (step.snk) {   // a SNEAKERNET run the step plays (FORTY DOLLARS' EPISODE 1: engine/forty.js), off a corp
+  if (step.snk) {   // a SNEAKERNET run the step plays (NEW USER's EPISODE 1: engine/forty.js), off a corp
     // (the sub line: the number from the OFFICEVERSE ad, data/ads.js, the line with quest: 'number')
     T('');
     const num = ((ADS.officeverse && ADS.officeverse.screens.flat().find(l => l.quest === 'number')) || {}).t;

@@ -156,10 +156,10 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as. (PRODIGAL, v16.04, does it for the
   trace to the sub-basement; the MEDIX scene itself is still as it was.)
-- **FORTY DOLLARS' copy pass** (Greg, 2026-12-01): docs/FORTY_DOLLARS_COPY.md, every beat in order, Claude's rewrites
+- **NEW USER's copy pass** (Greg, 2026-12-01): docs/NEW_USER_COPY.md, every beat in order, Claude's rewrites
   in. Waiting on Greg's read, then "apply the copy doc" (some beats need code: the sign-up screen in the dial-up scene,
   a reply choice in a scene, THE BBS's first line).
-- **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: FORTY DOLLARS' step 2).
+- **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: NEW USER's step 2).
   The scene's own music should come in, as it does the first time.
 
 ### Balance
@@ -241,7 +241,7 @@ unlocked by REP, and some quests unlock REP.
     shreds when it's full), a SHRED button on the tab, the KEEP / SHRED switch stays, never from practice or training.
 
 ### 3. Quests and RPG elements
-- **FORTY DOLLARS needs work** (Greg's meat notes, 2026-11-30; docs/FORTY_DOLLARS.md): the intro is hard to follow:
+- **NEW USER needs work** (Greg's meat notes, 2026-11-30; docs/NEW_USER.md): the intro is hard to follow:
   having DIALUP and finding the ad isn't clear. Make it less cryptic. Maybe a good place for a dialog tree, so you can at
   least answer him. (Greg's note trails off: "having dialup and finding the ad feels is"... ask what it feels like.)
 - **More than one quest at a time** (a quest log: a list that scrolls, the active quests, then the completed ones).

@@ -1,6 +1,6 @@
 // NeoN+1 engine/map.js: The overworld map, corp picking by level, corp modifiers.
 'use strict';
-NEON_FILES.push(['engine/map.js', 'v16.43']);
+NEON_FILES.push(['engine/map.js', 'v16.44']);
 
 // ---------------- Overworld map ----------------
 // The map is made of sectors stacked upward. Each sector has 6 steps: its start (the
@@ -263,7 +263,7 @@ function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap
       a.next.push(b.id); b.next.push(a.id);
     }
   }
-  if (s === 0 && typeof fortyBbsMark === 'function') fortyBbsMark(nodes, seed);   // FORTY DOLLARS: THE BBS beside a sector 1 corp (engine/forty.js)
+  if (s === 0 && typeof fortyBbsMark === 'function') fortyBbsMark(nodes, seed);   // NEW USER: THE BBS beside a sector 1 corp (engine/forty.js)
   if (typeof snkMark === 'function') snkMark(nodes, seed, s);   // SNEAKERNET's ways in, once it's open (engine/snk_nodes.js)
   // THE FENCE, when a corp here has a THIEF (STICKY FINGERS, or CHEF'S CHOICE rolling one).
   if (Object.values(nodes).some(n => n.sector === s && n.type === 'corp' && n.mod === 'thief')) addFence(nodes, seed, s);

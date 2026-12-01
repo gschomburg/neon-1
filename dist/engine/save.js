@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.43']);
+NEON_FILES.push(['engine/save.js', 'v16.44']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -165,7 +165,7 @@ const LEGACY = [
   { key: 'replays', pm: 'g0dslayer', gift: true, name: 'REPLAYS', desc: "POPS's log: [REPLAYS] on the title's seed row. your 10 deepest seeds and your last 5; tap one to run it.", costs: [0] },
   { key: 'goldmark', pm: 'g0dslayer', gift: true, name: 'THE GOLD MARK', desc: 'on the seed boards, your rank shows in gold: you beat G0D.', costs: [0] },
   { key: 'bossloot', pm: 'bosshunter', name: 'BOSS LOOT', desc: 'boss gear (FLARE, BEES...) can turn up in black markets.', costs: [180] },
-  // SYSOP's post, once FORTY DOLLARS is done (docs/FORTY_DOLLARS.md "REGISTERED"): his old board, read-only. A corp you've
+  // SYSOP's post, once NEW USER is done (docs/NEW_USER.md "REGISTERED"): his old board, read-only. A corp you've
   // breached shows its tell on its card on the map (engine/mapview.js), as its codex entry has it.
   { key: 'oldboard', pm: 'registered', name: 'THE OLD BOARD', desc: "SYSOP's old board, read-only: on the map, a corp you've breached shows its tell on its card.", costs: [150] },
 ];

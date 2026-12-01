@@ -1,5 +1,5 @@
 // NeoN+1 engine/snk_nodes.js: SNEAKERNET in a run (docs/SNEAKERNET.md "The merge plan" step 4). Once DIALUP's client is
-// registered (FORTY DOLLARS: save.snkOpen, engine/forty.js), about 1 corp in 4 has a way in by SNEAKERNET: a ▼ by it on
+// registered (NEW USER: save.snkOpen, engine/forty.js), about 1 corp in 4 has a way in by SNEAKERNET: a ▼ by it on
 // the map, and [ SNEAK ] beside [ BREACH ] on its card (engine/mapview.js). SNEAK plays that corp's building in
 // SNEAKERNET (engine/snk_host.js snkOpen, a job), its floors by the corp's level. Then (SNK.result):
 //   the payload out: the corp counts as beaten (its reward screen), the CR you carried out, and bonus REP (SNK_NODE.rep:
@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.43']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.44']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door, else another way out; ghost: never seen; quiet: seen 1-2 times)

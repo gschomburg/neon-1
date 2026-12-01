@@ -1,4 +1,4 @@
-// tools/checks/tests/forty.js: DIALUP's quest, FORTY DOLLARS (docs/FORTY_DOLLARS.md, engine/forty.js): it starts after 3
+// tools/checks/tests/forty.js: DIALUP's quest, NEW USER (docs/NEW_USER.md, engine/forty.js): it starts after 3
 // runs with DIALUP on your crew; THE NUMBER's secret ad (never at random) and its number; EPISODE 1 from THE BOARD
 // (SNEAKERNET's training, a job: back with its result); THE BBS on a sector 1 corp, SNEAK beside BREACH; banned there:
 // the corp, +1 ICE a layer; registered: the corp beaten, DIALUP LVL 2, the quest done.

@@ -12,7 +12,7 @@ const NAMES = { pops: 'POPS', d0g: 'd0g' };
 // Who says each call (default: POPS). The game picks the speaker in code: engine/quests.js queueCall('b0y', QUEST_LINES.raid)
 // and engine/heaven.js boyTrayHint (raidHint). Change both if a call's speaker changes.
 const CALL_WHO = { raid: 'B0Y', raidHint: 'B0Y', rootFine: 'A SHELL SOCKET', rootFirst: 'QUEST CARD', rootJoined: 'ROOT', rootShellHi: 'THE SHELL', rootPending: 'THE SHELL' };
-for (const k of Object.keys(QUEST_LINES)) if (k.startsWith('dialup')) CALL_WHO[k] = 'DIALUP';   // (FORTY DOLLARS: engine/forty.js queueCall('dialup', ...))
+for (const k of Object.keys(QUEST_LINES)) if (k.startsWith('dialup')) CALL_WHO[k] = 'DIALUP';   // (NEW USER: engine/forty.js queueCall('dialup', ...))
 const CALL_WHEN = {
   found: 'You pick up the DISC for the first time.',
   foundOld: 'You pick up the DISC again (you had one before).',
@@ -29,7 +29,7 @@ const CALL_WHEN = {
   rootJoined: 'ROOT joins, after the PAPERWORK scene.',
   rootShellHi: 'THE SHELL, the first time you open it after ROOT joins.',
   rootPending: 'THE SHELL, before ROOT joins.',
-  // FORTY DOLLARS (engine/forty.js)
+  // NEW USER (engine/forty.js)
   dialupOwe: 'The end of your 3rd run with DIALUP on your crew: the quest starts.',
   dialupNumber: 'You tap the number in the OFFICEVERSE ONLINE ad. Then the scene, dialtone.',
   dialupSock: 'After the dialtone scene: EPISODE 1 opens.',

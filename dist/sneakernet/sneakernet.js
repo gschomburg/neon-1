@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.43']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.44']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -104,7 +104,7 @@ function shadowStep(f) {
 
 // ---------- F1: THE RING (by hand: round 2's map 1) ----------
 
-// ---------- THE TRAINING: its beats (docs/FORTY_DOLLARS.md, "The training floors") ----------
+// ---------- THE TRAINING: its beats (docs/NEW_USER.md, "The training floors") ----------
 const TRAIN_KIT_LINE = 'DIALUP: "for the demo, take GHOST. it\'s built for sneaking."';
 const TRAIN_KITS = [['NK1', 'GHOST'], ['NK3', 'BRUTE']];
 function trainKitPopup(line) {
