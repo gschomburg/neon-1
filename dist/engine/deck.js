@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.35']);
+NEON_FILES.push(['engine/deck.js', 'v16.36']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -271,8 +271,12 @@ function deckHome(run, win) {
   if (home.length) { tally('chipsSmuggled', home.length); featSweep(); }   // SMUGGLER, COLLECTOR (engine/feats.js)
   const noShell = chips.some(s => deckNoShell(deckItemChip(s.key)));   // (a shell chip before ROOT: where to go)
   // each chip home as its face and name (engine/feats.js featPage); past 4, names only, so the box fits a phone
-  const lines = home.length ? ['chips home:', '', ...home.slice(0, 4).map(k => ({ chip: k })), ...home.slice(4).map(k => '  ' + DECK_CHIPS[k][0]), '', 'slot them: THE BOARD > DECK.'] : [];
-  if (shred.length) lines.push(...(lines.length ? [''] : []), 'had already, shredded:', ...shred.map(n => '  ' + n), '  > ' + got.map(ch => isBlank(ch) ? 'BLANK' : ch).join(' '));
+  // (lost: it came home from LOST LOOT: says so, as a chip you don't remember carrying is a surprise. Meat notes 2026-11-30)
+  const lost = new Set((run.lost || []).map(x => deckItemChip(x.key))), onBelt = new Set(run.items.map(s => deckItemChip(s.key)).filter(Boolean));
+  const isLost = k => lost.has(k) && !onBelt.has(k);
+  const lines = home.length ? ['chips home:', '', ...home.slice(0, 4).map(k => ({ chip: k, lost: isLost(k) })), ...home.slice(4).map(k => '  ' + DECK_CHIPS[k][0] + (isLost(k) ? ' (lost loot)' : '')), '', 'slot them: THE BOARD > DECK.'] : [];
+  // the components they came apart into: 2x2 chips with counts (engine/feats.js featPage comps)
+  if (shred.length) lines.push(...(lines.length ? [''] : []), 'had already, shredded:', ...shred.map(n => '  ' + n), '', { comps: got });
   FEAT_QUEUE.push({ head: 'YOUR DECK', lines: lines.concat(noShell && home.length ? ['', 'shell chips need THE SHELL.', rootStep() ? 'get ROOT: THE BOARD > QUESTS.' : 'open your deck. something lives in it.'] : []) });
 }
 

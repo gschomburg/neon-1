@@ -116,6 +116,9 @@ chips at the workbench and SELF DESTRUCT are built.)
   chips: crew plug in, and the glyph has its bonus (Greg, 2026-11-22).
 - **SPORE CELL and ADWARE** are built but BETA (they never drop) till there's a way to get them: SPORE CELL from the
   M0LD, ADWARE from an ad corp's boss (Greg, 2026-11-22).
+- **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
+  it belongs down by the UPLINK. It's in the deck's art (asxii_art/deck_board_v07): move it there, then its coordinates
+  (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's bput lines).
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
 
@@ -127,6 +130,8 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **Open: CORP TRAINING's name** (Greg, 2026-11-23): BASICS reads best, but the BASICS tab is right above it. NEWB?
 
 ### UI
+- **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
+  many more palettes and their names are longer: maybe a list, each with a chip of its background color.
 - **Sub-tabs: slide between them, and arrow keys** (Greg, meat notes 2026-11-29). On a list with sub-tabs (THE BOARD's
   REP page, the BOOK, SHRED, the LOCKER), switching slides the content left or right. And the sub-tabs aren't in the
   keyboard's arrow-around yet (engine/keyboard.js): they should be. (The UI pass, at the top.)
@@ -203,6 +208,9 @@ unlocked by REP, and some quests unlock REP.
   - **Palettes unlock** by beating their corp (not built: SETTINGS offers every palette today). Big logos as unlocks.
   - **With the BUYBACK feat:** a REP unlock, THE FENCE 10% cheaper (Greg: price and level). The FEAT box over the win
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
+  - **A pocket shredder** (meat notes, Greg 2026-11-30): a SYSOP REP post. The tray's TRASH becomes a shredder: what
+    you throw away comes apart into components, maybe fewer than at a bench, or the same since you can't shred mods
+    there (or maybe you can with it).
 
 ### 3. Quests and RPG elements
 - **FORTY DOLLARS needs work** (Greg's meat notes, 2026-11-30; docs/FORTY_DOLLARS.md): the intro is hard to follow:

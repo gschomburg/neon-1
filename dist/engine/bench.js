@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.35']);
+NEON_FILES.push(['engine/bench.js', 'v16.36']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -970,7 +970,7 @@ function benchBookLines(T, B, X, lines) {
   const code = codes[b.bkSel], rc = R[code], v = recipeView(rc), seen = !!save.seen[rc.key] && recipeKnown(rc), lock = recipeLocked(rc), miss = benchMissing(code);
   if (seen) {
     X(rc.kind === 'mod' ? { badge: rc.key, badgeTier: 0 } : { gearHead: rc.key, gearTier: 0, text: v.name });
-    T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29)
+    T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind === 'chip' ? DECK_GROUPS[DECK_CHIPS[rc.chip][1]][0] + ' chip' : rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29; a chip: its socket group, BIOS / SUDO..., meat notes 2026-11-30)
     T((rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '').slice(0, L.wc), C.text);   // (a chip: its short text; the belt tip is long)
   } else { T('???', C.dim); T('not found yet.', C.mid); T(rc.kind === 'chip' ? 'see one to log it.' : 'own one to log it. or spell it.', C.dim); }
   X({ h: 3, draw: (ctx, y) => {

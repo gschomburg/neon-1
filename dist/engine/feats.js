@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.35']);
+NEON_FILES.push(['engine/feats.js', 'v16.36']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -187,6 +187,7 @@ function featKey(k) {
   if (k === 'enter' || k === ' ' || k === 'arrowright') featBoxNext();
 }
 const FEAT_W = 32;   // the box's inside
+const FEAT_COMPS_PER = 5;   // components a row in a box (a 2x2 chip, its count, a gap: 6 wide each)
 // One page as lines: { t, col, bold }
 function featPage(it) {
   const out = [];
@@ -204,7 +205,13 @@ function featPage(it) {
     if (l && l.chip && DECK_CHIPS[l.chip]) {
       const c = DECK_CHIPS[l.chip], pad = ' '.repeat((c[1] === 'boss' ? 5 : 3) + 2);
       out.push({ t: pad + c[0], chipFace: l.chip, col: C.bright, bold: true });
-      out.push({ t: pad + `${RARITY[c[2]].label.toLowerCase()} ${DECK_GROUPS[c[1]][0]}`, col: C.mid });
+      out.push({ t: pad + `${RARITY[c[2]].label.toLowerCase()} ${DECK_GROUPS[c[1]][0]}` + (l.lost ? ', lost loot' : ''), col: C.mid });   // (lost: it came home from LOST LOOT, engine/deck.js)
+    } else if (l && l.comps) {
+      // { comps: [characters] }: components, each a 2x2 chip with its count after it, like the LOCKER's COMPS (meat notes,
+      // Greg 2026-11-30: the shredded line said BLANK and ran letters together). FEAT_COMPS_PER a row, a row of air between.
+      const t = {}; for (const ch of l.comps) t[ch] = (t[ch] || 0) + 1;
+      const all = Object.entries(t).sort(([p], [q]) => (p === '#') - (q === '#') || /[0-9*]/.test(p) - /[0-9*]/.test(q) || p.localeCompare(q));
+      for (let i = 0; i < all.length; i += FEAT_COMPS_PER) out.push(...(i ? [{ t: '' }] : []), { t: '', comps: all.slice(i, i + FEAT_COMPS_PER) }, { t: '' });
     } else out.push({ t: l, col: C.text });
   }
   // every line wraps to the box (the how-it-works page's lines were cut off)
@@ -227,6 +234,7 @@ function buildFeatBox(ctx, now) {
   rows.forEach((ln, r) => {
     const t = ln.t.slice(0, FEAT_W - 2), shown = t.slice(0, Math.max(0, budget)); budget -= t.length;
     if (shown) put(x0 + 2, y0 + 2 + r, shown, ln.col || C.text, 'hud', !!ln.bold);
+    if (ln.comps && budget > 0) ln.comps.forEach(([ch, n], i) => { const x = x0 + 2 + i * 6; benchBlock({ now, cells }, x, y0 + 2 + r, ch, { size: 2, seed: i }); put(x + 2, y0 + 3 + r, 'x' + n, C.mid, 'hud'); });   // (engine/bench.js)
     if (shown && ln.chipFace) deckFace({ bg: (x, y, w, h, c, a) => { for (let k = 0; k < h; k++) bg(x, y + k, w, c, a); }, put: (x, y, s, c, b) => put(x, y, s, c, 'hud', b) }, x0 + 2, y0 + 2 + r, ln.chipFace, false);   // (engine/deck.js)
   });
   // the buttons: inverted, in the rep color. CLOSE always; NEXT when there's another page.
