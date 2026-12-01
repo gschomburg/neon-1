@@ -284,7 +284,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    *Task:* tap the sign on the wall (¶) to read it.
 2. **The RE-UP** (`supply1`). (Greg, 2026-12-01: was a SUPPLY DROP, ♦, a tile only the training had. A RE-UP is in
    every corp. This one has just the FLARE; a corp's has +1 INT and +1 of each tool you carry.)
-   > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP: a tool, or INT. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
+   > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
    >
    > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it for a second. next room.
 3. **The dark room** (`dark`, `flare`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"

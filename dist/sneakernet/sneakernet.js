@@ -142,7 +142,7 @@ const TUT = [
     'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
   ], act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
   { id: 'supply1', floor: 0, when: () => true, lines: [
-    'SYSOP leaves supplies lying around. that R is a RE-UP: a tool, or INT.\n\nstand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
+    'SYSOP leaves supplies lying around. that R is a RE-UP.\n\nstand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
   ], act: 'take the FLARE from the RE-UP (R): stand on it, ACTIONS', hl: () => useAt(EP1.supply1), done: f => f.stations.get(EP1.supply1 + '').used },
   { id: 'toB', floor: 0, when: () => true, lines: [
     'a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom.\n\nhang on to it for a second. next room.',
