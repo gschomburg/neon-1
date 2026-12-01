@@ -23,7 +23,7 @@
 //   lvl2    crew: their LVL 2 upgrade (THE BOARD), fixed
 // How each one plays is engine/hackers.js (HK_AI); they come in through the RIVAL anomaly (rivals) and CALL gear (crew).
 'use strict';
-NEON_FILES.push(['data/hackers.js', 'v16.44']);
+NEON_FILES.push(['data/hackers.js', 'v16.45']);
 
 const HACKERS = {
   // ================= bad hackers =================
@@ -256,8 +256,8 @@ const HACKERS = {
     snake: "{name}... {name}? hello?",
     lvl2: "connects in 4s.",
     shtick: 'give him a minute. he\'s connecting.',
-    lore: ['An old-timer who still hears the modem in his dreams. Slow to get going, deadly once he\'s in. Owes SYSOP',
-      'about forty dollars from 1994, give or take.'],
+    lore: ['An old-timer who still hears the modem in his dreams. Slow to get going, deadly once he\'s in. Wrote the dialer',
+      'for SYSOP\'s OFFICEVERSE in 1994, and never told him what else he wrote.'],
     ai: 'Takes 8s to connect (the screech, a progress bar). Then, once a layer, he rules out half of the ICE left at once. ' +
       'Bad in clock corps, great in big boards.',
     counter: 'sysop: old BBS friends. SYSOP stops denying nodes ("for old times").',

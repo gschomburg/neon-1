@@ -1,6 +1,6 @@
 // NeoN+1 engine/ads.js: the fake ads: when they show up, the ad box, and its two-screen turn.
 'use strict';
-NEON_FILES.push(['engine/ads.js', 'v16.44']);
+NEON_FILES.push(['engine/ads.js', 'v16.45']);
 
 // An ad comes up over whatever is on screen, in a bordered box nearly the screen's width, and
 // blocks everything under it until you close it. [x] (top right) shows up after a few seconds
@@ -21,7 +21,7 @@ const adsOn = () => save.ads !== false && !!st.run && !st.mp && !EDITOR;
 // together. Returns a promise that settles when the ad (if any) is closed.
 function adBreak(where) {
   const run = st.run;
-  if (typeof fortyAdNow === 'function' && fortyAdNow(where)) { run.adGap = 0; return showAd('officeverse'); }   // NEW USER's number (engine/forty.js): ads off too
+  if (typeof fortyAdNow === 'function' && fortyAdNow(where)) { run.adGap = 0; const p = showAd('officeverse'); fortyAdPop(); return p; }   // NEW USER's number (engine/forty.js): ads off too; DIALUP pops in over it
   if (!adsOn() || !run.corps || run.tutorial) return Promise.resolve();
   run.adGap = (run.adGap || 0) + 1;
   const c = st.corp;

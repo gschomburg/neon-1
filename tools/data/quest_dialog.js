@@ -31,8 +31,8 @@ const CALL_WHEN = {
   rootPending: 'THE SHELL, before ROOT joins.',
   // NEW USER (engine/forty.js)
   dialupOwe: 'The end of your 3rd run with DIALUP on your crew: the quest starts.',
-  dialupNumber: 'You tap the number in the OFFICEVERSE ONLINE ad. Then the scene, dialtone.',
-  dialupSock: 'After the dialtone scene: EPISODE 1 opens.',
+  dialupAd: 'The OFFICEVERSE ONLINE ad comes up on the map: DIALUP pops in over it.',
+  dialupNumber: 'You tap the number in the ad. Then the scene, dialtone, then the QUEST card.',
   dialupEp1Done: 'You play EPISODE 1 through.',
   dialupBanned: 'Banned at THE BBS (by a bot, or by SYSOP before the drop). You play the corp, +1 ICE a layer.',
   dialupBannedSysop: 'Banned at THE BBS by SYSOP, after the envelope went in.',
@@ -77,7 +77,14 @@ for (const [id, q] of Object.entries(QUEST_INFO)) {
       if (f.title) continue;
       if (f.art) { P('```'); for (const l of f.art) P(l); P('```'); P(''); }
       if (f.upload) { P(`[ ${f.upload.from} >> ${f.upload.to}: the upload bar. A tap starts it; the mold pushes it back twice. ]`); P(''); }
-      P(f.who ? `**${NAMES[f.who] || f.who.toUpperCase()}:** ${f.text}` : `*${f.text}*`);
+      // (you, a choice, a line after a pick: engine/quests.js scenePick)
+      const said = (who, text) => who ? `**${NAMES[who] || who.toUpperCase()}:** ${text}` : `*${text}*`;
+      const pre = f.if ? `(after ${Object.entries(f.if).map(([k, v]) => k + ' ' + [].concat(v).map(n => n + 1).join(' or ')).join(', ')}) ` : '';
+      if (f.ask) {
+        P(`Your ${f.ask}, a choice:`);
+        P('');
+        f.opts.forEach((o, n) => { P(`${n + 1}. **YOU:** ${o.say}`); for (const t of o.then || []) P(`   - ${said(t.you != null ? 'YOU' : t.who, t.you != null ? t.you : t.text)}`); });
+      } else P(pre + (f.you != null ? said('YOU', f.you) : said(f.who, f.text)));
       P('');
     }
   }

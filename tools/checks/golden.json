@@ -1,7 +1,7 @@
 {
  "note": "Made by tools/checks/check.js --accept. A hash of what the game makes; see the top of tools/checks/check.js.",
  "data": {
-  "ADS": "17fe02fb17",
+  "ADS": "1e773eb50e",
   "ANOMALIES": "16c042b7c0",
   "BENCH": "274c11c9f6",
   "BOARD_FX": "abf8e67d5f",
@@ -32,7 +32,7 @@
   "FINAL": "c8c01e8d78",
   "FX_LOOKS": "8d6eeb42a6",
   "GLYPHS": "c4b9f93149",
-  "HACKERS": "b4f43fd573",
+  "HACKERS": "9764bba4ae",
   "HELP_PAGES": "869bf45e8e",
   "HIT_FX": "1162396fb7",
   "ITEMS": "4e4a0f95a2",
@@ -50,8 +50,8 @@
   "PETS": "1d1863e486",
   "PLAYER_STYLES": "8a4c3e1bd6",
   "PUBLIC": "004ab41309",
-  "QUEST_INFO": "cbdc761063",
-  "QUEST_LINES": "a2e1f8019f",
+  "QUEST_INFO": "9fa800cef0",
+  "QUEST_LINES": "e89b219c28",
   "RAINBOW": "c7cfe0c1f2",
   "RARITY": "cb9f4924a9",
   "SCALES": "9c85f57ab2",

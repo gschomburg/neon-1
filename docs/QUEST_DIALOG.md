@@ -347,8 +347,8 @@ From DIALUP.
 
 ### Steps
 
-1. **THE NUMBER**: DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number.
-2. **EPISODE 1**: you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time.
+1. **THE NUMBER**: DIALUP needs SYSOP's old number. it's on an old ad for OFFICEVERSE. watch the ads on the map: when it comes up, tap the phone number.
+2. **EPISODE 1**: you're NEW_USER now: a fake account, so SYSOP won't know it's DIALUP. play the free demo, EPISODE 1, and learn how sneaking works. THE BOARD > QUESTS: [ DIAL IN ], any time you're not in a corp.
 3. **REGISTER**: next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you.
 4. **REGISTERED**: SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again.
 
@@ -357,21 +357,21 @@ From DIALUP.
 **dialupOwe**: The end of your 3rd run with DIALUP on your crew: the quest starts.
 
 > **DIALUP:** ...hold the line. you got a minute?  
-> **DIALUP:** there's a board i used to call. SYSOP's. 1994.  
-> **DIALUP:** i owe him forty bucks. long story.  
-> **DIALUP:** i need his number. an old one. keep my CALL in your gear and keep your eyes on the ads.  
+> **DIALUP:** 1994. SYSOP wrote a program called OFFICEVERSE. i wrote the part that dials in.  
+> **DIALUP:** and a back door, for me. every corp bought a copy. every copy has my door.  
+> **DIALUP:** then Y2K. my door checks the year with two digits. '00 comes before '94. it's been locked since new year's, 2000.  
+> **DIALUP:** the fix goes on his board. it updates every copy. but he can't know it's from me.  
+> **DIALUP:** first, his number. it was on an old ad, and they still run. watch the ads on the map. i'll be watching too.  
 
-**dialupNumber**: You tap the number in the OFFICEVERSE ONLINE ad. Then the scene, dialtone.
+**dialupAd**: The OFFICEVERSE ONLINE ad comes up on the map: DIALUP pops in over it.
+
+> **DIALUP:** there. that's the one. tap the number.  
+
+**dialupNumber**: You tap the number in the ad. Then the scene, dialtone, then the QUEST card.
 
 > **DIALUP:** that's it. that's his board.  
 > **DIALUP:** ...it's still up. of course it's still up.  
-
-**dialupSock**: After the dialtone scene: EPISODE 1 opens.
-
-> **DIALUP:** he'd ban me the second i logged in. so you're not me. you're NEW_USER.  
-> **DIALUP:** that's a sock puppet. a fake account. if they catch it, they ban it. not you. never you.  
-> **DIALUP:** start with the free episode. learn the rules. he loves it when people read the rules.  
-> **DIALUP:** it's on THE BOARD, under QUESTS: [ DIAL IN ].  
+> **DIALUP:** let's call it.  
 
 **dialupEp1Done**: You play EPISODE 1 through.
 
@@ -408,17 +408,58 @@ From DIALUP.
 
 ### Scenes
 
-#### NEW USER: step 1: THE NUMBER (`dialtone`)
+#### NEW USER: DIALING IN (`dialtone`)
+
+**DIALUP:** his board's not a menu. it's a place. OFFICEVERSE. we're going in.
 
 *a phone off the hook. a dial tone. ten beeps. a ring. two. three.*
 
 *then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.*
 
-*the screen paints in, a line at a time.*
+*the screen paints in, a line at a time. OFFICEVERSE. UNREGISTERED. day 8,812 of 30.*
 
-**DIALUP:** day eleven thousand. he never put a hard stop in it. soft touch.
+**DIALUP:** day eight thousand. he never put a hard stop in it. soft touch.
 
 **DIALUP:** ...don't tell him i said that.
+
+**YOU:** what are we doing here?
+
+**DIALUP:** OFFICEVERSE. the suits thought their people would love it. walk around the office from your couch. never clock out.
+
+**DIALUP:** nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.
+
+Your reply, a choice:
+
+1. **YOU:** oh yeah. my dad told me about this.
+   - **DIALUP:** ...your dad.
+   - **DIALUP:** great. i'm a dad story now.
+2. **YOU:** my old account still sends me birthday messages.
+   - **DIALUP:** you had an account? huh. look at you.
+   - **DIALUP:** don't use it. it's got your real name on it.
+3. **YOU:** ok.
+   - **DIALUP:** ...that's what i like about you.
+
+*a prompt blinks: LOGIN, or NEW USER?*
+
+**DIALUP:** i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing.
+
+**DIALUP:** so you sign up. a new user, on a trial account. a sock puppet's enough to get us in.
+
+*NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
+
+**DIALUP:** there. NEW_USER. that's you in there.
+
+**DIALUP:** if they catch it, they ban the account. not you. never you.
+
+**DIALUP:** ok. we're in. new users start in the free demo: EPISODE 1.
+
+(after reply 1) **DIALUP:** it'll teach you how to get around in there. your dad never made it past the lobby.
+
+(after reply 2) **DIALUP:** you remember how to get around in there? doesn't matter. new account, new user: you play the demo anyway.
+
+(after reply 3) **DIALUP:** it'll teach you how to get around in there.
+
+**DIALUP:** finish your run first. then dial in from THE BOARD, under QUESTS. i'll be there. holding the line.
 
 #### NEW USER: REGISTERED (`registered`)
 

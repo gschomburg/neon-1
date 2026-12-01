@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.44']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.45']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -110,7 +110,7 @@ const TRAIN_KITS = [['NK1', 'GHOST'], ['NK3', 'BRUTE']];
 function trainKitPopup(line) {
   S.popup = { title: 'PICK A KIT', line, plain: true, opts: TRAIN_KITS.map(([k, name]) => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].passive];
     return [name, p[0] + ' (passive): ' + p[4], () => {
-      if (k !== 'NK1') { trainKitPopup('DIALUP: "not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody."'); return deny('not that kit.'); }   // (deny after: it draws the new line)
+      if (k !== 'NK1') { trainKitPopup('DIALUP: "not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet."'); return deny('not that kit.'); }   // (deny after: it draws the new line)
       S.kit = k; S.kitPicked = true; S.passives = [c[7].passive]; setPassives();   // (the passive only: no gear yet)
       say('GHOST: ' + p[0] + '. tools come later.', C.rep); tutCheck(); draw(); }]; }) };
 }
@@ -125,14 +125,20 @@ const TUT = [
     '...eeeee-kshhhh. there. connected.\n\nhold the line. it\'s 2400 baud. everything takes a second.',
     'this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.',
     'the corps loved it. every one of them bought a copy and built their insides in it. then everybody stopped logging in, and nobody shut it off.\n\nthose copies are still running. still wired to everything.',
-    'that\'s SNEAKERNET. you dial into a corp\'s old OFFICEVERSE and walk in the back door. find the file, get out, and nobody sees you.',
-    'this one\'s SYSOP\'s own copy: the free demo, EPISODE 1. the real ones are inside the corps.\n\nnothing in here is real, so mess up all you like. get caught and you just go back a room.',
-    'it\'s turn based, like the old games. nothing moves till you do. take your time. i always did.',
-    'every time you go in, you pick a KIT first. a kit is a PASSIVE that\'s always on, and sometimes TOOLS.\n\nyou start with a couple. play more, find CHIPS, and you build better ones in your DECK.',
+    'that\'s SNEAKERNET. you dial into a corp\'s old OFFICEVERSE and walk in the back door. my back door. once it works again.',
+    'this one\'s SYSOP\'s own copy: the free demo, EPISODE 1.\n\nnothing in here is real, so mess up all you like. get caught and you just go back a room.',
+    // your question (Greg, 2026-12-01; docs/NEW_USER_COPY.md): a pick closes it, and his answer is the next line (tutLines)
+    { ask: [['if i die in OFFICEVERSE, do i die in real life?', 'what do you think this is, a movie? in here you go back a room.\n\nout there, they ban the account and we make a new one.'],
+      ['are they going to charge me when the trial runs out?', 'don\'t worry about it. once my patch is in, that\'s taken care of.'],
+      ['this looks worse than i remember. can we install graphics mods?', 'no. it\'s 1994 in there. those polygons are load-bearing.']] },
+    'save your questions till we\'re done. where was i?',
+    'right. it\'s turn based, like the old games. nothing moves till you do. take your time. i always did.',
+    'pick one of these starter kits. they\'re decent.\n\nreal pros make their own: unlock skills and tools in your DECK, then build yourself a pro kit.',
   ] },
   { id: 'start', floor: 0, when: () => true, lines: [
-    'you\'re logged in as NEW_USER. a brand new account.\n\nthat\'s the trick: if they catch an account, they ban the account. not you.',
-    'move with the stick or the arrow keys. one step is one turn.\n\nWAIT (space) lets a turn go by without moving. sometimes that\'s the best move there is.',
+    'remember: in here you\'re NEW_USER. they catch it, they ban the account. not you.',
+    'to move, press anywhere and drag: a stick comes up under your finger. or the arrow keys. one step is one turn.',
+    'WAIT (space) lets a turn go by without moving. sometimes that\'s the best move there is.',
     'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
   ], act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
   { id: 'supply1', floor: 0, when: () => true, lines: [
@@ -190,6 +196,7 @@ const TUT = [
   { id: 'payload', floor: 1, when: f => f.payload && S.vis[f.payload.y][f.payload.x], lines: [
     'there. the file ($). in a real job, that\'s the PAYLOAD: what you came in for.',
     'the second you take it, an ALARM starts counting down, top right. when it runs out, SECURITY comes in, and more of it every few turns. so: out, before then.\n\nyour trail (•) shows the way you came in.',
+    '...the rule he banned me for. upload before you download.\n\nwe\'ll be uploading.',
   ], act: 'take the file ($)', hl: () => [EP1.payload], done: () => S.have },
   { id: 'out', floor: null, when: () => true, lines: [
     'go. ...don\'t run. well. run a little.',
@@ -202,9 +209,19 @@ const tutDone = id => S.tut && S.tut.done.has(id);
 const tutLocked = (f, x, y) => !!S.tut && TUT_LOCKS.some(([[dx, dy], fl, id]) => dx === x && dy === y && S.floors[fl] === f && !tutDone(id));
 const tutBeat = () => S.tut && TUT[S.tut.i];
 // a beat's lines, one popup each (as POPS: one idea a popup), NEXT between them; after the last, its kit pick or its task
+// A line can be your question (Greg, 2026-12-01): { ask: [[what you ask, his answer]...] }. It's a box titled with your
+// handle, on your card's colors (host.you); pick one and it closes, and his answer is the next line. You have to pick
+// (CLOSE is a wrong move: popClose).
 function tutLines(b, i) {
-  const last = i === b.lines.length - 1;
-  S.popup = { title: 'DIALUP', line: b.lines[i], plain: true, opts: [[last ? 'OK' : 'NEXT', '', () => { if (!last) { tutLines(b, i + 1); return draw(); } if (b.kit) trainKitPopup(TRAIN_KIT_LINE); tutCheck(); draw(); }]] };
+  const last = i === b.lines.length - 1, l = b.lines[i];
+  const next = () => { if (!last) { tutLines(b, i + 1); return draw(); } if (b.kit) trainKitPopup(TRAIN_KIT_LINE); tutCheck(); draw(); };
+  if (l && l.ask) {
+    const you = GAME.you ? GAME.you() : { name: 'YOU' };
+    S.popup = { title: you.name, titleFg: you.fg, titleBg: you.bg, line: '', plain: true, ask: true,
+      opts: l.ask.map(([q, a]) => [q, '', () => { S.popup = { title: 'DIALUP', line: a, plain: true, opts: [[last ? 'OK' : 'NEXT', '', next]] }; draw(); }]) };
+    return;
+  }
+  S.popup = { title: 'DIALUP', line: l, plain: true, opts: [[last ? 'OK' : 'NEXT', '', next]] };
 }
 // after a look (and after an OK): the beat in hand. Not said yet and due: say it (or the kit pick). Said, and done (or
 // nothing to do): on to the next, and check that one too.
@@ -220,7 +237,7 @@ function tutCheck() {
       if (b.kit) { trainKitPopup(TRAIN_KIT_LINE); return; }
     }
     if (b.kit && !b.done(f) && !S.popup) { trainKitPopup('DIALUP: "pick one. we haven\'t got all night."'); return; }   // (closed without a pick: again)
-    if (S.popup && S.popup.title === 'DIALUP') return;   // (still on its popup)
+    if (S.popup && (S.popup.title === 'DIALUP' || S.popup.ask)) return;   // (still on its popup, or your question)
     if (b.done && !b.done(f)) return;                   // (its task isn't done yet)
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
   }
@@ -1440,7 +1457,7 @@ const fellBefore = () => STORE ? !!STORE.fell : (REC.stats.fell || 0) > 0;
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
-  if (S.training) { tally('infTrained'); S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send $40 to SYSOP, PO BOX 1994.'] }; return draw(); }
+  if (S.training) { tally('infTrained'); S.over = { win: true, head: 'E P I S O D E   1', lines: ['thanks for playing EPISODE 1.', 'register for the full game:', 'send 40cr to SYSOP, PO BOX 1994.'] }; return draw(); }
   if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'seen: ' + S.alerts + '   turns: ' + S.turn] }
     : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: ' + S.account, 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, envelope still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
@@ -2041,7 +2058,8 @@ function boxRows(p) {
   }
   p.opts.forEach(([label, note], i) => {
     if (i) rows.push({ parts: [], i: -1 });
-    rows.push({ parts: [[X, (p.info ? '' : (i + 1) + '. ') + label, p.info ? C.bright : C.accent, true]], i: p.info ? -1 : i });
+    // (a long label wraps under itself: your questions, Greg 2026-12-01)
+    wrap(label, W - (p.info ? 0 : 3)).forEach((l, k) => rows.push({ parts: [[X + (k && !p.info ? 3 : 0), (k || p.info ? '' : (i + 1) + '. ') + l, p.info ? C.bright : C.accent, true]], i: p.info ? -1 : i }));
     for (const l of p.info ? T(note) : wrap(String(note || ''), W - 3).slice(0, 4)) rows.push({ parts: [[X + (p.info ? 0 : 3), l, C.mid]], i: p.info ? -1 : i });   // (a pick's note: 4 lines at most; YOUR KIT's: all of it, it scrolls)
   });
   return rows;
@@ -2062,7 +2080,7 @@ function boxDraw(now) {
   put(x0, y0, '+' + '-'.repeat(w - 2) + '+', C.mid); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.mid);
   for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', C.mid); put(x0 + w - 1, y, '|', C.mid); }
   let y = y0 + 1;
-  put(X, y++, p.title, C.bright, true);
+  put(X, y++, p.title, p.titleFg || C.bright, true, p.titleBg || null);   // (your question: your handle on your card's colors)
   if (head.length) { for (const l of head) put(X, y++, l, C.text); y++; }
   const hit = (yy, i) => { if (i == null || i < 0) return; const on = POP.focus === i, hv = MOUSE && MOUSE.y === yy && MOUSE.x > x0 && MOUSE.x < x0 + w - 1;
     if (on || hv) { g.fillStyle = rgba(C.accent, on ? 0.3 : 0.14); g.fillRect(L.ox + (x0 + 1) * L.cw, L.oy + yy * L.ch, (w - 2) * L.cw, L.ch); }
@@ -2072,7 +2090,7 @@ function boxDraw(now) {
   if (scroll) { btn(X, y, POP.top < POP.max ? '[ v more v ]' : '', 'popdn', () => { POP.top = Math.min(POP.max, POP.top + 3); draw(); }, C.mid); y++; }
   y++;
   const close = p.help || p.info ? '[ OK ]' : '[ CLOSE ]';
-  btn(x0 + w - 2 - close.length, y, close, 'popclose', () => p.help ? toggleHelp() : popClose(), C.accent);
+  if (!p.ask) btn(x0 + w - 2 - close.length, y, close, 'popclose', () => p.help ? toggleHelp() : popClose(), C.accent);   // (your question: no CLOSE, you pick one)
   hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (p.help) toggleHelp(); } });   // (behind it: the help closes; a popup stays: as before)
 }
 // up / down: the focus through its rows; Enter: that one
@@ -2379,6 +2397,7 @@ $('kit-close').addEventListener('click', () => closeLoadouts());
 function popClose() {
   const p = S.popup;
   if (p && S.tut && p.title === 'DIALUP') return chooseStation(0);
+  if (p && S.tut && p.ask) return deny('DIALUP: "go on. ask me something."');   // (your question: pick one)
   if (p && S.tut && (p.kit || ['SUPPLY DROP', 'CHIP RACK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
   S.popup = null; draw();
 }

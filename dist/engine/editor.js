@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.44']);
+NEON_FILES.push(['engine/editor.js', 'v16.45']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -337,7 +337,7 @@ if (EDITOR) {
     const sc = st.qScene;
     if (!sc || !sc.fxLoop) return;
     const now = performance.now();
-    if (now - sc.t0 > frameMs(QUEST_SCENES[sc.id][sc.i]) + 2500) { sc.t0 = now; sc.fired = new Set(); sc.cam = null; }
+    if (now - sc.t0 > frameMs(sceneFrames(sc)[sc.i]) + 2500) { sc.t0 = now; sc.fired = new Set(); sc.cam = null; }
   }, 100);
   function fxShowOff() {   // whatever the last "show" put up goes away
     clearTimeout(fxShowOff.t);

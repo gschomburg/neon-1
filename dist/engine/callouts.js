@@ -5,7 +5,7 @@
 // up to 5 x 3) and name (Greg, 2026-11-23). Moved out of engine/tutorial.js (the second audit); the function names kept
 // their tut prefix. Loads before engine/tutorial.js.
 'use strict';
-NEON_FILES.push(['engine/callouts.js', 'v16.44']);
+NEON_FILES.push(['engine/callouts.js', 'v16.45']);
 
 // How a callout looks and moves (POPS's, the default; a callout's own col / face / name go over it)
 const CALLOUT = {
@@ -352,6 +352,8 @@ function drawTutPop(T, p, now, te) {
 // One "ok" popup with its own colors, face and name (the same drawing as POPS's: drawTutPop), its arrow on a target
 // (tutRect: { btn: 'b0y' }...). Any tap or Enter puts it away; a tap on its target also goes through to the game.
 // st.hint: { pop, leaving } like st.tut. (Built in engine/scene.js, drawn in render.js, taps in input.js.)
+// overAd: it may sit over an ad (and goes when the ad does: DIALUP over his ad, engine/forty.js). passive: it takes no
+// taps (they go on to what's under it), and has no TAP >.
 function showHint(pop) {
   st.hint = { pop: Object.assign({ ok: true, t0: performance.now() }, pop), leaving: null };
   Sound.talk();
@@ -359,13 +361,14 @@ function showHint(pop) {
 function buildHint(ctx, now, under) {
   const H = st.hint, p = H && H.pop;
   if (!p) return;
+  if (p.overAd && !st.ad) { st.hint = null; return; }   // (its ad's gone)
   const r = tutRect(p.target, under);
   if (p.target && !r && now - p.t0 > 400) { st.hint = H.leaving ? { pop: null, leaving: H.leaving } : null; return; }   // its target's gone (a screen without it): no hint
   p.lay = tutLayout(p, r);
 }
 function drawHint(now) {
   const H = st.hint;
-  if (!H || st.dev || st.ad || st.wipe) return;
+  if (!H || st.dev || (st.ad && !(H.pop && H.pop.overAd)) || st.wipe) return;
   if (H.leaving) { const te = now - H.leaving.t0; if (te > tutExitMs(H.leaving.pop)) H.leaving = null; else drawTutPop(H, H.leaving.pop, now, te); }
   if (H.pop && H.pop.lay) drawTutPop(H, H.pop, now, -1);
   if (!H.pop && !H.leaving) st.hint = null;
@@ -373,7 +376,7 @@ function drawHint(now) {
 // A tap (h: what's under it) or Enter / Space while a hint is up. True: the hint used it.
 function hintTap(h) {
   const H = st.hint, p = H && H.pop;
-  if (!p || (h && h.kind === 'btn' && ['menu', 'snd'].includes(h.id))) return false;
+  if (!p || p.passive || (h && h.kind === 'btn' && ['menu', 'snd'].includes(h.id))) return false;
   const now = performance.now();
   const onTarget = h && p.target && h.kind === 'btn' && h.id === p.target.btn;
   if (!onTarget && tutSkip(p, now)) return true;

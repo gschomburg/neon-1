@@ -3,7 +3,7 @@
 // engine/snk_host.js snkOpen with a job, and hands back how it went (SNK.result).
 // The steps (data/quests.js QUEST_INFO.dialup): number -> ep1 -> register -> done.
 //   It starts at the end of your 3rd run with DIALUP on your crew (save.fortyRuns counts them: questRunEnd).
-//   THE NUMBER: a secret ad (data/ads.js officeverse) comes up on the map while you carry DIALUP's CALL; tap its number.
+//   THE NUMBER: a secret ad (data/ads.js officeverse) comes up on the map, DIALUP pops in over it; tap its number.
 //   EPISODE 1: [ DIAL IN ] on THE BOARD > QUESTS (off a corp): the training. Played through, on to REGISTER.
 //   REGISTER: in a run, THE BBS (▼) marks a sector 1 corp (map.js addSector: fortyBbsMark). Its card has BREACH and
 //     SNEAK: SNEAK plays THE BBS (engine/run.js enterNode). Drop the envelope and get out: the corp counts as beaten (its
@@ -11,9 +11,9 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.44']);
+NEON_FILES.push(['engine/forty.js', 'v16.45']);
 
-const FORTY = { runs: 3, adOdds: 0.5 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point
+const FORTY = { runs: 3, adOdds: 0.5, adPopMs: 900 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point; ms before DIALUP pops in over it
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
 const fortyRealRun = run => !!(run && !run.tutorial && !st.mp && (!run.practice || EDITOR));
 // the sock puppet's name: NEW_USER, and after each ban at THE BBS a new account (DIALUP makes another): NEW_USER2...
@@ -46,15 +46,27 @@ function fortyRunEnd(run) {
 // ---------------- THE NUMBER: the secret ad ----------------
 // A map chance point (engine/ads.js adBreak), on the step, carrying his CALL: the ad, now and then. It comes up with
 // SETTINGS > ads off too (it's the quest, as PH1SH's spam is).
+// (Greg, 2026-12-01: you don't carry his CALL for it any more; you just watch the ads, and he pops in when it's up)
 function fortyAdNow(where) {
   const run = st.run;
-  return where === 'map' && fortyRealRun(run) && fortyStep() === 'number' && holds('call_dialup') && Math.random() < FORTY.adOdds;
+  return where === 'map' && fortyRealRun(run) && fortyStep() === 'number' && Math.random() < FORTY.adOdds;
 }
-// the number in it, tapped (engine/ads.js adTap: a line's quest)
+// the ad's up (engine/ads.js adBreak): DIALUP's one line over it, a beat in, in his colors (a hint that sits over the
+// ad and takes no taps: engine/callouts.js; it goes with the ad)
+function fortyAdPop() {
+  setTimeout(() => {
+    if (!st.ad || st.ad.key !== 'officeverse' || fortyStep() !== 'number') return;
+    const s = HACKERS.dialup.style;
+    showHint({ overAd: true, passive: true, ok: false, at: 'top', face: 'dialup', name: HACKERS.dialup.name, text: QUEST_LINES.dialupAd[0],
+      col: { tag: s.fg, ink: s.bg, hint: s.bg, shadow: CALLOUT.col.shadow } });
+  }, FORTY.adPopMs);
+}
+// the number in it, tapped (engine/ads.js adTap: a line's quest). Then his call, the scene, and the QUEST card (its
+// account lines are in the scene now: the call after it is gone. Greg, 2026-12-01)
 function fortyAdTap(what) {
   if (what !== 'number' || fortyStep() !== 'number') return;
   questNext('dialup', { card: false });   // (on to EPISODE 1 now: the calls and the scene only tell it)
-  queueCall('dialup', QUEST_LINES.dialupNumber, null, () => playScene('dialtone', () => queueCall('dialup', QUEST_LINES.dialupSock, null, () => questCard('dialup'))));
+  queueCall('dialup', QUEST_LINES.dialupNumber, null, () => playScene('dialtone', () => questCard('dialup')));
 }
 
 // ---------------- EPISODE 1: [ DIAL IN ] ----------------

@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.44']);
+NEON_FILES.push(['data/quests.js', 'v16.45']);
 
 const QUEST_INFO = {
   pops: {
@@ -69,8 +69,8 @@ const QUEST_INFO = {
   dialup: {
     name: 'NEW USER', from: 'DIALUP',
     steps: [
-      { key: 'number', name: 'THE NUMBER', replay: 'dialtone', goal: "DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number." },
-      { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time." },
+      { key: 'number', name: 'THE NUMBER', replay: 'dialtone', goal: "DIALUP needs SYSOP's old number. it's on an old ad for OFFICEVERSE. watch the ads on the map: when it comes up, tap the phone number." },
+      { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now: a fake account, so SYSOP won't know it's DIALUP. play the free demo, EPISODE 1, and learn how sneaking works. THE BOARD > QUESTS: [ DIAL IN ], any time you're not in a corp." },
       { key: 'register', name: 'REGISTER', replay: 'registered', goal: "next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you." },
       { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
@@ -135,15 +135,17 @@ const QUEST_LINES = {
   // THE SHELL before ROOT: no shell yet (engine/shell.js)
   rootPending: 'paperwork pending.',
   // ---- DIALUP: NEW USER (engine/forty.js; docs/NEW_USER.md "Calls") ----
-  // the end of your 3rd run with him on your crew: the quest starts (his CALL: data/mods.js call_dialup)
-  dialupOwe: ['...hold the line. you got a minute?', "there's a board i used to call. SYSOP's. 1994.", 'i owe him forty bucks. long story.',
-    'i need his number. an old one. keep my CALL in your gear and keep your eyes on the ads.'],
-  // you tap the number in the ad (then the scene: dialtone)
-  dialupNumber: ["that's it. that's his board.", "...it's still up. of course it's still up."],
-  // after the scene: EPISODE 1 opens up
-  dialupSock: ["he'd ban me the second i logged in. so you're not me. you're NEW_USER.",
-    "that's a sock puppet. a fake account. if they catch it, they ban it. not you. never you.",
-    'start with the free episode. learn the rules. he loves it when people read the rules.', "it's on THE BOARD, under QUESTS: [ DIAL IN ]."],
+  // the end of your 3rd run with him on your crew: the quest starts. The whole plan up front (docs/NEW_USER_COPY.md)
+  dialupOwe: ['...hold the line. you got a minute?', '1994. SYSOP wrote a program called OFFICEVERSE. i wrote the part that dials in.',
+    'and a back door, for me. every corp bought a copy. every copy has my door.',
+    "then Y2K. my door checks the year with two digits. '00 comes before '94. it's been locked since new year's, 2000.",
+    "the fix goes on his board. it updates every copy. but he can't know it's from me.",
+    "first, his number. it was on an old ad, and they still run. watch the ads on the map. i'll be watching too."],
+  // the ad's up (engine/forty.js fortyAdPop): his one line over it, as THE BYTE's calls come in
+  dialupAd: ["there. that's the one. tap the number."],
+  // you tap the number in the ad (then the scene: dialtone, then the QUEST card. Its account lines are in the scene now:
+  // the call after it, dialupSock, is gone. Greg, 2026-12-01)
+  dialupNumber: ["that's it. that's his board.", "...it's still up. of course it's still up.", "let's call it."],
   // EPISODE 1 played through
   dialupEp1Done: ['not bad for a new user.', "now the real board. next run, i'll put it on your map. you'll be carrying the forty. plus interest.",
     "in, drop it on his desk, out. he can't know it was me."],
@@ -405,14 +407,36 @@ const QUEST_SCENES = {
   // to redraw in asXii; tools/data/scene_art.js). NEW_USER in a line: the account's name (engine/forty.js fortyScene) ----
   // THE NUMBER: the dial-up, then SYSOP's title page
   dialtone: [
-    { title: ['NEW USER', 'step 1: THE NUMBER'], mood: { levels: [0], stages: 'A' } },
+    { title: ['NEW USER', 'DIALING IN'], mood: { levels: [0], stages: 'A' } },
+    { who: 'dialup', text: "his board's not a menu. it's a place. OFFICEVERSE. we're going in." },
     { pic: { art: 'forty', rows: [0, 8], layers: [{ n: 'phone', col: 'text' }, { n: 'handset', col: 'mid', at: 500, from: 'bottom' }] },
       text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
     { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },
       text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
-    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time.' },
-    { who: 'dialup', text: 'day eleven thousand. he never put a hard stop in it. soft touch.' },
+    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time. OFFICEVERSE. UNREGISTERED. day 8,812 of 30.' },
+    { who: 'dialup', text: 'day eight thousand. he never put a hard stop in it. soft touch.' },
     { who: 'dialup', text: "...don't tell him i said that." },
+    // you ask, he explains, you answer (a choice: engine/quests.js scenePick; it only colors his line after the sign-up)
+    { you: 'what are we doing here?' },
+    { who: 'dialup', text: 'OFFICEVERSE. the suits thought their people would love it. walk around the office from your couch. never clock out.' },
+    { who: 'dialup', text: 'nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.' },
+    { ask: 'reply', opts: [
+      { say: 'oh yeah. my dad told me about this.', then: [{ who: 'dialup', text: '...your dad.' }, { who: 'dialup', text: "great. i'm a dad story now." }] },
+      { say: 'my old account still sends me birthday messages.', then: [{ who: 'dialup', text: 'you had an account? huh. look at you.' }, { who: 'dialup', text: "don't use it. it's got your real name on it." }] },
+      { say: 'ok.', then: [{ who: 'dialup', text: "...that's what i like about you." }] },
+    ] },
+    // the sign-up: the account the quest runs on (art to come: the NEW USER screen)
+    { text: 'a prompt blinks: LOGIN, or NEW USER?' },
+    { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
+    { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
+    { text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
+    { who: 'dialup', text: "there. NEW_USER. that's you in there." },
+    { who: 'dialup', text: 'if they catch it, they ban the account. not you. never you.' },
+    { who: 'dialup', text: "ok. we're in. new users start in the free demo: EPISODE 1." },
+    { if: { reply: 0 }, who: 'dialup', text: "it'll teach you how to get around in there. your dad never made it past the lobby." },
+    { if: { reply: 1 }, who: 'dialup', text: "you remember how to get around in there? doesn't matter. new account, new user: you play the demo anyway." },
+    { if: { reply: 2 }, who: 'dialup', text: "it'll teach you how to get around in there." },
+    { who: 'dialup', text: "finish your run first. then dial in from THE BOARD, under QUESTS. i'll be there. holding the line." },
   ],
   // REGISTERED, nobody saw you
   registered: [

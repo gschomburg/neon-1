@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.44']);
+NEON_FILES.push(['engine/quests.js', 'v16.45']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -330,9 +330,53 @@ function buildCallBox(ctx, now) {
 function playScene(id, onEnd = null) {   // (onEnd: what comes after it: the H3AV3N ending)
   if (!QUEST_SCENES[id]) return;
   st.callBox = null;
-  st.qScene = { id, i: 0, t0: performance.now(), onEnd };
+  st.qScene = { id, i: 0, t0: performance.now(), onEnd, frames: QUEST_SCENES[id].map(sceneFrameIn), picks: {} };
   st.kbFocus = st.hoverBtn = null;
   Sound.whoosh && Sound.whoosh();
+}
+// ---- You, in a scene (Greg, 2026-12-01; docs/notes/2026-12-01-dialog-choices.md). Three more kinds of frame:
+//   { you: 'text' }: a line from you: your handle on your card's colors (THE BOARD > YOU), then the line.
+//   { ask: 'name', opts: [{ say, then: [frames] }] }: a choice. Your pick becomes your line, its then plays after it.
+//   { if: { name: n or [n...] }, ...a frame }: only after that pick.
+// A play's frames are its own (sc.frames): a pick splices in. Skipping the scene skips the choice too: picks only
+// matter inside the scene.
+const sceneFrameIn = fr => fr.you != null ? Object.assign({}, fr, { who: 'you', text: fr.you }) : fr.ask ? Object.assign({ text: '' }, fr) : fr;
+const sceneFrames = sc => sc.frames || QUEST_SCENES[sc.id];
+const sceneIfOk = (fr, picks) => !fr.if || Object.keys(fr.if).every(k => [].concat(fr.if[k]).includes(picks[k]));
+function scenePick(n) {
+  const sc = st.qScene, frames = sc && sceneFrames(sc), fr = frames && frames[sc.i];
+  if (!fr || !fr.ask || !fr.opts[n] || sc.out) return;
+  const o = fr.opts[n];
+  sc.picks[fr.ask] = n;
+  sc.frames = [...frames.slice(0, sc.i), sceneFrameIn({ you: o.say }), ...(o.then || []).map(sceneFrameIn), ...frames.slice(sc.i + 1).filter(f => sceneIfOk(f, sc.picks))];
+  sc.lay = null; sc.askSel = 0; sc.t0 = performance.now();
+  st.hoverBtn = null; Sound.tick();
+}
+// who's talking: a hacker, or you (your handle, your card's colors)
+const sceneYou = () => { let p = {}; try { p = profile() || {}; } catch (e) { /* no profile yet */ } return { name: p.name || 'YOU', sty: styleOf(p.style || 0) }; };
+const sceneWhoName = who => who === 'you' ? sceneYou().name : HACKERS[who] ? HACKERS[who].name : who.toUpperCase();
+// a speaker's name over their line: a hacker's in their ink; yours on your card's colors (old: a line gone by, dimmer)
+function sceneWhoPut(ctx, x, y, who, old) {
+  const name = sceneWhoName(who);
+  if (who !== 'you') return ctx.put(x, y, name + ':', old ? C.mid : hkInk(who), 'hud', true);
+  const sty = sceneYou().sty;
+  ctx.bg(x, y, name.length, sty.bg, old ? 0.55 : 1);
+  ctx.put(x, y, name, old ? mixHex(sty.fg, sty.bg, 0.35) : sty.fg, 'hud', true);
+  ctx.put(x + name.length, y, ':', old ? C.mid : C.text, 'hud');
+}
+// a choice's options as rows (the strip's width): a blank row between options; n: which option (-1: the gap)
+const sceneAskRows = fr => fr.opts.flatMap((o, n) => [...(n ? [{ t: '', n: -1 }] : []), ...wrapText(o.say, STRIP.w - 2).map((l, k) => ({ t: '  ' + l, n, first: !k }))]);
+// a choice's options, drawn at rows y0.. (yOf: a layout row to the screen; inView: on screen): the keys' pick (sc.askSel)
+// or the pointer's lit, a > on it; each option a button
+function sceneAskDraw(ctx, sc, fr, x, rowY, inView) {
+  const sel = sc.askSel || 0;
+  sceneAskRows(fr).forEach((r, k) => {
+    const y = rowY(k);
+    if (r.n < 0 || !inView(y)) return;
+    const on = st.hoverBtn ? st.hoverBtn === 'qopt' + r.n : r.n === sel;
+    ctx.put(x, y, (r.first ? (on ? '> ' : '- ') : '  ') + r.t.slice(2), on ? C.bright : C.text, 'hud', on);
+    ctx.addHit(x, y, STRIP.w, 1, { kind: 'btn', id: 'qopt' + r.n, onTap: () => scenePick(r.n) });
+  });
 }
 const sceneTyped = (sc, now) => Math.floor((now - sc.t0) / 28);
 const frameLen = fr => fr.title ? 0 : fr.text.length;   // a title card is up at once
@@ -423,11 +467,12 @@ const frameMs = fr => fr.title ? 0 : Math.max(stripArtMs(fr) + (textTimes(fr).sl
 const uploadRows = fr => fr.upload && !(fr.pic && fr.upload.at != null) ? UPLOAD.rows : 0;
 // where each frame sits on the page (rows). A pinned pic (pic.pin) stays put: the frames after it with no art of
 // their own take its text's place, one at a time, under it (their look changes its layers), till the next art.
-function stripLayout(id) {
+// (frames: the play's own, sceneFrames. A choice's lines are its options: sceneAskRows)
+function stripLayout(frames) {
   let y = 0, pin = null;
-  return QUEST_SCENES[id].map((fr, i) => {
+  return frames.map((fr, i) => {
     if (fr.title) return null;
-    const lines = wrapText(fr.text, STRIP.w);
+    const lines = fr.ask ? sceneAskRows(fr).map(r => r.t) : wrapText(fr.text, STRIP.w);
     if (pin && !fr.pic && !fr.upload) {
       const out = { top: pin.top, artH: 0, textTop: pin.base + (fr.who ? 1 : 0), lines, pin: pin.i };
       pin.group.push(out); pin.bottom = Math.max(pin.bottom, out.textTop + lines.length);
@@ -464,7 +509,7 @@ function pinnedLayers(lys, frames, lay, j, sc, now) {
   });
 }
 function buildStrip(ctx, now, sc, frames) {
-  const { put, bg } = ctx, lay = sc.lay = sc.lay || stripLayout(sc.id), cur = lay[sc.i], fr0 = frames[sc.i];
+  const { put, bg } = ctx, lay = sc.lay = sc.lay || stripLayout(frames), cur = lay[sc.i], fr0 = frames[sc.i];
   sc.fired = sc.fired || new Set();
   const once = (key, f) => { if (!sc.fired.has(key)) { sc.fired.add(key); f(); } };
   // the camera: a frame with hold keeps its art in place until it's all in (and a beat more), then the page scrolls
@@ -628,7 +673,8 @@ function buildStrip(ctx, now, sc, frames) {
       if (n > sc.typed) { if (fr.text[n - 1] !== ' ' && now - (sc.tickAt || 0) > 38 && Sound.typeTick) { Sound.typeTick(!!fr.who); sc.tickAt = now; } sc.typed = n; }
     }
     const tx = Math.floor((L.wc - STRIP.w) / 2), old = j < sc.i;
-    if (fr.who && budget > 0 && inView(yOf(at.textTop - 1))) put(tx, yOf(at.textTop - 1), (HACKERS[fr.who] ? HACKERS[fr.who].name : fr.who.toUpperCase()) + ':', old ? C.mid : hkInk(fr.who), 'hud', true);
+    if (fr.ask) { sceneAskDraw(ctx, sc, fr, tx, k => yOf(at.textTop + k), inView); continue; }   // a choice (only ever the one playing: a pick replaces it)
+    if (fr.who && budget > 0 && inView(yOf(at.textTop - 1))) sceneWhoPut(ctx, tx, yOf(at.textTop - 1), fr.who, old);
     at.lines.forEach((t, k) => {
       const s = t.slice(0, Math.max(0, budget)); budget -= t.length + 1;
       const y = yOf(at.textTop + k);
@@ -650,6 +696,7 @@ function buildStrip(ctx, now, sc, frames) {
   }
   put(1, 1, `- ${sc.i + 1} / ${frames.length} -`, C.dim, 'hud');
   const upU = fr0.upload ? uploadU(sc, now) : 1;   // (an upload frame: its own tap first, none while it fills)
+  if (fr0.ask) return;   // (a choice: no "tap to go on" till you pick)
   if (el0 >= frameMs(fr0) && (upU < 0 || upU >= 1) && Math.floor(now / 500) % 2) {
     const t = upU < 0 ? 'tap to upload' : sc.i < frames.length - 1 ? 'tap to go on' : 'tap to end';
     put(Math.floor((L.wc - t.length) / 2), L.hc - 2, t, upU < 0 ? C.bright : C.dim, 'hud');
@@ -658,7 +705,7 @@ function buildStrip(ctx, now, sc, frames) {
 // A scene's music (data/quests.js SCENE_MUSIC): its song; each frame's mood (or the last one's) says the levels and
 // stages it wanders between, a new pick every step ms.
 function sceneMusic(sc, now) {
-  const M = SCENE_MUSIC[sc.id], frames = QUEST_SCENES[sc.id];
+  const M = SCENE_MUSIC[sc.id], frames = sceneFrames(sc);
   let mood = M.mood;
   for (let j = 0; j <= sc.i; j++) if (frames[j].mood) mood = frames[j].mood;
   sc.m0 = sc.m0 || now;
@@ -669,7 +716,8 @@ function sceneMusic(sc, now) {
 function sceneNext() {
   const sc = st.qScene;
   if (!sc) return;
-  const fr = QUEST_SCENES[sc.id][sc.i], now = performance.now();
+  const fr = sceneFrames(sc)[sc.i], now = performance.now();
+  if (fr.ask) return;   // (a choice waits for a pick: scenePick)
   if (isStrip(sc.id)) { if (now - sc.t0 < frameMs(fr)) { sc.t0 = now - frameMs(fr) - 1; return; } }   // (a strip: finish the art and the line first)
   if (fr.upload) {   // an upload frame: this tap starts it; taps while it fills do nothing
     const u = uploadU(sc, now);
@@ -677,7 +725,7 @@ function sceneNext() {
     if (u < 1) return;
   }
   else if (sceneTyped(sc, now) < frameLen(fr)) { sc.t0 = now - frameLen(fr) * 28 - 1; return; }   // finish the line first
-  if (sc.i < QUEST_SCENES[sc.id].length - 1) { sc.i++; sc.t0 = now; Sound.tick(); return; }
+  if (sc.i < sceneFrames(sc).length - 1) { sc.i++; sc.t0 = now; Sound.tick(); return; }
   sceneEnd();
 }
 // The beat after a scene (the user, 2026-11-06): the screen goes dark (the scene breaks up into it) and the music fades
@@ -709,9 +757,20 @@ function sceneOutTick(now) {
 }
 // The music while it's dark (engine/boot.js): silent once the scene's song has faded
 const sceneOutMusic = now => st.qScene && st.qScene.out && now - st.qScene.out.t0 >= SCENE_OUT.music ? { song: 'none', level: 0, urgency: 0, low: false, tempo: 1, pitch: 1 } : null;
-function sceneKey(k) { if (st.qScene && st.qScene.out) return; if (k === 'escape') sceneEnd(); else if (k === 'enter' || k === ' ' || k === 'arrowright') sceneNext(); }
+function sceneKey(k) {
+  const sc = st.qScene; if (sc && sc.out) return;
+  if (k === 'escape') return sceneEnd();
+  const fr = sc && sceneFrames(sc)[sc.i];
+  if (fr && fr.ask) {   // a choice: up / down pick, Enter takes it
+    const n = fr.opts.length;
+    if (k === 'arrowup' || k === 'arrowdown') { st.hoverBtn = null; sc.askSel = ((sc.askSel || 0) + (k === 'arrowdown' ? 1 : n - 1)) % n; Sound.tick(); }
+    else if (k === 'enter' || k === ' ') scenePick(sc.askSel || 0);
+    return;
+  }
+  if (k === 'enter' || k === ' ' || k === 'arrowright') sceneNext();
+}
 function buildScene_(ctx0, now) {
-  const sc = st.qScene, frames = QUEST_SCENES[sc.id], fr = frames[sc.i], { cells } = ctx0;
+  const sc = st.qScene, frames = sceneFrames(sc), fr = frames[sc.i], { cells } = ctx0;
   const strip = isStrip(sc.id), dark = sc.out ? Math.min(1, (now - sc.out.t0) / SCENE_OUT.dark) : 0;
   { const ex = Math.ceil(L.ox / L.cw) + 1, ey = Math.ceil(L.oy / L.chh) + 1, bg = ctx0.bg;
     clearRect(cells, -ex, -ey, L.wc + 2 * ex, L.hc + 2 * ey);   // the page under it, past the content edges too (a stray [ of the board's [YOU] showed)
@@ -740,12 +799,13 @@ function buildScene_(ctx0, now) {
     return;
   }
   if (strip) return buildStrip(ctx, now, sc, frames);
+  if (fr.ask) return sceneAskDraw(ctx, sc, fr, x0, k => mid + k, () => true);   // a choice (scenePick)
   if (fr.art) fr.art.forEach((l, k) => put(Math.floor((L.wc - l.length) / 2), mid - 6 + k, l, C.rep, 'hud', true));
-  if (fr.who) {   // the speaker: face + name
-    const face = (ART_FACES[fr.who] || { art: [] }).art, sty = hkStyle(fr.who), typing = sceneTyped(sc, now) < fr.text.length;
+  if (fr.who) {   // the speaker: face + name (you: no face, your handle on your card's colors)
+    const face = fr.who === 'you' ? [] : (ART_FACES[fr.who] || { art: [] }).art, sty = hkStyle(fr.who), typing = sceneTyped(sc, now) < fr.text.length;
     const bob = typing && Math.floor(now / 160) % 2 ? -1 : 0;
     face.forEach((l, k) => { bg(x0, mid - 5 + k + bob, 5, sty.bg, 1); put(x0, mid - 5 + k + bob, l, sty.fg, 'hud', true); });
-    put(x0 + 7, mid - 4, HACKERS[fr.who] ? HACKERS[fr.who].name : fr.who.toUpperCase(), hkInk(fr.who), 'hud', true);
+    sceneWhoPut(ctx, x0 + (face.length ? 7 : 0), mid - 4, fr.who, false);
   }
   const lines = wrapText(fr.text, W);
   let budget = sceneTyped(sc, now);
@@ -768,7 +828,9 @@ function rootLettersRow(ctx, x, y) {
 }
 function sceneTap(h) {
   if (st.qScene && st.qScene.out) return;   // (going dark: taps wait)
-  if (h && h.kind === 'btn' && h.id === 'qskip') return h.onTap();
+  if (h && h.kind === 'btn' && (h.id === 'qskip' || /^qoptd+$/.test(h.id))) return h.onTap();
+  const sc = st.qScene, fr = sc && sceneFrames(sc)[sc.i];
+  if (fr && fr.ask) return;   // (a choice: only its options take a tap)
   sceneNext();
 }
 

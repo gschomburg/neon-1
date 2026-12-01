@@ -5,6 +5,10 @@ DOLLARS), in the order you meet them, with what each beat is for. Claude's copy 
 proposed ones, not what's in the game yet. The game's current lines are in `docs/QUEST_DIALOG.md` (generated) and the
 code.
 
+**In the game (v16.45, 2026-12-01):** everything from the start through EPISODE 1's end screen, with the dialog
+choices (the scene's reply, the training's question). Not yet: the art marked below, and everything from
+`dialupEp1Done` on (waiting on Greg's read).
+
 **Reviewing:** edit lines in place, delete or ~~strike~~ ones to cut, and put notes on their own line starting `>>`.
 Then ask Claude to "apply the copy doc": it carries the changes into the code. Beats that need code or art as well as
 words are marked **(needs code)** / **(needs art)**.

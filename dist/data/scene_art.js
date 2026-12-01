@@ -1,7 +1,7 @@
 // NeoN+1 data/scene_art.js: cutscene art, drawn in asXii (asxii_art/). Made by tools/data/scene_art.js: edit the
 // save and run it again, don't edit here. SCENE_ART[scene]: { src, w, h, layers: { name: { x, y, rows } } }.
 'use strict';
-NEON_FILES.push(['data/scene_art.js', 'v16.44']);
+NEON_FILES.push(['data/scene_art.js', 'v16.45']);
 
 const SCENE_ART = {
   disc: { src: "n_cutscene_01_v02.asxii.json", w: 36, h: 150, layers: {
@@ -421,7 +421,7 @@ const SCENE_ART = {
       "  | OFFICEVERSE v1.4 (c)1994 SYSOP| ",
       "  |   THE OFFICE OF THE FUTURE    | ",
       "  |     -- UNREGISTERED --        | ",
-      "  |     day 11,315 of 30          | ",
+      "  |     day 8,812 of 30           | ",
       "  |       PRESS ANY KEY           | ",
       "  '------------------------------'  ",
     ] },

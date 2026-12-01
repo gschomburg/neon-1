@@ -19,7 +19,7 @@ module.exports = { name: 'snk_training', body: `
   await sleep(1600); const l1 = D().S.popup.line; tapAt(18, 20); await sleep(60);
   check(D().S.popup.line !== l1, 'a tap anywhere: his next line');
   // on to the kit pick: a box, drawn
-  for (let i = 0; i < 12 && D().S.popup && D().S.popup.title === 'DIALUP'; i++) { await sleep(1500); kd(' '); await sleep(60); }
+  for (let i = 0; i < 16 && D().S.popup && (D().S.popup.title === 'DIALUP' || D().S.popup.ask); i++) { if (D().S.popup.ask) { D().chooseStation(0); await sleep(60); continue; } await sleep(1500); kd(' '); await sleep(60); }   // (your question on the way: pick one, v16.45)
   await sleep(300);
   check(D().S.popup && D().S.popup.title === 'PICK A KIT' && D().pop.key && D().pop.key.startsWith('PICK A KIT') && D().pop.rows >= 4, 'the kit pick: a drawn box with its rows (' + D().pop.rows + ')');
   // up / down and Enter: BRUTE is refused (denied: his callout and the screen shake), GHOST taken

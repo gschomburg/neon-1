@@ -1,6 +1,6 @@
 // NeoN+1 data/ads.js: the fake ads: their screens, text and art. (Shown by engine/ads.js.)
 'use strict';
-NEON_FILES.push(['data/ads.js', 'v16.44']);
+NEON_FILES.push(['data/ads.js', 'v16.45']);
 
 // An ad is 1 or 2 screens. A screen is a list of lines, up to ADS_W characters, drawn inside
 // the ad box from the top. A line: { t: text, c: color (a palette slot: text, dim, mid, bright,
@@ -484,7 +484,7 @@ const ADS = {
       { t: 'call today:', c: 'dim', x: 'c' },
       { t: '(212) 1101-0100', c: 'bright', x: 'c', b: true, quest: 'number' },
       { t: '' },
-      { t: 'shareware. $40 to register.', c: 'dim', x: 'c' },
+      { t: 'shareware. 40cr to register.', c: 'dim', x: 'c' },
       { t: '(c) 1994 SYSOP SOFTWARE', c: 'dim', x: 'c' },
     ]],
   },

@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.44']);
+NEON_FILES.push(['engine/scene.js', 'v16.45']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -366,7 +366,7 @@ function buildScene(now, collectHits, raw = false) {
     buildTutorial(lc.ctx, now, result);
     result = result.concat(lc.cells);
   }
-  if (st.hint && st.hint.pop && !cover && !st.ad && !st.wipe) buildHint(ctx, now, result);   // a hint (engine/callouts.js showHint): laid out on what's drawn
+  if (st.hint && st.hint.pop && !cover && (!st.ad || st.hint.pop.overAd) && !st.wipe) buildHint(ctx, now, result);   // a hint (engine/callouts.js showHint): laid out on what's drawn
   const wTop = st.wipe && st.wipe.top != null ? st.wipe.top : BOARD_Y, wBot = st.wipe && st.wipe.bot != null ? st.wipe.bot : boardEnd;
   if (collectHits) bgs = (st.wipe && !cover ? (st.wipe.full && st.wipe.top == null ? [] : frameBgs.filter(b => b.cy < wTop || b.cy >= wBot)) : frameBgs).concat(adBgs);
   if (collectHits && st.slide && !st.wipe && !cover) bgs = slideBgs(bgs);   // (a tab change: its backgrounds slide too)

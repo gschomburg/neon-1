@@ -21,26 +21,55 @@ module.exports = { name: 'forty', body: `
   check(fortyStep() === 'number' && said('dialupOwe') && questsShown().includes('dialup'), 'the 3rd run: DIALUP calls, THE NUMBER (' + fortyStep() + ')');
   fortyRunEnd(run0); check(save.fortyRuns === 3, 'it starts once');
 
-  // THE NUMBER: the ad is never a random one; on the map with his CALL in your gear, it comes up
+  // THE NUMBER: the ad is never a random one; on the map it comes up (no CALL needed: Greg, 2026-12-01), and DIALUP pops
+  // in over it, a tag that takes no taps
   check(ADS.officeverse && ADS.officeverse.secret && ADS.officeverse.screens[0].some(l => l.quest === 'number'), 'the ad: secret, with the number');
   B.startRun('FORTYTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
   const r0 = Math.random; Math.random = () => 0.1;
-  check(!fortyAdNow('map'), 'no CALL in your gear: no ad');
-  addItem('call_dialup');
-  check(fortyAdNow('map') && !fortyAdNow('layer'), 'his CALL: the ad, on the map only');
+  check(fortyAdNow('map') && !fortyAdNow('layer'), 'the ad, on the map only, no CALL in your gear');
   Math.random = r0;
-  showAd('officeverse'); await sleep(100);
-  adTap({ kind: 'adq', quest: 'number' }, performance.now()); await sleep(50);
+  showAd('officeverse'); fortyAdPop(); await sleep(FORTY.adPopMs + 300);
+  check(st.hint && st.hint.pop && st.hint.pop.overAd && st.hint.pop.passive && st.hint.pop.text === QUEST_LINES.dialupAd[0] && st.hint.pop.name === 'DIALUP', 'DIALUP pops in over the ad');
+  check(!hintTap({ kind: 'adq', quest: 'number' }), 'his tag takes no taps');
+  adTap({ kind: 'adq', quest: 'number' }, performance.now()); await sleep(100);
   check(!st.ad && fortyStep() === 'ep1' && said('dialupNumber'), 'the number tapped: the ad closes, EPISODE 1 (' + fortyStep() + ')');
+  check(!st.hint, 'his tag goes with the ad');
   { const c = lastCall(); c.onClose && c.onClose(); }
   check(st.qScene && st.qScene.id === 'dialtone', 'then the scene: dialtone');
+  // the scene: you ask (your handle), a three-way reply, his line after the sign-up by your pick
+  { const sc = st.qScene, fr = () => sceneFrames(sc)[sc.i];
+    const youAt = sceneFrames(sc).findIndex(f => f.who === 'you');
+    check(youAt > 0 && sceneFrames(sc)[youAt].text === 'what are we doing here?', 'you ask: what are we doing here?');
+    sc.i = sceneFrames(sc).findIndex(f => f.ask); sc.t0 = performance.now() - 5000; await sleep(100);
+    check(fr().ask && fr().opts.length === 3, 'a choice of three');
+    sceneNext(); sceneTap(null); await sleep(50);
+    check(fr().ask, 'a tap off the options, or Enter-less next: still waiting');
+    check(hits.some(h => h.id === 'qopt0') && hits.some(h => h.id === 'qopt2'), 'each option is a button');
+    sceneKey('arrowdown'); sceneKey('enter'); await sleep(50);
+    check(sc.picks.reply === 1 && fr().who === 'you' && /birthday/.test(fr().text), 'down, Enter: the 2nd, as your line (' + fr().text + ')');
+    const rest = sceneFrames(sc).slice(sc.i);
+    check(rest.some(f => /real name/.test(f.text)) && rest.some(f => /you remember how to get around/.test(f.text)) && !rest.some(f => /your dad never/.test(f.text)), 'its answers, and its line after the sign-up only');
+    check(!sceneFrames(sc).some(f => f.ask), 'the choice is gone');
+    sceneEnd(); await sleep(50); }
   { const sc = st.qScene; st.qScene = null; sc.onEnd && sc.onEnd(); }
-  check(said('dialupSock'), 'then DIALUP: the sock puppet');
+  check(!said('dialupSock') && !QUEST_LINES.dialupSock, 'no call after the scene (the QUEST card comes)');
+  // skipping at the choice: just ends (picks only matter inside the scene)
+  playScene('dialtone'); { const sc = st.qScene; sc.i = sceneFrames(sc).findIndex(f => f.ask); sceneKey('escape'); await sleep(50); check(sc.out, 'Esc at the choice: the scene ends'); st.qScene = null; }
 
   // EPISODE 1: [ DIAL IN ] on THE BOARD's step; not mid-corp
   check(QUEST_INFO.dialup.steps.find(s => s.key === 'ep1').snk === 'TRAINING', 'the step plays the training');
   fortyDialIn(questStepInfo('dialup')); await sleep(300);
   check(st.snk && SNK.on && SNK.job === 'ep1' && __demo.S.training, 'DIAL IN: SNEAKERNET, the training, as a job');
+  // the intro's question (Greg, 2026-12-01): a box titled with your handle, on your card's colors; a pick closes it and
+  // his answer is the next line; CLOSE won't do
+  { const S = () => __demo.S;
+    for (let k = 0; k < 12 && S().popup && !S().popup.ask; k++) __demo.chooseStation(0);
+    const p = S().popup, you = sceneYou();
+    check(p && p.ask && p.opts.length === 3 && p.title === you.name && p.titleBg === you.sty.bg, 'the question: your handle, three to ask (' + (p && p.title) + ')');
+    __demo.chooseStation(2);
+    check(S().popup && S().popup.title === 'DIALUP' && /load-bearing/.test(S().popup.line), 'pick one: his answer is next');
+    __demo.chooseStation(0);
+    check(S().popup && /save your questions/.test(S().popup.line), 'then: save your questions'); }
   SNK.stop(); await sleep(100);
   check(!st.snk && fortyStep() === 'ep1', 'left partway: still EPISODE 1');
   fortyDialIn(questStepInfo('dialup')); await sleep(300);
