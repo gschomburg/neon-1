@@ -287,8 +287,11 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 2. **The RE-UP** (`supply1`). (Greg, 2026-12-01: was a SUPPLY DROP, ♦, a tile only the training had. A RE-UP is in
    every corp. This one has just the FLARE; a corp's has +1 INT and +1 of each tool you carry.)
    > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
-   >
+
+   *Task:* take the FLARE from the RE-UP (R): stand on it, ACTIONS.
    > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it for a second. next room.
+
+   *Task:* go through the door (+) to the next room.
 3. **The dark room** (`dark`, `flare`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"
    > **DIALUP:** dark in here. good. in the dark you can't see as far. neither can they. the dark is on your side.
    >
@@ -299,42 +302,60 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    > **DIALUP:** can't see a thing past that door. you don't walk into a room blind. light it up.
    >
    > **DIALUP:** a FLARE lights the whole floor for a few turns, right through the walls. tap it in your tray. on a phone, tap twice: once to pick it, once to use it.
+
+   *Task:* use your FLARE (the tray).
 4. **The CAM room** (`cam`).
    > **DIALUP:** see that? a CAM (¢). the red is where it's looking. it sweeps back and forth.
    >
    > **DIALUP:** two turns in its cone and it gets a good look. that's a box on your ALERT meter, up top. fill all three and the alarm trips. in the demo, that just sends you back.
    >
    > **DIALUP:** your GHOST kit's passive, LOOP, buys you a turn: a CAM needs three looks, not two. keep to the desks. wait for it to swing away. then move. lurk where it isn't looking.
+
+   *Task:* get past the CAM: out the door at the top, up the hall.
 5. **The guard post** (`guard`). Sign: **RULE 3: RESPECT THE MODS.** "the mods are always watching."
    > **DIALUP:** a GUARD (G). guards stand at a post and look around. this one hasn't looked around since '99.
    >
    > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, a z, and it clears your ALERT meter too. from the front it's a scuffle: it goes down, but it costs you INT. so, the back. **(REWRITTEN: the real rule; "it grabs you" was only the training's)**
+
+   *Task:* take the GUARD down from behind: ACTIONS. Then: on down the hall to the next room.
 6. **The chip rack** (`chips`).
    > **DIALUP:** a CHIP RACK (S). he leaves his chips lying around. a chip is another PASSIVE: always on, for the rest of the run. you'll find racks like this in the corps too.
    >
    > **DIALUP:** two to pick from. ECHO: the floor's shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere. either one helps downstairs.
    >
    > **DIALUP:** tap your kit's name, top left, any time. it lists your passives and your tools.
+
+   *Task:* pick a passive at the CHIP RACK (S).
 7. **The stairs** (`stairs`). Sign: **FILE AREAS: DOWNSTAIRS.** "mind the step."
    > **DIALUP:** files are downstairs. they always are. stairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.
+
+   *Task:* go down the stairs (▼).
 8. **F2, the landing** (`hack`). Sign: **RULE 4: NO HACKING.** "terminals are for staff only."
    > **DIALUP:** rule five's my favorite. ...you'll notice there's no rule five on the wall.
    >
    > **DIALUP:** that CAM doesn't sweep. it just stares at the door. you're not getting past it. so you turn it off.
    >
    > **DIALUP:** a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one, then it locks you out. get to it behind the shelves and the desks, where the CAM can't see you.
+
+   *Task:* kill the CAM: the TERMINAL (T), CAMS OFF. Then: out the door on (+).
 9. **The hall** (`darts`).
    > **DIALUP:** another RE-UP. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.
+
+   *Task:* take the DARTS from the RE-UP (R). Then: on through the next door (+).
 10. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
     > **DIALUP:** a PATROL (P). they're bots. they've been walking that loop since '99. they're tired. they're not blind.
     >
     > **DIALUP:** a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, that's a grab.
     >
     > **DIALUP:** ways past: wait for its back. take it down from behind, like the guard. put it to sleep with a DART. or the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns.
+
+    *Task:* get past the PATROL to the door at the bottom.
 11. **The CAPTCHA door** (`captcha`).
     > **DIALUP:** locked. a CAPTCHA DOOR (?). stand next to it, ACTIONS, and pick the right glyph. pick wrong and your ALERT goes up.
     >
     > **DIALUP:** he never could remember a password. somebody wrote it on a STICKY NOTE (n), back in the loop room. tap it to read it.
+
+    *Task:* open the CAPTCHA DOOR: the sticky note (n) has it.
 12. **The vault** (`payload`). Sign: **RULE 7: NO LEECHING.** "upload before you download."
     > **DIALUP:** there. the file ($). in a real job, that's the PAYLOAD: what you came in for.
     >
@@ -343,6 +364,8 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
     > **DIALUP:** your trail (•) marks the way you came in. follow it back out. **(REWRITTEN, Greg 2026-12-01: the trail is drawn up to the pickup now, the way in only)**
     >
     > **DIALUP:** ...the rule he banned me for. upload before you download. we'll be uploading. **(NEW: pays off the ban, and points at the job)**
+
+    *Task:* take the file ($).
 13. **Out** (`out`).
     > **DIALUP:** go. ...don't run. well. run a little.
     >
