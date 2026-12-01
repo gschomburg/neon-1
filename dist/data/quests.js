@@ -12,6 +12,8 @@
 //   uplinkLine: what POPS says at the UPLINK while you carry it (a QUEST_LINES key)
 //   doneLine: what POPS says when you cash out with it (a QUEST_LINES key); its button is the next step's goTo
 //   scene: the cutscene that ends this step (a QUEST_SCENES id). Then a QUEST card shows the next step.
+//   replay: a scene this step played some other way (its own code), for THE BOARD's [ REPLAY THE SCENE ] once the
+//     step's done; unlike scene, it doesn't end the step (FORTY DOLLARS: engine/forty.js fortyReplay)
 //   goTo: the words on the button that plays the scene (THE BOARD > QUESTS, and the call before it)
 //   crew: a hacker who joins your crew when this step ends
 //   counter: { key, label } a count on the quest's save (q[key]) shown as "label: n / need" (need: counter.need or wins)
@@ -26,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.39']);
+NEON_FILES.push(['data/quests.js', 'v16.40']);
 
 const QUEST_INFO = {
   pops: {
@@ -67,9 +69,9 @@ const QUEST_INFO = {
   dialup: {
     name: 'FORTY DOLLARS', from: 'DIALUP',
     steps: [
-      { key: 'number', name: 'THE NUMBER', goal: "DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number." },
+      { key: 'number', name: 'THE NUMBER', replay: 'dialtone', goal: "DIALUP wants an old phone number. keep his CALL in your gear and watch the ads: when it turns up, tap the number." },
       { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now, a fake account. play the free episode on DIALUP's client and learn the rules. off the map, any time." },
-      { key: 'register', name: 'REGISTER', goal: "next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you." },
+      { key: 'register', name: 'REGISTER', replay: 'registered', goal: "next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you." },
       { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
   },

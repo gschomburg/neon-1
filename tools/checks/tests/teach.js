@@ -75,6 +75,14 @@ module.exports = { name: 'teach', body: `
     st.keyHandler('arrowup'); st.keyHandler('arrowup'); await sleep(100);
     check(st.questTab === ids[0] && st.kbFocus === 'tbq', 'up, up: the first, then the tabs (' + st.kbFocus + ')');
     st.kbFocus = st.hoverBtn = null;
+    // FORTY DOLLARS plays its scenes from its own code: a step's replay gives the button (Greg, 2026-12-01)
+    save.quests.dialup = Object.assign(save.quests.dialup || {}, { step: 'ep1', seen: true, news: false }); st.questTab = 'dialup'; await sleep(200);
+    check(tb('qreplay'), 'FORTY DOLLARS at EPISODE 1: [ REPLAY THE SCENE ] (dialtone)');
+    check(fortyReplay('dialtone') === 'dialtone', 'THE NUMBER replays dialtone');
+    save.quests.dialup.ghost = false;
+    check(/^registeredSeen/.test(fortyReplay('registered')), 'REGISTER, seen: the seen ending: ' + fortyReplay('registered'));
+    save.quests.dialup.ghost = true;
+    check(/^registered(:|$)/.test(fortyReplay('registered')), 'REGISTER, a ghost: registered');
     // a finished quest says COMPLETE, not STEP n (v15.29)
     const head = () => { const rows = []; questBoardLines(s => rows.push(String(s)), o => rows.push(o.text || '')); return rows.find(r => /^(STEP|COMPLETE)/.test(r)) || ''; };
     st.questTab = 'root'; save.quests.root = Object.assign(save.quests.root || {}, { step: 'spell' });

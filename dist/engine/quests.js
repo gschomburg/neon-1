@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.39']);
+NEON_FILES.push(['engine/quests.js', 'v16.40']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -830,5 +830,5 @@ function questBoardLines(T, X) {
     done.slice(skip).forEach((s, i) => T(`x ${skip + i + 1}. ${s.name}`, C.mid)); }
   T('');
   if (step.goTo) X({ box: true, text: spacedOut(step.goTo), id: 'qgive', onTap: () => playScene(step.scene), minW: 30 });
-  else { const last = info.steps.slice(0, at).reverse().find(s => s.scene); if (last) X({ text: '[ REPLAY THE SCENE ]', id: 'qreplay', onTap: () => playScene(last.scene) }); }   // the last scene you saw
+  else { const last = info.steps.slice(0, at).reverse().find(s => s.scene || s.replay); if (last) X({ text: '[ REPLAY THE SCENE ]', id: 'qreplay', onTap: () => playScene(last.replay ? fortyReplay(last.replay) : last.scene) }); }   // the last scene you saw
 }

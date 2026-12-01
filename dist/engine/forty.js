@@ -11,7 +11,7 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.39']);
+NEON_FILES.push(['engine/forty.js', 'v16.40']);
 
 const FORTY = { runs: 3, adOdds: 0.5 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
@@ -23,6 +23,14 @@ function fortyScene(id) {
   const a = fortyAccount(); if (a === 'NEW_USER' || !QUEST_SCENES[id]) return id;
   const k = id + ':' + a; if (!QUEST_SCENES[k]) QUEST_SCENES[k] = JSON.parse(JSON.stringify(QUEST_SCENES[id]).split('NEW_USER').join(a));
   return k;
+}
+
+// THE BOARD's [ REPLAY THE SCENE ] for a step's replay (data/quests.js): REGISTER's is the ending you got (q.ghost,
+// saved by fortyRegistered), with your account's name in it
+function fortyReplay(id) {
+  if (id !== 'registered') return id;
+  const q = questOf('dialup');
+  return fortyScene(q.ghost === false ? 'registeredSeen' : 'registered');
 }
 
 // ---------------- The start: 3 runs with DIALUP on your crew ----------------

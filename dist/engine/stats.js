@@ -16,7 +16,7 @@
 //              outside a run: THE BOARD's training)
 //   snk_buy    a skill bought on THE DRUM: node, cost, owned (how many now)
 'use strict';
-NEON_FILES.push(['engine/stats.js', 'v16.39']);
+NEON_FILES.push(['engine/stats.js', 'v16.40']);
 
 // Off for multiplayer, the editor and automated test runs (the playtest tools).
 function statOn() {   // (run kinds: engine/save.js)
