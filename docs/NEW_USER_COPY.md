@@ -161,7 +161,20 @@ scene)**
 >
 > **DIALUP:** if they catch it, they ban the account. not you. never you.
 >
-> **DIALUP:** ok. we're in. new users start in the free demo, EPISODE 1. let's run you through it.
+> **DIALUP:** ok. we're in. new users start in the free demo: EPISODE 1.
+
+**NEW (Greg, 2026-12-01): his next line goes by your reply** **(needs code: the scene remembers the reply)**
+*Point:* EPISODE 1 teaches getting around, whatever you said; your reply just colors how he says it.
+- **After "my dad told me about this":**
+  > **DIALUP:** it'll teach you how to get around in there. your dad never made it past the lobby.
+- **After "my old account still sends me birthday messages":**
+  > **DIALUP:** you remember how to get around in there? doesn't matter. new account, new user: you play the demo anyway.
+- **After "ok":**
+  > **DIALUP:** it'll teach you how to get around in there.
+
+*Point:* where it is, and when: not now, mid-run. (Greg, 2026-12-01: not straight into it from here, that gets
+confusing.)
+> **DIALUP:** finish your run first. then dial in from THE BOARD, under QUESTS. i'll be there. holding the line.
 
 >> Claude: the old "what is this?" choice at the end is gone (Greg: the question comes earlier now). "stream lords" is
 >> for "twitch lords": Twitch is a real company, and the game keeps to made-up names. Swap it back if you like it.
@@ -170,12 +183,11 @@ scene)**
 
 ---
 
-### Call: `dialupSock`, after the scene (REWRITTEN: the account is explained in the scene now)
-*Point:* where the button is. Just that.
-> **DIALUP:** EPISODE 1's on THE BOARD, under QUESTS: [ DIAL IN ]. any time you're not in a corp.
+### Call: `dialupSock`, after the scene (DROPPED)
+*Point:* it said where the button is. The scene's last line says it now, so the QUEST card comes straight after the
+scene. **(needs code: no call there)**
 
->> Claude: or this call gets a [ DIAL IN ] button of its own, so you go straight from "let's run you through it" into
->> the training (needs code: small).
+~~**DIALUP:** EPISODE 1's on THE BOARD, under QUESTS: [ DIAL IN ]. any time you're not in a corp.~~
 
 ---
 
@@ -473,7 +485,7 @@ there. i can dial into any of 'em now." / "and i'm faster. connects in 4s. don't
 - **DIALUP and SYSOP are nearly the same green** (DIALUP `#9dff3c` on `#0a1a0a`, SYSOP `#9dff3c` on `#16300a`). Their
   call tags look the same. One of them wants another color.
 - **The dialog popup in the scene** (Greg, 2026-12-01: decided, it goes in): a line from YOU, and a three-way reply. New code for scenes: one popup for both.
-- **Straight into the training** from the call after the scene ([ DIAL IN ] on the call), or keep it on THE BOARD?
+- **Straight into the training: Decided (Greg, 2026-12-01): no.** You finish your run, then [ DIAL IN ] on THE BOARD > QUESTS (the scene's last line says so).
 - **New art** for the scenes (yours, in asXii, or Claude's placeholders first): the title page's day count, the NEW
   USER sign-up screen, SYSOP's screen sending the update, DOOR OPEN on DIALUP's screen, the disk in the drive.
 - **The bug from your notes** (filed in BACKLOG): replaying a scene from QUESTS doesn't switch the music.
