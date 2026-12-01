@@ -443,13 +443,15 @@ function applySlide(cells, now) {
   }
   const W = s.x1 - s.x0 + 1, B = T.band;
   s.dxOld = m * Math.round(T.dist * e); s.dxNew = -m * Math.round(T.dist * (1 - e));
-  const R = T.ragged, tail = B + R;   // (the band's back end, at its most ragged)
-  s.f = clamp((p - T.lead) / (1 - T.lead), 0, 1) * (W + tail + 1) - 0.5;   // the front, in cells from the trailing edge
+  const R = T.ragged, tail = B + T.tail + R;   // (the band's back end, at its most ragged, its tail)
+  const g = clamp((p - T.lead) / (1 - T.lead), 0, 1);
+  s.f = (1 - (1 - g) * (1 - g)) * (W + tail + 1) - 0.5;   // the front, in cells from the trailing edge (easing out: fast, then slowing)
   const u = x => m > 0 ? x - s.x0 : s.x1 - x;   // a column's place along the sweep
   const front = cy => s.f + (charJitter(0, cy, 9) - 0.5) * 2;   // (a little ragged, row by row)
   // the back end: ragged row by row (up to `ragged` cells either way), and each character settles at its own point in
   // the back half of the band, so the last of it is still decoding after the slide has stopped
-  const settle = (cx, cy) => B * (0.5 + 0.5 * charJitter(cx, cy, 8)) + (charJitter(1, cy, 11) - 0.5) * 2 * R;
+  // (`tail`: how far past the band the last characters can still be settling)
+  const settle = (cx, cy) => B * 0.5 + (B * 0.5 + T.tail) * charJitter(cx, cy, 8) + (charJitter(1, cy, 11) - 0.5) * 2 * R;
   const at = new Map(), key = (x, y) => x + ',' + y, onScreen = x => x >= 0 && x < L.wc;
   // the old page: as it is ahead of the front
   for (const c of s.old) {
@@ -484,7 +486,7 @@ function slideBgs(bgs) {
   const inB = b => b.cy >= s.top && b.cy < s.bot && !(s.same && s.same.has(b.cy));
   // columns ahead of the front / behind the band, as [lo, hi)
   const ahead = m > 0 ? [Math.ceil(s.x0 + s.f), L.wc] : [0, Math.floor(s.x1 - s.f) + 1];
-  const tail = B + T.ragged;   // (behind the most ragged back end)
+  const tail = B + T.tail + T.ragged;   // (behind the most ragged back end)
   const behind = m > 0 ? [0, Math.floor(s.x0 + s.f - tail) + 1] : [Math.ceil(s.x1 - s.f + tail), L.wc];
   const clip = (b, dx, [lo, hi]) => { const x0 = Math.max(lo, 0, b.cx + dx), x1 = Math.min(hi, L.wc, b.cx + dx + b.w); return x1 > x0 ? Object.assign({}, b, { cx: x0, w: x1 - x0 }) : null; };
   const out = bgs.filter(b => !inB(b));

@@ -183,9 +183,10 @@ const FX_LOOKS = {
   // slides in behind it, over the first `slide` of `ms`. A scramble front starts at `lead` on the trailing edge and
   // sweeps the same way, lagging the slide: ahead of it the old page as it is (its edge crumbling to noise over
   // `crumble` cells), under it a `band` of noise (cells wide), behind it the new page, each character settling in at
-  // its own point in the back half of the band, the back edge `ragged` cells either way row by row. It leaves the far
-  // edge as the time runs out. Off with REDUCED effects.
-  tabslide: { ms: 380, dist: 15, slide: 0.5, lead: 0.08, band: 24, crumble: 5, ragged: 4 },
+  // its own point in the back half of the band, the back edge `ragged` cells either way row by row, the last of them
+  // up to `tail` cells past the band. The front eases out: fast, then slowing. It leaves the far edge as the time runs
+  // out. Off with REDUCED effects.
+  tabslide: { ms: 380, dist: 15, slide: 0.5, lead: 0.08, band: 24, crumble: 5, ragged: 4, tail: 10 },
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },
