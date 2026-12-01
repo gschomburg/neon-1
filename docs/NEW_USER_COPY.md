@@ -183,7 +183,7 @@ confusing.)
 
 ---
 
-### Call: `dialupSock`, after the scene (DROPPED)
+### DIALUP's call after the scene, `dialupSock` (DROPPED: only his call; the QUEST card just below stays)
 *Point:* it said where the button is. The scene's last line says it now, so the QUEST card comes straight after the
 scene. **(needs code: no call there)** The QUEST card stays (Greg, 2026-12-01): if you skipped the scene, it's what
 tells you where to go.
