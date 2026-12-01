@@ -73,7 +73,7 @@ quest list; it's THE MALL's sign), OFFICEVERSE 94, PATCH TUESDAY.
 an old one. keep my CALL in your gear and keep your eyes on the ads."
 
 *Applied (Greg's note):* no CALL on your belt needed; you just watch for the ad, and DIALUP pops in when it's up (below,
-"DIALUP pops in"). **(needs code: the ad no longer waits on his CALL)**
+"DIALUP pops in"). (in the game, v16.45)
 
 ---
 
@@ -110,7 +110,7 @@ the game's own currency. In the envelope it's a 40cr CREDSTICK (SNEAKERNET's loo
 
 ### NEW: DIALUP pops in over the ad (Greg, 2026-12-01)
 *Point:* so you can't miss it: the ad's up, and he tells you what to tap. One line, in his colors, as THE BYTE's calls
-come in. **(needs code: a byteCall-style line when the ad shows)**
+come in. (in the game, v16.45: it pops up just after the ad, and you can't tap it; tap the ad's number)
 > **DIALUP:** there. that's the one. tap the number.
 
 ---
@@ -141,8 +141,8 @@ training. Its title was "step 1: THE NUMBER", which read oddly when you replay i
 >
 > **DIALUP:** ...don't tell him i said that.
 
-**NEW (Greg, 2026-12-01): you speak.** One line from you, no choice, in the dialog popup's style. **(needs code: a line
-from you in a scene, the dialog popup)**
+**NEW (Greg, 2026-12-01): you speak.** One line from you, no choice, in the dialog popup's style. (in the game, v16.45: your
+handle, on your card's colors)
 *Point:* you ask what the player's asking, so DIALUP's explanation is an answer, not a lecture.
 > **YOU:** what are we doing here?
 
@@ -152,8 +152,8 @@ from you in a scene, the dialog popup)**
 >
 > **DIALUP:** nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.
 
-**NEW: your reply** (Greg, 2026-12-01: three ways; it doesn't change what happens) **(needs code: a choice in a
-scene)**
+**NEW: your reply** (Greg, 2026-12-01: three ways; it doesn't change what happens) (in the game, v16.45: what
+you picked becomes your line in the scene; skip the scene and it's the first one)
 *Point:* a beat of you as a person, and DIALUP reacting to it. Flavor only.
 - **[ oh yeah. my dad told me about this. ]**
   > **DIALUP:** ...your dad.
@@ -178,7 +178,7 @@ scene)**
 >
 > **DIALUP:** ok. we're in. new users start in the free demo: EPISODE 1.
 
-**NEW (Greg, 2026-12-01): his next line goes by your reply** **(needs code: the scene remembers the reply)**
+**NEW (Greg, 2026-12-01): his next line goes by your reply** (in the game, v16.45)
 *Point:* EPISODE 1 teaches getting around, whatever you said; your reply just colors how he says it.
 - **After "my dad told me about this":**
   > **DIALUP:** it'll teach you how to get around in there. your dad never made it past the lobby.
@@ -200,7 +200,7 @@ confusing.)
 
 ### DIALUP's call after the scene, `dialupSock` (DROPPED: only his call; the QUEST card just below stays)
 *Point:* it said where the button is. The scene's last line says it now, so the QUEST card comes straight after the
-scene. **(needs code: no call there)** The QUEST card stays (Greg, 2026-12-01): if you skipped the scene, it's what
+scene. (in the game, v16.45) The QUEST card stays (Greg, 2026-12-01): if you skipped the scene, it's what
 tells you where to go.
 
 ~~**DIALUP:** EPISODE 1's on THE BOARD, under QUESTS: [ DIAL IN ]. any time you're not in a corp.~~
@@ -236,7 +236,7 @@ based, and what a kit is.
 > **DIALUP:** this one's SYSOP's own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like. get caught and you just go back a room.
 
 **NEW (Greg, 2026-12-01): your question** (a dialog tree in the training: you pick, it closes, his answer is the next
-popup) **(needs code: the dialog popup in SNEAKERNET's training)**
+popup) (in the game, v16.45: your handle on top, in your card's colors; there's no CLOSE, so you have to pick one)
 *Point:* a breather in a long run of explaining, and three jokes that each slip in a fact: being caught only costs an
 account, the account's a trial, and OFFICEVERSE is old on purpose.
 - **[ if i die in OFFICEVERSE, do i die in real life? ]**
@@ -245,6 +245,7 @@ account, the account's a trial, and OFFICEVERSE is old on purpose.
   > **DIALUP:** don't worry about it. once my patch is in, that's taken care of.
 - **[ this looks worse than i remember. can we install graphics mods? ]**
   > **DIALUP:** no. it's 1994 in there. those polygons are load-bearing.
+- **If you try to close it (Esc), the line on the bottom:** DIALUP: "go on. ask me something."
 
 *Then, whichever you asked (Greg's ease-in):*
 > **DIALUP:** save your questions till we're done. where was i?
