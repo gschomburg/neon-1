@@ -63,6 +63,8 @@ quest list; it's THE MALL's sign), OFFICEVERSE 94, PATCH TUESDAY.
 *Was:* "there's a board i used to call. SYSOP's. 1994." / "i owe him forty bucks. long story." / "i need his number.
 an old one. keep my CALL in your gear and keep your eyes on the ads."
 
+>> i'm not sure we need to have dialup on the gear belt, seems unneccesary. we just gotta watch for the ad. maybe if we get to the ad he even has a quick call in like the call call ins in the deck when you enter the secret codes "hey, there's the ad, click the number"
+
 ### QUEST card, step 1: THE NUMBER (REWRITTEN)
 *Point:* the to-do, for when you come back to it later: what to carry, where to look, what to tap.
 > DIALUP needs SYSOP's old number. it's on an ad for OFFICEVERSE. carry DIALUP's CALL in your gear, and when the ad comes up on the map, tap the phone number.
@@ -87,6 +89,8 @@ shareware. $40 to register.
 ```
 (1101-0100 is 212 in binary: it's also SYSOP's prank-call code on THE BYTE.)
 
+>> maybe we switch it over to 40cr instead, unless we want to introduce $ as some old currency
+
 ### Call: `dialupNumber`, when you tap the number (REWRITTEN: one line added)
 *Point:* the payoff of the hunt, and the cue for the scene.
 > **DIALUP:** that's it. that's his board.
@@ -108,23 +112,41 @@ training. Its title was "step 1: THE NUMBER", which read oddly when you replay i
 > **DIALUP:** day eight thousand. he never put a hard stop in it. soft touch.
 > **DIALUP:** ...don't tell him i said that.
 
-**NEW:** *a prompt blinks: LOGIN, or NEW USER?* **(needs art: the sign-up screen)**
-> **DIALUP:** he banned me in '96. leeching. if i log in as me, i'm out before the screen's done drawing. so we don't.
+**NEW (Greg, 2026-12-01): you speak.** One line from you, no choice, in the dialog popup's style. **(needs code: a line
+from you in a scene, the dialog popup)**
+*Point:* you ask what the player's asking, so DIALUP's explanation is an answer, not a lecture.
+> **YOU:** what are we doing here?
 
-*NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
-> **DIALUP:** there. NEW_USER. a brand new account. that's you in there.
-> **DIALUP:** if they catch it, they ban the account. not you. never you.
-> **DIALUP:** ok. we're in. new users start in the free demo, EPISODE 1. let's run you through it.
+**NEW: DIALUP on OFFICEVERSE.**
+*Point:* what OFFICEVERSE is, in his words, with a joke: the suits' idea that flopped, except at SQUALOR.
+> **DIALUP:** OFFICEVERSE. the suits thought their people would love it. walk around the office from your couch. never clock out.
+> **DIALUP:** nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.
 
-**NEW: your reply** (your meat notes: "what is this?" or "ok.") **(needs code: a choice in a scene)**
-- **[ what is this? ]**
-  > **DIALUP:** an office you walk around in. SYSOP built it in '94, and every corp bought a copy.
-  > **DIALUP:** the demo shows you better than i can. go on.
+**NEW: your reply** (Greg, 2026-12-01: three ways; it doesn't change what happens) **(needs code: a choice in a
+scene)**
+*Point:* a beat of you as a person, and DIALUP reacting to it. Flavor only.
+- **[ oh yeah. my dad told me about this. ]**
+  > **DIALUP:** ...your dad.
+  > **DIALUP:** great. i'm a dad story now.
+- **[ my old account still sends me birthday messages. ]**
+  > **DIALUP:** you had an account? huh. look at you.
+  > **DIALUP:** don't use it. it's got your real name on it.
 - **[ ok. ]**
   > **DIALUP:** ...that's what i like about you.
 
->> Claude: the choice is the one new piece of code here (a scene has no buttons yet). If it's too much, drop it and
->> keep the last line.
+*a prompt blinks: LOGIN, or NEW USER?* **(needs art: the sign-up screen)**
+> **DIALUP:** i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing.
+> **DIALUP:** so you sign up. a new user, on a trial account. a sock puppet's enough to get us in.
+
+*NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
+> **DIALUP:** there. NEW_USER. that's you in there.
+> **DIALUP:** if they catch it, they ban the account. not you. never you.
+> **DIALUP:** ok. we're in. new users start in the free demo, EPISODE 1. let's run you through it.
+
+>> Claude: the old "what is this?" choice at the end is gone (Greg: the question comes earlier now). "stream lords" is
+>> for "twitch lords": Twitch is a real company, and the game keeps to made-up names. Swap it back if you like it.
+>> Code: scenes need two new things for this, a line from YOU and a choice. They'd be the same popup, so one piece
+>> of work.
 
 ### Call: `dialupSock`, after the scene (REWRITTEN: the account is explained in the scene now)
 *Point:* where the button is. Just that.
@@ -350,7 +372,7 @@ there. i can dial into any of 'em now." / "and i'm faster. connects in 4s. don't
     FIRST."). If he gets a handle, ANSI_LORD.
 - **DIALUP and SYSOP are nearly the same green** (DIALUP `#9dff3c` on `#0a1a0a`, SYSOP `#9dff3c` on `#16300a`). Their
   call tags look the same. One of them wants another color.
-- **The reply in the scene** ("what is this?" / "ok.") needs scenes to have buttons. Worth it, or drop it?
+- **The dialog popup in the scene** (Greg, 2026-12-01: decided, it goes in): a line from YOU, and a three-way reply. New code for scenes: one popup for both.
 - **Straight into the training** from the call after the scene ([ DIAL IN ] on the call), or keep it on THE BOARD?
 - **New art** for the scenes (yours, in asXii, or Claude's placeholders first): the title page's day count, the NEW
   USER sign-up screen, SYSOP's screen sending the update, DOOR OPEN on DIALUP's screen, the disk in the drive.
