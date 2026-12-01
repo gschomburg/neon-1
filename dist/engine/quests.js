@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.37']);
+NEON_FILES.push(['engine/quests.js', 'v16.38']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -777,6 +777,15 @@ function sceneTap(h) {
 const questShown = id => { const q = save.quests && save.quests[id]; return !!(q && QUEST_INFO[id] && (id !== 'pops' || q.seen || hkCrewOn('pops'))); };
 const questsShown = () => Object.keys(QUEST_INFO).filter(questShown);
 const questsNew = () => questsShown().some(id => save.quests[id].news);
+const QUEST_LIST_ROWS = 5, QUEST_DONE_SHOWN = 3;   // (the list: 5 quests before it scrolls; the steps done shown under it)
+const questS = { top: 0 };   // the list's scroll
+function questPick(i) { if (i === st.questTab) return; st.questTab = i; Sound.tick(); st.boardStart = performance.now(); }
+// up / down on the list (engine/menus.js THE BOARD's keys): false at either end
+function questListStep(d) {
+  const ids = questsShown(), k = ids.indexOf(st.questTab);
+  if (!ids.length || (d < 0 && k <= 0) || (d > 0 && k >= ids.length - 1)) return false;
+  questPick(ids[k + d]); return true;
+}
 function questBoardLines(T, X) {
   const ids = questsShown();
   if (!ids.length) {
@@ -785,20 +794,19 @@ function questBoardLines(T, X) {
     for (const l of wrapText('put a crew together and maybe you will find some. get to know the other hackers: call them.', 32)) T(l, C.dim);
     return;
   }
-  // One quest at a time, < NAME > to step through them (Greg, 2026-11-21: a row of quest tabs won't fit many). Coming
-  // in: one with news (a step you haven't seen) first, else the one you looked at last (save.questPick). An arrow
-  // wears a * while another quest has news.
+  // The quests as a list, the one picked under it (Greg, 2026-11-30: three quests now; the < NAME > arrows were one at a
+  // time, and a pin isn't needed with a list). QUEST_LIST_ROWS rows, scrolling past that. Coming in: one with news (a
+  // step you haven't seen) first, else the one you looked at last (save.questPick). A * on one with news.
   if (!ids.includes(st.questTab)) st.questTab = ids.find(i => save.quests[i].news) || (ids.includes(save.questPick) ? save.questPick : ids[0]);
   const id = st.questTab, q = save.quests[id];
-  q.news = false; save.questPick = id;
   const info = QUEST_INFO[id], v = questView(id), at = v.at, step = v.step;
-  if (ids.length > 1) {
-    const news = ids.some(i => i !== id && save.quests[i].news), k = ids.indexOf(id);
-    const go = d => { tabSlide(d, 'qprev'); st.questTab = ids[(k + d + ids.length) % ids.length]; Sound.tick(); };   // (the page slides: engine/effects.js)
-    X({ gap: 1, row: [{ text: news ? '[*< ]' : '[ < ]', id: 'qprev', onTap: () => go(-1) }, { text: ` ${info.name} `, col: C.rep, bold: true }, { text: news ? '[ >*]' : '[ > ]', id: 'qnext', onTap: () => go(1) }] });
-  } else X({ text: info.name, col: C.rep, bold: true });
-  T(`from ${info.from}` + (ids.length > 1 ? `  ·  ${ids.indexOf(id) + 1} of ${ids.length}` : ''), C.mid);
-  T('');
+  const items = ids.map(i => { const iv = questView(i), inf = QUEST_INFO[i], done = iv.step.key === 'done' && iv.at === inf.steps.length - 1;
+    return { list: true, id: 'qpick_' + i, sel: i === id, onTap: () => questPick(i), name: (i !== id && save.quests[i].news ? '*' : '') + inf.name, col: done ? C.mid : C.rep,
+      right: `${inf.from}  ${done ? 'done' : iv.at + 1 + '/' + inf.steps.length}`, rightCol: done ? C.dim : C.mid }; });
+  scrollFollow(questS, ids.indexOf(id), ids.length, QUEST_LIST_ROWS);
+  scrollArea(X, T, questS, items, QUEST_LIST_ROWS, 'ql');
+  q.news = false; save.questPick = id;
+  T(SEP, C.dim);
   // a finished quest (its last step, 'done') says so (Greg, 2026-11-21: MOVED IN read like a step still to do)
   const over = step.key === 'done' && at === info.steps.length - 1;
   X({ text: over ? `COMPLETE: ${v.name}` : `STEP ${at + 1}: ${v.name}`, col: over ? C.accent : C.bright, bold: true });
@@ -816,7 +824,10 @@ function questBoardLines(T, X) {
     else T('[ DIAL IN ]: from the map, or off a run.', C.dim);
   }
   T('');
-  info.steps.slice(0, at).forEach((s, i) => T(`x ${i + 1}. ${s.name}`, C.mid));   // the steps done
+  // the steps done: the last QUEST_DONE_SHOWN (a long quest's list pushed the page past THE BOARD's rows under the list)
+  { const done = info.steps.slice(0, at), skip = Math.max(0, done.length - QUEST_DONE_SHOWN);
+    if (skip) T(`x 1-${skip}. ...`, C.dim);
+    done.slice(skip).forEach((s, i) => T(`x ${skip + i + 1}. ${s.name}`, C.mid)); }
   T('');
   if (step.goTo) X({ box: true, text: spacedOut(step.goTo), id: 'qgive', onTap: () => playScene(step.scene), minW: 30 });
   else { const last = info.steps.slice(0, at).reverse().find(s => s.scene); if (last) X({ text: '[ REPLAY THE SCENE ]', id: 'qreplay', onTap: () => playScene(last.scene) }); }   // the last scene you saw

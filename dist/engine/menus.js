@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.37']);
+NEON_FILES.push(['engine/menus.js', 'v16.38']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -447,11 +447,19 @@ function openBoard(tab) {
       };
       if (tab === 'rep') return list(repLines(repSub), l => l.post, repSel, v => { repSel = v; }, repS, REP_LIST_ROWS);
       if (tab === 'feats') return list(featLines(), l => l.f, featSel, v => { featSel = v; }, featS, FEAT_LIST_ROWS);
-      // the others: their buttons, top to bottom (not the tabs, the way out or DECK)
+      // the others: their buttons, top to bottom (not the tabs, the way out or DECK). QUESTS: the list first (engine/quests.js
+      // questListStep), then the picked quest's buttons under it; up from the first of those comes back to the list.
       const tabIds = BOARD_TABS.map(b => b[2]).concat(['tbd', 'back']);
-      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !tabIds.includes(id) && !/^rps_/.test(id)), i = btns.indexOf(st.kbFocus);
+      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !tabIds.includes(id) && !/^(rps_|qpick_|qlup|qldn)/.test(id)), i = btns.indexOf(st.kbFocus);
+      if (tab === 'quests' && i < 0) {
+        if (questListStep(d)) return true;
+        if (d < 0) return false;
+        if (btns.length) { st.kbFocus = st.hoverBtn = btns[0]; Sound.tick(); }
+        return true;
+      }
       if (d > 0) { if (i < btns.length - 1) { st.kbFocus = st.hoverBtn = btns[i + 1]; Sound.tick(); } return true; }
       if (i > 0) { st.kbFocus = st.hoverBtn = btns[i - 1]; Sound.tick(); return true; }
+      if (tab === 'quests' && i === 0) { st.kbFocus = st.hoverBtn = null; Sound.tick(); return true; }
       return false;
     };
     const ri = REP_SUBS.findIndex(s => s[0] === repSub);

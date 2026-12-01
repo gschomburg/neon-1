@@ -62,14 +62,19 @@ module.exports = { name: 'teach', body: `
   B.startRun('TEACHTEST', false); await settle('start');
   st.run.hacked = true; noteHistory(st.run);
   check(save.history[0].rooted === true && !save.history[0].practice, 'history: rooted');
-  // QUESTS: one at a time, < NAME > to step; one with news first (Greg, 2026-11-21)
+  // QUESTS: a list, the picked one under it (Greg, 2026-11-30; was < NAME > arrows); one with news first
   { const ids = Object.keys(QUEST_INFO).slice(0, 2); save.quests = save.quests || {};
     for (const i of ids) save.quests[i] = Object.assign(save.quests[i] || {}, { step: QUEST_INFO[i].steps[0].key, seen: true, news: false });
     save.quests[ids[1]].news = true; st.questTab = null;
     openBoard('quests'); await sleep(700);
-    check(st.questTab === ids[1] && tb('qnext') && tb('qprev') && !hits.some(h => /^qtab_/.test(h.id || '')), 'QUESTS: the one with news first, arrows, no quest tabs');
-    tb('qnext').onTap(); await sleep(200);
-    check(st.questTab === ids[0], 'the arrow steps to the next');
+    check(st.questTab === ids[1] && ids.every(i => tb('qpick_' + i)) && !tb('qnext'), 'QUESTS: the one with news first, a row each, no arrows');
+    tb('qpick_' + ids[0]).onTap(); await sleep(200);
+    check(st.questTab === ids[0], 'tap a row: that quest');
+    st.kbFocus = st.hoverBtn = null; st.keyHandler('arrowdown'); await sleep(100);
+    check(st.questTab === ids[1], 'down: the next quest');
+    st.keyHandler('arrowup'); st.keyHandler('arrowup'); await sleep(100);
+    check(st.questTab === ids[0] && st.kbFocus === 'tbq', 'up, up: the first, then the tabs (' + st.kbFocus + ')');
+    st.kbFocus = st.hoverBtn = null;
     // a finished quest says COMPLETE, not STEP n (v15.29)
     const head = () => { const rows = []; questBoardLines(s => rows.push(String(s)), o => rows.push(o.text || '')); return rows.find(r => /^(STEP|COMPLETE)/.test(r)) || ''; };
     st.questTab = 'root'; save.quests.root = Object.assign(save.quests.root || {}, { step: 'spell' });

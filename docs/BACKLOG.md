@@ -90,8 +90,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
   without a width check.
 - **Greg's calls (decided 2026-11-30):** SACRIFICE becomes a big box beside PAY at the UPLINK: yes. The intro's NEWB /
   LEET screen: only on a fresh save. **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
-  "rooted" mark, because tracking it is enough (keep tracking it). Still open: pinning a quest on the QUESTS page; the INT
-  bar's fold animation; the C.A.R.'s drive-only nodes, if it confuses.
+  "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
+  picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
 
 ### Effects to add (Greg, 2026-11-30: kept apart from the UI pass)
 - **ICE EATER's feel:** a crunch sound when you eat an ICE, a chomp glyph on the node as it goes, and X-AXIS tinting
@@ -611,7 +611,7 @@ corp (its sub-basement).
   `node tools/test.js` runs now: data round-trips, then check.js, then the 39 test pages (all at once, a Chrome each),
   then the playtest (split over several Chromes). Ideas: time each stage; start check.js, the pages and the playtest
   together (they don't depend on each other); a pool of 16-24 pages instead of all 39 at once (32 threads here).
-- **If the C.A.R. confuses** (Greg, 2026-11-07: "i think it'll be fine", keep it as a potential fix): with the C.A.R.
+- Dropped (Greg, 2026-11-30: it lights every node you haven't been to, that's enough): **If the C.A.R. confuses** (Greg, 2026-11-07: "i think it'll be fine", keep it as a potential fix): with the C.A.R.
   every node in the sector looks reachable, so the map doesn't show which moves are a drive. Fix if it comes up: draw the
   drive-only nodes differently (dimmer, or a little car mark).
 - **The neon editor** (meat notes 2026-11-06): clean up the UI; terminal-style commands with autocomplete? (Justin's
