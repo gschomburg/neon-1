@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.41']);
+NEON_FILES.push(['engine/deck.js', 'v16.42']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -134,9 +134,27 @@ const DECK_CODES = {
   '00001111': '0x0F: OVERCLOCK. your cell runs at F (15). enter it again to stop.',
   '11111111': '0xFF: OVERFLOW wakes up. his seed is armed for your next run.',
   '00101010': '42. but what was the question?',
-  '10110000': 'b0y: hey. quit poking my switches.',
+  '10110000': '0xB0: ringing b0y...',
   '01111111': 'DEL: access denied.',
   '10000000': '0x80: DOUBLE TIME armed for your next run.',
+  '11010100': '0xD4: dialing (212) 1101-0100...',   // (212 in binary: the number on DIALUP's OFFICEVERSE ad, data/ads.js)
+};
+// A code that rings someone (engine/deck_screen.js byteCall; Greg, 2026-12-01). Their lines come up one at a time,
+// training-style tags in their colors; each one [the pause before it, in ms, the line]. Do anything else during a
+// pause and they've hung up.
+const BYTE_CALLS = {
+  '10110000': { who: 'b0y', lines: [[500, 'hey. quit poking my switches.']] },
+  // SYSOP: a prank call. He runs the board from his mom's basement.
+  '11010100': { who: 'sysop', lines: [
+    [700, 'hello?'],
+    [2600, '...hello?'],
+    [2400, "this is a data line. if you're a modem, start screaming."],
+    [3200, 'mom?'],
+    [2000, "mom, i'm right downstairs. you can just knock. we talked about this."],
+    [2800, "if it's about the phone bill, the registrations are coming in."],
+    [3400, '...one is.'],
+    [3800, "i'm hanging up now."],
+  ] },
 };
 const DECK_ART_SKIP = ['cpu label', 'readouts'];   // drawn live (the hacker name, the stick)
 const DECK_ART_W = 36;

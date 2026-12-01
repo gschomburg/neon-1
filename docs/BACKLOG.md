@@ -116,6 +116,17 @@ chips at the workbench and SELF DESTRUCT are built.)
   chips: crew plug in, and the glyph has its bonus (Greg, 2026-11-22).
 - **SPORE CELL and ADWARE** are built but BETA (they never drop) till there's a way to get them: SPORE CELL from the
   M0LD, ADWARE from an ad corp's boss (Greg, 2026-11-22).
+- **THE BYTE's codes: go through them again** (Greg, 2026-12-01). Where they stand (engine/deck.js DECK_CODES,
+  BYTE_CALLS; ideas in docs/DECK.md "THE BYTE"):
+  - Working: OVERCLOCK `00001111`, DEL `01111111`, 42 `00101010` (a line), and the calls (v16.42): b0y `10110000`,
+    SYSOP `11010100` (a prank call; it's 212, the number on DIALUP's ad).
+  - **Broken promises:** OVERFLOW `11111111` and DOUBLE TIME `10000000` say "armed for your next run" and do nothing.
+    Build them or change their lines.
+  - **No hints:** the card says hints are around the game (logos, posts, G0D, the codex), but there's only one: KERNEL's
+    logo has `0x2A` (42). Each working code wants one. SYSOP's has the ad.
+  - Never built: **MONO** `00000001` (greyscale), the one Greg said to turn on first (2026-11-16); more whole-game effects
+    (a constant glitch, chromatic aberration).
+  - Calls for more crew (a line each, in their colors: one line in BYTE_CALLS).
 - **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
   it belongs down by the UPLINK. It's in the deck's art (asxii_art/deck_board_v07): move it there, then its coordinates
   (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's bput lines).

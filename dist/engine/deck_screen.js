@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.41']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.42']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -1166,12 +1166,39 @@ function deckFuseIn() {
   if (d.mk < 3) { Sound.deny(); return deckSay('mk III first.', C.danger); }
   deckBuy('fuse', deckCost('fuse'), () => { d.fuse = true; d.mk = 4; deckUpShow(4); });
 }
+// A BYTE code that rings someone (engine/deck.js BYTE_CALLS). Each line is a training-style tag in their colors (engine/
+// callouts.js showHint), a tap puts it away; the next comes up after its pause. A tap or key that isn't on a line (a
+// chip, a menu, leaving THE DECK), or another popup, hangs up. st.byteCall: { who, lines, i, at (the last input it's
+// seen), next (when the next line comes up), pop (the line that's up) }.
+function byteCall(c) {
+  byteHangUp();
+  const bc = st.byteCall = { who: c.who, lines: c.lines, i: 0, at: st.lastInput || 0, next: performance.now() + c.lines[0][0], pop: null };
+  bc.iv = setInterval(() => byteCallTick(bc), 100);
+}
+function byteHangUp() { const bc = st.byteCall; if (bc) clearInterval(bc.iv); st.byteCall = null; }
+function byteCallTick(bc) {
+  if (st.byteCall !== bc) return clearInterval(bc.iv);
+  const now = performance.now();
+  if (bc.pop) {   // a line is up: wait till it's put away (the tap that does it isn't "something else")
+    if (st.hint && st.hint.pop === bc.pop) return;
+    bc.pop = null; bc.at = st.lastInput || 0;
+    if (++bc.i >= bc.lines.length) return byteHangUp();
+    bc.next = now + bc.lines[bc.i][0];
+    return;
+  }
+  if ((st.lastInput || 0) > bc.at || st.panelTitle !== 'THE DECK' || st.mode !== 'panel' || (st.hint && st.hint.pop) || st.callBox || st.pause) return byteHangUp();
+  if (now < bc.next) return;
+  const h = HACKERS[bc.who] || { name: bc.who.toUpperCase(), style: {} }, s = h.style || {};
+  showHint({ col: { tag: s.fg || CALLOUT.col.tag, ink: s.bg || CALLOUT.col.ink, hint: s.bg || CALLOUT.col.hint, shadow: CALLOUT.col.shadow }, face: bc.who, name: h.name, text: bc.lines[bc.i][1] });
+  bc.pop = st.hint.pop;
+}
 function deckEnterByte() {
   const d = DECK, code = d.bits.join('');
   d.tick = { text: DECK_CODES[code] || 'NO CARRIER', t: performance.now() };
   Sound.ui();
   deckShow(22, 4, deckViewRows());   // the ticker answers on the board: bring it into view
   if (code === '01111111') setTimeout(() => d.bits.fill(0), 900);
+  if (BYTE_CALLS[code]) byteCall(BYTE_CALLS[code]);
   if (code === '00001111') {   // OVERCLOCK: the cell at F, and it stays on (saved) until you enter it again
     d.overclock = !d.overclock; Sound.buy();
     if (!d.overclock) d.tick = { text: '0x0F: OVERCLOCK off. your cell runs at its own power.', t: performance.now() };
