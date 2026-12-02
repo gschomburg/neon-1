@@ -27,8 +27,9 @@ digits, '00 came out before '94, and it's been locked since New Year's 2000. The
 board, which still pushes updates out to every copy.
 
 **The payment is the patch.** SYSOP's board only takes uploads from registered users, and registering is 40cr,
-mailed in with a key disk. So you register a fake account, NEW_USER, and the key disk has a little extra on
-it. SYSOP takes the money and loads the disk. It has to be unseen: if he knows who sent it, he checks the disk.
+on a credstick. So you register a fake account, NEW_USER, and the credstick has a little extra on it: the
+patch. SYSOP plugs it in to take the money, and the patch goes with it. It has to be unseen: if he knows who sent it,
+he checks the stick.
 
 **The year is 2018** (SPEC §1, canon). So OFFICEVERSE is 24 years old, not thirty, and DIALUP's door has been locked
 for 18 years. (The old lines said "thirty years" and "day 11,315": both fixed below.)
@@ -101,8 +102,8 @@ shareware. 40cr to register.
 ```
 (1101-0100 is 212 in binary: it's also SYSOP's prank-call code on THE BYTE.)
 
-*Applied (Greg's note):* the money is **40cr** everywhere now (the ad, the shareware screen, the envelope, the scenes),
-the game's own currency. In the envelope it's a 40cr CREDSTICK (SNEAKERNET's loot already has credsticks).
+*Applied (Greg's note):* the money is **40cr** everywhere now (the ad, the credstick, the scenes),
+the game's own currency. You carry it as a 40cr CREDSTICK (no envelope, no disk: Greg, 2026-12-01) (SNEAKERNET's loot already has credsticks).
 >> Claude: the other way was $ as old money (1994's dollars, before credits). It'd fit the period, but it's a second
 >> currency to explain. 40cr is simpler.
 
@@ -273,13 +274,13 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 >> **(needs code)**
 
 1. **Your door** (`start`). Sign: **RULE 1: READ THE RULES.** "welcome, NEW USER. tap things."
-   > **DIALUP:** remember: in here you're NEW_USER. they catch it, they ban the account. not you. **(REWRITTEN: the scene says it in full now)**
+   > **DIALUP:** remember: in here you're NEW_USER. if they catch you, they ban the account. not you. **(REWRITTEN: Greg's note, "you")**
    >
-   > **DIALUP:** in a real job you've got INT, top right. a guard's grab takes one. so does a scuffle, or a SCANNER's beam. run out and the job's over. in here, they just send you back a room. **(NEW, Greg 2026-12-01: INT, which the training never takes)**
+   > **DIALUP:** in a real job you've got INT, top right. a guard's grab takes one. so does a scuffle, or a SCANNER's beam. run out and the job's over. in here, they just send you back a room.
    >
-   > **DIALUP:** to move, press anywhere and drag: a stick comes up under your finger. or the arrow keys. one step is one turn. **(REWRITTEN: Greg's note, explain the stick)**
+   > **DIALUP:** they added new controls in version 16.30: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go. WASD and the arrow keys still work. every step you take is a turn. **(REWRITTEN: Greg's note)**
    >
-   > **DIALUP:** WAIT (space) lets a turn go by without moving. sometimes that's the best move there is.
+   > **DIALUP:** WAIT lets a turn go by without moving: the WAIT button in your tray (·), or space. sometimes that's the best move there is. **(REWRITTEN: Greg's note, the button. Tapping yourself doesn't wait; it shows your info.)**
    >
    > **DIALUP:** you can tap anything to see what it is: walls, doors, bots, signs. start with that sign on the wall. SYSOP's rules. he loves it when people read the rules.
 
@@ -289,7 +290,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
 
    *Task:* take the FLARE from the RE-UP (R): stand on it, ACTIONS.
-   > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it for a second. next room.
+   > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it. we'll use it in the next room. **(REWRITTEN: Greg's note)**
 
    *Task:* go through the door (+) to the next room.
 3. **The dark room** (`dark`, `flare`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"
@@ -301,7 +302,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    >
    > **DIALUP:** can't see a thing past that door. you don't walk into a room blind. light it up.
    >
-   > **DIALUP:** a FLARE lights the whole floor for a few turns, right through the walls. tap it in your tray. on a phone, tap twice: once to pick it, once to use it.
+   > **DIALUP:** a FLARE lights the whole floor for a few turns, right through the walls. tap it in your tray. **(REWRITTEN: Greg's note. On a phone the box says AGAIN after the first tap, so it needn't be said.)**
 
    *Task:* use your FLARE (the tray).
 4. **The CAM room** (`cam`).
@@ -313,19 +314,20 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 
    *Task:* get past the CAM: out the door at the top, up the hall.
 5. **The guard post** (`guard`). Sign: **RULE 3: RESPECT THE MODS.** "the mods are always watching."
-   > **DIALUP:** a GUARD (G). guards stand at a post and look around. this one hasn't looked around since '99.
+   > **DIALUP:** a GUARD (G). guards stand at a post and look around. this one hasn't looked around since '99. the ones out there look around a lot more. **(REWRITTEN: Greg's note)**
    >
-   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, a z, and it clears your ALERT meter too. from the front it's a scuffle: it goes down, but it costs you INT. so, the back. **(REWRITTEN: the real rule; "it grabs you" was only the training's)**
+   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, and it clears your ALERT meter. come at it from the front and it's a fight: it still goes down, but you lose INT. so, the back. **(REWRITTEN: Greg's note)**
 
    *Task:* take the GUARD down from behind: ACTIONS. Then: on down the hall to the next room.
-6. **The chip rack** (`chips`).
-   > **DIALUP:** a CHIP RACK (S). he leaves his chips lying around. a chip is another PASSIVE: always on, for the rest of the run. you'll find racks like this in the corps too.
+6. **The SKILL BOOK** (`chips`). **(RENAMED, Greg 2026-12-01: the CHIP RACK is a SKILL BOOK, everywhere: skills
+   aren't on chips anymore.)**
+   > **DIALUP:** a SKILL BOOK (S). he leaves them lying around. read one and you learn a PASSIVE: always on, for the rest of the run. you'll find these in the corps too.
    >
-   > **DIALUP:** two to pick from. ECHO: the floor's shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere. either one helps downstairs.
+   > **DIALUP:** this one's got two to pick from. ECHO: the floor's shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere. either one helps downstairs.
    >
-   > **DIALUP:** tap your kit's name, top left, any time. it lists your passives and your tools.
+   > **DIALUP:** tap your kit's name, top left, any time. it lists your passives and your tools. *(It's a popup, YOUR KIT: one line for each.)*
 
-   *Task:* pick a passive at the CHIP RACK (S).
+   *Task:* pick a passive from the SKILL BOOK (S).
 7. **The stairs** (`stairs`). Sign: **FILE AREAS: DOWNSTAIRS.** "mind the step."
    > **DIALUP:** files are downstairs. they always are. stairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.
 
@@ -333,13 +335,13 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 8. **F2, the landing** (`hack`). Sign: **RULE 4: NO HACKING.** "terminals are for staff only."
    > **DIALUP:** rule five's my favorite. ...you'll notice there's no rule five on the wall.
    >
-   > **DIALUP:** that CAM doesn't sweep. it just stares at the door. you're not getting past it. so you turn it off.
+   > **DIALUP:** that CAM's watching the way out. we could try to sneak past it. but let's use that TERMINAL and turn it off instead. **(REWRITTEN, Greg's note: the CAM sweeps now, like any CAM, as long as its sweep can't see the terminal)**
    >
-   > **DIALUP:** a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one, then it locks you out. get to it behind the shelves and the desks, where the CAM can't see you.
+   > **DIALUP:** a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one command, then it locks you out. get to it behind the shelves and the desks, where the CAM can't see you.
 
    *Task:* kill the CAM: the TERMINAL (T), CAMS OFF. Then: out the door on (+).
 9. **The hall** (`darts`).
-   > **DIALUP:** another RE-UP. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.
+   > **DIALUP:** another RE-UP. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again. *(No aiming: a dart hits the nearest patrol you can see, within 10.)*
 
    *Task:* take the DARTS from the RE-UP (R). Then: on through the next door (+).
 10. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
@@ -355,13 +357,13 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
     >
     > **DIALUP:** he never could remember a password. somebody wrote it on a STICKY NOTE (n), back in the loop room. tap it to read it.
 
+    *(Greg's note: if you tapped the note before you got here, the training remembers, and points you at the door.)*
+
     *Task:* open the CAPTCHA DOOR: the sticky note (n) has it.
 12. **The vault** (`payload`). Sign: **RULE 7: NO LEECHING.** "upload before you download."
     > **DIALUP:** there. the file ($). in a real job, that's the PAYLOAD: what you came in for.
     >
-    > **DIALUP:** the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in. more every few turns. so: out, before then. **(REWRITTEN: nothing comes in the training)**
-    >
-    > **DIALUP:** your trail (•) marks the way you came in. follow it back out. **(REWRITTEN, Greg 2026-12-01: the trail is drawn up to the pickup now, the way in only)**
+    > **DIALUP:** the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in, more every few turns, and they're tougher and smarter than these old drones. so don't stick around. **(REWRITTEN: Greg's note)**
     >
     > **DIALUP:** ...the rule he banned me for. upload before you download. we'll be uploading. **(NEW: pays off the ban, and points at the job)**
 
@@ -369,7 +371,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 13. **Out** (`out`).
     > **DIALUP:** go. ...don't run. well. run a little.
     >
-    > **DIALUP:** a good sneaker leaves the way they came in: your door (⌂), back up the stairs. out there, it pays best. more if nobody saw you and nothing tripped.
+    > **DIALUP:** see your trail (•)? that's the way you came in. a good sneaker leaves that way: follow it back to your door (⌂). out there, it pays best. more if nobody saw you and nothing tripped. **(REWRITTEN, Greg's note: the trail moved here, with the door)**
     >
     > **DIALUP:** door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands. it pays the same as the door.
     >
@@ -382,33 +384,55 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 
 ---
 
-### The end screen: **E P I S O D E   1** (KEPT)
-*Point:* the shareware nag: the 40cr is SYSOP's own price, and it's how the patch gets in.
+### NEW: DIALUP's questions, at the end (Greg, 2026-12-01) **(needs code: a new kind of dialog tree)**
+*Point:* the why, once the player's seen how. What it's all for, the joke from the start again, and DIALUP's rant about
+the old days (which also says breaching isn't going away).
+
+*How it works:* **a menu you come back to.** So far a choice has been one pick and on you go. This one comes back
+after each answer, so you can ask everything. The questions you've asked go dim. **[ ok. let's get this show on the
+road. ]** is always there, and it ends it. *When:* you've gone out the exit, before the end screen.
+
+> **DIALUP:** that's the demo. got questions? ask. it's a local call.
+
+- **[ what are we doing all this for? ]**
+  > **DIALUP:** the patch. we get it onto SYSOP's board, and it goes out to every copy of OFFICEVERSE. my back door works again.
+  >
+  > **DIALUP:** then you dial into a real corp with the same login, and you sneak in instead of breaching it.
+- **[ if i die in OFFICEVERSE, do i die in real life? ]** *(if you asked it at the start:)*
+  > **DIALUP:** ...we did this one.
+  >
+  > **DIALUP:** no. you go back a room. out there, they ban the account. and i make you a new one. again.
+
+  *(if you didn't:)* his first answer, word for word.
+- **[ i was having fun breaching corps the old way. ]**
+  > **DIALUP:** the old way. listen to you. click click tap. loot boxes. exotic skins out of a slot machine.
+  >
+  > **DIALUP:** you know what i did for DOOMSDAY II? stood in line at midnight. in the rain. went home and sat in the download queue till sunrise. 2400 baud. the progress bar went backwards twice. i loved every minute of it.
+  >
+  > **DIALUP:** relax. you can still breach and tap all you want. but a runner who knows a little history, who can actually sneak? that's worth something.
+- **[ ok. let's get this show on the road. ]** *(ends it)*
+  > **DIALUP:** right. the job: my patch, onto SYSOP's board. next run, his board's on your map: a ▼ next to a corp in sector 1. tap it and SNEAK. i'll call when you're in.
+
+---
+
+### The end screen: **E P I S O D E   1** (REWRITTEN, Greg's note: no quest stuff in the training)
+*Point:* the shareware nag, as a joke, and nothing about the quest.
 > thanks for playing EPISODE 1.
-> register for the full game:
-> send 40cr to SYSOP, PO BOX 1994.
+> EPISODES 2 AND 3: registered users only.
+> see you on the board.
+
+*Was:* "register for the full game:" / "send 40cr to SYSOP, PO BOX 1994."
 
 ---
 
-### Call: `dialupEp1Done` (REWRITTEN)
-*Point:* the real job, spelled out: why you pay, where THE BBS is, where the envelope goes, the one way to fail.
-> **DIALUP:** not bad for a new user.
->
-> **DIALUP:** his board only takes uploads from registered users. so we register. a 40cr credstick and a key disk, in an envelope.
->
-> **DIALUP:** the disk's got a little extra on it. he loads it, the patch goes out to every copy, and my door opens.
->
-> **DIALUP:** next run, his real board's on your map. THE BBS: a ▼ next to a corp in sector 1. tap it and SNEAK.
->
-> **DIALUP:** the envelope goes in the REGISTRATIONS tray on his desk, downstairs. drop it and get out. if he sees you, it's a ban. if he knows it's me, he checks the disk.
-
-*Was:* "not bad for a new user." / "now the real board. next run, i'll put it on your map. you'll be carrying the
-forty. plus interest." / "in, drop it on his desk, out. he can't know it was me."
+### Call: `dialupEp1Done` (DROPPED, Greg 2026-12-01)
+What it said moved: where THE BBS is, to the last answer above; the job and its stakes, to DIALUP's call when you
+walk into THE BBS (below). And it's a credstick now, nothing else: no disk, no envelope.
 
 ---
 
-### QUEST card, step 3: REGISTER (REWRITTEN)
-> next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. the envelope (a 40cr credstick, and DIALUP's patch on a key disk) goes in the tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned.
+### QUEST card, step 3: REGISTER (REWRITTEN: the credstick)
+> next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. take the credstick (40cr, with DIALUP's patch on it) to the REGISTRATIONS tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned.
 
 ---
 
@@ -420,11 +444,17 @@ forty. plus interest." / "in, drop it on his desk, out. he can't know it was me.
 
 ---
 
-### The first line (REWRITTEN: the job added) (needs code: one string)
-*Point:* SYSOP's welcome, and the job, once more, as you walk in.
-> NEW USER. read the rules. (the envelope goes on SYSOP's desk, F2.)
+### The first line (KEPT)
+> NEW USER. read the rules.
 
 After a ban: "(you: NEW_USER2. the old one got banned.)" (KEPT)
+
+### NEW: DIALUP's call as you walk in (Greg, 2026-12-01: was `dialupEp1Done`) **(needs code: a call at THE BBS's start)**
+*Point:* the job, the back door said plainly, and the exact stakes, right when they matter. One call window, in his
+colors, as his training lines look; two if it won't fit.
+> **DIALUP:** his board only takes uploads from registered users. so we register: 40cr on a credstick, and my patch rides along on it.
+>
+> **DIALUP:** the REGISTRATIONS tray, his desk, F2. dropping it trips nothing. but if HE sees you, it's a ban. if anything else does, he'll know it was me.
 
 ---
 
@@ -439,17 +469,17 @@ Signs: **WELCOME TO OFFICEVERSE!** "the office of the future." / **THE FOOD COUR
 *Point:* the file areas, the CAPTCHA door (its glyph on a sticky note), SYSOP's office, the tray. SYSOP walks his loop.
 Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio enforced: 1 up, 4 down."
 - SYSOP's info card: "SYSOP himself. seen by him: BANNED."
-- The tray's card: **THE REGISTRATIONS TRAY**: "step on it: the envelope goes in."
-- Dropping it: "envelope in the tray. now out." → **"envelope in the tray. the disk's in there too. now out."**
+- The tray's card: **THE REGISTRATIONS TRAY**: "step on it: the credstick goes in."
+- Dropping it: "envelope in the tray. now out." → **"credstick in the tray. now out."**
 
 ---
 
 ### The end screens (REWRITTEN: two lines)
 | How it went | Head | Lines |
 |---|---|---|
-| Out unseen, envelope in | **R E G I S T E R E D** | SYSOP: "who left this." / REGISTERED TO: NEW_USER / DIALUP: "...good." |
-| Out, but a CAM or a bot saw you | **P A I D** | SYSOP: "...DIALUP." / paid in full. still banned. / **DIALUP: "he loaded the disk."** |
-| Out, envelope still on you | **O U T** | out, envelope still on you. / DIALUP: "...you didn't drop it?" |
+| Out unseen, credstick in | **R E G I S T E R E D** | SYSOP: "who left this." / REGISTERED TO: NEW_USER / DIALUP: "...good." |
+| Out, but a CAM or a bot saw you | **P A I D** | SYSOP: "...DIALUP." / paid in full. still banned. / **DIALUP: "he plugged it in."** |
+| Out, credstick still on you | **O U T** | out, credstick still on you. / DIALUP: "...you didn't drop it?" |
 | Caught (SYSOP, or out of INT) | **B A N N E D** | SYSOP saw you. / SYSOP: "banned." / DIALUP: "i'll make a new one." |
 
 (PAID's third line was "seen: 2   turns: 140", a stat line.)
@@ -467,14 +497,14 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 ---
 
 ### Call: `dialupBannedSysop`, banned after the drop (REWRITTEN)
-*Point:* the envelope's in, but he saw you, so he checks the disk: it fails anyway (and can't be cheesed).
-> **DIALUP:** he saw you. he'll pull that disk apart now.
+*Point:* the credstick's in, but he saw you, so he checks the stick: it fails anyway (and can't be cheesed).
+> **DIALUP:** he saw you. he'll pull that stick apart now.
 >
 > **DIALUP:** ...it's fine. i'll write another. we go again next run.
 
 ---
 
-### Call: `dialupKept`, out with the envelope (REWRITTEN: says where the tray is)
+### Call: `dialupKept`, out with the credstick (REWRITTEN: says where the tray is)
 > **DIALUP:** ...you didn't drop it?
 >
 > **DIALUP:** the tray's on his desk. downstairs. play the corp the old way, and we go again next run.
@@ -489,19 +519,19 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 
 ---
 
-### Scene: `registered` (nobody saw you) (REWRITTEN: the disk)
-*Point:* the payoff: SYSOP takes the money and loads the disk, never knowing who; every copy gets the patch.
+### Scene: `registered` (nobody saw you) (REWRITTEN: the credstick)
+*Point:* the payoff: SYSOP plugs in the stick for his money, never knowing who; every copy gets the patch.
 
 *title card:* **NEW USER** / **REGISTERED**
 
-*SYSOP's office, empty. the envelope in the tray. a chair turns.*
+*SYSOP's office, empty. the credstick in the tray. a chair turns.*
 > **SYSOP:** ...
 
-*he opens it. a 40cr credstick, a key disk, and a note: "interest."* **(needs art: a credstick, was bills)**
+*he picks it up. a 40cr credstick, a note taped to it: "interest."* **(needs art: a credstick, was bills)**
 > **SYSOP:** who left this.
 
-**NEW:** *he slides the disk in. the drive grinds. LOADING KEY... SENDING UPDATE TO 2,048 HOSTS.* **(needs art: his screen)**
-> **SYSOP:** ...huh. big key.
+**NEW:** *he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.* **(needs art: his screen)**
+> **SYSOP:** ...huh. big stick.
 
 *DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since
 1999: DOOR OPEN.*
@@ -510,11 +540,11 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 ---
 
 ### Scene: `registeredSeen` (a CAM or a bot saw you) (REWRITTEN: the last beat)
-*Point:* the other payoff: he works out it was DIALUP, but thinks he only paid. The disk goes in anyway.
+*Point:* the other payoff: he works out it was DIALUP, but thinks he only paid. The stick's plugged in anyway.
 
 *title card:* **NEW USER** / **PAID IN FULL**
 
-*the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
+*the same office, the same credstick. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
 > **SYSOP:** NEW_USER. joined today. no posts.
 >
 > **SYSOP:** ...DIALUP.
@@ -522,7 +552,7 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 *THE BOARD, a new post, from SYSOP:*
 > **SYSOP:** paid in full. still banned.
 
-**NEW:** *behind him, the key disk is still in the drive. its light blinks.*
+**NEW:** *behind him, the credstick's still plugged in. its light blinks.*
 > **DIALUP:** ...fair.
 
 ---
@@ -543,7 +573,7 @@ there. i can dial into any of 'em now." / "and i'm faster. connects in 4s. don't
 ---
 
 ### QUEST card, step 4: REGISTERED (REWRITTEN)
-> SYSOP loaded the disk. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again.
+> SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again.
 
 ---
 
@@ -567,5 +597,5 @@ there. i can dial into any of 'em now." / "and i'm faster. connects in 4s. don't
 - **The dialog popup in the scene** (Greg, 2026-12-01: decided, it goes in): a line from YOU, and a three-way reply. New code for scenes: one popup for both.
 - **Straight into the training: Decided (Greg, 2026-12-01): no.** You finish your run, then [ DIAL IN ] on THE BOARD > QUESTS (the scene's last line says so).
 - **New art** for the scenes (yours, in asXii, or Claude's placeholders first): the title page's day count, the NEW
-  USER sign-up screen, SYSOP's screen sending the update, DOOR OPEN on DIALUP's screen, the disk in the drive.
+  USER sign-up screen, SYSOP's screen sending the update, DOOR OPEN on DIALUP's screen, the credstick plugged in.
 - **The bug from your notes** (filed in BACKLOG): replaying a scene from QUESTS doesn't switch the music.
