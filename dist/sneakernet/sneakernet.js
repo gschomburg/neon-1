@@ -239,16 +239,28 @@ function tutLines(b, i) {
   const at = b.at && b.at[i] !== undefined ? b.at[i] : last ? b.hl : null;
   if (b.on && b.on[i]) b.on[i](F());
   S.popup = { title: 'DIALUP', line: l, plain: true, at, opts: [[last ? 'OK' : 'NEXT', '', next]] };
+  if (S.glimpse && !S.glimpse.pop) S.glimpse.pop = S.popup;   // (lit while this line's up: glimpseDraw)
 }
-// A GLIMPSE (Greg, 2026-12-02: F2 talks about a TERMINAL you can't see yet): the room round a thing, lit for a moment,
-// then dark again; the thing stays seen, so its box goes on breathing. Nothing moves while DIALUP talks, so the lit
-// map can stand in for S.vis till it goes.
-const GLIMPSE_MS = 1600;
+// A GLIMPSE (Greg, 2026-12-02: F2 talks about a TERMINAL you can't see yet): the room round a thing, lit while
+// DIALUP's line about it is up; click on and it fades back to dark (GLIMPSE_FADE). The thing stays seen, so its box
+// goes on breathing. Nothing moves while he talks, so the lit map can stand in for S.vis till it goes.
+const GLIMPSE_FADE = 350;
 function tutGlimpse(f, [tx, ty]) {
   const ro = f.roomOf && f.roomOf.get(tx + ',' + ty), cells = ro ? ro.cells : [[tx, ty]], keep = S.vis, lit = keep.map(r => r.slice());
   for (const [x, y] of cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (inb(x + i, y + j)) lit[y + j][x + i] = true;   // (and its walls)
-  f.seen[ty][tx] = true; S.vis = lit; draw();
-  setTimeout(() => { if (S.vis === lit) { S.vis = keep; draw(); } }, GLIMPSE_MS);
+  f.seen[ty][tx] = true; S.vis = lit;
+  S.glimpse = { keep, lit, pop: null, out: 0, cells: lit.flatMap((r, y) => r.map((v, x) => v && !keep[y][x] && !(x === tx && y === ty) ? [x, y] : null)).filter(Boolean) };
+}
+// each frame, after the map: the line's gone? the lit cells fade to the ground, then S.vis goes back. True: draw again.
+function glimpseDraw(now) {
+  const G0 = S.glimpse; if (!G0) return false;
+  if (S.vis !== G0.lit) { S.glimpse = null; return false; }   // (a turn's look() took over)
+  if (S.popup === G0.pop) return false;
+  if (!G0.out) G0.out = now;
+  const k = Math.min(1, (now - G0.out) / GLIMPSE_FADE);
+  if (k >= 1) { S.vis = G0.keep; S.glimpse = null; return true; }
+  g.fillStyle = rgba(C.bg, k); for (const [x, y] of G0.cells) g.fillRect(L.ox + x * L.cw, L.oy + (MAP_Y + y) * L.ch, L.cw, L.ch);
+  return true;
 }
 // DIALUP's lines, one popup each (NEXT, then OK), then `then`
 function dialupSay(lines, then) {
@@ -2021,6 +2033,7 @@ function drawFrame() {
   }
   // the footer (row 37)
   put(0, 37, 'seed ' + S.seed, C.dim);   // (the DEV button sits at the right of this row)
+  const glimpsing = glimpseDraw(now);   // (the training's GLIMPSE fading out)
   if (S.tut && !S.over) tutBoxes(f);
   // over: the result over the floor
   if (S.over) {
@@ -2048,7 +2061,7 @@ function drawFrame() {
   boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
   g.restore();   // (the shake)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
+  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2631,5 +2644,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
 };

@@ -36,6 +36,14 @@ module.exports = { name: 'snk_fixes1202', body: `
   snkOpen('TRAINING'); await sleep(300);
   check(D().S.popup && D().S.popup.title === 'DIALUP' && D().S.popup.at === null, 'his first line points at nothing');
   D().S.popup = null; D().S.tut = null; D().goFloor(1); await sleep(100);
+  // the GLIMPSE: the TERMINAL's room lit while DIALUP's line is up; click on and it fades back to dark
+  { const T = [10, 1], v0 = D().S.vis, pop = { title: 'DIALUP', line: 'a TERMINAL.', plain: true, opts: [['OK', '', () => {}]] };
+    D().glimpse(T[0], T[1]); D().S.popup = pop; D().S.glimpse.pop = pop; await sleep(700);
+    check(D().S.vis !== v0 && D().S.vis[T[1]][T[0]] && D().S.popup === pop, 'GLIMPSE: lit while the line is up, past any timer');
+    D().S.popup = null; await sleep(120);
+    check(D().S.glimpse && D().S.vis !== v0, 'clicked on: fading');
+    await sleep(500);
+    check(D().S.vis === v0 && !D().S.glimpse && D().S.floors[1].seen[T[1]][T[0]], 'then dark again; the T stays seen'); }
   const f = D().S.floors[1], walk = (x, y) => !!f.t[y] && f.t[y][x] === '.';
   const beside = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [x + i, y + j]).filter(([a, b]) => walk(a, b));
   // the note
