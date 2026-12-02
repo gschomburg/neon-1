@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.53']);
+NEON_FILES.push(['data/quests.js', 'v16.54']);
 
 const QUEST_INFO = {
   pops: {
@@ -179,6 +179,10 @@ const SCENE_MUSIC = {
   gate: { song: 'pantheon', step: 6000, mood: { levels: [2], stages: 'B' } },
   paperwork: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
   h3av3n: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  // NEW USER's (they had none, so the screen's music played under them: Greg, 2026-12-02)
+  dialtone: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  registered: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  registeredSeen: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
 };
 const QUEST_SCENES = {
   // THE ENDING (docs/ENDGAME.md, the user 2026-11-05): G0D is gone for good (its code broken up across the net: the

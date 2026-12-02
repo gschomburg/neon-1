@@ -59,6 +59,9 @@ module.exports = { name: 'forty', body: `
   playScene('dialtone'); { const sc = st.qScene; sc.i = sceneFrames(sc).findIndex(f => f.ask); sc.t0 = performance.now() - 9000; await sleep(300);
     const h = hits.find(h => h.id === 'qopt1'); check(!!h, 'the choice draws its options as buttons');
     if (h) sceneTap(h); check(sc.picks && Object.keys(sc.picks).length === 1 && !sceneFrames(sc)[sc.i].ask, 'a tap on an option picks it'); st.qScene = null; }
+  // every scene has its own track, and it's what plays (NEW USER's had none: Greg, 2026-12-02)
+  check(Object.keys(QUEST_SCENES).every(id => SCENE_MUSIC[id] && SONGS[SCENE_MUSIC[id].song]), 'every scene has a track: ' + Object.keys(QUEST_SCENES).filter(id => !SCENE_MUSIC[id]).join(' '));
+  for (const id of ['dialtone', 'registered', 'registeredSeen']) { playScene(id); check(gameMusicState().song === SCENE_MUSIC[id].song, id + ': its track plays'); st.qScene = null; }
 
   // EPISODE 1: [ DIAL IN ] on THE BOARD's step; not mid-corp
   check(QUEST_INFO.dialup.steps.find(s => s.key === 'ep1').snk === 'TRAINING', 'the step plays the training');

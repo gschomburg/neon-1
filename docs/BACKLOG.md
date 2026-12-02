@@ -159,8 +159,9 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **NEW USER's copy pass** (Greg, 2026-12-01): docs/NEW_USER_COPY.md, every beat in order, Claude's rewrites
   in. Waiting on Greg's read, then "apply the copy doc" (some beats need code: the sign-up screen in the dial-up scene,
   a reply choice in a scene, THE BBS's first line).
-- **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: NEW USER's step 2).
-  The scene's own music should come in, as it does the first time.
+- [x] **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: NEW USER's step 2).
+  Fixed 2026-12-02, v16.54: NEW USER's three scenes had no track in SCENE_MUSIC at all (first play or replay); they
+  play EVENT HORIZON now. tests/forty checks every scene has one.
 
 ### Balance
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
