@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.58']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.59']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {
@@ -261,12 +261,13 @@ function floorEp1b() {
   f.payload = { x: EP1.payload[0], y: EP1.payload[1] };
   return setFloor(f, {
     rooms: [['the landing', 1, 1, 14, 11], ['the loop', 21, 1, 35, 13], ['the vault', 21, 16, 35, 21]],
-    halls: [[[15, 3], [20, 3]], [[28, 14], [28, 15]]],
+    // (Greg, 2026-12-02: the duct came up in the hall and covered it; now it ends in a cubby, one cell left of the hall's top)
+    halls: [[[15, 3], [20, 3]], [[28, 14], [28, 15]], [[27, 14], [27, 14]]],
     signs: [[5, 11, 'RULE 4: NO HACKING.', 'terminals are for staff only.'], [28, 1, 'RULE 6: STAY ON TOPIC.', 'off-topic users will be removed.'], [24, 21, 'RULE 7: NO LEECHING.', 'upload before you download.']],
     stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarmoff', 'lights'] }], [...EP1.supply2, 'R', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
     cams: [[...EP1.cam2, Math.atan2(-14, 2)]],   // (it sweeps, as every CAM: Greg, 2026-12-01. Its sweep never reaches the TERMINAL or the cells beside it; the way there is the bottom row, then up behind the shelves)
     pats: [[[[33, 11], [23, 11], [23, 3], [33, 3], [33, 10]], true]],
-    ducts: [[EP1.vent, [22, 14], [28, 14], [28, 15]]],
+    ducts: [[EP1.vent, [22, 14], [27, 14]]],
     captcha: [...EP1.captcha, ...EP1.note, 'Ψ'],
   });
 }

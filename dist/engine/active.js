@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.58']);
+NEON_FILES.push(['engine/active.js', 'v16.59']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {

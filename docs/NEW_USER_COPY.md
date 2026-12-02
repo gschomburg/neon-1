@@ -230,8 +230,17 @@ tells you where to go.
 ## Step 2: EPISODE 1 (the training)
 
 *Point of the whole step:* SNEAKERNET's rules, one thing a room, with nothing on the line. DIALUP's popups come as the
-game's trainings do (one idea a popup, then a task line). It's mostly KEPT: it was rewritten with you on 2026-11-25.
-Changes are marked.
+game's trainings do (one idea a popup, then a task line). It was rewritten with you on 2026-11-25.
+
+**THE COPY PASS (Greg, 2026-12-02: "it still feels clunky"), in the game (v16.59):**
+- One idea a popup. The long ones are split, so you can see the room round them.
+- You try things as he tells you: a few steps, then two WAITs.
+- His task line (the small one, his face and "> do this") sits under the map now, not on the message line, so the
+  terminal and the info card show while you do it.
+- What he points at pulses (it grows and shrinks), as in POPS's trainings, in place of the old box round it.
+- A wrong move shakes, and his word on it goes in his task line ("not that one..."), as POPS's "ouch. not that one."
+- The signs (SYSOP's rules) open in a small box when you tap them.
+- Cut: the back door joke, and "the rule he banned me for" (you don't upload in the demo).
 
 The QUESTS tab's button: **[ D I A L   I N ]**, `- (212) 1101-0100 -` under it.
 
@@ -244,50 +253,49 @@ based, and what a kit is.
 >
 > **DIALUP:** this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.
 >
-> **NEW (Greg, 2026-12-02): you call him on it** (DIALING IN has him say "not a menu. it's a place"; one pick, your question box)
+> **Your question** (Greg, 2026-12-02: DIALING IN has him say "not a menu. it's a place"; one pick)
 > - **[ didn't you just say it was a place? ]**
 >   **DIALUP:** it's a program that's a place. keep up.
 >
-> **DIALUP:** the corps loved it. every one of them bought a copy and built their insides in it. then everybody stopped logging in, and nobody shut it off. those copies are still running. still wired to everything.
+> **DIALUP:** the corps loved it. every one of them bought a copy and built their insides in it.
 >
-> **DIALUP:** that's SNEAKERNET. you dial into a corp's old OFFICEVERSE and walk in the back door. my back door. once it works again. **(REWRITTEN: ties the mode to his door)**
+> **DIALUP:** then everybody stopped logging in, and nobody shut it off. those copies are still running. still wired to everything.
 >
-> **NEW (Greg, 2026-12-02):** one pick, your question box
-> - **[ you want me to walk in your back door? ]**
->   **DIALUP:** ...it's a way in nobody else knows about. it's a hacker thing. grow up.
+> **DIALUP:** that's SNEAKERNET. you dial into a corp's old OFFICEVERSE and walk right in. through my back door, once it works again.
 >
-> **DIALUP:** this one's SYSOP's own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like. get caught and you just go back a room.
+> **DIALUP:** this one's SYSOP's own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like.
 
-**NEW (Greg, 2026-12-01): your question** (a dialog tree in the training: you pick, it closes, his answer is the next
-popup) (in the game, v16.45: your handle on top, in your card's colors; there's no CLOSE, so you have to pick one)
+~~**[ you want me to walk in your back door? ]**~~ *Dropped (Greg, 2026-12-02): the joke wasn't landing.*
+
+**Your question** (Greg, 2026-12-01: a dialog tree in the training: you pick, it closes, his answer is the next popup;
+your handle on top, in your card's colors; there's no CLOSE, so you have to pick one)
 *Point:* a breather in a long run of explaining, and three jokes that each slip in a fact: being caught only costs an
 account, the account's a trial, and OFFICEVERSE is old on purpose.
 - **[ if i die in OFFICEVERSE, do i die in real life? ]**
-  > **DIALUP:** what do you think this is, a movie? you get booted out, and you breach the corp the old-fashioned way. and they ban the account. i have to make you a new one. **(REWRITTEN, Greg 2026-12-02: no "back a room" here)**
+  > **DIALUP:** what do you think this is, a movie? you get booted out, and you breach the corp the old-fashioned way. and they ban the account. i have to make you a new one.
 - **[ are they going to charge me when the trial runs out? ]**
   > **DIALUP:** don't worry about it. once my patch is in, that's taken care of.
 - **[ this looks worse than i remember. can we install graphics mods? ]**
   > **DIALUP:** no. it's 1994 in there. those polygons are load-bearing.
-- **If you try to close it (Esc), the line on the bottom:** DIALUP: "go on. ask me something."
+- **If you try to close it (Esc):** it shakes, DIALUP: "go on. ask me something."
 
-*Then, whichever you asked (Greg's ease-in):*
+*Then, whichever you asked:*
 > **DIALUP:** save your questions till we're done. where was i?
 >
 > **DIALUP:** right. it's turn based, like the old games. nothing moves till you do. take your time. i always did.
 >
-> **DIALUP:** pick one of these starter kits. they're decent. real pros make their own: unlock skills and tools in your DECK, then build yourself a pro kit. **(REWRITTEN: Greg's note; the old line said you pick a kit every time)**
+> **DIALUP:** first, a kit. real pros build their own, from the skills and tools in their DECK. for the demo, take GHOST. it's built for sneaking. *(The kit box is already up under this line, and it points at GHOST.)*
 
-*The kit pick:* **PICK A KIT**: GHOST / BRUTE. DIALUP: "for the demo, take GHOST. it's built for sneaking." BRUTE:
-"not that one. BRUTE's for walking through people. we're not here to punch anybody... yet"
+*The kit pick:* **PICK A KIT** ("a starter kit, for the demo."): GHOST / BRUTE, each with its passive. His task line:
+**> pick GHOST**. BRUTE: it shakes, "not that kit." on the message line, and in his task line: "not that one. BRUTE's for
+walking through people. we're not here to punch anybody... yet." Esc: "take it. go on."
 
 ---
 
-### The rooms (KEPT, except where marked)
+### The rooms
 *Point:* each room teaches one thing; the wall signs are SYSOP's rules (RULE 1 to 7, no rule 5).
 
-*Applied (Greg's note: "make sure we update the symbols"):* checked against the game's glyphs (sneakernet/look.js):
-every symbol in these lines is the real one (R ▄ Y ▪ ¢ G S ▼ T ▫ P ? n $ • ◘ ⌂ ¶). Only docs/NEW_USER.md's old draft had
-stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
+*Symbols:* checked against the game's glyphs (sneakernet/look.js): R ▄ Y ▪ ¢ G S ▼ T ▫ P ? n $ • ◘ ⌂ ¶ £ ·.
 
 *Your note: "each time you die/get caught in sneakernet should we increment the new_user"*
 >> Claude: yes for a ban, no in the demo. In EPISODE 1 a catch sends you back a room, so no account is lost. A ban
@@ -295,116 +303,166 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 >> handle a running count of your bans (NEW_USER7). That's a nice bit of history, and it could go on your card.
 >> **(needs code)**
 
-1. **Your door** (`start`). Sign: **RULE 1: READ THE RULES.** "welcome, NEW USER. tap things."
-   > **DIALUP:** remember: in here you're NEW_USER. if they catch you, they ban the account. not you. **(REWRITTEN: Greg's note, "you")**
+1. **Your door** (`start`).
+   > **DIALUP:** remember: in here you're NEW_USER. if they catch you, they ban the account. not you.
    >
-   > **DIALUP:** in a real job you've got INT, top right. a guard's grab takes one. so does a scuffle, or a SCANNER's beam. run out and the job's over. in here, they just send you back a room.
+   > **DIALUP:** on a real job you've got INT, top right. a guard tasers you: that's one. a SCANNER's beam: one. run out and the job's over. *(points at INT. Greg, 2026-12-02: "a guard's grab" read wrong)*
    >
-   > **DIALUP:** they added new controls in 1.4: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go. WASD and the arrow keys still work. every step you take is a turn. **(REWRITTEN: Greg's note)**
+   > **DIALUP:** in here nobody tasers anybody. get caught and you just go back a room.
    >
-   > **DIALUP:** WAIT lets a turn go by without moving: the WAIT button in your tray (·), or space. sometimes that's the best move there is. **(REWRITTEN: Greg's note, the button. Tapping yourself doesn't wait; it shows your info.)**
+   > **DIALUP:** they added new controls in 1.4: a stick. press anywhere and it comes up under your finger. drag the way you want to go.
    >
-   > **DIALUP:** you can tap anything to see what it is: walls, doors, bots, signs. start with that sign on the wall. SYSOP's rules. he loves it when people read the rules.
+   > **DIALUP:** WASD and the arrow keys still work. every step you take is a turn. go on. walk around a bit.
 
-   *Task:* tap the sign on the wall (¶) to read it.
-2. **The RE-UP** (`supply1`). (Greg, 2026-12-01: was a SUPPLY DROP, ♦, a tile only the training had. A RE-UP is in
-   every corp. This one has just the FLARE; a corp's has +1 INT and +1 of each tool you carry.)
-   > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP. stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
+   *Task:* take a few steps. *(3 turns)*
+2. **WAIT** (`wait`). **NEW (Greg, 2026-12-02: try it as he says it)**
+   > **DIALUP:** good. you can stand still, too. WAIT lets a turn go by: the WAIT button (·) in your tray, or space. *(points at WAIT)*
 
-   *Task:* take the FLARE from the RE-UP (R): stand on it, ACTIONS.
-   > **DIALUP:** a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom. hang on to it. we'll use it in the next room. **(REWRITTEN: Greg's note)**
+   *Task:* WAIT a couple of turns. *(2 WAITs)*
+3. **The sign** (`sign`). Sign: **RULE 1: READ THE RULES.** "welcome, NEW USER. tap things." *(It opens in a small box.)*
+   > **DIALUP:** sometimes waiting's the best move there is.
+   >
+   > **DIALUP:** you can tap anything to see what it is: walls, doors, bots, signs.
+   >
+   > **DIALUP:** start with that sign on the wall (¶). SYSOP's rules. he loves it when people read the rules.
 
-   *Task:* go through the door (+) to the next room.
-3. **The dark room** (`dark`, `flare`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"
-   > **DIALUP:** dark in here. good. in the dark you can't see as far. neither can they. the dark is on your side.
+   *Task:* tap the sign (¶) to read it.
+4. **The RE-UP** (`supply1`). (A RE-UP is in every corp. This one has just the FLARE; a corp's has +1 INT and +1 of
+   each tool you carry.)
+   > **DIALUP:** SYSOP leaves supplies lying around. that R is a RE-UP.
    >
-   > **DIALUP:** things to hide behind: a desk (▄) is HALF COVER. stand right next to it and it hides you from whoever's on the far side.
-   >
-   > **DIALUP:** a plant (Y) is FULL COVER: step into it and only something right beside you can see you. a pillar (▪) blocks everything. step into cover and the line up top tells you which kind.
-   >
-   > **DIALUP:** can't see a thing past that door. you don't walk into a room blind. light it up.
-   >
-   > **DIALUP:** a FLARE lights the whole floor for a few turns, right through the walls. tap it in your tray. **(REWRITTEN: Greg's note. On a phone the box says AGAIN after the first tap, so it needn't be said.)**
+   > **DIALUP:** stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.
 
-   *Task:* use your FLARE (the tray).
-4. **The CAM room** (`cam`).
-   > **DIALUP:** see that? a CAM (¢). the red is where it's looking. it sweeps back and forth.
+   *Task:* stand on the RE-UP (R), ACTIONS.
+   > **DIALUP:** a FLARE. a TOOL is one use each. it sits in your tray, down at the bottom.
    >
-   > **DIALUP:** two turns in its cone and it gets a good look. that's a box on your ALERT meter, up top. fill all three and the alarm trips. in the demo, that just sends you back.
-   >
-   > **DIALUP:** your GHOST kit's passive, LOOP, buys you a turn: a CAM needs three looks, not two. keep to the desks. wait for it to swing away. then move. lurk where it isn't looking.
+   > **DIALUP:** hang on to it. you'll want it in the next room.
 
-   *Task:* get past the CAM: out the door at the top, up the hall.
-5. **The guard post** (`guard`). Sign: **RULE 3: RESPECT THE MODS.** "the mods are always watching."
-   > **DIALUP:** a GUARD (G). guards stand at a post and look around. this one hasn't looked around since '99. the ones out there look around a lot more. **(REWRITTEN: Greg's note)**
+   *Task:* through the door (+) to the next room.
+5. **The dark room** (`dark`, `cover`). Sign: **RULE 2: NO LURKING.** "lurkers will be seen. -SYSOP"
+   **(REWRITTEN, Greg 2026-12-02: the FLARE first, then the cover, one thing a popup, lit up)**
+   > **DIALUP:** dark in here. you can't see far in the dark. neither can they. the dark is on your side.
    >
-   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN (or just step into it). it's out for a while, and it clears your ALERT meter. come at it from the front and it's a fight: it still goes down, but you lose INT. so, the back. **(REWRITTEN: Greg's note)**
+   > **DIALUP:** but you don't walk a room blind. a FLARE lights the whole floor for a few turns, right through the walls.
 
-   *Task:* take the GUARD down from behind: ACTIONS. Then: on down the hall to the next room.
-6. **The SKILL BOOK** (`chips`). **(RENAMED, Greg 2026-12-01: the CHIP RACK is a SKILL BOOK, everywhere: skills
-   aren't on chips anymore.)**
-   > **DIALUP:** a SKILL BOOK (S). he leaves them lying around. read one and you learn a PASSIVE: always on, for the rest of the run. you'll find these in the corps too.
+   *Task:* use your FLARE: tap it in the tray.
+   > **DIALUP:** there. now: things to hide behind.
    >
-   > **DIALUP:** this one's got two to pick from. ECHO: the floor's shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere. either one helps downstairs.
+   > **DIALUP:** a desk (▄) is HALF COVER. stand right next to it and it hides you from whoever's on the other side.
    >
-   > **DIALUP:** tap your kit's name, top left, any time. it lists your passives and your tools. *(It's a popup, YOUR KIT: one line for each.)*
+   > **DIALUP:** a plant (Y) is FULL COVER. step into it, and only something right beside you can see you.
+   >
+   > **DIALUP:** a pillar (▪) blocks everything. nothing sees through it.
+   >
+   > **DIALUP:** step into cover and the line up top tells you which kind.
+6. **The CAM room** (`cam`). *(The FLARE shows it from the dark room.)*
+   > **DIALUP:** and that's why you light a room. see that? a CAM (¢). the red is where it's looking. it sweeps back and forth.
+   >
+   > **DIALUP:** two turns in its cone and it gets a good look. that's a box on your ALERT meter, up top.
+   >
+   > **DIALUP:** fill all three and the ALARM trips. every bot on the floor comes for where you were, backup's on the clock, and the job pays less. **(NEW, Greg 2026-12-02: what a tripped alarm does)**
+   >
+   > **DIALUP:** in here, it just sends you back a room.
+   >
+   > **DIALUP:** your kit's passive, LOOP, buys you a turn: a CAM needs three looks, not two.
+   >
+   > **DIALUP:** keep to the desks. wait for it to swing away, then move.
+   >
+   > **DIALUP:** and once the FLARE's out: stand in a doorway, ACTIONS: PEEK. you lean out and look, without stepping out. **(MOVED here, Greg 2026-12-02: it's been on ACTIONS all along)**
 
-   *Task:* pick a passive from the SKILL BOOK (S).
-7. **The stairs** (`stairs`). Sign: **FILE AREAS: DOWNSTAIRS.** "mind the step."
-   > **DIALUP:** files are downstairs. they always are. stairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.
+   *Task:* get past the CAM: out the door at the top.
+7. **The guard post** (`guard`). Sign: **RULE 3: RESPECT THE MODS.** "the mods are always watching."
+   > **DIALUP:** a GUARD (G). guards stand at a post and look around.
+   >
+   > **DIALUP:** this one hasn't looked around since '99. on a real job they look around a lot more.
+   >
+   > **DIALUP:** get behind it, then ACTIONS: TAKE DOWN. or just step into it. it's out for a while, and your ALERT meter clears.
+   >
+   > **DIALUP:** from the front it's a fight: it still goes down, but it costs you INT. so, the back.
+
+   *Task:* take the GUARD down from behind. Then: on down the hall to the next room.
+8. **The SKILL BOOK** (`chips`).
+   > **DIALUP:** a SKILL BOOK (S). he leaves them lying around.
+   >
+   > **DIALUP:** read one and you learn a PASSIVE: always on, for the rest of the run. you'll find these in the corps too.
+   >
+   > **DIALUP:** this one's got two. ECHO: the floor's shape, and patrols near you, through the walls. TAGGED: mark a bot and see it anywhere. either one helps downstairs.
+   >
+   > **DIALUP:** tap your kit's name, top left, any time. it lists your passives and your tools.
+
+   *Task:* read the SKILL BOOK (S): pick a passive.
+9. **The stairs** (`stairs`). Sign: **FILE AREAS: DOWNSTAIRS.** "mind the step."
+   > **DIALUP:** files are downstairs. they always are.
+   >
+   > **DIALUP:** stairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.
 
    *Task:* go down the stairs (▼).
-8. **F2, the landing** (`hack`). Sign: **RULE 4: NO HACKING.** "terminals are for staff only."
-   > **DIALUP:** rule five's my favorite. ...you'll notice there's no rule five on the wall.
-   >
-   > **DIALUP:** that CAM's watching the way out. we could try to sneak past it. but let's use that TERMINAL and turn it off instead. **(REWRITTEN, Greg's note: the CAM sweeps now, like any CAM, as long as its sweep can't see the terminal)**
-   >
-   > **DIALUP:** a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one command, then it locks you out. get to it behind the shelves and the desks, where the CAM can't see you.
+10. **F2, the landing** (`hack`). Sign: **RULE 4: NO HACKING.** "terminals are for staff only."
+    > **DIALUP:** rule five's my favorite. ...you'll notice there's no rule five on the wall.
+    >
+    > **DIALUP:** see that CAM? it's watching the way out. we could sneak past it. or we turn it off.
+    >
+    > **DIALUP:** a TERMINAL (T), over there. stand next to one, hit ACTIONS, and pick a command. *(its room lights up while he talks about it)*
+    >
+    > **DIALUP:** each one's good for one command, then it locks you out. pick CAMS OFF.
+    >
+    > **DIALUP:** get to it behind the shelves and the desks, where the CAM can't see you.
 
-   *Task:* kill the CAM: the TERMINAL (T), CAMS OFF. Then: out the door on (+).
-9. **The hall** (`darts`).
-   > **DIALUP:** another RE-UP. DARTS this time. a dart puts the nearest patrol you can see to sleep. quiet. it does wake up again. *(No aiming: a dart hits the nearest patrol you can see, within 10.)*
+    *Task:* kill the CAM: the TERMINAL (T), CAMS OFF. Then: out the door on (+).
+11. **The hall** (`darts`).
+    > **DIALUP:** another RE-UP. DARTS this time.
+    >
+    > **DIALUP:** a DART puts the nearest patrol you can see to sleep. quiet. it does wake up again.
 
-   *Task:* take the DARTS from the RE-UP (R). Then: on through the next door (+).
-10. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
-    > **DIALUP:** a PATROL (P). they're bots. they've been walking that loop since '99. they're tired. they're not blind.
+    *Task:* take the DARTS from the RE-UP (R). Then: on through the next door (+).
+12. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
+    > **DIALUP:** a PATROL (P). bots. they've been walking that loop since '99. they're tired. they're not blind.
     >
-    > **DIALUP:** a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, you lose INT. **(REWRITTEN, Greg 2026-12-02: was "that's a grab")**
+    > **DIALUP:** a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, it costs you INT.
     >
-    > **DIALUP:** ways past: wait for its back. take it down from behind, like the guard. put it to sleep with a DART. or the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns.
+    > **DIALUP:** ways past: wait for its back. take it down from behind, like the guard. or put it to sleep with a DART.
     >
-    > **DIALUP:** two more in ACTIONS. by a corner or a doorway: PEEK. you lean out and look, without stepping out. by a wall: KNOCK. the patrols near come to look. pull one off its loop. **(NEW, Greg 2026-12-02: PEEK and KNOCK were never told. KNOCK is in the training's ACTIONS from here on)**
+    > **DIALUP:** or the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns. *(the duct comes up in a cubby beside the hall now, not in it)*
+    >
+    > **DIALUP:** and a new one: KNOCK. stand by a wall, or anything solid, and ACTIONS: KNOCK. the patrols near come to look. pull it off its loop, then go round. **(REWRITTEN, Greg 2026-12-02: KNOCK as a way past. The training holds it back till here. KNOCK works on anything solid now, not only walls)**
+    >
+    > **DIALUP:** see the £ in the corner? a LOOT CACHE. whatever's in it counts if you get out. worth a detour. **(NEW, Greg 2026-12-02)**
 
     *Task:* get past the PATROL to the door at the bottom.
-11. **The CAPTCHA door** (`captcha`).
+13. **The CAPTCHA door** (`captcha`).
     > **DIALUP:** locked. a CAPTCHA DOOR (?). stand next to it, ACTIONS, and pick the right glyph. pick wrong and your ALERT goes up.
     >
     > **DIALUP:** he never could remember a password. somebody wrote it on a STICKY NOTE (n), back in the loop room. tap it to read it.
 
-    *(Greg's note: if you tapped the note before you got here, the training remembers, and points you at the door.)*
+    *(If you tapped the note before you got here, the training remembers, and points you at the door.)*
 
     *Task:* open the CAPTCHA DOOR: the sticky note (n) has it.
-12. **The vault** (`payload`). Sign: **RULE 7: NO LEECHING.** "upload before you download."
-    > **DIALUP:** there. the file ($). in a real job, that's the PAYLOAD: what you came in for.
+14. **The vault** (`payload`). Sign: **RULE 7: NO LEECHING.** "upload before you download."
+    > **DIALUP:** there. the file ($). on a real job, that's the PAYLOAD: what you came in for.
     >
-    > **DIALUP:** the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in, more every few turns, and they're tougher and smarter than these old drones. so don't stick around. **(REWRITTEN: Greg's note)**
+    > **DIALUP:** the second you take it, an ALARM starts counting down, top right.
     >
-    > **DIALUP:** ...the rule he banned me for. upload before you download. we'll be uploading. **(NEW: pays off the ban, and points at the job)**
+    > **DIALUP:** on a real job, when it hits zero, SECURITY comes in. more every few turns, and smarter than these old drones. so don't stick around.
+
+    ~~**DIALUP:** ...the rule he banned me for. upload before you download. we'll be uploading.~~ *Dropped here (Greg,
+    2026-12-02: you don't upload in the demo). Maybe at THE BBS, where you do.*
 
     *Task:* take the file ($).
-13. **Out** (`out`).
+15. **Out** (`out`). **(REWRITTEN, Greg 2026-12-02: the trail gets an arrow, and "not today" comes with it)**
     > **DIALUP:** go. ...don't run. well. run a little.
     >
-    > **DIALUP:** see your trail (•)? that's the way you came in. a good sneaker leaves that way: follow it back to your door (⌂). out there, it pays best. more if nobody saw you and nothing tripped. **(REWRITTEN, Greg's note: the trail moved here, with the door)**
+    > **DIALUP:** see the dots (•)? your trail: the way you came in. *(points at it)*
+    >
+    > **DIALUP:** on a real job, a good sneaker follows it back out their own door (⌂). that pays best. more if nobody saw you and nothing tripped.
     >
     > **DIALUP:** door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands. it pays the same as the door.
     >
-    > **DIALUP:** the FIRE EXIT (◘)'s the quick way. out now, but it's loud. everybody hears it. but none of that matters right now. just go out the fire exit.
+    > **DIALUP:** today, skip all that. take the FIRE EXIT (◘): out now, but loud. everybody hears it.
 
-    *Task:* out the FIRE EXIT (◘). (Greg, 2026-12-01: the demo points there. Your door still ends it, if you went back up.)
+    *Task:* out the FIRE EXIT (◘). (Your door still ends it, if you went back up.)
 
-    **(REWRITTEN, Greg 2026-12-01: push the clean ways out.)** The bonuses are real (engine/snk_nodes.js): your door or
-    the ROOF 8 REP (the ROOF since v16.49, Greg: you still climb every floor and hold out for the hover), any other way 4; never seen +4, seen once or twice +2. The training has no ROOF; every corp's run does.
+    The bonuses are real (engine/snk_nodes.js): your door or the ROOF 8 REP, any other way 4; never seen +4, seen once
+    or twice +2. The training has no ROOF; every corp's run does.
 
 ---
 
@@ -436,6 +494,12 @@ road. ]** is always there, and it ends it. *When:* you've gone out the exit, bef
   > **DIALUP:** relax. you can still breach and tap all you want. but a runner who knows a little history, who can actually sneak? that's worth something.
 - **[ ok. let's get this show on the road. ]** *(ends it)*
   > **DIALUP:** right. the job: my patch, onto SYSOP's board. next run, his board's on your map: a ▼ next to a corp in sector 1. tap it and SNEAK. i'll call when you're in.
+
+  **NEW (Greg, 2026-12-02): played again later** (HOW TO PLAY > TRAINING, once the quest is past EPISODE 1), the job's
+  done or under way, so he says how to find a sneak instead:
+  > **DIALUP:** right. out on the NET, a ▼ next to a corp means it's got an OFFICEVERSE.
+  >
+  > **DIALUP:** tap the corp and pick SNEAK. i'll call when you're in.
 
 ---
 

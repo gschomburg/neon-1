@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.58']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.59']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -38,6 +38,9 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // rect: the target in cells, or null.
   // you, for the training's questions (Greg, 2026-12-01): your handle on your card's colors (engine/quests.js sceneYou)
   you: () => { const y = sceneYou(); return { name: y.name, fg: y.sty.fg, bg: y.sty.bg }; },
+  // the training played for DIALUP's quest (its EPISODE 1 step), not as practice after (Greg, 2026-12-02: its last line
+  // only names the next job then: sneakernet.js TUT_END)
+  onQuest: () => fortyStep() === 'ep1',
   callout: { layout: (p, rect) => p.mini ? tutMiniLayout(p, rect, []) : tutLayout(p, rect), draw: (holder, p, now, te) => drawTutPop(holder, p, now, te),
     times: p => tutTimes(p), exitMs: p => tutExitMs(p), skip: (p, now) => tutSkip(p, now) },
   // the game's menu (its NeoN+1, top left, and Esc: Greg, 2026-11-28): the game's own, over SNEAKERNET, with its settings

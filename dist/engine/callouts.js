@@ -5,7 +5,7 @@
 // up to 5 x 3) and name (Greg, 2026-11-23). Moved out of engine/tutorial.js (the second audit); the function names kept
 // their tut prefix. Loads before engine/tutorial.js.
 'use strict';
-NEON_FILES.push(['engine/callouts.js', 'v16.58']);
+NEON_FILES.push(['engine/callouts.js', 'v16.59']);
 
 // How a callout looks and moves (POPS's, the default; a callout's own col / face / name go over it)
 const CALLOUT = {
@@ -169,7 +169,8 @@ function tutMiniLayout(p, r, cells = []) {
   let below = r ? r.y + r.h + 1 : 6;
   const end = st.bench && st.bench.kb.up ? Math.floor((benchKbGeom().top - L.oy) / L.chh) - span : L.hc - span - 1;   // (the WORKBENCH keyboard is pixels, not cells: stay above it)
   if (r && p.near === 'below') for (let y = r.y + r.h + span; y < end; y++) if (!used(y - span, y + span, wCells)) { below = y; break; }
-  const row = r && p.near === 'below' ? below : r && p.near === 'right' ? r.y - 1 : 6;   // (right: a row above, clear of the item's description under it)
+  // (p.row: a row of its own. SNEAKERNET's DIALUP sits under the map, off its message line and info card: Greg, 2026-12-02)
+  const row = p.row != null ? p.row : r && p.near === 'below' ? below : r && p.near === 'right' ? r.y - 1 : 6;   // (right: a row above, clear of the item's description under it)
   const label = '> ' + p.act, cy = L.oy + (row + 0.5) * L.chh;
   const fx = r && p.near === 'right' ? L.ox + (r.x + r.w + 1) * L.cw : L.ox + 3 * k, px = fx + F.w + 10 * k, pw = g.measureText(label).width + 20 * k;
   return { mini: true, msgRow: row === 6, k, fs, label, rows: [], fx, fy: cy - F.h / 2, pill: { x: px, y: cy - ph / 2, w: pw, h: ph },

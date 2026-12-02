@@ -1,6 +1,6 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.58']);
+NEON_FILES.push(['engine/effects.js', 'v16.59']);
 
 // ---------------- Effects ----------------
 const parts = [];

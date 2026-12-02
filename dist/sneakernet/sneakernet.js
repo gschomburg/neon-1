@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.58']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.59']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -105,14 +105,25 @@ function shadowStep(f) {
 // ---------- F1: THE RING (by hand: round 2's map 1) ----------
 
 // ---------- THE TRAINING: its beats (docs/NEW_USER.md, "The training floors") ----------
-const TRAIN_KIT_LINE = 'DIALUP: "for the demo, take GHOST. it\'s built for sneaking."';
+// THE KIT PICK (Greg, 2026-12-02: as the game's trainings do it): the box comes up as it always looks, DIALUP's last
+// line over it (the line's `under`: boxDraw), then his "> pick GHOST" prompt; a wrong pick shakes, and he says why in
+// the prompt (tutNo), not in the box.
 const TRAIN_KITS = [['NK1', 'GHOST'], ['NK3', 'BRUTE']];
-function trainKitPopup(line) {
-  S.popup = { title: 'PICK A KIT', line, plain: true, opts: TRAIN_KITS.map(([k, name]) => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].passive];
+function trainKitBox() {
+  return { title: 'PICK A KIT', line: 'a starter kit, for the demo.', plain: true, kit: true, opts: TRAIN_KITS.map(([k, name]) => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].passive];
     return [name, p[0] + ' (passive): ' + p[4], () => {
-      if (k !== 'NK1') { trainKitPopup('DIALUP: "not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet."'); return deny('not that kit.'); }   // (deny after: it draws the new line)
+      if (k !== 'NK1') { S.popup = trainKitBox(); return tutNo('not that kit.', 'not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet.'); }   // (the box stays: a plain pick closed it)
       S.kit = k; S.kitPicked = true; S.passives = [c[7].passive]; setPassives();   // (the passive only: no gear yet)
       say('GHOST: ' + p[0] + '. tools come later.', C.rep); tutCheck(); draw(); }]; }) };
+}
+function trainKitPopup() { S.popup = trainKitBox(); }
+// A wrong move in the training (Greg, 2026-12-02: "not that kit" shakes; his word on it goes in his prompt, as POPS's
+// "ouch. not that one." does): the screen shakes, `short` on the message line, and DIALUP says `quip` in his prompt for a
+// moment. No prompt up: it all goes on the message line.
+function tutNo(short, quip) {
+  const p = CO.pop, now = performance.now();
+  if (quip && p && p.mini && taskOn()) { p.altFull = quip; p.altT = now; p.altUntil = now + Math.max(2200, quip.length * 55); if (GAME.sound) GAME.sound('talk'); return deny(short); }
+  return deny([short, quip ? 'DIALUP: "' + quip + '"' : ''].filter(Boolean).join(' '));
 }
 // ONE THING IN FOCUS (Greg, 2026-11-25): a beat's box is on the one thing that's next, unless two things each lead on.
 // Away from it: the thing. On it (or beside it, for a station): the ACTIONS button. Walk off and it moves back.
@@ -122,104 +133,147 @@ const useAt = (p, near = byIt) => near(p) ? [{ hit: 'use' }] : [p];
 // WHAT A LINE POINTS AT (Greg, 2026-12-02: arrows on lines that didn't need them, or on the wrong thing): a beat's lines
 // point at nothing, but its last, which points at its task (hl). at: { line index: f => [targets] } for one that should
 // (null: nothing). on: { line index: f => ... } runs as that line comes up (a GLIMPSE: tutGlimpse).
-const HUD_INT = () => [{ sx: SW - 9, sy: 2, w: 4 + S.intMax }], HUD_ALERT = () => [{ sx: 8, sy: 3, w: 6 + S.heatMax }];
+// THE COPY PASS (Greg, 2026-12-02: "it still feels clunky"): one idea a popup, short enough to see the room round it;
+// you try things as he tells you (walk, WAIT); the FLARE first in the dark room, then its cover one thing at a time.
+// (The words are in docs/NEW_USER_COPY.md too: change both together.)
+const HUD_INT = () => [{ sx: SW - 9, sy: 2, w: 4 + S.intMax }], HUD_ALERT = () => [{ sx: 8, sy: 3, w: 6 + S.heatMax }], MSG_ROW = () => [{ sx: 0, sy: 6, w: SW }];
+const guardAt = f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; };
+const patrolAt = f => { const p = f.pats.find(p => !p.guard && S.vis[p.y][p.x]); return p ? [[p.x, p.y]] : []; };
+// the trail's cell nearest you (the 'out' beat's arrow): the way you came in, as drawn (drawFrame's trail)
+const trailNear = f => { const tr = f.trail.slice(0, f.trailIn == null ? f.trail.length : f.trailIn).filter(([x, y]) => at(f, x, y) === '.' && (S.vis[y][x] || f.seen[y][x]) && !(x === S.x && y === S.y));
+  tr.sort((a, b) => Math.hypot(a[0] - S.x, (a[1] - S.y) * 2) - Math.hypot(b[0] - S.x, (b[1] - S.y) * 2)); return tr.slice(0, 1); };
 const TUT = [
   // the intro, then the kit pick (as POPS does it: one idea a popup; NEXT between them)
-  { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick a kit', done: () => S.kitPicked, hl: () => [], lines: [
+  { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick GHOST', done: () => S.kitPicked, hl: () => [{ hit: 'pop0' }], lines: [   // (hl: GHOST's row in the box)
     '...eeeee-kshhhh. there. connected.\n\nhold the line. it\'s 2400 baud. everything takes a second.',
     'this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.',
     // (Greg, 2026-12-02: DIALING IN has him say "not a menu. it's a place": you call him on it)
     { ask: [['didn\'t you just say it was a place?', 'it\'s a program that\'s a place. keep up.']] },
-    'the corps loved it. every one of them bought a copy and built their insides in it. then everybody stopped logging in, and nobody shut it off.\n\nthose copies are still running. still wired to everything.',
-    'that\'s SNEAKERNET. you dial into a corp\'s old OFFICEVERSE and walk in the back door. my back door. once it works again.',
-    { ask: [['you want me to walk in your back door?', '...it\'s a way in nobody else knows about. it\'s a hacker thing.\n\ngrow up.']] },
-    'this one\'s SYSOP\'s own copy: the free demo, EPISODE 1.\n\nnothing in here is real, so mess up all you like. get caught and you just go back a room.',
+    'the corps loved it. every one of them bought a copy and built their insides in it.',
+    'then everybody stopped logging in, and nobody shut it off. those copies are still running. still wired to everything.',
+    // (Greg, 2026-12-02: the back door joke's gone; the back door itself is the story: the patch)
+    'that\'s SNEAKERNET. you dial into a corp\'s old OFFICEVERSE and walk right in. through my back door, once it works again.',
+    'this one\'s SYSOP\'s own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like.',
     // your question (Greg, 2026-12-01; docs/NEW_USER_COPY.md): a pick closes it, and his answer is the next line (tutLines)
     { ask: [['if i die in OFFICEVERSE, do i die in real life?', 'what do you think this is, a movie? you get booted out, and you breach the corp the old-fashioned way.\n\nand they ban the account. i have to make you a new one.'],
       ['are they going to charge me when the trial runs out?', 'don\'t worry about it. once my patch is in, that\'s taken care of.'],
       ['this looks worse than i remember. can we install graphics mods?', 'no. it\'s 1994 in there. those polygons are load-bearing.']] },
     'save your questions till we\'re done. where was i?',
     'right. it\'s turn based, like the old games. nothing moves till you do. take your time. i always did.',
-    'pick one of these starter kits. they\'re decent.\n\nreal pros make their own: unlock skills and tools in your DECK, then build yourself a pro kit.',
+    // (the last line: the kit box comes up under it: tutLines)
+    'first, a kit. real pros build their own, from the skills and tools in their DECK.\n\nfor the demo, take GHOST. it\'s built for sneaking.',
   ] },
+  // (INT, Greg, 2026-12-01: what a real job costs you; the training never takes it. "a guard's grab" read wrong: they taser you)
   { id: 'start', floor: 0, when: () => true, lines: [
     'remember: in here you\'re NEW_USER. if they catch you, they ban the account. not you.',
-    // (INT, Greg, 2026-12-01: what a real job costs you; the training never takes it)
-    'in a real job you\'ve got INT, top right. a guard\'s grab takes one. so does a scuffle, or a SCANNER\'s beam. run out and the job\'s over.\n\nin here, they just send you back a room.',
-    'they added new controls in 1.4: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go.\n\nWASD and the arrow keys still work. every step you take is a turn.',
-    'WAIT lets a turn go by without moving: the WAIT button in your tray (·), or space.\n\nsometimes that\'s the best move there is.',
-    'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
-  ], at: { 1: HUD_INT, 3: () => [{ hit: 'wait' }] }, act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },
+    'on a real job you\'ve got INT, top right. a guard tasers you: that\'s one. a SCANNER\'s beam: one. run out and the job\'s over.',
+    'in here nobody tasers anybody. get caught and you just go back a room.',
+    'they added new controls in 1.4: a stick. press anywhere and it comes up under your finger. drag the way you want to go.',
+    'WASD and the arrow keys still work. every step you take is a turn.\n\ngo on. walk around a bit.',
+  ], at: { 1: HUD_INT }, act: 'take a few steps', hl: () => [], done: () => S.turn - S.tut.turn0 >= 3 },
+  // (Greg, 2026-12-02: you try it as he tells you: a few steps, then a WAIT or two)
+  { id: 'wait', floor: 0, when: () => true, lines: [
+    'good. you can stand still, too. WAIT lets a turn go by: the WAIT button (·) in your tray, or space.',
+  ], act: 'WAIT a couple of turns', hl: () => [{ hit: 'wait' }], done: () => (S.tut.waits || 0) >= 2 },
+  { id: 'sign', floor: 0, when: () => true, lines: [
+    'sometimes waiting\'s the best move there is.',
+    'you can tap anything to see what it is: walls, doors, bots, signs.',
+    'start with that sign on the wall (¶). SYSOP\'s rules. he loves it when people read the rules.',
+  ], act: 'tap the sign (¶) to read it', hl: () => [EP1.signA], done: () => S.tut.read },
   { id: 'supply1', floor: 0, when: () => true, lines: [
-    'SYSOP leaves supplies lying around. that R is a RE-UP.\n\nstand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
-  ], act: 'take the FLARE from the RE-UP (R): stand on it, ACTIONS', hl: () => useAt(EP1.supply1), done: f => f.stations.get(EP1.supply1 + '').used },
+    'SYSOP leaves supplies lying around. that R is a RE-UP.',
+    'stand on it and hit ACTIONS. ACTIONS does whatever can be done right where you are.',
+  ], at: { 0: () => [EP1.supply1] }, act: 'stand on the RE-UP (R), ACTIONS', hl: () => useAt(EP1.supply1, onIt), done: f => f.stations.get(EP1.supply1 + '').used },
   { id: 'toB', floor: 0, when: () => true, lines: [
-    'a FLARE. a TOOL is one use each, and it sits in your tray, down at the bottom.\n\nhang on to it. we\'ll use it in the next room.',
-  ], act: 'go through the door (+) to the next room', hl: () => [[9, 16]], done: () => inRect(EP1.B) },
+    'a FLARE. a TOOL is one use each. it sits in your tray, down at the bottom.',
+    'hang on to it. you\'ll want it in the next room.',
+  ], at: { 0: () => [{ hit: 'gflare' }] }, act: 'through the door (+) to the next room', hl: () => [[9, 16]], done: () => inRect(EP1.B) },
+  // (Greg, 2026-12-02: the FLARE at the start of the dark room, then the cover, one thing a popup, lit up)
   { id: 'dark', floor: 0, when: () => inRect(EP1.B), lines: [
-    'dark in here. good.\n\nin the dark you can\'t see as far. neither can they. the dark is on your side.',
-    'things to hide behind: a desk (▄) is HALF COVER. stand right next to it and it hides you from whoever\'s on the far side.',
-    'a plant (Y) is FULL COVER: step into it and only something right beside you can see you. a pillar (▪) blocks everything.\n\nstep into cover and the line up top tells you which kind.',
-  ], at: { 1: () => EP1.desks, 2: () => [EP1.plant, EP1.pillar] }, on: { 2: f => { for (const [x, y] of [EP1.plant, EP1.pillar]) f.seen[y][x] = true; } },
-  hl: () => [...EP1.desks, EP1.plant, EP1.pillar] },
-  { id: 'flare', floor: 0, when: () => inRect(EP1.B), lines: [
-    'can\'t see a thing past that door. you don\'t walk into a room blind. light it up.',
-    'a FLARE lights the whole floor for a few turns, right through the walls.\n\ntap it in your tray.',
-  ], at: { 0: () => [[19, 17]] }, act: 'use your FLARE (the tray)', hl: () => [{ hit: 'gflare' }], done: () => S.flare > 0 },
+    'dark in here. you can\'t see far in the dark. neither can they.\n\nthe dark is on your side.',
+    'but you don\'t walk a room blind. a FLARE lights the whole floor for a few turns, right through the walls.',
+  ], act: 'use your FLARE: tap it in the tray', hl: () => [{ hit: 'gflare' }], done: () => S.flare > 0 },
+  { id: 'cover', floor: 0, when: () => true, lines: [
+    'there. now: things to hide behind.',
+    'a desk (▄) is HALF COVER. stand right next to it and it hides you from whoever\'s on the other side.',
+    'a plant (Y) is FULL COVER. step into it, and only something right beside you can see you.',
+    'a pillar (▪) blocks everything. nothing sees through it.',
+    'step into cover and the line up top tells you which kind.',
+  ], at: { 1: () => EP1.desks, 2: () => [EP1.plant], 3: () => [EP1.pillar], 4: MSG_ROW } },
   { id: 'cam', floor: 0, when: () => S.vis[EP1.cam1[1]][EP1.cam1[0]], lines: [
-    'see that? a CAM (¢). the red is where it\'s looking. it sweeps back and forth.',
-    'two turns in its cone and it gets a good look. that\'s a box on your ALERT meter, up top. fill all three and the alarm trips.\n\nin the demo, that just sends you back.',
-    'your GHOST kit\'s passive, LOOP, buys you a turn: a CAM needs three looks, not two.\n\nkeep to the desks. wait for it to swing away. then move. lurk where it isn\'t looking.',
-  ], at: { 0: () => [EP1.cam1], 1: HUD_ALERT }, act: 'get past the CAM: out the door at the top, up the hall', hl: () => S.y >= 12 ? [EP1.doorCD] : [[27, 8]], done: f => inRect(EP1.D) || f.pats.some(p => p.guard && S.vis[p.y][p.x]) },
+    'and that\'s why you light a room. see that? a CAM (¢). the red is where it\'s looking. it sweeps back and forth.',
+    'two turns in its cone and it gets a good look. that\'s a box on your ALERT meter, up top.',
+    // (Greg, 2026-12-02: what a tripped alarm does: trip(), and the job's pay: engine/snk_nodes.js SNK_NODE.rep)
+    'fill all three and the ALARM trips. every bot on the floor comes for where you were, backup\'s on the clock, and the job pays less.',
+    'in here, it just sends you back a room.',
+    'your kit\'s passive, LOOP, buys you a turn: a CAM needs three looks, not two.',
+    'keep to the desks. wait for it to swing away, then move.',
+    // (Greg, 2026-12-02: PEEK here, where a door you can't see past first comes up; it's been on ACTIONS all along)
+    'and once the FLARE\'s out: stand in a doorway, ACTIONS: PEEK. you lean out and look, without stepping out.',
+  ], at: { 0: () => [EP1.cam1], 1: HUD_ALERT, 4: () => [{ hit: 'kit' }] }, act: 'get past the CAM: out the door at the top', hl: () => S.y >= 12 ? [EP1.doorCD] : [[27, 8]], done: () => S.fi === 0 && S.x >= 20 && S.y <= 11 },   // (past the CAM room: the hall up, or the guard post. Not "the GUARD's in sight": the FLARE shows him from the dark room)
   { id: 'guard', floor: 0, when: f => { const g = f.pats.find(p => p.guard); return g && S.vis[g.y][g.x]; }, lines: [
-    'a GUARD (G). guards stand at a post and look around.\n\nthis one hasn\'t looked around since \'99. the ones out there look around a lot more.',
-    'get behind it, then ACTIONS: TAKE DOWN (or just step into it). it\'s out for a while, and it clears your ALERT meter.\n\ncome at it from the front and it\'s a fight: it still goes down, but you lose INT. so, the back.',
-  ], at: { 0: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; } }, act: 'take the GUARD down from behind: ACTIONS', hl: f => { const g = f.pats.find(p => p.guard); return g ? [[g.x, g.y]] : []; }, done: f => f.pats.some(p => p.guard && p.ko > 0) },
+    'a GUARD (G). guards stand at a post and look around.',
+    'this one hasn\'t looked around since \'99. on a real job they look around a lot more.',
+    'get behind it, then ACTIONS: TAKE DOWN. or just step into it. it\'s out for a while, and your ALERT meter clears.',
+    'from the front it\'s a fight: it still goes down, but it costs you INT. so, the back.',
+  ], at: { 0: guardAt }, act: 'take the GUARD down from behind', hl: guardAt, done: f => f.pats.some(p => p.guard && p.ko > 0) },
   { id: 'toE', floor: 0, when: () => true, act: 'on down the hall to the next room', hl: () => S.x >= 19 ? [[19, 5]] : [[12, 5]], done: () => S.vis[EP1.chips[1]][EP1.chips[0]] },
   { id: 'chips', floor: 0, when: f => S.vis[EP1.chips[1]][EP1.chips[0]], lines: [
-    'a SKILL BOOK (S). he leaves them lying around.\n\nread one and you learn a PASSIVE: always on, for the rest of the run. you\'ll find these in the corps too.',
-    'this one\'s got two to pick from. ECHO: the floor\'s shape, and patrols near you through the walls. TAGGED: mark a bot and see it anywhere.\n\neither one helps downstairs.',
+    'a SKILL BOOK (S). he leaves them lying around.',
+    'read one and you learn a PASSIVE: always on, for the rest of the run. you\'ll find these in the corps too.',
+    'this one\'s got two. ECHO: the floor\'s shape, and patrols near you, through the walls. TAGGED: mark a bot and see it anywhere.\n\neither one helps downstairs.',
     'tap your kit\'s name, top left, any time. it lists your passives and your tools.',
-  ], at: { 0: () => [EP1.chips], 2: () => [{ hit: 'kit' }] }, act: 'pick a passive from the SKILL BOOK (S)', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
+  ], at: { 0: () => [EP1.chips], 3: () => [{ hit: 'kit' }] }, act: 'read the SKILL BOOK (S): pick a passive', hl: () => useAt(EP1.chips), done: f => f.stations.get(EP1.chips + '').used },
   { id: 'stairs', floor: 0, when: () => true, lines: [
-    'files are downstairs. they always are.\n\nstairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.',
+    'files are downstairs. they always are.',
+    'stairs (▼): stand on them, then ACTIONS: DOWN. you come back up the same way.',
   ], act: 'go down the stairs (▼)', hl: () => useAt(EP1.stairs, onIt), done: () => S.fi === 1 },
+  // (Greg, 2026-12-02: the TERMINAL's line was too long to see the room round it: two)
   { id: 'hack', floor: 1, when: () => true, lines: [
     'rule five\'s my favorite.\n\n...you\'ll notice there\'s no rule five on the wall.',
-    'that CAM\'s watching the way out. we could try to sneak past it.\n\nbut let\'s use that TERMINAL and turn it off instead.',
-    'a TERMINAL (T). stand next to one, hit ACTIONS, and pick a command. each terminal is good for one command, then it locks you out.\n\nget to it behind the shelves and the desks, where the CAM can\'t see you.',
-  ], at: { 1: () => [EP1.cam2] }, on: { 2: f => tutGlimpse(f, EP1.term) }, act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => useAt(EP1.term), done: f => camAt(f, EP1.cam2).off > 0 },
+    'see that CAM? it\'s watching the way out. we could sneak past it.\n\nor we turn it off.',
+    'a TERMINAL (T), over there. stand next to one, hit ACTIONS, and pick a command.',
+    'each one\'s good for one command, then it locks you out. pick CAMS OFF.',
+    'get to it behind the shelves and the desks, where the CAM can\'t see you.',
+  ], at: { 1: () => [EP1.cam2], 2: () => [EP1.term], 3: () => [EP1.term] }, on: { 2: f => tutGlimpse(f, EP1.term) }, act: 'kill the CAM: the TERMINAL (T), CAMS OFF', hl: () => useAt(EP1.term), done: f => camAt(f, EP1.cam2).off > 0 },
   { id: 'toHall', floor: 1, when: () => true, act: 'out the door on (+)', hl: () => [EP1.doorL], done: () => S.vis[EP1.supply2[1]][EP1.supply2[0]] },
   { id: 'darts', floor: 1, when: f => S.vis[EP1.supply2[1]][EP1.supply2[0]], lines: [
-    'another RE-UP. DARTS this time.\n\na dart puts the nearest patrol you can see to sleep. quiet. it does wake up again.',
-  ], act: 'take the DARTS from the RE-UP (R)', hl: () => useAt(EP1.supply2), done: f => f.stations.get(EP1.supply2 + '').used },
+    'another RE-UP. DARTS this time.',
+    'a DART puts the nearest patrol you can see to sleep. quiet. it does wake up again.',
+  ], at: { 0: () => [EP1.supply2] }, act: 'take the DARTS from the RE-UP (R)', hl: () => useAt(EP1.supply2), done: f => f.stations.get(EP1.supply2 + '').used },
   { id: 'toLoop', floor: 1, when: () => true, act: 'on through the next door (+)', hl: () => [[21, 3]], done: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]) },
   { id: 'patrol', floor: 1, when: f => f.pats.some(p => !p.guard && S.vis[p.y][p.x]), lines: [
-    'a PATROL (P). they\'re bots. they\'ve been walking that loop since \'99.\n\nthey\'re tired. they\'re not blind.',
-    'a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, you lose INT.',
-    'ways past: wait for its back. take it down from behind, like the guard. put it to sleep with a DART.\n\nor the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns.',
-    // (Greg, 2026-12-02: never mentioned before)
-    'two more in ACTIONS. by a corner or a doorway: PEEK. you lean out and look, without stepping out.\n\nby a wall: KNOCK. the patrols near come to look. pull one off its loop.',
-  ], at: { 0: f => { const p = f.pats.find(p => !p.guard && S.vis[p.y][p.x]); return p ? [[p.x, p.y]] : []; } }, act: 'get past the PATROL to the door at the bottom', hl: f => S.inDuct ? [] : [[28, 13], EP1.vent, ...(S.gear.some(g => g.key === 'darts' && g.n > 0) && f.pats.some(p => !p.guard && !(p.ko > 0) && S.vis[p.y][p.x]) ? [{ hit: 'gdarts' }] : [])], done: () => S.y >= 14 },
+    'a PATROL (P). bots. they\'ve been walking that loop since \'99.\n\nthey\'re tired. they\'re not blind.',
+    'a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, it costs you INT.',
+    'ways past: wait for its back. take it down from behind, like the guard. or put it to sleep with a DART.',
+    'or the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns.',
+    // (Greg, 2026-12-02: KNOCK comes in here, as a way round a patrol; the training holds it back till now: actions())
+    'and a new one: KNOCK. stand by a wall, or anything solid, and ACTIONS: KNOCK. the patrols near come to look. pull it off its loop, then go round.',
+    // (Greg, 2026-12-02: the LOOT CACHE was never pointed out)
+    'see the £ in the corner? a LOOT CACHE. whatever\'s in it counts if you get out. worth a detour.',
+  ], at: { 0: patrolAt, 2: () => [{ hit: 'gdarts' }], 3: () => [EP1.vent], 5: () => [EP1.loot] }, act: 'get past the PATROL to the door at the bottom', hl: f => S.inDuct ? [] : [[28, 13], EP1.vent, ...(S.gear.some(g => g.key === 'darts' && g.n > 0) && f.pats.some(p => !p.guard && !(p.ko > 0) && S.vis[p.y][p.x]) ? [{ hit: 'gdarts' }] : [])], done: () => S.y >= 14 },
   { id: 'captcha', floor: 1, when: () => S.vis[EP1.captcha[1]][EP1.captcha[0]], lines: [
-    'locked. a CAPTCHA DOOR (?). stand next to it, ACTIONS, and pick the right glyph.\n\npick wrong and your ALERT goes up.',
-    'he never could remember a password. somebody wrote it on a STICKY NOTE (n), back in the loop room.\n\ntap it to read it.',
-  ], act: 'open the CAPTCHA DOOR: the sticky note (n) has it', hl: () => S.tut.note ? useAt(EP1.captcha) : [EP1.note], done: f => !f.captcha.get(EP1.captcha + '').locked },   // (S.tut.note: you've read it, before this beat too: tutCheck)
+    'locked. a CAPTCHA DOOR (?). stand next to it, ACTIONS, and pick the right glyph. pick wrong and your ALERT goes up.',
+    'he never could remember a password. somebody wrote it on a STICKY NOTE (n), back in the loop room. tap it to read it.',
+  ], at: { 0: () => [EP1.captcha] }, act: 'open the CAPTCHA DOOR: the sticky note (n) has it', hl: () => S.tut.note ? useAt(EP1.captcha) : [EP1.note], done: f => !f.captcha.get(EP1.captcha + '').locked },   // (S.tut.note: you've read it, before this beat too: tutCheck)
+  // (Greg, 2026-12-02: "the rule he banned me for" is gone from here: you don't upload in the demo)
   { id: 'payload', floor: 1, when: f => f.payload && S.vis[f.payload.y][f.payload.x], lines: [
-    'there. the file ($). in a real job, that\'s the PAYLOAD: what you came in for.',
-    'the second you take it, an ALARM starts counting down, top right. in a real job, when it runs out, SECURITY comes in, more every few turns, and they\'re tougher and smarter than these old drones.\n\nso don\'t stick around.',
-    '...the rule he banned me for. upload before you download.\n\nwe\'ll be uploading.',
-  ], act: 'take the file ($)', hl: () => [EP1.payload], done: () => S.have },
+    'there. the file ($). on a real job, that\'s the PAYLOAD: what you came in for.',
+    'the second you take it, an ALARM starts counting down, top right.',
+    'on a real job, when it hits zero, SECURITY comes in. more every few turns, and smarter than these old drones.\n\nso don\'t stick around.',
+  ], at: { 0: () => [EP1.payload] }, act: 'take the file ($)', hl: () => [EP1.payload], done: () => S.have },
+  // (Greg, 2026-12-02: the trail gets an arrow, and he says up front it's not the way out today)
   { id: 'out', floor: null, when: () => true, lines: [
     'go. ...don\'t run. well. run a little.',
+    'see the dots (•)? your trail: the way you came in.',
     // (Greg, 2026-12-01: push the clean ways out; the bonuses are engine/snk_nodes.js SNK_NODE.rep)
-    'see your trail (•)? that\'s the way you came in. a good sneaker leaves that way: follow it back to your door (⌂).\n\nout there, it pays best. more if nobody saw you and nothing tripped.',
+    'on a real job, a good sneaker follows it back out their own door (⌂). that pays best. more if nobody saw you and nothing tripped.',
     'door too hot? go up. every corp has a ROOF. call the hover and hold out till it lands. it pays the same as the door.',
-    'the FIRE EXIT (◘)\'s the quick way. out now, but it\'s loud. everybody hears it.\n\nbut none of that matters right now. just go out the fire exit.',
-  ], act: 'out the FIRE EXIT (◘)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire] : [[5, 21]], done: () => S.over },   // (Greg, 2026-12-01: the demo points at the fire exit; your door still ends it, if you went back up)
+    'today, skip all that. take the FIRE EXIT (◘): out now, but loud. everybody hears it.',
+  ], at: { 1: trailNear }, act: 'out the FIRE EXIT (◘)', hl: () => onIt(EP1.fire) || (S.fi === 0 && onIt([5, 21])) ? [{ hit: 'use' }] : S.fi === 1 ? [EP1.fire] : [[5, 21]], done: () => S.over },   // (Greg, 2026-12-01: the demo points at the fire exit; your door still ends it, if you went back up)
 ];
 // the training's locks (Greg, 2026-11-25): a door shut till a beat's done ([door, floor, the beat])
-const TUT_LOCKS = [[[9, 16], 0, 'supply1'], [[19, 17], 0, 'flare'], [[19, 5], 0, 'guard'], [EP1.doorL, 1, 'hack'], [[21, 3], 1, 'darts']];
+const TUT_LOCKS = [[[9, 16], 0, 'supply1'], [[19, 17], 0, 'cover'], [[19, 5], 0, 'guard'], [EP1.doorL, 1, 'hack'], [[21, 3], 1, 'darts']];
 const tutDone = id => S.tut && S.tut.done.has(id);
 const tutLocked = (f, x, y) => !!S.tut && TUT_LOCKS.some(([[dx, dy], fl, id]) => dx === x && dy === y && S.floors[fl] === f && !tutDone(id));
 const tutBeat = () => S.tut && TUT[S.tut.i];
@@ -229,7 +283,7 @@ const tutBeat = () => S.tut && TUT[S.tut.i];
 // (CLOSE is a wrong move: popClose).
 function tutLines(b, i) {
   const last = i === b.lines.length - 1, l = b.lines[i];
-  const next = () => { if (!last) { tutLines(b, i + 1); return draw(); } if (b.kit) trainKitPopup(TRAIN_KIT_LINE); tutCheck(); draw(); };
+  const next = () => { if (!last) { tutLines(b, i + 1); return draw(); } if (b.kit) trainKitPopup(); tutCheck(); draw(); };
   if (l && l.ask) {
     const you = GAME.you ? GAME.you() : { name: 'YOU' };
     S.popup = { title: you.name, titleFg: you.fg, titleBg: you.bg, line: '', plain: true, ask: true,
@@ -238,7 +292,8 @@ function tutLines(b, i) {
   }
   const at = b.at && b.at[i] !== undefined ? b.at[i] : last ? b.hl : null;
   if (b.on && b.on[i]) b.on[i](F());
-  S.popup = { title: 'DIALUP', line: l, plain: true, at, opts: [[last ? 'OK' : 'NEXT', '', next]] };
+  // (beat: a GLIMPSE stays lit through the beat's lines. under: the kit pick's last line, over the box it's about)
+  S.popup = { title: 'DIALUP', line: l, plain: true, at, beat: b.id, under: last && b.kit ? trainKitBox() : null, opts: [[last ? 'OK' : 'NEXT', '', next]] };
   if (S.glimpse && !S.glimpse.pop) S.glimpse.pop = S.popup;   // (lit while this line's up: glimpseDraw)
 }
 // A GLIMPSE (Greg, 2026-12-02: F2 talks about a TERMINAL you can't see yet): the room round a thing, lit while
@@ -255,7 +310,7 @@ function tutGlimpse(f, [tx, ty]) {
 function glimpseDraw(now) {
   const G0 = S.glimpse; if (!G0) return false;
   if (S.vis !== G0.lit) { S.glimpse = null; return false; }   // (a turn's look() took over)
-  if (S.popup === G0.pop) return false;
+  if (S.popup === G0.pop || (G0.pop && G0.pop.beat && isLine(S.popup) && S.popup.beat === G0.pop.beat)) return false;   // (the rest of its beat's lines too)
   if (!G0.out) G0.out = now;
   const k = Math.min(1, (now - G0.out) / GLIMPSE_FADE);
   if (k >= 1) { S.vis = G0.keep; S.glimpse = null; return true; }
@@ -281,7 +336,9 @@ const TUT_END = [
   ['i was having fun breaching corps the old way.', () => ['the old way. listen to you. click click tap. loot boxes. exotic skins out of a slot machine.',
     'you know what i did for DOOMSDAY II? stood in line at midnight. in the rain. went home and sat in the download queue till sunrise.\n\n2400 baud. the progress bar went backwards twice. i loved every minute of it.',
     'relax. you can still breach and tap all you want.\n\nbut a runner who knows a little history, who can actually sneak? that\'s worth something.']],
-  ['ok. let\'s get this show on the road.', () => ["right. the job: my patch, onto SYSOP's board.", "next run, his board's on your map: a ▼ next to a corp in sector 1. tap it and SNEAK. i'll call when you're in."], true],
+  // (Greg, 2026-12-02: the next job is only for the quest's run; played again from HOW TO PLAY, how to find a sneak)
+  ['ok. let\'s get this show on the road.', () => GAME.onQuest && !GAME.onQuest() ? ['right. out on the NET, a ▼ next to a corp means it\'s got an OFFICEVERSE.', 'tap the corp and pick SNEAK. i\'ll call when you\'re in.']
+    : ["right. the job: my patch, onto SYSOP's board.", "next run, his board's on your map: a ▼ next to a corp in sector 1. tap it and SNEAK. i'll call when you're in."], true],
 ];
 function tutEnd(done) {
   const you = GAME.you ? GAME.you() : { name: 'YOU' }, asked = S.tut.endAsked = S.tut.endAsked || new Set();
@@ -299,32 +356,42 @@ function tutCheck() {
     const b = tutBeat(); if (!b) return;
     if (!S.tut.said) {
       if (S.popup || S.form || !(b.floor == null || b.floor === S.fi) || !b.when(f)) return;
-      S.tut.said = true; S.cp = { fi: S.fi, x: S.x, y: S.y };
+      S.tut.said = true; S.cp = { fi: S.fi, x: S.x, y: S.y }; S.tut.turn0 = S.turn; S.tut.waits = 0;   // (turn0, waits: the walk and WAIT beats count from here)
       if (b.lines) { tutLines(b, 0); return; }
-      if (b.kit) { trainKitPopup(TRAIN_KIT_LINE); return; }
+      if (b.kit) { trainKitPopup(); return; }
     }
-    if (b.kit && !b.done(f) && !S.popup) { trainKitPopup('DIALUP: "pick one. we haven\'t got all night."'); return; }   // (closed without a pick: again)
+    if (b.kit && !b.done(f) && !S.popup) { trainKitPopup(); return; }   // (closed without a pick: again)
     if (S.popup && (S.popup.title === 'DIALUP' || S.popup.ask)) return;   // (still on its popup, or your question)
     if (b.done && !b.done(f)) return;                   // (its task isn't done yet)
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
   }
 }
-// the task: DIALUP's small callout on the message line, blocking nothing (coDraw)
-const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && !S.popup && !S.form && b.done && !b.done(F())); };
-// the boxes (Greg, 2026-11-25: a border round the thing, not an arrow): the beat in hand's cells you've seen, a screen
-// rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in hits, so draw() calls this after the tray)
-// (Greg, 2026-11-25: they breathe, as the game's trainings pulse what they point at: the box grows a little and fades
-// up and down, about every 1.6s. tutPulse keeps draw() going while one's up)
-const tutPulse = () => !!(S && S.tut && !S.over && S.tut.said && tutBeat() && tutBeat().hl && !S.popup);
-function tutBoxes(f) {
-  const b = tutBeat(); if (!b || !S.tut.said || !b.hl || (b.floor != null && b.floor !== S.fi)) return;
-  const k = GAME.FX.breathe(performance.now()), pad = 1 + k * L.cw * 0.35;   // (0..1: out and bright, in and faint: the game's BREATHE, engine/fx.js)
-  const box1 = (x, y, w, h) => { g.strokeStyle = rgba(C.money, 0.35 + 0.65 * k); g.lineWidth = 2; g.strokeRect(L.ox + x * L.cw + 1 - pad, L.oy + y * L.ch + 1 - pad, w * L.cw - 2 + pad * 2, h * L.ch - 2 + pad * 2); };
-  for (const t of isLine(S.popup) ? (S.popup.at ? S.popup.at(f) || [] : []) : b.hl(f)) {   // (a line's up: what it points at)
-    if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) box1(x, MAP_Y + y, 1, 1); }
-    else if (t.hit) { const h = hits.find(h => h.id === t.hit); if (h) box1(h.x, h.y, h.w, h.h); }
-    else box1(t.sx, t.sy, t.w, 1);
+// the task: DIALUP's small callout under the map, blocking nothing (coDraw). The kit pick's box doesn't stop it: it's
+// what the task is about.
+const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && (!S.popup || S.popup.kit) && !S.form && b.done && !b.done(F())); };
+// WHAT HE POINTS AT PULSES (Greg, 2026-12-02: as the game's trainings do it, engine/callouts.js buildTutorial: the
+// thing itself grows and shrinks, in place of the old box round it). The beat in hand's targets: a map cell you've
+// seen, a screen rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in the last frame's hits). drawFrame
+// works them out first (PULSE), and put() draws whatever falls in one scaled round its middle.
+// (The sizes: engine/callouts.js pulses a tile 0.045 and a pulse target 0.09; a map cell is small, so more.)
+const PULSE_MS = 1100, PULSE_ONE = 0.12, PULSE_WIDE = 0.05;
+let PULSE = [];
+function tutTargets(f) {
+  const b = tutBeat(); if (!b || !S.tut.said || S.over || helpOpen || (b.floor != null && b.floor !== S.fi)) return [];
+  if (isLine(S.popup)) return S.popup.at ? S.popup.at(f) || [] : [];
+  return (!S.popup || S.popup.kit) && b.hl && taskOn() ? b.hl(f) : [];   // (the kit pick: its box is the task)
+}
+function tutPulseRects(f, lastHits, now) {
+  if (!S || !S.tut) return [];
+  const out = [];
+  for (const t of tutTargets(f)) {
+    if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) out.push({ x, y: MAP_Y + y, w: 1, h: 1 }); }
+    else if (t.hit) { const h = lastHits.find(h => h.id === t.hit); if (h) out.push({ x: h.x, y: h.y, w: h.w, h: h.h || 1 }); }
+    else if (t.sx != null) out.push({ x: t.sx, y: t.sy, w: t.w, h: 1 });
   }
+  const u = 1 - Math.cos(now / PULSE_MS * Math.PI * 2);
+  for (const r of out) r.s = 1 + (r.w * r.h === 1 ? PULSE_ONE : PULSE_WIDE) * u;
+  return out;
 }
 // caught in training (a patrol's grab, a full ALERT): back to where the last beat started. Nothing's lost.
 function trainingCaught(why) {
@@ -403,7 +470,16 @@ function stepTile(f) {
 // info line up top, nobody saw it). No turn. S.info too: the training's CAPTCHA beat counts it read (tutCheck).
 function readNote(f, x, y) {
   S.info = infoAt(f, x, y); tutCheck();
-  if (S.vis[y][x] && !S.popup) S.popup = { title: 'A STICKY NOTE', line: S.info.text, plain: true, opts: [] };
+  if (S.vis[y][x] && !S.popup) S.popup = { title: 'A STICKY NOTE', line: S.info.text, plain: true, read: true, opts: [] };
+  draw();
+}
+// A SIGN, read (a tap): SYSOP's rule in a small box (Greg, 2026-12-02: on the info line, under DIALUP's prompt, nobody saw
+// it). No turn. The training's sign beat counts RULE 1 read (S.tut.read).
+function readSign(f, x, y) {
+  const sg = f.signs.get(x + ',' + y);
+  S.info = infoAt(f, x, y);
+  if (S.tut && S.fi === 0 && x === EP1.signA[0] && y === EP1.signA[1]) S.tut.read = true;
+  if (!S.popup) S.popup = { title: sg[0], line: sg[1], plain: true, read: true, opts: [] };
   draw();
 }
 function tryCaptcha(f, k) {
@@ -1080,6 +1156,10 @@ function crowdStep(f) {
 // ---------- batch G: KNOCK, locks, boxes ----------
 // KNOCK (batch G1): on a wall; the patrols and guards within its range (rows count double) go to look where it came
 // from: (x, y), your cell, or the floor beside a wall LONG ARM knocked on. A turn.
+// what you can KNOCK on (Greg, 2026-12-02: a wall, and anything solid: racks, a pillar, shelves, a desk...). Not glass,
+// a door, or the roof's edge.
+const KNOCK_ON = new Set(['#', 'r', 'p', 'u', 'm', 'q', 'h', 'd', '=', 'j', '[', ']', 'x', 'w', 'V', 'C', 'T', '7', 'Z', 'J']);
+const knockable = c => KNOCK_ON.has(c);
 const KNOCK_RANGE = 8;   // (as the cones measure: across, rows count double. LOUD KNOCK: 14, a NOISE's)
 function knock(f, x, y) {
   const range = pass('NPP') ? pass('NPP').range : KNOCK_RANGE; let n = 0;
@@ -1218,6 +1298,7 @@ function act(dx, dy) {
   if (dx || dy) S.info = null;   // (a step drops what you'd tapped: Greg, 2026-11-24)
   if (S.aim) { const a = S.aim; S.aim = null; if (dx || dy) return a === 'PEEK' ? peek(dx, dy) : a === 'HOLO' ? throwHolo(dx, dy) : a === 'GRAPPLE' ? grapple(dx, dy) : a === 'DRILL' ? drill(dx, dy) : throwNoise(dx, dy); say('no ' + a + '.', C.mid); return draw(); }   // (the way you pick: a PEEK, or where the NOISE goes)
   if (dx || dy) { S.peek = null; S.lastDir = [dx, dy]; }   // (a step ends a PEEK; a WAIT keeps looking. lastDir: where a FLEA heads)
+  else if (S.tut) S.tut.waits = (S.tut.waits || 0) + 1;   // (the training's WAIT beat counts them)
   const f = F();
   S.boxMoved = false;   // (BOX WALK: set again below if you carry it this step)
   if (dx || dy) {
@@ -1227,7 +1308,7 @@ function act(dx, dy) {
     else if (c === 'o') { S.x = nx; S.y = ny; fellNow(); S.over = { win: false, head: 'F E L L', lines: ['you stepped off the edge of the roof.', 'a long way down. turns: ' + S.turn] }; return draw(); }   // (THE ROOF's open edge: Greg, 2026-11-24)
     else if (pass('NPE') && sabotageTargets(f).some(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm && f.arm.x === nx && f.arm.y === ny)) return wreck(f, sabotageTargets(f).find(a => a.cam ? a.cam.x === nx && a.cam.y === ny : a.arm));   // (SABOTEUR: step into it. Not a PRESSURE TILE: stepping on one sets it off; WRECK it from beside it)
     else if (!T[c].walk) { say(c === 'p' ? 'a pillar.' : c === 'x' ? 'a crate.' : 'a wall.', C.mid); SND.play('bump'); return draw(); }
-    else if (c === '+' && tutLocked(f, nx, ny)) return deny('locked. DIALUP: "not yet."');   // (a training lock: TUT_LOCKS)
+    else if (c === '+' && tutLocked(f, nx, ny)) return tutNo('locked.', 'not yet.');   // (a training lock: TUT_LOCKS)
     else if (c === '+' && !doorOpen(f, nx, ny) && lockAt(f, nx, ny)) { const l = lockAt(f, nx, ny); if (l.room.has(S.x + ',' + S.y)) { unlock(f, nx, ny); say('it opens from this side.', C.text); tick(); look(); return draw(); } say('locked.' + (pass('NPT') ? ' ACTIONS: PICK LOCK.' : ' a LOCKPICK would do it.'), C.money); SND.play('locked'); return draw(); }   // (batch G3: from inside, it opens)
     else if (c === '+' && !doorOpen(f, nx, ny) && captchaAt(f, nx, ny)) { say('locked: a CAPTCHA. ACTIONS: try it.', C.money); SND.play('locked'); return draw(); }   // (no turn: you just found it's locked)
     else if (c === '+' && !doorOpen(f, nx, ny)) { (f.open = f.open || new Set()).add(nx + ',' + ny); say('you open the door.', C.text); tick(); look(); return draw(); }   // (opening it is your turn)
@@ -1430,7 +1511,7 @@ function use() {
     if (!(S.hover > 0)) return callHover(f);
     say('the hover\'s coming: ' + S.hover + ' turns. hold out.', C.money); return draw();
   }
-  if (c === '>' && S.tut && !tutDone('chips')) return deny('DIALUP: "the skill book first."');   // (the training: the stairs wait for the SKILL BOOK)
+  if (c === '>' && S.tut && !tutDone('chips')) return tutNo('not yet.', 'the skill book first.');   // (the training: the stairs wait for the SKILL BOOK)
   if (c === '>') { S.fi++; S.floorT = performance.now(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === '<') { S.fi--; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'E') return leaveBy('door', S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
@@ -1478,7 +1559,7 @@ function actions() {
   // ROOT (Greg, 2026-11-26, as the machines): on or by a belt, run it the other way (that belt; a turn; any number of times)
   if (pass('NP2') && !S.inDuct && f.beltAt) { const b = [[0, 0], ...D4].map(([i, j]) => f.beltAt.get((S.x + i) + ',' + (S.y + j))).find(Boolean); if (b) out.push(['REVERSE BELT', 'ROOT: this belt runs the other way', () => reverseBelt(f, b.b), 'REVERSE']); }
   // KNOCK (batch G1): beside a wall, anyone (the training: once DIALUP's told you, at the patrol); the patrols near come to look (LOUD KNOCK: farther)
-  if ((!S.training || tutDone('toLoop')) && D4.some(([i, j]) => at(f, S.x + i, S.y + j) === '#')) out.push(['KNOCK', 'on the wall: the patrols near come to look', () => knock(f, S.x, S.y), 'KNOCK']);
+  if ((!S.training || tutDone('toLoop')) && D4.some(([i, j]) => knockable(at(f, S.x + i, S.y + j)))) out.push(['KNOCK', 'on it: the patrols near come to look', () => knock(f, S.x, S.y), 'KNOCK']);
   // LOCKPICK (batch G3): a locked door or a CAPTCHA DOOR beside you, 3 turns
   if (pass('NPT')) for (const [i, j] of D4) { const x = S.x + i, y = S.y + j; if (at(f, x, y) === '+' && !doorOpen(f, x, y) && (lockAt(f, x, y) || captchaAt(f, x, y))) out.push(['PICK LOCK', pass('NPT').turns + ' turns: it opens', () => pickLock(f, x, y), 'PICK']); }
   for (const [dx, dy] of S.peekDirs || []) out.push(['PEEK ' + ARROW(dx, dy), 'lean out and look, without stepping out', () => peek(dx, dy), 'PEEK ' + ARROW(dx, dy)]);
@@ -1759,7 +1840,13 @@ function put(x, y, s, col = C.text, bold = false, bg = null) {
   [...s].forEach((c, i) => {
     const px = L.ox + (x + i) * L.cw, py = L.oy + y * L.ch;
     if (bg) { g.fillStyle = bg; g.fillRect(px, py, L.cw + 0.5, L.ch + 0.5); }
-    if (c !== ' ') { g.fillStyle = col; g.fillText(c, px + L.cw / 2, py + L.ch / 2 + L.fs * 0.06); }
+    if (c === ' ') return;
+    g.fillStyle = col;
+    // (in what DIALUP points at, PULSE: drawn scaled round the target's middle, so the whole thing grows together)
+    const cx = Math.round(x + i), cy = Math.round(y), r = PULSE.length ? PULSE.find(r => cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h) : null;
+    if (!r) return g.fillText(c, px + L.cw / 2, py + L.ch / 2 + L.fs * 0.06);
+    const mx = L.ox + (r.x + r.w / 2) * L.cw, my = L.oy + (r.y + r.h / 2) * L.ch;
+    g.save(); g.translate(mx, my); g.scale(r.s, r.s); g.fillText(c, px + L.cw / 2 - mx, py + L.ch / 2 + L.fs * 0.06 - my); g.restore();
   });
 }
 const putR = (y, s, col, bold) => put(SW - [...s].length, y, s, col, bold);
@@ -1824,7 +1911,8 @@ function draw() {
 function drawFrame() {
   devSync();
   const now = performance.now();
-  hits = [];
+  const lastHits = hits; hits = [];
+  PULSE = S.tut ? tutPulseRects(F(), lastHits, now) : [];   // (what DIALUP points at: put() draws it pulsing)
   g.fillStyle = C.bg; g.fillRect(0, 0, innerWidth, innerHeight);
   // (DENY: the whole screen shakes side to side, dying away over SHAKE_MS)
   const shk = now - shakeT < SHAKE_MS && !(GAME.reduced && GAME.reduced()) ? Math.sin((now - shakeT) / 22) * (1 - (now - shakeT) / SHAKE_MS) * L.cw * SHAKE_CELLS : 0;   // (the same as the game's 'no' shake, engine/render.js: change both together)
@@ -1858,7 +1946,7 @@ function drawFrame() {
     // LONG ARM + SABOTEUR (batch E9): a CAM, the SCANNER or a found PRESSURE TILE you can see, from anywhere: WRECK it
     if (pass('NPG') && pass('NPE') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) { const t = wreckAt(f, inf.x, inf.y); if (t) btn(SW - 10, 5, '[ WRECK  ]', 'wreck', () => { S.info = null; wreck(f, t); }, C.accent); }
     // LONG ARM (batch E9): KNOCK on a wall you can see, from anywhere: the patrols near it come to look there
-    if (pass('NPG') && S.vis[inf.y][inf.x] && at(f, inf.x, inf.y) === '#' && !S.inDuct && !S.over && !S.training) { const n = D4.map(([i, j]) => [inf.x + i, inf.y + j]).find(([x, y]) => T[at(f, x, y)].walk && S.vis[y][x]); if (n) btn(SW - 10, 5, '[ KNOCK  ]', 'knock', () => { S.info = null; knock(f, n[0], n[1]); }, C.money); }
+    if (pass('NPG') && S.vis[inf.y][inf.x] && knockable(at(f, inf.x, inf.y)) && !S.inDuct && !S.over && !S.training) { const n = D4.map(([i, j]) => [inf.x + i, inf.y + j]).find(([x, y]) => T[at(f, x, y)].walk && S.vis[y][x]); if (n) btn(SW - 10, 5, '[ KNOCK  ]', 'knock', () => { S.info = null; knock(f, n[0], n[1]); }, C.money); }
     // LONG ARM: a LOOT CACHE or the payload you can see (through a friendly CAM too), from anywhere: GRAB it
     if (pass('NPG') && S.vis[inf.y][inf.x] && !S.inDuct && !S.over) {
       if (st && st.kind === 'L' && !st.used) btn(SW - 10, 5, '[  GRAB  ]', 'grab', () => { S.info = null; openStation(f, k, st); }, C.money);
@@ -1987,7 +2075,9 @@ function drawFrame() {
     // FOUR ACROSS (Greg, 2026-11-24): [WAIT] [ACTIONS] [GEAR 1] [GEAR 2], boxes 9 wide, rows 33-36. On a touch screen
     // ACTIONS (when it would do its one thing) and the gear take two taps: the first picks it (lit), the second does it
     // (armTap). WAIT is one tap. The how-to line goes above them.
-    btn(3, 32, '[?]', 'help', toggleHelp);   // (the help, over WAIT: Greg, 2026-11-24. No how-to line: the help has it)
+    // (the help, over WAIT: Greg, 2026-11-24. No how-to line: the help has it. The training: at the right, clear of
+    // DIALUP's face on his prompt, CO_ROW)
+    btn(S.training ? SW - 4 : 3, 32, '[?]', 'help', toggleHelp);
     const list = actions(), one = list.length === 1;
     trayBox(0, 'WAIT', '·', 'wait', () => act(0, 0), C.mid, true);
     trayBox(1, one ? list[0][3].slice(0, 7) : 'ACTIONS', list.length > 1 ? list.length + ' here' : one ? 'do it' : '-', 'use', one ? armTap('use', doAction) : doAction, C.accent, list.length > 0);
@@ -2034,7 +2124,6 @@ function drawFrame() {
   // the footer (row 37)
   put(0, 37, 'seed ' + S.seed, C.dim);   // (the DEV button sits at the right of this row)
   const glimpsing = glimpseDraw(now);   // (the training's GLIMPSE fading out)
-  if (S.tut && !S.over) tutBoxes(f);
   // over: the result over the floor
   if (S.over) {
     g.fillStyle = rgba(C.bg, 0.82); g.fillRect(L.ox, L.oy + MAP_Y * L.ch, SW * L.cw, MH * L.ch);
@@ -2060,8 +2149,9 @@ function drawFrame() {
   }
   boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
   g.restore();   // (the shake)
+  const pulsing = PULSE.length > 0; PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || tutPulse()) requestAnimationFrame(draw);   // (tutPulse: a training box breathing)
+  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2096,6 +2186,7 @@ const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this or
 const DIALUP_CALLOUT = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };   // (his style: the game's data/hackers.js dialup)
 const CO = { pop: null, leaving: null, nudge: 0, src: null };   // (the callouts' holder: host.callout draws from it)
 const CO_PILL = 25;   // (the most a task's pill shows at once, beside his face, inside the screen)
+const CO_ROW = 31;    // (his task's row: under the map, over the tray. Greg, 2026-12-02: on the message line it hid the terminal and the info card)
 const isLine = p => !!(p && p.title === 'DIALUP');
 // the beat's first thing, in cells (the callout's arrow): a map cell you've seen, a button, a HUD row
 function coRect() {
@@ -2110,12 +2201,13 @@ function coDraw(now) {
   const b = tutBeat(), line = isLine(S.popup) ? S.popup : null, task = !line && !helpOpen && taskOn() ? b : null, src = line || (task ? 'task:' + b.id : null);
   if (src !== CO.src) {   // (a new one: the last one folds away as it comes in)
     if (CO.pop && CO.pop.lay) CO.leaving = { pop: CO.pop, t0: now };
-    CO.pop = !src ? null : line ? Object.assign({ t0: now, ok: true, text: line.line }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: b.act }, DIALUP_CALLOUT);
+    CO.pop = !src ? null : line ? Object.assign({ t0: now, ok: true, text: line.line }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: b.act, row: CO_ROW }, DIALUP_CALLOUT);
     CO.src = src;
   }
   if (CO.leaving) { const te = now - CO.leaving.t0; if (te > CA.exitMs(CO.leaving.pop)) CO.leaving = null; else CA.draw(CO, CO.leaving.pop, now, te); }
   if (CO.pop) {
     if (CO.pop.mini && task && task.act.length > CO_PILL) CO.pop.act = GAME.FX.ticker(task.act, CO_PILL, CO.pop.t0, now);   // (a long task: it scrolls in the pill, as the game's long lines)
+    if (CO.pop.mini && CO.pop.altFull) CO.pop.alt = CO.pop.altFull.length > CO_PILL ? GAME.FX.ticker(CO.pop.altFull, CO_PILL, CO.pop.altT, now) : CO.pop.altFull;   // (a wrong move: his word on it, tutNo; long, it scrolls too)
     CO.pop.lay = CA.layout(CO.pop, CO.pop.mini ? null : coRect()); CA.draw(CO, CO.pop, now, -1);
   }
 }
@@ -2150,7 +2242,7 @@ function boxRows(p) {
   return rows;
 }
 function boxDraw(now) {
-  const p = S.popup && !isLine(S.popup) ? S.popup : helpOpen ? { title: 'HOW TO PLAY', line: '', help: true, opts: [] } : null;
+  const p = S.popup && !isLine(S.popup) ? S.popup : S.popup && S.popup.under ? S.popup.under : helpOpen ? { title: 'HOW TO PLAY', line: '', help: true, opts: [] } : null;   // (under: a box his line is about, drawn under it: the kit pick)
   if (!p) { POP.key = null; return; }
   const key = p.title + '|' + p.line + '|' + p.opts.map(o => o[0]).join('|');
   if (POP.key !== key) { POP.key = key; POP.focus = -1; POP.top = 0; }
@@ -2176,9 +2268,9 @@ function boxDraw(now) {
   for (const r of rows.slice(POP.top, POP.top + shown)) { hit(y, r.i); for (const [x, t, col, bold, bg] of r.parts) put(x, y, t, col, !!bold, bg || null); y++; }
   if (scroll) { btn(X, y, POP.top < POP.max ? '[ v more v ]' : '', 'popdn', () => { POP.top = Math.min(POP.max, POP.top + 3); draw(); }, C.mid); y++; }
   y++;
-  const close = p.help || p.info ? '[ OK ]' : '[ CLOSE ]';
+  const close = p.help || p.info || p.read ? '[ OK ]' : '[ CLOSE ]';   // (read: a sign, a note)
   if (!p.ask) btn(x0 + w - 2 - close.length, y, close, 'popclose', () => p.help ? toggleHelp() : popClose(), C.accent);   // (your question: no CLOSE, you pick one)
-  hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (p.help) toggleHelp(); } });   // (behind it: the help closes; a popup stays: as before)
+  hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (p.help) toggleHelp(); else if (p.read) popClose(); } });   // (behind it: the help and a sign or a note close; a popup stays: as before)
 }
 // up / down: the focus through its rows; Enter: that one
 function boxKey(k) {
@@ -2304,11 +2396,14 @@ function mapTap(c, g0) {
   // (no tap-to-step next to you any more, Greg 2026-11-25: the stick, swipe, the pad and the keys move you; a tap is
   // always "what's this?", so a thing right next to you reads too)
   if (at(f, mx, my) === 'N' && S.vis[my][mx]) return readNote(f, mx, my);
+  if (at(f, mx, my) === 'I' && (S.vis[my][mx] || f.seen[my][mx]) && f.signs && f.signs.get(mx + ',' + my)) return readSign(f, mx, my);
   S.info = infoAt(f, mx, my); tutCheck(); draw();   // (the training: a tap can be its task: read the sign. It doesn't take a turn, so check now)
 }
 // hold to walk (ZONE PAD, STICK): the first step at once, the next after a beat, then quicker
 function holdTick() {
   if (G && (!mine() || SCREEN || S.popup)) return dropStick();   // (something came up over the board: the stick goes, and the finger's up won't come to us)
+  // (a mouse held still: the stick comes up after STICK_HOLD, so you can see it's there. Greg, 2026-12-02)
+  if (G && !G.live && !G.touch && UIS[ui].key === 'stick' && performance.now() - G.t0 >= STICK_HOLD) { G.live = true; G.held = true; draw(); }
   if (!G || !G.dir || S.over) return;
   const now = performance.now(), wait = G.steps === 0 ? 0 : G.steps === 1 ? 380 : 190;
   if (now - G.last < wait) return;
@@ -2338,7 +2433,7 @@ const onDown = ev => { if (!mine()) return;
   const u = UIS[ui].key;
   // live: the stick is drawn. A finger: at once, under it. A mouse: once it drags (STICK_SLOP), so a click on a thing is
   // only a click, with no ring popping up round it (Greg, 2026-12-02: clicking fought the stick)
-  G = { id: ev.pointerId, touch: ev.pointerType !== 'mouse', live: ev.pointerType !== 'mouse',x0: ev.clientX, y0: ev.clientY, ax: ev.clientX, ay: ev.clientY, cx: ev.clientX, cy: ev.clientY, cell: c, pad: onPad(c), dir: null, steps: 0, total: 0, last: -1e9, timer: null };
+  G = { id: ev.pointerId, t0: performance.now(), touch: ev.pointerType !== 'mouse', live: ev.pointerType !== 'mouse', x0: ev.clientX, y0: ev.clientY, ax: ev.clientX, ay: ev.clientY, cx: ev.clientX, cy: ev.clientY, cell: c, pad: onPad(c), dir: null, steps: 0, total: 0, last: -1e9, timer: null };
   if (u === 'zone' && G.pad) { const d = zoneDir(ev); if (d === 'wait') act(0, 0); else { G.timer = setInterval(holdTick, 30); setDir(d); } }
   if (u === 'stick') G.timer = setInterval(holdTick, 30);
   draw();
@@ -2365,6 +2460,7 @@ const onMove = ev => { if (!mine()) return;
 };
 function dropStick() { if (!G) return; clearInterval(G.timer); G = null; draw(); }
 const STICK_SLOP = 6;   // px a mouse drags before the stick comes up
+const STICK_HOLD = 500;   // ms a mouse holds still before it comes up anyway (and then a let-go isn't a click)
 function liftFinger(ev, cancel) {
   if (!G || ev.pointerId !== G.id) return;
   const g0 = G; clearInterval(g0.timer); G = null;
@@ -2372,7 +2468,7 @@ function liftFinger(ev, cancel) {
   const u = UIS[ui].key, dx = ev.clientX - g0.x0, dy = ev.clientY - g0.y0, far = Math.hypot(dx, dy) >= swipeMin();
   if (u === 'track' && g0.pad) { if (!g0.total) { if (far) { const d = dirOf(dx, dy); act(d[0], d[1]); } else act(0, 0); } return draw(); }
   if (u === 'zone' && g0.pad) return draw();
-  if (u === 'stick') { if (!g0.total && !far) mapTap(g0.cell, g0); return draw(); }
+  if (u === 'stick') { if (!g0.total && !far && !g0.held) mapTap(g0.cell, g0); return draw(); }
   if (u === 'swipe' && far) { const d = dirOf(dx, dy); return act(d[0], d[1]); }
   if (!far) return mapTap(g0.cell, g0);
   draw();
@@ -2427,7 +2523,7 @@ const onKey = ev => {
   if (S.popup && isLine(S.popup)) { ev.preventDefault(); if (k === 'escape' || k === 'enter' || k === ' ' || k.length === 1) coOn(); return draw(); }   // (DIALUP's line: on)
   if (S.popup && boxKey(k)) { ev.preventDefault(); return; }
   if (helpOpen && POP.max && (k === 'arrowdown' || k === 'arrowup')) { ev.preventDefault(); POP.top = Math.max(0, Math.min(POP.max, POP.top + (k === 'arrowdown' ? 1 : -1))); return draw(); }
-  if (S.popup) { if (k === 'escape') { popClose(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) deny('DIALUP: "read it first."'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
+  if (S.popup) { if (k === 'escape') { popClose(); } else if (/^[1-9]$/.test(k)) chooseStation(+k - 1); else if ((k === 'enter' || k === ' ') && S.popup.opts.length === 1) { ev.preventDefault(); chooseStation(0); } else if ((k === 'enter' || k === ' ') && S.popup.read) { ev.preventDefault(); popClose(); } else if (S.tut && k.length > 0 && !['shift', 'control', 'alt', 'meta'].includes(k)) tutNo('', 'read it first.'); return; }   // (the training: a key the popup doesn't take, said so)   // (one choice, as DIALUP's OK: Enter or space too)
   const mv = { arrowup: [0, -1], w: [0, -1], k: [0, -1], arrowdown: [0, 1], s: [0, 1], j: [0, 1], arrowleft: [-1, 0], a: [-1, 0], h: [-1, 0], arrowright: [1, 0], d: [1, 0], l: [1, 0] }[k];
   if (mv) { ev.preventDefault(); return act(mv[0], mv[1]); }
   if (k === ' ' || k === '.') { ev.preventDefault(); return act(0, 0); }
@@ -2496,9 +2592,9 @@ $('kit-close').addEventListener('click', () => closeLoadouts());
 function popClose() {
   const p = S.popup;
   if (p && S.tut && p.title === 'DIALUP') return chooseStation(0);
-  if (p && S.tut && p.ask) return deny('DIALUP: "go on. ask me something."');   // (your question: pick one)
-  if (p && S.tut && (p.kit || ['RE-UP', 'SKILL BOOK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return deny('DIALUP: "take it. go on."');
-  S.popup = null; draw();
+  if (p && S.tut && p.ask) return tutNo('', 'go on. ask me something.');   // (your question: pick one)
+  if (p && S.tut && (p.kit || ['RE-UP', 'SKILL BOOK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return tutNo('', 'take it. go on.');
+  S.popup = null; if (S.tut) tutCheck(); draw();   // (the training: a sign read and put away, the next beat's due)
 }
 for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));
 for (const [w, i] of [['p', 0], ['p', 1], ['g', 0], ['g', 1]]) $('kc-' + w + i).addEventListener('change', e => customPick(w, i, e.target.value));
@@ -2644,5 +2740,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; } };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };
