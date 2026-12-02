@@ -73,10 +73,21 @@ module.exports = { name: 'forty', body: `
   SNK.stop(); await sleep(100);
   check(!st.snk && fortyStep() === 'ep1', 'left partway: still EPISODE 1');
   fortyDialIn(questStepInfo('dialup')); await sleep(300);
-  __demo.S.over = { win: true, head: 'E P I S O D E   1', lines: ['a test.'] }; await sleep(100);
+  // out: DIALUP's questions first (Greg, 2026-12-01), a menu you come back to, then the end screen
+  SNK.dev.win(); await sleep(60);
+  { const S = () => __demo.S;
+    check(S().popup && S().popup.title === 'DIALUP' && /questions/.test(S().popup.line) && !S().over, 'out: DIALUP first, not the end screen');
+    __demo.chooseStation(0);
+    check(S().popup && S().popup.ask && S().popup.opts.length === 4, 'his questions: four to ask');
+    __demo.chooseStation(1);
+    check(S().popup && S().popup.title === 'DIALUP' && /movie/.test(S().popup.line), 'if i die: his first answer (not asked at the start this time)');
+    __demo.chooseStation(0);
+    check(S().popup && S().popup.ask && S().popup.dim.has(1), 'back to the menu, that one dimmed');
+    __demo.chooseStation(3); __demo.chooseStation(0); __demo.chooseStation(0); await sleep(60);
+    check(S().over && S().over.head === 'E P I S O D E   1' && !S().over.lines.some(l => /40cr|SYSOP/.test(l)) && S().over.lines.every(l => l.length <= 32), 'the last one: the end screen, no quest in it'); }
   check(!document.getElementById('snk').hidden && SNK.job, 'the end screen is up');
   SNK.stop(); await sleep(700);
-  check(fortyStep() === 'register' && said('dialupEp1Done'), 'played through: REGISTER (' + fortyStep() + ')');
+  check(fortyStep() === 'register' && !calls.some(c => c.lines && /new user/.test(c.lines[0] || '')), 'played through: REGISTER, and no call after it (' + fortyStep() + ')');
   await settle('between runs');
 
   // REGISTER: a new run's sector 1 has THE BBS on one corp; its card has SNEAK
@@ -90,6 +101,7 @@ module.exports = { name: 'forty', body: `
   const before = corpPlan(n, corpDef(n.corp), st.run).counts.slice();
   enterNode(n, true, false, 'bbs'); await sleep(500);
   check(st.snk && SNK.job === 'bbs' && __demo.S.bbs, 'SNEAK: SNEAKERNET, THE BBS, as a job');
+  check(said('dialupBbs'), 'DIALUP calls as you walk in: the job and the stakes');
   __demo.S.over = { win: false, head: 'B A N N E D', sysop: false, lines: ['a test.'] };
   SNK.stop(); await sleep(400); await settle('banned');
   check(st.corp && st.corp.node.id === n.id && (st.run.snkWary || []).includes(n.id), 'banned: into the corp, and they know');

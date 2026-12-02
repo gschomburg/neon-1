@@ -11,7 +11,7 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.49']);
+NEON_FILES.push(['engine/forty.js', 'v16.50']);
 
 const FORTY = { runs: 3, adOdds: 0.5, adPopMs: 900 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point; ms before DIALUP pops in over it
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
@@ -82,7 +82,7 @@ function fortyEp1Done(r) {
   tally('snkEp1');   // (THE RECORD)
   if (fortyStep() !== 'ep1') return;
   questNext('dialup', { card: false });
-  setTimeout(() => queueCall('dialup', QUEST_LINES.dialupEp1Done, null, () => questCard('dialup')), 500);
+  setTimeout(() => questCard('dialup'), 500);   // (no call: DIALUP said it all in the training's last answer. Greg, 2026-12-01)
 }
 
 // ---------------- REGISTER: THE BBS on the map ----------------
@@ -99,7 +99,8 @@ const fortyBbsHere = n => !!(n && n.bbs && st.run && fortyStep() === 'register' 
 function fortySneak(node) {
   const run = st.run;
   (run.bbsTried = run.bbsTried || []).push(node.id); run.pending = { kind: 'snk', id: node.id }; saveRun();   // (as a corp's sneak: engine/snk_nodes.js)
-  if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r), { account: fortyAccount() })) startCorp(node);
+  if (!snkOpen('BBS', 'bbs', r => fortyBbsDone(node, r), { account: fortyAccount() })) return startCorp(node);
+  queueCall('dialup', QUEST_LINES.dialupBbs);   // (the job and its stakes, as you walk in: over THE LOADOUT. Greg, 2026-12-01)
 }
 function fortyBbsDone(node, r) {
   const run = st.run;

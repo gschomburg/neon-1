@@ -27,7 +27,7 @@
 //   once-offs (counted when they happen):  diedFirst (died in your first corp)  nakedSector (cleared a sector with no
 //   mods)  bossAt1 (beat a boss layer at 1 INT)  easyCome (earned 1000cr in a run and ended it with under 10)
 'use strict';
-NEON_FILES.push(['data/feats.js', 'v16.49']);
+NEON_FILES.push(['data/feats.js', 'v16.50']);
 
 const FEATS = [
   // ---- the basics: runs
@@ -74,7 +74,7 @@ const FEATS = [
   { id: 'bosshunter', name: 'BOSS HUNTER', group: 'corps', text: 'clear 10 sectors.', stat: 'sectors', n: 10, post: 'bossloot',
     say: "ten sector bosses down. word gets around: somebody's selling their gear now." },
   // NEW USER (DIALUP's quest, engine/forty.js): done. It opens SYSOP's post, THE OLD BOARD (engine/save.js)
-  { id: 'registered', name: 'REGISTERED', group: 'crew', hacker: 'dialup', text: "finish NEW USER: get SYSOP his forty dollars.", stat: 'fortyDone', n: 1, post: 'oldboard',
+  { id: 'registered', name: 'REGISTERED', group: 'crew', hacker: 'dialup', text: "finish NEW USER: get DIALUP's patch onto SYSOP's board.", stat: 'fortyDone', n: 1, post: 'oldboard',
     say: 'SYSOP: "who left this." then a new post on THE BOARD, from SYSOP.' },
   { id: 'layers500', name: 'GRINDER', group: 'corps', text: 'clear 500 layers.', stat: 'layers', n: 500,
     say: "five hundred layers. your fingers must be calluses by now." },

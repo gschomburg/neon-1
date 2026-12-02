@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.49']);
+NEON_FILES.push(['data/quests.js', 'v16.50']);
 
 const QUEST_INFO = {
   pops: {
@@ -71,8 +71,8 @@ const QUEST_INFO = {
     steps: [
       { key: 'number', name: 'THE NUMBER', replay: 'dialtone', goal: "DIALUP needs SYSOP's old number. it's on an old ad for OFFICEVERSE. watch the ads on the map: when it comes up, tap the phone number." },
       { key: 'ep1', name: 'EPISODE 1', snk: 'TRAINING', goal: "you're NEW_USER now: a fake account, so SYSOP won't know it's DIALUP. play the free demo, EPISODE 1, and learn how sneaking works. THE BOARD > QUESTS: [ DIAL IN ], any time you're not in a corp." },
-      { key: 'register', name: 'REGISTER', replay: 'registered', goal: "next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you." },
-      { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
+      { key: 'register', name: 'REGISTER', replay: 'registered', goal: "next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. take the credstick (40cr, with DIALUP's patch on it) to the REGISTRATIONS tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned." },
+      { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
   },
 };
@@ -146,20 +146,21 @@ const QUEST_LINES = {
   // you tap the number in the ad (then the scene: dialtone, then the QUEST card. Its account lines are in the scene now:
   // the call after it, dialupSock, is gone. Greg, 2026-12-01)
   dialupNumber: ["that's it. that's his board.", "...it's still up. of course it's still up.", "let's call it."],
-  // EPISODE 1 played through
-  dialupEp1Done: ['not bad for a new user.', "now the real board. next run, i'll put it on your map. you'll be carrying the forty. plus interest.",
-    "in, drop it on his desk, out. he can't know it was me."],
+  // (EPISODE 1 played through: no call now. Its job is DIALUP's last answer in the training, and dialupBbs. Greg, 2026-12-01)
+  // you walk into THE BBS (engine/forty.js fortySneak): the job, the back door, the stakes
+  dialupBbs: ['his board only takes uploads from registered users. so we register: 40cr on a credstick, and my patch rides along on it.',
+    "the REGISTRATIONS tray, his desk, F2. dropping it trips nothing. but if HE sees you, it's a ban. if anything else does, he'll know it was me."],
   // banned at THE BBS (by a bot, or SYSOP before the drop): the corp, the old way, and they know you're coming
-  dialupBanned: ['...banned. yeah. he\'s quick with that.', "go play the corp the old way. they're awake now: more ICE.", "i'll make you a new account for next time."],
+  dialupBanned: ['...banned. yeah. he\'s quick with that.', "play the corp the old way. they're awake now: more ICE.", "i'll make you a new account. THE BBS will be back next run."],
   // banned by SYSOP after the drop
-  dialupBannedSysop: ["he cashed it, didn't he.", "...he'll think it's a trick now. we go again next run."],
-  // out by your door with the envelope still on you
-  dialupKept: ["...you didn't drop it?", 'go play the corp the old way. we go again next run.'],
+  dialupBannedSysop: ["he saw you. he'll pull that stick apart now.", "...it's fine. i'll write another. we go again next run."],
+  // out by your door with the credstick still on you
+  dialupKept: ["...you didn't drop it?", "the tray's on his desk. downstairs. play the corp the old way, and we go again next run."],
   // registered: then the scene (registered, or registeredSeen)
   dialupPaid: ['...you did it.', 'come see.'],
   // after the scene: the rewards
-  dialupDone: ['the client says REGISTERED now. thirty years.', "his OFFICEVERSE is still wired into half the corps out there. i can dial into any of 'em now.",
-    "and i'm faster. connects in 4s. don't tell anyone."],
+  dialupDone: ["it took. eighteen years, and my door's open again. every copy.", "you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.",
+    'your DECK has a SNEAKERNET jack now too. skills, for REP.', "and me? i'm faster. connects in 4s. don't tell anyone."],
 };
 // PH1SH's spam ads (ROOT's quest: engine/ads.js phishShow), in turn: the first one you see is the stowaway. Lines fit 30.
 // from: the sender; head: the shouting line; lines: the pitch (the letter shows under it); bait: the button's words.
@@ -442,22 +443,26 @@ const QUEST_SCENES = {
   registered: [
     { title: ['NEW USER', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [27, 37], layers: [{ n: 'office', col: 'dim' }, { n: 'desk', col: 'mid', at: 300 }, { n: 'chair', col: 'text', at: 700 }, { n: 'envelope', col: 'money', at: 1000 }] },
-      text: "SYSOP's office, empty. the envelope in the tray. a chair turns." },
+      text: "SYSOP's office, empty. the credstick in the tray. a chair turns." },
     { who: 'sysop', text: '...' },
-    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'bills', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he opens it. forty dollars, and a note: "interest."' },
+    // (art to come: a credstick; the bills are a placeholder. And his screen, sending the update: text for now)
+    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'bills', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
     { who: 'sysop', text: 'who left this.' },
-    { pic: { art: 'forty', rows: [47, 50], layers: [{ n: 'registered', col: 'accent', glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER." },
+    { text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
+    { who: 'sysop', text: '...huh. big stick.' },
+    { pic: { art: 'forty', rows: [47, 50], layers: [{ n: 'registered', col: 'accent', glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
     { who: 'dialup', text: '...good.' },
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
   registeredSeen: [
     { title: ['NEW USER', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [52, 59], layers: [{ n: 'crt', col: 'dim' }, { n: 'rec', col: 'danger', flicker: true }, { n: 'puppet', col: 'text', at: 600 }] },
-      text: 'the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
+      text: 'the same office, the same credstick. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
     { who: 'sysop', text: 'NEW_USER. joined today. no posts.' },
     { who: 'sysop', text: '...DIALUP.' },
     { text: 'THE BOARD, a new post, from SYSOP:' },
     { who: 'sysop', text: 'paid in full. still banned.' },
+    { text: "behind him, the credstick's still plugged in. its light blinks." },
     { who: 'dialup', text: '...fair.' },
   ],
 };

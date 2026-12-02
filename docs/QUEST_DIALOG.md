@@ -349,8 +349,8 @@ From DIALUP.
 
 1. **THE NUMBER**: DIALUP needs SYSOP's old number. it's on an old ad for OFFICEVERSE. watch the ads on the map: when it comes up, tap the phone number.
 2. **EPISODE 1**: you're NEW_USER now: a fake account, so SYSOP won't know it's DIALUP. play the free demo, EPISODE 1, and learn how sneaking works. THE BOARD > QUESTS: [ DIAL IN ], any time you're not in a corp.
-3. **REGISTER**: next run, THE BBS (▼) is beside a corp in sector 1. SNEAK in, drop the forty on SYSOP's desk, and get out without SYSOP seeing you.
-4. **REGISTERED**: SYSOP got his forty dollars. DIALUP's client is the full version now, and DIALUP is LVL 2. EPISODE 1 is here to play again.
+3. **REGISTER**: next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. take the credstick (40cr, with DIALUP's patch on it) to the REGISTRATIONS tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned.
+4. **REGISTERED**: SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again.
 
 ### Calls
 
@@ -373,27 +373,26 @@ From DIALUP.
 > **DIALUP:** ...it's still up. of course it's still up.  
 > **DIALUP:** let's call it.  
 
-**dialupEp1Done**: You play EPISODE 1 through.
+**dialupBbs**: You SNEAK into THE BBS (over THE LOADOUT).
 
-> **DIALUP:** not bad for a new user.  
-> **DIALUP:** now the real board. next run, i'll put it on your map. you'll be carrying the forty. plus interest.  
-> **DIALUP:** in, drop it on his desk, out. he can't know it was me.  
+> **DIALUP:** his board only takes uploads from registered users. so we register: 40cr on a credstick, and my patch rides along on it.  
+> **DIALUP:** the REGISTRATIONS tray, his desk, F2. dropping it trips nothing. but if HE sees you, it's a ban. if anything else does, he'll know it was me.  
 
 **dialupBanned**: Banned at THE BBS (by a bot, or by SYSOP before the drop). You play the corp, +1 ICE a layer.
 
 > **DIALUP:** ...banned. yeah. he's quick with that.  
-> **DIALUP:** go play the corp the old way. they're awake now: more ICE.  
-> **DIALUP:** i'll make you a new account for next time.  
+> **DIALUP:** play the corp the old way. they're awake now: more ICE.  
+> **DIALUP:** i'll make you a new account. THE BBS will be back next run.  
 
 **dialupBannedSysop**: Banned at THE BBS by SYSOP, after the envelope went in.
 
-> **DIALUP:** he cashed it, didn't he.  
-> **DIALUP:** ...he'll think it's a trick now. we go again next run.  
+> **DIALUP:** he saw you. he'll pull that stick apart now.  
+> **DIALUP:** ...it's fine. i'll write another. we go again next run.  
 
-**dialupKept**: Out of THE BBS by your door, the envelope still on you.
+**dialupKept**: Out of THE BBS by your door, the credstick still on you.
 
 > **DIALUP:** ...you didn't drop it?  
-> **DIALUP:** go play the corp the old way. we go again next run.  
+> **DIALUP:** the tray's on his desk. downstairs. play the corp the old way, and we go again next run.  
 
 **dialupPaid**: Registered: after the corp's reward screen. Buttons: [ SEE IT ] (the scene) / [ LATER ].
 
@@ -402,9 +401,10 @@ From DIALUP.
 
 **dialupDone**: After the registered scene.
 
-> **DIALUP:** the client says REGISTERED now. thirty years.  
-> **DIALUP:** his OFFICEVERSE is still wired into half the corps out there. i can dial into any of 'em now.  
-> **DIALUP:** and i'm faster. connects in 4s. don't tell anyone.  
+> **DIALUP:** it took. eighteen years, and my door's open again. every copy.  
+> **DIALUP:** you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.  
+> **DIALUP:** your DECK has a SNEAKERNET jack now too. skills, for REP.  
+> **DIALUP:** and me? i'm faster. connects in 4s. don't tell anyone.  
 
 ### Scenes
 
@@ -463,21 +463,25 @@ Your reply, a choice:
 
 #### NEW USER: REGISTERED (`registered`)
 
-*SYSOP's office, empty. the envelope in the tray. a chair turns.*
+*SYSOP's office, empty. the credstick in the tray. a chair turns.*
 
 **SYSOP:** ...
 
-*he opens it. forty dollars, and a note: "interest."*
+*he picks it up. a 40cr credstick, a note taped to it: "interest."*
 
 **SYSOP:** who left this.
 
-*DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER.*
+*he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.*
+
+**SYSOP:** ...huh. big stick.
+
+*DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN.*
 
 **DIALUP:** ...good.
 
 #### NEW USER: PAID IN FULL (`registeredSeen`)
 
-*the same office, the same envelope. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
+*the same office, the same credstick. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.*
 
 **SYSOP:** NEW_USER. joined today. no posts.
 
@@ -486,5 +490,7 @@ Your reply, a choice:
 *THE BOARD, a new post, from SYSOP:*
 
 **SYSOP:** paid in full. still banned.
+
+*behind him, the credstick's still plugged in. its light blinks.*
 
 **DIALUP:** ...fair.

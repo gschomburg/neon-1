@@ -5,9 +5,8 @@ DOLLARS), in the order you meet them, with what each beat is for. Claude's copy 
 proposed ones, not what's in the game yet. The game's current lines are in `docs/QUEST_DIALOG.md` (generated) and the
 code.
 
-**In the game (v16.45, 2026-12-01):** everything from the start through EPISODE 1's end screen, with the dialog
-choices (the scene's reply, the training's question). Not yet: the art marked below, and everything from
-`dialupEp1Done` on (waiting on Greg's read).
+**In the game (v16.50, 2026-12-01):** all of it, start to end. Not yet: the art marked below (the credstick,
+SYSOP's screen, DOOR OPEN, the NEW USER sign-up screen).
 
 **Reviewing:** edit lines in place, delete or ~~strike~~ ones to cut, and put notes on their own line starting `>>`.
 Then ask Claude to "apply the copy doc": it carries the changes into the code. Beats that need code or art as well as
@@ -384,7 +383,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 
 ---
 
-### NEW: DIALUP's questions, at the end (Greg, 2026-12-01) **(needs code: a new kind of dialog tree)**
+### NEW: DIALUP's questions, at the end (Greg, 2026-12-01) (in the game, v16.50)
 *Point:* the why, once the player's seen how. What it's all for, the joke from the start again, and DIALUP's rant about
 the old days (which also says breaching isn't going away).
 
@@ -418,7 +417,7 @@ road. ]** is always there, and it ends it. *When:* you've gone out the exit, bef
 ### The end screen: **E P I S O D E   1** (REWRITTEN, Greg's note: no quest stuff in the training)
 *Point:* the shareware nag, as a joke, and nothing about the quest.
 > thanks for playing EPISODE 1.
-> EPISODES 2 AND 3: registered users only.
+> EPISODES 2-3: registered only.
 > see you on the board.
 
 *Was:* "register for the full game:" / "send 40cr to SYSOP, PO BOX 1994."
@@ -449,7 +448,7 @@ walk into THE BBS (below). And it's a credstick now, nothing else: no disk, no e
 
 After a ban: "(you: NEW_USER2. the old one got banned.)" (KEPT)
 
-### NEW: DIALUP's call as you walk in (Greg, 2026-12-01: was `dialupEp1Done`) **(needs code: a call at THE BBS's start)**
+### NEW: DIALUP's call as you walk in (Greg, 2026-12-01: was `dialupEp1Done`) (in the game, v16.50: a regular call, over THE LOADOUT)
 *Point:* the job, the back door said plainly, and the exact stakes, right when they matter. One call window, in his
 colors, as his training lines look; two if it won't fit.
 > **DIALUP:** his board only takes uploads from registered users. so we register: 40cr on a credstick, and my patch rides along on it.

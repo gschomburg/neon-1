@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.49']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.50']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {
@@ -247,8 +247,8 @@ function floorEp1a() {
     guards: [[...EP1.guard, 0, -1, { dumb: true }]],   // (a dumb GUARD: never looks about, its back to the door you come in by)
   });
 }
-// EPISODE 1, F2: THE FILE AREAS (round 2). The landing is split by a wall: a CAM on its bottom wall stares at the door
-// on and doesn't turn, so you kill it: the TERMINAL, reached behind shelves and desks. A hall (a RE-UP: DARTS) to
+// EPISODE 1, F2: THE FILE AREAS (round 2). The landing is split by a wall: a CAM on its bottom wall sweeps the way out
+// on (Greg, 2026-12-01: it used to stare and never turn), so you kill it: the TERMINAL, reached behind shelves and desks. A hall (a RE-UP: DARTS) to
 // a PATROL's loop round the shelves (a vent in its corner: a duct round the loop), a hall down to the vault's CAPTCHA
 // DOOR (its glyph on a sticky note in the loop room), the payload and the FIRE EXIT.
 function floorEp1b() {
@@ -264,7 +264,7 @@ function floorEp1b() {
     halls: [[[15, 3], [20, 3]], [[28, 14], [28, 15]]],
     signs: [[5, 11, 'RULE 4: NO HACKING.', 'terminals are for staff only.'], [28, 1, 'RULE 6: STAY ON TOPIC.', 'off-topic users will be removed.'], [24, 21, 'RULE 7: NO LEECHING.', 'upload before you download.']],
     stations: [[...EP1.term, 'T', { cmds: ['camsoff', 'map', 'alarmoff', 'lights'] }], [...EP1.supply2, 'R', { gear: 'darts', n: 2 }], [...EP1.loot, 'L']],
-    cams: [[...EP1.cam2, Math.atan2(-14, 2), true]],   // (fixed, on the door on)
+    cams: [[...EP1.cam2, Math.atan2(-14, 2)]],   // (it sweeps, as every CAM: Greg, 2026-12-01. Its sweep never reaches the TERMINAL or the cells beside it; the way there is the bottom row, then up behind the shelves)
     pats: [[[[33, 11], [23, 11], [23, 3], [33, 3], [33, 10]], true]],
     ducts: [[EP1.vent, [22, 14], [28, 14], [28, 15]]],
     captcha: [...EP1.captcha, ...EP1.note, 'Ψ'],

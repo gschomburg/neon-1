@@ -33,10 +33,10 @@ const CALL_WHEN = {
   dialupOwe: 'The end of your 3rd run with DIALUP on your crew: the quest starts.',
   dialupAd: 'The OFFICEVERSE ONLINE ad comes up on the map: DIALUP pops in over it.',
   dialupNumber: 'You tap the number in the ad. Then the scene, dialtone, then the QUEST card.',
-  dialupEp1Done: 'You play EPISODE 1 through.',
+  dialupBbs: 'You SNEAK into THE BBS (over THE LOADOUT).',
   dialupBanned: 'Banned at THE BBS (by a bot, or by SYSOP before the drop). You play the corp, +1 ICE a layer.',
   dialupBannedSysop: 'Banned at THE BBS by SYSOP, after the envelope went in.',
-  dialupKept: 'Out of THE BBS by your door, the envelope still on you.',
+  dialupKept: 'Out of THE BBS by your door, the credstick still on you.',
   dialupPaid: "Registered: after the corp's reward screen. Buttons: [ SEE IT ] (the scene) / [ LATER ].",
   dialupDone: 'After the registered scene.',
 };
