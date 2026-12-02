@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.52']);
+NEON_FILES.push(['data/quests.js', 'v16.53']);
 
 const QUEST_INFO = {
   pops: {
@@ -432,7 +432,7 @@ const QUEST_SCENES = {
     { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
     { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
     { who: 'dialup', text: "there. NEW_USER. that's you in there." },
-    { who: 'dialup', text: 'if they catch it, they ban the account. not you. never you.' },
+    { who: 'dialup', text: 'if they catch you, they ban the account. not you. never you.' },
     { who: 'dialup', text: "ok. we're in. new users start in the free demo: EPISODE 1." },
     { if: { reply: 0 }, who: 'dialup', text: "it'll teach you how to get around in there. your dad never made it past the lobby." },
     { if: { reply: 1 }, who: 'dialup', text: "you remember how to get around in there? doesn't matter. new account, new user: you play the demo anyway." },

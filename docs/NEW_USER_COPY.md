@@ -174,7 +174,7 @@ you picked becomes your line in the scene; skip the scene and it's the first one
 *NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
 > **DIALUP:** there. NEW_USER. that's you in there.
 >
-> **DIALUP:** if they catch it, they ban the account. not you. never you.
+> **DIALUP:** if they catch you, they ban the account. not you. never you.
 >
 > **DIALUP:** ok. we're in. new users start in the free demo: EPISODE 1.
 
