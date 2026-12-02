@@ -439,6 +439,10 @@ Your reply, a choice:
 3. **YOU:** ok.
    - **DIALUP:** ...that's what i like about you.
 
+**DIALUP:** and most of the corps never took it off their nets. it's still in there, my back door with it.
+
+**DIALUP:** get my door working again, and we sneak into their nets instead of breaching.
+
 *a prompt blinks: LOGIN, or NEW USER?*
 
 **DIALUP:** i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing.

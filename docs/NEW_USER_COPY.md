@@ -171,6 +171,11 @@ you picked becomes your line in the scene; skip the scene and it's the first one
 - **[ ok. ]**
   > **DIALUP:** ...that's what i like about you.
 
+*Then, whichever you picked (NEW: Greg, 2026-12-02: why the door matters, before the sign-up):*
+> **DIALUP:** and most of the corps never took it off their nets. it's still in there, my back door with it.
+>
+> **DIALUP:** get my door working again, and we sneak into their nets instead of breaching.
+
 *a prompt blinks: LOGIN, or NEW USER?* **(needs art: the sign-up screen)**
 > **DIALUP:** i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing.
 >

@@ -430,6 +430,9 @@ const QUEST_SCENES = {
       { say: 'my old account still sends me birthday messages.', then: [{ who: 'dialup', text: 'you had an account? huh. look at you.' }, { who: 'dialup', text: "don't use it. it's got your real name on it." }] },
       { say: 'ok.', then: [{ who: 'dialup', text: "...that's what i like about you." }] },
     ] },
+    // why it matters: the corps still run it, his door in it (Greg, 2026-12-02)
+    { who: 'dialup', text: "and most of the corps never took it off their nets. it's still in there, my back door with it." },
+    { who: 'dialup', text: 'get my door working again, and we sneak into their nets instead of breaching.' },
     // the sign-up: the account the quest runs on (art to come: the NEW USER screen)
     { text: 'a prompt blinks: LOGIN, or NEW USER?' },
     { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
