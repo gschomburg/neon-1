@@ -1,6 +1,6 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.59']);
+NEON_FILES.push(['engine/effects.js', 'v16.60']);
 
 // ---------------- Effects ----------------
 const parts = [];
@@ -10,6 +10,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 // style 'no': side to side, a head shaking no (SNEAKERNET's DENY, through its host); else a jitter every way
 function shake(amp, dur = 0.35, style = null) { if (reduced()) return; Object.assign(shakeFx, { amp: amp * L.fs / 16, t0: performance.now(), dur, style }); }
+// A WRONG MOVE (Greg, 2026-12-02: one shake for all of them, set in one place: data/fx.js deny, the neon editor's FX
+// tab): side to side. POPS's trainings (engine/tutorial.js tutNo) and SNEAKERNET's (its host's deny: engine/snk_host.js).
+function shakeNo() { const D = FX.look('deny'); shake(D.cells * L.cw * 16 / L.fs, D.ms / 1000, 'no'); }
 function flash(col, a, dur = 0.3) { if (reduced()) return; Object.assign(flashFx, { col, a, t0: performance.now(), dur }); }
 
 // Current on-screen characters (without transitions), as pixel positions.

@@ -20,7 +20,7 @@
     $('#tList').innerHTML = copy.map((l, i) => {
       if (l.of) {   // said in place of another popup's do-this line (a wrong tap, the boss beaten)
         return (l.part ? '<h2>' + esc(l.part) + '</h2>' : '') +
-          '<div class="tl" data-i="' + i + '"><div class="th"><b>' + esc(l.id) + '</b><span class="k">swaps into ' + esc(l.of) + "'s do-this line</span>" +
+          '<div class="tl" data-i="' + i + '"><div class="th"><b>' + esc(l.id) + '</b><span class="k">' + (l.of === 'any' ? 'swaps into any do-this line, on a wrong tap' : 'swaps into ' + esc(l.of) + "'s do-this line") + '</span>' +
           '<button class="go" title="Play the training in the game to that popup">show</button></div>' +
           '<textarea data-f="text" rows="' + Math.max(2, (l.text.match(/\n/g) || []).length + 1) + '">' + esc(l.text) + '</textarea>' +
           '<div class="row2">one way to say it per line: one is picked at random</div><div class="warn"></div></div>';
@@ -69,7 +69,7 @@
   });
   $('#tList').addEventListener('click', e => {
     const b = e.target.closest('.go'), box = e.target.closest('.tl');
-    if (b && box) { const l = copy[+box.dataset.i]; jump(l.of || l.id); }
+    if (b && box) { const l = copy[+box.dataset.i]; jump(l.of && l.of !== 'any' ? l.of : l.id); }
   });
   $('#tStart').onclick = () => jump(copy[0].id);
   // back / next: the popups before / after this one (the swap-in lines aren't popups of their own)

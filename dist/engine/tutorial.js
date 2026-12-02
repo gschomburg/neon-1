@@ -5,7 +5,7 @@
 // TRAINING tab). Started from the title ([ TRAINING ], until you've done it once) and from HOW TO PLAY.
 'use strict';
 // (POPS's popups themselves, their drawing and hints: engine/callouts.js)
-NEON_FILES.push(['engine/tutorial.js', 'v16.59']);
+NEON_FILES.push(['engine/tutorial.js', 'v16.60']);
 
 const TUT = {
   palette: 'c_safeharbor',   // navy + teal: clearly not a normal run
@@ -32,7 +32,9 @@ function tutAllows(kind, x) {
   const v = a[kind];
   return v === 'any' || (Array.isArray(v) && v.includes(x));
 }
-function tutNo() { Sound.deny(); if (st.tut) st.tut.nudge = performance.now(); }
+// A wrong tap (Greg, 2026-12-02: as SNEAKERNET's training does it): the screen shakes (shakeNo), and with his "do this"
+// line up, POPS says so in it for a moment ('nope': one of its ways, at random)
+function tutNo() { Sound.deny(); shakeNo(); if (!st.tut) return; st.tut.nudge = performance.now(); const p = st.tut.pop; if (p && p.mini && !p.won && !(p.altUntil > performance.now() + 2000)) tutAlt(p, 'nope', 1800); }
 // A line said in place of the do-this line for a moment (a wrong tap) or for good (the boss beaten).
 // Lines like 'oops' hold a few ways to say it, one per line: one is picked at random.
 function tutAlt(p, id, ms, pre = '') {

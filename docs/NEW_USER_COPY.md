@@ -284,11 +284,23 @@ account, the account's a trial, and OFFICEVERSE is old on purpose.
 >
 > **DIALUP:** right. it's turn based, like the old games. nothing moves till you do. take your time. i always did.
 >
-> **DIALUP:** first, a kit. real pros build their own, from the skills and tools in their DECK. for the demo, take GHOST. it's built for sneaking. *(The kit box is already up under this line, and it points at GHOST.)*
+*The kit pick: THE LOADOUT comes up (the real kit picker), with two kits: GHOST LITE and BRUTE LITE (SYSOP's demo kits:
+no augment, no tools, a skill on loan). His lines go over it.*
 
-*The kit pick:* **PICK A KIT** ("a starter kit, for the demo."): GHOST / BRUTE, each with its passive. His task line:
-**> pick GHOST**. BRUTE: it shakes, "not that kit." on the message line, and in his task line: "not that one. BRUTE's for
-walking through people. we're not here to punch anybody... yet." Esc: "take it. go on."
+> **DIALUP:** first, a kit. this is your LOADOUT. you'll see it at the start of every job.
+>
+> **DIALUP:** a tab up here for each kit. *(points at the tabs)*
+>
+> **DIALUP:** every kit is the same rows: an AUGMENT, TOOLS, SKILLS. touch one and the card down here says what it does. *(points at the card)*
+>
+> **DIALUP:** real pros build their own, from the skills and tools in their DECK. you get SYSOP's LITE kits: no augment, no tools. you find those on the way in. *(points at the TOOL rows)*
+>
+> **DIALUP:** for the demo, take GHOST LITE. it's built for sneaking. then dive in. *(points at GHOST LITE's tab, or the dive-in button once it's up)*
+
+*The tabs say:* GHOST LITE: "SYSOP's demo GHOST: LOOP on loan. no augment, no tools: you find those on the way in."
+BRUTE LITE: "SYSOP's demo BRUTE: HANDS I on loan. no augment, no tools: you find those on the way in." His task line:
+**> pick GHOST LITE**. Diving in with BRUTE LITE: it shakes, and in his task line: "not that one. BRUTE's for walking
+through people. we're not here to punch anybody... yet."
 
 ---
 

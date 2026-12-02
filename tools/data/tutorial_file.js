@@ -14,7 +14,7 @@
     '//   act:   the "do this" line: POPS shrinks to it while you play (after the text, if there is any). Keep it short.',
     '//   arrow: false: no arrow, on a popup that points at something (it still sits by it).',
     '//   timer: banter: ms before it moves on by itself (a tap skips it).',
-    '//   of:    said in place of that popup\'s do-this line (a wrong tap, the boss beaten): one way to say it per line,',
+    '//   of:    said in place of that popup\'s do-this line (a wrong tap, the boss beaten; "any": any of them, on a wrong tap): one way to say it per line,',
     '//          picked at random.',
     "'use strict';",
   ];

@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.59']);
+NEON_FILES.push(['data/fx.js', 'v16.60']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -187,6 +187,9 @@ const FX_LOOKS = {
   // up to `tail` cells past the band. The front eases out: fast, then slowing. It leaves the far edge as the time runs
   // out. Off with REDUCED effects.
   tabslide: { ms: 760, dist: 15, slide: 0.25, lead: 0.04, band: 24, crumble: 5, ragged: 4, tail: 10 },
+  // DENY (a wrong move): the screen shakes side to side, `cells` at most, dying away over `ms` (Greg, 2026-12-02: one
+  // shake for every wrong move: POPS's trainings, SNEAKERNET's; engine/effects.js shakeNo). Off with REDUCED effects.
+  deny: { cells: 0.6, ms: 300 },
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },

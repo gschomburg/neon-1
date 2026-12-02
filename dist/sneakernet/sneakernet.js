@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.59']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.60']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -105,18 +105,27 @@ function shadowStep(f) {
 // ---------- F1: THE RING (by hand: round 2's map 1) ----------
 
 // ---------- THE TRAINING: its beats (docs/NEW_USER.md, "The training floors") ----------
-// THE KIT PICK (Greg, 2026-12-02: as the game's trainings do it): the box comes up as it always looks, DIALUP's last
-// line over it (the line's `under`: boxDraw), then his "> pick GHOST" prompt; a wrong pick shakes, and he says why in
-// the prompt (tutNo), not in the box.
-const TRAIN_KITS = [['NK1', 'GHOST'], ['NK3', 'BRUTE']];
-function trainKitBox() {
-  return { title: 'PICK A KIT', line: 'a starter kit, for the demo.', plain: true, kit: true, opts: TRAIN_KITS.map(([k, name]) => { const c = SNK_CHIPS[k], p = SNK_CHIPS[c[7].passive];
-    return [name, p[0] + ' (passive): ' + p[4], () => {
-      if (k !== 'NK1') { S.popup = trainKitBox(); return tutNo('not that kit.', 'not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet.'); }   // (the box stays: a plain pick closed it)
-      S.kit = k; S.kitPicked = true; S.passives = [c[7].passive]; setPassives();   // (the passive only: no gear yet)
-      say('GHOST: ' + p[0] + '. tools come later.', C.rep); tutCheck(); draw(); }]; }) };
+// THE KIT PICK (Greg, 2026-12-02: "they should really be the same thing... maybe the one in the training only shows 2"):
+// the real kit picker, THE LOADOUT (sneakernet/loadout.js), with two kits: SYSOP's LITE ones (named so they aren't taken
+// for the real GHOST and BRUTE: no augment, no tools, a skill on loan). DIALUP's lines go over it (drawScreen), then his
+// "> pick GHOST LITE" prompt; diving in with BRUTE LITE shakes, and he says why in the prompt (tutNo).
+const TRAIN_LITE = {
+  NK1: { name: 'GHOST LITE', about: "SYSOP's demo GHOST: LOOP on loan. no augment, no tools: you find those on the way in.", lend: ['NP1'] },
+  NK3: { name: 'BRUTE LITE', about: "SYSOP's demo BRUTE: HANDS I on loan. no augment, no tools: you find those on the way in.", lend: ['NP3'] },
+};
+// (where things sit on THE LOADOUT, for his lines: sneakernet/loadout.js draw. The tabs side by side from x 0, 5 wide,
+// 3 tall; the rows at 12-20; the dive-in button 29 wide at 3, rows 22-25; the card from row 29, a row lower than usual for his prompt)
+const LO_TABS = { sx: 0, sy: 3, w: 11, h: 3 }, LO_GHOST = { sx: 0, sy: 3, w: 5, h: 3 }, LO_TOOLS = { sx: 0, sy: 16, w: 36, h: 3 }, LO_CARD = { sx: 0, sy: 29, w: 36, h: 1 }, LO_DIVE = { sx: 3, sy: 22, w: 29, h: 4 };
+const SCREEN_CO_ROW = 27;   // (his prompt over THE LOADOUT: on the line between the button and the card, covering neither)
+function trainLoadout() {
+  SCR = SNK.makeLoadout(Object.assign(screenEnv(), { KITS: Object.keys(TRAIN_LITE), lite: TRAIN_LITE, kit: 'NK1', back: () => {}, go: trainGo }));
+  SCREEN = 'loadout'; SG = null;
 }
-function trainKitPopup() { S.popup = trainKitBox(); }
+function trainGo(k) {
+  if (k !== 'NK1') return tutNo('not that kit.', 'not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet.');
+  closeScreen(); S.kit = k; S.kitPicked = true; S.passives = [...TRAIN_LITE[k].lend]; setPassives();   // (the skill on loan only: no gear yet)
+  say('GHOST LITE: LOOP. tools come later.', C.rep); look(); tutCheck(); draw();
+}
 // A wrong move in the training (Greg, 2026-12-02: "not that kit" shakes; his word on it goes in his prompt, as POPS's
 // "ouch. not that one." does): the screen shakes, `short` on the message line, and DIALUP says `quip` in his prompt for a
 // moment. No prompt up: it all goes on the message line.
@@ -144,7 +153,7 @@ const trailNear = f => { const tr = f.trail.slice(0, f.trailIn == null ? f.trail
   tr.sort((a, b) => Math.hypot(a[0] - S.x, (a[1] - S.y) * 2) - Math.hypot(b[0] - S.x, (b[1] - S.y) * 2)); return tr.slice(0, 1); };
 const TUT = [
   // the intro, then the kit pick (as POPS does it: one idea a popup; NEXT between them)
-  { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick GHOST', done: () => S.kitPicked, hl: () => [{ hit: 'pop0' }], lines: [   // (hl: GHOST's row in the box)
+  { id: 'intro', floor: 0, when: () => true, lines: [
     '...eeeee-kshhhh. there. connected.\n\nhold the line. it\'s 2400 baud. everything takes a second.',
     'this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.',
     // (Greg, 2026-12-02: DIALING IN has him say "not a menu. it's a place": you call him on it)
@@ -160,9 +169,16 @@ const TUT = [
       ['this looks worse than i remember. can we install graphics mods?', 'no. it\'s 1994 in there. those polygons are load-bearing.']] },
     'save your questions till we\'re done. where was i?',
     'right. it\'s turn based, like the old games. nothing moves till you do. take your time. i always did.',
-    // (the last line: the kit box comes up under it: tutLines)
-    'first, a kit. real pros build their own, from the skills and tools in their DECK.\n\nfor the demo, take GHOST. it\'s built for sneaking.',
   ] },
+  // the kit pick, on THE LOADOUT (trainLoadout: it opens with the beat; his lines point at its parts)
+  { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick GHOST LITE', done: () => S.kitPicked,
+    hl: () => SCR && SCR.kitFor && SCR.tab === SCR.kitFor.indexOf('NK1') ? [LO_DIVE] : [LO_GHOST], lines: [
+    'first, a kit. this is your LOADOUT. you\'ll see it at the start of every job.',
+    'a tab up here for each kit.',
+    'every kit is the same rows: an AUGMENT, TOOLS, SKILLS. touch one and the card down here says what it does.',
+    'real pros build their own, from the skills and tools in their DECK. you get SYSOP\'s LITE kits: no augment, no tools. you find those on the way in.',
+    'for the demo, take GHOST LITE. it\'s built for sneaking. then dive in.',
+  ], at: { 0: () => [], 1: () => [LO_TABS], 2: () => [LO_CARD], 3: () => [LO_TOOLS] } },
   // (INT, Greg, 2026-12-01: what a real job costs you; the training never takes it. "a guard's grab" read wrong: they taser you)
   { id: 'start', floor: 0, when: () => true, lines: [
     'remember: in here you\'re NEW_USER. if they catch you, they ban the account. not you.',
@@ -283,7 +299,7 @@ const tutBeat = () => S.tut && TUT[S.tut.i];
 // (CLOSE is a wrong move: popClose).
 function tutLines(b, i) {
   const last = i === b.lines.length - 1, l = b.lines[i];
-  const next = () => { if (!last) { tutLines(b, i + 1); return draw(); } if (b.kit) trainKitPopup(); tutCheck(); draw(); };
+  const next = () => { if (!last) { tutLines(b, i + 1); return draw(); } tutCheck(); draw(); };
   if (l && l.ask) {
     const you = GAME.you ? GAME.you() : { name: 'YOU' };
     S.popup = { title: you.name, titleFg: you.fg, titleBg: you.bg, line: '', plain: true, ask: true,
@@ -292,8 +308,8 @@ function tutLines(b, i) {
   }
   const at = b.at && b.at[i] !== undefined ? b.at[i] : last ? b.hl : null;
   if (b.on && b.on[i]) b.on[i](F());
-  // (beat: a GLIMPSE stays lit through the beat's lines. under: the kit pick's last line, over the box it's about)
-  S.popup = { title: 'DIALUP', line: l, plain: true, at, beat: b.id, under: last && b.kit ? trainKitBox() : null, opts: [[last ? 'OK' : 'NEXT', '', next]] };
+  // (beat: a GLIMPSE stays lit through the beat's lines)
+  S.popup = { title: 'DIALUP', line: l, plain: true, at, beat: b.id, opts: [[last ? 'OK' : 'NEXT', '', next]] };
   if (S.glimpse && !S.glimpse.pop) S.glimpse.pop = S.popup;   // (lit while this line's up: glimpseDraw)
 }
 // A GLIMPSE (Greg, 2026-12-02: F2 talks about a TERMINAL you can't see yet): the room round a thing, lit while
@@ -357,10 +373,10 @@ function tutCheck() {
     if (!S.tut.said) {
       if (S.popup || S.form || !(b.floor == null || b.floor === S.fi) || !b.when(f)) return;
       S.tut.said = true; S.cp = { fi: S.fi, x: S.x, y: S.y }; S.tut.turn0 = S.turn; S.tut.waits = 0;   // (turn0, waits: the walk and WAIT beats count from here)
+      if (b.kit && !SCREEN) trainLoadout();   // (the kit pick: THE LOADOUT first, his lines over it)
       if (b.lines) { tutLines(b, 0); return; }
-      if (b.kit) { trainKitPopup(); return; }
     }
-    if (b.kit && !b.done(f) && !S.popup) { trainKitPopup(); return; }   // (closed without a pick: again)
+    if (b.kit && !b.done(f) && !SCREEN) { trainLoadout(); return; }   // (gone without a pick: again)
     if (S.popup && (S.popup.title === 'DIALUP' || S.popup.ask)) return;   // (still on its popup, or your question)
     if (b.done && !b.done(f)) return;                   // (its task isn't done yet)
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
@@ -368,7 +384,7 @@ function tutCheck() {
 }
 // the task: DIALUP's small callout under the map, blocking nothing (coDraw). The kit pick's box doesn't stop it: it's
 // what the task is about.
-const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && (!S.popup || S.popup.kit) && !S.form && b.done && !b.done(F())); };
+const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S.tut.said && b && b.act && !S.popup && !S.form && b.done && !b.done(F())); };
 // WHAT HE POINTS AT PULSES (Greg, 2026-12-02: as the game's trainings do it, engine/callouts.js buildTutorial: the
 // thing itself grows and shrinks, in place of the old box round it). The beat in hand's targets: a map cell you've
 // seen, a screen rect ({ sx, sy, w }: the HUD), or a button ({ hit }: found in the last frame's hits). drawFrame
@@ -379,7 +395,7 @@ let PULSE = [];
 function tutTargets(f) {
   const b = tutBeat(); if (!b || !S.tut.said || S.over || helpOpen || (b.floor != null && b.floor !== S.fi)) return [];
   if (isLine(S.popup)) return S.popup.at ? S.popup.at(f) || [] : [];
-  return (!S.popup || S.popup.kit) && b.hl && taskOn() ? b.hl(f) : [];   // (the kit pick: its box is the task)
+  return !S.popup && b.hl && taskOn() ? b.hl(f) : [];
 }
 function tutPulseRects(f, lastHits, now) {
   if (!S || !S.tut) return [];
@@ -387,7 +403,7 @@ function tutPulseRects(f, lastHits, now) {
   for (const t of tutTargets(f)) {
     if (Array.isArray(t)) { const [x, y] = t; if (S.vis[y][x] || f.seen[y][x]) out.push({ x, y: MAP_Y + y, w: 1, h: 1 }); }
     else if (t.hit) { const h = lastHits.find(h => h.id === t.hit); if (h) out.push({ x: h.x, y: h.y, w: h.w, h: h.h || 1 }); }
-    else if (t.sx != null) out.push({ x: t.sx, y: t.sy, w: t.w, h: 1 });
+    else if (t.sx != null) out.push({ x: t.sx, y: t.sy, w: t.w, h: t.h || 1 });
   }
   const u = 1 - Math.cos(now / PULSE_MS * Math.PI * 2);
   for (const r of out) r.s = 1 + (r.w * r.h === 1 ? PULSE_ONE : PULSE_WIDE) * u;
@@ -710,7 +726,7 @@ function openTree() {
   $('tree-form').hidden = false; if (S) S.form = true;
 }
 function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
-const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : SNK_CHIPS[S.kit][0];
+const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : S.training && TRAIN_LITE[S.kit] ? TRAIN_LITE[S.kit].name : SNK_CHIPS[S.kit][0];
 const kitLine = () => S.passives.map(p => SNK_CHIPS[p][0]).join(' + ') + '. ' + S.gear.map(g => itemName(SNK_ITEMS[g.key]) + ' x' + g.n).join(', ') + '.';
 // your skills, always on; plus a kit's or your own picks. The tree's packs: yours, and any a kit lends.
 function applyKit(extra, lentPacks) {
@@ -1238,7 +1254,7 @@ const SHAKE_MS = 300, SHAKE_CELLS = 0.6;   // (how long, and how far: drawFrame'
 let shakeT = -1e9;
 function deny(text) {
   flashT = performance.now(); if (text) say(text, C.danger);
-  if (GAME.shake) GAME.shake(SHAKE_CELLS, SHAKE_MS, 'no'); else shakeT = flashT;   // (in the game: the game's shake, side to side; on its own, its own)
+  if (GAME.deny) GAME.deny(); else if (GAME.shake) GAME.shake(SHAKE_CELLS, SHAKE_MS, 'no'); else shakeT = flashT;   // (in the game: its one wrong-move shake, data/fx.js deny; on its own, its own)
   CO.nudge = performance.now();   // (DIALUP's callout shakes too: the game's T.nudge)
   if (GAME.sound) GAME.sound('deny');   // (in the game: its deny)
   draw();
@@ -1824,12 +1840,16 @@ function openScreen(kind) {
 }
 function closeScreen() { SCREEN = null; SCR = null; SG = null; }
 function drawScreen() {
+  const now = performance.now(), tut = !!(S && S.tut && SCREEN === 'loadout');   // (the training's kit pick: trainLoadout)
   g.fillStyle = SNK.TREE_PAL.bg; g.fillRect(0, 0, innerWidth, innerHeight);
-  SCR.draw(performance.now());
+  if (tut) PULSE = tutPulseRects(F(), [], now);
+  SCR.draw(now);
+  if (tut) { PULSE = []; coDraw(now); }
   if (!GAME.canvas) requestAnimationFrame(draw);   // (hosted, the game paints every frame)
 }
 // its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
-function screenDown(ev) { SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
+function screenDown(ev) { if (S && S.tut && isLine(S.popup)) { coOn(); return draw(); }   // (the training: his line over it, a tap is NEXT / OK)
+  SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
 function screenMove(ev) { if (SCR && SCR.hover) SCR.hover(ev.pointerType === 'mouse' ? cellAt(ev) : null); if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }
 function screenUp(ev) { const s0 = SG; SG = null; if (!SCR) return; if (SCR.dragEnd) SCR.dragEnd(); if (!s0 || s0.moved) return; const c = cellAt(ev); SCR.tap(c.x, c.y); }
 
@@ -2193,7 +2213,7 @@ function coRect() {
   const f = F(), t = S.popup && S.popup.at ? (S.popup.at(f) || [])[0] : null; if (!t) return null;   // (the line's: tutLines)
   if (Array.isArray(t)) return f.seen[t[1]] && f.seen[t[1]][t[0]] ? { x: t[0], y: MAP_Y + t[1], w: 1, h: 1 } : null;
   if (t.hit) { const h = hits.find(h => h.id === t.hit); return h ? { x: h.x, y: h.y, w: h.w, h: h.h || 1 } : null; }
-  if (t.sx != null) return { x: t.sx, y: t.sy, w: t.w, h: 1 };
+  if (t.sx != null) return { x: t.sx, y: t.sy, w: t.w, h: t.h || 1 };
   return null;
 }
 function coDraw(now) {
@@ -2201,7 +2221,7 @@ function coDraw(now) {
   const b = tutBeat(), line = isLine(S.popup) ? S.popup : null, task = !line && !helpOpen && taskOn() ? b : null, src = line || (task ? 'task:' + b.id : null);
   if (src !== CO.src) {   // (a new one: the last one folds away as it comes in)
     if (CO.pop && CO.pop.lay) CO.leaving = { pop: CO.pop, t0: now };
-    CO.pop = !src ? null : line ? Object.assign({ t0: now, ok: true, text: line.line }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: b.act, row: CO_ROW }, DIALUP_CALLOUT);
+    CO.pop = !src ? null : line ? Object.assign({ t0: now, ok: true, text: line.line }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: b.act, row: SCREEN ? SCREEN_CO_ROW : CO_ROW }, DIALUP_CALLOUT);
     CO.src = src;
   }
   if (CO.leaving) { const te = now - CO.leaving.t0; if (te > CA.exitMs(CO.leaving.pop)) CO.leaving = null; else CA.draw(CO, CO.leaving.pop, now, te); }
@@ -2242,7 +2262,7 @@ function boxRows(p) {
   return rows;
 }
 function boxDraw(now) {
-  const p = S.popup && !isLine(S.popup) ? S.popup : S.popup && S.popup.under ? S.popup.under : helpOpen ? { title: 'HOW TO PLAY', line: '', help: true, opts: [] } : null;   // (under: a box his line is about, drawn under it: the kit pick)
+  const p = S.popup && !isLine(S.popup) ? S.popup : helpOpen ? { title: 'HOW TO PLAY', line: '', help: true, opts: [] } : null;
   if (!p) { POP.key = null; return; }
   const key = p.title + '|' + p.line + '|' + p.opts.map(o => o[0]).join('|');
   if (POP.key !== key) { POP.key = key; POP.focus = -1; POP.top = 0; }
@@ -2513,6 +2533,7 @@ function infoAt(f, x, y) {
 }
 const onKey = ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
+  if (SCREEN && S && S.tut && isLine(S.popup)) { ev.preventDefault(); coOn(); return draw(); }   // (the training: his line over THE LOADOUT, any key is on)
   if (SCREEN) { if (SCR && SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { V.seeds[V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)

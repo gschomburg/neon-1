@@ -18,17 +18,17 @@ module.exports = { name: 'snk_training', body: `
   check(D().S.popup.line !== l0, 'Enter: his next line');
   await sleep(1600); const l1 = D().S.popup.line; tapAt(18, 20); await sleep(60);
   check(D().S.popup.line !== l1, 'a tap anywhere: his next line');
-  // on to the kit pick: a box, drawn
-  for (let i = 0; i < 16 && D().S.popup && (D().S.popup.title === 'DIALUP' || D().S.popup.ask); i++) { if (D().S.popup.ask) { D().chooseStation(0); await sleep(60); continue; } await sleep(1500); kd(' '); await sleep(60); }   // (your question on the way: pick one, v16.45)
+  // on to the kit pick: THE LOADOUT (the real kit picker, two LITE kits), his lines over it
+  for (let i = 0; i < 40 && D().S.popup && (D().S.popup.title === 'DIALUP' || D().S.popup.ask); i++) { if (D().S.popup.ask) { D().chooseStation(0); await sleep(60); continue; } await sleep(1500); kd(' '); await sleep(60); }   // (your question on the way: pick one, v16.45)
   await sleep(300);
-  check(D().S.popup && D().S.popup.title === 'PICK A KIT' && D().pop.key && D().pop.key.startsWith('PICK A KIT') && D().pop.rows >= 4, 'the kit pick: a drawn box with its rows (' + D().pop.rows + ')');
-  // up / down and Enter: BRUTE is refused (denied: his callout and the screen shake), GHOST taken
-  kd('ArrowDown'); kd('ArrowDown'); check(D().pop.focus === 1, 'down, down: BRUTE');
+  check(D().screen === 'loadout' && !D().S.popup && D().taskOn(), 'the kit pick: THE LOADOUT, his task over it');
+  // right and Enter: BRUTE LITE is refused (denied: his callout and the screen shake); Esc doesn't leave; left and Enter: GHOST LITE
+  kd('ArrowRight'); await sleep(30); check(D().scr.tab === D().scr.kitFor.indexOf('NK3'), 'right: BRUTE LITE');
   const n0 = co.nudge; kd('Enter'); await sleep(60);
-  check(D().S.popup && D().S.popup.title === 'PICK A KIT' && !D().S.kitPicked && co.nudge > n0, 'BRUTE: not that one (denied: it shakes)');
-  kd('Escape'); await sleep(30); check(D().S.popup && D().S.popup.title === 'PICK A KIT', 'Esc: the training says take it (the box stays)');
-  kd('1'); await sleep(1600);
-  check(D().S.kitPicked && D().S.kit === 'NK1' && D().S.popup && D().S.popup.title === 'DIALUP', 'GHOST (1): taken, and DIALUP goes on');
+  check(D().screen === 'loadout' && !D().S.kitPicked && co.nudge > n0, 'BRUTE LITE: not that one (denied: it shakes)');
+  kd('Escape'); await sleep(30); check(D().screen === 'loadout', 'Esc: the training says take it (THE LOADOUT stays)');
+  kd('ArrowLeft'); kd('Enter'); await sleep(1600);
+  check(D().S.kitPicked && D().S.kit === 'NK1' && !D().screen && D().S.popup && D().S.popup.title === 'DIALUP', 'GHOST LITE: taken, and DIALUP goes on');
   // his task: the small callout, his face and the task
   for (let i = 0; i < 8 && D().S.popup && D().S.popup.title === 'DIALUP'; i++) { await sleep(1500); kd('Enter'); await sleep(60); }
   await sleep(400);

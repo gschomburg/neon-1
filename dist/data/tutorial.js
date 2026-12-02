@@ -6,10 +6,10 @@
 //   act:   the "do this" line: POPS shrinks to it while you play (after the text, if there is any). Keep it short.
 //   arrow: false: no arrow, on a popup that points at something (it still sits by it).
 //   timer: banter: ms before it moves on by itself (a tap skips it).
-//   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten): one way to say it per line,
+//   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten; "any": any of them, on a wrong tap): one way to say it per line,
 //          picked at random.
 'use strict';
-NEON_FILES.push(['data/tutorial.js', 'v16.59']);
+NEON_FILES.push(['data/tutorial.js', 'v16.60']);
 
 const TUT_COPY = [
   // the public net
@@ -48,6 +48,7 @@ const TUT_COPY = [
   { id: "lootbag", text: "there. that went in your LOOT bag, down here. wallets, duds, the stuff you can't use piles up in it.\n\nsell it at any market. bosses drop loot too." },
   { id: "findit", text: "", act: "find the [ ]" },
   { id: "oops", of: "findit", text: "ouch. not that one.\ntry again.\nnope. that's ICE.\nshake it off." },
+  { id: "nope", of: "any", text: "not that. this.\nnope. one thing at a time.\nnot yet, kid.\neasy. do what i said." },
   // the boss
   { id: "perfect", part: "the boss", text: "PERFECT: the real node on the first try. that pays more, and heals 1 INTEGRITY." },
   { id: "boss", text: "last layer's the BOSS: more nodes, and in some corps the ICE hits harder. same tell.\n\nbeat it and the corp is breached." },

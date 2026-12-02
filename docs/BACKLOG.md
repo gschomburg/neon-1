@@ -139,14 +139,12 @@ chips at the workbench and SELF DESTRUCT are built.)
   was a frozen copy while a popup was up and live between them (it's copied every frame now, its tints too); also a
   frame with no target kept the last place, and wipes don't lay popups out. Greg to look again.
 - **Open: CORP TRAINING's name** (Greg, 2026-11-23): BASICS reads best, but the BASICS tab is right above it. NEWB?
-- **Open, Greg's call (meat notes 2026-12-02): the error shake in POPS's trainings.** SNEAKERNET's training shakes on a
-  wrong move and DIALUP says why in his task line ("not that one..."). POPS's corp training already does it for ICE
-  hits ("ouch. not that one."). It could go in more places: a wrong tab in the WORKBENCH training, a wrong socket or
-  chip in the deck training (today those taps just don't go through). Ask before touching those trainings.
-- **Open, Greg to say (meat notes 2026-12-02): "the kit popup needs a little something more."** Your note: a scroll
-  area where you tap each thing and its info shows below, "that might have been the kit picker". THE LOADOUT
-  (sneakernet/loadout.js) already works like that. Is it the training's PICK A KIT box you mean? It shows each kit's
-  passive only.
+- [x] **The error shake in POPS's trainings** (Greg, 2026-12-02: "yea we can add something in there"). One wrong-move
+  shake for the whole game, DENY in data/fx.js (the neon editor's FX tab). A wrong tap in any of POPS's trainings
+  shakes, and he says so in his "do this" line ("nope" in data/tutorial.js). SNEAKERNET uses the same shake. v16.60.
+- [x] **The training's kit pick is THE LOADOUT** (Greg, 2026-12-02: "they should really be the same thing"). The real
+  kit picker with two kits, GHOST LITE and BRUTE LITE (SYSOP's demo kits, named so they aren't taken for the real
+  ones). v16.60. Greg hasn't played THE LOADOUT or CUSTOM yet: look them over.
 
 ### UI
 - **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
