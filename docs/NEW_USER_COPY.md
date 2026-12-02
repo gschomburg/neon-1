@@ -130,7 +130,7 @@ come in. (in the game, v16.45: it pops up just after the ad, and you can't tap i
 training. Its title was "step 1: THE NUMBER", which read oddly when you replay it from step 2.
 
 *title card:* **NEW USER** / **DIALING IN**
-> **DIALUP:** his board's not a menu. it's a place. OFFICEVERSE. we're going in.
+> **DIALUP:** SYSOP's board is not a menu. it's a place. OFFICEVERSE. we're going in.
 
 *a phone off the hook. a dial tone. ten beeps. a ring. two. three.*
 

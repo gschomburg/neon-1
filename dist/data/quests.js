@@ -413,7 +413,7 @@ const QUEST_SCENES = {
   // THE NUMBER: the dial-up, then SYSOP's title page
   dialtone: [
     { title: ['NEW USER', 'DIALING IN'], mood: { levels: [0], stages: 'A' } },
-    { who: 'dialup', text: "his board's not a menu. it's a place. OFFICEVERSE. we're going in." },
+    { who: 'dialup', text: "SYSOP's board is not a menu. it's a place. OFFICEVERSE. we're going in." },
     { pic: { art: 'forty', rows: [0, 8], layers: [{ n: 'phone', col: 'text' }, { n: 'handset', col: 'mid', at: 500, from: 'bottom' }] },
       text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
     { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },

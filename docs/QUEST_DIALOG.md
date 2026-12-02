@@ -410,7 +410,7 @@ From DIALUP.
 
 #### NEW USER: DIALING IN (`dialtone`)
 
-**DIALUP:** his board's not a menu. it's a place. OFFICEVERSE. we're going in.
+**DIALUP:** SYSOP's board is not a menu. it's a place. OFFICEVERSE. we're going in.
 
 *a phone off the hook. a dial tone. ten beeps. a ring. two. three.*
 
