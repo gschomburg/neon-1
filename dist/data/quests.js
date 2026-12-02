@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.54']);
+NEON_FILES.push(['data/quests.js', 'v16.55']);
 
 const QUEST_INFO = {
   pops: {
@@ -136,7 +136,7 @@ const QUEST_LINES = {
   rootPending: 'paperwork pending.',
   // ---- DIALUP: NEW USER (engine/forty.js; docs/NEW_USER.md "Calls") ----
   // the end of your 3rd run with him on your crew: the quest starts. The whole plan up front (docs/NEW_USER_COPY.md)
-  dialupOwe: ['...hold the line. you got a minute?', '1994. SYSOP wrote a program called OFFICEVERSE. i wrote the part that dials in.',
+  dialupOwe: ['...hold the line. you got a minute?', '1994. SYSOP wrote a program called OFFICEVERSE 94. i wrote the part that dials in.',
     'and a back door, for me. every corp bought a copy. every copy has my door.',
     "then Y2K. my door checks the year with two digits. '00 comes before '94. it's been locked since new year's, 2000.",
     "the fix goes on his board. it updates every copy. but he can't know it's from me.",
@@ -418,7 +418,7 @@ const QUEST_SCENES = {
       text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
     { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },
       text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
-    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time. OFFICEVERSE. UNREGISTERED. day 8,812 of 30.' },
+    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.' },
     { who: 'dialup', text: 'day eight thousand. he never put a hard stop in it. soft touch.' },
     { who: 'dialup', text: "...don't tell him i said that." },
     // you ask, he explains, you answer (a choice: engine/quests.js scenePick; it only colors his line after the sign-up)

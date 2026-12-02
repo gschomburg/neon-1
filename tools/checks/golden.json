@@ -1,7 +1,7 @@
 {
  "note": "Made by tools/checks/check.js --accept. A hash of what the game makes; see the top of tools/checks/check.js.",
  "data": {
-  "ADS": "1e773eb50e",
+  "ADS": "1e44cc20d6",
   "ANOMALIES": "16c042b7c0",
   "BENCH": "274c11c9f6",
   "BOARD_FX": "abf8e67d5f",
@@ -51,7 +51,7 @@
   "PLAYER_STYLES": "8a4c3e1bd6",
   "PUBLIC": "004ab41309",
   "QUEST_INFO": "213b4ed7af",
-  "QUEST_LINES": "06914fbfd3",
+  "QUEST_LINES": "db89fe0251",
   "RAINBOW": "c7cfe0c1f2",
   "RARITY": "cb9f4924a9",
   "SCALES": "9c85f57ab2",

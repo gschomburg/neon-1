@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.54']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.55']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -139,7 +139,7 @@ const TUT = [
     'remember: in here you\'re NEW_USER. if they catch you, they ban the account. not you.',
     // (INT, Greg, 2026-12-01: what a real job costs you; the training never takes it)
     'in a real job you\'ve got INT, top right. a guard\'s grab takes one. so does a scuffle, or a SCANNER\'s beam. run out and the job\'s over.\n\nin here, they just send you back a room.',
-    'they added new controls in version 16.30: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go.\n\nWASD and the arrow keys still work. every step you take is a turn.',
+    'they added new controls in 1.4: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go.\n\nWASD and the arrow keys still work. every step you take is a turn.',
     'WAIT lets a turn go by without moving: the WAIT button in your tray (·), or space.\n\nsometimes that\'s the best move there is.',
     'you can tap anything to see what it is: walls, doors, bots, signs.\n\nstart with that sign on the wall. SYSOP\'s rules. he loves it when people read the rules.',
   ], act: 'tap the sign on the wall (¶) to read it', hl: () => [EP1.signA], done: () => S.info && S.info.x === EP1.signA[0] && S.info.y === EP1.signA[1] },

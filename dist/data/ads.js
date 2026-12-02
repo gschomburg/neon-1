@@ -1,6 +1,6 @@
 // NeoN+1 data/ads.js: the fake ads: their screens, text and art. (Shown by engine/ads.js.)
 'use strict';
-NEON_FILES.push(['data/ads.js', 'v16.54']);
+NEON_FILES.push(['data/ads.js', 'v16.55']);
 
 // An ad is 1 or 2 screens. A screen is a list of lines, up to ADS_W characters, drawn inside
 // the ad box from the top. A line: { t: text, c: color (a palette slot: text, dim, mid, bright,
@@ -470,7 +470,7 @@ const ADS = {
   officeverse: {
     name: 'OFFICEVERSE ONLINE', secret: true,
     screens: [[
-      { t: '*** OFFICEVERSE ONLINE ***', c: 'money', x: 'c', b: true },
+      { t: '*** OFFICEVERSE 94 ONLINE ***', c: 'money', x: 'c', b: true },   // (OFFICEVERSE 94: its full name, as CUBICLE 95's; Greg, 2026-12-02)
       { t: 'the office of the future!', c: 'text', x: 'c' },
       { t: '' },
       { t: '  ____________________  ', c: 'mid', x: 'c' },

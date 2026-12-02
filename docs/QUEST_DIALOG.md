@@ -357,7 +357,7 @@ From DIALUP.
 **dialupOwe**: The end of your 3rd run with DIALUP on your crew: the quest starts.
 
 > **DIALUP:** ...hold the line. you got a minute?  
-> **DIALUP:** 1994. SYSOP wrote a program called OFFICEVERSE. i wrote the part that dials in.  
+> **DIALUP:** 1994. SYSOP wrote a program called OFFICEVERSE 94. i wrote the part that dials in.  
 > **DIALUP:** and a back door, for me. every corp bought a copy. every copy has my door.  
 > **DIALUP:** then Y2K. my door checks the year with two digits. '00 comes before '94. it's been locked since new year's, 2000.  
 > **DIALUP:** the fix goes on his board. it updates every copy. but he can't know it's from me.  
@@ -416,7 +416,7 @@ From DIALUP.
 
 *then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.*
 
-*the screen paints in, a line at a time. OFFICEVERSE. UNREGISTERED. day 8,812 of 30.*
+*the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.*
 
 **DIALUP:** day eight thousand. he never put a hard stop in it. soft touch.
 

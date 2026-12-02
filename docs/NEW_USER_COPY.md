@@ -40,6 +40,11 @@ sock-puppet account; the training; THE BBS heist in reverse; both endings (SYSOP
 USER. read the rules."). Dropped: FORTY DOLLARS (the money's still in it), WELCOME TO OFFICEVERSE (too long for the
 quest list; it's THE MALL's sign), OFFICEVERSE 94, PATCH TUESDAY.
 
+**Decided (Greg, 2026-12-02):** the program's full name is **OFFICEVERSE 94**, as CUBICLE 95's is (its rival's ad). It
+says so on SYSOP's screens (`OFFICEVERSE 94 v1.4 (c)SYSOP`), the ad, the title page's line, and DIALUP's first
+mention; after that it's plain OFFICEVERSE. Its version is 1.4 (the training's new controls came "in 1.4", not the
+game's 16.30). The year all through is 2018 (eighteen years since Y2K).
+
 ---
 
 ## Before it starts
@@ -59,7 +64,7 @@ quest list; it's THE MALL's sign), OFFICEVERSE 94, PATCH TUESDAY.
 *Point:* the whole quest up front: what's broken, why it's his, why SYSOP can't know, and the first job.
 > **DIALUP:** ...hold the line. you got a minute?
 >
-> **DIALUP:** 1994. SYSOP wrote a program called OFFICEVERSE. i wrote the part that dials in.
+> **DIALUP:** 1994. SYSOP wrote a program called OFFICEVERSE 94. i wrote the part that dials in.
 >
 > **DIALUP:** and a back door, for me. every corp bought a copy. every copy has my door.
 >
@@ -89,7 +94,7 @@ an old one. keep my CALL in your gear and keep your eyes on the ads."
 *Point:* the find. A 1994 ad still running on the net; the number is the thing to tap. Its fine print sets up the
 40cr registration.
 ```
-*** OFFICEVERSE ONLINE ***
+*** OFFICEVERSE 94 ONLINE ***
 the office of the future!
    [ a little office ]
 walk to work. from home.
@@ -136,7 +141,7 @@ training. Its title was "step 1: THE NUMBER", which read oddly when you replay i
 
 *then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.*
 
-*the screen paints in, a line at a time. OFFICEVERSE. UNREGISTERED. day 8,812 of 30.* **(needs art: the title page's day)**
+*the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.*
 > **DIALUP:** day eight thousand. he never put a hard stop in it. soft touch.
 >
 > **DIALUP:** ...don't tell him i said that.
@@ -277,7 +282,7 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
    >
    > **DIALUP:** in a real job you've got INT, top right. a guard's grab takes one. so does a scuffle, or a SCANNER's beam. run out and the job's over. in here, they just send you back a room.
    >
-   > **DIALUP:** they added new controls in version 16.30: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go. WASD and the arrow keys still work. every step you take is a turn. **(REWRITTEN: Greg's note)**
+   > **DIALUP:** they added new controls in 1.4: a stick, on the screen. press anywhere and it comes up under your finger. drag the way you want to go. WASD and the arrow keys still work. every step you take is a turn. **(REWRITTEN: Greg's note)**
    >
    > **DIALUP:** WAIT lets a turn go by without moving: the WAIT button in your tray (·), or space. sometimes that's the best move there is. **(REWRITTEN: Greg's note, the button. Tapping yourself doesn't wait; it shows your info.)**
    >
