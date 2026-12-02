@@ -65,7 +65,7 @@ function snkPauseLines() {
   audioLines(ln => lines.push(ln), 'p_');
   T('');
   B(st.abandonArmed ? '[ TAP AGAIN TO LEAVE ]' : '[ LEAVE SNEAKERNET ]', 'abandon', snkLeave);
-  T(!st.abandonArmed ? (job === 'corp' ? 'leave now: you breach the corp instead.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? 'leave now: dial in again from THE BOARD.' : 'back to NEON.')
+  T(!st.abandonArmed ? (job === 'corp' ? 'leave now: you breach the corp instead.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? (snkPractice ? 'leave now: back to HOW TO PLAY.' : 'leave now: dial in again from THE BOARD.') : 'back to NEON.')
     : 'gone. nothing you carried comes out.', st.abandonArmed ? C.danger : C.dim);
   return lines;
 }

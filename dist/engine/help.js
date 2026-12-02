@@ -130,7 +130,8 @@ function buildNetPage(T, X) {
   P('spend REP on THE BOARD, from the title screen.');
 }
 
-// TRAINING: POPS's trainings, to play (again). The WORKBENCH one waits for the WORKBENCH, the deck one for your deck
+// TRAINING: POPS's trainings, to play (again), and DIALUP's (SNEAKERNET's EPISODE 1: once he's called with it, from
+// NEW USER's EPISODE 1 step on; engine/forty.js fortyPractice. Greg, 2026-12-02). Four boxes: the page scrolls. The WORKBENCH one waits for the WORKBENCH, the deck one for your deck
 // (Greg, 2026-11-23: the page shows, a training is locked till you have the thing). The boxes are all one width, a
 // column wider than the text under them each side (HELP_W + 2: meat notes 2026-11-23).
 function buildTrainingPage(T, X) {
@@ -150,6 +151,10 @@ function buildTrainingPage(T, X) {
   const deck = !!save.deck;
   X({ box: true, text: 'Y O U R   D E C K', sub: deck ? '- slots, chips, power -' : '- needs your deck (USER) -', id: 'decktut', onTap: () => { if (save.deck) startDeckTraining('help'); }, w, disabled: !deck });
   P(deck ? 'a deck of its own to practice on. yours stays as it is.' : 'reach USER on THE BOARD and you get a deck.');
+  T('');
+  const snk = fortyPracticeOpen();
+  X({ box: true, text: 'S N E A K E R N E T', sub: snk ? '- EPISODE 1 -' : "- needs DIALUP's call -", id: 'snktut', onTap: () => { if (fortyPracticeOpen()) fortyPractice(); }, w, disabled: !snk });
+  P(snk ? "DIALUP's demo, EPISODE 1: sneaking, a floor at a time. play it again any time." : 'keep DIALUP on your crew. he calls with it.');
 }
 
 // ADVANCED (the user, 2026-10-26: the things the other pages and the training don't cover), in five sub-tabs
@@ -410,7 +415,18 @@ function openHelp(want) {
     const focus = id => { st.kbFocus = st.hoverBtn = id; Sound.tick(); };
     const move = d => {
       if (st.kbFocus === 'back') { if (d < 0) focus(null); return true; }
-      const max = maxTopOf(flatRows(HELP_PAGES[page]));
+      const rowsArr = flatRows(HELP_PAGES[page]), max = maxTopOf(rowsArr);
+      // a page that scrolls with buttons (TRAINING, four boxes): through them, scrolling each one into view
+      const boxes = rowsArr.map((r, i) => r.box && r.id && !r.disabled ? { id: r.id, i, h: r.sub ? 4 : 3 } : null).filter(Boolean);
+      if (max > 0 && boxes.length) {
+        const j = boxes.findIndex(b => b.id === st.kbFocus), nj = j < 0 ? (d > 0 ? 0 : -1) : j + d;
+        if (nj < 0) { while (top > 0) scrollBy(-1); return false; }
+        if (nj >= boxes.length) { while (top < max) scrollBy(1); focus('back'); return true; }
+        const b = boxes[nj];   // (the rows shown: top .. top + CONTENT_ROWS - 2, under the up row and over the down row)
+        while (b.i < top && top > 0) scrollBy(-1);
+        while (b.i + b.h > top + CONTENT_ROWS - 2 && top < max) scrollBy(1);
+        focus(b.id); return true;
+      }
       if (max > 0) {
         if (d > 0) { if (top < max) scrollBy(1); else focus('back'); return true; }
         if (top > 0) { scrollBy(-1); return true; }

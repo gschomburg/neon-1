@@ -75,7 +75,17 @@ const fortyCanDial = () => !(st.run && st.mode === 'play');
 function fortyDialIn(step) {
   if (!fortyCanDial()) { Sound.deny(); return; }
   Sound.ui();
-  snkOpen(step.snk, 'ep1', fortyEp1Done);
+  snkPractice = false; snkOpen(step.snk, 'ep1', fortyEp1Done);
+}
+// HOW TO PLAY > TRAINING's SNEAKERNET box (engine/help.js, Greg 2026-12-02): EPISODE 1 again, as practice. Open from
+// the EPISODE 1 step on (the quest's [ DIAL IN ] is only on some steps). On that step, played through, it counts for the
+// quest as [ DIAL IN ] does (fortyEp1Done); after it, practice. Out: back to the TRAINING page. snkPractice: the menu's LEAVE line says so (engine/snk_host.js snkPauseLines).
+const fortyPracticeOpen = () => !!fortyStep() && fortyStep() !== 'number';
+let snkPractice = false;
+function fortyPractice() {
+  if (!fortyCanDial()) { Sound.deny(); return; }
+  Sound.ui(); snkPractice = true;
+  if (!snkOpen('TRAINING', 'ep1', r => { snkPractice = false; openHelp('training'); fortyEp1Done(r); })) snkPractice = false;
 }
 function fortyEp1Done(r) {
   if (!r || !r.training || !r.win) return;
