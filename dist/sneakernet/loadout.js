@@ -8,7 +8,7 @@
 // ownedSkills, tools (the ones you can take), custom ({ p: [aug, aug], g: [tool, tool] }), kit (the one you had), go(kit:
 // a kit's key or 'CUSTOM'), back, rep. Loads after drum.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/loadout.js', 'v16.51']);
+NEON_FILES.push(['sneakernet/loadout.js', 'v16.52']);
 var SNK = window.SNK = window.SNK || {};
 
 // each kit's line on its tab (by its key: sneakernet/data/chips.js NK1-NK5)

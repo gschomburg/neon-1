@@ -55,6 +55,10 @@ module.exports = { name: 'forty', body: `
   check(!said('dialupSock') && !QUEST_LINES.dialupSock, 'no call after the scene (the QUEST card comes)');
   // skipping at the choice: just ends (picks only matter inside the scene)
   playScene('dialtone'); { const sc = st.qScene; sc.i = sceneFrames(sc).findIndex(f => f.ask); sceneKey('escape'); await sleep(50); check(sc.out, 'Esc at the choice: the scene ends'); st.qScene = null; }
+  // tapping an option picks it (a lost \d in sceneTap's test once left the options deaf to taps; Greg, 2026-12-01)
+  playScene('dialtone'); { const sc = st.qScene; sc.i = sceneFrames(sc).findIndex(f => f.ask); sc.t0 = performance.now() - 9000; await sleep(300);
+    const h = hits.find(h => h.id === 'qopt1'); check(!!h, 'the choice draws its options as buttons');
+    if (h) sceneTap(h); check(sc.picks && Object.keys(sc.picks).length === 1 && !sceneFrames(sc)[sc.i].ask, 'a tap on an option picks it'); st.qScene = null; }
 
   // EPISODE 1: [ DIAL IN ] on THE BOARD's step; not mid-corp
   check(QUEST_INFO.dialup.steps.find(s => s.key === 'ep1').snk === 'TRAINING', 'the step plays the training');

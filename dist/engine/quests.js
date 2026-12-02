@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.51']);
+NEON_FILES.push(['engine/quests.js', 'v16.52']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -828,7 +828,7 @@ function rootLettersRow(ctx, x, y) {
 }
 function sceneTap(h) {
   if (st.qScene && st.qScene.out) return;   // (going dark: taps wait)
-  if (h && h.kind === 'btn' && (h.id === 'qskip' || /^qoptd+$/.test(h.id))) return h.onTap();
+  if (h && h.kind === 'btn' && (h.id === 'qskip' || /^qopt\d+$/.test(h.id))) return h.onTap();
   const sc = st.qScene, fr = sc && sceneFrames(sc)[sc.i];
   if (fr && fr.ask) return;   // (a choice: only its options take a tap)
   sceneNext();
