@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.55']);
+NEON_FILES.push(['data/quests.js', 'v16.56']);
 
 const QUEST_INFO = {
   pops: {
@@ -417,12 +417,12 @@ const QUEST_SCENES = {
     { pic: { art: 'forty', rows: [0, 8], layers: [{ n: 'phone', col: 'text' }, { n: 'handset', col: 'mid', at: 500, from: 'bottom' }] },
       text: 'a phone off the hook. a dial tone. ten beeps. a ring. two. three.' },
     { pic: { art: 'forty', rows: [10, 17], layers: [{ n: 'modem', col: 'text' }, { n: 'screech', col: 'danger', at: 400, glitch: true }, { n: 'baud', col: 'accent', at: 900 }] },
-      text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
-    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, text: 'the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.' },
+      mood: { levels: [1], stages: 'A' }, text: 'then the screech: eeeeee-kshhhhh. a bar crawls across the screen. 300... 1200... 2400.' },
+    { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, mood: { levels: [0, 1], stages: 'A' }, text: 'the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.' },
     { who: 'dialup', text: 'day eight thousand. he never put a hard stop in it. soft touch.' },
     { who: 'dialup', text: "...don't tell him i said that." },
     // you ask, he explains, you answer (a choice: engine/quests.js scenePick; it only colors his line after the sign-up)
-    { you: 'what are we doing here?' },
+    { you: 'what are we doing here?', mood: { levels: [0], stages: 'A' } },
     { who: 'dialup', text: 'OFFICEVERSE. the suits thought their people would love it. walk around the office from your couch. never clock out.' },
     { who: 'dialup', text: 'nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.' },
     { ask: 'reply', opts: [
@@ -431,16 +431,16 @@ const QUEST_SCENES = {
       { say: 'ok.', then: [{ who: 'dialup', text: "...that's what i like about you." }] },
     ] },
     // why it matters: the corps still run it, his door in it (Greg, 2026-12-02)
-    { who: 'dialup', text: "and most of the corps never took it off their nets. it's still in there, my back door with it." },
+    { who: 'dialup', mood: { levels: [0, 1], stages: 'A' }, text: "and most of the corps never took it off their nets. it's still in there, my back door with it." },
     { who: 'dialup', text: 'get my door working again, and we sneak into their nets instead of breaching.' },
     // the sign-up: the account the quest runs on (art to come: the NEW USER screen)
     { text: 'a prompt blinks: LOGIN, or NEW USER?' },
     { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
     { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
-    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
+    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, mood: { levels: [1], stages: 'A' }, text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
     { who: 'dialup', text: "there. NEW_USER. that's you in there." },
     { who: 'dialup', text: 'if they catch you, they ban the account. not you. never you.' },
-    { who: 'dialup', text: "ok. we're in. new users start in the free demo: EPISODE 1." },
+    { who: 'dialup', mood: { levels: [0, 1], stages: 'A' }, text: "ok. we're in. new users start in the free demo: EPISODE 1." },
     { if: { reply: 0 }, who: 'dialup', text: "it'll teach you how to get around in there. your dad never made it past the lobby." },
     { if: { reply: 1 }, who: 'dialup', text: "you remember how to get around in there? doesn't matter. new account, new user: you play the demo anyway." },
     { if: { reply: 2 }, who: 'dialup', text: "it'll teach you how to get around in there." },
@@ -453,23 +453,23 @@ const QUEST_SCENES = {
       text: "SYSOP's office, empty. the credstick in the tray. a chair turns." },
     { who: 'sysop', text: '...' },
     // (the credstick, his screen, the stick plugged in: Claude's placeholders, 2026-12-01, to redraw in asXii)
-    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'credstick', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
+    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'credstick', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, mood: { levels: [0, 1], stages: 'A' }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
     { who: 'sysop', text: 'who left this.' },
-    { pic: { art: 'forty', rows: [68, 72], layers: [{ n: 'update', col: 'text' }, { n: 'sending', col: 'accent', at: 900 }] }, text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
+    { pic: { art: 'forty', rows: [68, 72], layers: [{ n: 'update', col: 'text' }, { n: 'sending', col: 'accent', at: 900 }] }, mood: { levels: [1], stages: 'AB' }, text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
     { who: 'sysop', text: '...huh. big stick.' },
-    { pic: { art: 'forty', rows: [47, 51], layers: [{ n: 'registered', col: 'accent', glitch: true }, { n: 'dooropen', col: 'money', at: 1400, glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
-    { who: 'dialup', text: '...good.' },
+    { pic: { art: 'forty', rows: [47, 51], layers: [{ n: 'registered', col: 'accent', glitch: true }, { n: 'dooropen', col: 'money', at: 1400, glitch: true }] }, mood: { levels: [1, 2], stages: 'AB' }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
+    { who: 'dialup', mood: { levels: [1], stages: 'A' }, text: '...good.' },
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
   registeredSeen: [
     { title: ['NEW USER', 'PAID IN FULL'], mood: { levels: [0], stages: 'A' } },
     { pic: { art: 'forty', rows: [52, 59], layers: [{ n: 'crt', col: 'dim' }, { n: 'rec', col: 'danger', flicker: true }, { n: 'puppet', col: 'text', at: 600 }] },
-      text: 'the same office, the same credstick. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
+      mood: { levels: [0, 1], stages: 'A' }, text: 'the same office, the same credstick. SYSOP pulls up the cam log, and watches a sock puppet leave by the front door.' },
     { who: 'sysop', text: 'NEW_USER. joined today. no posts.' },
-    { who: 'sysop', text: '...DIALUP.' },
+    { who: 'sysop', mood: { levels: [1], stages: 'AB' }, text: '...DIALUP.' },
     { text: 'THE BOARD, a new post, from SYSOP:' },
-    { who: 'sysop', text: 'paid in full. still banned.' },
-    { pic: { art: 'forty', rows: [74, 76], layers: [{ n: 'port', col: 'dim' }, { n: 'stickin', col: 'money' }, { n: 'light', col: 'danger', flicker: true }] }, text: "behind him, the credstick's still plugged in. its light blinks." },
+    { who: 'sysop', mood: { levels: [1], stages: 'A' }, text: 'paid in full. still banned.' },
+    { pic: { art: 'forty', rows: [74, 76], layers: [{ n: 'port', col: 'dim' }, { n: 'stickin', col: 'money' }, { n: 'light', col: 'danger', flicker: true }] }, mood: { levels: [0], stages: 'A' }, text: "behind him, the credstick's still plugged in. its light blinks." },
     { who: 'dialup', text: '...fair.' },
   ],
 };
