@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.57']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.58']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -43,6 +43,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // the game's menu (its NeoN+1, top left, and Esc: Greg, 2026-11-28): the game's own, over SNEAKERNET, with its settings
   // and a way out (snkPauseLines). reduced: the game's effects setting (no shake).
   menu: () => togglePause(), reduced: () => reduced(),
+  dev: () => !!(st.devAccess || EDITOR),   // (its DEV panel: only for a dev, as the game's [DEV]; Greg 2026-12-02)
   // the game's screen shake (engine/effects.js): cells wide (SNEAKERNET's sizes are in cells), ms, its style
   shake: (cells, ms, style) => shake(cells * L.cw * 16 / L.fs, ms / 1000, style),
 });

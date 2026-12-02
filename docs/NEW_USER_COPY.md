@@ -244,9 +244,17 @@ based, and what a kit is.
 >
 > **DIALUP:** this is OFFICEVERSE. not a place: a program. SYSOP wrote it in 1994. an office you walk around in, instead of a menu you scroll.
 >
+> **NEW (Greg, 2026-12-02): you call him on it** (DIALING IN has him say "not a menu. it's a place"; one pick, your question box)
+> - **[ didn't you just say it was a place? ]**
+>   **DIALUP:** it's a program that's a place. keep up.
+>
 > **DIALUP:** the corps loved it. every one of them bought a copy and built their insides in it. then everybody stopped logging in, and nobody shut it off. those copies are still running. still wired to everything.
 >
 > **DIALUP:** that's SNEAKERNET. you dial into a corp's old OFFICEVERSE and walk in the back door. my back door. once it works again. **(REWRITTEN: ties the mode to his door)**
+>
+> **NEW (Greg, 2026-12-02):** one pick, your question box
+> - **[ you want me to walk in your back door? ]**
+>   **DIALUP:** ...it's a way in nobody else knows about. it's a hacker thing. grow up.
 >
 > **DIALUP:** this one's SYSOP's own copy: the free demo, EPISODE 1. nothing in here is real, so mess up all you like. get caught and you just go back a room.
 
@@ -255,7 +263,7 @@ popup) (in the game, v16.45: your handle on top, in your card's colors; there's 
 *Point:* a breather in a long run of explaining, and three jokes that each slip in a fact: being caught only costs an
 account, the account's a trial, and OFFICEVERSE is old on purpose.
 - **[ if i die in OFFICEVERSE, do i die in real life? ]**
-  > **DIALUP:** what do you think this is, a movie? in here you go back a room. out there, they ban the account and we make a new one.
+  > **DIALUP:** what do you think this is, a movie? you get booted out, and you breach the corp the old-fashioned way. and they ban the account. i have to make you a new one. **(REWRITTEN, Greg 2026-12-02: no "back a room" here)**
 - **[ are they going to charge me when the trial runs out? ]**
   > **DIALUP:** don't worry about it. once my patch is in, that's taken care of.
 - **[ this looks worse than i remember. can we install graphics mods? ]**
@@ -361,9 +369,11 @@ stale ones (◊ for the chip rack, L for the loot cache: they're S and £ now).
 10. **The loop room** (`patrol`). Sign: **RULE 6: STAY ON TOPIC.** "off-topic users will be removed."
     > **DIALUP:** a PATROL (P). they're bots. they've been walking that loop since '99. they're tired. they're not blind.
     >
-    > **DIALUP:** a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, that's a grab.
+    > **DIALUP:** a patrol looks the way it walks: the orange. if it sees you, it chases. if it catches you, you lose INT. **(REWRITTEN, Greg 2026-12-02: was "that's a grab")**
     >
     > **DIALUP:** ways past: wait for its back. take it down from behind, like the guard. put it to sleep with a DART. or the vent (▫) in the corner: a duct under the floor. nothing sees you down there, but every step takes 2 turns.
+    >
+    > **DIALUP:** two more in ACTIONS. by a corner or a doorway: PEEK. you lean out and look, without stepping out. by a wall: KNOCK. the patrols near come to look. pull one off its loop. **(NEW, Greg 2026-12-02: PEEK and KNOCK were never told. KNOCK is in the training's ACTIONS from here on)**
 
     *Task:* get past the PATROL to the door at the bottom.
 11. **The CAPTCHA door** (`captcha`).
@@ -415,7 +425,7 @@ road. ]** is always there, and it ends it. *When:* you've gone out the exit, bef
 - **[ if i die in OFFICEVERSE, do i die in real life? ]** *(if you asked it at the start:)*
   > **DIALUP:** ...we did this one.
   >
-  > **DIALUP:** no. you go back a room. out there, they ban the account. and i make you a new one. again.
+  > **DIALUP:** no. you get booted, and you breach it the old-fashioned way. and i make you a new account. again.
 
   *(if you didn't:)* his first answer, word for word.
 - **[ i was having fun breaching corps the old way. ]**

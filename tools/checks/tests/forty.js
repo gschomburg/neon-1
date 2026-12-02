@@ -70,7 +70,8 @@ module.exports = { name: 'forty', body: `
   // the intro's question (Greg, 2026-12-01): a box titled with your handle, on your card's colors; a pick closes it and
   // his answer is the next line; CLOSE won't do
   { const S = () => __demo.S;
-    for (let k = 0; k < 12 && S().popup && !S().popup.ask; k++) __demo.chooseStation(0);
+    // (v16.58: two one-pick questions on the way, "a place" and "your back door": past them to the one with three)
+    for (let k = 0; k < 16 && S().popup && !(S().popup.ask && S().popup.opts.length > 1); k++) __demo.chooseStation(0);
     const p = S().popup, you = sceneYou();
     check(p && p.ask && p.opts.length === 3 && p.title === you.name && p.titleBg === you.sty.bg, 'the question: your handle, three to ask (' + (p && p.title) + ')');
     __demo.chooseStation(2);

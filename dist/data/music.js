@@ -1,6 +1,6 @@
 // NeoN+1 data/music.js: Music: scales, every track, and which track plays where.
 'use strict';
-NEON_FILES.push(['data/music.js', 'v16.57']);
+NEON_FILES.push(['data/music.js', 'v16.58']);
 
 // ---------------- Music ----------------
 // Generated 80s-style synthwave: pad, bass, drums, arp and lead, scheduled a little
@@ -28,6 +28,7 @@ const MUSIC_FOR = {
   // H3AV3N (2026-10-31): first picks from the G0D tracks below; the user picks the real ones
   maze: 'labyrinth', godfight: 'pursuit', g0dstand: 'lastbreath',   // (godfight: the G0D fight; the user: not just g0d)
   sneakernet: 'lookbehind',   // SNEAKERNET (engine/boot.js: its level rises with a chase and the ALARM). A first pick; Greg picks the real one
+  snktraining: 'nightdrive',   // SNEAKERNET's training (DIALUP's demo): mellower (Greg, 2026-12-02: not a fan of LOOK BEHIND YOU there)
 };
 
 // GRAVE ROBBER (BONEYARD's mod): while you hold it, this plays instead of the map track (engine/boot.js).

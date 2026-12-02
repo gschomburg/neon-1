@@ -2,7 +2,7 @@
 // floor viewer), moved out of the demo page (the merge, step 2a). SNK.boot puts them in a <div id="snk"> of its own;
 // every rule is scoped to it (#snk), so none of it reaches the game. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/dom.js', 'v16.57']);
+NEON_FILES.push(['sneakernet/dom.js', 'v16.58']);
 var SNK = window.SNK = window.SNK || {};
 SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Lives in dist/lab/ (uploaded with the game, not linked
    from it) so it can load the game's palettes (data/palettes.js, engine/core.js) and effects (engine/fx.js); nothing else. The real screen: the
@@ -42,6 +42,10 @@ SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Live
 #snk.dev-side #dev { top: 40px; max-width: calc(100vw - 16px); padding: 10px; gap: 7px 10px; }
 #snk.dev-side #dev select { min-height: 0; padding: 3px; width: auto; }
 #snk.dev-side #dev input[type=checkbox] { width: 17px; height: 17px; }
+/* (Greg, 2026-12-02) a quest's run (SNK.job): only what still works there, clock off and show all; the rest would start
+   another run under it. Not a dev in the game (host.dev): no DEV at all. */
+#snk.dev-job #dev [data-free] { display: none; }
+#snk.dev-none #dev-btn, #snk.dev-none #dev { display: none; }
 /* the floor viewer: a dozen generated floors at once (to see what the generator gets wrong). Over everything. */
 #viewer { position: fixed; inset: 0; z-index: 3; background: var(--bg); color: var(--text); overflow: auto; font: 14px "JetBrains Mono", Consolas, monospace; }
 #viewer .v-bar { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--dim); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
@@ -157,17 +161,17 @@ SNK.HTML = `<canvas id="cv"></canvas>
   <div id="v-cap"></div>
 </div>
 <div id="dev" hidden>
-  <label for="dev-pal">palette</label><select id="dev-pal"></select>
-  <label for="dev-ui">controls</label><select id="dev-ui"></select>
-  <label for="dev-bld">building</label><select id="dev-bld"></select>
-  <label for="dev-floor">floor</label><select id="dev-floor"></select>
-  <span></span><span class="dev-row"><button id="dev-up" type="button">▲ UP</button><button id="dev-down" type="button">▼ DOWN</button></span>
-  <label for="dev-timed">timed</label><input id="dev-timed" type="checkbox">
+  <label for="dev-pal" data-free>palette</label><select id="dev-pal" data-free></select>
+  <label for="dev-ui" data-free>controls</label><select id="dev-ui" data-free></select>
+  <label for="dev-bld" data-free>building</label><select id="dev-bld" data-free></select>
+  <label for="dev-floor" data-free>floor</label><select id="dev-floor" data-free></select>
+  <span data-free></span><span class="dev-row" data-free><button id="dev-up" type="button">▲ UP</button><button id="dev-down" type="button">▼ DOWN</button></span>
+  <label for="dev-timed" data-free>timed</label><input id="dev-timed" type="checkbox" data-free>
   <label for="dev-clock">clock off</label><input id="dev-clock" type="checkbox">
   <label for="dev-reveal">show all</label><input id="dev-reveal" type="checkbox">
-  <span></span><span class="dev-row"><button id="dev-viewer" type="button">FLOOR VIEWER</button></span>
-  <span></span><span class="dev-row"><button id="dev-tree" type="button">SKILL TREE</button><button id="dev-treeclear" type="button">RESET TREE</button></span>
-  <span></span><span class="dev-row"><button id="dev-ep1" type="button">TRAINING</button><button id="dev-bbs" type="button">THE BBS</button></span>
+  <span data-free></span><span class="dev-row" data-free><button id="dev-viewer" type="button">FLOOR VIEWER</button></span>
+  <span data-free></span><span class="dev-row" data-free><button id="dev-tree" type="button">SKILL TREE</button><button id="dev-treeclear" type="button">RESET TREE</button></span>
+  <span data-free></span><span class="dev-row" data-free><button id="dev-ep1" type="button">TRAINING</button><button id="dev-bbs" type="button">THE BBS</button></span>
   <span></span><span class="dev-row"><button id="dev-exit" type="button" hidden>EXIT TO NEON</button></span>
 </div>
 `;

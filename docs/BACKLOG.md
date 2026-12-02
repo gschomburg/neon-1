@@ -578,6 +578,8 @@ corp (its sub-basement).
   - A corp's sneak: the building in the corp's look; its tell hiding the payload's room; THE OLD BOARD showing every
     corp's tell.
   - A briefing for a first sneak without the training.
+  - **From the meat notes (Greg, 2026-12-02):** a call from DIALUP the first time you visit THE DECK after the
+    training, pointing out the SNEAKERNET slot and its skill tree (THE DRUM).
   - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.
   - The crew as cursors; the pick of 2.
   - **On hold till Greg's tested (Greg, 2026-11-28):** the mods and chips (BACKDOOR, NO PROXY, CRASH: where they go is
