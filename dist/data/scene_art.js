@@ -1,7 +1,7 @@
 // NeoN+1 data/scene_art.js: cutscene art, drawn in asXii (asxii_art/). Made by tools/data/scene_art.js: edit the
 // save and run it again, don't edit here. SCENE_ART[scene]: { src, w, h, layers: { name: { x, y, rows } } }.
 'use strict';
-NEON_FILES.push(['data/scene_art.js', 'v16.50']);
+NEON_FILES.push(['data/scene_art.js', 'v16.51']);
 
 const SCENE_ART = {
   disc: { src: "n_cutscene_01_v02.asxii.json", w: 36, h: 150, layers: {
@@ -381,7 +381,7 @@ const SCENE_ART = {
       "           /           \\",
     ] },
   } },
-  forty: { src: "n_cutscene_05_forty.asxii.json", w: 36, h: 60, layers: {
+  forty: { src: "n_cutscene_05_forty.asxii.json", w: 36, h: 77, layers: {
     "phone": { x: 0, y: 0, rows: [
       "     .------------------.           ",
       "    /  .--------------.  \\          ",
@@ -455,14 +455,6 @@ const SCENE_ART = {
       "     | |                            ",
       "    _|_|_                           ",
     ] },
-    "bills": { x: 0, y: 39, rows: [
-      "  .----------------.                ",
-      "  | $20  ...  $20  |.               ",
-      "  |     (    )     ||               ",
-      "  | $20  ...  $20  ||               ",
-      "  '----------------'|               ",
-      "   '----------------'               ",
-    ] },
     "note": { x: 0, y: 40, rows: [
       "                      .---------.   ",
       "                      |interest.|   ",
@@ -471,8 +463,9 @@ const SCENE_ART = {
     ] },
     "registered": { x: 0, y: 47, rows: [
       "  .------------------------------.  ",
-      "  | OFFICEVERSE v1.4 (c)1994 SYSOP| ",
-      "  |       -- REGISTERED --        | ",
+      "  |OFFICEVERSE 1.4 (c)1994 SYSOP |  ",
+      "  | REGISTERED TO: NEW_USER      |  ",
+      "  |                              |  ",
       "  '------------------------------'  ",
     ] },
     "crt": { x: 0, y: 52, rows: [
@@ -493,6 +486,54 @@ const SCENE_ART = {
       "             @  ->                  ",
       "            /|\\                     ",
       "            / \\                     ",
+    ] },
+    "credstick": { x: 0, y: 39, rows: [
+      "                                    ",
+      "  .--------------.                  ",
+      "  |  40cr   #### |==                ",
+      "  '--------------'                  ",
+      "                                    ",
+      "                                    ",
+    ] },
+    "dooropen": { x: 0, y: 50, rows: [
+      "     >> DOOR OPEN                   ",
+    ] },
+    "signup": { x: 0, y: 61, rows: [
+      "  .------------------------------.  ",
+      "  | NEW USER REGISTRATION        |  ",
+      "  | HANDLE:                      |  ",
+      "  | PASSWORD:                    |  ",
+      "  |                              |  ",
+      "  '------------------------------'  ",
+    ] },
+    "signfill": { x: 0, y: 63, rows: [
+      "            NEW_USER                ",
+      "              ********              ",
+    ] },
+    "created": { x: 0, y: 65, rows: [
+      "     ACCOUNT CREATED.               ",
+    ] },
+    "update": { x: 0, y: 68, rows: [
+      "  .------------------------------.  ",
+      "  | 40CR RECEIVED.               |  ",
+      "  |                              |  ",
+      "  |                              |  ",
+      "  '------------------------------'  ",
+    ] },
+    "sending": { x: 0, y: 70, rows: [
+      "    SENDING UPDATE TO 2,048 HOSTS   ",
+      "    [##############......]          ",
+    ] },
+    "port": { x: 0, y: 74, rows: [
+      "  .----------------------.          ",
+      "  |  ::::::::   [   ]    |          ",
+      "  '----------------------'          ",
+    ] },
+    "stickin": { x: 0, y: 75, rows: [
+      "               ====###              ",
+    ] },
+    "light": { x: 0, y: 75, rows: [
+      "                      *             ",
     ] },
   } },
   deck: { src: "deck_board_v06.asxii.json", w: 36, h: 56, layers: {

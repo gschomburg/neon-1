@@ -4,7 +4,7 @@
   "format": 1,
   "name": "n_cutscene_05_forty",
   "width": 36,
-  "height": 60,
+  "height": 77,
   "active": 0,
   "mirror": {
     "x": null,
@@ -145,20 +145,6 @@
       ]
     },
     {
-      "name": "bills",
-      "visible": true,
-      "x": 0,
-      "y": 39,
-      "rows": [
-        "  .----------------.                ",
-        "  | $20  ...  $20  |.               ",
-        "  |     (    )     ||               ",
-        "  | $20  ...  $20  ||               ",
-        "  '----------------'|               ",
-        "   '----------------'               "
-      ]
-    },
-    {
       "name": "note",
       "visible": true,
       "x": 0,
@@ -177,8 +163,9 @@
       "y": 47,
       "rows": [
         "  .------------------------------.  ",
-        "  | OFFICEVERSE v1.4 (c)1994 SYSOP| ",
-        "  |       -- REGISTERED --        | ",
+        "  |OFFICEVERSE 1.4 (c)1994 SYSOP |  ",
+        "  | REGISTERED TO: NEW_USER      |  ",
+        "  |                              |  ",
         "  '------------------------------'  "
       ]
     },
@@ -217,6 +204,114 @@
         "             @  ->                  ",
         "            /|\\                     ",
         "            / \\                     "
+      ]
+    },
+    {
+      "name": "credstick",
+      "visible": true,
+      "x": 0,
+      "y": 39,
+      "rows": [
+        "                                    ",
+        "  .--------------.                  ",
+        "  |  40cr   #### |==                ",
+        "  '--------------'                  ",
+        "                                    ",
+        "                                    "
+      ]
+    },
+    {
+      "name": "dooropen",
+      "visible": true,
+      "x": 0,
+      "y": 50,
+      "rows": [
+        "     >> DOOR OPEN                   "
+      ]
+    },
+    {
+      "name": "signup",
+      "visible": true,
+      "x": 0,
+      "y": 61,
+      "rows": [
+        "  .------------------------------.  ",
+        "  | NEW USER REGISTRATION        |  ",
+        "  | HANDLE:                      |  ",
+        "  | PASSWORD:                    |  ",
+        "  |                              |  ",
+        "  '------------------------------'  "
+      ]
+    },
+    {
+      "name": "signfill",
+      "visible": true,
+      "x": 0,
+      "y": 63,
+      "rows": [
+        "            NEW_USER                ",
+        "              ********              "
+      ]
+    },
+    {
+      "name": "created",
+      "visible": true,
+      "x": 0,
+      "y": 65,
+      "rows": [
+        "     ACCOUNT CREATED.               "
+      ]
+    },
+    {
+      "name": "update",
+      "visible": true,
+      "x": 0,
+      "y": 68,
+      "rows": [
+        "  .------------------------------.  ",
+        "  | 40CR RECEIVED.               |  ",
+        "  |                              |  ",
+        "  |                              |  ",
+        "  '------------------------------'  "
+      ]
+    },
+    {
+      "name": "sending",
+      "visible": true,
+      "x": 0,
+      "y": 70,
+      "rows": [
+        "    SENDING UPDATE TO 2,048 HOSTS   ",
+        "    [##############......]          "
+      ]
+    },
+    {
+      "name": "port",
+      "visible": true,
+      "x": 0,
+      "y": 74,
+      "rows": [
+        "  .----------------------.          ",
+        "  |  ::::::::   [   ]    |          ",
+        "  '----------------------'          "
+      ]
+    },
+    {
+      "name": "stickin",
+      "visible": true,
+      "x": 0,
+      "y": 75,
+      "rows": [
+        "               ====###              "
+      ]
+    },
+    {
+      "name": "light",
+      "visible": true,
+      "x": 0,
+      "y": 75,
+      "rows": [
+        "                      *             "
       ]
     }
   ]

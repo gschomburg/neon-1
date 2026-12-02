@@ -5,8 +5,8 @@ DOLLARS), in the order you meet them, with what each beat is for. Claude's copy 
 proposed ones, not what's in the game yet. The game's current lines are in `docs/QUEST_DIALOG.md` (generated) and the
 code.
 
-**In the game (v16.50, 2026-12-01):** all of it, start to end. Not yet: the art marked below (the credstick,
-SYSOP's screen, DOOR OPEN, the NEW USER sign-up screen).
+**In the game (v16.50, 2026-12-01):** all of it, start to end. The art marked below has Claude's placeholders (v16.51), to redraw in asXii
+(asxii_art/n_cutscene_05_forty: credstick, dooropen, signup, signfill, created, update, sending, port, stickin, light).
 
 **Reviewing:** edit lines in place, delete or ~~strike~~ ones to cut, and put notes on their own line starting `>>`.
 Then ask Claude to "apply the copy doc": it carries the changes into the code. Beats that need code or art as well as

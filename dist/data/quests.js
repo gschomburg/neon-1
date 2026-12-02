@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.50']);
+NEON_FILES.push(['data/quests.js', 'v16.51']);
 
 const QUEST_INFO = {
   pops: {
@@ -430,7 +430,7 @@ const QUEST_SCENES = {
     { text: 'a prompt blinks: LOGIN, or NEW USER?' },
     { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
     { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
-    { text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
+    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
     { who: 'dialup', text: "there. NEW_USER. that's you in there." },
     { who: 'dialup', text: 'if they catch it, they ban the account. not you. never you.' },
     { who: 'dialup', text: "ok. we're in. new users start in the free demo: EPISODE 1." },
@@ -445,12 +445,12 @@ const QUEST_SCENES = {
     { pic: { art: 'forty', rows: [27, 37], layers: [{ n: 'office', col: 'dim' }, { n: 'desk', col: 'mid', at: 300 }, { n: 'chair', col: 'text', at: 700 }, { n: 'envelope', col: 'money', at: 1000 }] },
       text: "SYSOP's office, empty. the credstick in the tray. a chair turns." },
     { who: 'sysop', text: '...' },
-    // (art to come: a credstick; the bills are a placeholder. And his screen, sending the update: text for now)
-    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'bills', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
+    // (the credstick, his screen, the stick plugged in: Claude's placeholders, 2026-12-01, to redraw in asXii)
+    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'credstick', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
     { who: 'sysop', text: 'who left this.' },
-    { text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
+    { pic: { art: 'forty', rows: [68, 72], layers: [{ n: 'update', col: 'text' }, { n: 'sending', col: 'accent', at: 900 }] }, text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
     { who: 'sysop', text: '...huh. big stick.' },
-    { pic: { art: 'forty', rows: [47, 50], layers: [{ n: 'registered', col: 'accent', glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
+    { pic: { art: 'forty', rows: [47, 51], layers: [{ n: 'registered', col: 'accent', glitch: true }, { n: 'dooropen', col: 'money', at: 1400, glitch: true }] }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
     { who: 'dialup', text: '...good.' },
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)
@@ -462,7 +462,7 @@ const QUEST_SCENES = {
     { who: 'sysop', text: '...DIALUP.' },
     { text: 'THE BOARD, a new post, from SYSOP:' },
     { who: 'sysop', text: 'paid in full. still banned.' },
-    { text: "behind him, the credstick's still plugged in. its light blinks." },
+    { pic: { art: 'forty', rows: [74, 76], layers: [{ n: 'port', col: 'dim' }, { n: 'stickin', col: 'money' }, { n: 'light', col: 'danger', flicker: true }] }, text: "behind him, the credstick's still plugged in. its light blinks." },
     { who: 'dialup', text: '...fair.' },
   ],
 };
