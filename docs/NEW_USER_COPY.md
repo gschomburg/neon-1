@@ -181,7 +181,12 @@ you picked becomes your line in the scene; skip the scene and it's the first one
 >
 > **DIALUP:** so you sign up. a new user, on a trial account. a sock puppet's enough to get us in.
 
-*NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
+*NEW USER. the form fills in, a key at a time.* (then a row each: Greg, 2026-12-02)
+```
+HANDLE: NEW_USER
+PASSWORD: ********
+ACCOUNT CREATED.
+```
 > **DIALUP:** there. NEW_USER. that's you in there.
 >
 > **DIALUP:** if they catch you, they ban the account. not you. never you.

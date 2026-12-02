@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.56']);
+NEON_FILES.push(['data/quests.js', 'v16.57']);
 
 const QUEST_INFO = {
   pops: {
@@ -437,7 +437,7 @@ const QUEST_SCENES = {
     { text: 'a prompt blinks: LOGIN, or NEW USER?' },
     { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
     { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
-    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, mood: { levels: [1], stages: 'A' }, text: 'NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.' },
+    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, mood: { levels: [1], stages: 'A' }, text: 'NEW USER. the form fills in, a key at a time.\nHANDLE: NEW_USER\nPASSWORD: ********\nACCOUNT CREATED.' },   // (a row each: Greg, 2026-12-02; engine/quests.js sceneWrap)
     { who: 'dialup', text: "there. NEW_USER. that's you in there." },
     { who: 'dialup', text: 'if they catch you, they ban the account. not you. never you.' },
     { who: 'dialup', mood: { levels: [0, 1], stages: 'A' }, text: "ok. we're in. new users start in the free demo: EPISODE 1." },

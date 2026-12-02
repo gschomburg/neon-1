@@ -449,7 +449,10 @@ Your reply, a choice:
 
 **DIALUP:** so you sign up. a new user, on a trial account. a sock puppet's enough to get us in.
 
-*NEW USER. the form fills in, a key at a time. HANDLE: NEW_USER. PASSWORD: ********. ACCOUNT CREATED.*
+*NEW USER. the form fills in, a key at a time.
+HANDLE: NEW_USER
+PASSWORD: ********
+ACCOUNT CREATED.*
 
 **DIALUP:** there. NEW_USER. that's you in there.
 

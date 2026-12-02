@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.56']);
+NEON_FILES.push(['engine/quests.js', 'v16.57']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -379,6 +379,9 @@ function sceneAskDraw(ctx, sc, fr, x, rowY, inView) {
   });
 }
 const sceneTyped = (sc, now) => Math.floor((now - sc.t0) / 28);
+// a frame's text as rows: wrapped at w, and a \n starts a new row (NEW USER's sign-up form: Greg, 2026-12-02). The
+// typing counts each row plus one, so a \n types as a space would.
+const sceneWrap = (text, w) => text.split('\n').flatMap(p => p ? wrapText(p, w) : ['']);
 const frameLen = fr => fr.title ? 0 : fr.text.length;   // a title card is up at once
 // ---- A strip scene (data/quests.js, disc): one tall page; each frame's art draws in, then its text types under it,
 // and the page scrolls up to keep the newest at the bottom. Timings (ms): gap / reveal = a layer's default start step
@@ -472,7 +475,7 @@ function stripLayout(frames) {
   let y = 0, pin = null;
   return frames.map((fr, i) => {
     if (fr.title) return null;
-    const lines = fr.ask ? sceneAskRows(fr).map(r => r.t) : wrapText(fr.text, STRIP.w);
+    const lines = fr.ask ? sceneAskRows(fr).map(r => r.t) : sceneWrap(fr.text, STRIP.w);
     if (pin && !fr.pic && !fr.upload) {
       const out = { top: pin.top, artH: 0, textTop: pin.base + (fr.who ? 1 : 0), lines, pin: pin.i };
       pin.group.push(out); pin.bottom = Math.max(pin.bottom, out.textTop + lines.length);
@@ -807,7 +810,7 @@ function buildScene_(ctx0, now) {
     face.forEach((l, k) => { bg(x0, mid - 5 + k + bob, 5, sty.bg, 1); put(x0, mid - 5 + k + bob, l, sty.fg, 'hud', true); });
     sceneWhoPut(ctx, x0 + (face.length ? 7 : 0), mid - 4, fr.who, false);
   }
-  const lines = wrapText(fr.text, W);
+  const lines = sceneWrap(fr.text, W);
   let budget = sceneTyped(sc, now);
   lines.forEach((t, k) => { const s = t.slice(0, Math.max(0, budget)); budget -= t.length + 1; if (s) put(x0, mid + k, s, fr.who ? C.bright : C.mid, 'hud', !!fr.who); });
   if (sceneTyped(sc, now) >= fr.text.length && Math.floor(now / 500) % 2) {
