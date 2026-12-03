@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.61']);
+NEON_FILES.push(['engine/deck.js', 'v16.62']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -1063,6 +1063,13 @@ function openDeck(o = {}) {
     CALL_QUEUE.push({ who: 'pops', lines: ["your deck, kid. there's a lot to go over here.", 'need me to hold your hand?', '(HOW TO PLAY > TRAINING has it too.)'],
       btns: [{ text: '[ SHOW ME ]', onTap: () => startDeckTraining('deck') }, { text: '[ SKIP ]', onTap: () => { queueCall('pops', deckTrainLines()); rootStart(); } }] });
     return;
+  }
+  // SNEAKERNET unlocked (SYSOP's board job), the first time after: DIALUP offers the tour of its slot (engine/tutorial.js
+  // startSnkDeckTraining. Greg, 2026-12-02)
+  if (d.real && save.snkOpen && !save.deck.snkSeen) {
+    save.deck.snkSeen = true; persist();
+    CALL_QUEUE.push({ who: 'dialup', lines: ["there it is. my jack, in your deck.", 'want the tour?'],
+      btns: [{ text: '[ SHOW ME ]', onTap: () => startSnkDeckTraining() }, { text: '[ SKIP ]', onTap: () => {} }] });
   }
   if (d.real) rootStart();   // ROOT's quest starts here, or at a bench (engine/quests.js)
 }

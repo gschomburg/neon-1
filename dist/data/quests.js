@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.61']);
+NEON_FILES.push(['data/quests.js', 'v16.62']);
 
 const QUEST_INFO = {
   pops: {
@@ -447,18 +447,37 @@ const QUEST_SCENES = {
     { if: { reply: 2 }, who: 'dialup', text: "it'll teach you how to get around in there." },
     { who: 'dialup', text: "finish your run first. then dial in from THE BOARD, under QUESTS. i'll be there. holding the line." },
   ],
-  // REGISTERED, nobody saw you
+  // REGISTERED, nobody saw you. DIALUP watches it with you, on SYSOP's own CAM (Greg, 2026-12-02: it was art, then a
+  // line under it saying what the art was; his calls, a choice, and SYSOP's mom, as the other scenes do it)
   registered: [
     { title: ['NEW USER', 'REGISTERED'], mood: { levels: [0], stages: 'A' } },
+    { who: 'dialup', text: "you're out. nobody saw a thing. now we wait for him to find it." },
+    { who: 'dialup', text: "his office CAM's still on the board's feed. thirty years, he never locked it. pull up a chair." },
+    { pic: { art: 'forty', rows: [52, 59], layers: [{ n: 'crt', col: 'dim' }, { n: 'rec', col: 'danger', flicker: true }] },
+      text: "DIALUP's screen: CAM 03. SYSOP's office, two frames a second." },
     { pic: { art: 'forty', rows: [27, 37], layers: [{ n: 'office', col: 'dim' }, { n: 'desk', col: 'mid', at: 300 }, { n: 'chair', col: 'text', at: 700 }, { n: 'envelope', col: 'money', at: 1000 }] },
-      text: "SYSOP's office, empty. the credstick in the tray. a chair turns." },
+      text: 'the desk. the REGISTRATIONS tray, the credstick in it. a chair turns.' },
     { who: 'sysop', text: '...' },
-    // (the credstick, his screen, the stick plugged in: Claude's placeholders, 2026-12-01, to redraw in asXii)
-    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'credstick', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, mood: { levels: [0, 1], stages: 'A' }, text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
+    { you: "that's him? that's SYSOP?", mood: { levels: [0], stages: 'A' } },
+    { who: 'dialup', text: 'that\'s him. same chair since \'94. ask me anything. we\'ve got time.' },
+    { ask: 'spy', opts: [
+      { say: 'does he ever leave that room?', then: [{ who: 'dialup', text: "not since '97. his mom brings his dinner down at six." }, { who: 'dialup', text: "the stairs creak. that's why the CAM points at the door." }] },
+      { say: 'he looks lonely.', then: [{ who: 'dialup', text: 'he runs a board nobody posts on. for thirty years. yeah.' }, { who: 'dialup', text: "don't feel bad for him. he banned me over four files." }] },
+      { say: 'can he see us?', then: [{ who: 'dialup', text: "it's a one-way feed." }, { who: 'dialup', text: "...probably. don't wave." }] },
+    ] },
+    { pic: { art: 'forty', rows: [39, 44], layers: [{ n: 'credstick', col: 'money' }, { n: 'note', col: 'text', at: 600 }] }, mood: { levels: [0, 1], stages: 'A' },
+      text: 'he picks it up. a 40cr credstick, a note taped to it: "interest."' },
     { who: 'sysop', text: 'who left this.' },
-    { pic: { art: 'forty', rows: [68, 72], layers: [{ n: 'update', col: 'text' }, { n: 'sending', col: 'accent', at: 900 }] }, mood: { levels: [1], stages: 'AB' }, text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
+    { who: 'dialup', text: 'go on. plug it in. you know you want to.' },
+    { pic: { art: 'forty', rows: [68, 72], layers: [{ n: 'update', col: 'text' }, { n: 'sending', col: 'accent', at: 900 }] }, mood: { levels: [1], stages: 'AB' },
+      text: 'he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.' },
     { who: 'sysop', text: '...huh. big stick.' },
-    { pic: { art: 'forty', rows: [47, 51], layers: [{ n: 'registered', col: 'accent', glitch: true }, { n: 'dooropen', col: 'money', at: 1400, glitch: true }] }, mood: { levels: [1, 2], stages: 'AB' }, text: "DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
+    { who: 'dialup', text: "that's my patch. every copy of OFFICEVERSE still plugged into a corp. two thousand and forty-eight doors." },
+    { who: 'sysop', text: "MOM. somebody registered." },
+    { text: "from upstairs, faint: \"that's nice, honey. dinner's at six.\"" },
+    { if: { spy: 0 }, who: 'dialup', text: 'told you.' },
+    { pic: { art: 'forty', rows: [47, 51], layers: [{ n: 'registered', col: 'accent', glitch: true }, { n: 'dooropen', col: 'money', at: 1400, glitch: true }] }, mood: { levels: [1, 2], stages: 'AB' },
+      text: "DIALUP's own screen now. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN." },
     { who: 'dialup', mood: { levels: [1], stages: 'A' }, text: '...good.' },
   ],
   // REGISTERED, but a CAM or a bot saw you on the way out (SYSOP didn't)

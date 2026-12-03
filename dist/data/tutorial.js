@@ -9,7 +9,7 @@
 //   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten; "any": any of them, on a wrong tap): one way to say it per line,
 //          picked at random.
 'use strict';
-NEON_FILES.push(['data/tutorial.js', 'v16.61']);
+NEON_FILES.push(['data/tutorial.js', 'v16.62']);
 
 const TUT_COPY = [
   // the public net
@@ -102,4 +102,13 @@ const TUT_COPY = [
   { id: "d_chips", text: "CHIPS lists every chip you own. slot one from there too." },
   { id: "d_mk", text: "the deck grows. buy its upgrades for REP on THE BOARD, or right here on the deck: mk III at ELITE, mk IV at SYSOP. each one opens more sockets." },
   { id: "d_bye", text: "that's your deck. you can only change it between runs, so what you slot is what you've got the whole run.\n\nthere are rarer, stronger chips out there. go find them." },
+  // the deck: SNEAKERNET (DIALUP)
+  { id: "s_hello", part: "the deck: SNEAKERNET (DIALUP)", text: "your deck's got my jack in it now. SNEAKERNET. let me show you around." },
+  { id: "s_slot", text: "", act: "tap SNEAKERNET" },
+  { id: "s_tree", text: "SKILL TREE opens THE DRUM: five trees of skills, bought with REP." },
+  { id: "s_skills", text: "skills are passive. every one you own is on in every sneak, whatever kit you take in." },
+  { id: "s_augs", text: "augments are the big ones. a kit comes with one. build your own, CUSTOM, and you pick two." },
+  { id: "s_term", text: "some skills teach you new commands at a TERMINAL. read the card before you buy." },
+  { id: "s_tools", text: "tools come with the trees. your first buy in a tree opens its tools for CUSTOM. the second, more. row 3: LVL 2." },
+  { id: "s_bye", text: "that's my jack. go spend some REP. i'll be on the line." },
 ];

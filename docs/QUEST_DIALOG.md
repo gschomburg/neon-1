@@ -471,19 +471,51 @@ ACCOUNT CREATED.*
 
 #### NEW USER: REGISTERED (`registered`)
 
-*SYSOP's office, empty. the credstick in the tray. a chair turns.*
+**DIALUP:** you're out. nobody saw a thing. now we wait for him to find it.
+
+**DIALUP:** his office CAM's still on the board's feed. thirty years, he never locked it. pull up a chair.
+
+*DIALUP's screen: CAM 03. SYSOP's office, two frames a second.*
+
+*the desk. the REGISTRATIONS tray, the credstick in it. a chair turns.*
 
 **SYSOP:** ...
+
+**YOU:** that's him? that's SYSOP?
+
+**DIALUP:** that's him. same chair since '94. ask me anything. we've got time.
+
+Your spy, a choice:
+
+1. **YOU:** does he ever leave that room?
+   - **DIALUP:** not since '97. his mom brings his dinner down at six.
+   - **DIALUP:** the stairs creak. that's why the CAM points at the door.
+2. **YOU:** he looks lonely.
+   - **DIALUP:** he runs a board nobody posts on. for thirty years. yeah.
+   - **DIALUP:** don't feel bad for him. he banned me over four files.
+3. **YOU:** can he see us?
+   - **DIALUP:** it's a one-way feed.
+   - **DIALUP:** ...probably. don't wave.
 
 *he picks it up. a 40cr credstick, a note taped to it: "interest."*
 
 **SYSOP:** who left this.
 
+**DIALUP:** go on. plug it in. you know you want to.
+
 *he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.*
 
 **SYSOP:** ...huh. big stick.
 
-*DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN.*
+**DIALUP:** that's my patch. every copy of OFFICEVERSE still plugged into a corp. two thousand and forty-eight doors.
+
+**SYSOP:** MOM. somebody registered.
+
+*from upstairs, faint: "that's nice, honey. dinner's at six."*
+
+(after spy 1) **DIALUP:** told you.
+
+*DIALUP's own screen now. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since 1999: DOOR OPEN.*
 
 **DIALUP:** ...good.
 

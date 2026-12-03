@@ -619,22 +619,48 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 
 ---
 
-### Scene: `registered` (nobody saw you) (REWRITTEN: the credstick)
-*Point:* the payoff: SYSOP plugs in the stick for his money, never knowing who; every copy gets the patch.
+### Scene: `registered` (nobody saw you) (REWRITTEN 2026-12-02: DIALUP watches it with you)
+*Point:* the payoff: SYSOP plugs in the stick for his money, never knowing who; every copy gets the patch. Greg: it was
+art, then a line saying what the art was. Now DIALUP watches it with you on SYSOP's own CAM, you get a choice, and SYSOP
+has a mom.
 
 *title card:* **NEW USER** / **REGISTERED**
 
-*SYSOP's office, empty. the credstick in the tray. a chair turns.*
+> **DIALUP:** you're out. nobody saw a thing. now we wait for him to find it.
+>
+> **DIALUP:** his office CAM's still on the board's feed. thirty years, he never locked it. pull up a chair.
+
+*DIALUP's screen: CAM 03. SYSOP's office, two frames a second.* (the CAM frame from PAID IN FULL)
+
+*the desk. the REGISTRATIONS tray, the credstick in it. a chair turns.*
 > **SYSOP:** ...
+>
+> **YOU:** that's him? that's SYSOP?
+>
+> **DIALUP:** that's him. same chair since '94. ask me anything. we've got time.
 
-*he picks it up. a 40cr credstick, a note taped to it: "interest."* **(needs art: a credstick, was bills)**
+*You pick one:*
+- **"does he ever leave that room?"** DIALUP: "not since '97. his mom brings his dinner down at six." / "the stairs creak. that's why the CAM points at the door."
+- **"he looks lonely."** DIALUP: "he runs a board nobody posts on. for thirty years. yeah." / "don't feel bad for him. he banned me over four files."
+- **"can he see us?"** DIALUP: "it's a one-way feed." / "...probably. don't wave."
+
+*he picks it up. a 40cr credstick, a note taped to it: "interest."*
 > **SYSOP:** who left this.
+>
+> **DIALUP:** go on. plug it in. you know you want to.
 
-**NEW:** *he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.* **(needs art: his screen)**
+*he plugs it in. 40CR RECEIVED. then, under it: SENDING UPDATE TO 2,048 HOSTS.*
 > **SYSOP:** ...huh. big stick.
+>
+> **DIALUP:** that's my patch. every copy of OFFICEVERSE still plugged into a corp. two thousand and forty-eight doors.
+>
+> **SYSOP:** MOM. somebody registered.
 
-*DIALUP's screen. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen since
-1999: DOOR OPEN.*
+*from upstairs, faint: "that's nice, honey. dinner's at six."*
+> **DIALUP:** told you. *(only if you asked whether he ever leaves the room)*
+
+*DIALUP's own screen now. the nag line flickers, and changes. REGISTERED TO: NEW_USER. under it, a line he hasn't seen
+since 1999: DOOR OPEN.*
 > **DIALUP:** ...good.
 
 ---

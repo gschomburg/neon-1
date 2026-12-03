@@ -5,7 +5,7 @@
 // TRAINING tab). Started from the title ([ TRAINING ], until you've done it once) and from HOW TO PLAY.
 'use strict';
 // (POPS's popups themselves, their drawing and hints: engine/callouts.js)
-NEON_FILES.push(['engine/tutorial.js', 'v16.61']);
+NEON_FILES.push(['engine/tutorial.js', 'v16.62']);
 
 const TUT = {
   palette: 'c_safeharbor',   // navy + teal: clearly not a normal run
@@ -17,7 +17,7 @@ const TUT = {
   curtainEnd: ['bye', 'out'],   // ...and the last ones: the game goes out to the lines again, and the title comes in from them   // said over the wipe's lines, held (the menu button and the footer stay), before the game comes in
 };
 // on: the corp training's run, or the WORKBENCH training's bench (st.tut.bench: its own components and locker)
-const tutOn = () => !!(st.tut && (st.tut.deck ? DECK && DECK.train && st.mode === 'panel' : st.tut.bench ? st.bench : st.run && st.run.tutorial));
+const tutOn = () => !!(st.tut && (st.tut.deck ? DECK && DECK.train && st.mode === 'panel' : st.tut.snkDeck ? DECK && DECK.real && st.mode === 'panel' : st.tut.bench ? st.bench : st.run && st.run.tutorial));
 const tutLine = id => (typeof TUT_COPY !== 'undefined' && TUT_COPY.find(l => l.id === id)) || { id, text: id };
 const tutFill = s => (s || '').replace(/\{name\}/g, () => profile().name || 'runner').replace(/\{int\}/g, () => st.run ? st.run.integrity : '');
 
@@ -182,11 +182,11 @@ function tutKit(T, alive) {
     const c = tutLine(id);
     T.allow = null; T.at = id;
     if (c.text) {   // the explaining part: a popup you tap away
-      await show({ id, text: tutFill(c.text), ok: true, target: o.target, at: o.at, noArrow: c.arrow === false });
+      await show({ id, text: tutFill(c.text), ok: true, target: o.target, at: o.at, noArrow: c.arrow === false, col: o.col, face: o.face, name: o.name });   // (col, face, name: another speaker's, DIALUP's: startSnkDeckTraining)
       const p0 = T.pop;
       await until(() => T.pop !== p0);
     }
-    await show({ id, act: tutFill(c.act), ok: false, mini: true, target: o.miniTarget || o.target, near: o.near, oops: o.oops, win: o.win });   // (the target keeps pulsing)
+    await show({ id, act: tutFill(c.act), ok: false, mini: true, target: o.miniTarget || o.target, near: o.near, oops: o.oops, win: o.win, col: o.col, face: o.face, name: o.name });   // (the target keeps pulsing)
     T.allow = allow;
     const p = T.pop, lv0 = st.lv, miss0 = lv0 ? lv0.misses : 0;
     let misses = miss0;
@@ -411,6 +411,38 @@ async function benchTutScript(T) {
   await say('b_store', { target: { btn: 'lvstore', pulse: true } });
   await say('b_bye');
   benchTutEnd(T, true);
+}
+
+// ---------------- the DECK's SNEAKERNET jack (Greg's meat notes, 2026-12-02) ----------------
+// DIALUP shows you the SNEAKERNET slot on your own deck, the first time you open it with SNEAKERNET unlocked (his call
+// offers it: engine/deck.js openDeck). It points, and has you tap the slot; nothing on the deck changes. Where it is,
+// what SKILL TREE opens, skills (passive, all of them in every sneak), augments (one in a kit, two in CUSTOM), the
+// TERMINAL's commands, how tools unlock. The words: data/tutorial.js, the s_ lines. In his colors, as SNEAKERNET's
+// training (sneakernet.js DIALUP_CALLOUT).
+const SNK_DECK_POP = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };
+function startSnkDeckTraining() {
+  if (st.tut || !DECK || !DECK.real) return;
+  const T = st.tut = { snkDeck: true, pop: null, allow: null, spots: {}, started: true };
+  snkDeckTutScript(T).catch(() => {}).then(() => { if (st.tut === T) { if (T.pop) tutClose(T); st.tut = null; } });
+}
+async function snkDeckTutScript(T) {
+  const alive = () => st.tut === T && st.mode === 'panel' && !!(DECK && DECK.real);
+  const { until, say, ask } = tutKit(T, alive);
+  const D = o => Object.assign({}, SNK_DECK_POP, o || {});
+  const calm = () => st.mode === 'panel' && DECK && !st.swap && !st.callBox && !st.featBox;
+  await until(calm);
+  { const p = DECK_PARTS.find(p => p.id === 'snk'); deckShow(p.y, p.h, deckViewRows()); }   // (the slot's low on the board)
+  await wait(600);
+  await say('s_hello', D());
+  await ask('s_slot', { btn: ['dkp_snk'] }, () => calm() && DECK.sel.kind === 'part' && DECK.sel.id === 'snk', D({ target: { btn: 'dkp_snk', pulse: true }, miniTarget: { btn: 'dkp_snk', pulse: true } }));
+  await wait(400);
+  await say('s_tree', D({ target: { btn: 'dksnk', pulse: true } }));
+  await say('s_skills', D());
+  await say('s_augs', D());
+  await say('s_term', D());
+  await say('s_tools', D());
+  await say('s_bye', D());
+  save.deck.snkTrained = 1; persist();
 }
 
 // ---------------- the deck training (Greg's outline, 2026-11-20; built 2026-11-23) ----------------
