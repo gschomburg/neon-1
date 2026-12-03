@@ -663,7 +663,9 @@ Signs: **SYSOP. KNOCK FIRST.** "no, really. knock." / **FILE AREAS 1-12** "ratio
 >
 > **DIALUP:** you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.
 >
-> **DIALUP:** your DECK has a SNEAKERNET jack now too. skills, for REP.
+> **DIALUP:** your DECK has a SNEAKERNET jack now. go look. skills, bought with REP, and on in every sneak.
+>
+> **DIALUP:** own a few and you can build your own kit when you go in: CUSTOM. no more LITE. go earn some REP.
 >
 > **DIALUP:** and me? i'm faster. connects in 4s. don't tell anyone.
 

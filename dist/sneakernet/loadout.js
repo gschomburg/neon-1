@@ -10,7 +10,7 @@
 // env.lite (the training's kit pick, Greg 2026-12-02: the same screen, fewer kits): { [kit]: { name, about, lend } }:
 // only those kits (env.KITS), their LITE versions (no augment, no tools: found on the way), no CUSTOM, no BACK.
 'use strict';
-NEON_FILES.push(['sneakernet/loadout.js', 'v16.60']);
+NEON_FILES.push(['sneakernet/loadout.js', 'v16.61']);
 var SNK = window.SNK = window.SNK || {};
 
 // each kit's line on its tab (by its key: sneakernet/data/chips.js NK1-NK5)

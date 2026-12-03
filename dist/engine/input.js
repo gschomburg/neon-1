@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.60']);
+NEON_FILES.push(['engine/input.js', 'v16.61']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -21,14 +21,14 @@ const toggleTapMode = () => { save.tapMode = save.tapMode === 'two' ? 'one' : 't
 const toggleMusic = () => { save.musicOn = !save.musicOn; persist(); Sound.levels(); Sound.ui(); };
 const nudgeVol = (k, d) => { save[k] = clamp(Math.round((save[k] + d) * 8) / 8, 0, 1); persist(); Sound.levels(); Sound.ui(); };
 const volBar = v => '#'.repeat(Math.round(v * 8)) + '-'.repeat(8 - Math.round(v * 8));
-function audioLines(X, prefix) {
-  X({ text: `[ music: ${save.musicOn ? 'ON ' : 'OFF'} ]`, id: prefix + 'mus', onTap: toggleMusic });
+function audioLines(X, prefix) {   // ((M), (N): their keys, engine/input.js gameKey. Greg, 2026-12-02)
+  X({ text: `[ music: ${save.musicOn ? 'ON ' : 'OFF'} (M) ]`, id: prefix + 'mus', onTap: toggleMusic });
   X({ gap: 1, row: [
     { text: 'vol' }, { text: '[-]', id: prefix + 'mvd', onTap: () => nudgeVol('musicVol', -1 / 8) },
     { text: volBar(save.musicVol), col: save.musicOn ? C.accent : C.dim },
     { text: '[+]', id: prefix + 'mvu', onTap: () => nudgeVol('musicVol', 1 / 8) },
   ] });
-  X({ text: `[ effects sound: ${save.muted ? 'OFF' : 'ON '} ]`, id: prefix + 'sfx', onTap: toggleMute });
+  X({ text: `[ effects sound: ${save.muted ? 'OFF' : 'ON '} (N) ]`, id: prefix + 'sfx', onTap: toggleMute });
   X({ gap: 1, row: [
     { text: 'vol' }, { text: '[-]', id: prefix + 'svd', onTap: () => nudgeVol('sfxVol', -1 / 8) },
     { text: volBar(save.sfxVol), col: save.muted ? C.dim : C.accent },

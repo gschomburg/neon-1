@@ -18,7 +18,7 @@
 // st.g0dxD: the driver's moment to moment state (its cursor off the board, the flight, what it's waiting on)
 // save.g0dx: the dev settings (g0dxCfg)
 'use strict';
-NEON_FILES.push(['engine/g0dexe.js', 'v16.60']);
+NEON_FILES.push(['engine/g0dexe.js', 'v16.61']);
 
 // ---------- settings ----------
 const G0DX_CLICKS = [100, 250, 500, 1000, 9999];
@@ -518,6 +518,13 @@ function g0dxChoose(lv) {
   const cands = lv.tiles.filter(t => t.state === 'closed' && !t.loaded && !(t.denied && t.denied > now));
   const real = cands.find(isReal) || null, known = g0dxKnows(def.key);
   if (def.auto) { const r = def.auto(lv, { known, cands, real }); if (r !== undefined) return r; }
+  // ICE EATER flips it (engine/damage.js): eat the ICE, never the real node. Known corp: any ICE ($ nodes too); else
+  // the ICE it's sure of, then a guess off what's shown real. (Greg, 2026-12-02: it tapped the real one)
+  if (lv.eater) {
+    const ice = lv.tiles.filter(t => t.state === 'closed' && !(t.denied && t.denied > now));
+    const sure = ice.filter(t => known ? !isReal(t) : t.ruledOut), guess = ice.filter(t => !t.zd);
+    return pickR(sure.length ? sure : guess.length ? guess : ice, Math.random) || null;
+  }
   if (known && real) {   // a $ node first (Greg): at full health, while the UPLINK needs money, never on a boss layer
     const cash = lv.tiles.find(t => t.loaded && t.state === 'closed' && !isReal(t));
     if (cash && !def.auto && !lv.boss && !zombie() && (st.run.integrity >= st.run.maxInt || has('forgery')) && g0dxNeed() > 0) return cash;

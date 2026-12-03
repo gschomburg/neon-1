@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.60']);
+NEON_FILES.push(['data/chips.js', 'v16.61']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -38,7 +38,7 @@ const DECK_CHIPS = {
   FA1: ['FIRST AID', 'boot', 'common', 1, 'start every run with a PATCH. (THE BOARD: FIRST AID)', ['[+]', 'AID'], 'start with a PATCH.', { tags: ['you'], noDrop: 1 }],
   LS1: ['LUCKY START', 'boot', 'common', 1, 'start every run with a random common gear. (THE BOARD: LUCKY START)', ['7?7', 'LCK'], 'start with a common gear.', { tags: ['you'], noDrop: 1 }],
   TF1: ['TRUST FUND', 'boot', 'common', 1, 'start every run with +60cr.', ['$$$', '+60'], 'start with +60cr.', { tags: ['you'] }],
-  LD3: ['CARE PACKAGE', 'boot', 'rare', 2, 'a KIT: start every run with 3 FWALLs and 2 FRAGs. (lob them at spawn.)', ['[#]', '*!*'], 'start with 3 FWALLs and 2 FRAGs.', { tags: ['you'], kit: 1 }],   // (was LOADOUT: Greg, 2026-11-22)
+  LD3: ['CARE PACKAGE', 'boot', 'rare', 2, 'a KIT: start every run with 3 FWALLs and 2 FRAGs. (lob them at spawn.)', ['[#]', 'C*P'], 'start with 3 FWALLs and 2 FRAGs.', { tags: ['you'], kit: 1 }],   // (was LOADOUT: Greg, 2026-11-22)
   BM4: ['BEAST MASTER', 'boot', 'epic', 2, 'start every run with 3 CALLs: your crew on speed dial.', ['@@@', 'BMS'], 'start with 3 CALLs.', { tags: ['you'] }],
   FI2: ['FRESH INSTALL', 'boot', 'rare', 1, 'no starter perk. you start with +2 INT and +100cr instead.', ['NEW', '+2^'], 'no starter perk: +2 INT, +100cr.', { tags: ['you'], int: 2 }],
   // BIOS: the run's rules

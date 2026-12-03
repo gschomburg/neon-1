@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.60']);
+NEON_FILES.push(['engine/menus.js', 'v16.61']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -205,12 +205,14 @@ function crewItems() {
     const row = (k, txt, c2) => { const fl = (face[k] || '').padEnd(5); const line = (' ' + fl + '  ' + txt).padEnd(32); return { text: line, colorAt: i => i >= 1 && i < 6 ? col : c2 || C.text, bold: k === 0 }; };
     items.push(row(0, `${d.name.padEnd(14)}${lv2 ? 'LVL 2' : 'LVL 1'}`, C.bright), row(1, what[0] || ''), row(2, what[1] || ''));
     const f = FEAT_BY_ID['call10_' + id];
-    items.push({ text: ('  ' + (lv2 ? `upgrade: ${d.lvl2}` : featDone(f.id) ? 'LVL 2 is on THE BOARD > REP.' : `LVL 2: ${featBar(featProgress(f), featNeed(f))} ${featProgress(f)}/${featNeed(f)} calls`)).slice(0, 32).padEnd(32), col: lv2 ? C.accent : C.mid });
+    // (its LVL 2, under the name: col 8, 24 wide. Long: a ticker. Not yet: the count on the right. Greg, 2026-12-02)
+    const l2 = lv2 ? 'LVL 2: ' + d.lvl2 : featDone(f.id) ? 'LVL 2 is on THE BOARD > REP.' : 'LVL 2:' + (featProgress(f) + '/' + featNeed(f) + ' calls').padStart(18);
+    items.push({ text: (' '.repeat(8) + (l2.length > 24 ? FX.ticker(l2, 24, 0, performance.now(), 6) : l2)).padEnd(32), col: lv2 ? C.accent : C.mid });
     items.push({ text: '' });
   }
   if (called.length) {
     items.push({ text: '-- called, not crew yet '.padEnd(32, '-'), col: C.mid });
-    for (const id of called) { const f = FEAT_BY_ID['call_' + id]; items.push({ text: (HACKERS[id].name.padEnd(12) + `${featBar(featProgress(f), featNeed(f))} ${featProgress(f)}/${featNeed(f)} calls`).padEnd(32), col: C.text }); }
+    for (const id of called) { const f = FEAT_BY_ID['call_' + id], n = featProgress(f) + '/' + featNeed(f) + ' calls'; items.push({ text: HACKERS[id].name.padEnd(32 - n.length) + n, col: C.text }); }   // (the count on the right, no bar)
   }
   return items;
 }

@@ -8,7 +8,7 @@
 // env (sneakernet.js screens): put, fill, the tree's data and state (TREES, NODES, CHIPS, ITEMS, PACK_INFO, owns,
 // canBuy, buy, rep, lvl2), close. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/drum.js', 'v16.60']);
+NEON_FILES.push(['sneakernet/drum.js', 'v16.61']);
 var SNK = window.SNK = window.SNK || {};
 
 // the skill tree's palette (the mockup's), with green for QUICK. THE LOADOUT uses it too.
@@ -147,7 +147,9 @@ SNK.makeDrum = (env) => {
       if (lod === 0) chipOn(x, y, id, env.NODES[id].name);
       else if (lod === 1) { chipOn(x, y, id); sh.hit(x - 2, y, 5, 1, turnTo); }
       else if (lod === 2) { sh.clr(x, y, 1); put(x, y, markOf(id), stateOf(id) === 'lock' ? alpha(col, 0.4) : col, true); sh.hit(x - 1, y, 3, 1, turnTo); }
-      else put(x, y, '·', alpha(col, 0.4));
+      // (farthest: one step smaller still, not gone. Greg, 2026-12-02: bought ones went ● then a dim dot, and seemed to
+      // vanish as it turned. Bought: •, bright; the rest: ·)
+      else { const s = stateOf(id); put(x, y, s === 'own' ? '•' : '·', s === 'lock' ? alpha(col, 0.4) : s === 'can' ? alpha(col, 0.7) : col, s === 'own'); }
     }
   }
   function drawRoot(k) {

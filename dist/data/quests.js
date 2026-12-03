@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.60']);
+NEON_FILES.push(['data/quests.js', 'v16.61']);
 
 const QUEST_INFO = {
   pops: {
@@ -160,7 +160,8 @@ const QUEST_LINES = {
   dialupPaid: ['...you did it.', 'come see.'],
   // after the scene: the rewards
   dialupDone: ["it took. eighteen years, and my door's open again. every copy.", "you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.",
-    'your DECK has a SNEAKERNET jack now too. skills, for REP.', "and me? i'm faster. connects in 4s. don't tell anyone."],
+    "your DECK has a SNEAKERNET jack now. go look. skills, bought with REP, and on in every sneak.",
+    "own a few and you can build your own kit when you go in: CUSTOM. no more LITE. go earn some REP.", "and me? i'm faster. connects in 4s. don't tell anyone."],
 };
 // PH1SH's spam ads (ROOT's quest: engine/ads.js phishShow), in turn: the first one you see is the stowaway. Lines fit 30.
 // from: the sender; head: the shouting line; lines: the pitch (the letter shows under it); bait: the button's words.

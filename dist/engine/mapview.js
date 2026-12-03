@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.60']);
+NEON_FILES.push(['engine/mapview.js', 'v16.61']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -241,7 +241,8 @@ function buildMap(ctx) {
   } else if (st.mapSel && snkWayIn(map[st.mapSel])) {   // SNEAKERNET (THE BBS, a corp's way in: engine/snk_nodes.js): BREACH it, or SNEAK in, side by side as PIER PASS
     const w = Math.min(16, Math.floor((L.wc - 2) / 2)), x = Math.floor((L.wc - 2 * w - 2) / 2);
     drawBox(ctx, y0 + lines.length, { text: info.action, id: 'enter', onTap: () => enterNode(map[st.mapSel]), w, x });
-    drawBox(ctx, y0 + lines.length, { text: 'S N E A K', id: 'sneak', onTap: () => enterNode(map[st.mapSel], false, false, snkWayIn(map[st.mapSel])), w, x: x + w + 2 });
+    // (THE BBS's: in the quest color, as its ▼ and its line. Greg, 2026-12-02)
+    drawBox(ctx, y0 + lines.length, Object.assign({ text: 'S N E A K', id: 'sneak', onTap: () => enterNode(map[st.mapSel], false, false, snkWayIn(map[st.mapSel])), w, x: x + w + 2 }, snkWayIn(map[st.mapSel]) === 'bbs' ? { col: C.rep } : {}));
   } else if (st.mapSel) drawBox(ctx, y0 + lines.length, { text: info.action, id: 'enter', onTap: () => enterNode(map[st.mapSel]), minW: 18 });
 }
 

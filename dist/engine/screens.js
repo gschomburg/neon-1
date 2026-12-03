@@ -1,6 +1,6 @@
 // NeoN+1 engine/screens.js: Screens made of lines: the title, results, reveals.
 'use strict';
-NEON_FILES.push(['engine/screens.js', 'v16.60']);
+NEON_FILES.push(['engine/screens.js', 'v16.61']);
 
 // ---------- circuit traces (the title's, and the intro card's wires: engine/intro.js) ----------
 // Which way each trace char connects (n e s w). Two cells link when each has a port facing the other.
@@ -153,7 +153,7 @@ function titleLines(now) {
   T('');
   const saved = st.savedRun;
   if (saved) lines.push({ box: true, text: 'C O N T I N U E', sub: `- sector ${(saved.run.sector || 0) + 1}  layer ${pad2(saved.run.depth)} -`, id: 'start', onTap: resumeRun, minW: 26 });
-  else lines.push({ box: true, text: 'J A C K   I N', sub: '- start a run -', id: 'start', onTap: jackIn, minW: 26 });
+  else lines.push({ box: true, text: 'B E G I N', sub: '- start a run -', id: 'start', onTap: jackIn, minW: 26 });   // (was J A C K   I N: Greg, 2026-12-02, it sounded weird)
   T('');   // (the training: NEWB on a first run, and HOW TO PLAY)
   lines.push({ row: [
     { text: '[ HOW TO PLAY ]', id: 'help', onTap: () => swapTo(openHelp) },

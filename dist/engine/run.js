@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.60']);
+NEON_FILES.push(['engine/run.js', 'v16.61']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -150,7 +150,14 @@ async function enterNode(node, warp = false, phish = false, sneak = null) {   //
   statNodeStart(node);
   st.transitioning = false;
   if (phish) { run.pierSec = run.sector || 0; (run.phished = run.phished || []).push(node.id); return openPier(node); }
-  if (sneak) return sneak === 'bbs' ? fortySneak(node) : snkSneak(node);   // SNEAKERNET: THE BBS (engine/forty.js), a corp's building (engine/snk_nodes.js)
+  if (sneak) {   // SNEAKERNET: THE BBS (engine/forty.js), a corp's building (engine/snk_nodes.js)
+    sneak === 'bbs' ? fortySneak(node) : snkSneak(node);
+    // (the wipe out ends here: SNEAKERNET is the new screen. Left going, it drew over THE LOADOUT and the map the whole
+    // sneak, and held DIALUP's call (featCalm) till after. Greg, 2026-12-02. Not if it fell through to the corp: that
+    // brings its own wipe in)
+    if (st.snk) wipeIn();
+    return;
+  }
   if (node.type === 'shop') return openShop(node);
   if (node.type === 'cache') return openCache(node);
   if (node.type === 'pier') return openPier(node);   // fishing (engine/fishing.js)

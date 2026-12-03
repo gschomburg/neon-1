@@ -111,8 +111,11 @@ module.exports = { name: 'forty', body: `
   check(st.snk && SNK.job === 'bbs' && __demo.S.bbs, 'SNEAK: SNEAKERNET, THE BBS, as a job');
   check(said('dialupBbs'), 'DIALUP calls as you walk in: the job and the stakes');
   __demo.S.over = { win: false, head: 'B A N N E D', sysop: false, lines: ['a test.'] };
-  SNK.stop(); await sleep(400); await settle('banned');
-  check(st.corp && st.corp.node.id === n.id && (st.run.snkWary || []).includes(n.id), 'banned: into the corp, and they know');
+  SNK.stop(); await sleep(400);
+  // (his call first, the corp once you close it: Greg, 2026-12-02, it came after the corp)
+  check(said('dialupBanned') && !st.corp, 'banned: DIALUP calls first, before the corp');
+  calls.find(c => c.lines === QUEST_LINES.dialupBanned).onClose(); await settle('banned');
+  check(st.corp && st.corp.node.id === n.id && (st.run.snkWary || []).includes(n.id), 'banned: the call closed, into the corp, and they know');
   check(st.corp.counts.every((c, i) => c === Math.min(CONFIG.maxNodes, before[i] + 1)), 'banned: +1 ICE a layer (' + before + ' -> ' + st.corp.counts + ')');
   check(!fortyBbsHere(n) && fortyStep() === 'register', 'still REGISTER; THE BBS is gone this run');
   await sleep(1000); check(said('dialupBanned'), 'DIALUP: banned');

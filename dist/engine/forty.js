@@ -11,7 +11,7 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.60']);
+NEON_FILES.push(['engine/forty.js', 'v16.61']);
 
 const FORTY = { runs: 3, adOdds: 0.5, adPopMs: 900 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point; ms before DIALUP pops in over it
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;
@@ -121,8 +121,9 @@ function fortyBbsDone(node, r) {
   if (r && r.banned) { (run.snkWary = run.snkWary || []).push(node.id); const q = questOf('dialup'); q.bans = (q.bans || 0) + 1; persist(); }   // (and a new account next time: fortyAccount)
   const lines = !r || !r.over ? null : r.banned ? (r.sysop && r.dropped ? QUEST_LINES.dialupBannedSysop : QUEST_LINES.dialupBanned) : QUEST_LINES.dialupKept;
   saveRun();
-  startCorp(node);
-  if (lines) setTimeout(() => queueCall('dialup', lines), 900);
+  // his call first, then the corp when you close it (Greg, 2026-12-02: it waited till the corp was done, and came too late)
+  if (lines) queueCall('dialup', lines, null, () => startCorp(node));
+  else startCorp(node);
 }
 // Registered: the rewards now (so a closed game keeps them), the corp beaten (its reward screen), then DIALUP's call
 // and the scene (nobody saw you: registered; a CAM or a bot did: registeredSeen).

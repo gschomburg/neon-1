@@ -5,7 +5,7 @@
 // (hold to pull, let go to slack) until the catch bar fills. What bites is a mystery until it's in: PHISH (stolen data:
 // passwords, logins, blackmail; v13.71), gear, or a SHOE. A cast costs credits every time the hook goes in (ECON.fish).
 'use strict';
-NEON_FILES.push(['engine/fishing.js', 'v16.60']);
+NEON_FILES.push(['engine/fishing.js', 'v16.61']);
 
 const FISH_LANES = 7;
 const FISH_KEYS = Object.keys(ITEMS).filter(k => ITEMS[k].fish && !ITEMS[k].bag);   // the catches (not the PHISH you keep)
@@ -153,7 +153,8 @@ function fishTick(now) {
   const g = fishGeo();
   // shapes drift left; new ones come in from the right
   // (everything in a lane moves at the lane's speed, so nothing catches up; a new one waits for room)
-  if (now > f.spawnAt) {
+  // (fished out: no new ones, once your last hook's out of the water. The ones here swim off. Greg, 2026-12-02)
+  if (now > f.spawnAt && (fishCasts() < ECON.fish.casts || f.hook)) {
     f.spawnAt = now + 650 + f.r() * 1000;
     const lane = Math.floor(f.r() * FISH_LANES), out = deckFishChip(fishOutcome(f.r), f), lk = fishLookFor(out, f), dir = f.dirs[lane];
     const look = dir > 0 ? fishMirror(lk.look) : lk.look, x0 = dir > 0 ? -look.length - 1 : L.wc + 1;

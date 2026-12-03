@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.60']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.61']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -1491,6 +1491,9 @@ function tick() {
         p.back = null;
         let ni = p.i + p.d;
         if (ni >= p.path.length || ni < 0) { if (p.loop) ni = (ni + p.path.length) % p.path.length; else { p.d = -p.d; ni = p.i + p.d; } }
+        // SYSOP at his own CAPTCHA DOOR, still locked: he turns back to his desk (Greg, 2026-12-02: he stood in it, every
+        // time you opened it). Solved, he's out on his whole round.
+        if (p.sysop && !p.loop && at(f, ...p.path[ni]) === '+' && !doorOpen(f, ...p.path[ni]) && captchaAt(f, ...p.path[ni])) { p.d = -p.d; ni = p.i + p.d; }
         const [nx, ny] = p.path[ni];
         if (patStep(f, p, nx, ny)) p.i = ni;   // (a crate in the way: it waits; a closed door: it opens it)
       }

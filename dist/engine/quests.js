@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.60']);
+NEON_FILES.push(['engine/quests.js', 'v16.61']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -852,7 +852,9 @@ function questListStep(d) {
   questPick(ids[k + d]); return true;
 }
 function questBoardLines(T, X) {
-  const ids = questsShown();
+  // (done ones at the bottom: Greg, 2026-12-02. sort is stable, so the rest keep their order)
+  const qDone = i => { const iv = questView(i); return iv.step.key === 'done' && iv.at === QUEST_INFO[i].steps.length - 1; };
+  const ids = questsShown().sort((a, b) => qDone(a) - qDone(b));
   if (!ids.length) {
     T('no quests yet.', C.mid);
     T('');
@@ -865,7 +867,7 @@ function questBoardLines(T, X) {
   if (!ids.includes(st.questTab)) st.questTab = ids.find(i => save.quests[i].news) || (ids.includes(save.questPick) ? save.questPick : ids[0]);
   const id = st.questTab, q = save.quests[id];
   const info = QUEST_INFO[id], v = questView(id), at = v.at, step = v.step;
-  const items = ids.map(i => { const iv = questView(i), inf = QUEST_INFO[i], done = iv.step.key === 'done' && iv.at === inf.steps.length - 1;
+  const items = ids.map(i => { const iv = questView(i), inf = QUEST_INFO[i], done = qDone(i);
     return { list: true, id: 'qpick_' + i, sel: i === id, onTap: () => questPick(i), name: (i !== id && save.quests[i].news ? '*' : '') + inf.name, col: done ? C.mid : C.rep,
       right: `${inf.from}  ${done ? 'done' : iv.at + 1 + '/' + inf.steps.length}`, rightCol: done ? C.dim : C.mid }; });
   scrollFollow(questS, ids.indexOf(id), ids.length, QUEST_LIST_ROWS);

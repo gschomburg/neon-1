@@ -2,7 +2,7 @@
 // tools everyone has, the TERMINAL packs' names and texts, and what a node costs by its row.
 // Moved out of sneakernet.js (the merge, step 1b). Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/data/trees.js', 'v16.60']);
+NEON_FILES.push(['sneakernet/data/trees.js', 'v16.61']);
 var SNK = window.SNK = window.SNK || {};
 SNK.TREES = [
   // (icon: its 3 by 3, Greg's set (asxii_art/skilltree_icons_v01.asxii.json, its last layer; change both together), far

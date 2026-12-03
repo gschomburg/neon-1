@@ -145,6 +145,12 @@ chips at the workbench and SELF DESTRUCT are built.)
 - [x] **The training's kit pick is THE LOADOUT** (Greg, 2026-12-02: "they should really be the same thing"). The real
   kit picker with two kits, GHOST LITE and BRUTE LITE (SYSOP's demo kits, named so they aren't taken for the real
   ones). v16.60. Greg hasn't played THE LOADOUT or CUSTOM yet: look them over.
+- **A training for the DECK's SNEAKERNET slot** (meat notes, Greg 2026-12-02). The first time you open THE DECK after
+  it's unlocked, DIALUP (or POPS) shows you around: where the slot is; skills are passive and all of them come with you
+  into a CUSTOM kit; augments are strong, and CUSTOM takes 2; some skills unlock commands at the TERMINAL; tools unlock
+  as you buy more on the tree. Who says it? Ask before building (it's a new training, beside POPS's).
+- **Open, Greg's call: unlock SNEAKERNET's DECK slot sooner?** Today it opens only when SYSOP's board job is done
+  (engine/forty.js fortyRegistered). After the training is one line, if you want it.
 
 ### UI
 - **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
@@ -168,8 +174,13 @@ chips at the workbench and SELF DESTRUCT are built.)
 - [x] **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: NEW USER's step 2).
   Fixed 2026-12-02, v16.54: NEW USER's three scenes had no track in SCENE_MUSIC at all (first play or replay); they
   play EVENT HORIZON now. tests/forty checks every scene has one.
+- **The REGISTERED cutscene is kind of lame** (meat notes, Greg 2026-12-02). Ideas: if it's SYSOP alone, another joke
+  about him living in his mom's basement; or a choice in it, as if you're spying on him as he plugs it in (you ask
+  DIALUP something).
 
 ### Balance
+- **A new REP tier: ADMIN or DEV** (meat notes, Greg 2026-12-02): hidden until every other REP buy is bought;
+  "developer" in it somewhere.
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
   let it go below -250 at the UPLINK.
 

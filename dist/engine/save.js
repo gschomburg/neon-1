@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.60']);
+NEON_FILES.push(['engine/save.js', 'v16.61']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -145,7 +145,7 @@ const LEGACY = [
   { key: 'power2', tier: 4, ladder: 'power', needs: 'power', name: 'POWER TAP II', desc: '+2 power for your deck (was +1).', costs: [600] },
   { key: 'surge2', tier: 4, ladder: 'surge', needs: 'surge', name: 'SURGE II', desc: '+2 charges for THE SHELL (was +1).', costs: [500] },
   { key: 'clout', tier: 4, name: 'CLOUT', desc: '+25% REP from every run you bank.', costs: [1000] },   // (engine/save.js repFor)
-  { key: 'shredder', tier: 4, needs: 'bench', name: 'POCKET SHREDDER', desc: "the TRASH shreds: gear you drop on it comes apart into components at your WORKBENCH, the same as its SHRED. at the PIER, THROW BACK shreds gear too.", costs: [500] },   // (engine/bench.js pocketShred; Greg, 2026-11-30)
+  { key: 'shredder', tier: 4, needs: 'bench', name: 'POCKET SHREDDER', desc: "the TRASH shreds: gear you drop on it comes apart into components at your WORKBENCH. at the PIER, THROW BACK shreds too.", costs: [500] },   // (engine/bench.js pocketShred; Greg, 2026-11-30)
   { key: 'deep', tier: 4, name: 'DEEP WATER', desc: 'the pier: rarer catches, and more corrupted software in the gear.', costs: [400] },   // (engine/fishing.js fishOutcome)
   // DEVELOPER (Greg, 2026-11-22; was BACKDOOR till 2026-11-25: SNEAKERNET's exotic mod has that name now, and this may
   // move to a DEV tier of its own after SYSOP; its key stays 'backdoor', so saves keep it): the secret. dev.start / dev.stop always work if you know them; this puts them in THE SHELL's
