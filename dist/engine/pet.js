@@ -9,7 +9,7 @@
 // come out one at a time, picked with [P] on the rule's left end (and a "none" stop). The COMPANION's pet hides with a
 // second tap on its mod (its effect stays). The GOAT always shows: it eats your stuff. So the bar holds 3 at most.
 'use strict';
-NEON_FILES.push(['engine/pet.js', 'v16.66']);
+NEON_FILES.push(['engine/pet.js', 'v16.67']);
 
 const PET_MAX = 5;   // a run's pets, one of each source (only up to 3 are out at once: petsOut)
 const PET_LITTLE = ['bug', 'fish', 'chick'];   // the ones [P] picks between

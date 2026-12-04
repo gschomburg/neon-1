@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.66']);
+NEON_FILES.push(['engine/run.js', 'v16.67']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -144,7 +144,7 @@ async function enterNode(node, warp = false, phish = false, sneak = null) {   //
   { const cur = run.at && run.map[run.at]; if (run.tunnel && cur && cur.step === node.step) (run.dug = run.dug || []).push([cur.id, node.id]); }   // TUNNEL: the dug path stays on the map (engine/mapview.js)
   run.tunnel = false; run.warpAim = false; run.skipAim = false; run.wormAim = false; run.backAim = false;   // (backAim: THE SHELL's cd ..)   // TUNNEL, aimed WARP, SKIP: this was the move (an armed WORM just turns off: it isn't spent)
   stimDown();   // STIM wears off once you leave its corp
-  await wipeOut(0);
+  if (sneak) await lineWipeOut(); else await wipeOut(0);   // (SNEAKERNET: its own wipe, engine/effects.js THE LINE WIPE)
   run.at = node.id;
   run.visited.push(node.id);
   statNodeStart(node);
@@ -152,10 +152,9 @@ async function enterNode(node, warp = false, phish = false, sneak = null) {   //
   if (phish) { run.pierSec = run.sector || 0; (run.phished = run.phished || []).push(node.id); return openPier(node); }
   if (sneak) {   // SNEAKERNET: THE BBS (engine/forty.js), a corp's building (engine/snk_nodes.js)
     sneak === 'bbs' ? fortySneak(node) : snkSneak(node);
-    // (the wipe out ends here: SNEAKERNET is the new screen. Left going, it drew over THE LOADOUT and the map the whole
-    // sneak, and held DIALUP's call (featCalm) till after. Greg, 2026-12-02. Not if it fell through to the corp: that
-    // brings its own wipe in)
-    if (st.snk) wipeIn();
+    // (the line wipe goes now: SNEAKERNET, or the corp it fell through to, is the new screen. No game wipe left going:
+    // one drew over THE LOADOUT and the map the whole sneak, and held DIALUP's call (featCalm). Greg, 2026-12-02)
+    lineWipeGo();
     return;
   }
   if (node.type === 'shop') return openShop(node);

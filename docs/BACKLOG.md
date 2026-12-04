@@ -28,8 +28,9 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
 7. [x] Little fun bits: done 2026-11-29 (v16.17): the maze's call, the quest item's glint, several pets. **Decided
    (Greg, 2026-11-29):** every pet is out at once on the bar; they keep apart and nap together. (Changed 2026-11-30:
    batch 10, the pet button. Greg: "4 at a time might be a bit much".)
-8. **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js): the z's drifting up, ECHO's
-   sweep, the DRILL's beam and blowout, the LOADING SCREEN's reveal; then the CAM sweep, smoke, HOLO flicker, the CAM's
+8. [~] **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js). Done 2026-12-04 (v16.67): the
+   z's drifting up, ECHO's sweep, the DRILL's beam and blowout, LOADING's churn, and THE LINE WIPE in and out of a
+   sneak. Greg: have a look, tune them on the FX tab (ZZZ, ECHO SCAN, DRILL, SWEEP, LINE WIPE). Left: the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
    And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).

@@ -32,4 +32,32 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
   }
   check(D().S.passives.includes('NPW'), 'the LOADING show: LOADING on');
   SNK.stop(); await sleep(100);
+  // the juice pass (step 2, Greg 2026-12-04): SWEEP's edge, ECHO SCAN, ZZZ, DRILL
+  check(FX.sweepNear(0.1, Math.floor(0.1 / FX_LOOKS.sweep.fill * 36) - 1, 36) > 0 && FX.sweepNear(0.1, 0, 36) === 0 && FX.sweepNear(0.5, 10, 36) === 0, 'SWEEP: churns just inside its moving edge, not while it holds');
+  { const P = FX_LOOKS.echoscan, mid = P.period * 7 + P.ms * 0.5, a = FX.scan(mid, 5, 0, 23), b = FX.scan(mid, 5, 22, 23);
+    check(a.n === b.n + 1 && FX.scan(P.period * 7 + P.ms + 50, 5, 22, 23).n === a.n, 'ECHO SCAN: rows the front has passed are a step on; then all of them');
+    let glitched = 0; for (let x = 0; x < 36; x++) for (let y = 0; y < 23; y++) if (FX.scan(mid, x, y, 23).glitch) glitched++;
+    check(glitched > 0 && glitched < 36 * 4, 'ECHO SCAN: glitch characters near the front only (' + glitched + ')'); }
+  { const zs = []; FX.zzz(1234, 3, (dx, dy, ch, ink, sc, a) => zs.push([dx, dy, ch, sc, a]));
+    check(zs.length === FX_LOOKS.zzz.count && zs.every(z => z[1] < 0 && z[1] > -FX_LOOKS.zzz.rise - 0.5 && z[2] === FX_LOOKS.zzz.ch && z[4] >= 0 && z[4] <= 1), 'ZZZ: little z\\u2019s above the sleeper, fading'); }
+  { const Dr = FX_LOOKS.drill, marks = t => { const o = []; FX.drill(t, 4, true, (i, dx, dy, ch) => o.push([i, dx, dy, ch]), i => o.push([i, 'wall'])); return o; };
+    const early = marks(Dr.step * 2.5), late = marks(Dr.step * 4 + Dr.blow * 0.5);
+    check(early.filter(m => m[1] === 'wall').length === 2 && early.some(m => m[3] === '━'), 'DRILL: the beam reaches out a cell at a time, the wall ahead of it');
+    check(late.some(m => Dr.blocks.includes(m[3])) && late.some(m => m[3] === Dr.bit), 'DRILL: then it blows out, blocks and bits');
+    check(!FX.drill(Dr.step * 4 + Dr.blow + 1, 4, true, () => {}, () => {}), 'DRILL: over after its time'); }
+  // in a run: a DRILL and a sleeper draw with no errors
+  { let spot = null;
+    for (let s = 0; s < 20 && !spot; s++) { snkOpen('LABDRILL' + s); await sleep(250); D().pickLoadout(); await sleep(100);
+      const f = D().S.floors[D().S.fi], T = (x, y) => (f.t[y] || [])[x];
+      for (let y = 1; y < f.t.length - 1 && !spot; y++) for (let x = 1; x < f.t[0].length - 1 && !spot; x++) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+        if (!spot && T(x, y) === '.' && !f.halls.has(x + ',' + y) && T(x + i, y + j) === '#' && T(x + i * 2, y + j * 2) === ' ' && f.halls.has((x + i * 3) + ',' + (y + j * 3))) spot = { x, y, i, j };
+      if (!spot) SNK.stop(); }
+    check(spot, 'a seed with a wall to drill');
+    if (spot) { const e1 = errs();
+      D().S.gear = [{ key: 'drill', n: 2 }]; D().S.x = spot.x; D().S.y = spot.y; D().useGear('drill'); D().act(spot.i, spot.j); await sleep(60);
+      check(D().S.drillFx && D().S.drillFx.cells.length >= 1, 'the DRILL: its beam starts');
+      const p = D().S.floors[D().S.fi].pats.find(p => !p.dead); if (p) { p.ko = 5; p.x = D().S.x; p.y = D().S.y + 1; }
+      await sleep(FX_LOOKS.drill.step * 6 + FX_LOOKS.drill.blow + 200);
+      check(!D().S.drillFx && errs() === e1, 'the DRILL and a sleeper\\u2019s z\\u2019s drew, no errors');
+      SNK.stop(); await sleep(100); } }
 ` };

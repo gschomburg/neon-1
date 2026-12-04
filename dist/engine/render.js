@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.66']);
+NEON_FILES.push(['engine/render.js', 'v16.67']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -119,6 +119,7 @@ function render(now) {
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
   }
+  lineWipePaint(now);   // SNEAKERNET's way in and out (engine/effects.js THE LINE WIPE): over everything
 }
 
 // ---------------- Helpers ----------------

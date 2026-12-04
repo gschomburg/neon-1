@@ -1,6 +1,6 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.66']);
+NEON_FILES.push(['engine/effects.js', 'v16.67']);
 
 // ---------------- Effects ----------------
 const parts = [];
@@ -524,6 +524,70 @@ function applyMoldLag(cells, now) {
   const out = cells.filter(c => !stuck.has(Math.round(c.cx) + ',' + Math.round(c.cy)));
   for (const c of stuck.values()) out.push(c);
   return out;
+}
+
+// ---------- THE LINE WIPE ----------
+// SNEAKERNET's screen change, into a sneak and back out (Greg, 2026-12-04: lo-fi, not like the game's wipe up the
+// screen). Top down, a row at a time: the row fills with a color from an old 32-color palette (inverted over what's
+// there), its new characters swap in under the color, and the color clears. Now and then the fill stops partway along
+// a row for a few frames, and everything waits. It works on the canvas's pixels (a snapshot of the old frame), not on
+// cells, because SNEAKERNET paints its own screen. Its numbers: FX_LOOKS.linewipe (data/fx.js). Drawn last in
+// engine/render.js render (lineWipePaint), over everything. Off with REDUCED effects.
+const LINE_PAL = ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+  '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa',
+  '#291814', '#111d35', '#422136', '#125359', '#742f29', '#49333b', '#a28879', '#f3ef7d',
+  '#be1250', '#ff6c24', '#a8e72e', '#00b543', '#065ab5', '#754665', '#ff6e59', '#ff9d81'];
+// Snapshot the frame as it is now: it stays on screen till lineWipeGo (the new screen's ready), or a while at most.
+// Resolves after FX_LOOKS.linewipe.wait, as wipeOut does at its hand-off.
+function lineWipeOut() {
+  st.lineWipe = null;
+  if (reduced() || !cv.width || !cv.height) return Promise.resolve();
+  const snap = document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height;
+  try { snap.getContext('2d').drawImage(cv, 0, 0); } catch (e) { return Promise.resolve(); }
+  st.lineWipe = { snap, t0: performance.now(), go: null };
+  return wait(FX_LOOKS.linewipe.wait);
+}
+// The new screen's ready: lay out the rows (a step each, the stalls holding up the rest) and start.
+function lineWipeGo() {
+  const w = st.lineWipe;
+  if (!w || w.go != null) return;
+  const F = FX_LOOKS.linewipe, rh = L.chh * dpr, off = ((((L.oy % L.chh) + L.chh) % L.chh) - L.chh) * dpr;
+  const pal = () => LINE_PAL[1 + Math.floor(Math.random() * (LINE_PAL.length - 1))];   // (not the black)
+  const rows = [], n = Math.ceil((w.snap.height - off) / rh);
+  let s = 0, col = pal();
+  for (let i = 0; i < n; i++) {
+    if (i && Math.random() >= F.same) col = pal();
+    const r = { y: off + i * rh, col, fill: [] };
+    if (Math.random() < F.stall) { r.fill.push([s, 0.15 + 0.7 * Math.random()]); s += F.stallSteps[0] + Math.floor(Math.random() * (F.stallSteps[1] - F.stallSteps[0] + 1)); }
+    r.fill.push([s, 1]); r.swap = s + 1; r.clear = r.swap + F.hold;
+    s++; rows.push(r);
+  }
+  w.rows = rows; w.rh = rh; w.go = performance.now(); w.endsAt = w.go + (s + F.hold + 1) * F.ms;
+}
+function lineWipePaint(now) {
+  const w = st.lineWipe;
+  if (!w) return;
+  const F = FX_LOOKS.linewipe;
+  if (w.go == null && now - w.t0 > F.wait * 8) lineWipeGo();   // (nobody said go: go anyway)
+  if (w.go != null && now >= w.endsAt) { st.lineWipe = null; return; }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  const Wd = w.snap.width, Hd = w.snap.height;
+  if (w.go == null) { g.drawImage(w.snap, 0, 0); g.restore(); return; }
+  const s = Math.floor((now - w.go) / F.ms), cw = L.cw * dpr, x0 = L.ox * dpr;
+  for (const r of w.rows) {
+    if (s >= r.clear) continue;
+    const y = Math.max(0, Math.round(r.y)), h = Math.min(Hd, Math.round(r.y + w.rh)) - y;
+    if (h <= 0) continue;
+    if (s < r.swap) g.drawImage(w.snap, 0, y, Wd, h, 0, y, Wd, h);   // (the old row, till its characters swap)
+    let k = 0;
+    for (const [at, part] of r.fill) if (s >= at) k = part;
+    if (s >= r.swap) k = 1;
+    if (k <= 0) continue;
+    const wx = k >= 1 ? Wd : Math.round(x0 + Math.round(k * L.wc) * cw);   // (a partial fill stops on a cell's edge)
+    g.globalCompositeOperation = 'difference'; g.fillStyle = r.col; g.fillRect(0, y, wx, h);
+    g.globalCompositeOperation = 'source-over';
+  }
+  g.restore();
 }
 
 // Start wiping the board out. Resolves at the hand-off point, partway through,

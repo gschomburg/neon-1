@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.66']);
+NEON_FILES.push(['engine/fx.js', 'v16.67']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -407,6 +407,55 @@ const FX = (() => {
     for (const [dx, dy] of BOOM_DIRS) put(Math.round(dx * far), Math.round(dy * far), B.ch, c);
     return true;
   }
+  // ---------- SNEAKERNET's juice (its effects pass, step 2: Greg, 2026-12-04) ----------
+  // SWEEP's edge: how near column x (of w) is to the moving edge at k, 0-1 (1: on it), within `churn` cells on the side
+  // that's showing. LOADING churns the floor there (the cells it's just reached, the ones it's about to drop).
+  function sweepNear(k, x, w, S = FX_LOOKS.sweep) {
+    if (k < 0 || k >= 1 || !S.churn) return 0;
+    const b = S.fill + S.hold, edge = k < S.fill ? k / S.fill : k < b ? 1 : 1 - (k - b) / (1 - b), cut = edge * w;
+    if (k >= S.fill && k < b) return 0;
+    const d = k < b ? cut - x : x - (w - cut);   // (cells inside the showing side, from the edge)
+    return d >= 0 && d < S.churn ? 1 - d / S.churn : 0;
+  }
+  // ECHO SCAN: a front down an area of h rows, a pass every `period` (taking `ms` of it), ragged by column. For a cell: the
+  // step (passes so far, plus one once the front's gone by: ECHO's letters change as it passes), how near the front is
+  // (0-1), and a glitch character near it (`glitch` of them, or null). { n, near, glitch }
+  function scan(now, x, y, h, S = FX_LOOKS.echoscan) {
+    const t = now / S.period, n = Math.floor(t), at = (t - n) * S.period / S.ms * (h + S.band) - hash(x, n, 17) * S.ragged;
+    const d = at - y;
+    const near = d >= 0 && d < S.band ? 1 - d / S.band : 0;
+    return { n: n + (d >= 0 ? 1 : 0), near, glitch: near && hash(x, y, step(now, 60) + 41) < near * S.glitch ? pick(S.set, hash(x, y, step(now, 60))) : null };
+  }
+  // ZZZ: little z's drifting up off a sleeper (SNEAKERNET's OUT COLD), `count` at a time, each rising `rise` cells over
+  // `ms`, swaying `sway` cells, growing as they go and fading out. seed: one per sleeper, so they're out of step.
+  // put(dx, dy, ch, ink, scale, alpha) for each (dx, dy: cells from the sleeper's, fractional).
+  function zzz(now, seed, put, ink = col, Z = FX_LOOKS.zzz) {
+    for (let k = 0; k < Z.count; k++) {
+      const t = now / Z.ms + k / Z.count + hash(seed, k, 5), n = Math.floor(t), q = t - n;
+      const a = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+      put(0.2 + q * 0.3 + Math.sin((q * 1.5 + hash(seed, n, k)) * Math.PI * 2) * Z.sway, -0.25 - q * Z.rise, Z.ch, ink(Z.col), 0.45 + 0.35 * q, a);
+    }
+  }
+  // DRILL: a thin beam reaching out a cell every `step` ms along the cut, then it blows out: each cell goes down
+  // through `blocks` (█▓▒░) over `blow` ms, a little apart, and `bits` bits fly off it, `spread` cells. t: ms since it
+  // started; n: cells in the cut; across: the cut's sideways (a beam ━, else ┃). put(i, dx, dy, ch, ink) for cell i of
+  // the cut (dx, dy: off it, a bit's); wall(i): cell i not reached yet, still a wall. false once it's over.
+  function drill(t, n, across, put, wall, ink = col, D = FX_LOOKS.drill) {
+    const reach = n * D.step;
+    if (t < 0 || t >= reach + D.blow) return false;
+    for (let i = 0; i < n; i++) {
+      if (t < reach) { if (t < (i + 1) * D.step) wall(i); else put(i, 0, 0, t < (i + 2) * D.step ? (across ? '╸' : '╻') : across ? '━' : '┃', ink(i === Math.floor(t / D.step) - 1 ? D.col2 : D.col)); continue; }
+      const q = (t - reach) / D.blow - hash(i, n, 23) * 0.25;   // (each cell a little apart)
+      if (q < 0) { put(i, 0, 0, D.blocks[0], ink(D.col2)); continue; }
+      if (q < 1) put(i, 0, 0, D.blocks[Math.min(D.blocks.length - 1, Math.floor(q * D.blocks.length))], ink(q < 0.4 ? D.col2 : D.col));
+      for (let b = 0; b < D.bits; b++) {
+        if (hash(i, b, 29) > 0.5 || q >= 1) continue;   // (half the cells throw a bit each way)
+        const s = b % 2 ? 1 : -1, far = 0.6 + q * D.spread, side = (hash(i, b, 31) - 0.5) * 1.6;
+        put(i, across ? Math.round(side) : Math.round(s * far * 2), across ? Math.round(s * far) : Math.round(side), D.bit, ink(D.col));
+      }
+    }
+    return true;
+  }
   // BREATHE: a 0-1 wave, out and back, once a `period` (the training's boxes; THE LOADOUT's title gives its own period).
   const breathe = (now, period = FX_LOOKS.breathe.period) => (Math.sin(now * 2 * Math.PI / period) + 1) / 2;
   // TWINKLE: glints that come and go (a quest item). spots: how many places one can show; returns [{ at, ch }] for now.
@@ -694,7 +743,7 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

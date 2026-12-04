@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.66']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.67']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -109,7 +109,9 @@ const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.TREES ? SNK.TREES.l
 // shellEndRun, engine/run.js startRun). Its result goes nowhere: a corp's sneak doesn't fall through to the breach.
 function snkQuiet() { snkDone = null; snkT0 = 0; if (typeof SNK !== 'undefined' && SNK.on) SNK.stop(); st.snk = false; }
 function snkClosed(result, job) {
+  if (snkT0) lineWipeOut();   // (back out of a sneak (not THE DRUM): SNEAKERNET's last frame, wiped off a line at a time; engine/effects.js)
   st.snk = false; refreshPalette(); const d = snkDone; snkDone = null;
   if (snkT0) { statSnkEnd(result, job, Math.round((Date.now() - snkT0) / 1000)); snkT0 = 0; }   // (a run's end, not THE DRUM's: engine/stats.js)
   if (d) d(result);
+  lineWipeGo();
 }

@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.66']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.67']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -1781,7 +1781,7 @@ function useGear(k) {
 }
 const booms = [];
 // a boom: drawn (booms), and heard: f.noise, where and when (batch M1: the HEAVY and the WATCHDOG go to it)
-const boom = (x, y) => { booms.push({ x, y, t: performance.now() }); if (S) F().noise = { x, y, t: S.turn }; };
+const boom = (x, y, delay = 0) => { booms.push({ x, y, t: performance.now() + delay }); if (S) F().noise = { x, y, t: S.turn }; };   // (delay: drawn later, the DRILL's at its far end once it's through)
 // (batch I1) the aimed tools: spend one, then a turn
 const spend = k => { const g0 = S.gear.find(x => x.key === k); if (!g0 || g0.n <= 0) return null; g0.n--; return g0; };
 function throwHolo(dx, dy) {
@@ -1822,10 +1822,15 @@ function drill(dx, dy) {
     if (cut(nx, ny)) continue; if (passable(f, nx, ny)) { last = i; continue; } break; }
   if (!last) { say('too thick: the DRILL can\'t get through that way.', C.mid); return draw(); }
   if (!spend('drill')) return draw();
+  // (the look, before the cut: each cell's wall as it was, for the beam to reach along: the game's DRILL, engine/fx.js)
+  const D = GAME.FX.look('drill'), cells = [];
+  for (let i = 1; i < last; i++) { const cx = S.x + dx * i, cy = S.y + dy * i, c0 = at(f, cx, cy); cells.push({ x: cx, y: cy, was: c0 === '#' ? wallGlyph(f, cx, cy) : c0 === ' ' ? ' ' : null }); }
+  S.drillFx = { t: performance.now(), fi: S.fi, cells, across: dx !== 0 };
+  if (D.shake > 0 && GAME.shake) setTimeout(() => GAME.shake(D.shake, 220), cells.length * D.step);
   let n = 0; for (let i = 1; i < last; i++) if (cut(S.x + dx * i, S.y + dy * i)) { set(f, S.x + dx * i, S.y + dy * i, '.'); n++; }
   const x = S.x + dx * last, y = S.y + dy * last;   // (the noise is where it comes out, the far end)
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= lv(it, 'heard')) { p.chase = 6; p.lx = x; p.ly = y; }   // (LVL 2: quieter, 4: Greg, 2026-11-28)
-  boom(x, y); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
+  boom(x, y, cells.length * D.step); say('DRILL: through ' + n + ' of wall. noisy.', C.money); tick(); look(); draw();
 }
 // NOISE: thrown up to its range that way (a wall stops it); the patrols near where it lands go to look
 function throwNoise(dx, dy) {
@@ -1891,6 +1896,12 @@ function put(x, y, s, col = C.text, bold = false, bg = null) {
   });
 }
 const putR = (y, s, col, bold) => put(SW - [...s].length, y, s, col, bold);
+// a mark smaller than a cell, see-through (alpha 0-1), at a cell's middle (x, y fractional): the z's off a sleeper
+function putSmall(x, y, ch, col, sc, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.font = GAME.font ? GAME.font(false) : `400 ${L.fs}px "JetBrains Mono", Consolas, monospace`;
+  g.translate(L.ox + x * L.cw + L.cw / 2, L.oy + y * L.ch + L.ch / 2 + L.fs * 0.06); g.scale(sc, sc); g.fillText(ch, 0, 0); g.restore();
+}
 // (bold, as in the game: headings and names. The map's marks, buttons, the HUD and messages are plain. Greg, 2026-11-24:
 // the map's pieces were bold and felt heavy; bold can come back on one that has to pop.)
 function btn(x, y, s, id, fn, col = C.accent, on = true) {
@@ -1920,6 +1931,12 @@ const rule = y => put(0, y, '- '.repeat(18).trimEnd(), C.dim);
 // row down), in upper and lower case; each turn about 1 in 4 of them scrambles to a digit. In a duct too.
 // (the game's SCRAMBLE effect, engine/fx.js; its settings, data/fx.js scramble, are on the neon editor's FX tab)
 const echoGlyph = (x, y) => GAME.FX.scramble(S.seed, x, y, S.turn);
+// ECHO, drawn: its letters change as the game's ECHO SCAN front passes down the floor (engine/fx.js scan; Greg,
+// 2026-11-26: a sweep every ~2s, as NEON's glitches), glitching and brighter close to it
+function echoPut(f, x, y, c, now) {
+  const s = GAME.FX.scan(now, x, y, MH), E = GAME.FX.look('echoscan');
+  put(x, MAP_Y + y, s.glitch || GAME.FX.scramble(S.seed, x, y, S.turn * 131 + s.n), s.near ? mixHex(echoCol(f, x, y, c), C[E.col] || E.col, s.near * 0.7) : echoCol(f, x, y, c));
+}
 // its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter. Tinted toward the accent
 // (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep idea waits for the effects pass.
 const echoCol = (f, x, y, c) => { const E = GAME.FX.look('scramble'); return rgba(mixHex(C.mid, C.accent, E.mix), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? E.strong : E.faint); };
@@ -1946,7 +1963,8 @@ function draw() {
   if (k >= 1) return drawFrame();
   const keep = S.vis;   // (the game's SWEEP effect, engine/fx.js: in from the left, a hold, out from the left)
   S.vis = keep.map((row, y) => row.map((v, x) => v || GAME.FX.sweepOn(k, x, MW)));
-  try { drawFrame(); } finally { S.vis = keep; }
+  S.loadNear = x => GAME.FX.sweepNear(k, x, MW); S.loadKeep = keep;   // (its edge churns the floor you haven't seen: drawFrame)
+  try { drawFrame(); } finally { S.vis = keep; S.loadNear = null; S.loadKeep = null; }
   requestAnimationFrame(draw);
 }
 function drawFrame() {
@@ -2006,7 +2024,7 @@ function drawFrame() {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
     if (c !== ' ' && !vis && !seen && pass('NPM')) {   // (ECHO: the shape, not the thing. walls, doors, halls brighter; the rooms' floors fainter)
-      put(x, MAP_Y + y, echoGlyph(x, y), echoCol(f, x, y, c)); continue; }
+      echoPut(f, x, y, c, now); continue; }
     if (c === ' ' || (!vis && !seen)) continue;
     const k0 = x + ',' + y;
     let ch = c === '+' && doorOpen(f, x, y) ? '/' : c === '#' ? wallGlyph(f, x, y) : c === 'm' ? machineGlyph(f, x, y) : c === 'b' ? beltGlyph(f, x, y) : c === 'x' ? crateLetter(f, x, y) : c === '.' && f.halls.has(k0) ? (f.junc && f.junc.has(k0) ? JUNC_GLYPH : HALL_GLYPH) : GLYPH[c] || c;
@@ -2028,12 +2046,16 @@ function drawFrame() {
     if (c === '+' && tutLocked(f, x, y)) col = vis ? C.danger : C.dim;   // (a training lock: red till its task is done)
     if (c === '+' && !doorOpen(f, x, y) && f.captcha && f.captcha.get(k0) && f.captcha.get(k0).locked) { ch = '?'; col = vis ? C.money : C.dim; }
     { const pt = f.ptiles && f.ptiles.get(k0); if (pt && pt.known) { ch = '¤'; col = pt.armed && vis ? C.danger : C.dim; } }
+    // LOADING's edge (the game's SWEEP, engine/fx.js sweepNear): the floor you haven't seen churns as it comes in and
+    // as it goes (Greg, 2026-11-26: churn, land on the real thing, fall back to what was there)
+    if (S.loadNear && !seen && !S.loadKeep[y][x]) { const nn = S.loadNear(x), SW0 = GAME.FX.look('sweep');
+      if (nn > 0 && GAME.FX.hash(x, y, Math.floor(now / 50)) < 0.35 + 0.65 * nn) { ch = SW0.set[Math.floor(GAME.FX.hash(x, y, Math.floor(now / 50) + 7) * SW0.set.length)]; col = C[SW0.col] || SW0.col; } }
     put(x, MAP_Y + y, ch, col, false, bg);   // (the map's marks are plain: Greg, 2026-11-24)
   }
   // the ducts: a known one is a tint on the floor; down in one, the world above dims and the ducts show as pipes
   if (S.inDuct) { g.fillStyle = rgba(C.bg, 0.6); g.fillRect(L.ox, L.oy + MAP_Y * L.ch, SW * L.cw, MH * L.ch); }
   // (ECHO in a duct: over the dimming, or it'd all but vanish; the pipes go on top)
-  if (S.inDuct && pass('NPM')) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const c = at(f, x, y); if (c !== ' ' && !S.vis[y][x] && !f.seen[y][x]) put(x, MAP_Y + y, echoGlyph(x, y), echoCol(f, x, y, c)); }
+  if (S.inDuct && pass('NPM')) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const c = at(f, x, y); if (c !== ' ' && !S.vis[y][x] && !f.seen[y][x]) echoPut(f, x, y, c, now); }
   // (each cell once: where two ducts cross, the tint doesn't double up and look like one over the other; Greg)
   const ductCells = new Map(); for (const d of f.ducts) if (d.known || devReveal) for (const [x, y] of d.cells) ductCells.set(x + ',' + y, [x, y]);
   for (const [x, y] of ductCells.values()) {
@@ -2099,6 +2121,12 @@ function drawFrame() {
   // (unseen: a CLOAK or a FADE, or STILL in the dark: the @ goes grey, an outline of you)
   const hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait);
   put(ax, MAP_Y + ay, '@', hid ? C.mid : C.bg, false, red ? C.danger : at(f, S.x, S.y) === 'X' && !S.inDuct ? C.money : hid ? rgba(C.mid, 0.25) : S.inDuct ? C.rare : S.uniform > 0 ? C.money : C.accent);
+  // OUT COLD: little z's drifting up off a sleeper you can see (the game's ZZZ, engine/fx.js zzz; Greg, 2026-11-25)
+  f.pats.forEach((p, i) => { if (!p.dead && p.ko > 0 && S.vis[p.y][p.x]) GAME.FX.zzz(now, i + 1, (dx, dy, ch, ink, sc, a) => putSmall(p.x + dx, MAP_Y + p.y + dy, ch, ink, sc, a), n => C[n] || n); });
+  // the DRILL at work (the game's DRILL, engine/fx.js drill): the beam out along the cut, then it blows out
+  if (S.drillFx && (S.drillFx.fi !== S.fi || !GAME.FX.drill(now - S.drillFx.t, S.drillFx.cells.length, S.drillFx.across,
+    (i, dx, dy, ch, ink) => { const c = S.drillFx.cells[i]; if (dx || dy) put(c.x + dx, MAP_Y + c.y + dy, ch, ink); else piece(c.x, c.y, ch, ink); },
+    i => { const c = S.drillFx.cells[i]; if (c.was && (S.vis[c.y][c.x] || f.seen[c.y][c.x])) piece(c.x, c.y, c.was, C[TCOL['#']] || C.text); }, n => C[n] || n))) S.drillFx = null;
   for (const b of booms) GAME.FX.boom(now - b.t, (dx, dy, ch, col) => put(b.x + dx, MAP_Y + b.y + dy, ch, col), n => C[n] || n);   // (the game's BOOM effect, engine/fx.js, in this palette)
   if (S.info && S.info.x != null) { const px = L.ox + S.info.x * L.cw, py = L.oy + (MAP_Y + S.info.y) * L.ch; g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); }
   // PHONE RING: a # in each room you've seen, to tap
@@ -2192,7 +2220,7 @@ function drawFrame() {
   g.restore();   // (the shake)
   const pulsing = PULSE.length > 0; PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
+  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || pass('NPM') || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.

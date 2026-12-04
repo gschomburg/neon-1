@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.66']);
+NEON_FILES.push(['data/fx.js', 'v16.67']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -76,8 +76,20 @@ const FX_LOOKS = {
   scramble: { digits: 0.25, lower: 0.5, mix: 0.4, strong: 0.6, faint: 0.13 },
   // SWEEP: a band across an area, showing what's under it (SNEAKERNET's LOADING: a new floor wipes in whole, then
   // out). It fills in from the left over `fill` of the time, holds for `hold`, then clears from the left. How long it
-  // takes is the place's own (LOADING's ms).
-  sweep: { fill: 0.35, hold: 0.35 },
+  // takes is the place's own (LOADING's ms). Within `churn` cells of the moving edge, LOADING churns the floor you
+  // haven't seen (glitch characters, in col), so it lands on the real thing and falls back to dark (or ECHO).
+  sweep: { fill: 0.35, hold: 0.35, churn: 3, col: 'accent', set: FX_GLITCH },
+  // ECHO SCAN: a front down an area, a pass every `period` (taking `ms` of it), `ragged` rows uneven by column
+  // (SNEAKERNET's ECHO: its letters change as the front passes, and within `band` rows of it `glitch` of them are
+  // glitch characters, in col).
+  echoscan: { period: 2000, ms: 700, band: 2, ragged: 1.5, glitch: 0.6, col: 'accent', set: FX_GLITCH },
+  // ZZZ: little z's drifting up off a sleeper (SNEAKERNET's OUT COLD): `count` at a time, each rising `rise` cells
+  // over `ms`, swaying `sway` cells, growing as it goes and fading out, in col.
+  zzz: { ms: 2200, count: 3, rise: 1.2, sway: 0.2, ch: 'z', col: 'text' },
+  // DRILL: SNEAKERNET's DRILL: a thin beam reaching out a cell every `step` ms along the cut (its head col2), then it
+  // blows out: each cell goes down through `blocks` over `blow` ms, and bits (`bit`) fly off it, `spread` cells. A
+  // little shake as it blows (`shake` cells; 0: none).
+  drill: { step: 45, blow: 420, blocks: '█▓▒░', bits: 4, bit: '·', spread: 1.5, shake: 0.3, col: 'money', col2: 'bright' },
   // BOOM: marks (ch) flying out from a cell over `ms`, `spread` cells farther by the end, in col, then col2 from
   // `turn` of the way (SNEAKERNET's CHARGE and MINE).
   boom: { ms: 500, spread: 1, ch: '*', col: 'money', col2: 'danger', turn: 0.5 },
@@ -187,6 +199,12 @@ const FX_LOOKS = {
   // up to `tail` cells past the band. The front eases out: fast, then slowing. It leaves the far edge as the time runs
   // out. Off with REDUCED effects.
   tabslide: { ms: 760, dist: 15, slide: 0.25, lead: 0.04, band: 24, crumble: 5, ragged: 4, tail: 10 },
+  // LINE WIPE: SNEAKERNET's way in and out (engine/effects.js THE LINE WIPE; Greg, 2026-12-04): top down, a row a step
+  // (`ms`), each fills with a color from an old 32-color palette (inverted over it), its new characters swap in, and
+  // the color clears `hold` steps later. `same` of the rows keep the last row's color. `stall` of the rows stop
+  // partway for stallSteps (from / to) steps, and the rows after wait. The old screen holds for `wait` before the new
+  // one's built. Off with REDUCED effects.
+  linewipe: { ms: 12, hold: 2, same: 0.45, stall: 0.12, stallSteps: [2, 4], wait: 60 },
   // DENY (a wrong move): the screen shakes side to side, `cells` at most, dying away over `ms` (Greg, 2026-12-02: one
   // shake for every wrong move: POPS's trainings, SNEAKERNET's; engine/effects.js shakeNo). Off with REDUCED effects.
   deny: { cells: 0.6, ms: 300 },
