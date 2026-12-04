@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.72']);
+NEON_FILES.push(['engine/runend.js', 'v16.73']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -286,7 +286,9 @@ function openUplink() {
       right: '-' + Math.round(t.raw * ECON.uplink.pass), rightCol: usePass ? C.money : C.dim });
     // the list gets what the rest of the screen leaves (the rest: ~22 rows)
     const link = chipOn('SR4', run) && benchOpen();   // BENCH LINK (a chip): the WORKBENCH from here
-    const rest = 23 + (leverage() ? 1 : 0) + (t.cut ? 1 : 0) + (questCarryLine() ? 1 : 0) + (link ? 1 : 0);   // (SACRIFICE sits beside PAY: no row of its own)   // (the quest's reminder line, below)
+    // (rest: the rows round the list: 4 above it; under it a blank, the 5 fee rows, a blank, PAY's 4, EARN's 4, the REP
+    // line; then the screen's own margins, a row clear of the version line. Greg, 2026-12-04: it was 23, and a phone got a 2-row list)
+    const rest = 20 + (leverage() ? 1 : 0) + (t.cut ? 1 : 0) + (questCarryLine() ? 1 : 0) + (link ? 1 : 0) + (deckNewChips(run) ? 1 : 0);   // (SACRIFICE sits beside PAY: no row of its own)   // (the quest's reminder line, below)
     const rows = Math.max(1, Math.min(items.length, L.hc - 2 - rest));
     if (items.length) scrollArea(X, T, area, items, rows, 'upl');
     else T('no mods to carry.', C.dim);

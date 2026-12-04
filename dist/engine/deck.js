@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.72']);
+NEON_FILES.push(['engine/deck.js', 'v16.73']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -247,7 +247,9 @@ function openChipDealer(node) {
     const o = stock[sel], c = DECK_CHIPS[o.key];
     X({ gearHead: deckChipItem(o.key), gearTier: 0, text: `${c[0]}: ${DECK_GROUPS[c[1]][0]}` });
     T(c[6], C.text);
-    if (deckHave(o.key)) T('OWNED: at home it shreds into letters.', C.mid);
+    // (Greg, 2026-12-04: which slot it goes in, and if you have it, whether it's slotted)
+    T(`goes in your deck's ${DECK_GROUPS[c[1]][0]} slot.`, C.mid);
+    if (deckHave(o.key)) T(chipOn(o.key) ? 'OWNED, slotted this run. another shreds.' : 'OWNED, not slotted. another shreds.', C.accent);
     const w = why(o);
     if (w) { T(''); T(w, o.sold ? C.dim : C.dangerDim); T(''); }
     else X({ box: true, text: 'B U Y   I T', sub: `${o.price}cr`, id: 'dbuy', onTap: buy, minW: 18 });

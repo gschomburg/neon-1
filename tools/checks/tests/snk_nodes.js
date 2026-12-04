@@ -19,15 +19,16 @@ module.exports = { name: 'snk_nodes', body: `
   const n = ways()[0];
   check(snkWayIn(n) === 'corp' && nodeInfo(n).lines.some(l => l.text.includes('SNEAKERNET: ' + snkFloors(n) + ' floors')), 'its card says so');
 
-  // the payload out by your own door, nobody saw: the corp beaten, the CR, +12 REP
-  const cr0 = st.run.credits, rep0 = st.run.repBonus || 0;
+  // the payload out by your own door, nobody saw: the corp beaten, the CR x2, +24 REP, loot (doubled: Greg, 2026-12-04)
+  const cr0 = st.run.credits, rep0 = st.run.repBonus || 0, bag0 = (st.run.loot || []).length;
   enterNode(n, true, false, 'corp'); await sleep(500);
   check(st.snk && SNK.job === 'corp' && __demo.S.floors.length === snkFloors(n), 'SNEAK: its building, ' + snkFloors(n) + ' floors (' + __demo.S.floors.length + ')');
   check(__demo.S.msg.startsWith(corpDef(n.corp).name), 'it opens on the corp\\'s name');
   Object.assign(__demo.S, { have: true, alerts: 0, lootCr: 30, exitBy: 'door' });
   __demo.S.over = { win: true, out: true, head: 'C L E A N   J O B', lines: ['a test.'] };
   SNK.stop(); await sleep(400); await settle('won');
-  check(st.run.repBonus === rep0 + 12 && st.run.credits >= cr0 + 30, 'the payload out, your door, unseen: +12 REP, +30 CR (' + (st.run.repBonus - rep0) + ', ' + (st.run.credits - cr0) + ')');
+  check(st.run.repBonus === rep0 + 24 && st.run.credits >= cr0 + 60, 'the payload out, your door, unseen: +24 REP, +60 CR (' + (st.run.repBonus - rep0) + ', ' + (st.run.credits - cr0) + ')');
+  check((st.run.loot || []).length >= bag0 + SNK_NODE.loot, 'and loot into the bag (' + ((st.run.loot || []).length - bag0) + ')');
   check(st.run.corps === 1 && st.mode === 'panel', 'the corp counts as beaten: its reward screen');
   await settle();
 

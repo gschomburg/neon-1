@@ -9,12 +9,14 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.72']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.73']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
-// seen 1-2 times). (The training's lines say so: sneakernet/sneakernet.js TUT 'out'.)
-const SNK_NODE = { odds: 0.25, floors: [2, 2, 3, 3, 4], rep: { door: 8, other: 4, ghost: 4, quiet: 2 } };
+// seen 1-2 times). (The training's lines say so: sneakernet/sneakernet.js TUT 'out'.) Doubled (Greg, 2026-12-04: a sneak
+// takes much longer than its layers): rep, cr (the loot you carry out, x2) and loot (items into the bag for the payload
+// out, leaning to the rarer: engine/loot.js dropLoot), on top of the corp's reward screen and its boss loot.
+const SNK_NODE = { odds: 0.25, floors: [2, 2, 3, 3, 4], rep: { door: 16, other: 8, ghost: 8, quiet: 4 }, cr: 2, loot: 2, lootRare: 2 };
 const snkFloors = n => SNK_NODE.floors[Math.max(0, Math.min(4, (corpDef(n.corp).level || 1) - 1))];
 
 // Where SNEAKERNET never goes (Greg, 2026-12-04: "disable it on some corps, like the maze in heaven"): only the game's
@@ -51,7 +53,9 @@ function snkSneak(node) {
 const snkRep = r => (r.exit === 'door' || r.exit === 'roof' ? SNK_NODE.rep.door : SNK_NODE.rep.other) + (!r.seen ? SNK_NODE.rep.ghost : r.seen <= 2 ? SNK_NODE.rep.quiet : 0);
 // HARDLINE (a chip, data/chips.js HL1; Greg 2026-12-04): no stand-in. A sneak's CR and REP x2; caught is a real death.
 const snkHard = () => chipOn('HL1');
-const snkPayCr = r => (r && r.out && r.cr ? r.cr * (snkHard() ? 2 : 1) : 0);
+const snkPayCr = r => (r && r.out && r.cr ? r.cr * SNK_NODE.cr * (snkHard() ? 2 : 1) : 0);
+// the payload out: loot into the bag (SNK_NODE.loot), its names for the message
+const snkWinLoot = node => { const got = dropLoot(rngFor(st.run.seed, 'snkloot', node.id), SNK_NODE.loot, SNK_NODE.lootRare); return got.length ? ' loot: ' + got.join(', ') + '.' : ''; };
 function snkCorpDone(node, r) {
   const run = st.run;
   if (!run) return;
@@ -63,7 +67,7 @@ function snkCorpDone(node, r) {
     const rep = snkRep(r) * (snkHard() ? 2 : 1);
     run.repBonus = (run.repBonus || 0) + rep;
     tally('snkJobs');   // (THE RECORD)
-    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.'), C.rep);
+    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.') + snkWinLoot(node), C.rep);
     return snkCorpWon(node);
   }
   if (r && r.over && !r.out) (run.snkWary = run.snkWary || []).push(node.id);   // caught: they're awake
@@ -122,7 +126,7 @@ function snkInsideDone(c, r) {
   if (r && r.out && r.win) {
     const rep = snkRep(r) * (snkHard() ? 2 : 1);
     run.repBonus = (run.repBonus || 0) + rep; tally('snkJobs');
-    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.'), C.rep);
+    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.') + snkWinLoot(c.node), C.rep);
     return snkCorpWon(c.node, c);
   }
   if (snkCaught(r)) for (let i = c.idx; i < c.counts.length; i++) c.counts[i] = Math.min(CONFIG.maxNodes, c.counts[i] + 1);

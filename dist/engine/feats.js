@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.72']);
+NEON_FILES.push(['engine/feats.js', 'v16.73']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -187,7 +187,7 @@ function featKey(k) {
   if (k === 'enter' || k === ' ' || k === 'arrowright') featBoxNext();
 }
 const FEAT_W = 32;   // the box's inside
-const FEAT_COMPS_PER = 5;   // components a row in a box (a 2x2 chip, its count, a gap: 6 wide each)
+const FEAT_COMPS_PER = 5;   // components a row in a box (a 2x2 chip, its count, one space: 5 wide each, 6 with a count of 10 or more)
 // One page as lines: { t, col, bold }
 function featPage(it) {
   const out = [];
@@ -234,7 +234,8 @@ function buildFeatBox(ctx, now) {
   rows.forEach((ln, r) => {
     const t = ln.t.slice(0, FEAT_W - 2), shown = t.slice(0, Math.max(0, budget)); budget -= t.length;
     if (shown) put(x0 + 2, y0 + 2 + r, shown, ln.col || C.text, 'hud', !!ln.bold);
-    if (ln.comps && budget > 0) ln.comps.forEach(([ch, n], i) => { const x = x0 + 2 + i * 6; benchBlock({ now, cells }, x, y0 + 2 + r, ch, { size: 2, seed: i }); put(x + 2, y0 + 3 + r, 'x' + n, C.mid, 'hud'); });   // (engine/bench.js)
+    // (one space between them, Greg 2026-12-04: it was two)
+    if (ln.comps && budget > 0) { const step = 3 + Math.max(...ln.comps.map(([, n]) => ('x' + n).length)); ln.comps.forEach(([ch, n], i) => { const x = x0 + 2 + i * step; benchBlock({ now, cells }, x, y0 + 2 + r, ch, { size: 2, seed: i }); put(x + 2, y0 + 3 + r, 'x' + n, C.mid, 'hud'); }); }   // (engine/bench.js)
     if (shown && ln.chipFace) deckFace({ bg: (x, y, w, h, c, a) => { for (let k = 0; k < h; k++) bg(x, y + k, w, c, a); }, put: (x, y, s, c, b) => put(x, y, s, c, 'hud', b) }, x0 + 2, y0 + 2 + r, ln.chipFace, false);   // (engine/deck.js)
   });
   // the buttons: inverted, in the rep color. CLOSE always; NEXT when there's another page.

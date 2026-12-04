@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.72']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.73']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -49,6 +49,8 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   dev: () => !!(st.devAccess || EDITOR),   // (its DEV panel: only for a dev, as the game's [DEV]; Greg 2026-12-02)
   // the game's screen shake (engine/effects.js): cells wide (SNEAKERNET's sizes are in cells), ms, its style
   shake: (cells, ms, style) => shake(cells * L.cw * 16 / L.fs, ms / 1000, style),
+  // THE LINE WIPE (engine/effects.js), off what's on screen now onto what's next: SNEAKERNET's floors, its LOADOUT's dive in
+  wipe: () => { if (!st.lineWipe) lineWipeOut().then(() => lineWipeGo()); },
   deny: () => shakeNo(),   // (a wrong move: the game's one shake for it, data/fx.js deny)
   // the game's falling bits (engine/hud.js hpBurst, engine/effects.js explode): chars thrown off a point (px, py: the
   // canvas's), in col: SNEAKERNET's INT lost (the same as the game's INT bar), a HONEYPOT shedding its disguise

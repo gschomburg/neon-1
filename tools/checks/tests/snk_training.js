@@ -39,7 +39,7 @@ module.exports = { name: 'snk_training', body: `
   kd('Escape'); await sleep(60); check(!D().helpOpen, 'Esc: the help shuts');
   // a box with a pick: YOUR KIT reads; Esc puts it away
   SNK.stop(); await sleep(100); snkOpen('SNKPOPS'); await sleep(300); D().pickLoadout(); await sleep(200);
-  D().openKit(); await sleep(150); check(D().S.popup && D().S.popup.info, 'YOUR KIT: a drawn box');
+  D().openKit(); await sleep(150); check(D().S.popup && D().S.popup.mine, 'YOUR KIT: a drawn box');
   kd('Escape'); await sleep(60); check(!D().S.popup, 'Esc: away');
   SNK.stop();
 ` };
