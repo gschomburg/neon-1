@@ -1,11 +1,20 @@
 # SNEAKERNET: the subnet, a net inside the net
 
-**Status:** a brainstorm. Nothing is built. Started 2026-11-17 from the meat notes ("net hack inspiration", BACKLOG
+**Now (2026-12-04, v16.72):** built and in the game: `dist/sneakernet/`, opened by the game (engine/snk_host.js), its
+way in DIALUP's quest NEW USER (EPISODE 1, the training; then THE BBS). Most of this doc is the log of how it got
+here, so older names show up in it. The names now:
+- **SKELETON KEY** is the exotic mod (was BACKDOOR). REMOTE is the passive (also was BACKDOOR). DEVELOPER is THE
+  BOARD's post (was BACKDOOR).
+- **HARDLINE** is the chip (was NO PROXY).
+- **The demo page** (`dist/lab/sneakernet.html`) is retired (2026-11-28). Its code lives in `dist/sneakernet/`, and
+  you try it in the game (the dev menu, `?snk=SEED`).
+
+**Status (at the start):** a brainstorm. Nothing is built. Started 2026-11-17 from the meat notes ("net hack inspiration", BACKLOG
 section 12). The mockups: `docs/mockups/sneakernet.html` (round 1: 5 takes) and `docs/mockups/sneakernet_v2.html`
 (round 2: 5 VAULT FLOOR maps); the skill tree, roughed out: `docs/mockups/sneakernet_tree.html` (the kit list:
 docs/SNEAKERNET_KIT.md).
 
-**A playable demo** (Greg, 2026-11-23): `dist/lab/sneakernet.html` (moved from docs/mockups/ 2026-11-23), outside the game: it loads only the game's palettes (a [PAL] button in the footer) and its effects (FX.decrypt on floor names and the end screen). The real
+**A playable demo** (Greg, 2026-11-23; retired 2026-11-28, now `dist/sneakernet/` in the game): `dist/lab/sneakernet.html` (moved from docs/mockups/ 2026-11-23), outside the game: it loads only the game's palettes (a [PAL] button in the footer) and its effects (FX.decrypt on floor names and the end screen). The real
 screen (36 x 38, the 23 board rows are the floor, the tray rows hold the d-pad). F1 is THE RING by hand (the turning SCANNER,
 a CAM, a patrol on the middle ring); F2 and F3 come from the seed (rooms, pillars, halls, CAMs with their cones,
 patrols, the trash chute). Turn based with fog of war; stairs; the payload on F3 sets off
@@ -219,7 +228,7 @@ close to THE GETAWAY, so it's folded into that one. A NUKE could open the same v
   - Fail it, and you have to play the corp, which now has more ICE (they know you're coming).
 - **Failing doesn't end your run.** This replaces "INT 0 inside is a real death" in the rule above. What you send in
   isn't you (see the lore below), so its INT isn't your INT.
-- **A chip can make it count:** much more pay, but getting caught is a real death. The working name is NO PROXY.
+- **A chip can make it count:** much more pay, but getting caught is a real death. The working name is NO PROXY (built as HARDLINE, v16.64).
 - **The kit goes in THE DECK,** in a new section at the bottom with 2 or 3 slots. It's for SNEAKERNET things, and maybe
   fishing things too. Or it's a module that works like CREW: you set it up from what REP has unlocked, with no chips
   to find. Not settled yet; see the deck section below.
@@ -345,9 +354,9 @@ passive, and the gear comes on the way (docs/NEW_USER.md).
 **Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
 cover what it was for, and there aren't enough good side-game chip ideas to fill sockets of their own. A SNEAKERNET
 chip or mod goes where it already belongs:
-- **BACKDOOR** (the exotic mod: a sneak node on one layer of every corp): a mod.
+- **BACKDOOR** (now SKELETON KEY, v16.64; the exotic mod: a sneak node on one layer of every corp): a mod.
 - **The CRASH chip** (die in a corp: you're dropped into its SNEAKERNET to keep going; fail and you're dead): CRASH.
-- **NO PROXY** (sneaks pay much more; caught is a real death): HEAT, or BIOS.
+- **NO PROXY** (now HARDLINE, v16.64; sneaks pay much more; caught is a real death): HEAT, or BIOS.
 - The fishing chips stay where they are (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS).
 It can come back if a pile of good side-game chips turns up.
 
@@ -1234,8 +1243,7 @@ each, in this order: each one leans on the ones before it.
     icon on SKILLS puts the tree on the card: a line on what it's about, its tools, and [ SEE TOOLS ].
   - **Decided (Greg, 2026-11-27): LVL 2 is per tree.** A row 3 buy in a tree gives LVL 2 to all of that tree's own
     tools, and nothing else: no QUIET and LOUD sets reaching across trees, so each tree's tools are its own business.
-    The drum mockup shows it. Still to do: the demo (`dist/lab/sneakernet.html` `lvl2Now`, `it.set`) still uses the
-    sets. Nine tree tools have no LVL 2 yet; the mockup's ideas (LV2_IDEA, marked "an idea" on the card): HOLO 16
+    The drum mockup shows it. (The demo that still used the sets is retired.) Nine tree tools have no LVL 2 yet; the mockup's ideas (LV2_IDEA, marked "an idea" on the card): HOLO 16
     turns, BOX folds back up, BUG sees 12, SNARE holds 10, DRILL 8 cells, CHARGE 5x5, ADRENAL 8 turns, ROPE climbs
     back up, LAG 10 turns. And the everyone tools (FLARE, NOISE, MED KIT) are in no tree, so they'd lose the LVL 2
     FLARE and NOISE have now: open.
@@ -1358,7 +1366,7 @@ each, in this order: each one leans on the ones before it.
     (or TELECOM, EXTENSION; done in the demo), but **BACKDOOR is also a post on THE BOARD** (SYSOP tier, v15.41: the
     dev.start one), so the mod needs another name, or that post a new one. Claude's: SIDE DOOR, SERVICE DOOR, STAFF
     ENTRANCE, TRAPDOOR, CRAWLSPACE.
-    **Decided (Greg, 2026-11-25): the mod is BACKDOOR.** The post is renamed DEVELOPER (engine/save.js; its key stays
+    **Decided (Greg, 2026-11-25): the mod is BACKDOOR.** (Renamed SKELETON KEY when it was built, v16.64.) The post is renamed DEVELOPER (engine/save.js; its key stays
     `backdoor`, so saves keep it), maybe to move to a DEV tier of its own after SYSOP later (docs/PROGRESSION.md).
   - ~~The mod drops only after the training.~~ **Changed (Greg, 2026-11-25): it can drop any time,** before the
     training too: finding a marked ICE and tapping it to see is a good way to discover SNEAKERNET. To be worked
@@ -1566,7 +1574,7 @@ each, in this order: each one leans on the ones before it.
   - [x] **Sort the [?] legend** (Greg, 2026-11-26; done the same day: you first, then this order). Group what's already there by position only, with
     no headings: the ways through first (doors, stairs, ducts and vents, the exits), then units and other enemy
     things (patrols, CAMs, SCANNERS...), then the things you hide in (plants, beds, pipes, the box...). The rest
-    after. The list is `LEGEND` in `dist/lab/sneakernet.html` (the help popup).
+    after. The list is `LEGEND` in `dist/sneakernet/sneakernet.js` (the help popup).
 
 ### THE RING from the seed, and the break room's machines (Greg, 2026-11-26; built the same day)
 - **THE RING varies now** (`floorRing(seed)`, its own draws). The three rings stay; the rest comes from the seed:

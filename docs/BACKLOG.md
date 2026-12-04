@@ -5,114 +5,27 @@ When something gets built, take it off this list and log it in SPEC.md's version
 New ideas and "n:" notes go here; a loose word or a rough one-liner goes in "Loose ideas and words", near the end. Details live in the docs each item points to.
 
 - Things for the user to look at or test: `docs/REVIEW.md`.
-- This list before each cleanup, with the built items and their design history: `docs/archive/BACKLOG_2026-11-29.md`
-  (and `BACKLOG_2026-11-07.md` before that). The older planning lists: `docs/archive/SPEC_backlog_2026-10.md`.
+- This list before each cleanup, with the built items and their design history: `docs/archive/BACKLOG_2026-12-04.md`
+  (and `BACKLOG_2026-11-29.md`, `BACKLOG_2026-11-07.md` before that). The older planning lists: `docs/archive/SPEC_backlog_2026-10.md`.
 
 Cleaned up 2026-11-29: built items taken out, each checked against the code first (the SPEC version log has them); the
 G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batches went to the archive. Open leftovers
-kept, with their decisions.
+kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive.
 
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
-Each item is described where it already sits below (or in the doc named). Pick a batch and say go. "Greg:" marks an
-item that needs your call first. (The first batch, the small fixes, is done: v16.12.)
-1. [x] G0D.exe's loose ends: done 2026-11-29 (v16.15, SPEC).
-2. [x] Copy: done 2026-11-29 (v16.16). Left for Greg's calls: SYSTEM FAILURE step 2's name on the QUESTS page (THE
-   DISC or MEDIX TECH: REVIEW), RTFM's line, emotes for more hackers (Enemy and ally hackers). Keyword colors: the UI pass.
-3. [x] The editor's TESTING buttons: done 2026-11-29 (v16.16). Left: its update pass for the deck, chips, crew jacks and
-   posts (Medium and small, the neon editor). Greg, if worth it: RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats
-   TESTER toggle.
-4. [x] The deck, more to see: done 2026-11-29 (v16.17).
-5. [x] **Card colors:** done 2026-11-30 (v16.23): the picker and 5 colors that move (BOREALIS, CORRUPT, SIGNAL, BLOOM,
-   KABOOM), and CHROME, PLASMA, MATRIX and VOID move too. Greg: have a look, and tune them in the editor's FX tab.
-6. [x] Sound: done 2026-11-29 (v16.17). Greg: have a listen (the dev menu's tracks page plays each one).
-7. [x] Little fun bits: done 2026-11-29 (v16.17): the maze's call, the quest item's glint, several pets. **Decided
-   (Greg, 2026-11-29):** every pet is out at once on the bar; they keep apart and nap together. (Changed 2026-11-30:
-   batch 10, the pet button. Greg: "4 at a time might be a bit much".)
-8. [~] **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js). Done 2026-12-04 (v16.67): the
-   z's drifting up, ECHO's sweep, the DRILL's beam and blowout, LOADING's churn, and THE LINE WIPE in and out of a
-   sneak. Greg: have a look, tune them on the FX tab (ZZZ, ECHO SCAN, DRILL, SWEEP, LINE WIPE).
-   **Its next batches (Greg, 2026-12-04).** Rules for all of them: marks stay in their own cell (no characters outside
-   it); a blink or swap runs on time (about a second), not on turns; colors come from the palette (danger, not red).
-   - [x] **8a. Your @'s statuses.** Done 2026-12-04 (v16.68). Each status owns one channel, so any of them can be on at once without fighting:
-     the glyph (UNIFORM: you're a P; the last 2 or 3 turns it flips between P and @), the brightness (full cover:
-     dim; half cover: a little dim; CLOAK: dim, with a slow pulse), the scale (low INT: a scale pulse and a little
-     blinking, as the game's INT bar does). Other statuses later take a free channel too.
-   - [x] **8b. Patrols' states,** done 2026-12-04 (v16.68), in their own cell: patrolling plain; searching (going to where it last heard or saw
-     you): its P swaps with a ? about once a second, or a bg color; chasing: its own bg. Stunned: its P swaps with a *.
-   - [x] Done 2026-12-04 (v16.69), with the TURN WARNING and a CAM's ! moved into the cell, and seen by a CAM or a
-     patrol one look (Greg). **8c. The ALARM** going off (the palette's danger color); **EMP** (a ring like BOOM; CAMs and beams in it
-     glitch out, then come back with a DECRYPT); **NOISE** where it lands; **HOLO**'s decoy flickering; **SNARE /
-     PRESSURE TILE** going off: a small quick BOOM, one cell round.
-   - [x] Done 2026-12-04 (v16.70). **8d. GRAPPLE:** the line goes out (one stroke, or a staircase along the cells' edges), then you slide there,
-     easing in and out, as a step slides.
-   - [x] Done 2026-12-04 (v16.70). Dropped: THE DRUM's skill nodes (Greg, 2026-12-04: it doesn't need effects; it has
-     its own turn and buy message). FLARE's edge left as it is (it already shrinks as it burns out). **8e. Used and unused, one look everywhere:** terminals, re-ups, loot, stations (and the skill nodes' style),
-     told apart by color, a used one fading rather than cutting; a CAPTCHA's ? glitches and decrypts into a / when
-     solved. **FLARE's edge**: if it gets one, make it a shared effect for lit areas' edges.
-   - Not wanted: the payload and ADRENAL marks (Greg).
-   - [x] **8f** done 2026-12-04 (v16.71): the CAM sweep, SMOKE, the DART streak (no TASER: a PATROL only hurts you by
-     walking into you), the belts and crates, THE PRESS; with THE HONEYPOT's scare and INT lost as the game's. Done 2026-12-04 (v16.72):
-     **sound round 2** for this batch's effects (the line wipe, DRILL, EMP, GRAPPLE, traps, CAPTCHA, stations, cover,
-     the UNIFORM running out).
-   Was left from before: the CAM sweep, smoke, HOLO flicker, the CAM's
-   "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
-   Dropped (Greg, 2026-12-04): a briefing for a first sneak without the training, because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training. HONEYPOT going off with a jump scare when you use it or
-   step on it (docs/SNEAKERNET.md).
-9. [x] **Small fixes** (meat notes, 2026-11-30): done 2026-11-30 (v16.18), all but b0y's card art (Greg's call):
-   - The BLACK ICE anomaly's intro text runs off the edges: shorten it or wrap it.
-   - The end screen's initials: tapping the big letter moves on to the next letter, the same as tapping up.
-   - The corp rewards screen: drop "+ loot:", just `(GBP) L: duds, duds`.
-   - A flipped sector (the boss up front, a store at the end): its button says JACK OUT; make it say UPLINK, since
-     that's where it goes.
-   - b0y's card art: update it (Greg: new art, or should Claude draft one in asXii?).
-10. [x] **The pet button** (meat notes, 2026-11-30): done 2026-11-30 (v16.18). No key for [P] yet. A `[P]` button down in the lower left, where b0y's `[b]` sits on the
-   H3AV3N quest; the buttons line up there, so `[P]` takes `[b]`'s place when b0y isn't around and moves over when he is.
-   - It cycles through the pets you have, one on the bar at a time: the bug, the fish, the chick (not the COMPANION's
-     pet or the GOAT), plus one "none" stop. With only the bug it's an on and off toggle.
-   - A pet you get mid-run (an EGG) joins the cycle and becomes the one out; the one that was out hides.
-   - The COMPANION: tapping its mod hides or shows its pet on screen, not its effect.
-   - The GOAT: no toggle for now. It eats your stuff, so it should be easy to see.
-   - So the bar holds at most 3: the one you picked, the COMPANION's and the GOAT. The keep apart and nap together code
-     stays for those.
-11. [x] **THE ARCHIVE's picker, and a chip for gear** (meat notes, 2026-11-30): done 2026-11-30 (v16.19). **Decided
-   (Greg, 2026-11-30):** THE ARCHIVE is renamed MODBOX, the gear chip is GEARBOX (tier 4, 600 REP), stacks 4 / 3 / 2 / 1.
-   - A second boot chip like THE ARCHIVE, for gear: every run starts with a stack of the gear you picked. Its name should
-     match THE ARCHIVE (Greg said GEARBOX "or something"; ideas: THE VAULT, THE STOCKROOM, THE DEPOT). Greg asked if
-     it's THE ARCHIVE's LVL II: he settled on two chips. Its post on THE BOARD: Greg, which tier and price?
-   - The stack by rarity: 4 or 5 of a common, 2 or 3 of most things, 1 of a very strong one.
-   - The picker: tapping PICK on the chip's card opens a popup. A scroll list of every mod (or gear) you can pick,
-     sorted by rarity, like a store. Tap one: its info shows under the list, with an ASSIGN button that closes the
-     popup. The gear chip's works the same.
-   - THE CPU lists THE ARCHIVE (and the gear chip) beside STRAY and LOST LOOT, once you own it, slotted or not. If it
-     isn't slotted, it says so. PICK there opens the same popup.
-   - The pick stays when you take the chip out (save.archive does that today; the gear chip needs the same).
-   - [x] Built v16.20. **Decided (Greg, 2026-11-30):** every tier unlocks once you have seen the gear (no tracking of tiers).
-     GEARBOX could let you pick a higher tier of a gear (FRAG's rare version...), and the
-     stack would follow that tier's rarity, so a stronger pick comes with fewer. MODBOX stays at the base tier (a mod has
-     no charges to balance it). Not built: GEARBOX gives the base tier today.
+All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_2026-12-04.md`. What's left from them:
+- [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (THE DISC or MEDIX TECH:
+  REVIEW), RTFM's line, emotes for more hackers (Enemy and ally hackers). Keyword colors: the UI pass.
+- [ ] The editor's TESTING buttons, if worth it (Greg): RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats TESTER
+  toggle. Its update pass for the deck, chips, crew jacks and posts: Medium and small, the neon editor.
+- [ ] b0y's card art: new art, or Claude drafts one in asXii (Greg's call).
+- [ ] The pet button: no key for [P] yet.
+- [ ] GEARBOX picking a higher tier of a gear (FRAG's rare version...), the stack following that tier's rarity, so a
+  stronger pick comes with fewer. Today it gives the base tier. MODBOX stays at the base tier.
+- [ ] SNEAKERNET's SMOKE: a veil over the cell now (marks hazed); maybe a background color under the marks instead,
+  as the other statuses do (Greg, 2026-12-04: he'll look).
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
-- [x] Done 2026-11-30 (v16.35): HOW TO PLAY, THE CODEX, THE BOARD, the bench's sub-tabs, the market, QUESTS, the leaderboard (the bench's main tabs keep their wipe). **Sub-tabs in the arrow keys, then sliding between them** (Playtest notes, UI). **Decided (Greg, 2026-11-30):**
-  - The slide: the content under the tabs slides about 10 cells left or right while its text scrambles, and the next
-    page slides in and decrypts: like the big screen wipe, sideways, without so much of its pattern. Most tabs get it;
-    skip any where it causes trouble.
-  - The keys are a cursor: on the sub-tabs, up goes to the main tabs; left / right switch within the row you're on. In
-    a list, up / down scroll it, and up from its top reaches the sub-tabs; left / right in a list with sub-tabs
-    switch the sub-tab.
-- [x] Closed 2026-11-30: left as it is (it has the REP colors already). **The FEAT box over the win page:** a solid background of its own (2. REP and THE BOARD, the BUYBACK line).
-  **Decided (Greg, 2026-11-30):** he hadn't been bothered by it; feats should wear the feat / REP colors.
-- [x] **THE SHELL on a narrow window:** checked 2026-11-30 (v16.33): it sizes to the game's column and fits at the
-  narrowest headless window (504px; headless Chrome won't go narrower). Greg: a glance on your phone.
-- [x] Closed 2026-11-30 (Greg: "that's fine for now"). **The training's "do this" pill** over the bench's log line now and then.
-- [x] Done 2026-11-30 (v16.34). **Keyword colors** on HOW TO PLAY's other pages and the codex: ICE in red, credits in money, mod names in their
-  rarity (started on THE BASICS, v13.75; Polish, Codex and menus). Greg, 2026-11-29: it needs a look, so it's here.
-- [x] Built v16.23 (batch 5). **A color picker for your card** (Greg, 2026-11-29; batch 5, with the animated colors): THE BOARD > YOU > color keeps its [ < ] [ > ] arrows, and
-  tapping the color's name opens a little popup with every card color in one grid: each a swatch, the name's first
-  letter (or two) on its colors, side by side. The one you have gets an outline. Locked ones (CHROMATOPHORE) shown
-  dimmed or locked. (27 colors today, 32 with the animated ones below: check it fits a phone's 23 rows.)
-- [x] Done 2026-11-30 (v16.33): SHRED, THE FENCE, GEARBOX's tip; tests/benchwidth checks the bench's pages. **Text that isn't checked for width** (meat notes, 2026-11-30): LIFTED WALLET's line on the bench's gear SHRED
-  page runs too long, and there are probably others. Sweep the bench's pages (and other screens) for lines drawn
-  without a width check.
 - **Greg's calls (decided 2026-11-30):** SACRIFICE becomes a big box beside PAY at the UPLINK: yes. The intro's NEWB /
   LEET screen: only on a fresh save. **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
   "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
@@ -164,16 +77,6 @@ chips at the workbench and SELF DESTRUCT are built.)
   was a frozen copy while a popup was up and live between them (it's copied every frame now, its tints too); also a
   frame with no target kept the last place, and wipes don't lay popups out. Greg to look again.
 - **Open: CORP TRAINING's name** (Greg, 2026-11-23): BASICS reads best, but the BASICS tab is right above it. NEWB?
-- [x] **The error shake in POPS's trainings** (Greg, 2026-12-02: "yea we can add something in there"). One wrong-move
-  shake for the whole game, DENY in data/fx.js (the neon editor's FX tab). A wrong tap in any of POPS's trainings
-  shakes, and he says so in his "do this" line ("nope" in data/tutorial.js). SNEAKERNET uses the same shake. v16.60.
-- [x] **The training's kit pick is THE LOADOUT** (Greg, 2026-12-02: "they should really be the same thing"). The real
-  kit picker with two kits, GHOST LITE and BRUTE LITE (SYSOP's demo kits, named so they aren't taken for the real
-  ones). v16.60. Greg hasn't played THE LOADOUT or CUSTOM yet: look them over.
-- [x] **A training for the DECK's SNEAKERNET slot** (meat notes, Greg 2026-12-02). DIALUP calls the first time you
-  open THE DECK with SNEAKERNET unlocked and offers the tour: where the slot is, SKILL TREE, skills, augments, the
-  TERMINAL's commands, tools. On your own deck, in his colors. The s_ lines in the TRAINING tab; `deck.dialup` in THE
-  SHELL replays it. v16.62. In HOW TO PLAY > TRAINING too, the fifth box, THE DRUM (SNEAKERNET skills) (hidden till the slot is open): v16.63.
 - Dropped: unlocking SNEAKERNET's DECK slot sooner, because it wasn't needed for SYSOP's job (Greg, 2026-12-02).
 
 ### UI
@@ -195,12 +98,6 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **NEW USER's copy pass** (Greg, 2026-12-01): docs/NEW_USER_COPY.md, every beat in order, Claude's rewrites
   in. Waiting on Greg's read, then "apply the copy doc" (some beats need code: the sign-up screen in the dial-up scene,
   a reply choice in a scene, THE BBS's first line).
-- [x] **Bug: replaying a scene from QUESTS doesn't switch the music** (meat notes, Greg 2026-12-01: NEW USER's step 2).
-  Fixed 2026-12-02, v16.54: NEW USER's three scenes had no track in SCENE_MUSIC at all (first play or replay); they
-  play EVENT HORIZON now. tests/forty checks every scene has one.
-- [x] **The REGISTERED cutscene is kind of lame** (meat notes, Greg 2026-12-02). Rewritten, v16.62: DIALUP watches it
-  with you on SYSOP's own CAM and talks you through it; you ask about SYSOP (a choice); SYSOP calls up to his mom. Copy:
-  docs/NEW_USER_COPY.md. PAID IN FULL (registeredSeen) is as it was.
 
 ### Balance
 - **A new REP tier: ADMIN or DEV** (meat notes, Greg 2026-12-02): hidden until every other REP buy is bought;
@@ -239,14 +136,6 @@ unlocked by REP, and some quests unlock REP.
   - **DIVINE** red letters (from G0D; the bench's SPECIAL row waits for them); wildcards (*) from fishing
     (today only by shredding the corrupted software it brings up); a use for digits in mods (docs/DECK.md: a code with a digit makes a chip). Letter
     counts: no recipe uses I; digits 1-9 none; J, Q once.
-  - [x] Done 2026-11-30 (v16.37): an [x] on each pinned row. **Unpin** (meat notes, 2026-11-30): the build page needs a way to take a pinned item off.
-  - [x] Done 2026-11-30 (v16.37). **Corrupted software, a sure digit** (meat notes, 2026-11-30): shredding one always gives at least one number, or
-    a * (rarer). Another way to get digits, with the three-of-a-kind idea below.
-  - [x] Done 2026-11-30 (v16.37): three of a kind. **Letters, especially digits, are hard to get** (meat notes, 2026-11-30): 4, 6, 7, 8 and 9 are rare, and Greg has
-    one 5. Idea: put three of the same letter in and get a random letter you don't have.
-    **Decided (Greg, 2026-11-30):** three of a kind typed at BUILD (AAA, 777): the BUILD button says it gives you the
-    component you have the least of. Not a recipe in the BOOK. ZZZ stays SNOOZE (the one code with a letter three
-    times), so three Zs can't be traded. Pocket shredder: the same components as the bench.
   - **`* * *`: three wildcards** (Greg, 2026-11-21, an idea; not built). Today it lists the first three recipes that fit
     ("* FITS N: PICK ONE"), always the same three. Idea: three wildcards build something super good, and always the
     same thing, like an exotic mod or an exotic / BOSS chip. Maybe work it into a quest. Dropped for now: a random roll.
@@ -275,12 +164,6 @@ unlocked by REP, and some quests unlock REP.
     cache's KEEP WHAT I HAVE too (where it makes sense). Open: the same letters as the bench, or fewer.
   - **A cash-out shredder chip** (Claude, 2026-11-30: SELF DESTRUCT is the only chip that shreds, and only on a death):
     everything left on you shreds when you cash out. An idea, not decided.
-  - [x] Done 2026-11-30 (v16.37). **LOST LOOT, reworked** (Greg, 2026-11-30). **Decided:** it's a shelf at the WORKBENCH that lasts, like the LOCKER
-    (a separate tab). Only chips: one that comes with your belt full goes in (mostly rivals' ripped drops, PIER catches).
-    It stays through deaths and cash outs; nothing comes home on its own. TAKE at a WORKBENCH puts one on your belt, and
-    from there it's a belt chip: carry it to a cash out (a ripped one brings the heat then; its usual blurb says so, no
-    popup). That closes the hole where a ripped chip in LOST came home with no heat. Holds 4 (the least worth keeping
-    shreds when it's full), a SHRED button on the tab, the KEEP / SHRED switch stays, never from practice or training.
 
 ### 3. Quests and RPG elements
 - **NEW USER needs work** (Greg's meat notes, 2026-11-30; docs/NEW_USER.md): the intro is hard to follow:
@@ -492,11 +375,6 @@ unlocked by REP, and some quests unlock REP.
 - The feats cover the achievement list (first win, NAKED, OMNIVORE, layer 50 / 100, perfect streaks, SPEEDRUN, BIG
   SPENDER, EASY COME, G0D SLAYER, WITH A SHOE / INFIDEL), and titles and logos unlock from them. Still open:
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
-- [x] Done 2026-11-30 (v16.30). **Animate the rest of the locked card colors** (Greg, 2026-11-30): a pass through the 20 locked colors, giving a
-  little animation to the ones that don't move yet: RUST, MINT, ROUGE, COBALT, LAVA, BUBBLEGUM, BRUISE, STEEL, CANDY,
-  LILAC. Each is an fx (engine/fx.js CARD_FX, its settings in data/fx.js, its card in tools/data/fx_file.js, its key in
-  tools/editor/palette.js CARD_FX_KEYS). Ideas to start from: LAVA bubbling and glowing, RUST flaking off like KABOOM's
-  crumble, STEEL a cold sheen, BUBBLEGUM bubbles that pop, CANDY a stripe, MINT a cool sparkle.
 - [x] **Animated card colors**: built v16.23 (batch 5). **Decided (Greg, 2026-11-30):** a style's `fx` (one system, not
   one-offs); names BOREALIS, CORRUPT, SIGNAL, BLOOM, KABOOM; CHROME, PLASMA, MATRIX, VOID move too; it plays on the cards
   and logo blocks, and your name's one line (the title screen, the end screens). Not yet: the race's chips, the
@@ -583,7 +461,6 @@ corp (its sub-basement).
   2026-11-06): "you are the product!"
 - **Codex and menus pass** (with HOW TO PLAY):
   - **HOW TO PLAY pass:** touch it up (corps and tells on THE BASICS; gestures, exotics, ads, run resume).
-  - [x] Done 2026-11-30 (v16.34): **Keyword highlighting in text** on every HOW TO PLAY page and the codex's mod, gear and chip text: ICE in red, INT, credits in money, mod, gear and chip names in their rarity (help.js kwCols).
 - **The training sim** may need a little redesign (meat notes 2026-11-06).
 - **PHONE PASS:** (the user, 2026-10-31, as a home-screen app on an older, smaller iPhone: it works, but everything feels small; the text size is set by the widest screens fitting the width) bigger, roomier buttons (the tray, lists; ~44px); more room for long text (codex, mod
   descriptions, detail boxes, the clash screen); the swap screen's row spacing; the spacing / copy on the pick
