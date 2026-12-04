@@ -10,6 +10,18 @@ the CRASH chip is a CRASH chip, NO PROXY is a HEAT or BIOS chip.
 sell or show in the codex or the bench's BOOK before then. Code: a `snk: true` field on the item or chip, checked
 where drops are picked (the way crew gear is: engine/hackers.js `gearAllowed`, the `crew` field).
 
+## Decided so far (Greg, 2026-12-04)
+- **The exotic is SKELETON KEY,** not BACKDOOR: there's a back door in the game already (THE BACK DOOR, DIALUP's way
+  in). Claude takes it as version b, the hidden door in every corp, unless Greg says otherwise.
+- **The CRASH chip: get out and the corp is beaten.**
+- **The sneak gear:** not TRAPDOOR, WAR DIALER or ATDT (ATDT fits, but few people know it). Greg's ideas: PORT, OPEN
+  PORT, CROWBAR, INJECT. Claude's take: **CROWBAR.** It pairs with SKELETON KEY: the key finds the hidden door, the
+  crowbar makes your own. Names in the game are mostly net words (PING, PURGE), but the SHOE and the SOCK are
+  physical too.
+- **NO PROXY is in, with a better name.** Greg's ideas: HARDLINE, WETWIRE, BANDIT. Claude's take: **HARDLINE**, a
+  direct line with nothing in between, so a trace finds you. BANDIT is already in the rivals' name list
+  (data/personas.js); WETWIRE reads as a body mod.
+
 ## How a sneak into a corp works now (for reference)
 - About 1 corp in 4 has `[ SNEAK ]` (engine/snk_nodes.js). Floors by the corp's level: 2, 2, 3, 3, 4.
 - Payload out: the corp counts as beaten (its reward screen), plus CR and bonus REP.
