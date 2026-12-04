@@ -24,8 +24,10 @@ function snkMark(nodes, seed, s) {
   if (!save.snkOpen || st.mp || testSeed(seed) || questSeed(seed)) return;
   for (const n of Object.values(nodes)) if (n.sector === s && n.type === 'corp' && !n.bbs && rngFor(seed, 'snk', n.id)() < SNK_NODE.odds) n.snk = true;
 }
-// a way in here: not been in, not tried this run
-const snkHere = n => !!(n && n.snk && st.run && !st.run.visited.includes(n.id) && !(st.run.snkTried || []).includes(n.id));
+// a way in here: not been in, not tried this run. save.snkAll (dev, Greg 2026-12-04, for testing: the dev menu's
+// [sneak: all], THE SHELL's snk.all): every corp but a sector boss and THE BBS's, on any map.
+const snkAllHere = n => !!(save.snkAll && n.type === 'corp' && !n.bbs && n.id !== bossIdOf(n.sector));
+const snkHere = n => !!(n && (n.snk || snkAllHere(n)) && st.run && !st.run.visited.includes(n.id) && !(st.run.snkTried || []).includes(n.id));
 // THE BBS or a corp's: what the map marks and SNEAK plays ('bbs' / 'corp'), or null
 const snkWayIn = n => fortyBbsHere(n) ? 'bbs' : snkHere(n) ? 'corp' : null;
 

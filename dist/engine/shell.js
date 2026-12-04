@@ -324,6 +324,7 @@ const SHELL_CMDS = shellGroups([
     if (st.snk) snkQuiet(); shellClose(); if (st.dev) toggleDev(); snkOpen(!a[0] || a[0] === 'new' ? undefined : String(a[0]).toUpperCase()); } },
   { name: 'snk.drum', help: 'THE DRUM, its skill tree', safe: true, run: () => { if (st.snk) snkQuiet(); shellClose(); snkTree(); } },
   { name: 'snk.leave', help: 'leave SNEAKERNET partway (as its menu LEAVE: its job goes on)', safe: true, run: () => { if (!st.snk) throw new Error('SNEAKERNET is not open'); shellClose(); SNK.stop(); } },
+  { name: 'snk.all', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'every corp has SNEAK (not sector bosses), for testing: the map you are on too', safe: true, run: a => { save.snkAll = shellFlip(!!save.snkAll, a[0]); persist(); return 'SNEAK on every corp: ' + onOff(save.snkAll); } },
   { name: 'snk.open', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'SNEAKERNET unlocked: ways in on new maps, THE DECK slot, its feats', safe: true, run: a => { save.snkOpen = shellFlip(!!save.snkOpen, a[0]); persist(); return 'SNEAKERNET: ' + onOff(save.snkOpen); } },
   { name: 'snk.mark', help: 'a way in (▼ SNEAK) beside the corps you can go to next', run: async () => {
     await shellOnMap(); const run = st.run; let n = 0;

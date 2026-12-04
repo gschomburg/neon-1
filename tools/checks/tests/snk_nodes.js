@@ -67,4 +67,13 @@ module.exports = { name: 'snk_nodes', body: `
     check(st.corp && st.corp.node.id === q.id && st.corp.counts.join() === plainQ.join() && !st.run.pending, 'the resume: into the corp, as it is');
     check(!snkHere(q), 'and no second try');
   }
+
+  // dev: SNEAK on every corp (save.snkAll: the dev menu, THE SHELL's snk.all; Greg 2026-12-04), sector bosses aside
+  save.snkAll = true;
+  await toMap('SNKNODES2');
+  const corps2 = Object.values(st.run.map).filter(n => n.type === 'corp' && !n.bbs);
+  check(corps2.length > 1 && corps2.every(n => snkWayIn(n) === 'corp'), 'sneak: all: every corp (' + corps2.length + ')');
+  check(!Object.values(st.run.map).some(n => n.type === 'final' && snkWayIn(n)), 'sneak: all: still no sector boss');
+  delete save.snkAll;
+  check(corps2.filter(n => snkWayIn(n)).length < corps2.length, 'off: back to some');
 ` };

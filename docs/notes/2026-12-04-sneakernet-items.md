@@ -1,0 +1,66 @@
+# SNEAKERNET in the rest of the game: mods, chips, gear (2026-12-04)
+
+Greg asked to prep the SNEAKERNET mods and chips we've talked about. This collects them in one place, with Claude's
+proposals for the open parts. Not built yet: Greg picks first.
+
+Where each goes was decided on 2026-11-29 (docs/DECK.md, "The deck section ... dropped for now"): BACKDOOR is a mod,
+the CRASH chip is a CRASH chip, NO PROXY is a HEAT or BIOS chip.
+
+**All of these stay hidden until SNEAKERNET is open** (`save.snkOpen`, after SYSOP's board job). None of them drop,
+sell or show in the codex or the bench's BOOK before then. Code: a `snk: true` field on the item or chip, checked
+where drops are picked (the way crew gear is: engine/hackers.js `gearAllowed`, the `crew` field).
+
+## How a sneak into a corp works now (for reference)
+- About 1 corp in 4 has `[ SNEAK ]` (engine/snk_nodes.js). Floors by the corp's level: 2, 2, 3, 3, 4.
+- Payload out: the corp counts as beaten (its reward screen), plus CR and bonus REP.
+- Out empty: the CR, then you play the corp as it is.
+- Caught: you play the corp with +1 ICE a layer. Never a run end: it's a sock puppet, not you.
+
+## 1. BACKDOOR (exotic mod)
+Two versions came up:
+- **a. Sneak any corp.** While you hold it, every corp has `[ SNEAK ]`. Simple, and strong.
+- **b. A back door inside every corp** (Greg's later idea). One layer of every corp hides a BACKDOOR node, the way a
+  LOOT node sits in a layer. Find and tap it: you sneak from that layer down to the boss. The floors are the layers
+  left: found on layer 2 of a 5-layer corp, it's 3 floors (layers 3, 4 and 5). The payload out beats the corp.
+  Caught: back in the corp at the layer you left, +1 ICE on each layer left.
+
+**Claude's take: b.** It's the one we wrote down (DECK.md: "a sneak node on one layer of every corp"), it gives you
+something to look for inside every corp, and it leaves `[ SNEAK ]` on the map special. Open bits:
+- The node's look: a glyph of its own (a `▼`, as the map's SNEAK mark), or it looks like ICE until TRACER or a
+  scan shows it.
+- Which layer: random, never the boss layer. Never the last layer before the boss either, so it saves at least 2.
+- Tapping it is free (it isn't ICE). It isn't the real node, so it doesn't clear the layer.
+
+## 2. The CRASH chip (CRASH socket)
+Greg: die in a corp and you're dropped into its SNEAKERNET for one last chance. Get all the way out to survive.
+Proposal, working name **SAFE MODE** (also: LAST CALL, DEAD DROP, FAILSAFE):
+- You hit 0 INT in a corp: instead of the run ending, you're in that corp's building, on its top floor.
+- Only your own door counts as out. The FIRE EXIT, the chute and THE ROOF are locked, or gone, on this sneak.
+- No payload to take: you're just getting out.
+- Out: back in the run with full INT, the corp counts as beaten (or: back at the start of that corp? Greg's call).
+- Caught: the run ends, as the death would have.
+- Once a sector (Greg). The stick could show its charge.
+- HARDCORE turns it off with the other CRASH chips.
+- With CHECKPOINT or the 1UP also slotted: only one chip fits CRASH, so there's no clash.
+
+## 3. The sneak gear (a mini BACKDOOR)
+Greg: a gear that lets you sneak from the layer you're on, without finding the node. Use it in a corp: you sneak
+from there down to the boss, the same as BACKDOOR (b). One use.
+- Names from the old tech (docs/SNEAKERNET.md "The old tech"): **TRAPDOOR**, **DIAL-IN**, **WAR DIALER**, **ATDT**
+  (the modem's dial command: "ATtention, Dial, Tone").
+- Rarity: epic, to sit under the exotic. Found in caches and markets once SNEAKERNET is open.
+
+## 4. Other ideas we had (from docs/SNEAKERNET.md and docs/DECK.md)
+- **NO PROXY** (a HEAT or BIOS chip): you go in without a stand-in. Sneaks pay much more, but caught is a real
+  death.
+- **+++ATH0** (SNEAKERNET gear): the old modem hang-up string. A patrol drops offline for a few turns, like DARTS.
+- **\*70** (a kit item or a chip): turns off CALL WAITING, a hazard that would drop your line. (The hazard isn't
+  built.)
+- **SOMEONE PICKED UP** (a hazard): noise on the line, and a patrol comes to look.
+- Bigger ways in, not items (docs/SNEAKERNET.md "The merge plan"): THE BACK DOOR (a rest stop with a sneak, like THE
+  PIER), THE INSIDE JOB (a sneak before a sector boss softens the fight), THE GETAWAY (a vault floor after a boss),
+  THE THIEF'S STASH (THE FENCE's back room), a JOB on a sector card, crew heists, a daily heist with a leaderboard.
+
+## What REP buys for SNEAKERNET
+- THE DRUM: its skills, augments and terminal packs (all REP).
+- Nothing on THE BOARD yet. The ADMIN / DEV tier (BACKLOG) is still open.

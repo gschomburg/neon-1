@@ -259,9 +259,12 @@ function devMenuLines() {
     lines.push({ row: [{ text: `[40 dollars: ${cur || 'off'}]`, id: 'snk40', onTap: () => {
       const nx = fs[(fs.indexOf(cur) + 1) % fs.length];
       save.quests = save.quests || {}; if (nx) { questOf('dialup').step = nx; save.quests.dialup.news = true; } else delete save.quests.dialup;
-      save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } },
+      save.legacy = save.legacy || {}; save.legacy.crew_dialup = 1; persist(); Sound.tick(); } }] });
+    lines.push({ row: [
       // SNEAKERNET's ways in on the map (engine/snk_nodes.js), as NEW USER's end gives: the next new map has them
-      { text: `[ways in: ${save.snkOpen ? 'on' : 'off'}]`, id: 'snkways', onTap: () => { save.snkOpen = !save.snkOpen; persist(); Sound.tick(); } }] }); }
+      { text: `[ways in: ${save.snkOpen ? 'on' : 'off'}]`, id: 'snkways', onTap: () => { save.snkOpen = !save.snkOpen; persist(); Sound.tick(); } },
+      // every corp a way in, now (sector bosses aside), for testing (engine/snk_nodes.js snkAllHere)
+      { text: `[sneak: ${save.snkAll ? 'all' : 'some'}]`, id: 'snkall', onTap: () => { save.snkAll = !save.snkAll; persist(); Sound.tick(); } }] }); }
   B('[ clear this sector ]', 'sclr', cheat(() => {
     const omni = `${SECTOR_STEPS * (run.sector + 1)}:1`;
     run.at = omni; if (!run.visited.includes(omni)) run.visited.push(omni);
