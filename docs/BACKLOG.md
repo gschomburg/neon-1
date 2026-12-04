@@ -537,6 +537,10 @@ corp (its sub-basement).
     shell) into a core half and a game half. The NEON box (SNEAKERNET's popups) into core.
   - [ ] **A lab page on the real core** (`dist/lab/<mode>.html` with a small lab host), for SNEAKERNET alone again or
     the next prototype.
+    **Greg (2026-12-04): for sharing SNEAKERNET on its own; not now.** Claude's sizing: about one version. Easy: a lab
+    host (palettes, engine/fx.js, its own canvas and keys, localStorage, a REP pot for THE DRUM). Some work: sounds
+    (engine/sound.js leans on the save), DIALUP's training popups (the game's callouts), shake / falling bits / the
+    line wipe. A check in tools/test.js opens it, so it can't rot as the old demo did.
   - Process, for the next big add-on: start it on the lab page; keep a "for the merge" list in its doc from day one;
     get a thin version into the game early.
 - **Effects on the beat** (the user, 2026-10-27): effects that land on the music's beat; subtle. (The beat clock is
