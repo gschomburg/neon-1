@@ -56,7 +56,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      the UNIFORM running out).
    Was left from before: the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
-   And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
+   Dropped (Greg, 2026-12-04): a briefing for a first sneak without the training, because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training. HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).
 9. [x] **Small fixes** (meat notes, 2026-11-30): done 2026-11-30 (v16.18), all but b0y's card art (Greg's call):
    - The BLACK ICE anomaly's intro text runs off the edges: shorten it or wrap it.
@@ -618,7 +618,7 @@ corp (its sub-basement).
 - **SNEAKERNET after the merge, for later (Greg, 2026-11-28: "worth noting, we should address them later"):**
   - A corp's sneak: the building in the corp's look; its tell hiding the payload's room; THE OLD BOARD showing every
     corp's tell.
-  - A briefing for a first sneak without the training.
+  - ~~A briefing for a first sneak without the training.~~ Dropped (Greg, 2026-12-04): because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training.
   - **From the meat notes (Greg, 2026-12-02):** a call from DIALUP the first time you visit THE DECK after the
     training, pointing out the SNEAKERNET slot and its skill tree (THE DRUM).
   - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.

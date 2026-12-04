@@ -1363,7 +1363,8 @@ each, in this order: each one leans on the ones before it.
   - ~~The mod drops only after the training.~~ **Changed (Greg, 2026-11-25): it can drop any time,** before the
     training too: finding a marked ICE and tapping it to see is a good way to discover SNEAKERNET. To be worked
     through; not built:
-    - **A short briefing, in the game** (Claude's take): the first time you tap a sneak node without the training, a
+    - **Dropped (Greg, 2026-12-04): a briefing for a first sneak without the training, because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training.** The items that let you in stay hidden till SNEAKERNET is open (v16.64), so the mod no longer drops first.
+    - ~~A short briefing, in the game~~ (Claude's take): the first time you tap a sneak node without the training, a
       few popups before the floor, then a normal floor (no tasks, no locks): what this is (the corp's old OFFICEVERSE,
       turn based), moving, WAIT and tapping, red means seen and the ALERT meter, the way out and what getting caught
       costs. Once only, and skippable. Maybe a task line or two in that first floor ("get to the stairs").
@@ -1675,8 +1676,8 @@ each, in this order: each one leans on the ones before it.
    - **Closed mid-sneak** (fixed 2026-11-28): going in saves `run.pending = { kind: 'snk' }`; the resume
      (engine/menus.js resumeRun) goes into the corp as it is, as out empty handed. No second try, so a closed game
      can't undo a sneak going badly. THE BBS the same.
-   - **Not yet:** the building in the corp's look, its tell hiding the payload's room, the NO PROXY chip, the briefing
-     for a first sneak without the training, the exotic mod (BACKDOOR), the crew as cursors.
+   - **Not yet:** the building in the corp's look, its tell hiding the payload's room, the crew as cursors. (Since
+     done: NO PROXY as HARDLINE, the exotic mod as SKELETON KEY, v16.64. Dropped (Greg, 2026-12-04): a briefing for a first sneak without the training, because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training.)
 5. [x] **The meta:** the tree and the loadout in the game's save, bought with REP (the dev forms still); the CREW-like
    module in a new area at the bottom of THE DECK; the feats. Done (2026-11-28):
    - **The save:** one key, `save.snk` (`owned`: the tree's nodes; `kit`; `custom`), through the host's `store`.
