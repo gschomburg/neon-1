@@ -133,13 +133,16 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
       check(f.pats.length === m0 + 1 && m.mimic && m.wakeT, 'HONEYPOT: it wakes');
       const a = D().unitLook(m, m.wakeT + 10), b = D().unitLook(m, m.wakeT + H.ms * 0.5), z = D().unitLook(m, m.wakeT + H.ms + 10);
       check(a.ch === 'L' && b.ch === 'M' && b.sc > 1.3 && !z.sc && z.ch === 'M', 'HONEYPOT: its L grows into the M, then settles');
-      check(SNK.SND && SNK.SND.SFX && SNK.SND.SFX.honeypot ? true : typeof SNK.makeSound(null).SFX.honeypot === 'function', 'HONEYPOT: a sound of its own'); }
+      check(typeof SNK.makeSound({ synth: { tone() {}, noise() {} } }).SFX.honeypot === 'function', 'HONEYPOT: a sound of its own'); }
     // INT lost: its #s fall off (the game's burst), no errors
     S.int = Math.max(2, S.int); const i0 = S.int; S.int -= 1; await sleep(80);
     check(S.intShown === i0 - 1 && errs() === e1, 'INT lost: the HUD takes it in, no errors');
     // smoke drifting draws
     f.smoke = new Map([[S.x + ',' + S.y, 3]]); await sleep(80);
     check(errs() === e1, 'SMOKE drifts, no errors');
+    // a crate's slide, done and out of sight: it goes (one left over kept the floor repainting)
+    f.crateSlide = new Map([['0,0', { x: 0, y: 0, t: performance.now() - 5000 }]]); await sleep(80);
+    check(f.crateSlide.size === 0, 'a finished crate slide is cleared, seen or not');
     SNK.stop(); await sleep(100); }
   // sound round 2: each new thing plays its own sound (stand-ins record which)
   { const snd = SNK.makeSound({ synth: { tone() {}, noise() {} } }), heard = [];

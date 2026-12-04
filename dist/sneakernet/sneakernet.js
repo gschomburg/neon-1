@@ -1495,9 +1495,9 @@ function tick() {
   // cameras sweep, and look
   for (const c of f.cams) {
     if (c.dead) continue;
-    if (c.off > 0) { if (!--c.off) c.backT = performance.now(); continue; }   // (backT: back on, it decrypts in: camLook)   // (a TERMINAL turned it off)
+    if (c.off > 0) { if (!--c.off) c.backT = performance.now(); continue; }   // (a TERMINAL or an EMP turned it off; backT: back on, it decrypts in: camLook)
     if (c.rest > 0) { c.rest--; continue; }
-    if (!c.fixed) { c.a0 = c.a; c.aT = performance.now(); c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a0, aT: its cone swings over, drawFrame)   // (a fixed CAM, a set floor's: it doesn't turn)
+    if (!c.fixed) { c.a0 = c.a; c.aT = performance.now(); c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a fixed CAM, a set floor's, doesn't turn; a0, aT: its cone swings over, drawFrame)
     if (!S.inDuct && !f.friendly && inCone(f, c.x, c.y, c.a, Math.PI / 6, seenRange(14), S.x, S.y) && spotted(f, c, 'cam')) {   // (HIDDEN: seenRange; unseen: spotted)
       c.seen++; S.quiet = 0;
       if (c.seen < (pass('NP1') ? pass('NP1').looks : 2)) say('a CAM has you. ! get out of its cone.', C.money);   // (LOOP: it takes 3 turns)
@@ -2100,6 +2100,7 @@ function drawFrame() {
   for (const p of f.pats) if (!p.dead && !p.stun && !(p.ko > 0) && !(p.blind > 0) && !p.mimic && S.vis[p.y][p.x]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, x, y)) patCells.add(x + ',' + y);
   const trail = new Set(S.have ? f.trail.slice(0, f.trailIn == null ? f.trail.length : f.trailIn).map(([x, y]) => x + ',' + y) : []);
   const crateSlides = [];
+  if (f.crateSlide) { const ms = GAME.FX.look('moves').crate; for (const [k, cs] of f.crateSlide) if (now - cs.t >= ms) f.crateSlide.delete(k); }   // (done ones go, seen or not: one left over kept the floor repainting)
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
     if (c !== ' ' && !vis && !seen && pass('NPM')) {   // (ECHO: the shape, not the thing. walls, doors, halls brighter; the rooms' floors fainter)
@@ -2139,7 +2140,7 @@ function drawFrame() {
       if (nn > 0 && GAME.FX.hash(x, y, Math.floor(now / 50)) < 0.35 + 0.65 * nn) { ch = SW0.set[Math.floor(GAME.FX.hash(x, y, Math.floor(now / 50) + 7) * SW0.set.length)]; col = C[SW0.col] || SW0.col; } }
     // (a crate moving along its belt: the belt here, the crate drawn sliding over after the floor: crateSlides)
     if (c === 'x' && f.crateSlide && f.crateSlide.has(k0) && vis) { const cs = f.crateSlide.get(k0), q = (now - cs.t) / GAME.FX.look('moves').crate;
-      if (q < 1) { crateSlides.push({ x0: cs.x, y0: cs.y, x, y, q, ch, col, bg }); ch = beltGlyph(f, x, y); col = C[TCOL.b] || C.text; bg = null; } else f.crateSlide.delete(k0); }
+      if (q < 1) { crateSlides.push({ x0: cs.x, y0: cs.y, x, y, q, ch, col, bg }); ch = beltGlyph(f, x, y); col = C[TCOL.b] || C.text; bg = null; } }
     put(x, MAP_Y + y, ch, col, false, bg);   // (the map's marks are plain: Greg, 2026-11-24)
   }
   // the ducts: a known one is a tint on the floor; down in one, the world above dims and the ducts show as pipes
@@ -2245,7 +2246,7 @@ function drawFrame() {
     (i, dx, dy, ch, ink) => { const c = S.drillFx.cells[i]; if (dx || dy) put(c.x + dx, MAP_Y + c.y + dy, ch, ink); else piece(c.x, c.y, ch, ink); },
     i => { const c = S.drillFx.cells[i]; if (c.was && (S.vis[c.y][c.x] || f.seen[c.y][c.x])) piece(c.x, c.y, c.was, C[TCOL['#']] || C.text); }, n => C[n] || n))) S.drillFx = null;
   for (const b of booms) GAME.FX.boom(now - b.t, (dx, dy, ch, col) => put(b.x + dx, MAP_Y + b.y + dy, ch, col), n => C[n] || n, b.B);   // (b.B: a look of its own, a trap's pop)
-  if (S.empFx && (S.empFx.fi !== S.fi || !GAME.FX.ring(now - S.empFx.t, S.empFx.r, (dx, dy, ch, ink) => { const x = S.empFx.x + dx, y = S.empFx.y + dy; if (inb(x, y)) put(x, MAP_Y + y, ch, ink); }, n => C[n] || n))) S.empFx = null;   // (the game's BOOM effect, engine/fx.js, in this palette)
+  if (S.empFx && (S.empFx.fi !== S.fi || !GAME.FX.ring(now - S.empFx.t, S.empFx.r, (dx, dy, ch, ink) => { const x = S.empFx.x + dx, y = S.empFx.y + dy; if (inb(x, y)) put(x, MAP_Y + y, ch, ink); }, n => C[n] || n))) S.empFx = null;   // (the game's RING, engine/fx.js, in this palette)
   if (S.info && S.info.x != null) { const px = L.ox + S.info.x * L.cw, py = L.oy + (MAP_Y + S.info.y) * L.ch; g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); }
   // PHONE RING: a # in each room you've seen, to tap
   if (S.ring) for (const o of phoneRooms(f)) { const [x, y] = phoneAt(f, o); put(x, MAP_Y + y, '#', C.bg, false, C.accent); }
