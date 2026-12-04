@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.65']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.66']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {
@@ -1278,10 +1278,17 @@ function bspRooms(r, order = 0, tweak = {}) {
 // wall; the rest are empty, decoys. Patrols walk the halls, CAMs on node walls watch them, ducts run node to node, the
 // fire exit's at the right-hand edge. The halls are dark; the nodes are lit. About 1 vault floor in 5 (LAYER_CHANCE),
 // or the dev panel's building THE LAYER.
+// L (Greg, 2026-12-04): the game's layer you just left, sneaking in from inside a corp (SKELETON KEY, CROWBAR: F1,
+// at: 'top') or dying in it (SAFE MODE: the bottom floor, at: 'vault'). { cols, rows, at, nodes: [{ col, row, real,
+// broken, door }] } (engine/snk_nodes.js snkLayerOf). Its nodes are the rooms, on their own cells (a smaller layer
+// centered in the 4 x 4). The real node: on F1 the stairs down (you're through to the next layer), on a vault floor
+// the payload. SKELETON KEY's door: your door, in that room, on its floor. The ICE you broke on the layer: broken
+// rooms, most of their walls down (some to rubble), dark, nothing in them (no guard, no CAM, no station).
 const LAYER_CHANCE = 0.2;
 const LAYER_TILE = { w: 7, h: 5, gx: 2, gy: 1, x0: 1 };   // (the game's TILE_W, TILE_H, GAP_X, GAP_Y, and L.gx on a 36-wide board)
-function floorLayer(seed, n) {
-  const r = rngFrom(hashStr(seed + ':layer:' + n)), Ly = LAYER_TILE;
+function floorLayer(seed, n, L = null) {
+  const fromL = L && L.nodes && L.nodes.length ? L : null, top = !!(fromL && L.at === 'top');
+  const r = rngFrom(hashStr(seed + ':layer:' + n + (fromL ? ':' + L.at : ''))), Ly = LAYER_TILE;
   const f = newFloor('THE LAYER'); f.building = 'layer'; f.order = 1; f.belts = []; f.beltAt = new Map(); f.beltPhase = 0; f.beltR = rngFrom(hashStr(seed + ':belts:' + n));
   f.halls = new Set(); f.junc = new Set(); f.stations = new Map(); f.captcha = new Map(); f.ptiles = new Map();
   // the halls: every cell; then the 16 tiles over them
@@ -1290,7 +1297,10 @@ function floorLayer(seed, n) {
   // (not every cell has a node, as in a layer: the game puts n nodes on cells drawn at random, n at most 12,
   // CONFIG.maxNodes (engine/run.js corpPlan, engine/layers.js genLayer). A vault floor is deep in: 8 to 12. An empty
   // cell is open floor, part of the halls.)
-  const nodes = [], cellsUsed = shuffled([...Array(16).keys()], r).slice(0, 8 + Math.floor(r() * 5)).sort((a, b) => a - b);
+  const srcAt = new Map();
+  if (fromL) { const ox = Math.max(0, Math.floor((4 - Math.min(4, fromL.cols || 4)) / 2)), oy = Math.max(0, Math.floor((4 - Math.min(4, fromL.rows || 4)) / 2));
+    for (const nd of fromL.nodes) srcAt.set(Math.min(3, nd.row + oy) * 4 + Math.min(3, nd.col + ox), nd); }
+  const nodes = [], cellsUsed = fromL ? [...srcAt.keys()].sort((a, b) => a - b) : shuffled([...Array(16).keys()], r).slice(0, 8 + Math.floor(r() * 5)).sort((a, b) => a - b);
   for (const cell of cellsUsed) { const row = Math.floor(cell / 4), col = cell % 4;
     const x0 = Ly.x0 + col * (Ly.w + Ly.gx), y0 = row * (Ly.h + Ly.gy);
     const o = { cells: [], set: new Set(), x: x0, y: y0, w: Ly.w, h: Ly.h, shape: 'box', role: 'side', type: 'node', mid: { x: x0 + 3, y: y0 + 2 }, row, col };
@@ -1303,6 +1313,12 @@ function floorLayer(seed, n) {
     const sides = [[x0, y0 + 2], [x0 + Ly.w - 1, y0 + 2]].concat(row > 0 ? [[x0 + 3, y0]] : [], row < 3 ? [[x0 + 3, y0 + Ly.h - 1]] : []);
     const [dx, dy] = sides[Math.floor(r() * sides.length)];
     set(f, dx, dy, '+'); o.doors = [{ x: dx, y: dy }];
+    o.src = srcAt.get(cell) || null;
+    // broken (the ICE you broke on the layer): most of the walls down, some of them to rubble; the corners stand
+    if (o.src && o.src.broken && !o.src.real) { o.broken = true;
+      for (let y = y0; y < y0 + Ly.h; y++) for (let x = x0; x < x0 + Ly.w; x++) {
+        const edge = x === x0 || x === x0 + Ly.w - 1 || y === y0 || y === y0 + Ly.h - 1, corner = (x === x0 || x === x0 + Ly.w - 1) && (y === y0 || y === y0 + Ly.h - 1);
+        if (edge && !corner) { const k = r(); if (k < 0.6) set(f, x, y, '.'); else if (k < 0.8) set(f, x, y, 'j'); } } }
     nodes.push(o);
   }
   // THE EMPTY CELLS (Greg, 2026-11-24): set pieces in the gaps. A layer floor is OFFICE (plants to hide in, a pair of
@@ -1321,12 +1337,20 @@ function floorLayer(seed, n) {
   for (let cell = 0; cell < 16; cell++) if (!cellsUsed.includes(cell)) fills[kinds[Math.floor(r() * kinds.length)]](Ly.x0 + (cell % 4) * (Ly.w + Ly.gx), Math.floor(cell / 4) * (Ly.h + Ly.gy));
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(f, x, y) === '.' && !nodes.some(o => o.set.has(x + ',' + y))) { big.cells.push([x, y]); big.set.add(x + ',' + y); }
   const rooms = [big, ...nodes];
-  // the stairs up, the left-hand hall; the real node, the farthest from them; the fire exit, the right-hand hall
-  f.up = { x: 0, y: 11 }; set(f, 0, 11, '<');
-  const d = bfs(f, f.up.x, f.up.y);
-  const real = nodes.slice().sort((a, b) => (d[b.mid.y][b.mid.x] || 0) - (d[a.mid.y][a.mid.x] || 0))[0];
-  real.type = 'vault'; real.role = 'goal'; f.payload = { x: real.mid.x, y: real.mid.y };
-  const others = shuffled(nodes.filter(o => o !== real), r);
+  // the stairs up, the left-hand hall (on F1: up to THE ROOF); the real node, the farthest from them (or the layer's own);
+  // the fire exit, the right-hand hall
+  set(f, 0, 11, '<'); if (top) f.roofAt = { x: 0, y: 11 }; else f.up = { x: 0, y: 11 };
+  const d = bfs(f, 0, 11);
+  const real = (fromL && nodes.find(o => o.src && o.src.real)) || nodes.slice().sort((a, b) => (d[b.mid.y][b.mid.x] || 0) - (d[a.mid.y][a.mid.x] || 0))[0];
+  real.role = 'goal';
+  let entry = null;
+  if (top) {   // F1: the real node has the stairs down; your door in SKELETON KEY's room (CROWBAR: one of the others)
+    real.type = 'stairs'; set(f, real.mid.x, real.mid.y, '>'); f.down = { x: real.mid.x, y: real.mid.y };
+    entry = nodes.find(o => o.src && o.src.door && o !== real) || shuffled(nodes.filter(o => o !== real && !o.broken), r)[0] || shuffled(nodes.filter(o => o !== real), r)[0];
+    if (entry) { entry.type = 'entry'; set(f, entry.mid.x, entry.mid.y, 'E');
+      const st = D4.map(([i, j]) => [entry.mid.x + i, entry.mid.y + j]).find(([x, y]) => at(f, x, y) === '.') || [entry.mid.x, entry.mid.y]; f.start = { x: st[0], y: st[1] }; }
+  } else { real.type = 'vault'; f.payload = { x: real.mid.x, y: real.mid.y }; }
+  const others = shuffled(nodes.filter(o => o !== real && o !== entry && !o.broken), r);
   set(f, MW - 1, [5, 11, 17][Math.floor(r() * 3)], 'F');
   // in the other nodes, in this order while there are nodes left (7 at the fewest): loot, a GUARD (ICE), loot, the
   // terminal, a GUARD, the CAPTCHA's note, a re-up, loot, a GUARD; the rest empty, decoys
@@ -1340,10 +1364,11 @@ function floorLayer(seed, n) {
   others.forEach((o, i) => { if (jobs[i]) jobs[i](o); });
   // two patrols corner to corner through the halls; CAMs on node walls over the halls between the rows, looking down them
   for (const [a, b] of [[[0, 0], [MW - 1, MH - 1]], [[MW - 1, 0], [0, MH - 1]]]) { const p = route(f, a[0], a[1], b[0], b[1]); if (p && p.length > 6) f.pats.push(pat(p, false)); }
-  for (const o of shuffled(nodes.filter(o => o.row < 3 && o !== real && at(f, o.x + 3, o.y + Ly.h - 1) === '#'), r).slice(0, 2)) f.cams.push(cam(f, o.x + 3, o.y + Ly.h - 1, Math.PI / 2));
+  for (const o of shuffled(nodes.filter(o => o.row < 3 && o !== real && !o.broken && at(f, o.x + 3, o.y + Ly.h - 1) === '#'), r).slice(0, 2)) f.cams.push(cam(f, o.x + 3, o.y + Ly.h - 1, Math.PI / 2));
   // ducts: node to node; the light: the nodes lit, the halls dark
   ducts(f, rooms, r, 2, d);
-  f.lit = new Set(); for (const o of nodes) { o.lit = true; for (const [x, y] of o.cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) f.lit.add((x + i) + ',' + (y + j)); }
+  // (a broken node: dark)
+  f.lit = new Set(); for (const o of nodes) { if (o.broken) continue; o.lit = true; for (const [x, y] of o.cells) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) f.lit.add((x + i) + ',' + (y + j)); }
   f.rooms = rooms; f.roomOf = new Map(); for (const o of rooms) for (const [x, y] of o.cells) f.roomOf.set(x + ',' + y, o);
   return f;
 }

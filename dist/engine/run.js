@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.65']);
+NEON_FILES.push(['engine/run.js', 'v16.66']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -689,7 +689,7 @@ async function pick(i) {
   const t = st.lv.tiles[i];
   if (!t || t.state !== 'closed') return;
   if (hkDenied(t)) return;   // SYSOP: ACCESS DENIED
-  if (t.skel) { st.sel = -1; modFired('skelkey'); Sound.ui(); return snkInside('key'); }   // SKELETON KEY's door: in by SNEAKERNET (engine/snk_nodes.js)
+  if (t.skel) { st.sel = -1; modFired('skelkey'); Sound.ui(); return snkInside('key', t); }   // SKELETON KEY's door: in by SNEAKERNET (engine/snk_nodes.js)
   // ZOMBIE: weak taps. A node takes tapsToBreak() taps; the ones before the last only crack it
   // (the same for ICE and the real node: a crack never tells you which it is).
   if (zombie() && st.corp && st.corp.hasBoss && !st.corp.def.pattern && !st.corp.def.doors) {   // (SIMON, MONTY: a tap is a step or a pick, not a crack)

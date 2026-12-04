@@ -111,3 +111,15 @@ from there down to the boss, the same as BACKDOOR (b). One use.
   bonus REP. Loot nodes on the layers you skip are missed (Greg: fine). A sneak-won corp counts as beaten everywhere
   (Greg: fine).
 - **Idea, for later (Greg):** a chip that gives extra loot items on the reward screen after a sneak win.
+
+## Round 3: the floor looks like the layer you left (Greg, 2026-12-04; v16.66)
+- **3 in 4,** a sneak from inside a corp gets THE LAYER built from the game's layer you were on: a room on each of its
+  nodes' cells (a smaller layer centered in the 4 x 4), open floor where it had none.
+  - SKELETON KEY and CROWBAR: it's F1. Your door is on the floor of the room you came in by (SKELETON KEY: the node you
+    tapped; CROWBAR: one of the others). The layer's real node has the stairs down: you're through to the next layer.
+  - SAFE MODE: it's the bottom floor, where you come to; the real node is the vault.
+  - Otherwise floors come out as they always did, and THE LAYER is still a vault floor now and then.
+- **The ICE you broke on the layer is broken in there:** most of its walls down, some to rubble (THE TRASH's junk),
+  dark, no guard, no CAM, no station. Stairs aren't in broken rooms (the real node is never broken).
+- Not done: holes in the floor (SNEAKERNET has none yet); corrupted loot (not a thing in SNEAKERNET: Greg, maybe not).
+- Code: sneakernet/gen.js floorLayer's L, sneakernet.js newRun (LAYER_FROM), engine/snk_nodes.js snkLayerOf.

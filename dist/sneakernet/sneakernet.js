@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.65']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.66']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -1212,12 +1212,20 @@ function tally(stat, v = 1, best = false) {
   try { localStorage.setItem('neon.sneakernet.record', JSON.stringify(REC)); } catch (e) { /* private mode */ }
 }
 let runCount = 0;
+const LAYER_FROM = 0.75;   // (how often a sneak from inside a corp gets the layer you left as a floor: Greg, 2026-12-04)
 function newRun(seed, opts = {}) {
   // (a set run: EP1, the training; BBS, the real heist. Their floors are made by hand: SET_RUNS)
   // opts.floors: how many (2 to 4; default 3: a corp's building, by its level: engine/snk_nodes.js). The last has the
   // payload. opts.name: whose building (the opening line).
   const sr = SET_RUNS[seed], nf = Math.max(2, Math.min(4, opts.floors || 3));
   const floors = sr ? sr.floors.map(fn => fn()) : [floorOne(seed), ...Array.from({ length: nf - 1 }, (_, i) => floorGen(seed, i + 2, i + 2 === nf))], roof = sr ? null : floorRoof(seed);
+  // from inside a corp (opts.layer: the game's layer you left; engine/snk_nodes.js snkLayerOf; Greg, 2026-12-04): 3 in
+  // 4, F1 is THE LAYER laid out as it (SKELETON KEY, CROWBAR: in at your door, down at its real node), or for SAFE MODE
+  // the bottom floor is (gen.js floorLayer's L). A draw of its own, so the floors otherwise come out as they did.
+  if (!sr && opts.layer && rngFrom(hashStr(seed + ':fromlayer'))() < LAYER_FROM) {
+    if (opts.crash) floors[floors.length - 1] = floorLayer(seed, floors.length, Object.assign({}, opts.layer, { at: 'vault' }));
+    else floors[0] = floorLayer(seed, 1, Object.assign({}, opts.layer, { at: 'top' }));
+  }
   if (!sr && floors.length > 2) secondPayload(seed, floors[1]);   // (batch L1: now and then a second payload, on F2; not when F2 is the last)
   S = { seed, floors, roof, onRoof: false, fi: 0, x: floors[0].start.x, y: floors[0].start.y, int: MAX_INT, turn: 0, alarm: 0, have: false, alerts: 0,
     msg: sr ? sr.msg : (opts.name ? opts.name + '. ' : 'SNEAKERNET. ') + 'in by the door. the payload is on F' + floors.length + '.' + (floors.length > 2 && floors[1].payload ? ' and one on F2.' : ''), msgCol: C.accent, msgT: performance.now(), floorT: performance.now(), info: null, mode: 'pad',
@@ -2736,7 +2744,7 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash, layer: opts.layer || null }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
 SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }

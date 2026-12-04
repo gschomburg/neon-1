@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.65']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.66']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
@@ -96,13 +96,18 @@ const snkCorpInOk = c => !!(c && c.hasBoss && snkCorpOk(c.node) && snkRunOk() &&
 const snkInsideOk = () => !!(st.lv && snkCorpInOk(st.corp) && typeof SNK !== 'undefined');
 // the layer SKELETON KEY's door is on (engine/run.js startCorp): any but the boss's
 const skelIdxFor = (c, run) => Math.floor(rngFor(run.seed, 'skel', c.node.id)() * Math.max(1, c.counts.length - 1));
-async function snkInside(how) {
+// The layer you're on, for SNEAKERNET to build a floor from (sneakernet/gen.js floorLayer's L; Greg, 2026-12-04): each
+// node's cell, the real one, the ICE already broken (hit, locked, eaten: anything but closed), and the node you came in
+// by (SKELETON KEY's door).
+const snkLayerOf = (lv, doorTile = null) => !lv || !lv.tiles ? null : { cols: lv.cols, rows: lv.rows,
+  nodes: lv.tiles.map(t => ({ col: t.col, row: t.row, real: !!t.safe, broken: !isReal(t) && !t.skel && t.state !== 'closed', door: t === doorTile })) };
+async function snkInside(how, doorTile = null) {
   if (!snkInsideOk()) return false;
-  const run = st.run, c = st.corp, node = c.node, idx = c.idx;
+  const run = st.run, c = st.corp, node = c.node, idx = c.idx, layer = snkLayerOf(st.lv, doorTile);
   if (how === 'key') c.skelUsed = true;
   st.busy = true; c.held = true;
   await wipeOut(0);
-  const ok = snkOpen(`${run.seed}-${node.id}-L${idx}`, 'corp', r => snkInsideDone(c, r), { floors: Math.min(4, snkLeft(c)), name: c.def.name });
+  const ok = snkOpen(`${run.seed}-${node.id}-L${idx}`, 'corp', r => snkInsideDone(c, r), { floors: Math.min(4, snkLeft(c)), name: c.def.name, layer });
   if (!ok) { st.busy = false; c.held = false; enterLayer(); return false; }
   wipeIn();
   return true;
@@ -131,13 +136,13 @@ function snkInsideDone(c, r) {
 const snkCrashOk = run => !!(run && chipOn('SM0', run) && run.safeModeSec !== (run.sector || 0) && st.corp && st.corp.hasBoss && st.lv
   && snkCorpOk(st.corp.node) && snkRunOk(run) && !run.diedPier && typeof SNK !== 'undefined');
 async function snkCrash() {
-  const run = st.run, c = st.corp, node = c.node;
+  const run = st.run, c = st.corp, node = c.node, layer = snkLayerOf(st.lv);
   run.safeModeSec = run.sector || 0;
   st.busy = true; st.timer = null; c.held = true;
   Sound.death(); setMsg('> traced... SAFE MODE.', C.danger);
   await wait(900);
   await wipeOut(0);
-  const ok = snkOpen(`${run.seed}-${node.id}-SAFE`, 'crash', r => snkCrashDone(c, r), { floors: snkFloors(node), name: c.def.name, crash: true });
+  const ok = snkOpen(`${run.seed}-${node.id}-SAFE`, 'crash', r => snkCrashDone(c, r), { floors: snkFloors(node), name: c.def.name, crash: true, layer });
   if (!ok) return snkRealDeath(node);
   wipeIn();
 }

@@ -26,6 +26,23 @@ module.exports = { name: 'snk_items', body: `
   check(snkCorpOk({ type: 'corp', corp: 'basic' }) && !snkRunOk({ seed: 'H3AV3N' }) && !snkRunOk({ seed: 'HAD3S' }) && !snkRunOk({ seed: 'X', tutorial: true }) && !snkRunOk({ seed: 'X', heaven: true }) && snkRunOk({ seed: 'SNKITEMS1' }), 'a plain corp yes; H3AV3N, HAD3S, the training no');
   check(modsOfKind('exotic').includes('skelkey') && gearAllowed('crowbar') && !deckHidden('SM0') && cxChips().includes('HL1'), 'open: all four');
 
+  // THE LAYER, built from the game's layer (sneakernet/gen.js floorLayer's L): F1 of a sneak from inside, or SAFE
+  // MODE's bottom floor. Its nodes on their cells; your door in the room you came by; the real node: stairs down (F1)
+  // or the payload; broken ICE: walls down, dark, nothing in it
+  { const G = SNK.makeGen({ state: () => null });
+    const L = { cols: 3, rows: 2, nodes: [{ col: 0, row: 0, door: true }, { col: 1, row: 0, real: true }, { col: 2, row: 0, broken: true }, { col: 0, row: 1 }, { col: 2, row: 1 }] };
+    const f = G.floorLayer('LAYERTEST', 1, Object.assign({ at: 'top' }, L)), nodes = f.rooms.filter(o => o.src);
+    const of = (c, r) => nodes.find(o => o.src.col === c && o.src.row === r);
+    check(nodes.length === 5, 'THE LAYER from a layer: a room for each of its 5 nodes (' + nodes.length + ')');
+    const door = of(0, 0), real = of(1, 0), broke = of(2, 0);
+    check(door && G.at(f, door.mid.x, door.mid.y) === 'E' && f.start && door.set.has(f.start.x + ',' + f.start.y), 'F1: your door on the floor of the room you came by, you beside it');
+    check(real && G.at(f, real.mid.x, real.mid.y) === '>' && f.down && !f.payload && f.roofAt, 'F1: the real node has the stairs down; no payload; THE ROOF up');
+    const walls = [];
+    for (let y = broke.y; y < broke.y + 5; y++) for (let x = broke.x; x < broke.x + 7; x++) if (x === broke.x || y === broke.y || x === broke.x + 6 || y === broke.y + 4) walls.push(G.at(f, x, y));
+    check(broke.broken && walls.filter(w => w === '#').length < walls.length / 2 && !f.pats.some(p => p.guard && broke.set.has(p.x + ',' + p.y)) && !broke.lit, 'broken ICE: walls mostly down (' + walls.filter(w => w === '#').length + ' of ' + walls.length + ' stand), no guard, dark');
+    const v = G.floorLayer('LAYERTEST', 3, Object.assign({ at: 'vault' }, L)), vr = v.rooms.find(o => o.src && o.src.real);
+    check(vr && v.payload && v.payload.x === vr.mid.x && v.payload.y === vr.mid.y && v.up, 'SAFE MODE\\'s bottom floor: the payload in the real node, the stairs up'); }
+
   // SKELETON KEY: the door, on its layer; a tap: SNEAKERNET, a floor a layer left; the payload out: the corp beaten
   let n = await into('SNKITEMS1');
   addMod('skelkey', 0); addMod('iceeater', 0);
@@ -45,6 +62,8 @@ module.exports = { name: 'snk_items', body: `
   pick(door); await wait(() => st.snk, 3000); await sleep(300);
   check(st.snk && SNK.job === 'corp' && __demo.S.floors.length === Math.min(4, left) && st.run.integrity === int0, 'tap it: SNEAKERNET, ' + Math.min(4, left) + ' floors, no bite (' + (__demo.S && __demo.S.floors.length) + ')');
   check(st.run.mods.join() === mods0 && c.stolen.join() === 'sniffer', 'THIEF: the door tap took nothing');
+  { const L = SNK.runOpts && SNK.runOpts.layer;
+    check(L && L.nodes.length === st.lv.tiles.length && L.nodes.filter(x => x.door).length === 1 && L.nodes.filter(x => x.real).length === 1, 'the layer goes in with it: its nodes, the real one, the door you came by'); }
   await endSnk({ have: true, alerts: 0, exitBy: 'door', over: { win: true, out: true, head: 'C L E A N   J O B', lines: ['a test.'] } });
   check(!st.snk && (st.run.repBonus || 0) > rep0 && st.run.visited.includes(n.id) && st.corp && st.corp.snk, 'the payload out: the corp beaten, +' + ((st.run.repBonus || 0) - rep0) + ' REP');
   check((st.run.fence || []).some(f => f.key === 'sniffer') || st.run.mods.includes('sniffer'), 'THIEF: its stolen mod went on (THE FENCE, or back to you)');
