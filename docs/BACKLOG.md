@@ -50,7 +50,11 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      told apart by color, a used one fading rather than cutting; a CAPTCHA's ? glitches and decrypts into a / when
      solved. **FLARE's edge**: if it gets one, make it a shared effect for lit areas' edges.
    - Not wanted: the payload and ADRENAL marks (Greg).
-   Left from before: the CAM sweep, smoke, HOLO flicker, the CAM's
+   - [x] **8f** done 2026-12-04 (v16.71): the CAM sweep, SMOKE, the DART streak (no TASER: a PATROL only hurts you by
+     walking into you), the belts and crates, THE PRESS; with THE HONEYPOT's scare and INT lost as the game's. Next:
+     **sound round 2** for this batch's effects (the line wipe, DRILL, EMP, GRAPPLE, traps, CAPTCHA, stations, cover,
+     the UNIFORM running out).
+   Was left from before: the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
    And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).

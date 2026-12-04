@@ -6,7 +6,7 @@
 // Kept quiet and short: it's a stealth game, and a step happens every turn.
 // Loads after sneakernet/loadout.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/sound.js', 'v16.70']);
+NEON_FILES.push(['sneakernet/sound.js', 'v16.71']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeSound = host => {
@@ -35,13 +35,14 @@ SNK.makeSound = host => {
     win: () => { arp([523, 659, 784, 1046, 1318], 0.07, { vol: 0.3 }); tone(1046, 0.5, { type: 'triangle', vol: 0.2, delay: 0.35 }); },
     out: () => arp([392, 523, 659], 0.08, { vol: 0.25 }),   // out, empty handed
     lose: () => { arp([392, 330, 262], 0.14, { vol: 0.3, type: 'square', dur: 0.14 }); tone(98, 0.6, { type: 'sawtooth', vol: 0.25, slide: 0.6, delay: 0.42 }); },
+    honeypot: () => { noise(0.4, { vol: 0.32, freq: 240, to: 70, type: 'lowpass' }); tone(110, 0.45, { type: 'sawtooth', vol: 0.22, slide: 0.55 }); tone(1700, 0.2, { type: 'square', vol: 0.1, slide: 0.5, delay: 0.04 }); },   // a HONEYPOT wakes: a jump scare
     dialup: () => tone([620, 740, 820, 900][Math.floor(R() * 4)], 0.04, { type: 'triangle', vol: 0.12 }),   // a line of DIALUP's
     focus: () => tone(1800, 0.015, { vol: 0.08 }),   // a box's row
     open: () => tone(990, 0.035, { vol: 0.16 }),   // a box comes up
   };
   // ---------- watching the run ----------
   // snap: { seed, fi, roof, x, y, duct, alerts, heat, trip, int, payN, loot, chips, ko, gear, doors, used, over, win,
-  // out, line, box, focus } (sneakernet.js snkSnap). Numbers and flags; over / line / box: strings or null.
+  // out, line, box, focus, mimics } (sneakernet.js snkSnap). Numbers and flags; over / line / box: strings or null.
   let was = null;
   const watch = s => {
     const p = was; was = s;
@@ -50,7 +51,8 @@ SNK.makeSound = host => {
     if (s.over) return;
     const moved = s.x !== p.x || s.y !== p.y, floor = s.fi !== p.fi || s.roof !== p.roof;
     // the big ones first: each turn gets one loud sound at most (and a step under it)
-    if (s.int < p.int) SFX.hurt();
+    if (s.mimics > p.mimics) SFX.honeypot();
+    else if (s.int < p.int) SFX.hurt();
     else if (s.trip > 0 && !(p.trip > 0)) SFX.alarm();
     else if (s.payN > p.payN) SFX.payload();
     else if (s.alerts > p.alerts) SFX.seen();

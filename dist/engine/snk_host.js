@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.70']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.71']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -50,6 +50,9 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // the game's screen shake (engine/effects.js): cells wide (SNEAKERNET's sizes are in cells), ms, its style
   shake: (cells, ms, style) => shake(cells * L.cw * 16 / L.fs, ms / 1000, style),
   deny: () => shakeNo(),   // (a wrong move: the game's one shake for it, data/fx.js deny)
+  // the game's falling bits (engine/hud.js hpBurst, engine/effects.js explode): chars thrown off a point (px, py: the
+  // canvas's), in col: SNEAKERNET's INT lost (the same as the game's INT bar), a HONEYPOT shedding its disguise
+  burst: (px, py, chars, col, power = 0.35) => { if (reduced()) return; explode(chars.map(ch => ({ ch, x: px + rand(-0.3, 0.3) * L.cw, y: py + rand(-0.3, 0.3) * L.chh, col })), px, py + L.chh * 0.8, { col, power, grav: 1, life: [0.55, 0.95] }); },
 });
 // The game's menu while SNEAKERNET is open (engine/input.js pauseLines): its settings, and LEAVE in place of ABANDON RUN
 // (the NEON run underneath isn't what you're leaving). Leaving is SNK.stop partway (SNK.result over: false), which each

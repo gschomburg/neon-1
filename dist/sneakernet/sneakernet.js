@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.70']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.71']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -432,7 +432,9 @@ const CEO_FINDS = [['THE CEO\'S BONUS', 140], ['MERGER PLANS', 120], ['A GOLD CR
 function wakeMimic(f, key) {
   const [x, y] = key.split(',').map(Number);
   f.stations.delete(key); set(f, x, y, '.');
-  const m = pat([[x, y]], true); Object.assign(m, { mimic: true, fx: Math.sign(S.x - x), fy: Math.sign(S.y - y) }); f.pats.push(m);
+  const m = pat([[x, y]], true); Object.assign(m, { mimic: true, fx: Math.sign(S.x - x), fy: Math.sign(S.y - y), wakeT: performance.now() }); f.pats.push(m);
+  // (the jump scare: it sheds the loot it was dressed as, the screen jumps; its look: unitLook, its sound: sound.js honeypot)
+  { const H = GAME.FX.look('honeypot'); burstAt(x, MAP_Y + y, ['L', 'L', '$', '#', ':', '.', ',', "'"], C.money, 0.7); if (GAME.shake && H.shake > 0) GAME.shake(H.shake, 300); }
   heatUp(f, 'the LOOT CACHE was a HONEYPOT. it\'s awake.');
   tick(); look(); draw();
 }
@@ -540,8 +542,9 @@ function beltsStep(f) {
       if (at(f, x, y) === 'x') {
         const letter = crateLetter(f, x, y);
         set(f, x, y, 'b'); if (f.crates) f.crates.delete(x + ',' + y);
-        if (i + 1 >= last) { b.crushT = performance.now(); continue; }   // (onto the press: crushed)
+        if (i + 1 >= last) { b.crushT = performance.now(); if (S.vis[c[last][1]] && S.vis[c[last][1]][c[last][0]]) { burstAt(c[last][0], MAP_Y + c[last][1], [letter, letter, '#', '.', ','], C.leg, 0.5); pop(c[last][0], c[last][1]); } continue; }   // (onto the press: crushed. THE PRESS thumps: drawFrame)
         set(f, c[i + 1][0], c[i + 1][1], 'x'); (f.crates = f.crates || new Map()).set(c[i + 1][0] + ',' + c[i + 1][1], letter);
+        (f.crateSlide = f.crateSlide || new Map()).set(c[i + 1][0] + ',' + c[i + 1][1], { x, y, t: performance.now() });   // (it slides over: drawFrame)
       } else if (you) {
         if (i >= last - 1) { shoveOff(f, b, c[last]); continue; }        // (onto the press, or on it: shoved off)
         S.slide = { x: S.x, y: S.y, t: performance.now() }; S.x = c[i + 1][0]; S.y = c[i + 1][1]; tally('beltCells');   // (PEOPLE MOVER)
@@ -1004,6 +1007,8 @@ function unitLook(p, now) {
   const P = GAME.FX.look('patrols'), alt = Math.floor(now / P.swap) % 2 === 1, g0 = unitGlyph(p);
   if (p.dead) return { ch: 'x', col: C.dim, bg: null };
   if (p.ko > 0) return { ch: 'z', col: C.dim, bg: null };
+  // a HONEYPOT waking (Greg, 2026-12-04: a jump scare): its L grows, turns into the M, and settles (data/fx.js honeypot)
+  if (p.mimic && p.wakeT) { const H = GAME.FX.look('honeypot'), q = (now - p.wakeT) / H.ms; if (q < 1) return { ch: q < H.swap ? 'L' : 'M', col: C.danger, bg: rgba(C.danger, 0.3), sc: 1 + (H.scale - 1) * Math.sin(Math.PI * q) }; }
   const chasing = p.chase > 0 && p.sawT === S.turn, searching = p.chase > 0 && !chasing, turning = !chasing && !searching && turnsNext(p);
   const ch = p.stun ? (alt ? '*' : g0) : chasing && alt ? '!' : searching && alt ? '?' : turning && alt ? ARROW(...dirOf(-p.fx, -p.fy)) : g0;
   const col = p.blind > 0 ? C.rare : p.stun ? C.mid : searching && ch === '?' ? C[P.search] || P.search : turning && ch !== g0 ? C.money : C.danger;
@@ -1492,7 +1497,7 @@ function tick() {
     if (c.dead) continue;
     if (c.off > 0) { if (!--c.off) c.backT = performance.now(); continue; }   // (backT: back on, it decrypts in: camLook)   // (a TERMINAL turned it off)
     if (c.rest > 0) { c.rest--; continue; }
-    if (!c.fixed) { c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a fixed CAM, a set floor's: it doesn't turn)
+    if (!c.fixed) { c.a0 = c.a; c.aT = performance.now(); c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a0, aT: its cone swings over, drawFrame)   // (a fixed CAM, a set floor's: it doesn't turn)
     if (!S.inDuct && !f.friendly && inCone(f, c.x, c.y, c.a, Math.PI / 6, seenRange(14), S.x, S.y) && spotted(f, c, 'cam')) {   // (HIDDEN: seenRange; unseen: spotted)
       c.seen++; S.quiet = 0;
       if (c.seen < (pass('NP1') ? pass('NP1').looks : 2)) say('a CAM has you. ! get out of its cone.', C.money);   // (LOOP: it takes 3 turns)
@@ -1749,7 +1754,10 @@ const GEAR_USE = {
   },
   darts(f, it) {
     // (a dart needs a line from you: not through a friendly CAM's view)
-    const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && !p.heavy && los(f, S.x, S.y, p.x, p.y)), it.range);   // (a HEAVY: no) if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
+    // (a HEAVY: no. The no-target line was commented out with this one till 2026-12-04: a DART with nobody in range threw)
+    const p = nearest(f.pats.filter(p => !p.dead && !(p.ko > 0) && !p.heavy && los(f, S.x, S.y, p.x, p.y)), it.range);
+    if (!p) { say('no PATROL in range (' + it.range + ').', C.mid); return false; }
+    S.dartFx = { x0: S.x, y0: S.y, x1: p.x, y1: p.y, t: performance.now(), fi: S.fi };   // (its streak: drawFrame, data/fx.js moves)
     knockedOut(f, p, lv(it, 'ko')); say('DART: the PATROL drops. out ' + lv(it, 'ko') + ' turns.', C.accent);
   },
   box(f) { if (at(f, S.x, S.y) !== '.' || (f.stations && f.stations.get(S.x + ',' + S.y)) || (f.beltAt && f.beltAt.has(S.x + ',' + S.y))) { say('no room for a box here: plain floor only.', C.mid); return false; }
@@ -1952,6 +1960,8 @@ function put(x, y, s, col = C.text, bold = false, bg = null) {
   });
 }
 const putR = (y, s, col, bold) => put(SW - [...s].length, y, s, col, bold);
+// the game's falling bits off a cell (host.burst: engine/snk_host.js); nothing without a host
+const burstAt = (x, y, chars, col, power) => { if (GAME.burst) GAME.burst(L.ox + (x + 0.5) * L.cw, L.oy + (y + 0.5) * L.ch, chars, col, power); };
 // a mark smaller than a cell, see-through (alpha 0-1), at a cell's middle (x, y fractional): the z's off a sleeper
 function putSmall(x, y, ch, col, sc, a) {
   if (a <= 0) return;
@@ -2003,7 +2013,7 @@ const echoCol = (f, x, y, c) => { const E = GAME.FX.look('scramble'); return rgb
 function snkSnap() {
   const f = F(), sts = f.stations ? [...f.stations.values()] : [], box = S.popup && !isLine(S.popup) ? S.popup.title : helpOpen ? 'HELP' : null;
   return { seed: S.seed + ':' + (S.runN || 0) + ':' + (S.caughtN || 0), fi: S.fi, roof: !!S.onRoof, x: S.x, y: S.y, duct: !!S.inDuct, alerts: S.alerts || 0, heat: S.heat || 0, trip: f.trip || 0,
-    int: S.int, payN: S.payN || 0, loot: (S.loot || []).length, chips: (S.passives || []).length, ko: f.pats.filter(p => p.dead || p.ko > 0).length,
+    int: S.int, payN: S.payN || 0, loot: (S.loot || []).length, chips: (S.passives || []).length, ko: f.pats.filter(p => p.dead || p.ko > 0).length, mimics: f.pats.filter(p => p.mimic).length,
     gear: S.gear.reduce((n, g) => n + g.n, 0), doors: f.open ? f.open.size : 0, used: sts.filter(s => s.used).length,
     over: S.over ? S.over.head : null, win: !!(S.over && S.over.win), out: !!(S.over && S.over.out),
     line: S.popup && isLine(S.popup) ? S.popup.line : null, box, focus: box ? POP.focus : null };
@@ -2043,6 +2053,10 @@ function drawFrame() {
   arule(1);
   put(0, 2, S.onRoof ? 'RF   ' : `F${S.fi + 1}/${S.floors.length} `, C.text); const nk = Math.min(1, (now - S.floorT) / DECRYPT_MS);   // (the game's DECRYPT, engine/fx.js: the name comes clear)
   put(5, 2, nk < 1 ? GAME.FX.decrypt(f.name, nk, S.fi, now, true) : f.name, C.bright, true);
+  // INT lost: the #s it took fall off, as the game's INT bar's do (host.burst), and the screen jumps a little
+  if (S.intShown == null) S.intShown = S.int;
+  if (S.int < S.intShown) { for (let i = Math.max(0, S.int); i < S.intShown && i < S.intMax; i++) burstAt(SW - 5 + i, 2, ['#', '+', '=', '.', "'"], C.danger); if (GAME.shake) GAME.shake(0.35, 220); }
+  S.intShown = S.int;
   put(SW - 9, 2, 'INT ', C.mid); put(SW - 5, 2, '#'.repeat(Math.max(0, S.int)) + '-'.repeat(Math.max(0, S.intMax - Math.max(0, S.int))), S.int <= 1 ? C.danger : C.accent);
   btn(0, 3, kitName(), 'kit', openKit, C.accent);   // (tap: YOUR KIT, your passives and gear)
   // the ALERT meter (heatUp): a box a step, filled as you're seen
@@ -2076,10 +2090,13 @@ function drawFrame() {
   put(0, 6, ('> ' + S.msg).slice(0, Math.min(SW, mt + 2)), red || S.msgCol === C.danger ? C.bg : S.msgCol);
   // the floor (rows 8-30)
   const camCells = new Set(), armSet = new Set(armCells(f).map(([x, y]) => x + ',' + y)), wsSet = new Map((f.wscans || []).flatMap(w => wscanBeam(f, w).map(([x, y]) => [x + ',' + y, w])));
-  for (const c of f.cams) if (!c.dead && !(c.off > 0)) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, c.x, c.y, c.a, Math.PI / 6, 14, x, y)) camCells.add(x + ',' + y);
+  // (a CAM's cone drawn swinging over from where it was, data/fx.js moves cam: only the look; what it sees is c.a)
+  const camA = c => { const q = c.a0 != null ? (now - c.aT) / GAME.FX.look('moves').cam : 1; return q >= 1 ? c.a : c.a0 + (c.a - c.a0) * q * q * (3 - 2 * q); };
+  for (const c of f.cams) if (!c.dead && !(c.off > 0)) { const a = camA(c); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, c.x, c.y, a, Math.PI / 6, 14, x, y)) camCells.add(x + ',' + y); }
   const patCells = new Set();
   for (const p of f.pats) if (!p.dead && !p.stun && !(p.ko > 0) && !(p.blind > 0) && !p.mimic && S.vis[p.y][p.x]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, x, y)) patCells.add(x + ',' + y);
   const trail = new Set(S.have ? f.trail.slice(0, f.trailIn == null ? f.trail.length : f.trailIn).map(([x, y]) => x + ',' + y) : []);
+  const crateSlides = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
     if (c !== ' ' && !vis && !seen && pass('NPM')) {   // (ECHO: the shape, not the thing. walls, doors, halls brighter; the rooms' floors fainter)
@@ -2117,6 +2134,9 @@ function drawFrame() {
     // as it goes (Greg, 2026-11-26: churn, land on the real thing, fall back to what was there)
     if (S.loadNear && !seen && !S.loadKeep[y][x]) { const nn = S.loadNear(x), SW0 = GAME.FX.look('sweep');
       if (nn > 0 && GAME.FX.hash(x, y, Math.floor(now / 50)) < 0.35 + 0.65 * nn) { ch = SW0.set[Math.floor(GAME.FX.hash(x, y, Math.floor(now / 50) + 7) * SW0.set.length)]; col = C[SW0.col] || SW0.col; } }
+    // (a crate moving along its belt: the belt here, the crate drawn sliding over after the floor: crateSlides)
+    if (c === 'x' && f.crateSlide && f.crateSlide.has(k0) && vis) { const cs = f.crateSlide.get(k0), q = (now - cs.t) / GAME.FX.look('moves').crate;
+      if (q < 1) { crateSlides.push({ x0: cs.x, y0: cs.y, x, y, q, ch, col, bg }); ch = beltGlyph(f, x, y); col = C[TCOL.b] || C.text; bg = null; } else f.crateSlide.delete(k0); }
     put(x, MAP_Y + y, ch, col, false, bg);   // (the map's marks are plain: Greg, 2026-11-24)
   }
   // the ducts: a known one is a tint on the floor; down in one, the world above dims and the ducts show as pipes
@@ -2179,7 +2199,18 @@ function drawFrame() {
   if (f.noise && S.turn - f.noise.t <= 1 && (S.vis[f.noise.y][f.noise.x] || f.seen[f.noise.y][f.noise.x])) { const M = GAME.FX.look('marks'), i = Math.floor(now / M.swap) % (M.noise.length + 1);
     if (i < M.noise.length) piece(f.noise.x, f.noise.y, M.noise[i], C.money); }
   // patrols P, guards G: a z knocked out (Greg, 2026-11-25: a dim P read as awake), mid stunned (LOCKDOWN too), rare blind
-  for (const p of f.pats) if (S.vis[p.y][p.x]) { const u = unitLook(p, now); piece(p.x, p.y, u.ch, u.col, u.bg); }
+  for (const p of f.pats) if (S.vis[p.y][p.x]) { const u = unitLook(p, now); if (u.sc) { piece(p.x, p.y, ' ', C.bg, u.bg); putSmall(p.x, MAP_Y + p.y, u.ch, u.col, u.sc, 1); } else piece(p.x, p.y, u.ch, u.col, u.bg); }
+  // crates sliding along their belts (data/fx.js moves crate)
+  for (const s of crateSlides) { const e = 1 - (1 - s.q) * (1 - s.q); put(s.x0 + (s.x - s.x0) * e, MAP_Y + s.y0 + (s.y - s.y0) * e, s.ch, s.col, false, s.bg); }
+  // THE PRESS thumping as it crushes a crate (data/fx.js moves press)
+  for (const b of f.belts || []) { const M = GAME.FX.look('moves'), q = b.crushT ? (now - b.crushT) / M.press : 1, [px, py] = b.cells[b.cells.length - 1];
+    if (q < 1 && S.vis[py][px]) { piece(px, py, ' ', C.bg); putSmall(px, MAP_Y + py, beltGlyph(f, px, py), C.danger, 1 + (M.pressScale - 1) * Math.sin(Math.PI * q), 1); } }
+  // a DART's streak, you to its PATROL (data/fx.js moves dart): a short line flying along
+  if (S.dartFx) { const d = S.dartFx, q = (now - d.t) / GAME.FX.look('moves').dart;
+    if (q >= 1 || d.fi !== S.fi) S.dartFx = null;
+    else { const pxs = c => L.ox + (c + 0.5) * L.cw, pys = c => L.oy + (MAP_Y + c + 0.5) * L.ch, a = Math.max(0, q - 0.35), b0 = q;
+      g.save(); g.strokeStyle = C.accent; g.lineWidth = Math.max(1, L.cw * 0.1); g.lineCap = 'round'; g.beginPath();
+      g.moveTo(pxs(d.x0 + (d.x1 - d.x0) * a), pys(d.y0 + (d.y1 - d.y0) * a)); g.lineTo(pxs(d.x0 + (d.x1 - d.x0) * b0), pys(d.y0 + (d.y1 - d.y0) * b0)); g.stroke(); g.restore(); } }
   // the TURN WARNING (Greg, 2026-11-24): a ? over a patrol the turn before it turns round at the end of its round
   // (the TURN WARNING and a CAM's having seen you: in their own cell now, unitLook / camLook. Greg, 2026-12-04)
   // the @ slides a step over (STEP_MS) instead of popping. It's a chip: the bg color on its own color (accent; in a duct
@@ -2218,7 +2249,8 @@ function drawFrame() {
   // FLEAs: an f (bright while it's stopped to watch something)
   for (const fl of f.fleas || []) put(fl.x, MAP_Y + fl.y, 'f', fl.watch ? C.money : C.accent);
   // SMOKE: a haze over its cells
-  if (f.smoke) { g.fillStyle = rgba(C.text, 0.3); for (const k of f.smoke.keys()) { const [x, y] = k.split(',').map(Number); if (S.vis[y][x]) g.fillRect(L.ox + x * L.cw, L.oy + (MAP_Y + y) * L.ch, L.cw, L.ch); } }
+  if (f.smoke) { const SM = GAME.FX.look('snksmoke'); for (const [k, t] of f.smoke) { const [x, y] = k.split(',').map(Number);   // (it drifts: data/fx.js snksmoke)
+    g.fillStyle = rgba(C.text, SM.alpha * (1 + SM.drift * Math.sin(now / SM.ms * 2 * Math.PI + x * 0.9 + y * 1.7) * Math.cos(now / SM.ms * 1.3 + x * 0.4 - y * 0.8)) * (t <= 1 ? 0.5 : 1)); if (S.vis[y][x]) g.fillRect(L.ox + x * L.cw, L.oy + (MAP_Y + y) * L.ch, L.cw, L.ch); } }
   // the cell you're leaning into (a PEEK): a dashed box
   if (S.peek) { const px = L.ox + S.peek.x * L.cw, py = L.oy + (MAP_Y + S.peek.y) * L.ch; g.save(); g.setLineDash([2, 2]); g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); g.restore(); }
   // row 31: how this UI works
@@ -2304,7 +2336,7 @@ function drawFrame() {
   g.restore();   // (the shake)
   const pulsing = PULSE.length > 0; PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || S.empFx || S.grappleFx || pass('NPM') || alarmOn || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
+  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || S.empFx || S.grappleFx || S.dartFx || (f.crateSlide && f.crateSlide.size) || (f.smoke && f.smoke.size) || pass('NPM') || alarmOn || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2894,5 +2926,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { grapple: (dx, dy) => grapple(dx, dy), meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { grapple: (dx, dy) => grapple(dx, dy), wakeMimic: (x, y) => { const f = F(); f.stations.set(x + ',' + y, { kind: 'L', mimic: true }); set(f, x, y, 'L'); wakeMimic(f, x + ',' + y); }, meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };

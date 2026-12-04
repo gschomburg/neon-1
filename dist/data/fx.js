@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.70']);
+NEON_FILES.push(['data/fx.js', 'v16.71']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -114,6 +114,17 @@ const FX_LOOKS = {
   // unused, its own color, breathing `glow` toward the background; used, it fades to dim over `fade` ms. A CAPTCHA
   // door's ? glitches `captcha` of the time; solved, it decrypts into the open door over `decrypt` ms.
   stations: { glow: 0.25, fade: 600, captcha: 0.08, decrypt: 450 },
+  // MOVES (SNEAKERNET): things that moved between turns slide instead of jumping: a CAM turning its cone over `cam`
+  // ms, a crate along its belt over `crate` ms. A DART streaks to its PATROL over `dart` ms. THE PRESS thumps when it
+  // crushes a crate: it grows to `pressScale` and back over `press` ms, throwing bits.
+  moves: { cam: 350, crate: 160, dart: 140, press: 320, pressScale: 1.5 },
+  // SMOKE (SNEAKERNET): SMOKE: a haze at `alpha`, drifting `drift` more or less across it, a wave every `ms`; thinner
+  // its last turn.
+  snksmoke: { alpha: 0.3, drift: 0.35, ms: 900 },
+  // HONEYPOT (SNEAKERNET): a HONEYPOT waking (Greg, 2026-12-04: a jump scare): its L grows to `scale` and back over
+  // `ms`, turning into the M `swap` of the way in, shedding bits as it goes, and the screen shakes `shake` cells. Its
+  // sound: sneakernet/sound.js honeypot.
+  honeypot: { ms: 520, scale: 1.8, swap: 0.35, shake: 0.5 },
   // ZZZ: little z's drifting up off a sleeper (SNEAKERNET's OUT COLD): `count` at a time, each rising `rise` cells
   // over `ms`, swaying `sway` cells, growing as it goes and fading out, in col.
   zzz: { ms: 2200, count: 3, rise: 1.2, sway: 0.2, ch: 'z', col: 'text' },
