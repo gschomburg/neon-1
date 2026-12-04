@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.64']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.65']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
@@ -72,9 +72,12 @@ function snkCorpDone(node, r) {
   setMsg(r && r.out ? `> SNEAKERNET: out, empty handed${cr ? `. +${cr} CR` : ''}. now the corp.` : r && r.over ? '> SNEAKERNET: caught. they know you\'re coming: +1 ICE a layer.' : '> SNEAKERNET: left. now the corp.', r && r.over && !r.out ? C.danger : C.dim);
 }
 // The corp counts as beaten, as if breached: a corp with no layers played (engine/run.js finishCorp: the record, the
-// corp's reward screen). No boss, so none of a boss's own on-clear. (THE BBS too: engine/forty.js)
-function snkCorpWon(node) {
-  st.corp = { def: corpDef(node.corp), node, tier: node.tier, idx: 0, counts: [0], hasBoss: false, sector: node.sector || 0, snk: true };
+// corp's reward screen). No boss, so none of a boss's own on-clear. (THE BBS too: engine/forty.js) from: the corp you
+// sneaked out of, from inside (SKELETON KEY, CROWBAR, SAFE MODE): THIEF's stolen mods go on to THE FENCE as ever, and
+// BRUTE FORCE's count (Greg, 2026-12-04). Its rivals don't count as beaten (Greg: fine).
+function snkCorpWon(node, from) {
+  st.corp = { def: corpDef(node.corp), node, tier: node.tier, idx: 0, counts: [0], hasBoss: false, sector: node.sector || 0, snk: true,
+    stolen: from && from.stolen ? from.stolen.slice() : [], lost: from ? from.lost || 0 : 0 };
   finishCorp();
 }
 
@@ -115,7 +118,7 @@ function snkInsideDone(c, r) {
     const rep = snkRep(r) * (snkHard() ? 2 : 1);
     run.repBonus = (run.repBonus || 0) + rep; tally('snkJobs');
     setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.'), C.rep);
-    return snkCorpWon(c.node);
+    return snkCorpWon(c.node, c);
   }
   if (snkCaught(r)) for (let i = c.idx; i < c.counts.length; i++) c.counts[i] = Math.min(CONFIG.maxNodes, c.counts[i] + 1);
   enterLayer();   // (this layer again: the same one, the seed's; its door gone, c.skelUsed)
@@ -144,9 +147,11 @@ function snkCrashDone(c, r) {
   if (!(r && r.out && r.win)) return snkRealDeath(c.node);
   const cr = r.cr || 0;
   if (cr) earn(cr, run);
-  run.integrity = run.maxInt;
-  setMsg('> SAFE MODE: out your own door. full INT.' + (cr ? ` +${cr} CR.` : ''), C.accent);
-  return snkCorpWon(c.node);
+  // what you come back with (Greg, 2026-12-04): full INT; ZOMBIE: half its rot; BLOOD MONEY: credits for 5 hits (a
+  // hit costs more each sector: engine/mods.js bloodCost), or what you had if that's more
+  const how = zombie() ? (run.rot = Math.round(rotMax() / 2), 'rot down to ' + run.rot + '.') : bloodMoney() ? (run.credits = Math.max(run.credits, bloodCost(5)), run.credits + 'cr: 5 hits.') : (run.integrity = run.maxInt, 'full INT.');
+  setMsg('> SAFE MODE: out your own door. ' + how + (cr ? ` +${cr} CR.` : ''), C.accent);
+  return snkCorpWon(c.node, c);
 }
 // a real death from SNEAKERNET (HARDLINE caught, SAFE MODE failed): no CRASH chip, no CONTINUE: the run ends
 async function snkRealDeath(node) {

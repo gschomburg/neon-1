@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.64']);
+NEON_FILES.push(['engine/active.js', 'v16.65']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {
@@ -57,7 +57,7 @@ function activateMod(key) {
 // ---------------- Boss gear (the user, 2026-10-27) ----------------
 // The tap-to-use corp mods became gear: stacks you win from that corp's boss (data/mods.js: ITEMS with corp:,
 // the corp's def: gear { key, n }). ok: can it be used in this layer; why: what it says when it can't; use: do it.
-const iceOpen = lv => lv.tiles.filter(t => !t.safe && !t.loaded && t.state === 'closed');
+const iceOpen = lv => lv.tiles.filter(t => !t.safe && !t.loaded && !t.skel && t.state === 'closed');
 const gearRng = (key, lv) => rngFor(st.run.seed, key, st.corp.node.id, st.corp.idx, lv.gearUses = (lv.gearUses || 0) + 1);
 const BOSS_GEAR = {
   slomo: {

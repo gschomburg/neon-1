@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.64']);
+NEON_FILES.push(['engine/run.js', 'v16.65']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -325,11 +325,13 @@ async function enterLayer() {
   const spec = layerSpec(c, run, c.idx, c.prevSafe), n = spec.n, boss = spec.boss;
   const lv = genLayer(spec);
   deckLayer(lv, c);   // RED EYE (a chip: engine/deck.js)
-  // SKELETON KEY (an exotic): its door [▼], in place of one ICE, on c.skelIdx's layer; a tap on it sneaks in from here
-  // (engine/snk_nodes.js snkInside). Before the rest, so the ICE lockers below leave it be (t.skel).
-  if (has('skelkey') && c.idx === c.skelIdx && !c.skelUsed && n > 1 && snkCorpInOk(c)) {   // (where SNEAKERNET can go: engine/snk_nodes.js)
+  // SKELETON KEY (an exotic): its door [▼] on c.skelIdx's layer, in the place of one ICE; a tap on it sneaks in from here
+  // (engine/snk_nodes.js snkInside). From then on it isn't ICE (Greg, 2026-12-04: a node of its own, like a LOOT node):
+  // not a candidate, not locked, not eaten (ICE EATER clears without it), never in the corp's styling, and always
+  // optional. Only where at least one ICE is left beside it (3+ nodes). Before the rest, so what follows leaves it be.
+  if (has('skelkey') && c.idx === c.skelIdx && !c.skelUsed && n > 2 && snkCorpInOk(c)) {   // (where SNEAKERNET can go: engine/snk_nodes.js)
     const ice = lv.tiles.filter(t => !t.safe && !t.loaded);
-    if (ice.length) { const t = pickR(ice, rngFor(run.seed, 'skeldoor', c.node.id, c.idx)); t.skel = true; t.glyph = SKEL_GLYPH; }
+    if (ice.length >= 2) { const t = pickR(ice, rngFor(run.seed, 'skeldoor', c.node.id, c.idx)); t.skel = true; t.glyph = SKEL_GLYPH; }
   }
   lv.after = c.prevSafe;       // last layer's real node, for AFTERIMAGE
   if (c.mod === 'branded' && n > 2) {   // BRANDED: about a third of the ICE wear the sigil

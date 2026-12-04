@@ -96,3 +96,18 @@ from there down to the boss, the same as BACKDOOR (b). One use.
   however you got there (so SAFE MODE can't get you past G0D), the training run, multiplayer. One rule for every way in: engine/snk_nodes.js snkCorpOk, snkRunOk. Inside a corp, also not SIMON
   (pattern) or MONTY (doors), where a tap means something else.
 - Dev: the dev menu's `[sneak: all]` / THE SHELL's `snk.all`, and THE SHELL's give for the mod, gear and chips.
+
+## Round 2 (Greg, 2026-12-04; v16.65)
+- **SKELETON KEY's door is a node of its own, not ICE** (Greg: ICE EATER and the key cancel each other out). It still
+  takes one ICE's place on the grid, but nothing counts it as ICE: not the candidates, not the rivals, not the lockers,
+  and ICE EATER clears the layer without it. So it's always optional. Only on a layer of 3+ nodes, with at least one
+  ICE left beside it. Dropped: a separate button for it, and a node added to the grid (more work, same result).
+- **THIEF:** a tap on the door isn't an ICE hit, so it takes nothing. A win from inside carries what it stole (and
+  BRUTE FORCE's count) on to the end, so the mods go to THE FENCE as ever. Rivals there don't count as beaten (Greg:
+  fine).
+- **SAFE MODE with ZOMBIE:** out with half the rot. **With BLOOD MONEY:** out with credits for 5 hits (more each sector),
+  or what you had if that's more.
+- **A sneak win's rewards:** the corp's full reward screen, the same as a breach, plus the CR carried out and the
+  bonus REP. Loot nodes on the layers you skip are missed (Greg: fine). A sneak-won corp counts as beaten everywhere
+  (Greg: fine).
+- **Idea, for later (Greg):** a chip that gives extra loot items on the reward screen after a sneak win.

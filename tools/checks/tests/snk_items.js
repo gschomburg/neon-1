@@ -28,15 +28,26 @@ module.exports = { name: 'snk_items', body: `
 
   // SKELETON KEY: the door, on its layer; a tap: SNEAKERNET, a floor a layer left; the payload out: the corp beaten
   let n = await into('SNKITEMS1');
-  addMod('skelkey', 0);
-  const c = st.corp; c.skelIdx = c.idx; enterLayer(); await wait(() => !st.busy);
-  const door = st.lv.tiles.findIndex(t => t.skel);
+  addMod('skelkey', 0); addMod('iceeater', 0);
+  const c = st.corp, doorHere = async () => { c.skelIdx = c.idx; c.counts[c.idx] = Math.max(4, c.counts[c.idx]); enterLayer(); await wait(() => !st.busy); return st.lv.tiles.findIndex(t => t.skel); };
+  let door = await doorHere();
   check(door >= 0 && st.lv.tiles[door].glyph[1].trim() === '[▼]' && !st.lv.tiles[door].safe, 'SKELETON KEY: a door [▼], in place of an ICE');
+  check(!candidates().includes(st.lv.tiles[door]) && !hkCands(st.lv).includes(st.lv.tiles[door]) && !iceOpen(st.lv).includes(st.lv.tiles[door]), 'the door is not ICE: no candidate, no rival target, no locker target');
+  // ICE EATER with it: all the ICE gone, the door still there: the layer clears (the door is optional)
+  { const idx0 = c.idx; for (const t of st.lv.tiles) if (!isReal(t) && !t.skel && t.state === 'closed') t.state = 'locked';
+    await wait(() => c.idx > idx0, 6000);
+    check(c.idx > idx0, 'ICE EATER: every ICE eaten, the door left: the layer clears (' + idx0 + ' to ' + c.idx + ')'); }
+  removeMod('iceeater'); await wait(() => !st.busy);
+  // THIEF: a tap on the door isn't an ICE hit, so it takes nothing; what it took before goes on to THE FENCE (or back)
+  door = await doorHere(); c.mod = 'thief'; c.stolen = ['sniffer'];
+  const mods0 = st.run.mods.join();
   const left = c.counts.length - c.idx, int0 = st.run.integrity, rep0 = st.run.repBonus || 0;
   pick(door); await wait(() => st.snk, 3000); await sleep(300);
   check(st.snk && SNK.job === 'corp' && __demo.S.floors.length === Math.min(4, left) && st.run.integrity === int0, 'tap it: SNEAKERNET, ' + Math.min(4, left) + ' floors, no bite (' + (__demo.S && __demo.S.floors.length) + ')');
+  check(st.run.mods.join() === mods0 && c.stolen.join() === 'sniffer', 'THIEF: the door tap took nothing');
   await endSnk({ have: true, alerts: 0, exitBy: 'door', over: { win: true, out: true, head: 'C L E A N   J O B', lines: ['a test.'] } });
   check(!st.snk && (st.run.repBonus || 0) > rep0 && st.run.visited.includes(n.id) && st.corp && st.corp.snk, 'the payload out: the corp beaten, +' + ((st.run.repBonus || 0) - rep0) + ' REP');
+  check((st.run.fence || []).some(f => f.key === 'sniffer') || st.run.mods.includes('sniffer'), 'THIEF: its stolen mod went on (THE FENCE, or back to you)');
 
   // CROWBAR, caught: back on the layer, +1 ICE on every layer left; the door's gone after it's used
   n = await into('SNKITEMS2');
@@ -67,5 +78,17 @@ module.exports = { name: 'snk_items', body: `
   await endSnk({ exitBy: 'door', over: { win: true, out: true, head: 'R E B O O T', lines: ['a test.'] } });
   check(!run3.ended && run3.integrity === run3.maxInt && run3.visited.includes(n.id) && st.corp && st.corp.snk, 'out your own door: alive, full INT, the corp beaten');
   check(run3.safeModeSec === (run3.sector || 0) && !snkCrashOk(run3), 'once a sector');
+
+  // SAFE MODE with ZOMBIE: out with half its rot; with BLOOD MONEY: credits for 5 hits
+  n = await into('SNKITEMS4');
+  st.run.chips = (st.run.chips || []).concat('SM0'); addMod('zombie', 0);
+  const run4 = st.run; run4.rot = rotMax(); die(); await wait(() => st.snk, 4000); await sleep(300);
+  await endSnk({ exitBy: 'door', over: { win: true, out: true, head: 'R E B O O T', lines: ['a test.'] } });
+  check(!run4.ended && run4.rot === Math.round(rotMax() / 2), 'ZOMBIE: out with half the rot (' + run4.rot + ')');
+  n = await into('SNKITEMS5');
+  st.run.chips = (st.run.chips || []).concat('SM0'); addMod('bloodmoney', 0);
+  const run5 = st.run; run5.credits = 0; die(); await wait(() => st.snk, 4000); await sleep(300);
+  await endSnk({ exitBy: 'door', over: { win: true, out: true, head: 'R E B O O T', lines: ['a test.'] } });
+  check(!run5.ended && run5.credits >= bloodCost(5), 'BLOOD MONEY: out with 5 hits of credits (' + run5.credits + 'cr, a hit ' + bloodCost(1) + ')');
   delete save.snkOpen;
 ` };

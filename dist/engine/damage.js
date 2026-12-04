@@ -1,7 +1,7 @@
 // NeoN+1 engine/damage.js: damage and healing (hurt, heal, ZOMBIE rot, BLOOD MONEY), and the exotic pick rules
 // that change them: ICE EATER, COIN FLIP, SNOOZE, ALL-IN, FAILSAFE, BLACK ICE. Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/damage.js', 'v16.64']);
+NEON_FILES.push(['engine/damage.js', 'v16.65']);
 
 // No damage: the dev's god mode (st.god), or THE SHELL's mode.god (a SUDO chip, engine/deck.js): the rest of a sector.
 const godOn = () => !!st.god || !!(st.run && !st.run.ended && st.run.godSector === st.run.sector);
@@ -235,7 +235,7 @@ function eaterWatch() {
   const lv = st.lv;
   if (!lv || !lv.eater || st.mode !== 'play' || st.busy || st.transitioning || st.wipe || st.pause || st.dev || st.shell || st.lv !== lv) return;
   const real = lv.tiles[lv.safe];
-  if (!real || real.state !== 'closed' || lv.tiles.some(t => !isReal(t) && t.state === 'closed')) return;
+  if (!real || real.state !== 'closed' || lv.tiles.some(t => !isReal(t) && !t.skel && t.state === 'closed')) return;   // (SKELETON KEY's door isn't ICE: Greg, 2026-12-04)
   st.busy = true;
   onSafe(real);
 }
