@@ -90,6 +90,32 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
     { const ms = []; check(FX.ring(FX_LOOKS.emp.ms / 2, 3, (dx, dy, ch) => ms.push([dx, dy, ch])) && ms.length > 4 && ms.every(m => FX_LOOKS.emp.set.includes(m[2])), 'EMP: a ring of marks');
       check(!FX.ring(FX_LOOKS.emp.ms + 1, 3, () => {}), 'EMP: over after its time'); }
     SNK.stop(); await sleep(100); }
+  // the GRAPPLE (batch 8d): the line shoots out, then you zip along it, easing in and out
+  { snkOpen('GRSEED'); await sleep(300); D().pickLoadout(); await sleep(100);
+    const S = D().S, f = S.floors[S.fi], T = (x, y) => (f.t[y] || [])[x], G = FX_LOOKS.grapple; let spot = null;
+    for (let y = 1; y < f.t.length - 1 && !spot; y++) for (let x = 1; x < f.t[0].length - 5 && !spot; x++)
+      if ([0, 1, 2, 3, 4].every(i => T(x + i, y) === '.') && !f.pats.some(p => p.y === y && p.x >= x && p.x <= x + 4)) spot = [x, y];
+    if (!spot) check(false, 'a run of floor to GRAPPLE along'); else {
+      const e1 = errs(); S.x = spot[0]; S.y = spot[1]; S.gear = [{ key: 'grapple', n: 1 }];
+      D().grapple(1, 0); await sleep(20);
+      check(S.grappleFx && S.slide && S.slide.ease === 'inout' && S.slide.t > performance.now() - 20 + G.shoot - 40 && S.x > spot[0], 'GRAPPLE: the line first, then the zip, easing in and out');
+      await sleep(G.shoot + G.zip + 150);
+      check(!S.grappleFx && errs() === e1, 'GRAPPLE: done, no errors'); }
+    SNK.stop(); await sleep(100); }
+  // used and unused (batch 8e): a used station starts fading when it's drawn; a solved CAPTCHA decrypts open
+  { let done = false;
+    for (let s = 0; s < 15 && !done; s++) { snkOpen('STSEED' + s); await sleep(300); D().pickLoadout(); await sleep(100);
+      const S = D().S, f = S.floors[S.fi], st0 = f.stations && [...f.stations.entries()][0];
+      const cp = f.captcha && [...f.captcha.entries()][0];
+      if (st0 && cp) { done = true; const e1 = errs();
+        const [sx, sy] = st0[0].split(',').map(Number), [cx, cy] = cp[0].split(',').map(Number);
+        f.seen[sy][sx] = true; f.seen[cy][cx] = true; st0[1].used = true; cp[1].locked = false; (f.open = f.open || new Set()).add(cp[0]);
+        await sleep(120);
+        check(st0[1].usedT > 0, 'a used station: its fade starts when it\\u2019s drawn');
+        check(cp[1].openT > 0, 'a solved CAPTCHA: its decrypt starts');
+        await sleep(FX_LOOKS.stations.fade + 100); check(errs() === e1, 'stations and the CAPTCHA drew, no errors'); }
+      SNK.stop(); await sleep(80); }
+    check(done, 'a seed with a station and a CAPTCHA on F1'); }
   // in a run: a DRILL and a sleeper draw with no errors
   { let spot = null;
     for (let s = 0; s < 20 && !spot; s++) { snkOpen('LABDRILL' + s); await sleep(250); D().pickLoadout(); await sleep(100);

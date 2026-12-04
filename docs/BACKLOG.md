@@ -43,9 +43,10 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      patrol one look (Greg). **8c. The ALARM** going off (the palette's danger color); **EMP** (a ring like BOOM; CAMs and beams in it
      glitch out, then come back with a DECRYPT); **NOISE** where it lands; **HOLO**'s decoy flickering; **SNARE /
      PRESSURE TILE** going off: a small quick BOOM, one cell round.
-   - [ ] **8d. GRAPPLE:** the line goes out (one stroke, or a staircase along the cells' edges), then you slide there,
+   - [x] Done 2026-12-04 (v16.70). **8d. GRAPPLE:** the line goes out (one stroke, or a staircase along the cells' edges), then you slide there,
      easing in and out, as a step slides.
-   - [ ] **8e. Used and unused, one look everywhere:** terminals, re-ups, loot, stations (and the skill nodes' style),
+   - [x] Done 2026-12-04 (v16.70). Dropped: THE DRUM's skill nodes (Greg, 2026-12-04: it doesn't need effects; it has
+     its own turn and buy message). FLARE's edge left as it is (it already shrinks as it burns out). **8e. Used and unused, one look everywhere:** terminals, re-ups, loot, stations (and the skill nodes' style),
      told apart by color, a used one fading rather than cutting; a CAPTCHA's ? glitches and decrypts into a / when
      solved. **FLARE's edge**: if it gets one, make it a shared effect for lit areas' edges.
    - Not wanted: the payload and ADRENAL marks (Greg).
