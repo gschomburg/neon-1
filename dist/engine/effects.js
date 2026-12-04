@@ -1,6 +1,6 @@
 // NeoN+1 engine/effects.js: Particles, flashes, shakes, and the scroll-fill wipe.
 'use strict';
-NEON_FILES.push(['engine/effects.js', 'v16.71']);
+NEON_FILES.push(['engine/effects.js', 'v16.72']);
 
 // ---------------- Effects ----------------
 const parts = [];
@@ -563,6 +563,7 @@ function lineWipeGo() {
     s++; rows.push(r);
   }
   w.rows = rows; w.rh = rh; w.go = performance.now(); w.endsAt = w.go + (s + F.hold + 1) * F.ms;
+  Sound.lines();   // (engine/sound.js: its own sound, a machine redrawing)
 }
 function lineWipePaint(now) {
   const w = st.lineWipe;

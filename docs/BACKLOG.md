@@ -51,7 +51,7 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      solved. **FLARE's edge**: if it gets one, make it a shared effect for lit areas' edges.
    - Not wanted: the payload and ADRENAL marks (Greg).
    - [x] **8f** done 2026-12-04 (v16.71): the CAM sweep, SMOKE, the DART streak (no TASER: a PATROL only hurts you by
-     walking into you), the belts and crates, THE PRESS; with THE HONEYPOT's scare and INT lost as the game's. Next:
+     walking into you), the belts and crates, THE PRESS; with THE HONEYPOT's scare and INT lost as the game's. Done 2026-12-04 (v16.72):
      **sound round 2** for this batch's effects (the line wipe, DRILL, EMP, GRAPPLE, traps, CAPTCHA, stations, cover,
      the UNIFORM running out).
    Was left from before: the CAM sweep, smoke, HOLO flicker, the CAM's

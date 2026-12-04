@@ -1,6 +1,6 @@
 // NeoN+1 engine/sound.js: Sound effects (generated).
 'use strict';
-NEON_FILES.push(['engine/sound.js', 'v16.71']);
+NEON_FILES.push(['engine/sound.js', 'v16.72']);
 
 // ---------------- Sound ----------------
 // Everything is synthesized with Web Audio. Two buses: effects and music,
@@ -156,6 +156,8 @@ const Sound = (() => {
     nodeOn: () => { tone(220 + Math.random() * 60, 0.05, { type: 'square', vol: 0.18 }); noise(0.04, { vol: 0.12, freq: 1500 }); },
     // Page transition: a soft sweep. Success: a rising sweep, bigger at level 2.
     whoosh: () => noise(0.3, { vol: 0.18, freq: 500 }),
+    // THE LINE WIPE (engine/effects.js, SNEAKERNET's in and out): an old machine redrawing, a tick a few rows
+    lines: () => { for (let k = 0; k < 9; k++) tone(520 + (k % 3) * 160 + k * 25, 0.018, { type: 'square', vol: 0.045, delay: k * 0.055 }); noise(0.5, { vol: 0.04, freq: 2400 }); },
     sweep: lvl => {
       tone(220, 0.45, { type: 'sine', vol: 0.4, slide: 5 });
       noise(0.35, { vol: 0.3, freq: 1800 });

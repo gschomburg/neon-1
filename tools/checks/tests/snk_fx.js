@@ -141,6 +141,17 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
     f.smoke = new Map([[S.x + ',' + S.y, 3]]); await sleep(80);
     check(errs() === e1, 'SMOKE drifts, no errors');
     SNK.stop(); await sleep(100); }
+  // sound round 2: each new thing plays its own sound (stand-ins record which)
+  { const snd = SNK.makeSound({ synth: { tone() {}, noise() {} } }), heard = [];
+    for (const k of Object.keys(snd.SFX)) snd.SFX[k] = () => heard.push(k);
+    const base = { seed: 'x', fi: 0, x: 1, y: 1, int: 3, alerts: 0, heat: 0, trip: 0, payN: 0, loot: 0, chips: 0, ko: 0, gear: 3, doors: 0, used: 0, mimics: 0, drill: 0, emp: 0, grapple: 0, dart: 0, pops: 0, crush: 0, captchas: 0, cover: null, uniFlip: false };
+    const hears = (o, k) => { heard.length = 0; snd.reset(); snd.watch(base); snd.watch(Object.assign({}, base, o)); return heard.includes(k); };
+    check(hears({ drill: 5, drillN: 3, gear: 2 }, 'drill') && !heard.includes('gear'), 'sound: the DRILL, not the plain tool sound');
+    check(hears({ emp: 5, gear: 2 }, 'emp') && hears({ grapple: 5, gear: 2 }, 'grapple') && hears({ dart: 5, gear: 2 }, 'dart'), 'sound: EMP, GRAPPLE, DART');
+    check(hears({ pops: 1 }, 'pop') && hears({ crush: 1, pops: 1 }, 'press') && !heard.includes('pop'), 'sound: a trap pops; THE PRESS thuds (not a pop)');
+    check(hears({ captchas: 1, doors: 1 }, 'captcha') && hears({ cover: 'full' }, 'cover') && hears({ uniFlip: true }, 'uniform'), 'sound: a CAPTCHA, cover, the UNIFORM running out');
+    check(hears({ mimics: 1, int: 1 }, 'honeypot') && !heard.includes('hurt'), 'sound: THE HONEYPOT over the hurt');
+    check(typeof Sound.lines === 'function', 'sound: the line wipe has its own'); }
   // in a run: a DRILL and a sleeper draw with no errors
   { let spot = null;
     for (let s = 0; s < 20 && !spot; s++) { snkOpen('LABDRILL' + s); await sleep(250); D().pickLoadout(); await sleep(100);

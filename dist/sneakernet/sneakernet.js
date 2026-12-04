@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.71']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.72']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -542,7 +542,7 @@ function beltsStep(f) {
       if (at(f, x, y) === 'x') {
         const letter = crateLetter(f, x, y);
         set(f, x, y, 'b'); if (f.crates) f.crates.delete(x + ',' + y);
-        if (i + 1 >= last) { b.crushT = performance.now(); if (S.vis[c[last][1]] && S.vis[c[last][1]][c[last][0]]) { burstAt(c[last][0], MAP_Y + c[last][1], [letter, letter, '#', '.', ','], C.leg, 0.5); pop(c[last][0], c[last][1]); } continue; }   // (onto the press: crushed. THE PRESS thumps: drawFrame)
+        if (i + 1 >= last) { b.crushT = performance.now(); if (S.vis[c[last][1]] && S.vis[c[last][1]][c[last][0]]) { S.crushN = (S.crushN || 0) + 1; burstAt(c[last][0], MAP_Y + c[last][1], [letter, letter, '#', '.', ','], C.leg, 0.5); pop(c[last][0], c[last][1]); } continue; }   // (onto the press: crushed. THE PRESS thumps: drawFrame)
         set(f, c[i + 1][0], c[i + 1][1], 'x'); (f.crates = f.crates || new Map()).set(c[i + 1][0] + ',' + c[i + 1][1], letter);
         (f.crateSlide = f.crateSlide || new Map()).set(c[i + 1][0] + ',' + c[i + 1][1], { x, y, t: performance.now() });   // (it slides over: drawFrame)
       } else if (you) {
@@ -1840,7 +1840,7 @@ function useGear(k) {
 const booms = [];
 // a boom: drawn (booms), and heard: f.noise, where and when (batch M1: the HEAVY and the WATCHDOG go to it)
 // a trap going off (a SNARE, a PRESSURE TILE): a small quick BOOM, a cell round, no noise of its own (data/fx.js marks)
-const pop = (x, y) => { const M = GAME.FX.look('marks'); booms.push({ x, y, t: performance.now(), B: { ms: M.pop, spread: 0, ch: M.popCh, col: M.popCol, col2: M.popCol, turn: 1 } }); };
+const pop = (x, y) => { S.popN = (S.popN || 0) + 1; const M = GAME.FX.look('marks'); booms.push({ x, y, t: performance.now(), B: { ms: M.pop, spread: 0, ch: M.popCh, col: M.popCol, col2: M.popCol, turn: 1 } }); };
 const boom = (x, y, delay = 0) => { booms.push({ x, y, t: performance.now() + delay }); if (S) F().noise = { x, y, t: S.turn }; };   // (delay: drawn later, the DRILL's at its far end once it's through)
 // (batch I1) the aimed tools: spend one, then a turn
 const spend = k => { const g0 = S.gear.find(x => x.key === k); if (!g0 || g0.n <= 0) return null; g0.n--; return g0; };
@@ -2014,6 +2014,9 @@ function snkSnap() {
   const f = F(), sts = f.stations ? [...f.stations.values()] : [], box = S.popup && !isLine(S.popup) ? S.popup.title : helpOpen ? 'HELP' : null;
   return { seed: S.seed + ':' + (S.runN || 0) + ':' + (S.caughtN || 0), fi: S.fi, roof: !!S.onRoof, x: S.x, y: S.y, duct: !!S.inDuct, alerts: S.alerts || 0, heat: S.heat || 0, trip: f.trip || 0,
     int: S.int, payN: S.payN || 0, loot: (S.loot || []).length, chips: (S.passives || []).length, ko: f.pats.filter(p => p.dead || p.ko > 0).length, mimics: f.pats.filter(p => p.mimic).length,
+    drill: S.drillFx ? S.drillFx.t : 0, drillN: S.drillFx ? S.drillFx.cells.length : 0, emp: S.empFx ? S.empFx.t : 0, grapple: S.grappleFx ? S.grappleFx.t : 0, dart: S.dartFx ? S.dartFx.t : 0,
+    pops: S.popN || 0, crush: S.crushN || 0, captchas: f.captcha ? [...f.captcha.values()].filter(c => !c.locked).length : 0, cover: coverOf(f),
+    uniFlip: S.uniform > 0 && S.uniform <= GAME.FX.look('status').flipTurns,
     gear: S.gear.reduce((n, g) => n + g.n, 0), doors: f.open ? f.open.size : 0, used: sts.filter(s => s.used).length,
     over: S.over ? S.over.head : null, win: !!(S.over && S.over.win), out: !!(S.over && S.over.out),
     line: S.popup && isLine(S.popup) ? S.popup.line : null, box, focus: box ? POP.focus : null };

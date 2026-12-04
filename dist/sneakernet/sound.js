@@ -6,7 +6,7 @@
 // Kept quiet and short: it's a stealth game, and a step happens every turn.
 // Loads after sneakernet/loadout.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/sound.js', 'v16.71']);
+NEON_FILES.push(['sneakernet/sound.js', 'v16.72']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeSound = host => {
@@ -36,13 +36,24 @@ SNK.makeSound = host => {
     out: () => arp([392, 523, 659], 0.08, { vol: 0.25 }),   // out, empty handed
     lose: () => { arp([392, 330, 262], 0.14, { vol: 0.3, type: 'square', dur: 0.14 }); tone(98, 0.6, { type: 'sawtooth', vol: 0.25, slide: 0.6, delay: 0.42 }); },
     honeypot: () => { noise(0.4, { vol: 0.32, freq: 240, to: 70, type: 'lowpass' }); tone(110, 0.45, { type: 'sawtooth', vol: 0.22, slide: 0.55 }); tone(1700, 0.2, { type: 'square', vol: 0.1, slide: 0.5, delay: 0.04 }); },   // a HONEYPOT wakes: a jump scare
+    // (round 2, Greg 2026-12-04: the effects pass's things)
+    drill: n => { tone(900, 0.045 * n + 0.04, { type: 'sawtooth', vol: 0.07, slide: 1.8 }); noise(0.3, { vol: 0.26, freq: 900, to: 120, delay: 0.045 * n }); tone(70, 0.2, { type: 'sine', vol: 0.3, slide: 0.6, delay: 0.045 * n }); },   // the beam whining out, then it blows
+    emp: () => { tone(1400, 0.5, { type: 'sine', vol: 0.14, slide: 0.15 }); for (let i = 0; i < 6; i++) noise(0.03, { vol: 0.09, freq: 3000 + R() * 2000, delay: 0.05 + i * 0.06 }); },   // a pulse dropping away, crackling
+    grapple: () => { noise(0.14, { vol: 0.1, freq: 900, to: 3200 }); tone(1100, 0.04, { type: 'square', vol: 0.1, delay: 0.15 }); noise(0.22, { vol: 0.08, freq: 1600, to: 500, delay: 0.17 }); },   // out, a clink as it catches, the zip
+    dart: () => noise(0.06, { vol: 0.12, freq: 4200, to: 2400 }),   // pfft
+    pop: () => { tone(1800, 0.02, { type: 'square', vol: 0.16 }); noise(0.1, { vol: 0.16, freq: 700, delay: 0.02 }); },   // a trap going off: click, snap
+    press: () => { tone(55, 0.18, { type: 'sine', vol: 0.32, slide: 0.7 }); noise(0.12, { vol: 0.18, freq: 400 }); },   // THE PRESS: thud
+    captcha: () => arp([880, 1320], 0.05, { type: 'square', vol: 0.1, dur: 0.05 }),   // solved: two up
+    cover: full => noise(full ? 0.12 : 0.06, { vol: full ? 0.07 : 0.04, freq: full ? 700 : 1100, type: 'lowpass' }),   // into cover: a rustle
+    uniform: () => { tone(330, 0.07, { type: 'triangle', vol: 0.12 }); tone(330, 0.07, { type: 'triangle', vol: 0.12, delay: 0.14 }); },   // the UNIFORM running out
     dialup: () => tone([620, 740, 820, 900][Math.floor(R() * 4)], 0.04, { type: 'triangle', vol: 0.12 }),   // a line of DIALUP's
     focus: () => tone(1800, 0.015, { vol: 0.08 }),   // a box's row
     open: () => tone(990, 0.035, { vol: 0.16 }),   // a box comes up
   };
   // ---------- watching the run ----------
   // snap: { seed, fi, roof, x, y, duct, alerts, heat, trip, int, payN, loot, chips, ko, gear, doors, used, over, win,
-  // out, line, box, focus, mimics } (sneakernet.js snkSnap). Numbers and flags; over / line / box: strings or null.
+  // out, line, box, focus, mimics, drill (drillN), emp, grapple, dart, pops, crush, captchas, cover, uniFlip }
+// (sneakernet.js snkSnap). Numbers and flags; over / line / box: strings or null.
   let was = null;
   const watch = s => {
     const p = was; was = s;
@@ -52,6 +63,13 @@ SNK.makeSound = host => {
     const moved = s.x !== p.x || s.y !== p.y, floor = s.fi !== p.fi || s.roof !== p.roof;
     // the big ones first: each turn gets one loud sound at most (and a step under it)
     if (s.mimics > p.mimics) SFX.honeypot();
+    else if (s.drill !== p.drill && s.drill) SFX.drill(s.drillN || 1);
+    else if (s.emp !== p.emp && s.emp) SFX.emp();
+    else if (s.grapple !== p.grapple && s.grapple) SFX.grapple();
+    else if (s.dart !== p.dart && s.dart) SFX.dart();
+    else if (s.crush > p.crush) SFX.press();   // (before pops: THE PRESS pops too)
+    else if (s.pops > p.pops) SFX.pop();
+    else if (s.captchas > p.captchas) SFX.captcha();
     else if (s.int < p.int) SFX.hurt();
     else if (s.trip > 0 && !(p.trip > 0)) SFX.alarm();
     else if (s.payN > p.payN) SFX.payload();
@@ -66,6 +84,8 @@ SNK.makeSound = host => {
     else if (s.heat > p.heat) SFX.heat();
     else if (s.heat < p.heat && s.heat === 0) SFX.cool();
     if (moved && !floor) (s.duct ? SFX.duct : SFX.step)();
+    if (s.cover && s.cover !== p.cover && !floor) SFX.cover(s.cover === 'full');
+    if (s.uniFlip && !p.uniFlip) SFX.uniform();
     if (s.line && s.line !== p.line) SFX.dialup();
     if (s.box && s.box !== p.box) SFX.open(); else if (s.box && s.focus !== p.focus) SFX.focus();
   };
