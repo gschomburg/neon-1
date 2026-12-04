@@ -159,8 +159,8 @@ function buildTrainingPage(T, X) {
   // 2026-12-04). Hidden, not locked, till the slot is open on your deck (Greg: no spoiler before SYSOP's job).
   if (!snkDeckTutOpen()) return;
   T('');
-  X({ box: true, text: 'S N E A K E R N E T   S L O T', sub: '- on your deck -', id: 'snkdecktut', onTap: () => { if (snkDeckTutOpen()) startSnkDeckTraining('help'); }, w });
-  P('DIALUP shows you his slot on your deck: THE DRUM, skills, augments, tools.');
+  X({ box: true, text: 'T H E   D R U M', sub: '- SNEAKERNET skills -', id: 'snkdecktut', onTap: () => { if (snkDeckTutOpen()) startSnkDeckTraining('help'); }, w });
+  P('DIALUP walks you through what you buy with REP: skills, augments, tools. on your own deck.');
 }
 
 // ADVANCED (the user, 2026-10-26: the things the other pages and the training don't cover), in five sub-tabs

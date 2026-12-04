@@ -148,7 +148,7 @@ chips at the workbench and SELF DESTRUCT are built.)
 - [x] **A training for the DECK's SNEAKERNET slot** (meat notes, Greg 2026-12-02). DIALUP calls the first time you
   open THE DECK with SNEAKERNET unlocked and offers the tour: where the slot is, SKILL TREE, skills, augments, the
   TERMINAL's commands, tools. On your own deck, in his colors. The s_ lines in the TRAINING tab; `deck.dialup` in THE
-  SHELL replays it. v16.62. In HOW TO PLAY > TRAINING too, the fifth box, SNEAKERNET SLOT (hidden till the slot is open): v16.63.
+  SHELL replays it. v16.62. In HOW TO PLAY > TRAINING too, the fifth box, THE DRUM (SNEAKERNET skills) (hidden till the slot is open): v16.63.
 - Dropped: unlocking SNEAKERNET's DECK slot sooner, because it wasn't needed for SYSOP's job (Greg, 2026-12-02).
 
 ### UI
