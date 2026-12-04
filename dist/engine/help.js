@@ -1,6 +1,6 @@
 // NeoN+1 engine/help.js: HOW TO PLAY.
 'use strict';
-NEON_FILES.push(['engine/help.js', 'v16.62']);
+NEON_FILES.push(['engine/help.js', 'v16.63']);
 
 // ---------------- How to play ----------------
 // Two main tabs, each with a strip of sub-tabs under it (drawSubTabs, like THE CODEX's). Greg, 2026-11-23: BASICS
@@ -155,6 +155,11 @@ function buildTrainingPage(T, X) {
   const snk = fortyPracticeOpen();
   X({ box: true, text: 'S N E A K E R N E T', sub: snk ? '- EPISODE 1 -' : "- needs DIALUP's call -", id: 'snktut', onTap: () => { if (fortyPracticeOpen()) fortyPractice(); }, w, disabled: !snk });
   P(snk ? "DIALUP's demo, EPISODE 1: sneaking, a floor at a time. play it again any time." : 'keep DIALUP on your crew. he calls with it.');
+  // the fifth: DIALUP's tour of the SNEAKERNET slot on your deck (engine/tutorial.js startSnkDeckTraining; Greg 2026-12-04)
+  T('');
+  const jack = snkDeckTutOpen();
+  X({ box: true, text: 'T H E   J A C K', sub: jack ? '- SNEAKERNET on your deck -' : '- needs SYSOP\'s board -', id: 'snkdecktut', onTap: () => { if (snkDeckTutOpen()) startSnkDeckTraining('help'); }, w, disabled: !jack });
+  P(jack ? 'DIALUP shows you his slot on your deck: THE DRUM, skills, augments, tools.' : 'finish the BBS job for SYSOP and SNEAKERNET opens on your deck.');
 }
 
 // ADVANCED (the user, 2026-10-26: the things the other pages and the training don't cover), in five sub-tabs

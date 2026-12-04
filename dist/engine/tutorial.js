@@ -5,7 +5,7 @@
 // TRAINING tab). Started from the title ([ TRAINING ], until you've done it once) and from HOW TO PLAY.
 'use strict';
 // (POPS's popups themselves, their drawing and hints: engine/callouts.js)
-NEON_FILES.push(['engine/tutorial.js', 'v16.62']);
+NEON_FILES.push(['engine/tutorial.js', 'v16.63']);
 
 const TUT = {
   palette: 'c_safeharbor',   // navy + teal: clearly not a normal run
@@ -110,7 +110,8 @@ async function endTutorial() {
 const tutIndex = id => (typeof TUT_COPY !== 'undefined' ? TUT_COPY.findIndex(l => l.id === id) : -1);
 async function tutJump(id) {
   if (/^d_/.test(id)) { if (!st.tut && save.deck) startDeckTraining('help'); return; }   // (the deck training's lines)
-  if (/^b_/.test(id)) { if (!st.tut && benchOpen()) startBenchTraining(); return; }   // (the WORKBENCH training's lines: it starts from the top)
+  if (/^b_/.test(id)) { if (!st.tut && benchOpen()) startBenchTraining(); return; }
+  if (/^s_/.test(id)) { if (!st.tut) startSnkDeckTraining('help'); return; }   // (DIALUP's deck tour: from the top)   // (the WORKBENCH training's lines: it starts from the top)
   const T = st.tut;
   if (T && tutOn() && T.at && tutIndex(id) > tutIndex(T.at)) {
     T.auto = id;
@@ -420,10 +421,26 @@ async function benchTutScript(T) {
 // TERMINAL's commands, how tools unlock. The words: data/tutorial.js, the s_ lines. In his colors, as SNEAKERNET's
 // training (sneakernet.js DIALUP_CALLOUT).
 const SNK_DECK_POP = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };
-function startSnkDeckTraining() {
-  if (st.tut || !DECK || !DECK.real) return;
-  const T = st.tut = { snkDeck: true, pop: null, allow: null, spots: {}, started: true };
-  snkDeckTutScript(T).catch(() => {}).then(() => { if (st.tut === T) { if (T.pop) tutClose(T); st.tut = null; } });
+// from: 'deck' (his call, on your open deck) or 'help' (HOW TO PLAY > TRAINING, Greg 2026-12-04: it opens your deck
+// first, and when he's done, back to the TRAINING page; leave the deck early and you're where you went).
+const snkDeckTutOpen = () => !!(save.deck && save.snkOpen);
+function startSnkDeckTraining(from = 'deck') {
+  if (st.tut || st.transitioning) return;
+  if (from === 'help') {
+    if (!snkDeckTutOpen()) return;
+    save.deck.snkSeen = true;   // (openDeck's own call offers this tour: not again on top of it)
+    swapTo(() => { openDeck(); startSnkDeckTraining('help-open'); });
+    return;
+  }
+  if (!DECK || !DECK.real) return;
+  const T = st.tut = { snkDeck: true, from, pop: null, allow: null, spots: {}, started: true };
+  snkDeckTutScript(T).catch(() => {}).then(() => {
+    if (st.tut !== T) return;
+    if (T.pop) tutClose(T);
+    st.tut = null;
+    if (T.from === 'help-open' && T.done && st.mode === 'panel' && DECK && DECK.real)
+      swapTo(() => { DECK = null; openHelp('training'); setMsg('> SNEAKERNET tour complete.', C.accent); });
+  });
 }
 async function snkDeckTutScript(T) {
   const alive = () => st.tut === T && st.mode === 'panel' && !!(DECK && DECK.real);
@@ -443,6 +460,7 @@ async function snkDeckTutScript(T) {
   await say('s_tools', D());
   await say('s_bye', D());
   save.deck.snkTrained = 1; persist();
+  T.done = true;
 }
 
 // ---------------- the deck training (Greg's outline, 2026-11-20; built 2026-11-23) ----------------

@@ -8,7 +8,7 @@
 // env (sneakernet.js screens): put, fill, the tree's data and state (TREES, NODES, CHIPS, ITEMS, PACK_INFO, owns,
 // canBuy, buy, rep, lvl2), close. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/drum.js', 'v16.62']);
+NEON_FILES.push(['sneakernet/drum.js', 'v16.63']);
 var SNK = window.SNK = window.SNK || {};
 
 // the skill tree's palette (the mockup's), with green for QUICK. THE LOADOUT uses it too.
