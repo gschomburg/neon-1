@@ -155,11 +155,12 @@ function buildTrainingPage(T, X) {
   const snk = fortyPracticeOpen();
   X({ box: true, text: 'S N E A K E R N E T', sub: snk ? '- EPISODE 1 -' : "- needs DIALUP's call -", id: 'snktut', onTap: () => { if (fortyPracticeOpen()) fortyPractice(); }, w, disabled: !snk });
   P(snk ? "DIALUP's demo, EPISODE 1: sneaking, a floor at a time. play it again any time." : 'keep DIALUP on your crew. he calls with it.');
-  // the fifth: DIALUP's tour of the SNEAKERNET slot on your deck (engine/tutorial.js startSnkDeckTraining; Greg 2026-12-04)
+  // the fifth: DIALUP's tour of the SNEAKERNET slot on your deck (engine/tutorial.js startSnkDeckTraining; Greg
+  // 2026-12-04). Hidden, not locked, till the slot is open on your deck (Greg: no spoiler before SYSOP's job).
+  if (!snkDeckTutOpen()) return;
   T('');
-  const jack = snkDeckTutOpen();
-  X({ box: true, text: 'T H E   J A C K', sub: jack ? '- SNEAKERNET on your deck -' : '- needs SYSOP\'s board -', id: 'snkdecktut', onTap: () => { if (snkDeckTutOpen()) startSnkDeckTraining('help'); }, w, disabled: !jack });
-  P(jack ? 'DIALUP shows you his slot on your deck: THE DRUM, skills, augments, tools.' : 'finish the BBS job for SYSOP and SNEAKERNET opens on your deck.');
+  X({ box: true, text: 'S N E A K E R N E T   S L O T', sub: '- on your deck -', id: 'snkdecktut', onTap: () => { if (snkDeckTutOpen()) startSnkDeckTraining('help'); }, w });
+  P('DIALUP shows you his slot on your deck: THE DRUM, skills, augments, tools.');
 }
 
 // ADVANCED (the user, 2026-10-26: the things the other pages and the training don't cover), in five sub-tabs

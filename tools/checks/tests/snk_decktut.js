@@ -35,18 +35,18 @@ module.exports = { name: 'snk_decktut', body: `
   showTitle(); await sleep(300); CALL_QUEUE.length = 0;
   openDeck(); await sleep(1200);
   check(!st.callBox || st.callBox.who !== 'dialup', 'seen once: no call the next time');
-  // HOW TO PLAY > TRAINING's fifth box, THE JACK: locked without SNEAKERNET; open, it opens your deck and plays the
+  // HOW TO PLAY > TRAINING's fifth box, SNEAKERNET SLOT: hidden till SNEAKERNET is open on your deck; open, it opens your deck and plays the
   // tour; done, back to the TRAINING page (Greg, 2026-12-04)
   const hit = id => hits.find(h => h.id === id);
   showTitle(); await sleep(300);
   save.snkOpen = false;
   openHelp('training'); await sleep(400);
   for (let i = 0; i < 30; i++) st.scroll(1); await sleep(200);
-  check(!snkDeckTutOpen() && !hit('snkdecktut'), 'THE JACK box: locked without SNEAKERNET (no tap)');
+  check(!snkDeckTutOpen() && !hit('snkdecktut'), 'SNEAKERNET SLOT box: hidden without SNEAKERNET');
   save.snkOpen = true;
   openHelp('training'); await sleep(400);
   for (let i = 0; i < 30; i++) st.scroll(1); await sleep(200);
-  check(!!hit('snkdecktut'), 'THE JACK box: open with SNEAKERNET');
+  check(!!hit('snkdecktut'), 'SNEAKERNET SLOT box: there with SNEAKERNET');
   shot('helpbox');
   startSnkDeckTraining('help'); await sleep(1500);
   check(st.mode === 'panel' && DECK && DECK.real && st.tut && st.tut.snkDeck && !st.callBox, 'the box: your deck, his tour, no call on top');
