@@ -2,7 +2,7 @@
 // its numbers, more: its LVL 2 line, tip: its LVL 2 tip). What each does: GEAR_USE[key] in sneakernet.js.
 // Moved out of sneakernet.js (the merge, step 1b). Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/data/items.js', 'v16.63']);
+NEON_FILES.push(['sneakernet/data/items.js', 'v16.64']);
 var SNK = window.SNK = window.SNK || {};
 SNK.ITEMS = {
   flare:   { key: 'flare', name: 'FLARE', rarity: 'common', desc: 'light the whole floor: for 7 turns you see everything on it.', tip: 'the floor, 7 turns', stack: 2, turns: 7, lv2: { turns: 11, more: 'lasts 11 turns, not 7.', tip: 'the floor, 11 turns' } },

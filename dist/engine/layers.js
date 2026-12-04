@@ -1,6 +1,6 @@
 // NeoN+1 engine/layers.js: Layers: the grid, picking the real node, glyphs, the corp dressing a layer.
 'use strict';
-NEON_FILES.push(['engine/layers.js', 'v16.63']);
+NEON_FILES.push(['engine/layers.js', 'v16.64']);
 
 // ---------------- Layers ----------------
 function gridFor(n) {

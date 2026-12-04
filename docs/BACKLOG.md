@@ -598,8 +598,9 @@ corp (its sub-basement).
     training, pointing out the SNEAKERNET slot and its skill tree (THE DRUM).
   - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.
   - The crew as cursors; the pick of 2.
-  - **On hold till Greg's tested (Greg, 2026-11-28):** the mods and chips (BACKDOOR, NO PROXY, CRASH: where they go is
-    decided, docs/DECK.md 2026-11-29) and more feats (hide in a box is built: CARDBOARD).
+  - [x] Done 2026-12-04 (v16.64): **the mods and chips** (docs/notes/2026-12-04-sneakernet-items.md): SKELETON KEY (was
+    BACKDOOR), CROWBAR, SAFE MODE (the CRASH chip), HARDLINE (was NO PROXY). Hidden till SNEAKERNET is open. Left: more
+    feats (hide in a box is built: CARDBOARD); SKELETON KEY and CROWBAR on the bench (they're off it for now).
   - Its passes, above: the effects (the juice pass: the z's, ECHO's sweep, the DRILL, the LOADING SCREEN) and the
     music (a track per kind of building). The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
     tell in the codex, quest files, blackmail).

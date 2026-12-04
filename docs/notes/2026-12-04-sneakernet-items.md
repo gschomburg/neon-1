@@ -1,7 +1,7 @@
 # SNEAKERNET in the rest of the game: mods, chips, gear (2026-12-04)
 
 Greg asked to prep the SNEAKERNET mods and chips we've talked about. This collects them in one place, with Claude's
-proposals for the open parts. Not built yet: Greg picks first.
+proposals for the open parts. **Built 2026-12-04 (v16.64),** as below; check: tools/checks/tests/snk_items.js.
 
 Where each goes was decided on 2026-11-29 (docs/DECK.md, "The deck section ... dropped for now"): BACKDOOR is a mod,
 the CRASH chip is a CRASH chip, NO PROXY is a HEAT or BIOS chip.
@@ -19,8 +19,8 @@ where drops are picked (the way crew gear is: engine/hackers.js `gearAllowed`, t
   crowbar makes your own. Names in the game are mostly net words (PING, PURGE), but the SHOE and the SOCK are
   physical too.
 - **NO PROXY is in, with a better name.** Greg's ideas: HARDLINE, WETWIRE, BANDIT. Claude's take: **HARDLINE**, a
-  direct line with nothing in between, so a trace finds you. BANDIT is already in the rivals' name list
-  (data/personas.js); WETWIRE reads as a body mod.
+  direct line with nothing in between, so a trace finds you. BANDIT is a word in the player handle generator
+  (data/personas.js NAME_B), so some handles have it; WETWIRE reads as a body mod. Greg: go with HARDLINE and CROWBAR.
 
 ## How a sneak into a corp works now (for reference)
 - About 1 corp in 4 has `[ SNEAK ]` (engine/snk_nodes.js). Floors by the corp's level: 2, 2, 3, 3, 4.
@@ -76,3 +76,23 @@ from there down to the boss, the same as BACKDOOR (b). One use.
 ## What REP buys for SNEAKERNET
 - THE DRUM: its skills, augments and terminal packs (all REP).
 - Nothing on THE BOARD yet. The ADMIN / DEV tier (BACKLOG) is still open.
+
+## As built (v16.64)
+- **SKELETON KEY** (exotic mod, slot `door`): on one layer of every plain corp (not a sector boss, not SIMON-style
+  pattern or door corps), any layer but the boss's, one ICE is a door `[▼]` in the REP color. A tap sneaks you in from
+  there: a floor for each layer left, the boss's too (2 to 4). Payload out: the corp beaten (as a map SNEAK: no boss
+  mod), CR and bonus REP. Out empty: back on that layer, the door gone. Caught: back on it, +1 ICE on every layer left.
+  ICE lockers (PURGE, SNIFFER...) pass the door over (engine/run.js lockTile).
+- **CROWBAR** (epic gear): the same, from the layer you're on. Not on a boss layer or a sector boss.
+- **SAFE MODE** (CRASH chip SM0, epic, power 2): die in a plain corp, once a sector: you come to on the building's bottom
+  floor (floors by the corp's level), no payload anywhere, and only your own door on F1 opens (the FIRE EXIT and THE
+  ROOF say no). Out: the corp beaten, full INT. Caught, or LEAVE: the run ends. It's tried after CONTINUE and the 1UP.
+- **HARDLINE** (HEAT chip HL1, epic, power 0): every corp sneak (map, SKELETON KEY, CROWBAR) pays x2 CR and REP;
+  caught ends the run (no CRASH chip catches it). Not THE BBS, not SAFE MODE.
+- **Hidden till SNEAKERNET is open:** `snk` on the entries; engine/mods.js snkShown (drops, markets, the codex),
+  engine/deck.js deckHidden (chip drops, the codex, THE SHELL's give). Not on the bench for now (its list is made once).
+- **Where SNEAKERNET never goes** (Greg: "disable it on some corps, like the maze in heaven"): G0D's own corps (the
+  MAZE, CERBERUS, G0D; HAD3S's MYCONET), sector bosses, THE BBS's corp, the quest seeds (H3AV3N, HAD3S), anywhere in heaven
+  however you got there (so SAFE MODE can't get you past G0D), the training run, multiplayer. One rule for every way in: engine/snk_nodes.js snkCorpOk, snkRunOk. Inside a corp, also not SIMON
+  (pattern) or MONTY (doors), where a tap means something else.
+- Dev: the dev menu's `[sneak: all]` / THE SHELL's `snk.all`, and THE SHELL's give for the mod, gear and chips.

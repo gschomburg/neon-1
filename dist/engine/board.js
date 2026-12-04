@@ -1,7 +1,7 @@
 // NeoN+1 engine/board.js: the layer's board (buildBoard) and COIN FLIP's coin box and multiplier pop.
 // Moved out of engine/scene.js (2026-11-05). buildScene (engine/scene.js) calls buildBoard each frame.
 'use strict';
-NEON_FILES.push(['engine/board.js', 'v16.63']);
+NEON_FILES.push(['engine/board.js', 'v16.64']);
 
 function buildBoard({ now, put, addHit, bg, cells }) {
   const lv = st.lv;
@@ -131,6 +131,7 @@ function buildBoard({ now, put, addHit, bg, cells }) {
       put(sx - 1, sy + 2, '>', C.bright, 'fx', true); put(sx + TILE_W, sy + 2, '<', C.bright, 'fx', true);
     }
     if (t.loaded) { fc = C.dangerDim; gc = C.money; }
+    if (t.skel && t.state === 'closed') { fc = C.rep; gc = C.rep; }   // SKELETON KEY's door (engine/run.js enterLayer)
     if (t.ruledOut) { fc = C.dim; gc = C.dim; }
     else if (t.state === 'closed' && !t.loaded && deckFavIs(t)) gc = C.rep;   // your GLYPH (the deck: engine/deck.js)
     if (t.state === 'safe' || t.state === 'reveal') { solid = true; fc = C.accent; gc = C.accent; }
@@ -149,7 +150,7 @@ function buildBoard({ now, put, addHit, bg, cells }) {
     if (lv.flashSeq && t.state === 'closed' && flashLit(lv, t, now)) { solid = true; fc = C.accent; gc = C.bright; bold = true; }   // REPEAT (gear): its flashes
     const edge = solid ? '+-----+' : '+- - -+';
     const side = solid ? '|' : ':';
-    let glyph = masked && t.state === 'closed' && !t.loaded ? MASK_GLYPH : t.glyph;
+    let glyph = masked && t.state === 'closed' && !t.loaded && !t.skel ? MASK_GLYPH : t.glyph;
     // Node animation (corp fx), plus PIXEL PEEP and FREEZE FRAME's twitch on the real node.
     let dx = 0, dy = 0, kern = null, over = null, corner = null, frame = null, clip = false;
     if (t.say && t.state === 'closed') glyph = normMotif(t.say.length > 2 ? t.say : ['', ...t.say]);   // TURING, SNITCH (3 lines: NOT / ME / its arrow)
@@ -157,7 +158,7 @@ function buildBoard({ now, put, addHit, bg, cells }) {
     if (st.corp && st.corp.mod === 'armored' && t.state === 'closed') frame = { frame: ['#=====#', '#=====#'], side: '#' };   // ARMORED
     // CCTV: one ICE flashes ### a second into the layer
     if (lv.cctv && lv.cctv.t === t && t.state === 'closed' && lv.shownAt != null && now - lv.shownAt > lv.cctv.at && now - lv.shownAt < lv.cctv.at + 300) { glyph = ICE_FLASH; gc = C.danger; modFiredOnce('cctv', lv); }
-    if (t.state === 'closed' && !masked && !t.loaded) {
+    if (t.state === 'closed' && !masked && !t.loaded && !t.skel) {
       const live = liveTime(t, now);
       const fx = boardDef && boardDef.fx ? boardDef.fx(t, live, lv, i) : null;
       if (fx) {

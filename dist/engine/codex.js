@@ -1,10 +1,10 @@
 // NeoN+1 engine/codex.js: The codex.
 'use strict';
-NEON_FILES.push(['engine/codex.js', 'v16.63']);
+NEON_FILES.push(['engine/codex.js', 'v16.64']);
 
 // ---------------- Codex ----------------
 const RARITY_ORDER = Object.keys(RARITY);
-const codexMods = () => Object.keys(MODS).filter(k => !MODS[k].hidden).sort((a, b) => RARITY_ORDER.indexOf(MODS[a].rarity) - RARITY_ORDER.indexOf(MODS[b].rarity) || MODS[a].name.localeCompare(MODS[b].name));
+const codexMods = () => Object.keys(MODS).filter(k => !MODS[k].hidden && snkShown(MODS[k])).sort((a, b) => RARITY_ORDER.indexOf(MODS[a].rarity) - RARITY_ORDER.indexOf(MODS[b].rarity) || MODS[a].name.localeCompare(MODS[b].name));
 // THE SHELL's mark (Greg, 2026-11-20): the word SHELL as a chip in the color of the top rarity give.mod / give.gear can
 // call up (engine/deck.js deckGiveTiers: found = up to rare, shredded = higher). Only once THE SHELL is yours (ROOT on
 // your crew). It sits in front of the "from" line, or on its own row when that would run past 34.
@@ -109,7 +109,7 @@ const CX_SUB = { items: 'gear', mods: 'mods', chips: 'chips', corps: 'corps', gl
 const cxChipsOn = () => typeof DECK_CHIPS !== 'undefined' && Object.keys(DECK_CHIPS).some(k => !DECK_START.chips[k] && k !== 'PG0' && deckHave(k) > 0);   // (PURGE comes with every deck too: deckGiveOwed)
 const cxTabs = () => [['tech', 'TECH', ['items', 'mods', ...(cxChipsOn() ? ['chips'] : [])]], ['net', 'NET', ['corps', 'glyphs', 'sectors']], ['hk', 'HACKERS', ['crew', 'rivals']]];
 // the chips, by group (DECK_GROUPS' order) then rarity. Not the BETA ones (not built yet).
-const cxChips = () => Object.keys(DECK_CHIPS).filter(k => !deckBeta(k)).sort((a, b) => {
+const cxChips = () => Object.keys(DECK_CHIPS).filter(k => !deckBeta(k) && !deckHidden(k)).sort((a, b) => {
   const g = Object.keys(DECK_GROUPS), A = DECK_CHIPS[a], B = DECK_CHIPS[b];
   return g.indexOf(A[1]) - g.indexOf(B[1]) || RARITY_ORDER.indexOf(A[2]) - RARITY_ORDER.indexOf(B[2]) || A[0].localeCompare(B[0]);
 });
@@ -131,7 +131,7 @@ function openCodex(want) {
   if (tab === CX_LAST.tab) ({ sel, top } = CX_LAST);
   const main = () => tabs.find(t => t[2].includes(tab));
   const isChip = () => tab === 'chips', isHk = () => tab === 'crew' || tab === 'rivals';
-  const entries = () => tab === 'mods' ? codexMods() : tab === 'items' ? Object.keys(ITEMS).filter(k => !ITEMS[k].bag && !ITEMS[k].chip)
+  const entries = () => tab === 'mods' ? codexMods() : tab === 'items' ? Object.keys(ITEMS).filter(k => !ITEMS[k].bag && !ITEMS[k].chip && snkShown(ITEMS[k]))
     : tab === 'chips' ? cxChips().map(deckChipItem)
     : tab === 'glyphs' ? GLYPHS.map(gl => gl.key) : tab === 'sectors' ? Object.keys(SECTOR_EVENTS).map(k => 'ev_' + k)
     : tab === 'crew' ? HK_CREW.map(k => 'hk_' + k) : tab === 'rivals' ? HK_RIVALS.map(k => 'hk_' + k) : CODEX_CORPS.map(k => 'corp_' + k);

@@ -1,6 +1,6 @@
 // NeoN+1 corps/upside.js
 'use strict';
-NEON_FILES.push(['corps/upside.js', 'v16.63']);
+NEON_FILES.push(['corps/upside.js', 'v16.64']);
 // Its boss mod: INVERSION (inversion), defined with the others in data/mods.js (their order there
 // decides reward rolls), its effect in engine/run.js or engine/active.js.
 

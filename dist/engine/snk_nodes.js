@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.63']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.64']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
@@ -17,16 +17,24 @@ NEON_FILES.push(['engine/snk_nodes.js', 'v16.63']);
 const SNK_NODE = { odds: 0.25, floors: [2, 2, 3, 3, 4], rep: { door: 8, other: 4, ghost: 4, quiet: 2 } };
 const snkFloors = n => SNK_NODE.floors[Math.max(0, Math.min(4, (corpDef(n.corp).level || 1) - 1))];
 
+// Where SNEAKERNET never goes (Greg, 2026-12-04: "disable it on some corps, like the maze in heaven"): only the game's
+// own corps (CORPS), so not G0D's (engine/heaven.js HEAVEN: the MAZE, CERBERUS, G0D; HAD3S's MYCONET), nor a node set
+// apart (node.heaven), THE BBS's corp, the quest seeds (H3AV3N, HAD3S: their own rules), anywhere in heaven, the training run, or
+// multiplayer. Every way in asks it: the map's SNEAK (snkMark, snkAllHere), SKELETON KEY and CROWBAR (snkInsideOk),
+// SAFE MODE (snkCrashOk).
+const snkCorpOk = n => !!(n && n.type === 'corp' && CORPS[n.corp] && !n.heaven && !n.bbs);
+const snkRunOk = (run = st.run) => !!(run && !run.tutorial && !run.heaven && !questSeed(run.seed) && !st.mp);   // (run.heaven: up in H3AV3N, however you got there; Greg: no sneaking past G0D)
+
 // ---------------- The map ----------------
 // A new sector (engine/map.js addSector): its corps get a way in, by the seed. Not a test or quest seed, not
 // multiplayer, not THE BBS's corp.
 function snkMark(nodes, seed, s) {
   if (!save.snkOpen || st.mp || testSeed(seed) || questSeed(seed)) return;
-  for (const n of Object.values(nodes)) if (n.sector === s && n.type === 'corp' && !n.bbs && rngFor(seed, 'snk', n.id)() < SNK_NODE.odds) n.snk = true;
+  for (const n of Object.values(nodes)) if (n.sector === s && snkCorpOk(n) && rngFor(seed, 'snk', n.id)() < SNK_NODE.odds) n.snk = true;
 }
 // a way in here: not been in, not tried this run. save.snkAll (dev, Greg 2026-12-04, for testing: the dev menu's
 // [sneak: all], THE SHELL's snk.all): every corp but a sector boss and THE BBS's, on any map.
-const snkAllHere = n => !!(save.snkAll && n.type === 'corp' && !n.bbs && n.id !== bossIdOf(n.sector));
+const snkAllHere = n => !!(save.snkAll && snkCorpOk(n) && snkRunOk() && n.id !== bossIdOf(n.sector));
 const snkHere = n => !!(n && (n.snk || snkAllHere(n)) && st.run && !st.run.visited.includes(n.id) && !(st.run.snkTried || []).includes(n.id));
 // THE BBS or a corp's: what the map marks and SNEAK plays ('bbs' / 'corp'), or null
 const snkWayIn = n => fortyBbsHere(n) ? 'bbs' : snkHere(n) ? 'corp' : null;
@@ -41,26 +49,113 @@ function snkSneak(node) {
 // the bonus REP for getting the payload out (r: SNK.result). THE ROOF pays as your door does (Greg, 2026-12-01: you
 // still go up through every floor, and call the hover and hold out); the FIRE EXIT and the rest, less.
 const snkRep = r => (r.exit === 'door' || r.exit === 'roof' ? SNK_NODE.rep.door : SNK_NODE.rep.other) + (!r.seen ? SNK_NODE.rep.ghost : r.seen <= 2 ? SNK_NODE.rep.quiet : 0);
+// HARDLINE (a chip, data/chips.js HL1; Greg 2026-12-04): no stand-in. A sneak's CR and REP x2; caught is a real death.
+const snkHard = () => chipOn('HL1');
+const snkPayCr = r => (r && r.out && r.cr ? r.cr * (snkHard() ? 2 : 1) : 0);
 function snkCorpDone(node, r) {
   const run = st.run;
   if (!run) return;
   run.pending = null;
-  if (r && r.out && r.cr) earn(r.cr, run);   // (the loot you carried out, as CR: Greg, 2026-11-28, for now)
+  if (snkCaught(r) && snkHard()) return snkRealDeath(node);
+  const cr = snkPayCr(r);
+  if (cr) earn(cr, run);   // (the loot you carried out, as CR: Greg, 2026-11-28, for now)
   if (r && r.out && r.win) {
-    const rep = snkRep(r);
+    const rep = snkRep(r) * (snkHard() ? 2 : 1);
     run.repBonus = (run.repBonus || 0) + rep;
     tally('snkJobs');   // (THE RECORD)
-    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (r.cr ? `, +${r.cr} CR.` : '.'), C.rep);
+    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.'), C.rep);
     return snkCorpWon(node);
   }
   if (r && r.over && !r.out) (run.snkWary = run.snkWary || []).push(node.id);   // caught: they're awake
   saveRun();
   startCorp(node);
-  setMsg(r && r.out ? `> SNEAKERNET: out, empty handed${r.cr ? `. +${r.cr} CR` : ''}. now the corp.` : r && r.over ? '> SNEAKERNET: caught. they know you\'re coming: +1 ICE a layer.' : '> SNEAKERNET: left. now the corp.', r && r.over && !r.out ? C.danger : C.dim);
+  setMsg(r && r.out ? `> SNEAKERNET: out, empty handed${cr ? `. +${cr} CR` : ''}. now the corp.` : r && r.over ? '> SNEAKERNET: caught. they know you\'re coming: +1 ICE a layer.' : '> SNEAKERNET: left. now the corp.', r && r.over && !r.out ? C.danger : C.dim);
 }
 // The corp counts as beaten, as if breached: a corp with no layers played (engine/run.js finishCorp: the record, the
 // corp's reward screen). No boss, so none of a boss's own on-clear. (THE BBS too: engine/forty.js)
 function snkCorpWon(node) {
   st.corp = { def: corpDef(node.corp), node, tier: node.tier, idx: 0, counts: [0], hasBoss: false, sector: node.sector || 0, snk: true };
   finishCorp();
+}
+
+// caught: the end screen came up and you weren't out (traced, banned, fell; LEAVE from the menu isn't caught)
+const snkCaught = r => !!(r && r.over && !r.out);
+
+// ---------------- From inside a corp (Greg, 2026-12-04; docs/notes/2026-12-04-sneakernet-items.md) ----------------
+// SKELETON KEY (an exotic mod): one layer of every corp has a door [▼] (engine/run.js enterLayer: c.skelIdx); tap it.
+// CROWBAR (gear): from the layer you're on. Either way: SNEAKERNET from here down, a floor for each layer left (the
+// boss's too; 2 to 4). The payload out: the corp beaten, as a SNEAK from the map. Out empty: back on this layer. Caught:
+// back on it, +1 ICE on every layer left (HARDLINE: dead). Not on a boss layer, not a sector boss (snkInsideOk).
+const SKEL_GLYPH = normMotif(['', '[▼]', '']);
+const snkLeft = c => c.counts.length - c.idx;
+// (and not the corps a tap means something else in: SIMON's pattern, MONTY's doors)
+const snkCorpInOk = c => !!(c && c.hasBoss && snkCorpOk(c.node) && snkRunOk() && !c.def.pattern && !c.def.doors && snkLeft(c) >= 2);
+const snkInsideOk = () => !!(st.lv && snkCorpInOk(st.corp) && typeof SNK !== 'undefined');
+// the layer SKELETON KEY's door is on (engine/run.js startCorp): any but the boss's
+const skelIdxFor = (c, run) => Math.floor(rngFor(run.seed, 'skel', c.node.id)() * Math.max(1, c.counts.length - 1));
+async function snkInside(how) {
+  if (!snkInsideOk()) return false;
+  const run = st.run, c = st.corp, node = c.node, idx = c.idx;
+  if (how === 'key') c.skelUsed = true;
+  st.busy = true; c.held = true;
+  await wipeOut(0);
+  const ok = snkOpen(`${run.seed}-${node.id}-L${idx}`, 'corp', r => snkInsideDone(c, r), { floors: Math.min(4, snkLeft(c)), name: c.def.name });
+  if (!ok) { st.busy = false; c.held = false; enterLayer(); return false; }
+  wipeIn();
+  return true;
+}
+function snkInsideDone(c, r) {
+  const run = st.run;
+  if (!run || st.corp !== c) return;
+  c.held = false;
+  if (snkCaught(r) && snkHard()) return snkRealDeath(c.node);
+  const cr = snkPayCr(r);
+  if (cr) earn(cr, run);
+  if (r && r.out && r.win) {
+    const rep = snkRep(r) * (snkHard() ? 2 : 1);
+    run.repBonus = (run.repBonus || 0) + rep; tally('snkJobs');
+    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.'), C.rep);
+    return snkCorpWon(c.node);
+  }
+  if (snkCaught(r)) for (let i = c.idx; i < c.counts.length; i++) c.counts[i] = Math.min(CONFIG.maxNodes, c.counts[i] + 1);
+  enterLayer();   // (this layer again: the same one, the seed's; its door gone, c.skelUsed)
+  setMsg(snkCaught(r) ? "> SNEAKERNET: caught. they're awake: +1 ICE a layer." : r && r.out ? `> SNEAKERNET: out, empty handed${cr ? `. +${cr} CR` : ''}. back to the layer.` : '> SNEAKERNET: left. back to the layer.', snkCaught(r) ? C.danger : C.dim);
+}
+
+// SAFE MODE (a CRASH chip, data/chips.js SM0): die in a corp (not a sector boss), once a sector: you wake up in its
+// building, on the bottom floor, no payload, and only your own door is out (sneakernet.js opts.crash). Out: the corp
+// beaten, full INT. Caught, or LEAVE: dead, as you were (no other CRASH chip: one socket). engine/runend.js die.
+const snkCrashOk = run => !!(run && chipOn('SM0', run) && run.safeModeSec !== (run.sector || 0) && st.corp && st.corp.hasBoss && st.lv
+  && snkCorpOk(st.corp.node) && snkRunOk(run) && !run.diedPier && typeof SNK !== 'undefined');
+async function snkCrash() {
+  const run = st.run, c = st.corp, node = c.node;
+  run.safeModeSec = run.sector || 0;
+  st.busy = true; st.timer = null; c.held = true;
+  Sound.death(); setMsg('> traced... SAFE MODE.', C.danger);
+  await wait(900);
+  await wipeOut(0);
+  const ok = snkOpen(`${run.seed}-${node.id}-SAFE`, 'crash', r => snkCrashDone(c, r), { floors: snkFloors(node), name: c.def.name, crash: true });
+  if (!ok) return snkRealDeath(node);
+  wipeIn();
+}
+function snkCrashDone(c, r) {
+  const run = st.run;
+  if (!run || st.corp !== c) return;
+  if (!(r && r.out && r.win)) return snkRealDeath(c.node);
+  const cr = r.cr || 0;
+  if (cr) earn(cr, run);
+  run.integrity = run.maxInt;
+  setMsg('> SAFE MODE: out your own door. full INT.' + (cr ? ` +${cr} CR.` : ''), C.accent);
+  return snkCorpWon(c.node);
+}
+// a real death from SNEAKERNET (HARDLINE caught, SAFE MODE failed): no CRASH chip, no CONTINUE: the run ends
+async function snkRealDeath(node) {
+  const run = st.run;
+  if (!run || run.ended) return;
+  run.integrity = 0; st.busy = true; st.timer = null; st.dieRun = run;
+  if (node && node.corp && CORPS[node.corp]) { corpStat(corpDef(node.corp).key).lost++; persist(); }
+  setMsg(chipOn('HL1', run) ? '> HARDLINE: they traced it to you.' : '> SAFE MODE: caught. traced.', C.danger);
+  st.dying = true; Sound.death();
+  await wait(1100);
+  await endRun(false);
 }

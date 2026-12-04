@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.63']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.64']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -1225,6 +1225,14 @@ function newRun(seed, opts = {}) {
     training: seed === 'TRAINING', bbs: seed === 'BBS', envelope: seed === 'BBS', account: opts.account || 'NEW_USER' };   // (account: THE BBS's sock puppet, NEW_USER2 after a ban: engine/forty.js)
   S.runN = ++runCount;   // (a run of its own, the same seed again too: sound.js starts fresh)
   if (S.bbs && S.account !== 'NEW_USER') S.msg += ' (you: ' + S.account + '. the old one got banned.)';
+  // SAFE MODE (the game's CRASH chip; engine/snk_nodes.js snkCrash, Greg 2026-12-04): you died in the corp and came to
+  // on its bottom floor. No payload anywhere; up to F1 and out your own door, the one way out (use: the FIRE EXIT and
+  // THE ROOF won't open). Out is the win (leave).
+  if (opts.crash) {
+    S.crash = true; for (const fl of floors) fl.payload = null;
+    S.fi = floors.length - 1; { const a = floors[S.fi].up || floors[S.fi].start; S.x = a.x; S.y = a.y; }
+    S.msg = 'SAFE MODE: you came to on F' + floors.length + '. up to F1, out your own door. nothing else opens.'; S.msgCol = C.danger;
+  }
   if (S.training) {   // (no loadout to pick: the gear and a passive come on the way. GHOST under the hood, not remembered as your pick)
     S.kit = 'NK1'; S.passives = []; setPassives(); S.gear = [];   // (round 2: nothing to start; a FLARE, a passive and DARTS come on the way)
     S.tut = { i: 0, said: false, done: new Set() }; S.cp = { fi: 0, x: S.x, y: S.y };
@@ -1523,6 +1531,7 @@ function use() {
   if (c === 'v') { S.inDuct = !S.inDuct; say(S.inDuct ? 'down into the duct. nothing sees you. 2 turns a step.' : 'up and out of the vent.', C.rare); tick(); look(); return draw(); }
   if (S.inDuct) { say('in a duct: climb out at a vent.', C.mid); return draw(); }
   // THE ROOF: up from F1's roof stairs; down from the roof's hut, back to them. The pad: call the hover, then board it.
+  if (S.crash && ((c === '<' && !S.onRoof && S.fi === 0) || c === 'F')) return deny("SAFE MODE: it won't open. your own door, F1.");   // (SAFE MODE: only your own door)
   if (c === '<' && !S.onRoof && S.fi === 0) { S.onRoof = true; S.floorT = performance.now(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up and out: THE ROOF.', C.accent); tick(); look(); return draw(); }
   if (c === '>' && S.onRoof) { S.onRoof = false; S.floorT = performance.now(); const n = F(); S.x = n.roofAt.x; S.y = n.roofAt.y; say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'H' && S.onRoof) {
@@ -1645,10 +1654,11 @@ function leave(head, line) {
   if (S.bbs) { S.over = S.dropped ? (S.alerts ? { win: true, head: 'P A I D', lines: ['SYSOP: "...DIALUP."', 'paid in full. still banned.', 'DIALUP: "he plugged it in."'] }
     : { win: true, head: 'R E G I S T E R E D', lines: ['SYSOP: "who left this."', 'REGISTERED TO: ' + S.account, 'DIALUP: "...good."'] })
     : { win: false, head: 'O U T', lines: ['out, credstick still on you.', 'DIALUP: "...you didn\'t drop it?"'] }; return draw(); }
+  if (S.crash) { head = 'R E B O O T'; line = 'out your own door. you wake up.'; }   // (SAFE MODE: out is the win)
   const loot = crLeft();   // (your finds: yours now you're out)
   if (S.payN > 1) line = line.replace(/with it/, 'with both');
   S.lootCr = loot;   // (SNK.result cr: the host pays it)
-  S.over ={ win: S.have, out: true, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
+  S.over ={ win: S.have || !!S.crash, out: true, head, lines: [line, 'turns: ' + S.turn + '   seen: ' + S.alerts + '   INT: ' + S.int + '/' + S.intMax].concat(loot ? ['loot: ' + (S.loot || []).length + ' finds, ' + loot + ' CR'] : []) }; draw();
 }
 // the nearest you can see of a list, within range (rows count double, as the cones)
 const nearest = (list, range) => list.filter(o => S.vis[o.y][o.x] && Math.hypot(o.x - S.x, (o.y - S.y) * 2) <= range).sort((a, b) => Math.hypot(a.x - S.x, (a.y - S.y) * 2) - Math.hypot(b.x - S.x, (b.y - S.y) * 2))[0];
@@ -2726,7 +2736,7 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
+SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
 SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }

@@ -1,6 +1,6 @@
 // NeoN+1 engine/screen.js: The canvas, layout, and the game state (st).
 'use strict';
-NEON_FILES.push(['engine/screen.js', 'v16.63']);
+NEON_FILES.push(['engine/screen.js', 'v16.64']);
 
 // ---------------- Canvas & layout ----------------
 const cv = document.getElementById('screen');

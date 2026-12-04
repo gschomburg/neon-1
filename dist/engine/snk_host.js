@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.63']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.64']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -58,7 +58,7 @@ function snkPauseLines() {
   const lines = [], T = (text, col = C.text) => lines.push({ text, col }), B = (text, id, onTap) => lines.push({ text, id, onTap });
   const job = typeof SNK !== 'undefined' && SNK.job, r = typeof SNK !== 'undefined' && SNK.result ? SNK.result() : null;
   T('PAUSED', C.accent);
-  T(job === 'corp' ? 'SNEAKERNET: sneaking in' : job === 'bbs' ? 'SNEAKERNET: THE BBS' : job === 'ep1' ? 'SNEAKERNET: the training' : 'SNEAKERNET', C.text);
+  T(job === 'corp' ? 'SNEAKERNET: sneaking in' : job === 'crash' ? 'SNEAKERNET: SAFE MODE' : job === 'bbs' ? 'SNEAKERNET: THE BBS' : job === 'ep1' ? 'SNEAKERNET: the training' : 'SNEAKERNET', C.text);
   T(r && r.seed && !r.training && !r.bbs ? `seed ${r.seed}` : '', C.mid);
   T('');
   lines.push({ box: true, text: 'R E S U M E', id: 'resume', onTap: togglePause, minW: 22 });
@@ -69,7 +69,7 @@ function snkPauseLines() {
   audioLines(ln => lines.push(ln), 'p_');
   T('');
   B(st.abandonArmed ? '[ TAP AGAIN TO LEAVE ]' : '[ LEAVE SNEAKERNET ]', 'abandon', snkLeave);
-  T(!st.abandonArmed ? (job === 'corp' ? 'leave now: you breach the corp instead.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? (snkPractice ? 'leave now: back to HOW TO PLAY.' : 'leave now: dial in again from THE BOARD.') : 'back to NEON.')
+  T(!st.abandonArmed ? (job === 'corp' ? (st.corp && st.corp.held ? 'leave now: back to the layer.' : 'leave now: you breach the corp instead.') : job === 'crash' ? 'leave now: you die.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? (snkPractice ? 'leave now: back to HOW TO PLAY.' : 'leave now: dial in again from THE BOARD.') : 'back to NEON.')
     : 'gone. nothing you carried comes out.', st.abandonArmed ? C.danger : C.dim);
   return lines;
 }

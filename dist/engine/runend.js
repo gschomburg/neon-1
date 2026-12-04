@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.63']);
+NEON_FILES.push(['engine/runend.js', 'v16.64']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -26,6 +26,7 @@ async function die() {
     showBoard('play');
   }
   if (oneUpReady(run0) && await askOneUp()) { st.dieRun = null; return useOneUp(run0); }   // the 1UP: back to the start of this corp
+  if (snkCrashOk(run0)) { st.dieRun = null; return snkCrash(); }   // SAFE MODE (a chip): one last sneak, out by your own door (engine/snk_nodes.js)
   const rk = run0 ? deckRootkit(run0) : 0;
   if (rk) {   // ROOTKIT (a chip): THE SHELL's charges burn, and you live (engine/deck.js)
     st.dieRun = null;

@@ -1,6 +1,6 @@
 // NeoN+1 data/mods.js: Rarity tiers, items and mods: names, icons, tips, descriptions, prices. (Their effects are in engine/.)
 'use strict';
-NEON_FILES.push(['data/mods.js', 'v16.63']);
+NEON_FILES.push(['data/mods.js', 'v16.64']);
 
 // The ladder (the user, 2026-10-25): scrap (white) > common (green) > rare (blue) > epic (purple) > legendary (orange)
 // > exotic (gold). Legendary is as high as an upgrade goes; corp (boss) mods are legendary and never upgrade. Exotics
@@ -257,6 +257,10 @@ const ITEMS = {
     codex: 'fake it till you make it. tap it, then one of your mods: it goes up one rarity step for the rest of the run, as if you found it again. mods that can\'t go higher (corp mods, exotics, maxed ones) don\'t take it.' },
   nuke:   { key: 'nuke',   name: 'NUKE',   price: 200, rarity: 'exotic', find: true, where: '$ nodes, caches. never in a market.', desc: 'in a corp: it\'s gone. it counts as beaten and the layers left pay half. not on a sector boss.', tip: 'breach the corp now.',
     codex: 'the big one. in a corp, it ends it: the corp counts as beaten, the layers you didn\'t play pay half, and the boss still gives up its reward. sector bosses are too big to nuke. never sold: you find it, or you don\'t.' },
+  // CROWBAR (SNEAKERNET's, Greg 2026-12-04): a mini SKELETON KEY. snk: hidden till SNEAKERNET is open (engine/hackers.js
+  // gearAllowed). Its use: engine/active.js GEAR_OK, engine/snk_nodes.js snkInside.
+  crowbar: { key: 'crowbar', name: 'CROWBAR', price: 70, rarity: 'epic', snk: true, desc: 'in a layer: pry your own way in. sneak from here down to the boss; out with the payload, the corp is beaten.', tip: 'sneak from this layer.',
+    codex: "in a corp, pry a door open and go in by SNEAKERNET: its building has a floor for each layer left, the boss's too (2 to 4). out with the payload and the corp counts as beaten. out without it, you're back on this layer. caught: back on it, with more ICE in every layer left. not on a boss layer or a sector boss." },
   // REPEAT (SIMON's boss gear, corps/simon.js): a short pattern, the last flash is the real node. Effect: engine/active.js BOSS_GEAR.
   repeat: { key: 'repeat', name: 'REPEAT', price: 50, rarity: 'legendary', corp: 'simon',
     desc: 'in a layer: 4 nodes flash one by one, each with a tone. the last one is the real node.', tip: 'the last flash is real.',
@@ -430,6 +434,12 @@ const MODS = {
   ramdoubler:  { name: 'RAM DOUBLER',    short: 'RAM', kind: 'exotic', rarity: 'exotic', slot: 'slots', locked: true, icon: '#=#-', anim: 'exotic', price: 140,
     tip: 'no gear. twice the mod slots.', desc: 'get your memory chromed up: replace your gear slots with mods (12 mod slots). the gear you hold is sold for half. locked in.',
     codex: 'the memory doubler: your head gets chromed up for twice the mods. your gear slots are replaced with mods: 12 mod slots, the second six where your gear was. the gear you hold is sold for half its price, any gear you would find becomes credits instead, and the market stops selling gear. locked in for the run.' },
+  // SKELETON KEY (SNEAKERNET's, Greg 2026-12-04; was BACKDOOR: there's a back door in the game already). snk: hidden till
+  // SNEAKERNET is open (engine/mods.js modsOfKind). One layer of every corp has a hidden door [▼] (engine/run.js
+  // enterLayer); tap it: SNEAKERNET from there down to the boss (engine/snk_nodes.js snkInside).
+  skelkey:       { name: 'SKELETON KEY',   short: 'SKL', kind: 'exotic', rarity: 'exotic', slot: 'door', snk: true, icon: 'o=-,', anim: 'exotic', price: 130,
+    tip: 'every corp has a door [▼].', desc: 'one layer of every corp hides a door [▼]. tap it: sneak from there down to the boss. out with the payload: the corp is beaten.',
+    codex: "every corp you go into has a door, on one layer before the boss: a [▼] in place of an ICE node. tap it and you go in by SNEAKERNET: a floor for each layer left, the boss's too (2 to 4). out with the payload and the corp counts as beaten. out without it, you're back on that layer. caught: back on it, with more ICE in every layer left. not on sector bosses." },
   // BLEACH: CERBERUS's (the H3AV3N seed's sector 1 boss). quest: only CERBERUS gives it (not in the boss reward pools).
   // Against the M0LD: in a M0LD corp the mold hides less; your scrapes break more of it (CERBERUS, the G0D fight).
   bleach:        { name: 'BLEACH',         short: 'BLC', kind: 'corp', corp: 'cerberus', rarity: 'legendary', quest: true, icon: '%:. ', anim: 'wave',

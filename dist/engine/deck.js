@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.63']);
+NEON_FILES.push(['engine/deck.js', 'v16.64']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -17,6 +17,8 @@ const deckGroupCol = g => g === 'glyph' ? C[DECK_GROUPS[g][1]] || C.text : deckT
 const deckIsRipped = k => DECK_RIPPED.includes(k);
 for (const k of DECK_RIPPED) { DECK_CHIPS[k][4] = 'RIPPED: from a rival. ' + DECK_CHIPS[k][4]; DECK_CHIPS[k][6] = 'RIPPED. ' + DECK_CHIPS[k][6]; }
 const deckBeta = k => !!DECK_BETA[k];
+// SNEAKERNET's chips (data/chips.js snk: SAFE MODE, HARDLINE): hidden till it's open, as if they weren't there
+const deckHidden = k => DECK_SNK.includes(k) && !save.snkOpen;
 // Power (docs/DECK.md "Power", first pass for playtesting): the cell powers mk II and mk III, one cell per stage of the
 // ladder (6 / 9 / 11 / 14); the FUSE powers mk IV on its own (DECK_FUSE_PWR). Every number fits one hex character:
 // the borders show them that way (+-2-+, the PSU +5/E+). OVERCLOCK (a BYTE code) runs the cell at F.
@@ -197,7 +199,7 @@ const deckDrops = () => !!save.deck && !!st.run && !st.run.tutorial && !st.mp;
 const deckRarer = (a, b) => RARITY_ORDER.indexOf(DECK_CHIPS[b][2]) > RARITY_ORDER.indexOf(DECK_CHIPS[a][2]) ? b : a;
 const deckLucky = (r, roll) => { const k = roll(), up = rarityUp(); return up && r() < up ? deckRarer(k, roll()) : k; };
 function deckRollChip(r) {
-  const pool = Object.keys(DECK_CHIPS).filter(k => !DECK_NO_DROP.includes(k) && !deckBeta(k) && !deckIsRipped(k) && DECK_CHIPS[k][1] !== 'boss');   // (BOSS chips come from their bosses and quests: OMNI'S EYE dropped from caches, audit 2026-11-23)
+  const pool = Object.keys(DECK_CHIPS).filter(k => !DECK_NO_DROP.includes(k) && !deckBeta(k) && !deckHidden(k) && !deckIsRipped(k) && DECK_CHIPS[k][1] !== 'boss');   // (BOSS chips come from their bosses and quests: OMNI'S EYE dropped from caches, audit 2026-11-23)
   return deckLucky(r, () => pickWeighted(pool, k => DECK_DROP_WEIGHT[DECK_CHIPS[k][2]] || 0, r));
 }
 // a RIPPED one (rivals, THE FENCE): by rarity, the same weights. from: the rival it came off; HCF drops its own CORE
@@ -796,7 +798,7 @@ function deckSelfDestruct(run) {
 }
 // give.chip (SUDO, GC4; Greg 2026-11-22): name a chip you've shredded at a WORKBENCH and it's on your belt (cash out to
 // keep it). Not a BOSS chip, not one THE BOARD or the deck gives (DECK_NO_DROP), not BETA. Charges by its rarity, like give.mod.
-const deckGiveChipOk = k => !!DECK_CHIPS[k] && DECK_CHIPS[k][1] !== 'boss' && !DECK_NO_DROP.includes(k) && !deckBeta(k) && (save.shredded || {})[deckChipItem(k)] != null;
+const deckGiveChipOk = k => !!DECK_CHIPS[k] && DECK_CHIPS[k][1] !== 'boss' && !DECK_NO_DROP.includes(k) && !deckBeta(k) && !deckHidden(k) && (save.shredded || {})[deckChipItem(k)] != null;
 const deckGiveChipList = () => Object.keys(DECK_CHIPS).filter(deckGiveChipOk).sort().map(k => ({ v: k, hint: DECK_CHIPS[k][0] + ' · ' + DECK_CHIPS[k][2] }));
 const deckGiveChipCost = k => DECK_GIVE_COST[DECK_CHIPS[k][2]] || 1;
 function deckGiveChip(a) {

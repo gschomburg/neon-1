@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.63']);
+NEON_FILES.push(['engine/active.js', 'v16.64']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {
@@ -651,7 +651,7 @@ function toggleArm(key) {
 }
 // A gear's chip glows on the belt while it's on (ENCORE) or armed.
 const gearOn = key => key === 'encore' ? !!st.run.encore : key === 'g0dexe' ? g0dxOn() : ARMS[key] ? ARMS[key].on() && holds(key) : false;
-const ENCORE_NO = new Set(['leash', 'bone', 'muzzle', 'honey', 'exorcist', 'egg', 'encore', 'ping', 'route', 'warp', 'tunnel', 'mesh', 'skip', 'worm', 'nuke', 'swap', 'stim', 'fake', 'allin', 'tithe', 'blast', 'rollup', 'split', 'freeze', 'slomo', 'anchor', 'pass']);
+const ENCORE_NO = new Set(['crowbar', 'leash', 'bone', 'muzzle', 'honey', 'exorcist', 'egg', 'encore', 'ping', 'route', 'warp', 'tunnel', 'mesh', 'skip', 'worm', 'nuke', 'swap', 'stim', 'fake', 'allin', 'tithe', 'blast', 'rollup', 'split', 'freeze', 'slomo', 'anchor', 'pass']);
 const encoreOk = key => !ENCORE_NO.has(key) && !key.startsWith('call');
 async function encoreAgain(key, tier, first) {
   const lv = st.lv;
@@ -701,6 +701,7 @@ function whyNotItem(stack) {
   if (key === 'nuke' && st.run.tutorial) return 'not in the training.';
   if (st.busy) return 'wait a moment.';
   if (key === 'magnet') return 'no $ node to pull.';
+  if (key === 'crowbar') return !st.corp || !st.lv ? 'in a corp, on a layer.' : st.corp.node.type === 'final' ? 'a sector boss: no door to pry.' : st.corp.hasBoss && snkLeft(st.corp) < 2 ? 'the boss layer: no floors left to sneak.' : 'no way in by SNEAKERNET here.';
   if (key === 'stim') return st.run.stim ? 'already stimmed.' : bloodMoney() ? 'blood money: nothing to stim.' : 'nothing to stim.';
   if (key === 'egg') return 'already hatched one.';
   if (key === 'exorcist') return 'no rival here to kick out.';
@@ -827,6 +828,7 @@ const GEAR = {
   magnet: { ok: c => c.layerGear && c.closed.some(t => t.loaded), use(tier, lv) { magnetPull(lv, tier >= 1); } },
   zeroday: { ok: c => c.layerGear && st.lv.tiles[st.lv.safe].state === 'closed' && (st.corp.zd || 0) < ZD_ALL, use(tier, lv) { zeroDay(lv, tier); } },
   stim: { ok: c => c.layerGear && !c.run.stim && !bloodMoney(), use() { stimUp(); } },
+  crowbar: { ok: c => c.layerGear && snkInsideOk(), use() { return snkInside('crowbar'); } },   // CROWBAR: in by SNEAKERNET from this layer (engine/snk_nodes.js)
   // rival gear: a rival here
   leash: { ok: c => !!c.inLayer && !!st.corp && hkRivals().length > 0, use() { hkLeash(); } },
   muzzle: { ok: c => !!c.inLayer && !!st.corp && hkRivals().length > 0, use() { hkMuzzle(); } },

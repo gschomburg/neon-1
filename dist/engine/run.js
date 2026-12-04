@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.63']);
+NEON_FILES.push(['engine/run.js', 'v16.64']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -234,6 +234,7 @@ async function startCorp(node, startIdx = 0, restore = null) {
     st.corp.luckyIdx = Math.floor(rngFor(st.run.seed, 'lucky', node.id)() * counts.length);
     st.corp.jackIdx = Math.floor(rngFor(st.run.seed, 'jack', node.id)() * counts.length);
     st.corp.petIdx = Math.floor(rngFor(st.run.seed, 'pet', node.id)() * counts.length);
+    st.corp.skelIdx = skelIdxFor(st.corp, st.run);   // SKELETON KEY: the layer its door is on (engine/snk_nodes.js)
     if (!restore && def.onEnter) def.onEnter(st.corp);
   }
   // Corps use their own colors; the public net uses the player's.
@@ -324,6 +325,12 @@ async function enterLayer() {
   const spec = layerSpec(c, run, c.idx, c.prevSafe), n = spec.n, boss = spec.boss;
   const lv = genLayer(spec);
   deckLayer(lv, c);   // RED EYE (a chip: engine/deck.js)
+  // SKELETON KEY (an exotic): its door [▼], in place of one ICE, on c.skelIdx's layer; a tap on it sneaks in from here
+  // (engine/snk_nodes.js snkInside). Before the rest, so the ICE lockers below leave it be (t.skel).
+  if (has('skelkey') && c.idx === c.skelIdx && !c.skelUsed && n > 1 && snkCorpInOk(c)) {   // (where SNEAKERNET can go: engine/snk_nodes.js)
+    const ice = lv.tiles.filter(t => !t.safe && !t.loaded);
+    if (ice.length) { const t = pickR(ice, rngFor(run.seed, 'skeldoor', c.node.id, c.idx)); t.skel = true; t.glyph = SKEL_GLYPH; }
+  }
   lv.after = c.prevSafe;       // last layer's real node, for AFTERIMAGE
   if (c.mod === 'branded' && n > 2) {   // BRANDED: about a third of the ICE wear the sigil
     const ice = shuffle(lv.tiles.filter(t => !t.safe && !t.loaded), rngFor(run.seed, 'brand', c.node.id, c.idx));
@@ -526,6 +533,10 @@ function makeTimer() {
 // Lock a trap tile without damage (sniffer, purge).
 // source: what locked it (purge, burner, sniffer, corners, sigscan, echo, overclock).
 function lockTile(t, col, source = 'purge') {
+  if (t.skel) {   // SKELETON KEY's door isn't ICE to lock: another ICE takes it (none: nothing locks)
+    const o = st.lv.tiles.find(x => x !== t && x.state === 'closed' && !isReal(x) && !x.skel && !x.loaded) || st.lv.tiles.find(x => x !== t && x.state === 'closed' && !isReal(x) && !x.skel);
+    if (!o) return; t = o;
+  }
   const i = st.lv.tiles.indexOf(t);
   const { x, y } = tileCenter(t);
   explode(snapshot(c => c.own === 't' + i), x, y, { col, power: 0.6 });
@@ -676,6 +687,7 @@ async function pick(i) {
   const t = st.lv.tiles[i];
   if (!t || t.state !== 'closed') return;
   if (hkDenied(t)) return;   // SYSOP: ACCESS DENIED
+  if (t.skel) { st.sel = -1; modFired('skelkey'); Sound.ui(); return snkInside('key'); }   // SKELETON KEY's door: in by SNEAKERNET (engine/snk_nodes.js)
   // ZOMBIE: weak taps. A node takes tapsToBreak() taps; the ones before the last only crack it
   // (the same for ICE and the real node: a crack never tells you which it is).
   if (zombie() && st.corp && st.corp.hasBoss && !st.corp.def.pattern && !st.corp.def.doors) {   // (SIMON, MONTY: a tap is a step or a pick, not a crack)

@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.63']);
+NEON_FILES.push(['data/chips.js', 'v16.64']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -171,6 +171,10 @@ const DECK_CHIPS = {
   SY4: ["SYSOP'S KEY", 'boot', 'legendary', 3, "the first layer of every corp: the real node is marked.", ['#*#', 'SYS'], 'first layers: real node marked.', { tags: ['you'], ripped: 6 }],
   // (Greg, meat notes 2026-11-22; built 2026-11-23. Here at the end: a new chip goes last, so the seeded chip rolls stay put)
   MS7: ['MEAT SHIELD', 'bios', 'rare', 2, 'the crew you call into a corp take your ICE hits first, the one with the most bars. never b0y, and not in H3AV3N.', ['[#]', 'MTS'], 'crew take your hits.', { tags: ['you'] }],   // (engine/hackers.js hkMeatHit)
+  // SNEAKERNET's (Greg, 2026-12-04; docs/notes/2026-12-04-sneakernet-items.md). snk: hidden till SNEAKERNET is open
+  // (save.snkOpen): they don't drop, sell, build or show in the codex before it. Hooks: engine/snk_nodes.js.
+  SM0: ['SAFE MODE', 'crash', 'epic', 2, "die in a corp: one last sneak, up from its bottom floor. only your own door is out. make it: the corp's beaten, full INT. caught: dead. once a sector.", ['[v]', 'SFM'], 'die: one last sneak, out.', { tags: ['you'], snk: 1 }],
+  HL1: ['HARDLINE', 'heat', 'epic', 0, 'you sneak in with no stand-in: a sneak pays twice the CR and REP, but caught is a real death.', ['-|-', 'HLN'], 'sneaks pay x2. caught: dead.', { tags: ['rules', 'you'], snk: 1 }],
 };
 
 // The tables the engine reads, built from the entries
@@ -179,4 +183,5 @@ const chipList = f => Object.keys(DECK_CHIPS).filter(k => DECK_CHIPS[k][7] && DE
 const DECK_CHIP_TAGS = chipFx('tags'), DECK_INT = chipFx('int'), DECK_CELL = chipFx('cell'), DECK_CHARGES = chipFx('charges');
 const DECK_HEAT_REP = chipFx('rep'), DECK_FAVOR = chipFx('favor'), DECK_BETA = chipFx('beta');
 const DECK_KITS = chipList('kit'), DECK_NO_DROP = chipList('noDrop');
+const DECK_SNK = chipList('snk');   // (SNEAKERNET's: hidden till it's open, engine/deck.js deckHidden)
 const DECK_RIPPED = chipList('ripped').sort((a, b) => DECK_CHIPS[a][7].ripped - DECK_CHIPS[b][7].ripped);
