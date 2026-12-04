@@ -45,6 +45,37 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
     check(early.filter(m => m[1] === 'wall').length === 2 && early.some(m => m[3] === '━'), 'DRILL: the beam reaches out a cell at a time, the wall ahead of it');
     check(late.some(m => Dr.blocks.includes(m[3])) && late.some(m => m[3] === Dr.bit), 'DRILL: then it blows out, blocks and bits');
     check(!FX.drill(Dr.step * 4 + Dr.blow + 1, 4, true, () => {}, () => {}), 'DRILL: over after its time'); }
+  check(FX.heartbeat(0) && !FX.heartbeat(150) && FX.heartbeat(FX_LOOKS.heartbeat.gap + 10), 'HEARTBEAT: two quick blinks');
+  // your @'s statuses (batch 8a, Greg 2026-12-04): each on its own channel, so they stack
+  { let S, f, T, ST = FX_LOOKS.status, plant = null, half = null, open = null;
+    for (let s = 0; s < 12 && !(plant && half && open); s++) { snkOpen('MESEED' + s); await sleep(300); D().pickLoadout(); await sleep(100);
+      S = D().S; f = S.floors[S.fi]; T = (x, y) => (f.t[y] || [])[x]; plant = half = open = null;
+      for (let y = 1; y < f.t.length - 1; y++) for (let x = 1; x < f.t[0].length - 1; x++) {
+        const near = [-1, 0, 1].some(j => [-1, 0, 1].some(i => (i || j) && 'd=j'.includes(T(x + i, y + j) || ' ')));
+        if (!plant && T(x, y) === 'g') plant = [x, y];
+        if (!half && T(x, y) === '.' && near) half = [x, y];
+        if (!open && T(x, y) === '.' && !near) open = [x, y]; }
+      if (!(plant && half && open)) SNK.stop(); }
+    const at = ([x, y]) => { S.x = x; S.y = y; S.inDuct = false; };
+    S.uniform = 0; S.cloak = 0; S.int = S.intMax;
+    if (plant) { at(plant); check(D().meLook(0).lit === ST.full && D().meLook(0).me === '@', 'full cover: the @ dim'); } else check(false, 'a seed with a plant');
+    if (half) { at(half); const m = D().meLook(0); check(m.cov === 'half' && m.lit === ST.half, 'half cover: a little dim'); } else check(false, 'a cell by a desk or a bench');
+    if (plant) { at(plant); S.uniform = 9; const m = D().meLook(0); check(m.me === 'P' && m.lit === ST.full, 'UNIFORM in full cover: a P, and still dim (they stack)'); }
+    S.uniform = 2; check(D().meLook(0).me === 'P' && D().meLook(ST.flip).me === '@', 'UNIFORM running out: it flips between P and @');
+    S.uniform = 0; S.cloak = 3; if (open) at(open); { const a = D().meLook(0).lit, b = D().meLook(FX_LOOKS.breathe.period / 4).lit; check(a < 1 && b < 1 && a !== b, 'CLOAK: dim, pulsing'); }
+    S.cloak = 0; S.int = 1; check(D().meLook(0).beat && !D().meLook(150).beat, 'at 1 INT: the heartbeat');
+    S.int = S.intMax;
+    // patrols' states (batch 8b): in their own cell, swapping on time
+    { const p0 = f.pats.find(p => !p.dead && !p.guard && !p.sysop), P = FX_LOOKS.patrols, U = (o, t) => D().unitLook(Object.assign({}, p0, { chase: 0, stun: 0, ko: 0, blind: 0, tagged: false, sawT: null }, o), t);
+      if (!p0) check(false, 'a patrol'); else {
+        const g0 = U({}, 0).ch;
+        check(!U({}, 0).bg && U({}, P.swap).ch === g0, 'patrolling: plain, no swap');
+        check(U({ chase: 5, sawT: S.turn }, 0).chasing && U({ chase: 5, sawT: S.turn }, P.swap).ch === g0, 'chasing (it saw you this turn): a wash, its letter');
+        const s0 = U({ chase: 5, sawT: S.turn - 2 }, 0), s1 = U({ chase: 5, sawT: S.turn - 2 }, P.swap);
+        check(s0.searching && s0.ch === g0 && s1.ch === '?' && s1.bg, 'searching: its letter swaps with a ?, on a wash');
+        check(U({ stun: 2 }, 0).ch === g0 && U({ stun: 2 }, P.swap).ch === '*', 'stunned: its letter swaps with a *');
+        check(U({ ko: 3 }, 0).ch === 'z' && U({ dead: true }, 0).ch === 'x', 'asleep z, out x'); } }
+    SNK.stop(); await sleep(100); }
   // in a run: a DRILL and a sleeper draw with no errors
   { let spot = null;
     for (let s = 0; s < 20 && !spot; s++) { snkOpen('LABDRILL' + s); await sleep(250); D().pickLoadout(); await sleep(100);

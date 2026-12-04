@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.67']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.68']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -988,6 +988,39 @@ function callHover(f) {
 // THE COVER LINE (Greg, 2026-11-25): stepping into cover says so on the message line ("desks: half cover."), once (not every step along a
 // row of desks). FULL: in a plant (`hide`, inCone: hidden unless right by you). HALF: next to low cover (`low`,
 // losLow: it hides you only from a watcher on its far side). Both rules live in inCone / losLow; this only names them.
+// the cover you're in: 'full' (on a plant, in a box...), 'half' (low cover next to you), or null. The same rules as
+// coverNote below (your @'s brightness shows it: drawFrame)
+function coverOf(f) {
+  if (S.inDuct) return null;
+  if (T[at(f, S.x, S.y)].hide) return 'full';
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const d = at(f, S.x + i, S.y + j); if ((i || j) && T[d] && T[d].low) return 'half'; }
+  return null;
+}
+// A unit's look now (drawFrame), its state in its own cell (Greg, 2026-12-04: no marks outside it; on time, not turns:
+// data/fx.js patrols). Out: x; asleep: z. Stunned: its letter swaps with a *. Chasing (it saw you this turn): a
+// danger wash. Searching (going to where it last saw or heard something): its letter swaps with a ?, on the search
+// color's wash. Blind: rare blue. TAGGED: a blue wash.
+function unitLook(p, now) {
+  const P = GAME.FX.look('patrols'), alt = Math.floor(now / P.swap) % 2 === 1, g0 = unitGlyph(p);
+  if (p.dead) return { ch: 'x', col: C.dim, bg: null };
+  if (p.ko > 0) return { ch: 'z', col: C.dim, bg: null };
+  const chasing = p.chase > 0 && p.sawT === S.turn, searching = p.chase > 0 && !chasing;
+  const ch = p.stun ? (alt ? '*' : g0) : searching && alt ? '?' : g0;
+  const col = p.blind > 0 ? C.rare : p.stun ? C.mid : searching && ch === '?' ? C[P.search] || P.search : C.danger;
+  const bg = chasing ? rgba(C.danger, 0.25) : searching ? rgba(C[P.search] || P.search, 0.2) : p.tagged ? rgba(C.rare, 0.25) : null;
+  return { ch, col, bg, chasing, searching };
+}
+// your @'s look now (drawFrame): its chip color, brightness (0-1), glyph and heartbeat
+function meLook(f, now, red = false) {
+  const ST = GAME.FX.look('status'), hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait), cov = coverOf(f);
+  const chip = red ? C.danger : at(f, S.x, S.y) === 'X' && !S.inDuct ? C.money : S.inDuct ? C.rare : S.uniform > 0 ? C.money : C.accent;
+  let lit = 1;
+  if (cov === 'half') lit = Math.min(lit, ST.half);
+  if (cov === 'full') lit = Math.min(lit, ST.full);
+  if (hid) lit = Math.min(lit, ST.cloak + ST.pulse * GAME.FX.breathe(now));
+  const me = S.uniform > 0 && !S.inDuct && !(S.uniform <= ST.flipTurns && Math.floor(now / ST.flip) % 2) ? 'P' : '@';
+  return { chip, lit, me, cov, beat: S.int <= 1 && !red && GAME.FX.heartbeat(now) };
+}
 function coverNote(f, quiet) {
   let note = null, key = null;
   const c = at(f, S.x, S.y);
@@ -1489,7 +1522,8 @@ function tick() {
       // (in a UNIFORM a patrol walks past you: only right next to you does it look twice)
       const sees = !S.inDuct && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, seenRange(PAT_RANGE), S.x, S.y) && !(S.uniform > 0 && Math.abs(p.x - S.x) + Math.abs(p.y - S.y) > 1) && spotted(f, p, 'pat');
       if (sees && p.sysop) { banned('SYSOP saw you.'); return; }   // (THE BBS: no ALERT meter for him)
-      if (sees) { const fresh = !p.chase; p.chase = 8; S.quiet = 0; p.lx = S.x; p.ly = S.y; if (fresh) heatUp(f, 'a PATROL saw you. it\'s coming.'); }
+      // (p.sawT: the turn it last saw you; this turn, it's chasing: drawFrame unitLook)
+      if (sees) { const fresh = !p.chase; p.chase = 8; p.sawT = S.turn; S.quiet = 0; p.lx = S.x; p.ly = S.y; if (fresh) heatUp(f, 'a PATROL saw you. it\'s coming.'); }
       if (rests && !(p.chase > 0)) break;   // (a resting beat: it looked, it stays put)
       if (p.chase > 0) {
         p.chase--;
@@ -2108,7 +2142,7 @@ function drawFrame() {
     if (p.zAt && !S.vis[p.zAt[1]][p.zAt[0]]) piece(p.zAt[0], p.zAt[1], 'z', C.dim);
   }
   // patrols P, guards G: a z knocked out (Greg, 2026-11-25: a dim P read as awake), mid stunned (LOCKDOWN too), rare blind
-  for (const p of f.pats) if (S.vis[p.y][p.x]) piece(p.x, p.y, p.dead ? 'x' : p.ko > 0 ? 'z' : unitGlyph(p), p.dead || p.ko > 0 ? C.dim : p.blind > 0 ? C.rare : p.stun ? C.mid : C.danger, p.chase && !(p.ko > 0) ? rgba(C.danger, 0.25) : p.tagged && !p.dead ? rgba(C.rare, 0.25) : null);   // (TAGGED: a blue wash)
+  for (const p of f.pats) if (S.vis[p.y][p.x]) { const u = unitLook(p, now); piece(p.x, p.y, u.ch, u.col, u.bg); }
   // the TURN WARNING (Greg, 2026-11-24): a ? over a patrol the turn before it turns round at the end of its round
   for (const p of f.pats) if (S.vis[p.y][p.x] && !p.dead && !(p.ko > 0) && !p.stun && !(p.blind > 0) && !p.chase && !(p.back && p.back.length > 1) && !p.loop && (p.i + p.d >= p.path.length || p.i + p.d < 0)
     && (S.alarm > 0 || S.have || (p.beat + 1) % PAT_PACE === 0))   // (it steps next turn: PAT_PACE, in the tick)
@@ -2118,9 +2152,14 @@ function drawFrame() {
   // the rare blue, in a UNIFORM gold, hit: red), so it reads in every palette, light ones too.
   const sk = S.slide ? Math.min(1, (now - S.slide.t) / STEP_MS) : 1, se = 1 - (1 - sk) * (1 - sk);
   const ax = sk < 1 ? S.slide.x + (S.x - S.slide.x) * se : S.x, ay = sk < 1 ? S.slide.y + (S.y - S.slide.y) * se : S.y;
-  // (unseen: a CLOAK or a FADE, or STILL in the dark: the @ goes grey, an outline of you)
-  const hid = unseen() || (pass('NPI') && (S.still || 0) >= pass('NPI').wait);
-  put(ax, MAP_Y + ay, '@', hid ? C.mid : C.bg, false, red ? C.danger : at(f, S.x, S.y) === 'X' && !S.inDuct ? C.money : hid ? rgba(C.mid, 0.25) : S.inDuct ? C.rare : S.uniform > 0 ? C.money : C.accent);
+  // YOUR @'S STATUSES (Greg, 2026-12-04): each on a channel of its own, so any of them can be on at once (data/fx.js
+  // status). The chip's color: hit red, in a box gold, in a duct blue, in a UNIFORM gold, else accent. Its brightness:
+  // cover (full, half), unseen (a CLOAK, a FADE, STILL in the dark: dim, pulsing). The glyph: a P in a UNIFORM,
+  // flipping with the @ as it runs out. Its size: at 1 INT, the HUD's HEARTBEAT.
+  const ST = GAME.FX.look('status'), { chip, lit, me, beat } = meLook(f, now, red);
+  const ink = lit >= 1 ? (beat ? C.bright : C.bg) : rgba(chip, Math.min(1, lit + 0.4)), bg = lit >= 1 ? chip : rgba(chip, lit * 0.45);
+  if (!beat) put(ax, MAP_Y + ay, me, ink, false, bg);
+  else { put(ax, MAP_Y + ay, ' ', C.bg, false, bg); putSmall(ax, MAP_Y + ay, me, lit >= 1 ? ink : chip, ST.beat, 1); }
   // OUT COLD: little z's drifting up off a sleeper you can see (the game's ZZZ, engine/fx.js zzz; Greg, 2026-11-25)
   f.pats.forEach((p, i) => { if (!p.dead && p.ko > 0 && S.vis[p.y][p.x]) GAME.FX.zzz(now, i + 1, (dx, dy, ch, ink, sc, a) => putSmall(p.x + dx, MAP_Y + p.y + dy, ch, ink, sc, a), n => C[n] || n); });
   // the DRILL at work (the game's DRILL, engine/fx.js drill): the beam out along the cut, then it blows out
@@ -2810,5 +2849,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { meLook: now => meLook(F(), now), unitLook, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };

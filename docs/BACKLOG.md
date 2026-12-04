@@ -30,7 +30,25 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
    batch 10, the pet button. Greg: "4 at a time might be a bit much".)
 8. [~] **SNEAKERNET juice** (its effects pass, step 2; the effects go in engine/fx.js). Done 2026-12-04 (v16.67): the
    z's drifting up, ECHO's sweep, the DRILL's beam and blowout, LOADING's churn, and THE LINE WIPE in and out of a
-   sneak. Greg: have a look, tune them on the FX tab (ZZZ, ECHO SCAN, DRILL, SWEEP, LINE WIPE). Left: the CAM sweep, smoke, HOLO flicker, the CAM's
+   sneak. Greg: have a look, tune them on the FX tab (ZZZ, ECHO SCAN, DRILL, SWEEP, LINE WIPE).
+   **Its next batches (Greg, 2026-12-04).** Rules for all of them: marks stay in their own cell (no characters outside
+   it); a blink or swap runs on time (about a second), not on turns; colors come from the palette (danger, not red).
+   - [x] **8a. Your @'s statuses.** Done 2026-12-04 (v16.68). Each status owns one channel, so any of them can be on at once without fighting:
+     the glyph (UNIFORM: you're a P; the last 2 or 3 turns it flips between P and @), the brightness (full cover:
+     dim; half cover: a little dim; CLOAK: dim, with a slow pulse), the scale (low INT: a scale pulse and a little
+     blinking, as the game's INT bar does). Other statuses later take a free channel too.
+   - [x] **8b. Patrols' states,** done 2026-12-04 (v16.68), in their own cell: patrolling plain; searching (going to where it last heard or saw
+     you): its P swaps with a ? about once a second, or a bg color; chasing: its own bg. Stunned: its P swaps with a *.
+   - [ ] **8c. The ALARM** going off (the palette's danger color); **EMP** (a ring like BOOM; CAMs and beams in it
+     glitch out, then come back with a DECRYPT); **NOISE** where it lands; **HOLO**'s decoy flickering; **SNARE /
+     PRESSURE TILE** going off: a small quick BOOM, one cell round.
+   - [ ] **8d. GRAPPLE:** the line goes out (one stroke, or a staircase along the cells' edges), then you slide there,
+     easing in and out, as a step slides.
+   - [ ] **8e. Used and unused, one look everywhere:** terminals, re-ups, loot, stations (and the skill nodes' style),
+     told apart by color, a used one fading rather than cutting; a CAPTCHA's ? glitches and decrypts into a / when
+     solved. **FLARE's edge**: if it gets one, make it a shared effect for lit areas' edges.
+   - Not wanted: the payload and ADRENAL marks (Greg).
+   Left from before: the CAM sweep, smoke, HOLO flicker, the CAM's
    "!" popping, a DART / TASER streak, the belts and crates moving, the PRESS thumping (docs/SNEAKERNET.md "Juice").
    And a briefing for a first sneak without the training, and HONEYPOT going off with a jump scare when you use it or
    step on it (docs/SNEAKERNET.md).

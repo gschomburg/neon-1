@@ -4,7 +4,7 @@
 // multiplier, 3 characters each, taking turns. Row 3: where you are, and CR.
 // Decided (Greg, 2026-11-12): the plan is in docs/BACKLOG.md ("The INT row").
 'use strict';
-NEON_FILES.push(['engine/hud.js', 'v16.67']);
+NEON_FILES.push(['engine/hud.js', 'v16.68']);
 
 // ---------- FIREWALL ----------
 // FW counts in hex and stops at F (Greg, 2026-11-12), like the belt's counts (engine/panels.js beltLabel).
@@ -76,7 +76,7 @@ function hudLife(ctx, run, now) {
   const shownN = bar ? cur : num;
   const base = fsBlink ? C.bright : shownN <= (bar ? 1 : HP_LOW_NUM) ? C.danger : C.accent;
   // at 1 left it beats like a heart (two quick blinks)
-  const beat = shownN === 1 && !fsBlink && (now % 1400 < 90 || (now % 1400 > 200 && now % 1400 < 290));
+  const beat = shownN === 1 && !fsBlink && FX.heartbeat(now);   // (data/fx.js heartbeat: SNEAKERNET's @ at 1 INT beats the same)
   const maxAge = now - hpFx.maxAt, maxBlink = hpFx.run === run && maxAge < HP_MAX_FLASH && Math.floor(maxAge / 100) % 2 === 0;
   const stepAge = now - hpFx.numAt, stepK = !bar && hpFx.run === run && hpFx.numDir && stepAge < HP_STEP_LOOK ? stepAge / HP_STEP_LOOK : -1;
   for (let i = 0; i < text.length; i++) {

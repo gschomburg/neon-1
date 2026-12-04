@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.67']);
+NEON_FILES.push(['engine/fx.js', 'v16.68']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -407,6 +407,9 @@ const FX = (() => {
     for (const [dx, dy] of BOOM_DIRS) put(Math.round(dx * far), Math.round(dy * far), B.ch, c);
     return true;
   }
+  // HEARTBEAT: two quick blinks once a `period` (`ms` each, `gap` apart): the HUD's INT bar at 1 left
+  // (engine/hud.js), and SNEAKERNET's @ at 1 INT. True while one's on.
+  const heartbeat = (now, H = FX_LOOKS.heartbeat) => { const t = now % H.period; return t < H.ms || (t > H.gap && t < H.gap + H.ms); };
   // ---------- SNEAKERNET's juice (its effects pass, step 2: Greg, 2026-12-04) ----------
   // SWEEP's edge: how near column x (of w) is to the moving edge at k, 0-1 (1: on it), within `churn` cells on the side
   // that's showing. LOADING churns the floor there (the cells it's just reached, the ones it's about to drop).
@@ -743,7 +746,7 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, heartbeat, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

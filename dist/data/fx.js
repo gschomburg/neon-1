@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.67']);
+NEON_FILES.push(['data/fx.js', 'v16.68']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -83,6 +83,18 @@ const FX_LOOKS = {
   // (SNEAKERNET's ECHO: its letters change as the front passes, and within `band` rows of it `glitch` of them are
   // glitch characters, in col).
   echoscan: { period: 2000, ms: 700, band: 2, ragged: 1.5, glitch: 0.6, col: 'accent', set: FX_GLITCH },
+  // HEARTBEAT: two quick blinks once a `period`, `ms` each, `gap` apart: the HUD's INT bar at 1 left, and SNEAKERNET's
+  // @ at 1 INT.
+  heartbeat: { period: 1400, ms: 90, gap: 200 },
+  // YOUR @ (SNEAKERNET): your @'s statuses, each on a channel of its own so they stack (Greg, 2026-12-04). Brightness:
+  // in full cover the chip at `full`, half cover `half`, CLOAKed (or unseen) `cloak`, pulsing `pulse` more on BREATHE.
+  // The glyph: in a UNIFORM you're a P; its last `flipTurns` turns it flips with the @ every `flip` ms. Size: at 1 INT
+  // it grows to `beat` on the HEARTBEAT.
+  status: { full: 0.3, half: 0.6, cloak: 0.25, pulse: 0.15, flip: 450, flipTurns: 3, beat: 1.15 },
+  // PATROLS (SNEAKERNET): a unit's state, in its own cell (Greg, 2026-12-04): stunned, its letter swaps with a *;
+  // searching (going to where it last saw or heard something), with a ? in the `search` color, on a wash of it;
+  // chasing (it sees you), a danger wash. A swap every `swap` ms.
+  patrols: { swap: 600, search: 'money' },
   // ZZZ: little z's drifting up off a sleeper (SNEAKERNET's OUT COLD): `count` at a time, each rising `rise` cells
   // over `ms`, swaying `sway` cells, growing as it goes and fading out, in col.
   zzz: { ms: 2200, count: 3, rise: 1.2, sway: 0.2, ch: 'z', col: 'text' },
