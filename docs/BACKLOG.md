@@ -39,7 +39,8 @@ item that needs your call first. (The first batch, the small fixes, is done: v16
      blinking, as the game's INT bar does). Other statuses later take a free channel too.
    - [x] **8b. Patrols' states,** done 2026-12-04 (v16.68), in their own cell: patrolling plain; searching (going to where it last heard or saw
      you): its P swaps with a ? about once a second, or a bg color; chasing: its own bg. Stunned: its P swaps with a *.
-   - [ ] **8c. The ALARM** going off (the palette's danger color); **EMP** (a ring like BOOM; CAMs and beams in it
+   - [x] Done 2026-12-04 (v16.69), with the TURN WARNING and a CAM's ! moved into the cell, and seen by a CAM or a
+     patrol one look (Greg). **8c. The ALARM** going off (the palette's danger color); **EMP** (a ring like BOOM; CAMs and beams in it
      glitch out, then come back with a DECRYPT); **NOISE** where it lands; **HOLO**'s decoy flickering; **SNARE /
      PRESSURE TILE** going off: a small quick BOOM, one cell round.
    - [ ] **8d. GRAPPLE:** the line goes out (one stroke, or a staircase along the cells' edges), then you slide there,

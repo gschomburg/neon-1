@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.68']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.69']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -477,7 +477,7 @@ function stepTile(f) {
   const t = !S.inDuct && f.ptiles && f.ptiles.get(S.x + ',' + S.y); if (!t || !t.armed) return;
   // GLITCH (Greg, 2026-11-26): the security system doesn't see you, tiles neither. It stays armed; you know where it is now
   if (pass('NPK')) { if (!t.glitched) say('GLITCH: a PRESSURE TILE. it doesn\'t feel a thing.', C.rare); t.glitched = true; t.known = true; return; }
-  t.armed = false; t.known = true;
+  t.armed = false; t.known = true; pop(S.x, S.y);
   const d = bfs(f, S.x, S.y), p = f.pats.filter(p => !p.dead && !(p.ko > 0) && !(p.blind > 0) && !p.leave && d[p.y][p.x]).sort((a, b) => d[a.y][a.x] - d[b.y][b.x])[0];
   if (p) { p.chase = Math.max(10, d[p.y][p.x] + 4); p.lx = S.x; p.ly = S.y; }
   heatUp(f, 'click. a PRESSURE TILE.' + (p ? ' someone\'s coming.' : ''));
@@ -1004,11 +1004,26 @@ function unitLook(p, now) {
   const P = GAME.FX.look('patrols'), alt = Math.floor(now / P.swap) % 2 === 1, g0 = unitGlyph(p);
   if (p.dead) return { ch: 'x', col: C.dim, bg: null };
   if (p.ko > 0) return { ch: 'z', col: C.dim, bg: null };
-  const chasing = p.chase > 0 && p.sawT === S.turn, searching = p.chase > 0 && !chasing;
-  const ch = p.stun ? (alt ? '*' : g0) : searching && alt ? '?' : g0;
-  const col = p.blind > 0 ? C.rare : p.stun ? C.mid : searching && ch === '?' ? C[P.search] || P.search : C.danger;
+  const chasing = p.chase > 0 && p.sawT === S.turn, searching = p.chase > 0 && !chasing, turning = !chasing && !searching && turnsNext(p);
+  const ch = p.stun ? (alt ? '*' : g0) : chasing && alt ? '!' : searching && alt ? '?' : turning && alt ? ARROW(...dirOf(-p.fx, -p.fy)) : g0;
+  const col = p.blind > 0 ? C.rare : p.stun ? C.mid : searching && ch === '?' ? C[P.search] || P.search : turning && ch !== g0 ? C.money : C.danger;
   const bg = chasing ? rgba(C.danger, 0.25) : searching ? rgba(C[P.search] || P.search, 0.2) : p.tagged ? rgba(C.rare, 0.25) : null;
-  return { ch, col, bg, chasing, searching };
+  return { ch, col, bg, chasing, searching, turning };
+}
+// the TURN WARNING (Greg, 2026-11-24): a patrol about to turn round at the end of its round, the turn before (it steps
+// next turn: PAT_PACE, in the tick). In its cell: its letter swaps with an arrow the way it'll face.
+const turnsNext = p => !p.dead && !(p.ko > 0) && !p.stun && !(p.blind > 0) && !p.chase && !(p.back && p.back.length > 1) && !p.loop && p.path && (p.i + p.d >= p.path.length || p.i + p.d < 0)
+  && (S.alarm > 0 || S.have || (p.beat + 1) % PAT_PACE === 0);
+// A CAM's look now, the same way (Greg, 2026-12-04: seen by a CAM, seen by a patrol: the same look, a danger wash and
+// a !). Off (an EMP, a TERMINAL): glitching; back on: it decrypts back in (data/fx.js emp).
+function camLook(f, c, now) {
+  const E = GAME.FX.look('emp'), P = GAME.FX.look('patrols'), alt = Math.floor(now / P.swap) % 2 === 1;
+  if (c.dead) return { ch: 'x', col: C.dim, bg: null };
+  if (c.off > 0) return { ch: Math.floor(now / E.glitch) % 3 === 1 ? E.set[0] : CAM_GLYPH, col: C.dim, bg: null };
+  if (c.backT && now - c.backT < E.decrypt) return { ch: GAME.FX.decrypt(CAM_GLYPH, (now - c.backT) / E.decrypt, c.x, now, true), col: C.mid, bg: null };
+  if (f.friendly) return { ch: CAM_GLYPH, col: C.green, bg: null };
+  if (c.seen) return { ch: alt ? '!' : CAM_GLYPH, col: C.danger, bg: rgba(C.danger, 0.25) };
+  return { ch: CAM_GLYPH, col: C.danger, bg: null };
 }
 // your @'s look now (drawFrame): its chip color, brightness (0-1), glyph and heartbeat
 function meLook(f, now, red = false) {
@@ -1475,7 +1490,7 @@ function tick() {
   // cameras sweep, and look
   for (const c of f.cams) {
     if (c.dead) continue;
-    if (c.off > 0) { c.off--; continue; }   // (a TERMINAL turned it off)
+    if (c.off > 0) { if (!--c.off) c.backT = performance.now(); continue; }   // (backT: back on, it decrypts in: camLook)   // (a TERMINAL turned it off)
     if (c.rest > 0) { c.rest--; continue; }
     if (!c.fixed) { c.k++; c.a = c.base + Math.sin(c.k * Math.PI / 4) * (Math.PI / 3); }   // (a fixed CAM, a set floor's: it doesn't turn)
     if (!S.inDuct && !f.friendly && inCone(f, c.x, c.y, c.a, Math.PI / 6, seenRange(14), S.x, S.y) && spotted(f, c, 'cam')) {   // (HIDDEN: seenRange; unseen: spotted)
@@ -1550,7 +1565,7 @@ function tick() {
       // (batch I1) the HOLO: the first patrol to see it raises the ALERT; one that gets to it, it flickers out
       if (f.holo && !p.sysop) { if (p.x === f.holo.x && p.y === f.holo.y) { f.holo = null; say('the HOLO flickers out.', C.mid); } else if (!f.holo.seen && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, f.holo.x, f.holo.y)) { f.holo.seen = true; p.chase = 6; p.lx = f.holo.x; p.ly = f.holo.y; heatUp(f, 'a PATROL saw the HOLO.'); } }
       // a SNARE: the first one in springs it; anything in it while it's sprung is stuck
-      { const s = f.snares && f.snares.get(p.x + ',' + p.y); if (s) { if (s.t == null) { s.t = lv(SNK_ITEMS.snare, 'turns'); if (S.vis[p.y][p.x]) say('SNARE: got one.', C.accent); } p.stun = Math.max(p.stun || 0, s.t); p.chase = 0; break; } }
+      { const s = f.snares && f.snares.get(p.x + ',' + p.y); if (s) { if (s.t == null) { s.t = lv(SNK_ITEMS.snare, 'turns'); pop(p.x, p.y); if (S.vis[p.y][p.x]) say('SNARE: got one.', C.accent); } p.stun = Math.max(p.stun || 0, s.t); p.chase = 0; break; } }
       if (p.x === S.x && p.y === S.y && !S.inDuct) {
         if (dodged()) { p.stun = 1; say('a PATROL grabs at you and misses. DODGE.', C.money); break; }   // (DODGE: it stumbles a turn)
         if (p.sysop) { banned('SYSOP walked into you.'); return; }
@@ -1750,6 +1765,7 @@ const GEAR_USE = {
   snare(f, it) { f.snares = f.snares || new Map(); if (f.snares.has(S.x + ',' + S.y)) { say('a SNARE\'s here already.', C.mid); return false; } f.snares.set(S.x + ',' + S.y, { t: null }); say('SNARE: laid. the first one in springs it.', C.accent); },
   emp(f, it) {
     const r = lv(it, 'range'), near = (x, y) => Math.hypot(x - S.x, (y - S.y) * 2) <= r * 2;
+    S.empFx = { x: S.x, y: S.y, t: performance.now(), r, fi: S.fi };   // (the game's RING, engine/fx.js: drawFrame)
     let n = 0; for (const c of f.cams) if (!c.dead && near(c.x, c.y)) { c.off = Math.max(c.off || 0, it.turns); c.seen = 0; n++; }
     if (f.arm && near(f.arm.x, f.arm.y)) { f.arm.off = it.turns; n++; }
     for (const w of f.wscans || []) if (near(w.x, w.y)) { w.off = it.turns; n++; }
@@ -1815,6 +1831,8 @@ function useGear(k) {
 }
 const booms = [];
 // a boom: drawn (booms), and heard: f.noise, where and when (batch M1: the HEAVY and the WATCHDOG go to it)
+// a trap going off (a SNARE, a PRESSURE TILE): a small quick BOOM, a cell round, no noise of its own (data/fx.js marks)
+const pop = (x, y) => { const M = GAME.FX.look('marks'); booms.push({ x, y, t: performance.now(), B: { ms: M.pop, spread: 0, ch: M.popCh, col: M.popCol, col2: M.popCol, turn: 1 } }); };
 const boom = (x, y, delay = 0) => { booms.push({ x, y, t: performance.now() + delay }); if (S) F().noise = { x, y, t: S.turn }; };   // (delay: drawn later, the DRILL's at its far end once it's through)
 // (batch I1) the aimed tools: spend one, then a turn
 const spend = k => { const g0 = S.gear.find(x => x.key === k); if (!g0 || g0.n <= 0) return null; g0.n--; return g0; };
@@ -2015,7 +2033,10 @@ function drawFrame() {
   // header and HUD (rows 0-4)
   put(0, 0, 'NeoN+1', C.accent, true); if (GAME.menu) hits.push({ x: 0, y: 0, w: 6, h: 1, id: 'menu', fn: () => GAME.menu() });   // (in the game: its menu, as in a run: engine/snk_host.js snkPauseLines)
   if (!SNK.job) btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed()));   // (a quest's job: this run, no other) if (!['swipe', 'stick'].includes(UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
-  rule(1);
+  // THE ALARM (Greg, 2026-12-04: the palette's danger color): the rules go danger, breathing; the clock blinks
+  const A = GAME.FX.look('alarm'), alarmOn = !clockOff && (S.have || f.trip > 0), alarmBlink = alarmOn && Math.floor(now / A.blink) % 2 === 1;
+  const arule = y => alarmOn ? put(0, y, '- '.repeat(18).trimEnd(), rgba(C.danger, A.pulse + (1 - A.pulse) * GAME.FX.breathe(now, A.blink * 4))) : rule(y);
+  arule(1);
   put(0, 2, S.onRoof ? 'RF   ' : `F${S.fi + 1}/${S.floors.length} `, C.text); const nk = Math.min(1, (now - S.floorT) / DECRYPT_MS);   // (the game's DECRYPT, engine/fx.js: the name comes clear)
   put(5, 2, nk < 1 ? GAME.FX.decrypt(f.name, nk, S.fi, now, true) : f.name, C.bright, true);
   put(SW - 9, 2, 'INT ', C.mid); put(SW - 5, 2, '#'.repeat(Math.max(0, S.int)) + '-'.repeat(Math.max(0, S.intMax - Math.max(0, S.int))), S.int <= 1 ? C.danger : C.accent);
@@ -2023,11 +2044,11 @@ function drawFrame() {
   // the ALERT meter (heatUp): a box a step, filled as you're seen
   put(8, 3, 'ALERT', C.mid); put(14, 3, '■'.repeat(S.heat) + '□'.repeat(S.heatMax - S.heat), S.heat ? C.danger : C.dim);
   if (S.have || S.envelope) put(15 + S.heatMax, 3, S.envelope ? '▬' : '$', C.money);   // (the payload's in your pack; THE BBS: the credstick you're bringing in, ▬: S.envelope, its old name)
-  if (S.have) putR(3, (S.waves && !S.training ? 'BACKUP IN ' : 'OUT IN ') + String(S.alarm).padStart(2, '0'), clockOff ? C.mid : C.danger);   // (batch D: after the first patrol, the next one's count)
-  else if (f.trip > 0) putR(3, `BACKUP IN ${String(f.trip).padStart(2, '0')}`, clockOff ? C.mid : C.danger);
+  if (S.have) { const s = (S.waves && !S.training ? 'BACKUP IN ' : 'OUT IN ') + String(S.alarm).padStart(2, '0'); put(SW - s.length, 3, s, clockOff ? C.mid : alarmBlink ? C.bg : C.danger, false, alarmBlink ? C.danger : null); }   // (batch D: after the first patrol, the next one's count)
+  else if (f.trip > 0) { const s = `BACKUP IN ${String(f.trip).padStart(2, '0')}`; put(SW - s.length, 3, s, clockOff ? C.mid : alarmBlink ? C.bg : C.danger, false, alarmBlink ? C.danger : null); }
   else if (timed && f.clock != null) putR(3, f.clock > 0 ? `FLOOR CLOCK ${String(f.clock).padStart(3, '0')}` : 'FLOOR CLOCK OUT', clockOff ? C.mid : f.clock > 0 ? C.money : C.danger);
   else putR(3, clockOff ? 'PAUSED' : `TURN ${String(S.turn).padStart(3, '0')}`, C.mid);
-  rule(4);
+  arule(4);
   // the info card (rows 5 and 7) round the message line (row 6)
   const inf = S.info;
   if (inf) { put(0, 5, inf.glyph, C.bg, false, C.accent); put(2, 5, inf.name, C.bright, true); put(0, 7, inf.text.slice(0, SW), C.mid);
@@ -2114,7 +2135,8 @@ function drawFrame() {
   // WIRETAP (batch H4): patrols within its range, live, through walls
   if (pass('NPX') && !S.inDuct) for (const p of f.pats) if (!p.dead && !S.vis[p.y][p.x] && Math.max(Math.abs(p.x - S.x), Math.abs(p.y - S.y)) <= pass('NPX').range) piece(p.x, p.y, p.ko > 0 ? 'z' : unitGlyph(p), p.ko > 0 ? C.mid : C.danger, rgba(C.danger, 0.12));
   // the tools on the floor (batch I1): a HOLO, your BUGs, your SNAREs
-  if (f.holo) piece(f.holo.x, f.holo.y, '@', rgba(C.rep, 0.8));
+  if (f.holo) { const M = GAME.FX.look('marks'), fl = GAME.FX.hash(f.holo.x, f.holo.y, Math.floor(now / 70)) < (f.holo.t <= M.holoEnd ? 0.45 : 0.12);   // (HOLO: it flickers, more as it runs down)
+    piece(f.holo.x, f.holo.y, '@', rgba(C.rep, fl ? M.holo : 0.8)); }
   for (const b of f.bugs || []) if (!(b.x === S.x && b.y === S.y)) piece(b.x, b.y, 'b', C.green);
   // THE TRASH: the chute's end, where you land (GRAPPLE LVL 2 goes back up it; it pulses while you're aiming one)
   if (f.trash && (S.vis[f.trash.y][f.trash.x] || f.seen[f.trash.y][f.trash.x]) && !(f.trash.x === S.x && f.trash.y === S.y) && !f.pats.some(p => !p.dead && p.x === f.trash.x && p.y === f.trash.y)) piece(f.trash.x, f.trash.y, '▴', S.aim === 'GRAPPLE' && canClimb(f) ? C.accent : C.green);
@@ -2132,7 +2154,7 @@ function drawFrame() {
     if (S.turn === p.pageT) { p.pageAt = [p.x, p.y]; piece(p.x, p.y, unitGlyph(p), C.danger); }
     else if (p.pageAt && S.turn - p.pageT <= pass('NP9').ghost && !S.vis[p.pageAt[1]][p.pageAt[0]]) piece(p.pageAt[0], p.pageAt[1], unitGlyph(p), C.dim);
   }
-  for (const c of f.cams) if (S.vis[c.y][c.x]) piece(c.x, c.y, c.dead ? 'x' : CAM_GLYPH, c.dead || c.off > 0 ? C.dim : f.friendly ? C.green : c.seen ? C.money : C.danger);
+  for (const c of f.cams) if (S.vis[c.y][c.x]) { const k = camLook(f, c, now); piece(c.x, c.y, k.ch, k.col, k.bg); }
   // a knocked-out one you saw stays a z where you last saw it, out of sight too, till you see that spot again: then
   // it's there or it isn't (Greg, 2026-11-25). p.zAt: where you saw it out.
   for (const p of f.pats) {
@@ -2141,13 +2163,13 @@ function drawFrame() {
     else if (p.zAt && S.vis[p.zAt[1]][p.zAt[0]]) p.zAt = null;
     if (p.zAt && !S.vis[p.zAt[1]][p.zAt[0]]) piece(p.zAt[0], p.zAt[1], 'z', C.dim);
   }
+  // a noise (a NOISE, a DRILL, a CHARGE: where the HEAVY and the WATCHDOG go), for a turn: its cell swaps with a mark
+  if (f.noise && S.turn - f.noise.t <= 1 && (S.vis[f.noise.y][f.noise.x] || f.seen[f.noise.y][f.noise.x])) { const M = GAME.FX.look('marks'), i = Math.floor(now / M.swap) % (M.noise.length + 1);
+    if (i < M.noise.length) piece(f.noise.x, f.noise.y, M.noise[i], C.money); }
   // patrols P, guards G: a z knocked out (Greg, 2026-11-25: a dim P read as awake), mid stunned (LOCKDOWN too), rare blind
   for (const p of f.pats) if (S.vis[p.y][p.x]) { const u = unitLook(p, now); piece(p.x, p.y, u.ch, u.col, u.bg); }
   // the TURN WARNING (Greg, 2026-11-24): a ? over a patrol the turn before it turns round at the end of its round
-  for (const p of f.pats) if (S.vis[p.y][p.x] && !p.dead && !(p.ko > 0) && !p.stun && !(p.blind > 0) && !p.chase && !(p.back && p.back.length > 1) && !p.loop && (p.i + p.d >= p.path.length || p.i + p.d < 0)
-    && (S.alarm > 0 || S.have || (p.beat + 1) % PAT_PACE === 0))   // (it steps next turn: PAT_PACE, in the tick)
-    put(p.x, MAP_Y + p.y - 1 >= MAP_Y ? MAP_Y + p.y - 1 : MAP_Y + p.y + 1, '?', C.money);
-  for (const c of f.cams) if (c.seen && S.vis[c.y][c.x] && !c.dead) put(c.x, MAP_Y + c.y - 1 >= MAP_Y ? MAP_Y + c.y - 1 : MAP_Y + c.y + 1, '!', C.money);
+  // (the TURN WARNING and a CAM's having seen you: in their own cell now, unitLook / camLook. Greg, 2026-12-04)
   // the @ slides a step over (STEP_MS) instead of popping. It's a chip: the bg color on its own color (accent; in a duct
   // the rare blue, in a UNIFORM gold, hit: red), so it reads in every palette, light ones too.
   const sk = S.slide ? Math.min(1, (now - S.slide.t) / STEP_MS) : 1, se = 1 - (1 - sk) * (1 - sk);
@@ -2166,7 +2188,8 @@ function drawFrame() {
   if (S.drillFx && (S.drillFx.fi !== S.fi || !GAME.FX.drill(now - S.drillFx.t, S.drillFx.cells.length, S.drillFx.across,
     (i, dx, dy, ch, ink) => { const c = S.drillFx.cells[i]; if (dx || dy) put(c.x + dx, MAP_Y + c.y + dy, ch, ink); else piece(c.x, c.y, ch, ink); },
     i => { const c = S.drillFx.cells[i]; if (c.was && (S.vis[c.y][c.x] || f.seen[c.y][c.x])) piece(c.x, c.y, c.was, C[TCOL['#']] || C.text); }, n => C[n] || n))) S.drillFx = null;
-  for (const b of booms) GAME.FX.boom(now - b.t, (dx, dy, ch, col) => put(b.x + dx, MAP_Y + b.y + dy, ch, col), n => C[n] || n);   // (the game's BOOM effect, engine/fx.js, in this palette)
+  for (const b of booms) GAME.FX.boom(now - b.t, (dx, dy, ch, col) => put(b.x + dx, MAP_Y + b.y + dy, ch, col), n => C[n] || n, b.B);   // (b.B: a look of its own, a trap's pop)
+  if (S.empFx && (S.empFx.fi !== S.fi || !GAME.FX.ring(now - S.empFx.t, S.empFx.r, (dx, dy, ch, ink) => { const x = S.empFx.x + dx, y = S.empFx.y + dy; if (inb(x, y)) put(x, MAP_Y + y, ch, ink); }, n => C[n] || n))) S.empFx = null;   // (the game's BOOM effect, engine/fx.js, in this palette)
   if (S.info && S.info.x != null) { const px = L.ox + S.info.x * L.cw, py = L.oy + (MAP_Y + S.info.y) * L.ch; g.strokeStyle = C.accent; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, L.cw - 1, L.ch - 1); }
   // PHONE RING: a # in each room you've seen, to tap
   if (S.ring) for (const o of phoneRooms(f)) { const [x, y] = phoneAt(f, o); put(x, MAP_Y + y, '#', C.bg, false, C.accent); }
@@ -2259,7 +2282,7 @@ function drawFrame() {
   g.restore();   // (the shake)
   const pulsing = PULSE.length > 0; PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || pass('NPM') || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
+  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || S.empFx || pass('NPM') || alarmOn || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - flashT < 300 || now - shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
 }
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
@@ -2849,5 +2872,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { meLook: now => meLook(F(), now), unitLook, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };

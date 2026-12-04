@@ -9,7 +9,7 @@
 //   of:    said in place of that popup's do-this line (a wrong tap, the boss beaten; "any": any of them, on a wrong tap): one way to say it per line,
 //          picked at random.
 'use strict';
-NEON_FILES.push(['data/tutorial.js', 'v16.68']);
+NEON_FILES.push(['data/tutorial.js', 'v16.69']);
 
 const TUT_COPY = [
   // the public net

@@ -5,7 +5,7 @@
 // engine/scene.js; the eyes transition: engine/effects.js).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.68']);
+NEON_FILES.push(['engine/fx.js', 'v16.69']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -407,6 +407,19 @@ const FX = (() => {
     for (const [dx, dy] of BOOM_DIRS) put(Math.round(dx * far), Math.round(dy * far), B.ch, c);
     return true;
   }
+  // RING: a ring going out from a cell to r cells over `ms` (SNEAKERNET's EMP), its marks from `set`, in col, thinning
+  // as it goes. put(dx, dy, ch, ink) for each mark (dy counts rows: a cell's twice as tall as wide, so dx goes 2 to
+  // 1). false once it's over.
+  function ring(t, r, put, ink = col, R = FX_LOOKS.emp) {
+    const k = t / R.ms; if (k < 0 || k >= 1 || r <= 0) return false;
+    const rad = 0.5 + k * r, n = Math.max(8, Math.round(rad * 6)), seen = new Set();
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, dx = Math.round(Math.cos(a) * rad * 2), dy = Math.round(Math.sin(a) * rad), key = dx + ',' + dy;
+      if (seen.has(key) || hash(i, n, 37) < k * 0.5) continue;   // (thinning out as it goes)
+      seen.add(key); put(dx, dy, R.set[Math.floor(hash(i, step(t, 60), 39) * R.set.length)], ink(R.col));
+    }
+    return true;
+  }
   // HEARTBEAT: two quick blinks once a `period` (`ms` each, `gap` apart): the HUD's INT bar at 1 left
   // (engine/hud.js), and SNEAKERNET's @ at 1 INT. True while one's on.
   const heartbeat = (now, H = FX_LOOKS.heartbeat) => { const t = now % H.period; return t < H.ms || (t > H.gap && t < H.gap + H.ms); };
@@ -746,7 +759,7 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, heartbeat, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

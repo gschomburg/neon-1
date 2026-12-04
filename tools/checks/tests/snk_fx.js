@@ -70,11 +70,25 @@ module.exports = { name: 'snk_fx', query: 'editor=1&nointro=1', body: `
       if (!p0) check(false, 'a patrol'); else {
         const g0 = U({}, 0).ch;
         check(!U({}, 0).bg && U({}, P.swap).ch === g0, 'patrolling: plain, no swap');
-        check(U({ chase: 5, sawT: S.turn }, 0).chasing && U({ chase: 5, sawT: S.turn }, P.swap).ch === g0, 'chasing (it saw you this turn): a wash, its letter');
+        check(U({ chase: 5, sawT: S.turn }, 0).chasing && U({ chase: 5, sawT: S.turn }, 0).ch === g0 && U({ chase: 5, sawT: S.turn }, 0).bg, 'chasing (it saw you this turn): a danger wash');
         const s0 = U({ chase: 5, sawT: S.turn - 2 }, 0), s1 = U({ chase: 5, sawT: S.turn - 2 }, P.swap);
         check(s0.searching && s0.ch === g0 && s1.ch === '?' && s1.bg, 'searching: its letter swaps with a ?, on a wash');
         check(U({ stun: 2 }, 0).ch === g0 && U({ stun: 2 }, P.swap).ch === '*', 'stunned: its letter swaps with a *');
-        check(U({ ko: 3 }, 0).ch === 'z' && U({ dead: true }, 0).ch === 'x', 'asleep z, out x'); } }
+        check(U({ ko: 3 }, 0).ch === 'z' && U({ dead: true }, 0).ch === 'x', 'asleep z, out x');
+        check(U({ chase: 5, sawT: S.turn }, P.swap).ch === '!', 'chasing: its letter swaps with a ! (Greg: in the cell)');
+        const turner = Object.assign({}, p0, { chase: 0, stun: 0, ko: 0, blind: 0, loop: false, back: null, i: p0.path.length - 1, d: 1, beat: 1 })   // (PAT_PACE 2: it steps next turn);
+        { const a = D().unitLook(turner, 0), b = D().unitLook(turner, P.swap); check(a.turning && a.ch === g0 && '►◄▲▼'.includes(b.ch), 'the turn warning: in its cell, an arrow the way it will face (' + b.ch + ')'); } } }
+    // CAMs: the same look as a patrol that sees you; off: glitching; back on: decrypting
+    { const c0 = f.cams[0], P = FX_LOOKS.patrols, E = FX_LOOKS.emp, CL = (o, t) => D().camLook(Object.assign({}, c0, { dead: false, off: 0, seen: 0, backT: 0 }, o), t);
+      if (!c0) say('no CAM on this floor'); else {
+        const seen = CL({ seen: 1 }, P.swap), plain = CL({}, 0);
+        check(seen.ch === '!' && seen.bg && CL({ seen: 1 }, 0).ch === plain.ch, 'a CAM that has seen you: a danger wash, swapping with a !');
+        check(!CL({}, P.swap).bg && CL({}, P.swap).ch === plain.ch, 'a CAM that has not: plain');
+        check(CL({ off: 3 }, E.glitch).ch === E.set[0], 'off: it glitches');
+        check(CL({ backT: 1000 }, 1000 + E.decrypt / 2).col === C.mid, 'back on: it decrypts back in'); } }
+    // the ring (EMP), a trap's pop
+    { const ms = []; check(FX.ring(FX_LOOKS.emp.ms / 2, 3, (dx, dy, ch) => ms.push([dx, dy, ch])) && ms.length > 4 && ms.every(m => FX_LOOKS.emp.set.includes(m[2])), 'EMP: a ring of marks');
+      check(!FX.ring(FX_LOOKS.emp.ms + 1, 3, () => {}), 'EMP: over after its time'); }
     SNK.stop(); await sleep(100); }
   // in a run: a DRILL and a sleeper draw with no errors
   { let spot = null;

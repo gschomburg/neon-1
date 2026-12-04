@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.68']);
+NEON_FILES.push(['data/fx.js', 'v16.69']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -95,6 +95,18 @@ const FX_LOOKS = {
   // searching (going to where it last saw or heard something), with a ? in the `search` color, on a wash of it;
   // chasing (it sees you), a danger wash. A swap every `swap` ms.
   patrols: { swap: 600, search: 'money' },
+  // EMP (SNEAKERNET): the EMP going off: a ring out to its range over `ms`, marks from `set` in col, thinning as it
+  // goes. A CAM it knocks out glitches (a glitch character swapping in every `glitch` ms) while it's off, and comes
+  // back on with a DECRYPT over `decrypt` ms.
+  emp: { ms: 550, set: '~≈', col: 'rare', glitch: 300, decrypt: 450 },
+  // ALARM (SNEAKERNET): while the alarm's going (the payload's out, or the backup's coming): the HUD's rules turn the
+  // palette's danger color, breathing from `pulse` to full, and the clock blinks inverted every `blink` ms.
+  alarm: { blink: 500, pulse: 0.6 },
+  // MARKS (SNEAKERNET): little marks, each in its own cell, swapping every `swap` ms: where a NOISE lands (and any
+  // noise the HEAVY and WATCHDOG go to), its `noise` marks for a turn; HOLO's decoy flickers to `holo`, more in its
+  // last `holoEnd` turns. A SNARE or PRESSURE TILE going off: a quick BOOM one cell round, `pop` ms, `popCh` in
+  // `popCol`.
+  marks: { swap: 450, noise: '!:', holo: 0.35, holoEnd: 3, pop: 260, popCh: '*', popCol: 'danger' },
   // ZZZ: little z's drifting up off a sleeper (SNEAKERNET's OUT COLD): `count` at a time, each rising `rise` cells
   // over `ms`, swaying `sway` cells, growing as it goes and fading out, in col.
   zzz: { ms: 2200, count: 3, rise: 1.2, sway: 0.2, ch: 'z', col: 'text' },
