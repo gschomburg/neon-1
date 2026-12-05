@@ -1,10 +1,10 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.73']);
+NEON_FILES.push(['engine/render.js', 'v16.74']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
-// type: add it to POPUP_LOOK (and to the table in docs/SPEC.md, "Popup looks").
+// type: add it to POPUP_LOOK (and to the table in docs/LAYOUT.md, "Popup looks").
 //   quest: a dark purple: the palette's REP color, POPUP_TINT of the way into its background (it follows the palette)
 //   plain: the palette's background color (not black: brown on PARCELNET, pink on MOCHI...)
 // (The training's POPS popup and the ads draw their own styles; the ads still fill through here, plain.)

@@ -1,7 +1,7 @@
 // NeoN+1 engine/damage.js: damage and healing (hurt, heal, ZOMBIE rot, BLOOD MONEY), and the exotic pick rules
 // that change them: ICE EATER, COIN FLIP, SNOOZE, ALL-IN, FAILSAFE, BLACK ICE. Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/damage.js', 'v16.73']);
+NEON_FILES.push(['engine/damage.js', 'v16.74']);
 
 // No damage: the dev's god mode (st.god), or THE SHELL's mode.god (a SUDO chip, engine/deck.js): the rest of a sector.
 const godOn = () => !!st.god || !!(st.run && !st.run.ended && st.run.godSector === st.run.sector);
@@ -56,7 +56,7 @@ function eatPay() {
 // An ICE node you tapped (from onTrap, in place of blockHit). Returns the message.
 function eatBite(t) {
   const pay = eatPay();
-  Sound.shatter(); shake(3);
+  Sound.crunch(); shake(3);   // (the crunch, and the chomp frames on the node: engine/board.js EAT_CHOMP)
   modFired('iceeater');
   if (zombie()) addRot(ROT.ice);   // you still broke it
   return `> ICE eaten. +${pay}cr${zombie() ? ` rot +${ROT.ice}` : ''}`;

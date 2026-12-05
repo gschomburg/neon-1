@@ -19,6 +19,8 @@ module.exports = { name: 'pets', body: `
   petCycle(); check(!/bug|fish|chick/.test(outK()) && save.petPick === 'none', '[P] after the last one: none (' + outK() + ')');
   petCycle(); check(/bug/.test(outK()) && !/fish|chick/.test(outK()), '[P]: round again to the first, the bug (' + outK() + ')');
   petCycle(); check(/chick/.test(outK()) && !/bug/.test(outK()), '[P]: then the chick (' + outK() + ')');
+  { const o0 = run.petOut; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true })); await sleep(50);
+    check(run.petOut !== o0, 'the P key does what [P] does (' + o0 + ' > ' + run.petOut + ')'); }
   run.petOut = 'bug'; run.pets = run.pets.filter(p => p.kind !== 'chick'); hatchEgg(); check(/chick/.test(outK()) && !/bug/.test(outK()), 'an EGG mid-run: the chick comes out, the bug hides');
   petCompToggle(); check(!/cat|dog/.test(outK()), 'COMPANION tapped again: its pet hides'); petCompToggle(); check(/cat|dog/.test(outK()), 'and comes back');
   save.petPick = null;

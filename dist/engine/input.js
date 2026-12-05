@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.73']);
+NEON_FILES.push(['engine/input.js', 'v16.74']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -391,6 +391,8 @@ function gameKey(e) {
       if (it && it.key === 'g0dexe') return;
     }
     if (/^[1-9]$/.test(e.key) && st.run && (st.mode === 'play' || st.mode === 'map')) return useItem(Number(e.key) - 1);
+    // P: the [P] button's next pet (engine/pet.js buildPetBtn; the same rule for when it shows)
+    if (k === 'p' && st.run && !st.run.ended && (st.mode === 'play' || st.mode === 'map') && !st.mp && petsOf(st.run).some(p => PET_LITTLE.includes(p.kind))) return petCycle();
     if (st.mode === 'play' && st.lv) {
       if (st.coin && !st.coin.flipAt) {   // COIN FLIP: left / right picks a side, enter flips
         if (k === 'arrowleft' || k === 'a') { st.coin.side = 0; return Sound.tick(); }

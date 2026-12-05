@@ -1,7 +1,16 @@
 // NeoN+1 engine/board.js: the layer's board (buildBoard) and COIN FLIP's coin box and multiplier pop.
 // Moved out of engine/scene.js (2026-11-05). buildScene (engine/scene.js) calls buildBoard each frame.
 'use strict';
-NEON_FILES.push(['engine/board.js', 'v16.73']);
+NEON_FILES.push(['engine/board.js', 'v16.74']);
+
+// ICE EATER's chomp on a node you eat (7x5, a tile): the jaws close, then NOM, then it's crumbs
+const EAT_CHOMP_MS = 80;
+const EAT_CHOMP = [
+  ['vvvvvvv', '       ', '       ', '       ', '^^^^^^^'],
+  ['       ', 'vvvvvvv', '       ', '^^^^^^^', '       '],
+  ['       ', '       ', 'VVVVVVV', '       ', '       '],
+  ['       ', '       ', '  NOM  ', '       ', '       '],
+];
 
 function buildBoard({ now, put, addHit, bg, cells }) {
   const lv = st.lv;
@@ -86,8 +95,11 @@ function buildBoard({ now, put, addHit, bg, cells }) {
       }
       // ICE EATER: an eaten node is crumbs (keylogger / tracer marks still show on it)
       if (t.eaten && !t.klog && !t.dir && !t.loaded) {
+        // first the chomp: jaws close over it (EAT_CHOMP, a frame each EAT_CHOMP_MS), with the crunch (engine/sound.js)
+        const cf = Math.floor((now - t.hitAt) / EAT_CHOMP_MS);
+        if (cf < EAT_CHOMP.length) { EAT_CHOMP[cf].forEach((r, k) => put(tx, ty + k, r, cf === EAT_CHOMP.length - 1 ? C.bright : C.accent, own, true)); return; }
         const rows = ['+ - . -+', ':. , .:', ' ,.:. ', ':. ` ,:', '+-. - +'];
-        rows.forEach((r, k) => put(tx, ty + k, r, fresh ? C.accent : C.dim, own));
+        rows.forEach((r, k) => put(tx, ty + k, r, now - t.hitAt < EAT_CHOMP_MS * (EAT_CHOMP.length + 2) ? C.accent : C.dim, own));
         return;
       }
       const glyphCol = t.klog ? C.accent : t.loaded ? C.money : t.shattered || t.eaten ? C.mid : C.danger;   // keylogger lines stand out

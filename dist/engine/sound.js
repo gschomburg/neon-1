@@ -1,6 +1,6 @@
 // NeoN+1 engine/sound.js: Sound effects (generated).
 'use strict';
-NEON_FILES.push(['engine/sound.js', 'v16.73']);
+NEON_FILES.push(['engine/sound.js', 'v16.74']);
 
 // ---------------- Sound ----------------
 // Everything is synthesized with Web Audio. Two buses: effects and music,
@@ -152,6 +152,8 @@ const Sound = (() => {
       chord([110, 165, 220], 0.6, { type: 'sawtooth', vol: 0.1 });
       noise(1.1, { vol: 0.22, freq: 6000, type: 'highpass' });
     },
+    // ICE EATER's bite (engine/damage.js eatBite): a low jaw thump, then three crunches, each a bit lower
+    crunch: () => { tone(110, 0.06, { type: 'square', vol: 0.18, slide: -50 }); for (let i = 0; i < 3; i++) noise(0.07, { vol: 0.4 - i * 0.08, freq: 1600 - i * 350, to: 500, delay: 0.03 + i * 0.07 }); },
     shatter: () => { noise(0.35, { vol: 0.35, freq: 7000, type: 'highpass' }); for (let i = 0; i < 6; i++) tone(1800 + Math.random() * 2600, 0.05, { type: 'triangle', vol: 0.12, delay: i * 0.03 }); },
     nodeOn: () => { tone(220 + Math.random() * 60, 0.05, { type: 'square', vol: 0.18 }); noise(0.04, { vol: 0.12, freq: 1500 }); },
     // Page transition: a soft sweep. Success: a rising sweep, bigger at level 2.
