@@ -68,7 +68,7 @@ differs:
   and the three endings.
 - **The floor viewer** has all four floors (with PLAY IT). They're `floorEp1a`, `floorEp1b`, `floorMall` and
   `floorBackOffice` in the demo. The beats are `TUT`.
-Background: docs/SNEAKERNET.md ("Slotting it into a run", the lore sections), docs/CREW_QUESTS.md (DIALUP: FORTY
+Background: docs/archive/SNEAKERNET_2026-12-05.md ("Slotting it into a run", the lore sections), docs/CREW_QUESTS.md (DIALUP: FORTY
 DOLLARS). Everything here is Claude's unless it says Greg. Lines are first drafts.
 
 ## The short version
@@ -134,7 +134,7 @@ comes after the corp.
 ### Step 3: EPISODE 1 (the training sim)
 - It opens from the quest card ([ DIAL IN ]), outside a run. It costs nothing, nothing is lost, and you can leave any
   time.
-- **Any time, not only here** (Claude's take, 2026-11-25; docs/SNEAKERNET.md "The training, any time"): it's also on
+- **Any time, not only here** (Claude's take, 2026-11-25; docs/archive/SNEAKERNET_2026-12-05.md "The training, any time"): it's also on
   the QUESTS tab or in HOW TO PLAY, as the other trainings are, and nothing blocks it. If you've done it before the quest
   gets here, this step ticks itself and the quest goes on to THE BBS. It's also the one step of READ THE RULES, a
   quest of its own that starts when you first meet SNEAKERNET (docs/SNEAKERNET.md): done in either, done in both.
@@ -388,7 +388,7 @@ Names like the quests.js keys. Lines are drafts.
   calls at the end of your 3rd run with him on your crew (the run-end screen), so the quest is waiting when you next
   start. (The SYSOP counter is dropped.)
 - **EPISODE 1 from the QUESTS tab, outside a run:** that's new, since the tab has no buttons that play things yet.
-  Or it could be at a safehouse, mid-run. (It's playable any time now: docs/SNEAKERNET.md, "The training, any
+  Or it could be at a safehouse, mid-run. (It's playable any time now: docs/archive/SNEAKERNET_2026-12-05.md, "The training, any
   time".)
 - **Seen by SYSOP after the drop: Decided (Greg, 2026-11-25): it's a fail.**
 - **The stand-in: Decided (Greg, 2026-11-25): SOCK PUPPET** is the angle and the name (NEW_USER, BANNED).

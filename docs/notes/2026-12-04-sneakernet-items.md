@@ -58,7 +58,7 @@ Proposal, working name **SAFE MODE** (also: LAST CALL, DEAD DROP, FAILSAFE):
 ## 3. The sneak gear (a mini BACKDOOR)
 Greg: a gear that lets you sneak from the layer you're on, without finding the node. Use it in a corp: you sneak
 from there down to the boss, the same as BACKDOOR (b). One use.
-- Names from the old tech (docs/SNEAKERNET.md "The old tech"): **TRAPDOOR**, **DIAL-IN**, **WAR DIALER**, **ATDT**
+- Names from the old tech (docs/archive/SNEAKERNET_2026-12-05.md "The old tech"): **TRAPDOOR**, **DIAL-IN**, **WAR DIALER**, **ATDT**
   (the modem's dial command: "ATtention, Dial, Tone").
 - Rarity: epic, to sit under the exotic. Found in caches and markets once SNEAKERNET is open.
 
@@ -69,7 +69,7 @@ from there down to the boss, the same as BACKDOOR (b). One use.
 - **\*70** (a kit item or a chip): turns off CALL WAITING, a hazard that would drop your line. (The hazard isn't
   built.)
 - **SOMEONE PICKED UP** (a hazard): noise on the line, and a patrol comes to look.
-- Bigger ways in, not items (docs/SNEAKERNET.md "The merge plan"): THE BACK DOOR (a rest stop with a sneak, like THE
+- Bigger ways in, not items (docs/archive/SNEAKERNET_2026-12-05.md "Slotting it into a run"; BACKLOG has them): THE BACK DOOR (a rest stop with a sneak, like THE
   PIER), THE INSIDE JOB (a sneak before a sector boss softens the fight), THE GETAWAY (a vault floor after a boss),
   THE THIEF'S STASH (THE FENCE's back room), a JOB on a sector card, crew heists, a daily heist with a leaderboard.
 

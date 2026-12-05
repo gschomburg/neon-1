@@ -1,7 +1,7 @@
 # SNEAKERNET kit: every passive and every gear
 
 A working list for Greg to go through and make notes on (2026-11-25). The code:
-`SNK_CHIPS`, `SNK_ITEMS` (dist/sneakernet/data/chips.js, items.js). The ideas come from docs/SNEAKERNET.md: "Kit: what you bring
+`SNK_CHIPS`, `SNK_ITEMS` (dist/sneakernet/data/chips.js, items.js). The ideas come from docs/archive/SNEAKERNET_2026-12-05.md: "Kit: what you bring
 in", its "50 ideas, to cut down", and the playtest notes. The groups are a first sort, Claude's: move things about.
 Write notes under any item, on its **Notes:** line.
 

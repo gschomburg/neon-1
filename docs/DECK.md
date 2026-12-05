@@ -766,8 +766,9 @@ dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.ju
 
 ### A side games band, for SNEAKERNET (Greg, 2026-11-24)
 **Decided (Greg, 2026-11-24):** SNEAKERNET's kit goes in THE DECK, in a new section at the bottom with 2 or 3 slots. It
-may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/SNEAKERNET.md,
-"The deck section".
+may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/archive/SNEAKERNET_2026-12-05.md,
+"The deck section". **Changed (Greg, 2026-11-29):** no new section: THE DRUM and THE LOADOUT do its job, and THE DECK
+has a SNEAKERNET jack (docs/SNEAKERNET.md "The kit and the tree").
 
 **Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
 cover what it was for, and there aren't enough good side-game chip ideas to fill sockets of their own. A SNEAKERNET

@@ -475,7 +475,7 @@ corp (its sub-basement).
     `skilltree_ui.html`, `_v2` (THE WEB, THE CHIP RACK...), `_v3` (THE HIVE, THE CUBE), `skilltree_layouts_v4.html`,
     `skilltree_dial_v5.html`, `skilltree_drum_v6.html`. Look through them when a screen wants something more than a list.
 - **SNEAKERNET's music: a track per kind of building** (Greg, 2026-11-26): INDUSTRIAL, LAB..., the corp choosing the
-  kind (docs/SNEAKERNET.md, "More rooms"). One track plays today (data/music.js `sneakernet`, a first pick: Greg picks
+  kind (docs/archive/SNEAKERNET_2026-12-05.md, "More rooms"). One track plays today (data/music.js `sneakernet`, a first pick: Greg picks
   the real one). The sounds are in (`sneakernet/sound.js`); Greg tunes them as he plays.
 - **SNEAKERNET after the merge, for later (Greg, 2026-11-28: "worth noting, we should address them later"):**
   - A corp's sneak: the building in the corp's look; its tell hiding the payload's room; THE OLD BOARD showing every
@@ -487,7 +487,7 @@ corp (its sub-basement).
     you're dead. Kit ideas still in the pool: SECOND BAG, a phones teleport (docs/SNEAKERNET_KIT.md).
   - **The SNEAKERNET mods' rest** (built v16.64: SKELETON KEY, CROWBAR, SAFE MODE, HARDLINE): more feats; SKELETON KEY
     and CROWBAR on the bench (they're off it for now).
-  - The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
+  - The payload rewards from docs/archive/SNEAKERNET_2026-12-05.md "Rewards" (chips, the corp's
     tell in the codex, quest files, blackmail).
   - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
     LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
@@ -503,6 +503,33 @@ corp (its sub-basement).
       SNEAKERNET FLOORS tab is a viewer now; it could grow into this.)
     - **Escape routes:** a subway or tube, the sewers.
     - **A prison / brig room:** a long room with cells down both sides, people in some of them, some cells locked.
+  - **Ideas from the old SNEAKERNET.md, never picked or dropped** (moved here in the split, 2026-12-05; the details:
+    docs/archive/SNEAKERNET_2026-12-05.md). Kit and tool ideas are in docs/SNEAKERNET_KIT.md.
+    - **More places it shows up** (Claude's 10, 2026-11-24; Greg picked the ▼ beside a corp): THE BACK DOOR (a rest
+      stop with a short sneak, as THE PIER), THE INSIDE JOB (beside a sector boss: what you pull off softens the fight),
+      THE GETAWAY (after a boss, its vault's way-out half; a NUKE could open it dark, CAMs dead), THE THIEF'S STASH
+      (THE FENCE's back room: your stolen mods), a JOB dealt on a sector card, crew heists on set floors (KLUDGE's
+      SPARE PARTS, the MUG; MOTHER's THE FILE; BRICK's THAW, an escort), THE JOB BOARD (a daily seed heist with a
+      leaderboard), secret subnets (SOLE.NET, the SHOE's; a BYTE code; a crack in a boss layer).
+    - **Units and corp twists:** SPIDER (webs cost a turn), TRACER (goes to the last noise), PAPERCLIP (a loud helper
+      you can't hit), RIVALS racing you to the payload; HYDRA's units split, BLACKOUT's unseen past 2, SIMON's rounds
+      play a tune, APIARY's bees swarm to noise. GUARD and patrol counts to retune once it's played more (THE VAULT
+      feels dense: Greg, 2026-11-24).
+    - **Rooms and floors:** THE PUSH ROOM (Greg's Sokoban, a set room: crates onto ports open a door; Greg,
+      2026-11-25: later, or just inspiration), a staircase made of cables, branching ducts (a MAINTENANCE LEVEL), a
+      belt down a chute to the next floor, a lab's cabinets, crates with something in them (parts to steal, or the
+      corp's letters).
+    - **Rules to think about:** does the power run anything else (the SCANNER, CAMs on batteries)? A watcher right by
+      a PEEK cell spots you. A skill that works in lit rooms (Greg, 2026-11-25: probably fine without). LOADING's
+      other ideas (a dim ghost of what the flash showed; RELOAD, once a floor). A FLEA setting off a HONEYPOT. A loot
+      cache holding a quest thing or a chip (more a second payload). Wires you can cut to kill the power, maybe from
+      range.
+    - **Old tech flavor:** +++ATH0 (gear: a patrol drops offline), SOMEONE PICKED UP (noise on the line: a patrol comes
+      to look), war dialing for the number (DIALUP's ad), the payload as a ZMODEM bar, FLARE as REDRAW, PIGEON (gear:
+      the payload flies out on its own; RFC 1149), BEEPER (DIALUP's page; a gear), faded in-world ads (ADS.md's
+      secret ads).
+    - **Phone and controls:** make sure people know about the STICK (Greg, 2026-11-24: not now); the terminal's popup
+      nearer the buttons; the [?] legend in the tray.
 - **The architecture pass (Greg, 2026-11-28: "soonish, but not right now"; after he's played what's there).** The why
   and the details: docs/notes/2026-11-28-big-addon-lessons.md (what the SNEAKERNET merge taught).
   - [ ] **Move the other modes onto it** as they're touched: the pier, the bench, G0D's fight, coin flip, the
@@ -602,7 +629,7 @@ A word or a rough idea, kept in case it fits something later. Not planned work. 
 - **Analytics:** the play stats are collected (greglytics); reading them (which corps beat people, what gets bought).
 
 ## Probably not (Greg: ideas kept, but unlikely)
-- **CALL WAITING and *70** (SNEAKERNET, docs/SNEAKERNET.md "Gear and hazards"): a beep that drops your line mid-sneak,
+- **CALL WAITING and *70** (SNEAKERNET, docs/archive/SNEAKERNET_2026-12-05.md "The old tech"): a beep that drops your line mid-sneak,
   unless you dialed *70 first (a kit item or a chip; the dial-up trick that turned call waiting off for one call).
   **Greg (2026-11-29):** getting kicked out of a sneak at random before you have *70 isn't fun. Maybe as part of one
   quest, a set piece, but not as a general hazard.

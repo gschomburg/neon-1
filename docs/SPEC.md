@@ -36,7 +36,8 @@ mode. The readme has the longer tour.
 - [ENDGAME.md](ENDGAME.md): after G0D. [G0D_VOICE.md](G0D_VOICE.md): G0D's three voices.
   [G0D_QUEST_COPY.md](G0D_QUEST_COPY.md): the G0D quest's copy (closed, kept in sync with the code).
 - [NEW_USER.md](NEW_USER.md): DIALUP's quest, the way into SNEAKERNET. [NEW_USER_COPY.md](NEW_USER_COPY.md): its copy.
-- [SNEAKERNET.md](SNEAKERNET.md): the heist mode. [SNEAKERNET_KIT.md](SNEAKERNET_KIT.md): its passives and gear.
+- [SNEAKERNET.md](SNEAKERNET.md): the heist mode. [SNEAKERNET_FLOORS.md](SNEAKERNET_FLOORS.md): how its floors are
+  made. [SNEAKERNET_KIT.md](SNEAKERNET_KIT.md): its passives and gear.
 - [SECTOR_EVENTS.md](SECTOR_EVENTS.md): sector events. [ADS.md](ADS.md): the fake ads.
 - [MUSIC.md](MUSIC.md): the music. [MUSIC_VIEW.md](MUSIC_VIEW.md): the Music View tool.
 - [EFFECTS.md](EFFECTS.md): the effects library (engine/fx.js, data/fx.js).
