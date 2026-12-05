@@ -11,28 +11,32 @@ New ideas and "n:" notes go here; a loose word or a rough one-liner goes in "Loo
 
 Cleaned up 2026-11-29: built items taken out, each checked against the code first (CHANGELOG.md has them); the
 G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batches went to the archive. Open leftovers
-kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive.
+kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive. Then every item was
+checked against the code (2026-12-04, v16.74): built ones out, half-built ones cut to what's left, stale facts fixed.
 
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_2026-12-04.md`. What's left from them:
-- [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (THE DISC or MEDIX TECH:
-  REVIEW), RTFM's line, emotes for more hackers (Enemy and ally hackers). Keyword colors: the UI pass.
+- [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (it reads THE DISC; or MEDIX
+  TECH: REVIEW, its card's name), RTFM (not in the game yet: a hacker to add, with a line that isn't "real time fun
+  machine"; docs/CREW_QUESTS.md), emotes for more hackers (Enemy and ally hackers). Keyword colors: the UI pass.
 - [ ] The editor's TESTING buttons, if worth it (Greg): RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats TESTER
-  toggle. Its update pass for the deck, chips, crew jacks and posts: Medium and small, the neon editor.
-- [ ] b0y's card art: new art, or Claude drafts one in asXii (Greg's call).
+  toggle (the game's dev menu has them all). Its update pass for the deck, chips, crew jacks and posts: Medium and
+  small, the neon editor.
+- [ ] b0y's face art (data/art/faces.js, a placeholder; his logo is drawn): new art, or Claude drafts one in asXii
+  (Greg's call).
 - [ ] SNEAKERNET's SMOKE: a veil over the cell now (marks hazed); maybe a background color under the marks instead,
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
-- **Greg's calls (decided 2026-11-30):** SACRIFICE becomes a big box beside PAY at the UPLINK: yes. The intro's NEWB /
-  LEET screen: only on a fresh save. **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
+- **Greg's calls (decided 2026-11-30):** (SACRIFICE beside PAY and NEWB / LEET only on a fresh save are built.)
+  **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
   "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
 (price and level); where G0D's acronym slips out; SNEAKERNET's CAM pause, SABOTEUR +
-REMOTE, DUCT RAT anywhere, its own wipes; music shifting per sector; G0D's voice in stage 3; G0D's mold and eyes, where.
+REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0D's mold and eyes, where.
 
 (The stale items found 2026-11-29 are out, here and in the other docs: the archive has them.)
 
@@ -60,8 +64,9 @@ chips at the workbench and SELF DESTRUCT are built.)
     (a constant glitch, chromatic aberration).
   - Calls for more crew (a line each, in their colors: one line in BYTE_CALLS).
 - **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
-  it belongs down by the UPLINK. It's in the deck's art (asxii_art/deck_board_v07): move it there, then its coordinates
-  (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's bput lines).
+  it belongs down by the UPLINK. The game draws asxii_art/deck_board_v06 (deck_board_v07 is in asxii_art/ but not wired
+  in): move it in the art, then its coordinates (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's
+  bput lines).
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
 
@@ -76,28 +81,24 @@ chips at the workbench and SELF DESTRUCT are built.)
 ### UI
 - **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
   many more palettes and their names are longer: maybe a list, each with a chip of its background color.
-- **Sub-tabs: slide between them, and arrow keys** (Greg, meat notes 2026-11-29). On a list with sub-tabs (THE BOARD's
-  REP page, the BOOK, SHRED, the LOCKER), switching slides the content left or right. And the sub-tabs aren't in the
-  keyboard's arrow-around yet (engine/keyboard.js): they should be. (The UI pass, at the top.)
+- **Sub-tabs: arrow keys on the bench's lists** (Greg, meat notes 2026-11-29). The slide (`tabSlide`) is on every
+  sub-tab list, and THE BOARD, REP, the codex and help take arrow keys (`tabKeys`, engine/textboard.js). Left: the
+  BOOK, SHRED and the LOCKER (engine/bench.js) have no `tabKeys`. (The UI pass, at the top.)
 - **THE BOARD's name:** "BBS board"? Or a better name for the whole section (it was up for a rename once). BBS = bulletin
   board system. More names (Greg, meat notes 2026-11-24): LEGACY, CLOUT.
-- **The quest list** (Greg, meat notes 2026-11-24): once there are more quests, a short scroll area (about 5 lines) with
-  the quest's info below it, in place of the < > arrows. And highlight the main quest while it's active (SYSTEM
-  FAILURE). Wait till there are more quests.
+- **The quest list: highlight the main quest** while it's active (SYSTEM FAILURE) (Greg, meat notes 2026-11-24). The
+  list itself is built (v16.38); every quest is drawn in the REP color today (engine/quests.js).
 
 ### Quests and story
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
   the basement past a camera, in rooms, looking like what that mode ends up as. (PRODIGAL, v16.04, does it for the
   trace to the sub-basement; the MEDIX scene itself is still as it was.)
-- **NEW USER's copy pass** (Greg, 2026-12-01): docs/NEW_USER_COPY.md, every beat in order, Claude's rewrites
-  in. Waiting on Greg's read, then "apply the copy doc" (some beats need code: the sign-up screen in the dial-up scene,
-  a reply choice in a scene, THE BBS's first line).
 
 ### Balance
 - **A new REP tier: ADMIN or DEV** (meat notes, Greg 2026-12-02): hidden until every other REP buy is bought;
   "developer" in it somewhere.
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
-  let it go below -250 at the UPLINK.
+  let it go below the debt floor at the UPLINK (15 + 10 a sector: engine/mods.js, data/economy.js DEBT).
 
 ## Big features: the next layer of the game
 
@@ -117,8 +118,6 @@ unlocked by REP, and some quests unlock REP.
 - **PACK RAT** (exotic; the gear top-up's big cousin, RELOAD is the built one): mod row = gear slots, rewards = gear,
   every stack +1 each corp (docs/EXOTICS.md, "All items").
 - Exotic gear: only NUKE. Ideas: PARADOX / ENTANGLE / BITFLIP (below).
-- **Codex hints for the gear reactions** (not written yet): GRAVITAS (TILT = a free gravity drop), ENTROPY (SHAKE
-  sets off its shuffle). Could go in each corp's codex entry.
 - **More corp mods -> gear?** (the user, 2026-10-27): only the tap-to-use ones moved (v13.62). Others that could: none
   picked yet.
 - **Gear ideas (the user, 2026-10-27):**
@@ -127,17 +126,18 @@ unlocked by REP, and some quests unlock REP.
 - **THE WORKBENCH, what's still open** (built v14.12-v14.15; the whole design talk is in the archive):
   - Keyboard design tweaks and the line over it (the user: not sure yet). The look: off-white / beige Commodore
     colors (the user: leaning, just a note).
-  - **DIVINE** red letters (from G0D; the bench's SPECIAL row waits for them); wildcards (*) from fishing
-    (today only by shredding the corrupted software it brings up); a use for digits in mods (docs/DECK.md: a code with a digit makes a chip). Letter
-    counts: no recipe uses I; digits 1-9 none; J, Q once.
+  - **DIVINE** red letters (from G0D; the bench's SPECIAL row waits for them); wildcards (*) from fishing itself
+    (today a `*` comes only from shredding: any shred of common or better can drop one, and the corrupted software
+    fishing brings up always gives a digit or a `*`). Letter counts in the mod recipes: I once (DIA, DIALUP's
+    CALL); J, Q once; digits 1-9 none (they're in every chip code).
   - **`* * *`: three wildcards** (Greg, 2026-11-21, an idea; not built). Today it lists the first three recipes that fit
     ("* FITS N: PICK ONE"), always the same three. Idea: three wildcards build something super good, and always the
     same thing, like an exotic mod or an exotic / BOSS chip. Maybe work it into a quest. Dropped for now: a random roll.
   - What a letter's rarity means once you craft with it (Greg, 2026-11-05: keep each letter's rarity, so the keyboard
     can show the colours).
-  - How safehouse gear works (install anything? swap?). Leaning: you can't swap out an equipped mod; maybe you can
-    only shred it, or unequip it.
-- **Fishing mods** (Greg, 2026-11-11: could be fun): mods or gear that change fishing. **Dropped:** unlocking the PIER
+  - How safehouse gear works: swapping. (STORE puts an equipped mod in the LOCKER, so unequipping is built; swapping
+    one in is undecided.)
+- **Fishing mods** (Greg, 2026-11-11: could be fun): mods or gear that change fishing (chips and BOARD posts do already). **Dropped:** unlocking the PIER
   with a feat (Greg, 2026-11-11: not needed).
 - **Gear to concept:** more gear with bonuses, even if it's only worth selling (SHARD and BOND are the first).
   Logged: ENTANGLE (link two nodes), exotic tiers of today's gear. EXOTICS.md has more. (PARADOX and DECODER moved
@@ -148,8 +148,9 @@ unlocked by REP, and some quests unlock REP.
   crew, CALL gear). **Decided (Greg, 2026-11-11):** CALL rarity is fine (POPS joins on the first
   call; the other crew at 5). No questions left.
 - **Ideas logged:**
-  - Mod storage between runs (LOCKER exists: cash out, keep 1 mod a step lower): rent per run, 1-2 mods.
-  - **Palettes unlock** by beating their corp (not built: SETTINGS offers every palette today). Big logos as unlocks.
+  - Mod storage between runs: the LOCKER is the bench's storage (5 slots, 10 with BIG LOCKER). Open idea: rent per run.
+  - **Palettes unlock** by beating their corp (today the corp palettes are hidden till CHROMATOPHORE, then all at once).
+    Big logos as unlocks.
   - **With the BUYBACK feat:** a REP unlock, THE FENCE 10% cheaper (Greg: price and level). The FEAT box over the win
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
   - **The pocket shredder's rest** (the TRASH and the PIER's SHRED are built, v16.37): a reward's or a cache's KEEP
@@ -159,23 +160,21 @@ unlocked by REP, and some quests unlock REP.
 
 ### 3. Quests and RPG elements
 - **NEW USER needs work** (Greg's meat notes, 2026-11-30; docs/NEW_USER.md): the intro is hard to follow:
-  having DIALUP and finding the ad isn't clear. Make it less cryptic. Maybe a good place for a dialog tree, so you can at
-  least answer him. (Greg's note trails off: "having dialup and finding the ad feels is"... ask what it feels like.)
-- **More than one quest at a time** (a quest log: a list that scrolls, the active quests, then the completed ones).
-  **Decided (Greg, 2026-11-06):** wait until there's a second quest (probably the first crew quest). Until then,
-  anything added to SYSTEM FAILURE shouldn't assume it's the only one.
+  having DIALUP and finding the ad isn't clear. Make it less cryptic. (Reply choices are in its scenes now: `ask` in
+  data/quests.js.) (Greg's note trails off: "having dialup and finding the ad feels is"... ask what it feels like.)
 - **The mold, more of it:** a short side quest that touches on it (the user's idea; held for now). Also: **MOLD as a
   sector event** (2026-10-30): once unlocked, it can come up as a random event in regular runs too.
 - **Crew quests** (the user, 2026-11-04: a quest per crew member, some hidden): ideas in `docs/CREW_QUESTS.md` (each
-  built on the crew member's counter-rival; ROOT and BRICK's unlock a crew member). To pick from.
+  built on the crew member's counter-rival; ROOT and BRICK's unlock a crew member). Built: ROOT's (PAPERWORK) and
+  DIALUP's (NEW USER). The rest to pick from.
 - **Break a fellow hacker out of a corp:** one spot on the map is that corp; maybe offered after a stage, with the next
   stage built around it; you can turn it down; beating it unlocks the meta thing.
 - **The call as an item** (expensive or random): more than a heal, e.g. a different level, or softening / cancelling
   the corp events. (Also: the deck's CREW jacks, docs/DECK.md.)
 - **Challenge quests:** the first OMNI stage with few mods (none, or nothing above epic); carry a worthless scrap mod
   through 3 stages (BOX OF WIRES fits).
-- **Hidden entrances:** a nuked / removed corp's node stays on the map and leads somewhere strange; a secret ad (or an
-  ad + a mod you own) starts something (ADS.md "Secret ads"); ads you can buy from (a puppy for a quest); an emoji
+- **Hidden entrances:** a nuked / removed corp's node stays on the map and leads somewhere strange; more secret ads
+  that start something (one is built: OFFICEVERSE starts NEW USER), or an ad + a mod you own (ADS.md "Secret ads"); ads you can buy from (a puppy for a quest); an emoji
   with a quest purpose.
 - **The feel: FTL's quests and interactions.** Brainstorm together. **Random encounters, FTL style** (meat notes
   2026-11-06): you choose from 2 or 3 options, and you might get a reward.
@@ -191,7 +190,7 @@ unlocked by REP, and some quests unlock REP.
 - **G0D:**
   - **G0D as an acronym:** **Decided (Greg, 2026-11-11):** a MEDIX lab label, batch G, generation 0 (QUESTS.md "What
     G0D is"). Still open: where the game lets that slip (a crash unit's label, a codex line, the ending's art).
-  - **THE SPORE TONGUE's voice** (2026-11-11): G0D's lines growl as they type (a deep modem, engine/heaven.js). In stage
+  - **THE SPORE TONGUE's voice** (2026-11-11): G0D's lines growl as they type (a deep modem, engine/sound.js g0dVoice). In stage
     3, when it stops speaking English, should it sound wetter and hissier? (docs/G0D_VOICE.md)
   - **The mold turned up as the quest goes on** (today: the M0LD events set it, v14.39).
   - **G0D flashing in on SECTOR CLEARED** now and then (meat notes 2026-10-29).
@@ -216,7 +215,7 @@ unlocked by REP, and some quests unlock REP.
   guards the last one. Section 10 ("make it more of a hacking game") fits here too.
 - **More boss seeds** (Greg, 2026-11-06: "i really like how the god boss turned out"; "all worth keeping around", he's
   thinking on them). Not a long quest like SYSTEM FAILURE: find a seed somewhere, two sectors of buildup, then a boss
-  (like H3AV3N). Do the "per-seed definitions" cleanup (Medium and small) with the first one. Claude's ideas:
+  (like H3AV3N). A new one is an entry in engine/seeds.js `SEED_DEFS`. Claude's ideas:
   - **TWIN:** it can only watch one window. Open the game in a second tab and hit it from behind. Hint: "i can only
     watch one of you." (The two-tab save guard it needed is built, v14.52.)
     - **How tabs talk (2026-11-07):** neither tab launches the other. Any tabs of the game in the same browser hear
@@ -247,7 +246,7 @@ unlocked by REP, and some quests unlock REP.
   - **SLEEPER:** it can't see you when you close your eyes. Turn the screen off or switch apps and its guard drops
     (page visibility).
   - **CRON:** only there at a real time ("come back at 3:33"). Ties to the daily seed.
-  - **OVERFLOW:** a buffer overflow. Its health counter wraps: heal it past its max and it rolls to zero. Or a long
+  - **OVERFLOW:** a buffer overflow (THE BYTE's `11111111` already teases him: "his seed is armed"). Its health counter wraps: heal it past its max and it rolls to zero. Or a long
     string typed into the seed field. (Section 10: something in the game you can hack.)
     - **The long seed (Greg, 2026-11-07):** seeds stay capped at 16 (`cleanSeed` cuts the rest), so normal seeds never
       break. OVERFLOW looks at the raw text before the cut: a `?seed=` link over 16 characters (or full of junk
@@ -268,10 +267,11 @@ unlocked by REP, and some quests unlock REP.
     ciphertext, the console. A seed could also be a code on the deck's BYTE (docs/DECK.md).
   - Claude's picks: TWIN (works everywhere, nobody expects it), OVERFLOW (pure hacker logic), PHISHER (fits the story).
     PHREAK's whistle is the weird-hard one, like going offline.
-- **An H3AV3N leaderboard** (replaying it after a win works already).
+- **An H3AV3N leaderboard** of its own (replaying it after a win works; its runs land on the seed's board once G0D is
+  beaten).
 - **A gauntlet seed:** one of each corp, in order, in a single line (stores / fishing off the sides, no skipping corps).
   (GAUNTLET the sector event is built: one line, no choices, one market.)
-- **A daily seed** and a daily leaderboard (none today): a pinned row on LEADERBOARD > SEEDS.
+- **A daily seed** (the TODAY board exists; no daily seed): a pinned row on LEADERBOARD > SEEDS.
 - **A mod you always start with:** moved to docs/DECK.md (the BOOT chip STARTER).
 
 ### 5. The map and run structure
@@ -279,8 +279,8 @@ unlocked by REP, and some quests unlock REP.
   Another shop that sells only corp mods and gear, maybe dearer (meat notes 2026-11-15).
 - More varied layouts: missing nodes, skip-lane links, sideways links, dead ends, other shapes per sector.
 - Moving backwards / the frontier (pick any node linked to one you've visited), or allow clearing the whole map.
-- Node count that keeps climbing; past the 4x4 grid (phones fit ~6 columns).
-- More final bosses, each its own mechanic (OMNI is the only one).
+- More final bosses, each its own mechanic. (Today: OMNI, a strong LV4-5 corp in a third of later sectors, MYCONET and
+  CERBERUS on HAD3S, G0D in H3AV3N.) (Node counts past 16: dropped, section 7's denser grid.)
 - Long-run issues: power creep, a guaranteed heal each sector.
 - **A portal node** (Greg, meat notes 2026-11-08): a sector node that takes you to a quest seed, or a portal to
   another random place or seed.
@@ -293,7 +293,7 @@ unlocked by REP, and some quests unlock REP.
 - **Still open:** a THREAT level later; tying the sector boss to the
   event further (parked; it already carries the event's anomaly).
 - **Overlapping events, still open:** more scales (quests, REP level: the user, 2026-11-04, 'quests or other things can
-  start to scale those values'); the editor's TESTING picking a pair; turn RAT RACE / CHEF'S CHOICE down to 3-4 after
+  start to scale those values'); turn RAT RACE / CHEF'S CHOICE down to 3-4 after
   the d0g quest is real (today the scale keys off beating d0g as a rival).
 - **Decided (Greg, 2026-11-05):** don't worry about sector event balance or tiers for now; the recent updates (stacking,
   weights, scales) should even them out.
@@ -340,7 +340,8 @@ unlocked by REP, and some quests unlock REP.
 - From the old ideas list, not built: bad security (passwords that rotate: BUDGETWALL / PASSWORD123), the dating app
   (SPARKD, a catfish boss), an arms dealer (GUNMETAL), the punk corp (details to come from the user), sudoku /
   crossword. KERNEL (the seed corp) reseeding the map from its boss. THE CHOIR as a "ministry" (a per-corp word instead of "corp").
-- A second boss mod for the corps that have one (71 corp mods left; 11 corps give boss gear instead, v13.62).
+- A second boss mod for the corps that have one (5 have two already: CHRONOS, MIRROR, MONTY, PERIMETER, SIGIL; 13
+  corps give boss gear instead).
 - **CHUCK E. CACHE has a 1UP in its logo** (meat notes 2026-11-06): do something with that once 1UPs are unlocked? **Decided (Greg, 2026-11-15):** a mod, not a deck chip.
 - **A corp with a denser grid** (Greg, 2026-11-23: "a corp that had a 1/2 or 3/4 grid tile size"). The 4 x 4 board
   sets the whole 36 x 38 screen (docs/LAYOUT.md section 1), so the board area (34 x 23) has to stay as it is. Dropped:
@@ -394,7 +395,6 @@ unlocked by REP, and some quests unlock REP.
 ### 11. THE DECK (your own ICE)
 Built v15 (mk II to mk IV, the chips, crew jacks, THE FUSE): the plan and its open parts are `docs/DECK.md`; the first
 plan (2026-11-15) is in the archive. Still open here:
-- Whether a progression wipe (`PROGRESS_EPOCH`) wipes the deck, or it stays like the codex.
 - Slotting into mods themselves (meat notes, workshops: "adding an extra letter to mods"), maybe a workbench thing.
 
 ### 12. A NetHack-style dungeon
@@ -410,8 +410,8 @@ corp (its sub-basement).
 
 
 ### Enemy and ally hackers (low: the user 2026-10-29, "we don't need any more"; the lore was great)
-- **Still open:** per-hacker emotes (only GG_EZ and HYPE have them); multiplayer on the new cursor; more hackers (RTFM: its line is not "real
-  time fun machine"; names from the user's notes: **s3iz**, **alpha haxor**, **kupreg**, **circo 77**, **Doctor kitten
+- **Still open:** per-hacker emotes (only GG_EZ and HYPE have them); multiplayer on the new cursor; more hackers (RTFM,
+  not in the game yet: its line is not "real time fun machine"; names from the user's notes: **s3iz**, **alpha haxor**, **kupreg**, **circo 77**, **Doctor kitten
   face**); balance from play. Using a crew member's logo (as yours) makes their calls less rare.
 - **Allies, more:** give crew mods, tie them to your history with that hacker. Mods on good hackers. (Crew LVL 2 posts
   are built: POPS's is TRACER.)
@@ -427,8 +427,8 @@ corp (its sub-basement).
 - **Phone battery** (meat notes 2026-11-15): the game drains Greg's older phone fast. Look for savings: draw only
   when something changed, a lower frame rate when the screen is still, pause it all in a hidden tab, lighter effects.
 - **Boss intro pass** (the user, 2026-10-29: "it's all working for now", but the whole boss intro could use a little more): the corp's logo on it, and more.
-- **INTRO PASS:** after the user has lived with it. The intro keeps playing every time; the NEWB / LEET screen only on
-  a truly fresh start (maybe a URL switch keeps it all, for testing; `INTRO_ALWAYS` in engine/intro.js). Glitch /
+- **INTRO PASS:** after the user has lived with it. (NEWB / LEET only on a fresh save, `?intro` and `INTRO_ALWAYS`
+  are built.) Glitch /
   animation effects on the title card (noise in the log, the map drawing in with static, a burst on handshake, the
   logo decoding in). The title card art round (the user is trying things in asXii first; the old lettering samples:
   `docs/art/logotype_round4.png`, `logotype_n1.png`, `logotype_round5.png`, text in NAMES.md; the title switching
@@ -439,18 +439,19 @@ corp (its sub-basement).
 - **G0D's eyes, here and there** (the effect and the eyes wipe are built, v14.70; 15% of transitions, v14.73). Open:
   - Where else the eyes go (the map, menus, the death screen). Maybe more of them, or a bigger chance, as the quest goes on.
   - Tune by eye (the FX tab): how often, how many big ones, how heavy the letters are at full.
-- **Sector event cards:** the user's art for the 14 card pictures (5 x 3 placeholders in data/events.js). (Still wanted: "update art for sector events", meat notes 2026-11-06.)
+- **Sector event cards:** the user's art for the 23 card pictures (5 x 3 placeholders in data/events.js). (Still wanted: "update art for sector events", meat notes 2026-11-06.)
 - **COPY PASS (text):** a terminology pass on the whole game, to lock the terms down. Settled so far (the user, 2026-10-29):
   **going deeper** = moving on through the sectors (the UPLINK says it; push on, next sector... say it this way). The INFO page, the training (POPS's lines), the mod and gear descriptions, and the ~180
   "integrity" mentions (the header says INT; INT everywhere, or only where space is tight). **Ad copy** (meat notes
   2026-11-06): "you are the product!"
 - **Codex and menus pass** (with HOW TO PLAY):
-  - **HOW TO PLAY pass:** touch it up (corps and tells on THE BASICS; gestures, exotics, ads, run resume).
+  - **HOW TO PLAY pass:** exotics, ads, leaving a run and the controls are in (engine/help.js). Left, if wanted: corps
+    and tells on THE BASICS (they're on THE NET page).
 - **The training sim** may need a little redesign (meat notes 2026-11-06).
 - **PHONE PASS:** (the user, 2026-10-31, as a home-screen app on an older, smaller iPhone: it works, but everything feels small; the text size is set by the widest screens fitting the width) bigger, roomier buttons (the tray, lists; ~44px); more room for long text (codex, mod
   descriptions, detail boxes, the clash screen); the swap screen's row spacing; the spacing / copy on the pick
-  screens; the header menu button right-aligned?; the palette warnings (40 palettes; MOCHI MOCHI is hard to read,
-  the user will probably change it).
+  screens; the header menu button right-aligned?; the palette warnings (81 palettes, 72 of them hidden; MOCHI is hard
+  to read, the user will probably change it).
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
   - **Mini UIs from the skill tree mockups (Greg, 2026-11-28: "pretty neat ideas that give me some ideas for other
     types of mini UI to try and mix in"; nothing now).** He liked a lot of the UI ideas across the rounds, THE DRUM
@@ -459,43 +460,22 @@ corp (its sub-basement).
     drag to spin and tip it, a satellite going round). Both in `docs/mockups/skilltree_ui_v3.html`; the other rounds:
     `skilltree_ui.html`, `_v2` (THE WEB, THE CHIP RACK...), `_v3` (THE HIVE, THE CUBE), `skilltree_layouts_v4.html`,
     `skilltree_dial_v5.html`, `skilltree_drum_v6.html`. Look through them when a screen wants something more than a list.
-  - SNEAKERNET (Greg, 2026-11-25): a knocked-out patrol's z animates, a run of little z's drifting up in the cell,
-    maybe flowing out of it a little (moved here from docs/SNEAKERNET.md's takedown notes, 2026-11-26).
-  - SNEAKERNET's ECHO (Greg, 2026-11-26): its letters (the run's seed, in the walls) can read as real things (a T,
-    a J, a dim G). They're tinted toward the accent now. For this pass: maybe a sweep, top to bottom every ~2s,
-    that swaps the characters as it goes, in the style of NEON's glitch effects.
-  - SNEAKERNET's DRILL (Greg, 2026-11-26): its own effect, not the shared `boom()` ring (KNOCK, NOISE, EMP and the
-    CHARGE use that too; it also marks the noise the HEAVY and the WATCHDOG go to, so keep that call). Greg's picture:
-    a thin beam like the SCANNER's, reaching out one tile at a time along the cut, then it suddenly blows out into
-    block tiles (`░▒▓█`), with some tile-explosion bits and maybe a little screen shake. "It should be pretty cool."
-  - SNEAKERNET's LOADING SCREEN (Greg, 2026-11-26): the reveal should be cool. Something like NEON's in-game wipe:
-    the cells churn through random characters, then land on the real ones, then fade back to whatever was there (ECHO's
-    letters, or dark). Probably only on the parts of the floor you haven't explored. (NEON's pieces: `FX.decrypt`
-    in engine/fx.js, the wipes in engine/effects.js; the demo's own wipe is `draw()`, LOADING SCREEN, and it already
-    has a `DECRYPT_MS` for the end screen.)
-- **SNEAKERNET: a sound pass and a music pass** (Greg, 2026-11-26), once it's merged into NEON. Sounds for what
-  happens in there (steps, doors, being seen, the ALARM, takedowns, the stations, the tools). Music: maybe a track per
-  kind of building (INDUSTRIAL, LAB...), the corp choosing the kind (docs/SNEAKERNET.md, "More rooms").
-  A first sound pass is in (2026-11-28: `sneakernet/sound.js`); Greg tunes it as he plays. Left: the music.
+- **SNEAKERNET's music: a track per kind of building** (Greg, 2026-11-26): INDUSTRIAL, LAB..., the corp choosing the
+  kind (docs/SNEAKERNET.md, "More rooms"). One track plays today (data/music.js `sneakernet`, a first pick: Greg picks
+  the real one). The sounds are in (`sneakernet/sound.js`); Greg tunes them as he plays.
 - **SNEAKERNET after the merge, for later (Greg, 2026-11-28: "worth noting, we should address them later"):**
   - A corp's sneak: the building in the corp's look; its tell hiding the payload's room; THE OLD BOARD showing every
     corp's tell.
   - ~~A briefing for a first sneak without the training.~~ Dropped (Greg, 2026-12-04): because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training.
-  - **From the meat notes (Greg, 2026-12-02):** a call from DIALUP the first time you visit THE DECK after the
-    training, pointing out the SNEAKERNET slot and its skill tree (THE DRUM).
-  - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.
+  - Rewards for sneaking: a mod as loot (today the finds pay out in CR), now and then extra rewards over a breach.
   - The crew as cursors; the pick of 2.
   - **The SNEAKERNET mods' rest** (built v16.64: SKELETON KEY, CROWBAR, SAFE MODE, HARDLINE): more feats; SKELETON KEY
     and CROWBAR on the bench (they're off it for now).
-  - Its passes, above: the effects (the juice pass: the z's, ECHO's sweep, the DRILL, the LOADING SCREEN) and the
-    music (a track per kind of building). The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
+  - The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
     tell in the codex, quest files, blackmail).
   - Feel checks from playing: the sounds, the music pick, the phone's rows in THE DRUM and THE LOADOUT, whether
     LEAVE reads clearly, 1 corp in 4 and the bonus REP, the first-run help.
   - **From the meat notes (Greg, 2026-11-29):**
-    - **Its own screen wipes.** It's a different kind of system, so its wipes could differ from NEON's. Greg isn't sure
-      what that means yet: maybe just horizontal, radial, super glitchy, or each cell scaling. (The library's SWEEP is
-      a horizontal wipe already; a `dir` and a glitchy edge would make it a transition.)
     - **Mold in SNEAKERNET.** What could it do: hide things, slow you down, block everybody? Does walking through it
       clear it, does it count as full cover, does it grow back? Greg's pick so far: you dig through it as you walk,
       and units do too. It doesn't slow you down, but it blocks sight, so it blocks CAMs. Sight skills might still
@@ -534,9 +514,10 @@ corp (its sub-basement).
 - **The neon editor: an update pass** (Greg, meat notes 2026-11-22): cover the new stuff (the deck's chips and crew
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How
-  `node tools/test.js` runs now: data round-trips, then check.js, then the 39 test pages (all at once, a Chrome each),
-  then the playtest (split over several Chromes). Ideas: time each stage; start check.js, the pages and the playtest
-  together (they don't depend on each other); a pool of 16-24 pages instead of all 39 at once (32 threads here).
+  `node tools/test.js` runs now: data round-trips, then check.js, then snk_check, editor_check and music_view_check one
+  after another, then the 80 test pages (6 at a time, `POOL`), then the playtest (split over several Chromes). Ideas:
+  time each stage; start check.js, the pages and the playtest together (they don't depend on each other); a bigger
+  pool (32 threads here; ~55 at once was too many).
 - Dropped (Greg, 2026-11-30: it lights every node you haven't been to, that's enough): **If the C.A.R. confuses** (Greg, 2026-11-07: "i think it'll be fine", keep it as a potential fix): with the C.A.R.
   every node in the sector looks reachable, so the map doesn't show which moves are a drive. Fix if it comes up: draw the
   drive-only nodes differently (dimmer, or a little car mark).
@@ -548,11 +529,10 @@ corp (its sub-basement).
     - **Intro replays** (first boot / short) and the stats **TESTER** toggle, if they're worth a button there.
 - **Code cleanups left from the arch pass** (the user, 2026-11-05: "keep those all around so we can hit them when it makes sense"). Do each one with the feature that needs it, not on its own. Details: docs/ARCHITECTURE.md.
   - **One popup card (`drawCard`):** with the next new kind of popup.
-  - **Per-seed definitions:** when a new seed comes in (crew quests), so HAD3S / H3AV3N / the next one are mostly data.
   - **`say()`, one way for characters to talk:** when crew quests add more voices.
   - **The `MODES` registry:** with the next new screen mode, or if input bugs keep coming from pointerdown's early returns.
   - **Hover / keyboard focus in popups:** with a desktop or accessibility pass.
-- **Hacker logo pass** (the user, 2026-11-04, looking at them now): the game always adds the name under a logo (logoBlock: mark + name; the hacker card's NAME // RIVAL line), so logos don't need the name in their art: 24 x 7 is all picture. 11 hacker logos still spell their name in the art and show it twice: pops, hcf, brick, null, nana, dialup, baud, mother, root, kludge, hype (iceman, turbo, sysop, vulture, phish and leech are redrawn). Redraw them (art only, no code).
+- **Hacker logo pass** (the user, 2026-11-04, looking at them now): the game always adds the name under a logo (logoBlock: mark + name; the hacker card's NAME // RIVAL line), so logos don't need the name in their art: 24 x 7 is all picture. 11 hacker logos still spell their name in the art and show it twice: pops, hcf, brick, null, nana, dialup, baud, mother, root, kludge, hype (iceman, turbo, sysop, vulture, phish and leech are redrawn). Redraw them (art only, no code). Also carrying letters of their names: g0d, g0dexe, ggez, doppel.
 - Dropped (Greg, 2026-11-22: "exotic mods aren't that great anyway"): **FORGERY's partner:** a rare mod that turns $ nodes into exotic mod nodes (open: what one costs to open). Or a GLYPH chip (docs/DECK.md).
 - **Ads that do things** (later, the user 2026-10-28; the fake ads are done and great): an ad that sells you gear or a mod; a free trial of a corp's mod; AD BLOCKER.
 - (fine as is, the user 2026-10-29) A REROLL in a market with COUPON adds another free option. Epic FIREWALL with FAILSAFE: "no hits this corp", working. BLOOD MONEY's repair glitch (a repair pays a little in the early sectors) stays: "if someone wants to they should be able to". BLOOD MONEY scaling: fine as is.
@@ -565,18 +545,17 @@ corp (its sub-basement).
 ## Loose ideas and words (Greg, 2026-11-29: "it's not a great idea, but maybe it'll fit somewhere")
 A word or a rough idea, kept in case it fits something later. Not planned work. A new one-liner goes here too.
 
-- **BRUTE FORCE:** a name kept for later, for a feat, a post or a chip (Greg, 2026-11-22).
 - **Press F to pay respects** (misc, later: Greg, 2026-11-22): when a boss goes down, an `F` flashes for a moment; tap it
   (or press F) and it counts toward a feat (PAID RESPECTS, 50), maybe a line from POPS the first time. Nothing in the run.
 - **More pirate references** (Greg, meat notes 2026-11-24).
-- **Gear names to use:** CHMOD, POKE, JUMP (no effects yet).
+- **Gear names to use:** POKE, JUMP (no effects yet). (CHMOD is a chip and a SHELL command now.)
 - **Scrap mods:** maybe 2 other worthless ones.
 - "You thought this was a game": a REP unlock that changes the game (unlocks quests).
 - **Quest items (the user, 2026-10-26):** MOUSE (an old ball mouse) and MUG (a cold coffee mug off a sysadmin's desk).
   **FLOPPY** (2026-10-27): a floppy disk gear you insert in a terminal somewhere to start a quest.
 - **CODEX** (the track) might be good for the credits or the cutscenes (meat notes 2026-10-31).
 - **ICE STORM:** a sector event (a name so far).
-- **Sector events** (Claude's): TAXED, AUDITED, RANSOM, BACKWARDS, a trace meter.
+- **Sector events** (Claude's): TAXED (taken by a chip), AUDITED, RANSOM, BACKWARDS, a trace meter.
 - **Glitching up:** each ICE hit and derez adds more glitch filter over the screen, like chroma separation.
 - **Dying moves you:** a death restarts you somewhere else.
 - **Corps:** (Greg, meat notes 2026-11-22) a corp with moving glyphs, animated. A corp like Guess Who (mustaches?).

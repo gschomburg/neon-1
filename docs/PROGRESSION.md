@@ -129,7 +129,8 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
 
 - `PROGRESS_EPOCH` (a number in the code) and `save.epoch`. When the game's number is higher than the save's, on load:
   - **REP:** you keep it, and everything you spent on REP's posts comes back.
-  - **Wiped:** posts bought, crew, feats, titles, the record, rival logos.
+  - **Wiped:** posts bought, crew, feats, titles, the record, rival logos, and the deck (it comes back at USER:
+    engine/feats.js checkEpoch).
   - **Kept:** best, runs, wins, history, the codex, your profile (a wiped logo or title falls back to a default).
   - One unlock box says so ("they wiped the board. your REP's still here.").
 - The first feats build sets it to 1, so everyone starts fresh then (today's BOARD buys are refunded).
