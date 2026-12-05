@@ -2020,7 +2020,7 @@ function echoPut(f, x, y, c, now) {
   put(x, MAP_Y + y, s.glitch || GAME.FX.scramble(S.seed, x, y, S.turn * 131 + s.n), s.near ? mixHex(echoCol(f, x, y, c), C[E.col] || E.col, s.near * 0.7) : echoCol(f, x, y, c));
 }
 // its color: walls, doors and halls brighter (the outlines), the rooms' floors fainter. Tinted toward the accent
-// (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep idea waits for the effects pass.
+// (Greg, 2026-11-26: a T, a J or a dim G in a wall read as a real thing); the sweep is echoPut's FX.scan, above.
 const echoCol = (f, x, y, c) => { const E = GAME.FX.look('scramble'); return rgba(mixHex(C.mid, C.accent, E.mix), WALLISH.includes(c) || f.halls.has(x + ',' + y) ? E.strong : E.faint); };
 
 // LOADING (was LOADING SCREEN; batch H3): a new floor (or the roof) wipes in whole for a moment, then out; S.vis is all of it,

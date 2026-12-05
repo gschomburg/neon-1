@@ -342,7 +342,6 @@ unlocked by REP, and some quests unlock REP.
   crossword. KERNEL (the seed corp) reseeding the map from its boss. THE CHOIR as a "ministry" (a per-corp word instead of "corp").
 - A second boss mod for the corps that have one (5 have two already: CHRONOS, MIRROR, MONTY, PERIMETER, SIGIL; 13
   corps give boss gear instead).
-- **CHUCK E. CACHE has a 1UP in its logo** (meat notes 2026-11-06): do something with that once 1UPs are unlocked? **Decided (Greg, 2026-11-15):** a mod, not a deck chip.
 - **A corp with a denser grid** (Greg, 2026-11-23: "a corp that had a 1/2 or 3/4 grid tile size"). The 4 x 4 board
   sets the whole 36 x 38 screen (docs/LAYOUT.md section 1), so the board area (34 x 23) has to stay as it is. Dropped:
   adding more and more nodes as you go deeper, because the game feels good at 16 (Greg, 2026-11-23). The grids that
