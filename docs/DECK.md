@@ -605,6 +605,9 @@ yet when you'd scan). `kill` takes `-9` so it can't go off by accident.
 ### THE BYTE: secret codes
 - **The look** (Greg, 2026-11-15): the bits are one row. The `(........)` under them is a readout: a scrolling
   ticker that says when a code does something ("0xFF: OVERFLOW wakes up"), or anything else we want there.
+- **Decided (Greg, 2026-12-05):** these ideas wait for a pass on the codes (BACKLOG "THE BYTE's codes"): look at them
+  again, add more, build them. Some need bosses that don't exist yet. Built so far: OVERCLOCK, DEL, 42, MONO, and the
+  calls (b0y, SYSOP). OVERFLOW and DOUBLE TIME only tease ("...not yet") till they're built.
 - Eight switches, so 256 codes, hidden around the game in binary or hex. Most codes do nothing. Ideas:
   - `11111111` (0xFF): **OVERFLOW**'s boss seed. Add one more and it wraps; that's his whole joke.
     **Greg (2026-11-16):** yes, but teaching it is awkward. (Claude: you'd enter 11111111 and the next run is OVERFLOW's

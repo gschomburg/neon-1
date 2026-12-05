@@ -56,8 +56,11 @@ chips at the workbench and SELF DESTRUCT are built.)
   BYTE_CALLS; ideas in docs/DECK.md "THE BYTE"):
   - Working: OVERCLOCK `00001111`, DEL `01111111`, 42 `00101010` (a line), and the calls (v16.42): b0y `10110000`,
     SYSOP `11010100` (a prank call; it's 212, the number on DIALUP's ad).
-  - **Broken promises:** OVERFLOW `11111111` and DOUBLE TIME `10000000` say "armed for your next run" and do nothing.
-    Build them or change their lines.
+  - **Decided (Greg, 2026-12-05): a pass on the codes, later.** Go through the ideas (docs/DECK.md "THE BYTE"), come up
+    with more, and build them. Not yet, because some lean on bosses that don't exist (OVERFLOW's seed, the other boss
+    seeds: section 4).
+  - **Teasers for now:** OVERFLOW `11111111` and DOUBLE TIME `10000000` used to say "armed for your next run" and did
+    nothing. Their lines only tease now ("...not yet"). Build them in the pass.
   - **No hints:** the card says hints are around the game (logos, posts, G0D, the codex), but there's only one: KERNEL's
     logo has `0x2A` (42). Each working code wants one. SYSOP's has the ad.
   - MONO `00000001` is built (v16.43: a hidden palette). More whole-game effects

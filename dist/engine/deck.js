@@ -134,11 +134,13 @@ const deckCrewLv = id => hkLvl2(id) ? 2 : 1;
 const deckJacked = () => { const pool = deckCrewPool(); return [...DECK.crew].filter(id => pool.includes(id)).slice(0, deckJackMax()); };
 const DECK_CODES = {
   '00001111': '0x0F: OVERCLOCK. your cell runs at F (15). enter it again to stop.',
-  '11111111': '0xFF: OVERFLOW wakes up. his seed is armed for your next run.',
+  // (OVERFLOW and DOUBLE TIME only tease for now: their bosses and effects aren't built. Greg, 2026-12-05: a pass on
+  // the codes later; the ideas are in docs/DECK.md "THE BYTE" and BACKLOG "THE BYTE's codes")
+  '11111111': '0xFF: all ones. add one more and it wraps. something down there stirs... not yet.',
   '00101010': '42. but what was the question?',
   '10110000': '0xB0: ringing b0y...',
   '01111111': 'DEL: access denied.',
-  '10000000': '0x80: DOUBLE TIME armed for your next run.',
+  '10000000': '0x80: the high bit. DOUBLE TIME... the clock won\'t take it yet.',
   '00000001': '0x01: MONO.',   // (engine/deck_screen.js byteMono says the rest)
   '11010100': '0xD4: dialing (212) 1101-0100...',   // (212 in binary: the number on DIALUP's OFFICEVERSE ad, data/ads.js)
 };
