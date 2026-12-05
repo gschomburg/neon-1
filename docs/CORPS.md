@@ -9,7 +9,7 @@ A brainstorm, kept out of SPEC.md. Two parts:
 Each corp has:
 - **Special**: what makes it different to play.
 - **Tell**: how you find the real node.
-- **Mod**: a boss mod it could give, with its trigger stage (see SPEC §16l, trigger order).
+- **Mod**: a boss mod it could give, with its trigger stage (see the archived SPEC §16l (archive/SPEC_2026-12-04.md), trigger order).
 - **Works with**: which mods we already have can reach into this corp. Rule: a mod built for one
   corp (SIGSCAN for Sigil, the clock mods for Chronos) should also matter in some other corps, so
   mods and corps cross over.
@@ -989,7 +989,7 @@ weighting barely matters yet. It matters once tier 1 corps land, so build it int
 - **Built in v09 (2026-10-20):** step 0 corp kit, corp levels with the weighted map pick, and BASIC,
   SEEKR, MEGAMART, CLONEWORKS, HAUTE//COUTURE and LEDGER TRUST (with BASIC TRAINING, AUTOCOMPLETE,
   COUPON, TWIN LOCK, RUNWAY, INTEREST). FORGERY and SIGSCAN now work in HAUTE//COUTURE.
-  Details: SPEC §16l.
+  Details: the archived SPEC §16l (archive/SPEC_2026-12-04.md).
 - **Built in v09, batch 2 (2026-10-20):** PARCELNET, BURGERTRON, NIMBUS, DEWEY, RYDR, SAFEHARBOR,
   TUMBLER, PURLWISE, NUMBERWONG, GENCORP, ZODIAC HOUSE, LEXICON, KERNEL, FORGET-ME-NOT, TOLLGATE.
   **25 corps total** (+ OMNI). That is all of tier 1 except SQUALOR (moved to tier 3).
@@ -1008,7 +1008,7 @@ weighting barely matters yet. It matters once tier 1 corps land, so build it int
   every corp in level order; the dev menu has a corp list with tier and breach now.
 - **Built in v09, tier 2 (2026-10-20):** all of tier 2, 34 corps, so **59 corps total** (+ OMNI),
   plus the corp modifiers system (CURSED, RUSH, LOADED, BRANDED, THIEF, ARMORED; RIVAL is still to
-  come). Details and the list: SPEC §16l "Tier 2".
+  come). Details and the list: the archived SPEC §16l (archive/SPEC_2026-12-04.md) "Tier 2".
   - Animation: BRIGHTLINE, COLDBREW, MOCHI MOCHI, PLAYTIME, MEDIX, APIARY, KERNING, STREAMFLIX.
   - Timed: GLACIER, GRIDLOCK, LIFTCO, HEADLINE, WATCHPOINT, VERDANT, HALFLIFE, ECHO LABS.
   - Sound: DIALTONE, TELEPHONIX, TEMPO.
@@ -1018,12 +1018,12 @@ weighting barely matters yet. It matters once tier 1 corps land, so build it int
   - Changes from this doc: WATCHPOINT's mod is CCTV (PEEPHOLE needs drag, tier 3); THE CHOIR faces
     4 ways; DEMOLITION's numbers are 1 / 0 (is the real node next to it); CARAPACE's armor doesn't
     take 2 hits (a thin-spot tell plus a built-in pointer); CHUCK E. CACHE'S boss doesn't take 2
-    taps yet. Full list in SPEC §16l.
+    taps yet. Full list in the archived SPEC §16l (archive/SPEC_2026-12-04.md).
   - Left for tier 3: SQUALOR, MONTE, ENTROPY, PREDATOR, AEGIS, GRAVITAS, DECIBEL, BULLET TIME,
     UPSIDE, BITROT, LAGRANGE, GROUNDHOG, FOURTH WALL, PLAYBALL, TWINLINK, RIVAL, and the stage boss
     rethink (the archived SPEC §17 (docs/archive)).
 - **Built in v09, tier 3 (2026-10-21):** all 15, so **74 corps** (+ OMNI): every corp in this doc.
-  Also the RIVAL modifier and the new sector bosses. Details: SPEC §16l "Tier 3".
+  Also the RIVAL modifier and the new sector bosses. Details: the archived SPEC §16l (archive/SPEC_2026-12-04.md) "Tier 3".
   - Moving nodes: MONTE (QUICK EYE), ENTROPY (ANCHOR), PREDATOR (INFRARED), AEGIS (AMBUSH),
     GRAVITAS (ANTIGRAV).
   - Drag / hover: DECIBEL (STETHOSCOPE), SQUALOR (INFLUENCER).

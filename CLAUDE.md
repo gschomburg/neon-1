@@ -2,9 +2,17 @@
 
 # NeoN+1
 
-A browser game, plus its tools. readme.md is the overview. docs/SPEC.md is the living spec
-(version log in §16n, decisions in §18). docs/BACKLOG.md is open work. docs/meat_notes.md is
-Greg's raw notes.
+A browser game, plus its tools. readme.md is the overview. docs/SPEC.md is a short summary that points to the
+topic docs, where the facts live. docs/BACKLOG.md is the one list of open work. docs/CHANGELOG.md is what shipped,
+version by version. docs/REVIEW.md is what Greg still has to look at. docs/meat_notes.md is Greg's raw notes.
+
+## Keeping the docs true (Greg, 2026-12-04)
+- Each kind of fact has one home. Open or done: only BACKLOG. How a thing works and Greg's decisions: its topic doc
+  (no open/built status there). What shipped: CHANGELOG (an entry a version, newest first).
+- When you build something, take it off BACKLOG in the same commit (or cut it to what's left), and add the
+  CHANGELOG entry. Don't leave `[x]` lines in BACKLOG.
+- Before you call anything open or built (a "what's left" list, a cleanup), check the code. The docs follow the code.
+- A meat note goes to BACKLOG (the work) and, if it carries design or a decision, its topic doc. Nowhere else.
 
 ## Differences from web.md (keep these)
 - `dist/` is the hand-edited source and the deployed folder (there is no build). Don't rename it to `public/`.

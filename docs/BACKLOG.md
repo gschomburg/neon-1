@@ -1,14 +1,15 @@
 # NeoN+1 backlog
 
 The one list of open work: features to build, and ideas waiting their turn. Nothing here is built.
-When something gets built, take it off this list and log it in SPEC.md's version log (§16n).
+When something gets built, take it off this list in the same commit and log it in CHANGELOG.md. Before calling
+anything here open, check the code (docs/SPEC.md "How the docs stay true").
 New ideas and "n:" notes go here; a loose word or a rough one-liner goes in "Loose ideas and words", near the end. Details live in the docs each item points to.
 
 - Things for the user to look at or test: `docs/REVIEW.md`.
 - This list before each cleanup, with the built items and their design history: `docs/archive/BACKLOG_2026-12-04.md`
   (and `BACKLOG_2026-11-29.md`, `BACKLOG_2026-11-07.md` before that). The older planning lists: `docs/archive/SPEC_backlog_2026-10.md`.
 
-Cleaned up 2026-11-29: built items taken out, each checked against the code first (the SPEC version log has them); the
+Cleaned up 2026-11-29: built items taken out, each checked against the code first (CHANGELOG.md has them); the
 G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batches went to the archive. Open leftovers
 kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive.
 
@@ -19,9 +20,6 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
 - [ ] The editor's TESTING buttons, if worth it (Greg): RUN: ALL <corp>, RUN: DEV1, the intro replays, the stats TESTER
   toggle. Its update pass for the deck, chips, crew jacks and posts: Medium and small, the neon editor.
 - [ ] b0y's card art: new art, or Claude drafts one in asXii (Greg's call).
-- [ ] The pet button: no key for [P] yet.
-- [ ] GEARBOX picking a higher tier of a gear (FRAG's rare version...), the stack following that tier's rarity, so a
-  stronger pick comes with fewer. Today it gives the base tier. MODBOX stays at the base tier.
 - [ ] SNEAKERNET's SMOKE: a veil over the cell now (marks hazed); maybe a background color under the marks instead,
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
@@ -30,10 +28,6 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   LEET screen: only on a fresh save. **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
   "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
-
-### Effects to add (Greg, 2026-11-30: kept apart from the UI pass)
-- **ICE EATER's feel:** a crunch sound when you eat an ICE, a chomp glyph on the node as it goes, and X-AXIS tinting
-  the warned row and leaving it lit for the layer (docs/EXOTICS.md).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
@@ -158,10 +152,8 @@ unlocked by REP, and some quests unlock REP.
   - **Palettes unlock** by beating their corp (not built: SETTINGS offers every palette today). Big logos as unlocks.
   - **With the BUYBACK feat:** a REP unlock, THE FENCE 10% cheaper (Greg: price and level). The FEAT box over the win
     page: a solid background that isn't the screen's (the REP color?) (the UI pass).
-  - [x] Done 2026-11-30 (v16.37): the TRASH and the PIER's THROW BACK (not KEEP WHAT I HAVE yet). **The pocket shredder** (meat notes, Greg 2026-11-30). **Decided (Greg, 2026-11-30):** a SYSOP REP post. The
-    tray's TRASH becomes a shredder: gear you drop on it comes apart into components at your WORKBENCH. The same post
-    turns other throw-aways into shreds: the PIER's THROW BACK becomes SHRED for gear and chips; maybe a reward's or a
-    cache's KEEP WHAT I HAVE too (where it makes sense). Open: the same letters as the bench, or fewer.
+  - **The pocket shredder's rest** (the TRASH and the PIER's SHRED are built, v16.37): a reward's or a cache's KEEP
+    WHAT I HAVE as a shred too, where it makes sense. Open: the same letters as the bench, or fewer.
   - **A cash-out shredder chip** (Claude, 2026-11-30: SELF DESTRUCT is the only chip that shreds, and only on a death):
     everything left on you shreds when you cash out. An idea, not decided.
 
@@ -375,15 +367,8 @@ unlocked by REP, and some quests unlock REP.
 - The feats cover the achievement list (first win, NAKED, OMNIVORE, layer 50 / 100, perfect streaks, SPEEDRUN, BIG
   SPENDER, EASY COME, G0D SLAYER, WITH A SHOE / INFIDEL), and titles and logos unlock from them. Still open:
   hats / accessories, card frames, more titles ("SIGIL BREAKER"), cosmetics bought with REP.
-- [x] **Animated card colors**: built v16.23 (batch 5). **Decided (Greg, 2026-11-30):** a style's `fx` (one system, not
-  one-offs); names BOREALIS, CORRUPT, SIGNAL, BLOOM, KABOOM; CHROME, PLASMA, MATRIX, VOID move too; it plays on the cards
-  and logo blocks, and your name's one line (the title screen, the end screens). Not yet: the race's chips, the
-  multiplayer lobby's lines beyond your own, the leaderboard. (Greg, 2026-11-29) Some card colors move: an overall color shift like the northern lights,
-  or glitchier, like d0g's effect; the hot (RIPPED) chips' magenta run is another look to borrow. **Decided (Greg):**
-  the effect is part of the color itself (not a title's). Add 5 more colors for it, each with its effect, for 32 in all
-  (Greg, 2026-11-29). The effects go in engine/fx.js like the rest; the chip is
-  drawn in a few places (the name chip, THE BOARD's card, a race, the boss rewards logo), so each needs to animate.
-  Probably locked behind CHROMATOPHORE too, or a REP buy of their own.
+- **Animated card colors, the rest** (built v16.23, batch 5: a style's `fx`): not yet on the race's chips, the
+  multiplayer lobby's lines beyond your own, or the leaderboard.
 
 ### 9. Lean more cyberpunk
 - **The city's name** (meat notes 2026-11-21, lore): base it on a Midwestern region, not the east or west coast or
@@ -500,9 +485,8 @@ corp (its sub-basement).
     training, pointing out the SNEAKERNET slot and its skill tree (THE DRUM).
   - Rewards for sneaking: the CR you carry out as loot (a mod), now and then extra rewards over a breach.
   - The crew as cursors; the pick of 2.
-  - [x] Done 2026-12-04 (v16.64): **the mods and chips** (docs/notes/2026-12-04-sneakernet-items.md): SKELETON KEY (was
-    BACKDOOR), CROWBAR, SAFE MODE (the CRASH chip), HARDLINE (was NO PROXY). Hidden till SNEAKERNET is open. Left: more
-    feats (hide in a box is built: CARDBOARD); SKELETON KEY and CROWBAR on the bench (they're off it for now).
+  - **The SNEAKERNET mods' rest** (built v16.64: SKELETON KEY, CROWBAR, SAFE MODE, HARDLINE): more feats; SKELETON KEY
+    and CROWBAR on the bench (they're off it for now).
   - Its passes, above: the effects (the juice pass: the z's, ECHO's sweep, the DRILL, the LOADING SCREEN) and the
     music (a track per kind of building). The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
     tell in the codex, quest files, blackmail).

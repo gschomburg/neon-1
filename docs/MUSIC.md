@@ -1,7 +1,7 @@
 # NeoN+1 music
 
-Every music note in one place (compiled 2026-10-24 from SPEC.md, the meat notes and the code). SPEC.md's
-version log still has the history of each change; plans and ideas for the music live here now.
+Every music note in one place (compiled 2026-10-24 from SPEC.md, the meat notes and the code). CHANGELOG.md
+has the history of each change; plans and ideas for the music live here now.
 
 ## What's built
 

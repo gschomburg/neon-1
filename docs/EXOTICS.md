@@ -111,11 +111,11 @@ and the perfect heal tops it up.
   timeout costs 1 integrity** (no tap). That gives integrity a job under ICE EATER too.
 
 *(Claude)* still open (small):
-- How the warning looks: X-AXIS could tint the row's frames (the scan's `-` line on the empty cells, from
+- **Built:** the warning (X-AXIS and Y-AXIS): red frames on the line's nodes and a red line on its empty cells, lit for the layer. Was: X-AXIS could tint the row's frames (the scan's `-` line on the empty cells, from
   v12.11) and leave it lit for the layer.
 - The other lockers (PURGE, OVERCLOCK, CORNERS, BURNER...): pay like SNIFFER / VIRUS too, probably.
 - DEMOLITION already has this rule: ICE EATER does nothing extra there (or its numbers stay on for the boss).
-- **Feel:** eating should feel good: a crunch sound, the node crumbling, a little `nom` / chomp glyph.
+- **Feel:** eating should feel good: a crunch sound, the node crumbling, a little `nom` / chomp glyph. **Built v16.74:** Sound.crunch, and EAT_CHOMP (engine/board.js): jaws close, NOM, crumbs.
 
 ## Money for health — BUILT v12.15 as BLOOD MONEY (the user, 2026-10-22)
 

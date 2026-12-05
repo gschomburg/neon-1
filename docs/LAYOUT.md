@@ -107,7 +107,7 @@ draws a few pixel layers on top.
 - The quest scene sits under the CALL box on purpose: a CALL comes up only once the scene has gone dark.
 - The training popup isn't an overlay: it lets the taps it asks for through to the game (`tutAllows`).
 - **A new popup:** add it to `OVERLAYS` at the height it belongs (`on`, `shown`, `build`, `tap`, `key`, maybe `tick`),
-  give it a `POPUP_LOOK` kind (render.js) and a row in SPEC.md "Popup looks", and fill its box with `popupBg`.
+  give it a `POPUP_LOOK` kind (render.js) and a row in "Popup looks" (the end of this doc), and fill its box with `popupBg`.
 
 ## 5. Popups and messages
 
@@ -130,7 +130,7 @@ draws a few pixel layers on top.
 - Boxes are centered on the whole screen.
 - **Popup looks:** the CALL box, FEAT box and quest scenes are the dark purple *quest* look (the palette's REP color
   16% into its background); cards and ads are *plain* (the palette's background). A framed box keeps its frame on the
-  palette's background (SPEC.md "Popup looks").
+  palette's background ("Popup looks", the end of this doc).
 - **A box in a screen** (the deck's windows, COLORS): a `+---+` frame, its title in the top border, `[X]` at the top
   right, and a DONE (or the part's action) at the bottom; Esc closes it first, before the screen. Draw the border
   *around* the title and `[X]`, not under them: two marks in one cell both show (COLORS showed dashes through its
@@ -262,3 +262,19 @@ All 182 glyphs, faces, logos and pictures fit their budgets (checked 2026-11-23)
 8. A list? Tabs, the list, then the details with the action. Switch every tab and pick a short and a long entry: nothing
    above should move.
 9. A check in `tools/checks/tests/` that opens it (screenshots: a test's `#shots` hash, see tests/benchtut.js).
+
+### Popup looks (UI rule, 2026-10-31)
+Every popup-style box fills its background through popupBg(kind) (engine/render.js); POPUP_LOOK sets each kind's look in
+one place. A new popup type: add its kind to POPUP_LOOK and a row in this table. Both looks follow the palette: **plain** is the
+palette's background color (not black: brown on PARCELNET, pink on MOCHI); **quest** is a dark purple, the palette's REP
+color POPUP_TINT (16%) of the way into that background. A framed box keeps its frame on the palette's background, the look inside it (the user, 2026-10-31); the quest scenes have no frame and fill the whole screen.
+
+| Popup | Kind | Look | Frame |
+|---|---|---|---|
+| CALL box (quest calls, the H3AV3N ending call) | call | quest | REP purple |
+| FEAT box (feats, BOARD news) | feat | quest | REP purple |
+| Quest scenes (full-screen story frames) | scene | quest (the whole screen) | none |
+| Hacker card (a rival / crew arriving) | hacker | plain | the hacker's colors |
+| Sector event card | event | plain | cyan (anomaly) / grey |
+| Fake ads | ad | plain | the ad's own look |
+| Training popup (POPS) | (its own) | yellow tag, drawn by engine/tutorial.js | - |

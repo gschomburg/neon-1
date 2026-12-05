@@ -30,7 +30,7 @@ on a credstick. So you register a fake account, NEW_USER, and the credstick has 
 patch. SYSOP plugs it in to take the money, and the patch goes with it. It has to be unseen: if he knows who sent it,
 he checks the stick.
 
-**The year is 2018** (SPEC §1, canon). So OFFICEVERSE is 24 years old, not thirty, and DIALUP's door has been locked
+**The year is 2018** (SPEC.md, canon). So OFFICEVERSE is 24 years old, not thirty, and DIALUP's door has been locked
 for 18 years. (The old lines said "thirty years" and "day 11,315": both fixed below.)
 
 **Kept:** SYSOP banned DIALUP in '96 (for leeching: RULE 7 on the wall), so DIALUP can't log in as himself; the

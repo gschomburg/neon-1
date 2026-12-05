@@ -85,7 +85,7 @@ The game is at **v15.00**. The build number is `VERSION` in `dist/engine/core.js
 - The hosted game reads `version.json` and offers an update on the title screen when the server has a newer build.
 - A new major needs a new save slot (`STORE_KEY` in `engine/core.js`, `beta_runner.v15.save` now). The first time a
   new major loads, it copies the newest older save over, so nobody starts over. `bump.js` reminds you.
-- Every change, version by version, is in `docs/SPEC.md` (the version log, §16n).
+- Every change, version by version, is in `docs/CHANGELOG.md`.
 
 ### Version history
 
@@ -200,7 +200,8 @@ neon-1/
 │       ├── music_view_resolve.js   Music View's resolver (every note a pass plays)
 │       └── scrub-field.js/.css     draggable number fields (a copy of gregfont's)
 ├── docs/                   the design docs
-│   ├── SPEC.md             the living spec: what's built, the version log (§16n), decisions (§18)
+│   ├── SPEC.md             what the game is, and which doc holds what (the facts live in the topic docs)
+│   ├── CHANGELOG.md        what shipped, version by version
 │   ├── BACKLOG.md          open work: features and ideas waiting their turn
 │   ├── REVIEW.md           my review list: things Claude built or decided that I still need to look at
 │   ├── meat_notes.md       my raw notes, for Claude to sort
@@ -228,7 +229,7 @@ NeoN+1 was built in conversation with Claude, Anthropic's AI model, running in C
   playtesting and feedback after every round.
 - **Claude wrote the code:** every version's HTML/JS, plus the generated music, the ASCII art
   placeholders, and the headless tests and bots that check each corp's tell before a build ships.
-- **The docs are shared:** Claude keeps `docs/SPEC.md` and `docs/CORPS.md` up to date as the
+- **The docs are shared:** Claude keeps `docs/CHANGELOG.md` and the topic docs up to date as the
   living record of what was asked for, what got built and what changed along the way. My ideas go
   into `docs/BACKLOG.md` until I say to build them.
 - **The history:** up to v11, each round of work started as a fresh copy of the last version (now in
