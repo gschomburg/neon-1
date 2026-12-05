@@ -12,7 +12,7 @@ their villains built in, and the counter you already see in play becomes the sto
 
 | Crew | Their rival | The counter today | The quest (below) |
 |---|---|---|---|
-| POPS | VULTURE | guards the last three | SYSTEM FAILURE (built) + HOUSE CALL |
+| POPS | VULTURE | guards the last three | SYSTEM FAILURE + HOUSE CALL |
 | b0y | w00f | (he was d0g) | PUT HIM DOWN (after the main quest) |
 | BRICK | ICE MAN | re-frozen ICE costs ICE MAN a bar | THAW: it **unlocks RTFM** |
 | NULL | DOPPEL (via d0g) | the one AI d0g can't read | THE LIST |
@@ -36,7 +36,7 @@ and the editor's TESTING buttons. And from the rest of the game:
 
 - **The PIER** (PHISHING): catches, junk, corrupted software. A place for a quest item to turn up, and a pun waiting
   for PH1SH.
-- **The WORKBENCH**: letters, spelling codes, the BOOK, blueprints (planned), DIVINE letters (planned). A quest can
+- **The WORKBENCH**: letters, spelling codes, the BOOK, blueprints, DIVINE letters. A quest can
   hand you a recipe, or end in spelling something.
 - **Ads**: 17 fake ads, a few of them for real corps (MEDIX CHROME CLINIC, OMNINET ONLINE, NeoN+2). The secret-ads idea
   (ADS.md): tap the right ad at the right time.
@@ -160,13 +160,12 @@ title, an ad), **REP**, a **new crew member**, or the rival **changing sides / l
   killed you and how many times. (The next MOTHER step could be a revenge list, NULL-style.)
 - Uses: a stat the game already keeps, a map mark, a boss layer.
 
-### ROOT: PAPERWORK (unlocks ROOT and THE SHELL) (built v15.01)
+### ROOT: PAPERWORK (unlocks ROOT and THE SHELL)
 **Decided (Greg, 2026-11-20):** the design below. It's how THE SHELL opens (docs/SHELL.md, "The game part").
-**Built v15.01:** engine/quests.js (ROOT: PAPERWORK), the letters at the bench (engine/bench.js), PH1SH's spam ad
+**The code:** engine/quests.js (ROOT: PAPERWORK), the letters at the bench (engine/bench.js), PH1SH's spam ad
 (engine/ads.js phishShow), the words in data/quests.js (QUEST_INFO.root, the root* lines, PHISH_SPAM, the paperwork
 scene). Check: tools/checks/tests/root.js. Shell commands for testing: `root.step`, `root.letters`, `root.reset`,
-`root.phish`. Left for later: the scene's art (it uses ROOT's logo for now), and the charges on ROOT's chip (`man`
-has no limit until THE SHELL's charges are built).
+`root.phish`. The scene's art is a placeholder (ROOT's logo).
 - ROOT "came with your deck, or moved into it; the paperwork is unclear." This is how it moves in.
 - **ROOT is quest crew** (like b0y): a plain CALL never brings it, and it has no CREW post on THE BOARD. It joins when
   the quest ends. A save that already bought ROOT keeps it (and the shell is open); its quest doesn't run.
@@ -195,7 +194,7 @@ has no limit until THE SHELL's charges are built).
     and laughs ("thanks, chump."), your credits tick down, the ad closes. POPS: "don't click links in ads."; a second
     fall gets another line ("again?"). No credits: just the letter, and a meaner laugh. A shred can give it back.
 - **Step 3: spell it.** Put a lowercase letter in and the bench's extra slot (the small one after the letters, where the x digit or a BLANK
-  goes) takes the 4th letter, the `t` (v15.12, Greg: "just make it work for the t"; it was a full-size 4th slot). A `*` fills a
+  goes) takes the 4th letter, the `t` (Greg: "just make it work for the t"; it was a full-size 4th slot). A `*` fills a
   missing letter (`r * o t`).
 - **Scene:** the build starts, then gets hijacked: the bench's screen fills with ROOT's fine print, smug. "finally. i
   have been living in your cache for six runs."
@@ -247,7 +246,6 @@ has no limit until THE SHELL's charges are built).
 
 ## What it would take (the engine side)
 
-- **More than one quest** on the QUESTS tab (today it shows POPS's only): a list, a quest per page.
 - **Quest steps as data** (like QUEST_INFO): start rules (a call, a stat crossing a number, a world event), and step
   checks the engine can run, so a new quest is mostly words and numbers.
 - **Map quest marks**: a corp or node marked for a quest (THAW, THE FILE).

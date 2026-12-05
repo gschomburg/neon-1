@@ -5,7 +5,7 @@ forty-dollar registration carries DIALUP's patch for his Y2K-broken back door in
 and the game's year is 2018. The new story and every line are in docs/NEW_USER_COPY.md; this draft below is the old
 story, kept for how it was built.
 
-**Status:** in the game (2026-11-28, the merge's step 3): `dist/engine/forty.js` runs it, the words are in
+`dist/engine/forty.js` runs it, the words are in
 `dist/data/quests.js` (QUEST_INFO.dialup, the `dialup...` calls, the scenes `dialtone`, `registered`, `registeredSeen`)
 and show up in QUEST_DIALOG.md, which is generated. The ad is `officeverse` in `dist/data/ads.js`. Checked:
 `tools/checks/tests/forty.js`. To try it: the dev menu's `[40 dollars: ...]` sets the step (REGISTER: THE BBS is on the
@@ -121,7 +121,7 @@ showing up in your runs**, and the deck's new kit band opens.
 ## How it runs
 ### Step 1: OLD FRIENDS
 Nothing to do but play. Each time DIALUP is called into a corp and SYSOP turns up, they get a beat: SYSOP's taunt
-softens ("...DIALUP?"), and the node denial stops (the counter, already built). On the 3rd, the call `dialupOwe`
+softens ("...DIALUP?"), and the node denial stops (the counter). On the 3rd, the call `dialupOwe`
 comes after the corp.
 
 ### Step 2: THE NUMBER
@@ -188,7 +188,7 @@ floor, so you see how the stairs work; a few rooms each, every room bringing in 
 - DIALUP's tip types out **the first time you meet the thing**, not before. It's one line, and it bends the rule.
 - If you're seen or caught, you start over from the last room's door. Nothing is lost.
 
-**Round 2 (Greg, 2026-11-25; built the same day in the demo):**
+**Round 2 (Greg, 2026-11-25):**
 - **Halls between some rooms.** The first three rooms join straight up. Then a hall leads to a shorter guard post,
   and another hall to the stairwell.
 - **You start with no gear and no passive.** They come on the way:
@@ -379,7 +379,7 @@ Names like the quests.js keys. Lines are drafts.
 **SYSOP:** paid in full. still banned.
 **DIALUP:** ...fair.
 
-## Open for Greg
+## Greg's calls
 - **The world's name: Decided (Greg, 2026-11-25): OFFICEVERSE.** It was BOARDWALK, the placeholder (this line is
   the one place that name's kept). Renamed in the demo and the docs. Ideas it beat: OFFICE 3D, 2ND OFFICE, OFFICE.WRL,
   DESKTOP 3D, TELEOFFICE. CUBICLE 95 became the ad's newer rival (data/ads.js).

@@ -1,10 +1,9 @@
 # Fake ads: idea list
 
-Parody ads for the game: the corps selling themselves, plus anything else that's funny. Nothing here is
-built yet. Add freely; mark where an idea came from. Lines marked *(Claude)* are my drafts for you to
+Parody ads for the game: the corps selling themselves, plus anything else that's funny. Add freely; mark where an idea came from. Lines marked *(Claude)* are my drafts for you to
 keep, change or cut. The screen is 36 columns wide, so short copy works best.
 
-## Built (v13.05)
+## The ads in the game
 
 - **The user, 2026-10-26: the two built ads are good. More ads to come** (pick from the ideas below when we get to it).
 - **v13.61 (2026-10-27): 15 more**, drafted by Claude from the ideas below (the user asked for 15): SPONSORED STORIES 2
@@ -13,7 +12,7 @@ keep, change or cut. The screen is 36 columns wide, so short copy works best.
   ONLINE (the floppy), LUCKEEZ SPORTSBOOK (gambling), NeoN+2 ("coming 2020"), MEGAMART, BURGERTRON, RYDR, STREAMFLIX
   (2 screens: "are you still watching? we are."), SPARKD (dating: "someone in your area wants to breach you"),
   OMNI//CORE PREMIUM. 17 ads. All in dist/data/ads.js; the neon editor's **ads** tab shows each one as text and puts it
-  up in the game. Still not built: ads that do something (free trials, secret ads), AD BLOCKER, the leaderboard ad.
+  up in the game.
 - **2026-11-25 (Greg): 4 more, the world's tech**, drafted by Claude. 21 ads.
   - **CUBICLE 95:** "still on OFFICEVERSE? that's so 1994." The office of the future, now with WALLS (ceilings in 96).
     OFFICEVERSE is SYSOP's walk-round office from SNEAKERNET (docs/SNEAKERNET.md).
@@ -29,7 +28,7 @@ keep, change or cut. The screen is 36 columns wide, so short copy works best.
 
 The ad box and two ads: **SPONSORED STORIES** (chumbox) and **VIRUSHIELD PRO** (antivirus, two screens). Adding an ad = its
 screens in `dist/data/ads.js` (30 wide, up to 18 lines; block letters with `adBig`). How often / when: `AD_CFG` in
-`dist/engine/ads.js`. Not yet: ads that do something when tapped (free trials, secret ads), AD BLOCKER.
+`dist/engine/ads.js`.
 
 ## Where ads could show up
 

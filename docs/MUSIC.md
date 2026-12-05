@@ -3,7 +3,7 @@
 Every music note in one place (compiled 2026-10-24 from SPEC.md, the meat notes and the code). CHANGELOG.md
 has the history of each change; plans and ideas for the music live here now.
 
-## What's built
+## How it works
 
 **How it's made:** generated live with Web Audio, no audio files (like 1TD's music). Retro 80s synthwave:
 detuned "supersaw" pads, sawtooth / square bass through a low-pass filter, synthesized drums (kick, snare,
@@ -26,7 +26,7 @@ progression, echo, and picks from a few patterns: 4 drum patterns (four, march, 
 bass patterns (eighths, offbeat, gallop...) and one shared lead melody (`LEAD_DEGREES`).
 
 **The engine upgrade, phases 1 and 2 (2026-10-24):** a track can now pick its band. All optional; a track that
-doesn't set them sounds exactly as before (every game track today).
+doesn't set them sounds exactly as before.
 - **Bass sound** `bassVoice`: saw (the original), acid (squelchy 303), sub (deep sine), pluck, picked. `bassOct`: every
   other bass note an octave up.
 - **Pad** `padVoice`: saw (the original), glass, organ (drawbars), choir (vowel-ish), none.
@@ -53,7 +53,7 @@ second pass, and of the pass before a new section, becomes a snare roll, a tom r
 turns), landing on a crash. `fills: false` turns them off, `fill: { snare: '...' }` writes your own (the whole last
 bar). Tracks with their own roll (march, shanty) keep it, and nothing fills into or out of a breakdown. B sections so far:
 HOLLOW (a sung chorus on C D Em), DANCE ALONE (the chorus, up on B C# D), LIGHT CYCLE (a half-time bridge), NIGHT
-DRIVE (climbing chords, played A A B). Still to come: the tool as a full editor.
+DRIVE (climbing chords, played A A B).
 
 **10 new tracks (2026-10-24), one per inspiration**, in `data/music.js`, not playing anywhere yet (the user picks):
 | Track | Inspired by | What makes it |
@@ -204,11 +204,11 @@ Clean up the tracks; not every corp needs its own. Maybe:
   (not the existing corps; the music is in a good place, the user says).
 - **Music per sector** (the archived SPEC §17 (docs/archive)): sector 2+ shifts the music (key / tempo up, an extra layer) so you can
   feel the progress.
-- **Sound for the boot intro: BUILT** (engine/intro.js: the modem, key clicks, the ok beeps). The note (the archived SPEC §16f (docs/archive), the intro follow-ups): a modem handshake / dial-up screech under
+- **Sound for the boot intro** (engine/intro.js: the modem, key clicks, the ok beeps). The note (the archived SPEC §16f (docs/archive), the intro follow-ups): a modem handshake / dial-up screech under
   the boot log, key clicks as the login types, a beep per `ok` (a buzz on `FAIL`), a chirp on
   `handshake complete`, the title theme fading in. The catch: browsers block audio until the first tap or key,
   so the first boot plays silent (the fix: open on `>_ press any key to connect`).
-- **A music tool outside the game: BUILT** as `tools/music.html` (above). The original note (the user, 2026-10-24, meat notes): a music preview tool in a NeoN+1 tool
+- **A music tool outside the game:** `tools/music.html` (above), now the editor's MUSIC tab. The original note (the user, 2026-10-24, meat notes): a music preview tool in a NeoN+1 tool
   suite (with asXii and the palette editor), so the music player doesn't all live inside the game. Music is
   the one thing that seems better out of the game. (Today's dev music player would move there.)
 

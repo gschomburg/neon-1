@@ -1,8 +1,8 @@
 # EXOTIC mods: concepts
 
-The EXOTIC rarity exists but has **no mods** yet (the only exotic thing is the WARP item). Exotics should
+Exotics should
 bend the rules of the game, not just give bigger numbers. Several change how a layer works, so each needs
-thinking through before it's built. **ICE EATER and ZOMBIE are built (v12.14), BLOOD MONEY (v12.15), LEVERAGE (v12.16), QUANTUM (v12.17), COIN FLIP (v12.19), SNOOZE (v12.23), RAM DOUBLER (v12.24, was CHROMED UP)**, with the exotic system (where they drop, rule slots, locked mods); the rest isn't. *(Claude)* marks my drafts; the rest is the
+thinking through. The exotic mods are **ICE EATER, ZOMBIE, BLOOD MONEY, LEVERAGE, QUANTUM, COIN FLIP, SNOOZE and RAM DOUBLER (was CHROMED UP)**, with the exotic system (where they drop, rule slots, locked mods). *(Claude)* marks my drafts; the rest is the
 user's.
 
 Mods for corps that don't exist yet stay with those corp ideas (the archived SPEC §17 (docs/archive)). Mods that need the fake ads
@@ -12,8 +12,8 @@ Mods for corps that don't exist yet stay with those corp ideas (the archived SPE
 
 ## Stored for later (v13.00, the user: "store all those other exotics for now")
 
-Not built, kept here for a later round: **GHOST**, **WORM**, **LOGIC BOMB**, **FORK BOMB** (names / drafts only), and the
-exotic items **PARADOX**, **ENTANGLE**, **NUKE** (with the hidden quest). Also parked: the AD BLOCKER / ad mods (wait for
+Kept here for a later round: **GHOST**, **WORM**, **LOGIC BOMB**, **FORK BOMB** (names / drafts only), and the
+exotic items **PARADOX**, **ENTANGLE**, and NUKE's hidden quest. Also parked: the AD BLOCKER / ad mods (wait for
 the ads, see ADS.md), promoting some wild corp boss mods to exotic, MEMORY DOUBLER as a spare name, and SNOOZE's
 "backlog comes due" rule if it plays too strong.
 
@@ -48,10 +48,10 @@ other mod. A first set of slots:
 | Slot | What it rewrites | Mods |
 |---|---|---|
 | `goal` | what clears a layer (find the real node vs eat the ICE) | ICE EATER |
-| `real` | how many real nodes there are | QUANTUM (built) |
-| `tap` | what a tap does (a pick vs a 50/50 call) | COIN FLIP (built) |
-| `carry` | what carries between layers | SNOOZE (built) |
-| `slots` | the tray itself (items vs mods) | RAM DOUBLER (built) |
+| `real` | how many real nodes there are | QUANTUM |
+| `tap` | what a tap does (a pick vs a 50/50 call) | COIN FLIP |
+| `carry` | what carries between layers | SNOOZE |
+| `slots` | the tray itself (items vs mods) | RAM DOUBLER |
 | `health` | what a hit costs you (integrity vs credits / something else) | BLOOD MONEY, ZOMBIE (they clash) |
 | `money` | how low your credits can go | LEVERAGE |
 
@@ -61,7 +61,7 @@ The other half is mods that **still work but act differently** under a rule (X-A
 instead of picks). Those don't clash; each such mod gets a line for the rule ("under `goal: eat`: mark the
 row"), found by looking at the mods that touch that rule (the finders, the ICE lockers), not at every mod.
 
-Still open:
+Questions:
 1. **Levels.** Most mods level up (COMMON to EPIC). Exotics probably don't: one strength, its own thing.
 2. **Corp clashes.** A lot of corps have their own tap rules (DEMOLITION, FORM 27B, HYDRA, TELEPHONIX...).
    Each exotic needs a rule for those: it wins, the corp wins, or it switches off inside that corp. (The same
@@ -70,7 +70,7 @@ Still open:
 
 ---
 
-## ICE EATER (the user's; the favorite) — BUILT v12.14
+## ICE EATER (the user's; the favorite)
 
 **Flips the game around: you eat the ICE.** ICE doesn't hurt you anymore. You clear a layer by destroying
 every ICE node, and the real node becomes the danger: tap it and it **instantly kills you** (or something
@@ -110,14 +110,14 @@ and the perfect heal tops it up.
   node for you (engine/run.js, "clock ran out"), which under ICE EATER could be the real node. Instead, **a
   timeout costs 1 integrity** (no tap). That gives integrity a job under ICE EATER too.
 
-*(Claude)* still open (small):
-- **Built:** the warning (X-AXIS and Y-AXIS): red frames on the line's nodes and a red line on its empty cells, lit for the layer. Was: X-AXIS could tint the row's frames (the scan's `-` line on the empty cells, from
+*(Claude)* small points:
+- The warning (X-AXIS and Y-AXIS): red frames on the line's nodes and a red line on its empty cells, lit for the layer. Was: X-AXIS could tint the row's frames (the scan's `-` line on the empty cells, from
   v12.11) and leave it lit for the layer.
 - The other lockers (PURGE, OVERCLOCK, CORNERS, BURNER...): pay like SNIFFER / VIRUS too, probably.
 - DEMOLITION already has this rule: ICE EATER does nothing extra there (or its numbers stay on for the boss).
-- **Feel:** eating should feel good: a crunch sound, the node crumbling, a little `nom` / chomp glyph. **Built v16.74:** Sound.crunch, and EAT_CHOMP (engine/board.js): jaws close, NOM, crumbs.
+- **Feel:** eating should feel good: a crunch sound, the node crumbling, a little `nom` / chomp glyph. Sound.crunch, and EAT_CHOMP (engine/board.js): jaws close, NOM, crumbs.
 
-## Money for health — BUILT v12.15 as BLOOD MONEY (the user, 2026-10-22)
+## Money for health — BLOOD MONEY (the user, 2026-10-22)
 
 **Already close in the game: OMERTA** (LA FAMIGLIA's boss mod): an ICE hit costs 10% of your credits (at least
 15cr) instead of integrity, while you can pay; broke, hits go back to integrity. **FRIENDSHIP** (MOCHI MOCHI)
@@ -146,7 +146,7 @@ gives you a big enough bonus that there are ways to **deflect** ICE hits. Rule s
   allowed together, but this one would be nearly useless. Could be a soft "doesn't combine well" note in the
   warning.
 
-## Zombie — BUILT v12.14 as ZOMBIE (the user, 2026-10-22; *(Claude)* other names: FLATLINE, UNDEAD, POSTMORTEM, NECROSIS)
+## Zombie — ZOMBIE (the user, 2026-10-22; *(Claude)* other names: FLATLINE, UNDEAD, POSTMORTEM, NECROSIS)
 
 Takes your integrity away: **you're dead**, like a zombie, but it gives you something pretty powerful. Rule
 slot: `health` (it rewrites what a hit costs: there's nothing left to lose), so it clashes with money for health.
@@ -210,15 +210,15 @@ slot: `health` (it rewrites what a hit costs: there's nothing left to lose), so 
   zombie take on your palette (washed-out green). The death screen could say "you died. again."
 - Pairs: with ICE EATER it's a feeding game. With money for health: same slot, can't have both.
 
-## LEVERAGE — BUILT v12.16 (the user's debt idea, 2026-10-22; was in the archived SPEC §16f (docs/archive))
+## LEVERAGE (the user's debt idea, 2026-10-22; was in the archived SPEC §16f (docs/archive))
 
-Credits can go negative, and debt makes you stronger. One mod for both halves of the idea. Built:
+Credits can go negative, and debt makes you stronger. One mod for both halves of the idea:
 - Credits can go below 0, down to a **limit** (-150, and -100 more each sector). Buy on credit, tithe, bid, pay
   OMERTA / FRIENDSHIP, CONTINUE?, BLOOD MONEY hits: all can spend into debt.
 - **Debt shield:** in debt, an ICE hit does nothing with odds debt / 250 (up to 60%): "too big to fail".
 - **Interest:** debt grows 10% (at least 2cr) every layer. **Past the limit** the collectors take 1 integrity a layer.
 - With **BLOOD MONEY**: a hit you can't pay goes into debt instead of killing you (until the limit).
-- Numbers: `DEBT` in engine/mods.js. Still open: a LEDGER TRUST rework around debt (its boss mod could offer a
+- Numbers: `DEBT` in engine/mods.js. Ideas: a LEDGER TRUST rework around debt (its boss mod could offer a
   bigger limit); cashing out in debt (today it doesn't matter: the score counts what you earned).
 
 ## Some corp boss mods might be exotics (the user, 2026-10-22; later)
@@ -226,9 +226,9 @@ Credits can go negative, and debt makes you stronger. One mod for both halves of
 A few of the wilder corp boss mods change the game enough that they might belong in EXOTIC. Not now: just a note to
 go through them sometime and bump some up (they'd move to the exotic pool and get a rule slot).
 
-## QUANTUM — BUILT v12.17
+## QUANTUM
 
-**Built as:** the tell points to the first real node; the second is random (no tell); either passes; layers with a second real node pay half; only layers with 3+ nodes, and not in corps with their own tap rules (DEMOLITION, FORM 27B...). With ICE EATER both bite. The notes below were the open questions.
+**How it works:** the tell points to the first real node; the second is random (no tell); either passes; layers with a second real node pay half; only layers with 3+ nodes, and not in corps with their own tap rules (DEMOLITION, FORM 27B...). With ICE EATER both bite. The notes below were the open questions.
 
 Two nodes are real each layer; either one passes. Layers pay half. (The user's "more real nodes" idea is the
 same mod; keep one.)
@@ -243,7 +243,7 @@ One ICE node per layer shows as see-through (a faint frame) from the start. Simp
 might be too plain for EXOTIC (it's a steady SNIFFER); make it rule-bending: **you can tap through** a ghost
 node (it never counts as a pick), or ghosts show where last layer's ICE was.
 
-## ALL OR NOTHING — BUILT v12.22 as the EPIC item ALL-IN (the user: an item, not a mod)
+## ALL OR NOTHING — the EPIC item ALL-IN (the user: an item, not a mod)
 
 50/50 when you use it: the layer clears, or two new ICE (copies of a decoy) appear. The notes below were the open questions.
 
@@ -253,9 +253,9 @@ A chance to clear the whole layer at once, but also a chance it adds ICE instead
 Odds (50/50? better the more ICE is left?). "Adds ICE": new nodes appear (layer gets bigger) or closed nodes
 turn more dangerous (hit for 2)? Pay: a cleared-by-roulette layer pays normal or nothing?
 
-## COIN FLIP — BUILT v12.19 (the user's)
+## COIN FLIP (the user's)
 
-**As built (designed with the user, 2026-10-22):** a side bet on the tap, not a change to it. Hold a node: a coin
+**How it works (designed with the user, 2026-10-22):** a side bet on the tap, not a change to it. Hold a node: a coin
 box comes up over it, two node-sized faces: ♥ (integrity) or $ (credits); the faces are rolled per coin (♥/$ half
 the time, ♥/♥ or $/$ a quarter each, sometimes a BIG face). Drag to a side, let go: the coin lands; win that
 prize or lose it; then the node opens as usual (so you can win the coin and still get hurt by ICE, or find the
@@ -274,9 +274,9 @@ either is: "heads or tails"; (b) "real / ICE": you call it before it opens. Does
 (the user: maybe not, keep the pressure). Why take it: it should beat your normal odds (with 6 nodes, a 50/50
 is a gift), and the cost is double damage when wrong.
 
-## ICE THAT COMES WITH YOU — BUILT v12.23 as SNOOZE (the user's; time travel / procrastination)
+## ICE THAT COMES WITH YOU — SNOOZE (the user's; time travel / procrastination)
 
-**The upside (the user):** a carried hit doesn't hurt you now; the cost is a harder next layer. **Built:** 50% of ICE hits snooze (no damage) and come back next layer as an extra ICE node, same spot if free, dressed like that layer's decoys with one glyph character turned into a z (subtle: the user wanted it readable but not a flash). Stacks. Idea held back: "the backlog comes due" (leftover carried ICE hits you at the corp's end) if SNOOZE plays too strong. Earlier notes below.
+**The upside (the user):** a carried hit doesn't hurt you now; the cost is a harder next layer. 50% of ICE hits snooze (no damage) and come back next layer as an extra ICE node, same spot if free, dressed like that layer's decoys with one glyph character turned into a z (subtle: the user wanted it readable but not a flash). Stacks. Idea held back: "the backlog comes due" (leftover carried ICE hits you at the corp's end) if SNOOZE plays too strong. Earlier notes below.
 
 A 50% chance that ICE you hit carries over and adds to the next layer's ICE count, maybe in the same spot,
 looking a little different. Name: *(Claude)* LATER, BACKLOG, SNOOZE (not DEJA VU: that's GROUNDHOG's mod).
@@ -297,11 +297,11 @@ ICE you carry stays *dead* (locked) so the next layer is bigger but partly solve
 - **FORK BOMB:** each ICE you hit forks: it locks 2 more ICE, which can lock 2 more... (a chain reaction;
   capped so it doesn't clear the board), but each fork costs pay.
   - **The user, 2026-10-23:** "something recursive" (the chain reaction above fits).
-- **The slot trade — BUILT v12.24 as CHROMED UP, v13.08 RAM DOUBLER** (the user's names): no item belt (held items sold
+- **The slot trade — RAM DOUBLER, was CHROMED UP** (the user's names): no item belt (held items sold
   for half, finds become credits, no items in markets), twice the mod slots (12: a second row of 6 where the belt was).
   Locked in.
 
-## Exotic items (on the list)
+## Exotic items
 
 - **PARADOX:** undo your last ICE hit (integrity back, the node closes again).
 - **ENTANGLE:** link two nodes; if either is real, both open.

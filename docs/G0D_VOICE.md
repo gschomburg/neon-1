@@ -1,7 +1,7 @@
 # G0D's voice: three personas
 
 **Decided (Greg, 2026-11-11):** all three, one per stage, as below (the spore tongue: the cipher, with a few sound
-lines). Built v14.78: engine/g0dfight.js G0DF_LINES / g0dfVoice; the wake-up's lines in engine/heaven.js. The code is the
+lines). engine/g0dfight.js G0DF_LINES / g0dfVoice; the wake-up's lines in engine/heaven.js. The code is the
 source now: this doc is the design.
 
 A scratch doc for pumping up G0D's mid-fight lines. Started 2026-11-11 (Greg: "the god lines are a little lame").

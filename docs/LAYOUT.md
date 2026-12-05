@@ -194,7 +194,6 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   in data/fx.js). Anywhere you draw a player's colors, let them move: a text line with `sty` (and `fxRow` / `fxRows` /
   `fxAll` on a card of several rows; `logoBlock` gives them), a button line with `style`, or your own drawing calling
   `styleFx(ctx, sty, x, y, text, row, rows, from, own, all)` after it puts the text (from: `ctx.cells.length` before).
-  Not drawn yet: the race's chips, other players' lines in multiplayer, the leaderboard.
 
 ## 8. Transitions and timing
 

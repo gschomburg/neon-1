@@ -1,6 +1,6 @@
-# Progression: feats, REP, the crew (plan, 2026-10-28, round 4)
+# Progression: feats, REP, the crew (2026-10-28, round 4)
 
-A plan, not built. The mockups of every screen are on the "NeoN+1 Progression" page (the link is in the chat).
+The mockups of every screen are on the "NeoN+1 Progression" page (the link is in the chat).
 BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements) all feed into this.
 
 ## Settled (the user, 2026-10-28)
@@ -53,7 +53,7 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
 - **When calm** (the map between corps, the end of the run), a **short unlock box** with POPS's copy: no face, no
   logo, small. `[ CLOSE ]` always (drops the rest), plus `[ NEXT ]` when there's more than one (`1 of 2` in its
   top line). A tap on the box = NEXT, or CLOSE on the last.
-- **The rep color** (built v13.64): a palette role like money, in every palette (blue-violet, lime on 3). Everything
+- **The rep color**: a palette role like money, in every palette (blue-violet, lime on 3). Everything
   progression uses it: THE BOARD's header, REP amounts, the feat band, the unlock box, the `*` marks, done ticks. The
   feat band is rep behind the palette's background color (the message band, inverted). Tune any in the palette tab.
 - **Hacker colors** (changed, meat notes 2026-10-28): each hacker gets colors of their own, for their cursor on the board
@@ -103,13 +103,13 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
   3. **LEVEL 2 USER** (buy 4 on GUEST): LOCKER, BETTER DROPS, BOSS LOOT, NEMESIS, STARTER POOL.
   4. **LEVEL 3 ELITE** (buy 3 on USER): HEAT (harder runs, more REP), "you thought this was a game" (quests), the G0D quest.
   5. **LEVEL 4 SYSOP** (buy 2 on ELITE): MODBOX (was THE ARCHIVE), GEARBOX, cosmetics.
-  - **Built (v15.35-v15.36):** ELITE: DECK mk III, BIG LOCKER, LOYALTY CARD, CODEX (a chip, v15.37). SYSOP: THE FUSE,
-    THE ARCHIVE, CHROMATOPHORE, RELIC (a chip, v15.37). **Decided (Greg, 2026-11-22):** a post that's powerful and
+  - **What's posted:** ELITE: DECK mk III, BIG LOCKER, LOYALTY CARD, CODEX (a chip). SYSOP: THE FUSE,
+    THE ARCHIVE, CHROMATOPHORE, RELIC (a chip). **Decided (Greg, 2026-11-22):** a post that's powerful and
     needs a limit, or that has a choice, gives a chip or a deck CPU setting (NEMESIS, THE ARCHIVE); the rest are plain
     buys. Say so in the post's text.
 - **A DEV tier after SYSOP?** (Greg, 2026-11-25; not decided.) The SYSOP post BACKDOOR (dev.start in THE SHELL) is
-  renamed **DEVELOPER**: SNEAKERNET's exotic mod is BACKDOOR now (docs/SNEAKERNET.md). DEVELOPER might move to a
-  LEVEL 5 DEV of its own, with other super-user and admin things (debugger, root access). Open: will THE BOARD's sub
+  renamed **DEVELOPER** (the name BACKDOOR went to SNEAKERNET's exotic mod, which is SKELETON KEY now). DEVELOPER might move to a
+  LEVEL 5 DEV of its own, with other super-user and admin things (debugger, root access). Will THE BOARD's sub
   tabs fit another tier? They're crowded already.
 - A locked level shows its header and what opens it. A post with levels counts once. The counts are a guess.
 - **Your access level is your rank** ("access USER" on the card).
@@ -151,26 +151,6 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
    the name and RIVAL / CREW on the right. Only hackers you've met; ??? for the rest.
 9. **In a layer:** the gold band. **When calm:** the unlock box.
 
-## 8. Build order
+## 8. Decided
 
-**Step 3 built v13.67**: hackers in play (engine/hackers.js): rivals via RIVAL, crew via CALL gear, cards, cursors, colors,
-faces, death taunts, rival / crew feats, CREW posts and LVL 2, the CREW tab, locked logos in the picker, the codex HACKERS tab.
-Not yet: ICE MAN called in by an ICE hit (he comes with RIVAL like the rest), special per-hacker emotes, multiplayer on the
-new cursor. **Step 2 built v13.66**: the levels, PRIVATE MESSAGES (BOSS LOOT via BOSS HUNTER), the access level, GUEST + USER posts
-(SECOND WIND, LUCKY START, BETTER DROPS, LOCKER, NEMESIS, STARTER POOL). ELITE and SYSOP are open levels with nothing
-posted yet (HEAT, the quests, THE ARCHIVE). **Step 1 built v13.65** (SPEC version log). Not in it yet: CREW (step 3), REP's tiers (step 2), the access level on the card
-(step 2), locked rival logos in the picker (step 3).
-
-
-1. **The record, feats and the hub:** save.stats, data/feats.js, tally(), ~25 feats (corps, runs, odd), the hub (YOU,
-   REP as today's board, FEATS, STATS), the title buttons, `*` marks, the gold band + the unlock box queue, titles,
-   the epoch wipe, the shared scroll area (and the game-over map moved onto it). Neon editor: a FEATS tab (see them,
-   grant / reset one) and wipe progression.
-2. **REP's tiers:** levels, PRIVATE MESSAGES, then the USER posts one at a time (LOCKER, BETTER DROPS, BOSS LOOT).
-3. **The hackers play:** the hacker bot (RIVAL becomes D0PPEL), rivals showing up, CALL and the named gear, the CREW
-   tab and posts, the codex HACKERS tab, rival feats and logos, LVL 2 upgrades.
-4. **Quests:** the call, FLOPPY, defeat d0g, opened by an ELITE post.
-
-## Still open
-
-- Nothing. **Decided (Greg, 2026-11-11):** how rare CALL is: fine as it is (POPS on the first call, the rest at 5).
+- **Decided (Greg, 2026-11-11):** how rare CALL is: fine as it is (POPS on the first call, the rest at 5).

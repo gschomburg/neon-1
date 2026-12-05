@@ -124,7 +124,6 @@ cap it further. Nothing gets more expensive as you go.
 - **Yes: more things to pay for,** like a toll to go to some corps.
 - **Watch BLOOD MONEY:** with this much income, a hit costing 20cr (+10 a sector) makes it near immortal.
 - **Not now: paying to upgrade a mod** (less interesting).
-- **Open:** the perfect multiplier, the target feel, the sim.
 
 ## The sim: baseline (2026-10-26, v13.37)
 

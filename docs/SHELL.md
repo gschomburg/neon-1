@@ -1,12 +1,12 @@
 # THE SHELL: a dev console you can type into
 
-Started 2026-11-11 (Greg: "i'm sort of imagining the unreal console"). A plan to look over before step 1 is built.
+Started 2026-11-11 (Greg: "i'm sort of imagining the unreal console").
 Grows BACKLOG section 10 ("The dev menu as a one-line terminal", "More on the terminal", "A second window") and
 "Dev menu buttons the editor's TESTING doesn't have yet".
 
 ## What it is
 
-**Step 1 is built (v14.79):** `dist/engine/shell.js`, checked by `tools/checks/tests/shell.js`.
+The code: `dist/engine/shell.js`, checked by `tools/checks/tests/shell.js`.
 
 - A one-line prompt at the bottom of the screen, with the output lines above it, like a shell. It's plain HTML over
   the canvas, not drawn in the game's text grid: it has its own look (see Decided), and a real text box gives a phone
@@ -16,18 +16,18 @@ Grows BACKLOG section 10 ("The dev menu as a one-line terminal", "More on the te
 - **Up** on an empty prompt walks back through the commands you ran this session (not saved; see Decided).
 - Arguments autocomplete too: after `give.mod ` the list is mod codes and names; after `corp.jump ` it's corps.
 - `help` lists what you know. `help give.mod` prints its help line and arguments.
-- The editor's **shell** tab (v14.81) is a readme: every command by group, with its arguments, read from the
+- The editor's **shell** tab is a readme: every command by group, with its arguments, read from the
   game so it's always current. Its **type** / **run** buttons put a line into the game's shell.
 - Commands are `group.verb` (`give.mod`, `run.seed`, `mode.god`). Typing without the dot still matches
   (`givemod`, `give mod`), and matching is by prefix first, then anywhere in the name.
 
 ## Opening it
 
-- **`** (backtick) opens and closes it, any time. **Decided (Greg, 2026-11-20); built v15.03.** Was `~` / Ctrl + `.
+- **`** (backtick) opens and closes it, any time. **Decided (Greg, 2026-11-20).** Was `~` / Ctrl + `.
 - **`~`** (Shift + `) or **Ctrl + `** opens the old dev menu, and only in dev mode (`dev.start`, `?dev=1`, the
   editor): the menu turns dev mode on, so players can't get in that way. **Decided (Greg, 2026-11-20):** the old menu
   stays, on these keys (was: "maybe we ditch it once we complete this", 2026-11-11).
-- **Phones:** `[ SHELL ]` in the pause menu, once you have a deck (Greg, 2026-11-20; built v15.03).
+- **Phones:** `[ SHELL ]` in the pause menu, once you have a deck (Greg, 2026-11-20).
 - While it's open it takes every key (the game's keys don't fire), and the layer clocks, the eater, G0D.exe and the
   G0D fight hold still (`st.shell`). Taps on the game above it still work.
 - **Phones:** see below.
@@ -68,11 +68,11 @@ Every command is one entry in a shared list (`engine/shell.js`, `SHELL_CMDS`):
 
 ## The commands (step 1: what the dev menu and the editor do today)
 
-Names are a first pass: easy to change. `help` in the game lists them as built; the list below was the plan. What
+Names are a first pass: easy to change. `help` in the game lists them; the list below was the plan. What
 changed: `breach <corp> [tier]` took over `corp.tier`; `run.die` is `game.over`; `show <screen>` covers the screens
 and `show music` opens the music player (so no `music.play`, `heartbeat` or `urgency`); `corp.anomaly`, `sector`,
 `sector.event`, `sector.boss`, `sector.clear`, `kit`, `steal`, `take.mod`, `hacker`, `heaven [where]`, `palette`,
-`stats.tester`, `title.pulse` and `menu` (the old dev menu) were added. `boss.win` isn't built (nothing does that
+`stats.tester`, `title.pulse` and `menu` (the old dev menu) were added. There's no `boss.win` (nothing does that
 today).
 
 **Decided (Greg, 2026-11-11): the shell doesn't need to do everything the editor does.** It's for getting
@@ -107,7 +107,7 @@ tracks, copy or art.
 
 **G0D.exe**
 - `g0dexe` (on / off), `g0dexe.speed 1|2|4`, `g0dexe.clicks <n>`, `g0dexe.knows <n>`, `g0dexe.popups`,
-  `g0dexe.wins`, `g0dexe.phish`, `g0dexe.risky`, `g0dexe.build`, `g0dexe.log` (its decision log, printed). Typed with an o (`godexe`) they work too (v15.25).
+  `g0dexe.wins`, `g0dexe.phish`, `g0dexe.risky`, `g0dexe.build`, `g0dexe.log` (its decision log, printed). Typed with an o (`godexe`) they work too.
 
 **SNEAKERNET** (added 2026-11-28, Greg: "look at if the shell works [in SNEAKERNET] and if we should add any commands")
 - The shell opens in SNEAKERNET too (` or its menu's `[ SHELL ]`); what you type there doesn't reach the run. A
@@ -162,32 +162,32 @@ crew, the shell opens. **Decided (Greg, 2026-11-20).**
 - **Decided (Greg, 2026-11-20): ROOTKIT**, a CRASH chip: die with charges left and they all burn, and you're back with
   1 INT. Get charges back and it can save you again.
 - **Decided (Greg, 2026-11-20):** the charges show in the shell, top right: `charges [###..] 3/5`.
-- **Built v15.02** (first numbers, to playtest): whoami +3 (costs 1), ps +2 (1), man +2 (1), CAPACITOR +4 (no
+- **The first numbers** (to playtest): whoami +3 (costs 1), ps +2 (1), man +2 (1), CAPACITOR +4 (no
   command), flatline +1 (3). A CHARGE pick 35% of corp bosses. ROOTKIT epic, power 2. `help` lists costs and the
   free commands. Check: tools/checks/tests/charges.js.
 
 **Free commands.** `help`, `clear`, `history`, `exit` (maybe `crew` or `status`) cost nothing, need no chip, and don't
-mark the run hacked. `help` lists them. **Decided (Greg, 2026-11-20):** in place of a help chip. **Built v15.02.**
+mark the run hacked. `help` lists them. **Decided (Greg, 2026-11-20):** in place of a help chip.
 
-**Dev mode: `dev.start`.** **Decided (Greg, 2026-11-20).** **Built v15.02:** `dev.start` turns on dev access (like
-`?dev=1`) and makes the run practice; no costs. Not built yet: separate player and dev versions of one command.
-- **`dev.stop` (Greg, 2026-11-21), built v15.27:** out of dev mode, and the run counts again: it goes back to what it
+**Dev mode: `dev.start`.** **Decided (Greg, 2026-11-20).** `dev.start` turns on dev access (like
+`?dev=1`) and makes the run practice; no costs.
+- **`dev.stop` (Greg, 2026-11-21):** out of dev mode, and the run counts again: it goes back to what it
   started as (a practice run stays practice). God mode, free travel and show real node go off. Never autocompleted.
   Dropped: `dev.real` (v15.26, a switch that kept dev runs real) because dev.stop does the job more simply.
 - Players and dev mode share one command list. Typing `dev.start` (never autocompleted) turns dev mode on: every
   autocomplete, unlimited charges, the dev-only commands (`rep`, `progress.wipe`, quests, fx...), and each shared
   command's dev version (`mode.god` is a free on / off, not a sector for 4 charges).
-- **Built v15.03:** a command can carry a player version (`.play`, from engine/deck.js `DECK_SHELL_PLAY`): its chip,
+- A command can carry a player version (`.play`, from engine/deck.js `DECK_SHELL_PLAY`): its chip,
   cost, arguments and help. Outside dev mode THE SHELL runs that in its place. The shared ones: `mode.god` (no damage
   for the rest of the sector), `mode.hold` (no layer clocks for the rest of the corp), `show.real` (the real node marked
   on this layer, once a corp), `breach` (win this layer, full pay, once a run: the dev one breaches a corp you name),
-  `give.mod` and `give.gear` (v15.04: name it, `give.mod tracer epic`: what you've found, epic and up only once you've
+  `give.mod` and `give.gear` (name it, `give.mod tracer epic`: what you've found, epic and up only once you've
   shredded one; charges by rarity, as often as they last; alone it lists yours for free). The dev ones: `give.mod <mod> [tier]`
   sets the tier, `give.gear <gear> [n]` gives n of it.
-  **v15.06:** `mode.free` (FT3: any node in this sector, the boss too, till it ends; the dev one is free travel on / off)
+  `mode.free` (FT3: any node in this sector, the boss too, till it ends; the dev one is free travel on / off)
   and `corp.jump` (JM4: this corp's boss; the dev one takes a corp to jump to). Player-only: `rm -rf` (RF4: every ICE
   on the layer, not on a sector boss; the name has a space, and shellParse reads it as one) and `chmod <mod>` (CM3: a
-  mod up a rarity till the sector ends, once a sector; not BUFFER, BOX OF WIRES or MUTATE). **v15.07:** `fork` (FK2:
+  mod up a rarity till the sector ends, once a sector; not BUFFER, BOX OF WIRES or MUTATE). `fork` (FK2:
   two real nodes on every layer of the corp, one glyph, full pay).
 - Each command has a player version, a dev version, or both.
 - Players will find `dev.start` (the game's JS is open). That's fine: dev runs are practice (no REP, no leaderboard),
@@ -210,23 +210,16 @@ Older ideas, not decided (BACKLOG section 10, Greg 2026-11-08 and 2026-11-11):
 - **Bosses that use it:** KONAMI (the dev menu turned against it), the second window (the shell popped out to its
   own tab, BroadcastChannel).
 
-## Order
+## The editor and the old menu
 
-1. **The shell, dev mode only.** The prompt, the list, Tab / arrows / history, help, the phone layout, and every
-   dev menu and editor command above. Plain ` keeps the old menu. **Done v14.79** (what's left is under the commands).
-2. **A small top-up.** `show shop`, `show corpintro <corp>`, `give.letters`. Then the editor's TESTING helpers that
-   the shell copied (`settle`, `freshRun`, `toSector`, `heaven`, `kit`...) call the shell's instead, so the
-   two can't drift. The editor keeps its own buttons; it doesn't have to become a shell.
-   (Was: "one command list for the editor too", with every TESTING button run as a shell command. Dropped
-   (Greg, 2026-11-11) because the shell no longer tries to cover the whole editor.)
-   **Done v14.80:** `show shop`, `corp.intro <corp>` (named that, not `show corpintro`), `give.letters [letters]`.
-   The editor's TESTING tab calls `shellSettle`, `shellFreshRun`, `shellOnMap`, `shellToSector`, `shellHad3sBoss`,
-   `shellB0yOmni`, `shellBench`, `shellLetters`, `shellHeaven` and `shellKit`.
-3. **The game part.** Designed 2026-11-20 (above). Built in batches: ROOT's quest first (docs/CREW_QUESTS.md), then
-   charges, the free commands and `dev.start`. **ROOT's quest: built v15.01. Charges, free commands, `dev.start`:
-   v15.02. The SHELL and SUDO chips' commands, and player versions of dev commands: v15.03.**
-4. ~~The old dev menu goes once nothing needs it.~~ Dropped (Greg, 2026-11-20) because it's still handy: it stays on
-   ~ / Ctrl + `, in dev mode only, and ` is THE SHELL. **Built v15.03.**
+- **Step 2's top-up:** `show shop`, `corp.intro <corp>` (named that, not `show corpintro`), `give.letters [letters]`.
+  The editor's TESTING helpers that the shell copied call the shell's instead, so the two can't drift: `shellSettle`,
+  `shellFreshRun`, `shellOnMap`, `shellToSector`, `shellHad3sBoss`, `shellB0yOmni`, `shellBench`, `shellLetters`,
+  `shellHeaven` and `shellKit`. The editor keeps its own buttons; it doesn't have to become a shell.
+  (Was: "one command list for the editor too", with every TESTING button run as a shell command. Dropped
+  (Greg, 2026-11-11) because the shell no longer tries to cover the whole editor.)
+- ~~The old dev menu goes once nothing needs it.~~ Dropped (Greg, 2026-11-20) because it's still handy: it stays on
+  ~ / Ctrl + `, in dev mode only, and ` is THE SHELL.
 
 ## Decided
 
@@ -235,8 +228,8 @@ Older ideas, not decided (BACKLOG section 10, Greg 2026-11-08 and 2026-11-11):
   is hacker slang for getting in. Its prompt reads `root@neon:~$` (`SHELL_PS`). The editor's tab is **shell**.
 
 - **Decided (Greg, 2026-11-11): you can open it before you know anything.** With nothing learned there are no
-  autocompletes; the list shows a short message instead (e.g. `no commands known`). Built: for now "known" means dev
-  access (`?dev=1`, `dev.start`, or the editor); without it, `help` says `no commands known.` and only `help`,
+  autocompletes; the list shows a short message instead (e.g. `no commands known`). "Known" means dev
+  access (`?dev=1`, `dev.start`, or the editor), or a chip's command once ROOT is on your crew; without them, `help` says `no commands known.` and only `help`,
   `clear`, `history` and `exit` answer.
 - **Decided (Greg, 2026-11-11): its own look, outside the palettes.** A black field with white text, like a generic
   shell. Some colour highlighting picks out commands and objects (mod names, corps). The corp palettes don't touch it.

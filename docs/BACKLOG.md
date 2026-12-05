@@ -63,6 +63,10 @@ chips at the workbench and SELF DESTRUCT are built.)
   - MONO `00000001` is built (v16.43: a hidden palette). More whole-game effects
     (a constant glitch, chromatic aberration).
   - Calls for more crew (a line each, in their colors: one line in BYTE_CALLS).
+- **More chips from docs/DECK.md:** the BIOS chips SPRAWL (one more row each sector) and SHORTCUT (one fewer row, less
+  REP); SUDO's `run.seed` as a chip (pick your next run's seed); `fork` duplicating the cursor (a maybe); **SLAG**, a
+  failed workbench craft now and then fuses its burnt parts into a junk chip with a small random effect.
+- **The deck's training:** one POPS line on your first chip drop in a run.
 - **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
   it belongs down by the UPLINK. The game draws asxii_art/deck_board_v06 (deck_board_v07 is in asxii_art/ but not wired
   in): move it in the art, then its coordinates (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's
@@ -98,7 +102,8 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **A new REP tier: ADMIN or DEV** (meat notes, Greg 2026-12-02): hidden until every other REP buy is bought;
   "developer" in it somewhere.
 - **LEVERAGE** isn't a great exotic yet. Ideas: real debt without buying anything (take a loan, give your money away);
-  let it go below the debt floor at the UPLINK (15 + 10 a sector: engine/mods.js, data/economy.js DEBT).
+  let it go below the debt floor at the UPLINK (15 + 10 a sector: engine/mods.js, data/economy.js DEBT). Or a LEDGER
+  TRUST rework around debt (its boss mod could offer a bigger limit), and what cashing out in debt does (EXOTICS.md).
 
 ## Big features: the next layer of the game
 
@@ -179,7 +184,9 @@ unlocked by REP, and some quests unlock REP.
 - **The feel: FTL's quests and interactions.** Brainstorm together. **Random encounters, FTL style** (meat notes
   2026-11-06): you choose from 2 or 3 options, and you might get a reward.
 - **Cutscene art:** random traces running up that aren't in the drawings; more color work; more art for the later
-  frames maybe.
+  frames maybe. PAPERWORK's scene has ROOT's logo as a placeholder.
+- **HAD3S's rival gear outside HAD3S** (LEASH, BONE, MUZZLE, H0NEY): drops in the regular game and builds at the bench.
+  Today it's HAD3S only (engine/hackers.js gearAllowed, engine/bench.js). (docs/QUESTS.md)
 - **More quests** (the user, meat notes 2026-10-28):
   - **The symbol path:** you find a symbol that is a path through a network (a very simple treasure map). Go through a
     sector that way and you get a bonus, or the final node turns into a special boss. Needs a special sector map, e.g.:
@@ -194,6 +201,7 @@ unlocked by REP, and some quests unlock REP.
     3, when it stops speaking English, should it sound wetter and hissier? (docs/G0D_VOICE.md)
   - **The mold turned up as the quest goes on** (today: the M0LD events set it, v14.39).
   - **G0D flashing in on SECTOR CLEARED** now and then (meat notes 2026-10-29).
+  - **The H3AV3N maze a little harder** (docs/QUESTS.md).
   - **G0D.exe** (built from the dev menu, v14.60-v14.62: engine/g0dexe.js; its design and build notes are in the
     archive). Open:
     - **The quest to get it** (Greg, meat notes 2026-11-22): a cult racing you to bind G0D; DIVINE letters, G0D'S
@@ -280,7 +288,8 @@ unlocked by REP, and some quests unlock REP.
 - More varied layouts: missing nodes, skip-lane links, sideways links, dead ends, other shapes per sector.
 - Moving backwards / the frontier (pick any node linked to one you've visited), or allow clearing the whole map.
 - More final bosses, each its own mechanic. (Today: OMNI, a strong LV4-5 corp in a third of later sectors, MYCONET and
-  CERBERUS on HAD3S, G0D in H3AV3N.) (Node counts past 16: dropped, section 7's denser grid.)
+  CERBERUS on HAD3S, G0D in H3AV3N.) (Node counts past 16: dropped, section 7's denser grid.) First one: CERBERUS
+  (without the mold) as a boss in the regular game once you've beaten HAD3S (docs/ENDGAME.md).
 - Long-run issues: power creep, a guaranteed heal each sector.
 - **A portal node** (Greg, meat notes 2026-11-08): a sector node that takes you to a quest seed, or a portal to
   another random place or seed.
@@ -301,7 +310,7 @@ unlocked by REP, and some quests unlock REP.
   - **More ads** (meat notes 2026-11-15): an event that brings up more ads, for when you want them: ads that heal
     you (moved to docs/DECK.md: the BIOS chip ADWARE), or hacking ads for loot.
 - **Event tiers, later** (the user, 2026-10-30: not now): harder events only deeper. For now the rule stands: sector 1
-  is clean, and from sector 2 any event can show up.
+  is clean, and from sector 2 any event can show up. Idea: a REP post at THE BOARD that turns events on in sector 1.
 
 ### 7. New corps
 - **A graphics card corp** (Greg, meat notes 2026-11-25), an NVIDIA parody (a name of our own, not theirs: VRAMCORP,
@@ -336,7 +345,10 @@ unlocked by REP, and some quests unlock REP.
   - The trick has to be findable: after a couple of fails, a hint (b0y or POPS).
   - Open: how many phases.
 - From CORPS.md, not built: UNICORN (very rare), MAGIC (stage magic), ALARMS, the chain corp, the case corp
-  (upper / lower case), the stock market corp. CORPS.md marks every built corp `(built)` on its heading.
+  (upper / lower case), the stock market corp (CORPS.md "Corp ideas").
+- Corp mods CORPS.md names that aren't built: **PEEPHOLE** (WATCHPOINT's: drag a small camera view, ICE under it flashes
+  `###`; needs DECIBEL's drag-to-select) and **DRAFTING** (RIVAL's, ALWAYS ON: after your 2nd miss in a layer, one ICE
+  locks itself).
 - From the old ideas list, not built: bad security (passwords that rotate: BUDGETWALL / PASSWORD123), the dating app
   (SPARKD, a catfish boss), an arms dealer (GUNMETAL), the punk corp (details to come from the user), sudoku /
   crossword. KERNEL (the seed corp) reseeding the map from its boss. THE CHOIR as a "ministry" (a per-corp word instead of "corp").
@@ -438,6 +450,7 @@ corp (its sub-basement).
 - **G0D's eyes, here and there** (the effect and the eyes wipe are built, v14.70; 15% of transitions, v14.73). Open:
   - Where else the eyes go (the map, menus, the death screen). Maybe more of them, or a bigger chance, as the quest goes on.
   - Tune by eye (the FX tab): how often, how many big ones, how heavy the letters are at full.
+  - The eyes following your cursor; the boss mods as bits of corp AI (docs/ENDGAME.md).
 - **Sector event cards:** the user's art for the 23 card pictures (5 x 3 placeholders in data/events.js). (Still wanted: "update art for sector events", meat notes 2026-11-06.)
 - **COPY PASS (text):** a terminology pass on the whole game, to lock the terms down. Settled so far (the user, 2026-10-29):
   **going deeper** = moving on through the sectors (the UPLINK says it; push on, next sector... say it this way). The INFO page, the training (POPS's lines), the mod and gear descriptions, and the ~180
@@ -452,6 +465,8 @@ corp (its sub-basement).
   screens; the header menu button right-aligned?; the palette warnings (81 palettes, 72 of them hidden; MOCHI is hard
   to read, the user will probably change it).
 - **A juice / graphics pass:** Unicode shading and shapes, kaomoji, bigger mini-art for mods in detail boxes.
+  - From docs/EFFECTS.md: tics on the breach screen's rival logo (needs a text-board option); the effect mask used
+    somewhere in the game (Greg names an area and an effect); rain, color cycling, dither fades.
   - **Mini UIs from the skill tree mockups (Greg, 2026-11-28: "pretty neat ideas that give me some ideas for other
     types of mini UI to try and mix in"; nothing now).** He liked a lot of the UI ideas across the rounds, THE DRUM
     being the one picked. Called out: **THE SHAFT** (up a five-sided lift shaft, a tree on each wall, a floor per tier;
@@ -468,6 +483,8 @@ corp (its sub-basement).
   - ~~A briefing for a first sneak without the training.~~ Dropped (Greg, 2026-12-04): because every way in (THE BBS, SKELETON KEY, CROWBAR, SAFE MODE, the ▼ on corps) comes after the training.
   - Rewards for sneaking: a mod as loot (today the finds pay out in CR), now and then extra rewards over a breach.
   - The crew as cursors; the pick of 2.
+  - **The CRASH chip** (Greg: "still good"): die in a corp and you're shunted into its SNEAKERNET; fail there and
+    you're dead. Kit ideas still in the pool: SECOND BAG, a phones teleport (docs/SNEAKERNET_KIT.md).
   - **The SNEAKERNET mods' rest** (built v16.64: SKELETON KEY, CROWBAR, SAFE MODE, HARDLINE): more feats; SKELETON KEY
     and CROWBAR on the bench (they're off it for now).
   - The payload rewards from docs/SNEAKERNET.md "Rewards" (chips, the corp's
@@ -531,9 +548,16 @@ corp (its sub-basement).
   - **`say()`, one way for characters to talk:** when crew quests add more voices.
   - **The `MODES` registry:** with the next new screen mode, or if input bugs keep coming from pointerdown's early returns.
   - **Hover / keyboard focus in popups:** with a desktop or accessibility pass.
+  - **Pass the deck in:** deckPower / deckOpen read the global DECK, and `deckRunChips` swaps it with no try/finally.
+  - **`startTraining({ on, setup, script, end })`** for the trainings' copied start and end code.
+  - **`engine/runkind.js` and `finishRun`**, and test setup into pageKit (ARCHITECTURE.md Structure 3 and 5).
+- **Two bugs from the arch audit:** `kill -9` / `run.die` skip die() (no codex loss, no CODEX chip); a reload rebuilds
+  G0D MAZE's maze from the start (save it with the run, CORP_SAVE).
+- **Music View: editing and export** (docs/MUSIC_VIEW.md 4-6): edit notes, sections, bar lists, form, chords and track
+  settings; undo; play live; remember edits; copy a track; reset. And show swing in the roll.
 - **Hacker logo pass** (the user, 2026-11-04, looking at them now): the game always adds the name under a logo (logoBlock: mark + name; the hacker card's NAME // RIVAL line), so logos don't need the name in their art: 24 x 7 is all picture. 11 hacker logos still spell their name in the art and show it twice: pops, hcf, brick, null, nana, dialup, baud, mother, root, kludge, hype (iceman, turbo, sysop, vulture, phish and leech are redrawn). Redraw them (art only, no code). Also carrying letters of their names: g0d, g0dexe, ggez, doppel.
 - Dropped (Greg, 2026-11-22: "exotic mods aren't that great anyway"): **FORGERY's partner:** a rare mod that turns $ nodes into exotic mod nodes (open: what one costs to open). Or a GLYPH chip (docs/DECK.md).
-- **Ads that do things** (later, the user 2026-10-28; the fake ads are done and great): an ad that sells you gear or a mod; a free trial of a corp's mod; AD BLOCKER.
+- **Ads that do things** (later, the user 2026-10-28; the fake ads are done and great): an ad that sells you gear or a mod; a free trial of a corp's mod; AD BLOCKER; the leaderboard ad (ADS.md "Leaderboard ads").
 - (fine as is, the user 2026-10-29) A REROLL in a market with COUPON adds another free option. Epic FIREWALL with FAILSAFE: "no hits this corp", working. BLOOD MONEY's repair glitch (a repair pays a little in the early sectors) stays: "if someone wants to they should be able to". BLOOD MONEY scaling: fine as is.
 - (dropped, the user 2026-10-28: fine for now) Boss rewards by difficulty; showing corp difficulty in game; the tell balance pass.
 
@@ -582,6 +606,7 @@ A word or a rough idea, kept in case it fits something later. Not planned work. 
   unless you dialed *70 first (a kit item or a chip; the dial-up trick that turned call waiting off for one call).
   **Greg (2026-11-29):** getting kicked out of a sneak at random before you have *70 isn't fun. Maybe as part of one
   quest, a set piece, but not as a general hazard.
+- **SNEAKERNET's getaway pick** (decided 2026-11-25, but Greg's note says "probably won't need"; docs/SNEAKERNET_KIT.md).
 
 ## Parked mod ideas (the user, 2026-10-26: "we have enough mods for now")
 - **DELUX** (probably exotic; the user, 2026-10-31: parked): gives you a random set of mods.
@@ -592,7 +617,9 @@ Where they are, for when mods open up again:
 - **A random gear every corp** (the user, 2026-10-27): a mod that gives you a new random loot gear at each corp's start.
 - CORPS.md "Notes": open map, THROTTLE (cheaper uplink), DIGIPET's pet on screen.
 - ECONOMY.md: chained perfects, items as a store of value. (TIME IS MONEY is a sector event now.)
-- EXOTICS.md: "New exotic ideas, 2026-10-25".
+- EXOTICS.md: "New exotic ideas, 2026-10-25"; the parked exotics GHOST, WORM, LOGIC BOMB, FORK BOMB; some wild corp
+  boss mods promoted to exotic; SNOOZE's "the backlog comes due" if it plays too strong.
+- **A loaded COIN FLIP:** a coin with a pattern you can learn.
 - The archive (`docs/archive/SPEC_backlog_2026-10.md`): random gear on perfects, better drops (10-20% one step up),
   a bigger VIRUS / CHAINLOCK, a glyph mod, TRUTH METER, dummy ICE, scans as patterns, OVERCLOCK's row-flash
   variant, HYDRA counters, recon stops, puzzle on ICE.

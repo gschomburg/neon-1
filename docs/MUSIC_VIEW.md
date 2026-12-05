@@ -56,78 +56,73 @@ What the view is built around (all from `dist/engine/music.js`):
 └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Plan
-
-## First batch: done 2026-10-25
+## The parts
 
 Files: `tools/music_view.html` (the page), `tools/editor/music_view_resolve.js` (the resolver),
 `tools/checks/music_view_check.js` (resolver vs engine), engine hooks in `dist/engine/music.js`, a link in `tools/music.html`.
 
 ### 1. Groundwork
-- [x] `tools/music_view.html`: loads the same game files as the music tool (data/music.js, engine/music.js,
+- `tools/music_view.html`: loads the same game files as the music tool (data/music.js, engine/music.js,
       engine/sound.js, every corp), with the same stand-ins for the game globals
-- [x] add it to `tools/bump.js`'s corp-list sync (`<!-- corps: begin/end -->`) so new corps show up
-- [x] track picker: every track in `SONGS` (the music tool's demos stay in the music tool), grouped shared / new / by corp,
+- add it to `tools/bump.js`'s corp-list sync (`<!-- corps: begin/end -->`) so new corps show up
+- track picker: every track in `SONGS` (the music tool's demos stay in the music tool), grouped shared / new / by corp,
       showing where it plays (`MUSIC_FOR`)
-- [x] the player state the engine reads (level, urgency, low integrity), same shape as the music tool's
+- the player state the engine reads (level, urgency, low integrity), same shape as the music tool's
 
 ### 2. Engine hooks (small, game-safe: the game never calls them)
-- [x] `Music.position()`: the current step, bar, pass and section letter, for the playhead
-- [x] `Music.mute(set)`: lanes to silence (melody, lead, arp, stab, pad, bass, kick, snare, hat, open, clap,
+- `Music.position()`: the current step, bar, pass and section letter, for the playhead
+- `Music.mute(set)`: lanes to silence (melody, lead, arp, stab, pad, bass, kick, snare, hat, open, clap,
       ghost, fills), checked in `playStep`; solo is done in the view as "mute everything else"
-- [x] `Music.seek(pass)`: start from a given pass, so you can jump to the B section
-- [x] `Music.loop(pass | null)`: hold on one pass (or one section) instead of following the form
-- [x] check the game still plays the same (the hooks default to off)
+- `Music.seek(pass)`: start from a given pass, so you can jump to the B section
+- `Music.loop(pass | null)`: hold on one pass (or one section) instead of following the form
 
 ### 3. The resolver: what actually plays
 One function that takes a track and returns every note of a pass, already worked out, so the roll never has
 to guess:
-- [x] section merge (`sectionSong`), form, global bar count for bar lists
-- [x] each note with: lane, step, length, its number in the lane's own system, the scale degree it lands on,
+- section merge (`sectionSong`), form, global bar count for bar lists
+- each note with: lane, step, length, its number in the lane's own system, the scale degree it lands on,
       and the MIDI note (for a "show note names" toggle)
-- [x] generated parts filled in and flagged as generated: drum / bass / arp patterns, the stock boss lead, auto
+- generated parts filled in and flagged as generated: drum / bass / arp patterns, the stock boss lead, auto
       fills (which style, from the pass number), the crash after a fill, breakdown passes
-- [x] level gating: each note knows the level it starts at
-- [x] unit-check it against the engine: `node tools/checks/music_view_check.js` plays every track headless, one part
+- level gating: each note knows the level it starts at
+- unit-check it against the engine: `node tools/checks/music_view_check.js` plays every track headless, one part
       at a time at every level, and compares the 16ths that sound with the resolver's notes (2580 checks, all match)
 
 ### 4. The views
-- [x] **form strip:** one block per pass in `form`, lettered, colored per section; breakdown and fill passes
+- **form strip:** one block per pass in `form`, lettered, colored per section; breakdown and fill passes
       marked; the playing pass lit; click to jump / loop
-- [x] **chord row:** the chord of each bar (roman numerals in the track's scale, plus the actual chord name)
-- [x] **lanes**, each with its own axis (see above), sharing one time grid with beat and bar lines (12-step
+- **chord row:** the chord of each bar (roman numerals in the track's scale, plus the actual chord name)
+- **lanes**, each with its own axis (see above), sharing one time grid with beat and bar lines (12-step
       bars for 3/4 and 6/8)
-- [x] notes drawn with their length (held `-`), rests empty; generated notes drawn hollow / dimmer than written ones
-- [x] lanes above the current level greyed out ("comes in at level 2")
-- [x] the boss octave double shown as a ghost line above the melody at level 3+
-- [x] playhead that follows the music
-- [ ] swing shown in the roll (late 16ths drawn offset)
-- [x] **song view:** the whole form unrolled left to right (every pass), zoomable
-- [x] **section view:** one section's parts (A, B, C, D tabs), where editing happens
-- [x] **mute / solo** per lane, and per drum row
-- [x] inspector: the lane's voice, pattern, level gate, and its part as the raw text the game uses
-- [x] ambient tracks: a simple read-only panel (chords, tempo, echo) since they have no parts
+- notes drawn with their length (held `-`), rests empty; generated notes drawn hollow / dimmer than written ones
+- lanes above the current level greyed out ("comes in at level 2")
+- the boss octave double shown as a ghost line above the melody at level 3+
+- playhead that follows the music
+- swing shown in the roll (late 16ths drawn offset)
+- **song view:** the whole form unrolled left to right (every pass), zoomable
+- **section view:** one section's parts (A, B, C, D tabs), where editing happens
+- **mute / solo** per lane, and per drum row
+- inspector: the lane's voice, pattern, level gate, and its part as the raw text the game uses
+- ambient tracks: a simple read-only panel (chords, tempo, echo) since they have no parts
 
 ### 5. Editing
-- [ ] click / drag to add, move, lengthen, delete notes in a lane's own number system; hits toggle on click
-- [ ] edit per section: changing B writes to `B.melody`, etc.; a lane B doesn't override shows A's part
+- click / drag to add, move, lengthen, delete notes in a lane's own number system; hits toggle on click
+- edit per section: changing B writes to `B.melody`, etc.; a lane B doesn't override shows A's part
       (dimmed) with an "override in B" button
-- [ ] bar lists: add / remove / duplicate bars of a part; show how a short list repeats across the pass
-- [ ] form editor: add / remove / reorder passes, add a C or D section (copied from A or B)
-- [ ] chords: change `prog` per section
-- [ ] track settings: bpm, root, scale, meter, swing, pump, echo, feedback, breakdown, fills, sevenths, voices, kit
-- [ ] turn a generated part into a written one (e.g. "write out this drum pattern") to edit from there
-- [ ] undo / redo
-- [ ] changes play live (the engine reads the track each step)
+- bar lists: add / remove / duplicate bars of a part; show how a short list repeats across the pass
+- form editor: add / remove / reorder passes, add a C or D section (copied from A or B)
+- chords: change `prog` per section
+- track settings: bpm, root, scale, meter, swing, pump, echo, feedback, breakdown, fills, sevenths, voices, kit
+- turn a generated part into a written one (e.g. "write out this drum pattern") to edit from there
+- undo / redo
+- changes play live (the engine reads the track each step)
 
 ### 6. Getting changes out
-- [ ] remember edits in the browser, like the music tool does
-- [ ] "copy track": the track as a line of code in the game's format, ready to paste into data/music.js or a
+- remember edits in the browser, like the music tool does
+- "copy track": the track as a line of code in the game's format, ready to paste into data/music.js or a
       corp file; "copy all changes"
-- [ ] reset a track to the game's version
+- reset a track to the game's version
 
 ### 7. Finish
-- [x] keyboard: space play / stop, 0-4 level, M / S on the focused lane, arrows to move between passes
-- [x] link between the two tools (music tool → "open in Music View")
-- [x] docs/MUSIC.md: a short section on Music View and the track format
-- [x] check every track loads and renders without errors (all 88, both views, levels 0 and 4)
+- keyboard: space play / stop, 0-4 level, M / S on the focused lane, arrows to move between passes
+- link between the two tools (music tool → "open in Music View")

@@ -1,10 +1,10 @@
 # THE DECK: the sockets, the chips, and how it opens
 
-**In the game (dev only):** `dist/engine/deck.js`, opened from the editor's screen picker ("the deck (dev)"). Its state
-lives in memory, never in the save. The art is `asxii_art/deck_board_v06` (copied in by `node tools/data/scene_art.js`).
+**In the game:** `dist/engine/deck.js` (with deck_screen.js and deck_shell.js), opened from THE BOARD's DECK tab. Its state
+lives in the save (`save.deck`). The art is `asxii_art/deck_board_v06` (copied in by `node tools/data/scene_art.js`).
 The HTML mockups: `docs/mockups/deck_v4.html` (round 4), `deck_v3.html` (round 3), `deck.html` and `deck_v2.html`
-(the first boards). Started 2026-11-15 from Greg's board v2 (`asxii_art/deck_board_v02.asxii.json`). Only the dev
-screen is built. BACKLOG section 11 has where the idea came from.
+(the first boards). Started 2026-11-15 from Greg's board v2 (`asxii_art/deck_board_v02.asxii.json`).
+BACKLOG section 11 has where the idea came from.
 
 Everything here is Claude's unless it says Greg. The socket count gets tuned once each group's chip list settles
 (**Decided (Greg, 2026-11-15):** decide what to cut after we've gone deeper on the options).
@@ -30,7 +30,7 @@ Everything here is Claude's unless it says Greg. The socket count gets tuned onc
 - **Keep the PSU and the FUSE** even though you can't see them in a run. Make them fit, maybe through a boss you fight
   on your own deck.
 - **The ports are a keeper.**
-- **Backlog ideas can move here** (done: BACKLOG points here for each one).
+- **Backlog ideas can move here** (BACKLOG points here for each one).
 - **A short training** once the board opens, to point things out.
 - **The CPU shows your hacker name** (Greg, 2026-11-15), not NEURAL DECK, with the mk under it. Names are
   `WORD_WORD` (data/personas.js), up to 13 characters (STATIC_GOBLIN); the CPU is 12 wide inside. A name that
@@ -46,41 +46,41 @@ Everything here is Claude's unless it says Greg. The socket count gets tuned onc
   the traces: mk II epic (close to the REP purple), mk III legendary, mk IV exotic. Chips keep their rarity colors.
   **Decided (Greg, 2026-11-16):** the traces and every socket level up with your mk: mk II rare (blue), mk III epic
   (purple), mk IV legendary, but in the exotic gold (Greg likes it better than the orange). GLYPH keeps its white; red
-  is no power. (Built.)
+  is no power.
 - **The card's order:** the group and power first, dim (`SHELL · PWR 2`); then the name on its rarity chip; then
-  the short text, a ticker. (Done.)
+  the short text, a ticker.
 - **The picker is a set height, like a store:** a list that scrolls, then the picked one's info under it: name,
-  rarity and power, the long text (4 rows at most), and SLOT. A tap picks, SLOT puts it in. (Done.)
+  rarity and power, the long text (4 rows at most), and SLOT. A tap picks, SLOT puts it in.
   A double tap (or click) on a row slots it too (Greg).
 - **The picker's status line** (the row under its title) stays: the group's text for now. The power reading is gone
-  from it (the header shows your power right above). Whatever goes there later has to fit the box (32 wide). (Done.)
-- **No NAME button on the CPU:** it shows your PROFILE's hacker name. (Done.)
+  from it (the header shows your power right above). Whatever goes there later has to fit the box (32 wide).
+- **No NAME button on the CPU:** it shows your PROFILE's hacker name.
 - **The CPU opens a popup** (Greg): the ROM goes in it (the ROM pins open it too, and the ROM card is gone). In it
   (Claude's take): your mk and access, chips in (6/11: no list, you can see them) and power, the mk ladder with the
-  upgrade, the ROM's posts and switches, and a line of lore at the bottom (`MEDIX NC-1 · rev 2`). (Done.)
+  upgrade, the ROM's posts and switches, and a line of lore at the bottom (`MEDIX NC-1 · rev 2`).
   **Then (Greg):** no list of the ROM's posts (the pins show them). The room goes to the switches, one per row with
   its text under it and `[on]` / `[off]` on the right (Greg). NEMESIS isn't on/off: `NEMESIS [BURGERTRON]`, and a tap cycles
-  to the next corp or none. (Done. In the game it would cycle only the corps you've breached.)
+  to the next corp or none. (In the game it would cycle only the corps you've breached.)
   **Then (Greg):** only posts with a real choice get a setting. Claude's cut: STARTER POOL (it changes what the
   starter perk offers), STRAY (a pet you might not want along), NEMESIS (a corp, or none). TELL LIGHT and LUCKY START
-  only help, so they're just on. (Done.)
-  More settings may come with the ELITE and SYSOP posts (not written yet). The popup has room for about 2 more;
+  only help, so they're just on.
+  More settings may come with the ELITE and SYSOP posts. The popup has room for about 2 more;
   past that, its settings become a scroll area like the picker's list.
 - **A short and a long text per chip,** like mods and gear: the short one is the card's ticker and the list's second
   row, the long one is the picker's info. The long one has a limit, but more room than a ticker.
-- **Each socket shows its chip's power on the board** (Greg; done, in hex): a small number centered on the socket's bottom
+- **Each socket shows its chip's power on the board** (Greg; in hex): a small number centered on the socket's bottom
   border, `+-2-+` (`+-+2+-+` on a wide one). Red when the chip has no power; no number in an empty socket, and
   none for 0-power chips. **The PSU shows the usage** (Greg): `+5/6+`. A budget over 9 (REACTOR, 14) doesn't fit 3
   wide. Greg's option, and Claude's pick: **hex**, one character up to 15, so REACTOR reads `+5/E+` (the BYTE already
   shows hex, and it fits a hacker's deck). The other ways: the number takes the right corner (`+5/14`), or only
   what's left (`+-9-+`).
 - **SLOT from the CHIPS tab scrolls the board** to the sockets that chip fits: all of them when they fit in the
-  view together, else from the first one. No open socket for it (mk III / IV): it says so and stays on the list. (Done.)
-- **A dim dashed line between items** in the lists, not a blank row. (Done.)
+  view together, else from the first one. No open socket for it (mk III / IV): it says so and stays on the list.
+- **A dim dashed line between items** in the lists, not a blank row.
 - **The wheel and a drag scroll one row at a time;** the arrows and the "more" rows step to the next whole item.
-  (Done. In the picker the arrow keys move the pick and Enter slots it.)
+  (In the picker the arrow keys move the pick and Enter slots it.)
 - 8 more SHELL chips, to see a long list (stand-ins, like the rest).
-- **Socketing gets a show** (Greg, 2026-11-16; to do): bigger the rarer the chip. Confetti and fanfare, tech blobs,
+- **Socketing gets a show** (Greg, 2026-11-16): bigger the rarer the chip. Confetti and fanfare, tech blobs,
   and the traces light up: electricity flows out of the chip and across the board. **Not enough power** does the
   opposite: the light drains out of the board and it dims, with an error fanfare and static sparks around the chip.
   (Claude: the flow can follow the trace characters out from the socket, a few cells a frame, in the mk's trace color;
@@ -140,8 +140,7 @@ Claude's ladder, so the 1UP always has somewhere to go:
 | SYSOP | **mk IV**, the bottom band | the FUSE: a SYSOP post, bought with REP |
 
 - That's earlier than Greg's "leet" first idea. It's what lets the 1UP slot in right after G0D.
-- **The deck upgrades are the ELITE and SYSOP posts.** Those levels have nothing posted yet (engine/save.js:
-  "3 ELITE, 4 SYSOP: nothing posted yet").
+- **The deck upgrades are the ELITE and SYSOP posts.**
 - **Posts you'd bought come pre-slotted.** When the deck opens, DEADMAN is already in CRASH. Nothing you had stops
   working.
 - **Beat G0D before you have the deck?** Then the deck opens right there: b0y hands over his crash unit and the deck
@@ -156,7 +155,7 @@ Claude's ladder, so the 1UP always has somewhere to go:
   (This brings back the "every chip draws power" idea. It's the simplest way to keep the strong chips in check.)
 - **Where you'd see it in a run:** a boss that breaches your deck (below, PSU).
 
-**First pass, to playtest (Greg, 2026-11-15: "solid enough for a first pass").** In the dev screen.
+**First pass, to playtest (Greg, 2026-11-15: "solid enough for a first pass").**
 - **What needs power** (board v06): mk II has 10 chip sockets (SPOILS is a 0-power switch, so 9 that cost), mk III
   has 3 (OVERVOLT; the GLYPH is free), mk IV has 5 (SUDO, BOSS; the HEAT sockets are free).
 - **Costs:** 0 for switches, handicaps and looks (SPOILS, HEAT, PET, the cells). 1 for most chips (commons, small
@@ -173,7 +172,7 @@ Claude's ladder, so the 1UP always has somewhere to go:
 - **F is a secret:** OVERCLOCK, a BYTE code (00001111), runs the cell at 15. **Greg (2026-11-16):** it stays a BYTE code, but once
   you've entered it, it stays on (saved), so you don't enter it every run. (Claude: enter it again to switch it off.)
 - **A rule for judging a cell:** spare = power - paid sockets. Negative early, about 0 mid-game, +2 at the max.
-- **The NO POWER bar is a button** (Greg, 2026-11-16; to do): tap it and the board scrolls to a chip with no power,
+- **The NO POWER bar is a button** (Greg, 2026-11-16): tap it and the board scrolls to a chip with no power,
   the next one on each tap.
 
 ## Seeds: what a chip does to a run
@@ -182,9 +181,9 @@ Claude's ladder, so the 1UP always has somewhere to go:
   stay *about* the same: the same corps, sector events and paths. A chip gets special treatment only if it really
   scrambles a run.
 - **HAD3S and H3AV3N are curated:** lock every sector of both, so no chip or post (NEMESIS today) changes their corps.
-  (Greg: they played fine last time; he hasn't played them in a while.) BACKLOG has it.
+  (Greg: they played fine last time; he hasn't played them in a while.)
 
-**Built v15.51, a simpler way (Greg, 2026-11-22):** no placeholder corps. The map picks as always; then each corp slot may
+**A simpler way (Greg, 2026-11-22):** no placeholder corps. The map picks as always; then each corp slot may
 swap to a favored corp on a stream of its own (engine/map.js corpFavor), so no seed changes for anyone without a chip
 or NEMESIS, and with one only the swapped slots do. NEMESIS moved over too. The placeholder plan below is kept for the record.
 
@@ -211,8 +210,8 @@ what changes what:
 - **rules:** what a run pays or drops, once the map exists: SPOILS, GAMBLE, GREED, LUCK, the HEAT chips' REP.
 - **you:** your start, your tools and your deaths: BOOT's STARTER and PET, the CRASH chips, the SHELL and SUDO
   commands, the PSU cells, OVERVOLT's INT cost, the GLYPH.
-- A chip can have two tags (HUNTED: map, for the rivals; rules, for its REP). The dev screen's stand-ins carry them
-  in `DECK_CHIP_TAGS` (engine/deck.js).
+- A chip can have two tags (HUNTED: map, for the rivals; rules, for its REP). Each chip carries them
+  in its `tags` (data/chips.js).
 
 ## Chips: getting them, carrying them, keeping them
 - **Carrying one home** (**Decided (Greg, 2026-11-16):** in a gear slot, so it's clear you have it). A chip you
@@ -233,11 +232,10 @@ what changes what:
 - **The workbench:** a chip's code has a digit in it (`1UP`, `DM5`). The bench has no use for digits yet (BACKLOG
   section 1: "digits 1-9 none"), so spelling a code with a digit makes a chip. **Greg (2026-11-16):** good. A chip's code can be 6
   characters (both rows of its face). **Then (Greg, 2026-11-16):** making a chip takes a one-use item that opens the
-  bench's extra row (6 slots). It stacks, and it's a component, so it stays between runs once you find one. Where it
-  comes from: open.
-  **Built v15.10 (Greg, 2026-11-21):**
+  bench's extra row (6 slots). It stacks, and it's a component, so it stays between runs once you find one.
+  **How it works (Greg, 2026-11-21):**
   - **The BLANK** (an empty chip) is the one-use item. It goes in the extra slot, a permanent 4th spot on BUILD, smaller
-    (2x2) and dotted so it reads as optional. **v15.11 (Greg):** it's the x slot too: one slot takes a digit 2-9 (a 50%
+    (2x2) and dotted so it reads as optional. **Greg:** it's the x slot too: one slot takes a digit 2-9 (a 50%
     chance of that many gear) or a BLANK, never both. With a BLANK in, the three slots spell a chip's code, digits too (CD2,
     LW1); the x slot (build several) is off. No 6-slot row: the faces use symbols the keyboard doesn't have.
   - **BLANKs come from shredding chips** (40%) and now and then corrupted software (10%). A shredded chip gives its
@@ -255,7 +253,7 @@ what changes what:
   - **The BUILD screen:** what you've spelled (its code, name and [ BUILD ]) sits under the letters now, not on the right.
     Typing a chip's code with no BLANK in: the matches offer it, and tap: fill puts a BLANK in.
   - The BLUEPRINT chip is **FREE PRESS** now (Greg: a blueprint is knowing how to craft something).
-  **v15.13 (Greg, 2026-11-21):**
+  **Then (Greg, 2026-11-21):**
   - **No extras:** a chip home is unlocked, so your deck keeps no counts (no x2). Cash out with a chip you already have
     and it shreds on its own into its code (digit too) and maybe a BLANK; an epic+ one teaches its blueprint. A new chip
     carried twice: one home, the other shreds. The cash-out note lists both. Maybe later a REP buy does more here.
@@ -283,7 +281,7 @@ what changes what:
       SLAG (the accident, below). You find the recipes by trying, like the bench's codes.
     - Or both: a known recipe makes its chip, and any other pair makes a plain BOOT chip of the two.
   - Its rarity is the lower of the two mods'.
-  - Open: is fusing a WORKBENCH thing or a deck thing? (Greg's answer above: neither, a special node.) **Then (Greg,
+  - Is fusing a WORKBENCH thing or a deck thing? (Greg's answer above: neither, a special node.) **Then (Greg,
     2026-11-21):** the node is **THE CHROME FORGE**, parked for a pass on more map nodes (BACKLOG section 5). **Renamed
     (Greg, 2026-11-22): THE KILN**, part of the G0D.exe quest (docs/QUESTS.md).
 - **By accident** (Greg): a failed craft now and then fuses its burnt components into a **SLAG** chip: junk with a
@@ -316,7 +314,7 @@ code     code     code     code
   +-+-+    + - +    +...+
   filled   empty    locked
   ```
-  Greg's v2 sockets are 5 x 3, so the board art gets a row taller wherever a socket is (done: board v03) (the CRASH stick and the BYTE
+  Greg's v2 sockets are 5 x 3, so the board art gets a row taller wherever a socket is (board v03) (the CRASH stick and the BYTE
   already have their own shapes).
 
 ### Everywhere else a chip shows up
@@ -435,7 +433,7 @@ checked against the game's mods, gear, glyphs and hackers: no clashes.)
 ## What goes in each
 
 Each chip: what it does, then where it comes from. The first ideas are listed first and the new ones follow
-("more"). Power and rarity come later.
+("more").
 
 ### ROM (not sockets: a display, and switches)
 - Every BOARD post you've bought lights a pin. **Greg: HARDENED shows here, so you see it's on.** Always on, just lit:
@@ -445,22 +443,22 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
 - DEADMAN moved to CRASH (Greg).
 
 ### BOOT (2): what a run starts with
-- **Decided (Greg, 2026-11-22), built v15.38:** anything that starts you with mods or gear is a BOOT chip (PURGE, FIRST AID,
+- **Decided (Greg, 2026-11-22):** anything that starts you with mods or gear is a BOOT chip (PURGE, FIRST AID,
   LUCKY START, MODBOX too). BT1 is the KIT socket: a KIT (a bundle, at most 3 mods and 2 kinds of gear, so it never
   fills your mod bar or belt) only goes there. The rest (one mod, one gear stack, or no items) go in either socket.
 - **STARTER:** pick a mod you've found; it can show up in the starter perk. Or a stronger one: you always start with
   it.
-- **MODBOX:** start with any mod you've found. (Built v15.36 as THE ARCHIVE, a SYSOP post that's a CPU setting like
-  NEMESIS, not a chip; a chip since v15.38; renamed MODBOX v16.19.) **GEARBOX** (v16.19): the same for a stack of gear,
+- **MODBOX:** start with any mod you've found. (Was THE ARCHIVE, a SYSOP post that was a CPU setting like
+  NEMESIS, not a chip; a chip now.) **GEARBOX**: the same for a stack of gear,
   by its rarity (4 common, 3 rare, 2 epic, 1 legendary). **Decided (Greg, 2026-11-30):** two chips, not one with a
   LVL II. Both pick in a popup (engine/deck_screen.js deckBoxPicker: a list by rarity, ASSIGN), from the chip's card or
   the CPU, which lists them once you own the post, slotted or not.
-- **PET:** (built v16.18 another way: the [P] button in a run picks the little pet that's out.) pick which pet comes along: the chick, STRAY's bug, CATPHISH's fish. **Greg (2026-11-16):** COMPANION is a mod that
+- **PET:** (the [P] button in a run picks the little pet that's out, in place of a chip.) pick which pet comes along: the chick, STRAY's bug, CATPHISH's fish. **Greg (2026-11-16):** COMPANION is a mod that
   does something, so it isn't a PET pick: either COMPANION's pet always comes when the mod is on, or it comes along
   with your REP pet. Setting your earned pet is the good part.
 - **KIT:** start with a given gear.
 - More:
-  - **HEADSTART:** start on the second row of sector 1. RYDR. (Greg: no REP penalty.) **Built v15.49 (Greg):** your first
+  - **HEADSTART:** start on the second row of sector 1. RYDR. (Greg: no REP penalty.) **In the game (Greg):** your first
     move can be any node in the first 2 rows.
   - **PRELOAD:** start with 3 random gear. PARCELNET ("it's out for delivery").
   - **TRUST FUND:** start with +60cr. LEDGER TRUST. (Greg: no penalty. It was "the first market's prices are up
@@ -468,7 +466,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   - **FRESH INSTALL:** no starter mod, +2 INT and 100cr. MEGAMART. (Greg likes it. Claude: a run starts with no
     mods, and the starter perk offers one; this skips the perk.)
   - **LOADOUT** (Greg, 2026-11-16; name to pick): start with about 3 firewall shields and some frags. A battle chip.
-  - **FREE PRESS** (was BLUEPRINT, renamed v15.10: Greg, 2026-11-21, a blueprint is knowing how to craft something; also up: SPARE PARTS, ALPHABET SOUP) (Greg's version): your first workbench build in a run costs nothing. PURLWISE. Dropped: starting
+  - **FREE PRESS** (was BLUEPRINT, renamed: Greg, 2026-11-21, a blueprint is knowing how to craft something; also up: SPARE PARTS, ALPHABET SOUP) (Greg's version): your first workbench build in a run costs nothing. PURLWISE. Dropped: starting
     with a recipe's letters, because components only go when you use them, so the letters could be farmed.
   - **BOX OF WIRES** (Greg, 2026-11-16): start with every mod slot full of low mods, a set list. Dropped: CLONE
     (your best mod a step lower), because not every mod has a step lower.
@@ -492,12 +490,12 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   - **Theme chips:** a family of corps comes up more: CASINO (LUCKEEZ, MONTY, BIDBLITZ, DROP-4), CLOCK (CHANNEL 9,
     COLDBREW, WATCHPOINT, RYDR), DARK (BLACKOUT, NOIR, PREDATOR). From a boss of that family.
   - **QUIET:** no rival hackers. TELEPHONIX ("please hold"). Its flip side, **LOUD:** more rivals, and each pays more.
-  - **SAFE ROUTE** (built v15.45 as **BENCH LINK**: the WORKBENCH at every UPLINK, Greg): was a safehouse on every sector's map (BACKLOG section 5: "a guaranteed heal each sector").
+  - **SAFE ROUTE** (now **BENCH LINK**: the WORKBENCH at every UPLINK, Greg): was a safehouse on every sector's map (BACKLOG section 5: "a guaranteed heal each sector").
     SAFEHARBOR.
-  - **PIER PASS:** a PIER on every sector's map. A rare PIER catch. **Built v15.49 (Greg):** a choice: once a sector, any
+  - **PIER PASS:** a PIER on every sector's map. A rare PIER catch. **In the game (Greg):** a choice: once a sector, any
     market, safehouse or cache offers [ OR GO PHISHING ] in place of going in. Rarer catches.
-  - **ALMANAC:** the next sector's event is shown a sector early. NIMBUS WEATHER. **Built v15.49 (Greg):** its card comes
-    right after this sector's, marked NEXT UP. EVENTS is now **INTO THE FIRE** (Greg's name), also v15.49.
+  - **ALMANAC:** the next sector's event is shown a sector early. NIMBUS WEATHER. **In the game (Greg):** its card comes
+    right after this sector's, marked NEXT UP. EVENTS is now **INTO THE FIRE** (Greg's name).
   - **SHORTCUT:** one fewer row each sector, and less REP. LIFTCO.
   - **SPRAWL:** one more row each sector: more markets, more corps. GENCORP.
   - **CORP STORE:** one market a sector sells only corp mods and gear, dearer (BACKLOG section 5). MEGAMART or SOLD!
@@ -507,11 +505,11 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
     row needs its own random stream (like +1 LAYER). Real work, so later.
 
 ### CRASH (1): when you die
-- **ROOTKIT** (Greg, 2026-11-20; built v15.02, RK1): die with THE SHELL's charges left: they all burn, back with 1 INT.
+- **ROOTKIT** (Greg, 2026-11-20; RK1): die with THE SHELL's charges left: they all burn, back with 1 INT.
   Charges back, it saves you again. (And SHELL got **CAPACITOR**, CA4: just charges.)
 - **The socket** (Greg, 2026-11-15): a normal 3x2 socket, next to the stick. The stick is its readout and shows
   the slotted chip's name, top to bottom. It's 5 tall inside; a longer name
-  (DEADMAN) scrolls through it (**Decided (Greg, 2026-11-15)**). **Then (Greg, 2026-11-16; built):** it swaps to the
+  (DEADMAN) scrolls through it (**Decided (Greg, 2026-11-15)**). **Then (Greg, 2026-11-16):** it swaps to the
   next part instead, with a little character-swap effect. The socket goes right of the stick, where the glyph
   was (Greg: there's room for a normal chip there), wired to it by the stick's tabs.
 - **1UP:** b0y's crash unit, from beating G0D. Back to the start of the corp.
@@ -522,7 +520,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   1UP (Greg). CRYO was also too much to keep track of; Greg likes the name for something else.
 - **BLACK BOX:** when you die, one mod goes to the LOCKER: you choose which, if the LOCKER has room (Greg).
   - Or (Greg): when you cash out or die, all your mods and gear get shredded into components. **Greg (2026-11-21):** a
-    decent idea to keep, maybe as its own CRASH chip (not a REP buy). Built v15.52 as SELF DESTRUCT (on a death only).
+    decent idea to keep, maybe as its own CRASH chip (not a REP buy). It's SELF DESTRUCT (on a death only).
 - **EJECT:** cash out from anywhere, once a run.
 - **A mod saves you** (Greg): a killing blow takes a mod instead, if you have one. It's a shield, not a death, so it
   goes somewhere else (OVERVOLT, or a gear).
@@ -559,7 +557,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
     anyway; more choices don't help (Greg).
 
 ### SHELL (4): one command each
-**Built v15.03** (Greg, 2026-11-20: "all of them"): `cd ..` CD2, `scan` SN5, `rm` RM1, `kill -9` KL9, `cat` CT1, `sleep`
+**The SHELL chips** (Greg, 2026-11-20: "all of them"): `cd ..` CD2, `scan` SN5, `rm` RM1, `kill -9` KL9, `cat` CT1, `sleep`
 ZZ3, `whois` WI5, `undo` UD2. Charges / cost: cd 2/2, scan 3/1, rm 2/2, kill 2/1, cat 3/1, sleep 2/1, whois 1/2,
 undo 1/3. Each is "hacked", not practice. `scan` here: the map already shows corps and anomalies, so it lists the
 corps ahead by row and lifts BLINDERS and FOG for the sector (the next sector's event, ALMANAC's idea, doesn't exist
@@ -581,8 +579,7 @@ yet when you'd scan). `kill` takes `-9` so it can't go off by accident.
   - **`echo`:** use your last gear again. ECHO LABS ("we hear everything. ping.").
   - **`rm`:** delete one ICE on this layer. DEMOLITION CO.
   - **`whois`:** prints this corp's tell. Strong, so a rare drop. NOIR & ASSOCIATES ("everybody lies. except one.").
-- **Open (Greg, 2026-11-16):** come back to the SHELL chips once THE SHELL's intro and place are worked out.
-  Greg's lean: THE SHELL is all-powerful but has limited uses, and chips give it more charges, or work with its
+- **Greg's lean (2026-11-16):** THE SHELL is all-powerful but has limited uses, and chips give it more charges, or work with its
   commands (`give` at a higher rarity, say; `give` may already be too strong). These small commands are weaker than
   god mode, which is probably good.
 
@@ -610,7 +607,7 @@ yet when you'd scan). `kill` takes `-9` so it can't go off by accident.
   ticker that says when a code does something ("0xFF: OVERFLOW wakes up"), or anything else we want there.
 - Eight switches, so 256 codes, hidden around the game in binary or hex. Most codes do nothing. Ideas:
   - `11111111` (0xFF): **OVERFLOW**'s boss seed. Add one more and it wraps; that's his whole joke.
-    **Greg (2026-11-16):** yes, but teaching it is awkward. Open. (Claude: you'd enter 11111111 and the next run is OVERFLOW's
+    **Greg (2026-11-16):** yes, but teaching it is awkward. (Claude: you'd enter 11111111 and the next run is OVERFLOW's
     seed; the readout's "add one more and it wraps to 00000000" is just the joke, not a second code to enter.)
   - The other boss seeds (TWIN, PHISHER, SLEEPER...), one code each, hidden where BACKLOG section 4 says the
     seeds turn up.
@@ -626,21 +623,21 @@ yet when you'd scan). `kill` takes `-9` so it can't go off by accident.
 ### PORTS (2): things outside the page
 **Decided (Greg, 2026-11-22):** later. Its card is cryptic for now: "no peripherals found..." / "searching...".
 - The second window (THE SHELL in its own tab), and TWIN's tab or your phone as a second screen.
-- More (each one turns a browser feature on, so it waits until it's built):
+- More (each one turns a browser feature on):
   - **MIC:** the mic tricks: PHREAK's whistle, blow on the mold, clap a rhythm (BACKLOG section 4, "the mic").
   - **GAMEPAD:** controller support (the browser's Gamepad API).
   - **MIDI:** plug in a MIDI keyboard to play SIMON's notes back.
   - **MODEM:** multiplayer, when it comes back (shelved now).
   - **PRINTER:** print your run card, or save it as an image to share.
   - **CLOCK:** the real time, for CRON ("come back at 3:33") and the daily seed.
-- **Greg (2026-11-16):** nothing to build yet; these are for later. PRINTER could really print (secret codes on paper!).
+- **Greg (2026-11-16):** PRINTER could really print (secret codes on paper!).
   Claude: the game builds a hidden page (the run card, a code) and opens the browser's print dialog; no PDF needed.
   Phones print unevenly, so it's a desktop treat.
 
 ### GLYPH (1, mk III): your favourite glyph
-**Built v15.48 (Greg, 2026-11-22): no chips.** Pick a real glyph you've seen, then its bonus: LOOT (free), SIGNED and
+**Greg (2026-11-22): no chips.** Pick a real glyph you've seen, then its bonus: LOOT (free), SIGNED and
 GOLDEN (ELITE posts), COLLECTOR (SYSOP). Corps with their own symbols don't count. SPOTLIGHT became the board's tint on
-your glyph. FORGERY's partner waits (an exotic from a $ node is a lot).
+your glyph.
 - **Greg:** a REP unlock to pick a favourite glyph. Tap it when you see it on a layer and it acts like a loot node,
   ICE or real. Or you pick the mod it gives.
 - More (glyph chips that change what your glyph does):
@@ -674,7 +671,7 @@ your glyph. FORGERY's partner waits (an exotic from a $ node is a lot).
     (Perfects do pay REP when you cash out, with depth, breaches, credits and sectors.)
 
 ### CREW (2-3 jacks, mk III): crew links
-**Built v15.47 (Greg, 2026-11-22): no chips.** Your hired crew plug in (a window like the CPU's), and their boon is on
+**Greg (2026-11-22): no chips.** Your hired crew plug in (a window like the CPU's), and their boon is on
 every run, no call needed. 1 power a jack, 2 at LVL 2 (their LVL 2 post makes the boon stronger). 2 jacks; PARTY LINE
 (SYSOP) a 3rd. The boons are in engine/deck.js DECK_JACKS. DIALUP's map row was dropped (Greg: not worth it): he gives
 TUNNELs. NULL's rival comes in on 1 bar (LVL 2: out at once), once a sector. ROOT: SHELL charges. The ideas below were the
@@ -695,39 +692,39 @@ first pass.
     market.
 
 ### SUDO (3, mk IV): the strong commands
-**Built v15.03:** `mode.god` GD1, `mode.hold` HD4, `show.real` RL2, `breach` BR3, `give.mod` GM1 (player versions;
-dev mode keeps the dev ones: docs/SHELL.md). **Built v15.06:** `mode.free` FT3 (epic, 3), `corp.jump` JM4 (legendary,
-4), `rm -rf` RF4 (legendary, 4), `chmod` CM3 (epic, 3); they drop like the other chips (by rarity: no corp drops yet).
-**Built v15.07:** `fork` FK2 (legendary, 4). A SUDO chip gives exactly one use of its own command in charges (Greg:
-"a powerful command but it only provides one use"): god 4, hold 3, real 2, breach 4, give 4 (v15.04); flatline went 1 -> 3.
+The SUDO chips: `mode.god` GD1, `mode.hold` HD4, `show.real` RL2, `breach` BR3, `give.mod` GM1 (player versions;
+dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.jump` JM4 (legendary,
+4), `rm -rf` RF4 (legendary, 4), `chmod` CM3 (epic, 3); they drop like the other chips (by rarity: no corp drops).
+`fork` FK2 (legendary, 4). A SUDO chip gives exactly one use of its own command in charges (Greg:
+"a powerful command but it only provides one use"): god 4, hold 3, real 2, breach 4, give 4; flatline went 1 -> 3.
 - **`mode.god`:** no damage for a sector, then it wears off.
 - **`run.seed`:** pick the seed of your next run.
 - **`flatline`:** a rival in this corp drops dead.
-- **`give.mod <mod> [tier]` GM1, `give.gear <gear> [tier]` GG1** (v15.04; **Decided (Greg, 2026-11-20):** you name it, no
+- **`give.mod <mod> [tier]` GM1, `give.gear <gear> [tier]` GG1** (**Decided (Greg, 2026-11-20):** you name it, no
   1-of-3). Common and rare: anything you've found (the codex). Epic and up: only what you've shredded at a workbench at
   that rarity or higher (save.shredded keeps the top tier of each). Charges by rarity: common 1, rare 2, epic 3, legend
   4, exotic 5, as often as your charges last (Greg: "let them use up their charges"). The tier is a number (`tracer 2`), `lv2`, or a rarity (`tracer epic`); none: the
   lowest you may summon. The chips give 4 charges (a legendary; an exotic needs a CAPACITOR). Alone it lists yours, free.
   Dropped: pick 1 of 3, once a run (v15.03), because Greg wanted to name it.
 - More (the dev commands, earned for real; Greg: the strong ones he was after):
-  - **`mode.free`** (built v15.06): free travel on the map for a sector: every node in it, the boss too.
+  - **`mode.free`**: free travel on the map for a sector: every node in it, the boss too.
   - **`mode.hold`:** the layer clocks stop for a corp.
   - **`show.real`:** the real node shows for one layer, once a corp.
   - **`breach`:** win this layer outright, once a run.
-  - **`corp.jump`** (built v15.06): skip to this corp's boss, from one of its layers.
-  - **`rm -rf`** (built v15.06): every ICE on this layer is gone, one after another. Not on a sector boss (like NUKE). HALFLIFE NUCLEAR.
-  - **`fork`** (built v15.07; **Decided (Greg, 2026-11-21):** "build the fork like quantum"): the real node forks. Every
+  - **`corp.jump`**: skip to this corp's boss, from one of its layers.
+  - **`rm -rf`**: every ICE on this layer is gone, one after another. Not on a sector boss (like NUKE). HALFLIFE NUCLEAR.
+  - **`fork`** (**Decided (Greg, 2026-11-21):** "build the fork like quantum"): the real node forks. Every
     layer of this corp (3+ nodes) has a second real node, wearing the real one's glyph so the tell finds it too, and the
     pay stays whole. With QUANTUM it's QUANTUM's node, and QUANTUM's pay cut is off for the corp. Not in tap corps.
     CLONEWORKS. Dropped: copying a mod (a run holds one of each), doubling a mod, a free slot (Greg: temporary slots
     are weird). Later, maybe: a duplicate cursor (your tap opens two nodes; b0y's split cursor).
-  - **`chmod <mod>`** (built v15.06): a mod goes up a rarity till the sector ends, once a sector. Not BUFFER, BOX OF
+  - **`chmod <mod>`**: a mod goes up a rarity till the sector ends, once a sector. Not BUFFER, BOX OF
     WIRES or MUTATE (their step changes more than numbers). (CHMOD was a gear name with no effect yet, section 1.)
 
 
 ### BOSS (2 wide, mk IV): the big bosses
 - OMNI's, H3AV3N's, KONAMI's. **G0D.exe** could be one, so it comes along every run.
-- **CRON** (Greg, 2026-11-20; not built): THE SHELL's charges refill every sector. Goes with making run-long charges
+- **CRON** (Greg, 2026-11-20): THE SHELL's charges refill every sector. Goes with making run-long charges
   the default (docs/SHELL.md "Charges"). **Greg (2026-11-21):** later, once there's a boss for it (maybe the real-time one,
   BACKLOG "CRON: only there at a real time"); till then charges refill every sector.
 - More:
@@ -742,7 +739,6 @@ dev mode keeps the dev ones: docs/SHELL.md). **Built v15.06:** `mode.free` FT3 (
 - **Greg (2026-11-16):** these wait on bosses that don't exist yet. One for now: **G0D'S EYE**, so the divine components show up in
   a run. You get it by beating G0D about 10 times. **Greg (2026-11-22):** it may be the first step of the G0D.exe quest
   (docs/QUESTS.md "The G0D.exe quest: the cult"): beat G0D 10 times in the heaven sim (or once more, if you have).
-  The DIVINE letters it shows don't exist yet (BACKLOG, THE WORKBENCH).
 - **GHOST** (Greg, meat notes 2026-11-22): more ideas in BACKLOG section 1 (a ghost of your last run on a seed).
 
 ### HEAT (3, mk IV): harder runs, more REP
@@ -768,7 +764,7 @@ dev mode keeps the dev ones: docs/SHELL.md). **Built v15.06:** `mode.free` FT3 (
   - (UPLINK and PORTS could be one group, if we cut.)
   - (Greg likes these; a way to set up G0D.exe is the good part.)
 
-### A side games band, for SNEAKERNET (Greg, 2026-11-24; not built)
+### A side games band, for SNEAKERNET (Greg, 2026-11-24)
 **Decided (Greg, 2026-11-24):** SNEAKERNET's kit goes in THE DECK, in a new section at the bottom with 2 or 3 slots. It
 may take fishing chips too, or work like CREW (set up from what REP has unlocked). Worked out in docs/SNEAKERNET.md,
 "The deck section".
@@ -776,7 +772,7 @@ may take fishing chips too, or work like CREW (set up from what REP has unlocked
 **Decided (Greg, 2026-11-29):** no side-games band for now. THE DRUM (skills) and THE LOADOUT (the kit, each sneak)
 cover what it was for, and there aren't enough good side-game chip ideas to fill sockets of their own. A SNEAKERNET
 chip or mod goes where it already belongs:
-- **BACKDOOR** (the exotic mod: a sneak node on one layer of every corp): a mod.
+- **SKELETON KEY** (the exotic mod, was BACKDOOR: a sneak node on one layer of every corp): a mod.
 - **The CRASH chip** (die in a corp: you're dropped into its SNEAKERNET to keep going; fail and you're dead): CRASH.
 - **NO PROXY** (sneaks pay much more; caught is a real death): HEAT, or BIOS.
 - The fishing chips stay where they are (DANGEROUS CATCH in OVERVOLT, PIER PASS in BIOS).
@@ -784,17 +780,17 @@ It can come back if a pile of good side-game chips turns up.
 
 ## Moves to the layout
 Greg: sockets that open earlier should sit higher on the board.
-- **GLYPH moved down** into the mk III board (done in v03). Its old spot up top, right of the CRASH stick, is free.
+- **GLYPH moved down** into the mk III board (in v03). Its old spot up top, right of the CRASH stick, is free.
 - **CRASH stays up top:** DEADMAN fills it from the start, and the 1UP joins it later.
 - **THE BYTE stays up top:** visible from the start, doing nothing until you find a code.
-- **The `[X` PORTS** wait on features that aren't built. Leave them dark where they are, or move them down.
+- **The `[X` PORTS:** leave them dark where they are, or move them down.
 
-## Open
-- **The deck's header (Greg, 2026-11-21; v15.16):** the deck is a BOARD tab, so it shows THE BOARD's tabs ([YOU] [REP]
+## The deck screen
+- **The deck's header (Greg, 2026-11-21):** the deck is a BOARD tab, so it shows THE BOARD's tabs ([YOU] [REP]
   [DECK] over [FEATS] [CREW] [QUESTS]), DECK lit; any of the others goes back to THE BOARD on that tab. Under them a
   sub-tab strip: SLOTS (was BOARD) and CHIPS, the power on the right. Gone: "THE BOARD // YOUR DECK" and [LEAVE] (it
   was really a back). Esc still goes to THE BOARD's YOU. Chips with no power: the first tap warns.
-  **v15.19 (Greg):** top left is `[< TITLE]` (was NeoN+1); REP left the top line. It's in the buttons that cost it:
+  **Then (Greg):** top left is `[< TITLE]` (was NeoN+1); REP left the top line. It's in the buttons that cost it:
   `[ INSTALL · 420/600 REP ]`, `[ THE FUSE · ... ]`, `[ mk III · ... ]`, dimmed while you're short (a tap still says
   what's missing).
 - **The ladder:** the deck at USER, mk III at ELITE, the FUSE at SYSOP. **Decided (Greg, 2026-11-16):** yes (below).
@@ -804,7 +800,7 @@ Greg: sockets that open earlier should sit higher on the board.
   comes from its mk's rarity, and chips keep their rarity colors. Dropped: the profile-color toggle in the mockup.
 - **The training** (**Decided (Greg, 2026-11-16)**): POPS, since you may not have the 1UP yet. When you reach USER
   (past the first set of REP buys), a popup introduces the deck.
-- **Pump it** (Greg's meat notes, 2026-11-16: "more effects going on when stuff happens"). Done:
+- **Pump it** (Greg's meat notes, 2026-11-16: "more effects going on when stuff happens"):
   - **Snakes along the wires** ("the pulse should follow the traces", like the trailer's end card): a chip going in sends
     3-11 lit snakes out along the board's wires (more and longer the rarer), and short dim ones run on their own.
   - **A ripple** (two rings, not one burst) that **shows hidden tech blobs** as it passes.
@@ -821,37 +817,34 @@ Greg: sockets that open earlier should sit higher on the board.
     its 1UP while the chip is slotted and powered (HARDCORE turns it off with the other CRASH chips). A save that beat
     G0D before this gets the chip the same way. No deck yet: it comes with the deck. The ending says so: b0y's line
     in the scene, "1UP chip" on H3AV3N CLEARED, and POPS's call the first time. It never drops.
-- **A DECK tab on THE BOARD** (built v15.05: two tab rows, YOU REP DECK over FEATS CREW QUESTS; DECK opens your deck. Greg, 2026-11-16: noted then): today the deck is THE BOARD > YOU > [ YOUR DECK ].
-  It deserves its own tab up top. Space: the tab row is 35 of 36 wide now ([YOU] [REP] [FEATS] [CREW] [QUESTS]), so a
-  [DECK] tab needs room: shorter labels, or a second row, or one tab folds in.
-- **The deck's training** (roughed in v15.05: POPS's 6 lines on the first open, engine/deck.js deckTrainLines; `deck.pops` replays them. Greg, 2026-11-16: noted then): so far only POPS's call at USER (3 lines and
-  [ SEE YOUR DECK ]). Claude's idea, like the bench's first-time POPS lines (engine/bench.js popsSeen): the first time
+- **A DECK tab on THE BOARD** (Greg, 2026-11-16): two tab rows, YOU REP DECK over FEATS CREW QUESTS; DECK opens your deck.
+- **The deck's training** (Greg, 2026-11-16): POPS's call at USER (3 lines and [ SEE YOUR DECK ]), then POPS's 6 lines
+  on the first open (engine/deck.js deckTrainLines); `deck.pops` replays them. Claude's idea, like the bench's first-time POPS lines (engine/bench.js popsSeen): the first time
   you open your deck, a few POPS lines pointing at each part (sockets: tap, tap again to slot; the PSU and power; the
   CPU and its mk; chips ride home in your belt), and one line on your first chip drop in a run. Seen once, saved; an
   editor button to replay them.
 - **Where it lives and its name** (**Decided (Greg, 2026-11-16)**): it's **your deck**. It lives in THE BOARD screen
   and opens nearly full screen, with just a back button. From then on the CPU upgrades are REP buys, on the REP page
-  or in the CPU's popup: ELITE has the mk III one, SYSOP the mk IV one. ELITE and SYSOP still need their other buys: **for now, placeholder buys that do nothing** (Greg, 2026-11-16), to swap
-  for real ones later.
+  or in the CPU's popup: ELITE has the mk III one, SYSOP the mk IV one.
   (Claude: it fits. One snag: "the board" means the REP screen and also this doc's circuit art; say "your deck" for
   the whole thing.)
-- **The first chip set** (Greg, 2026-11-16): chips for most of the groups, from things the game already has. SHELL
-  and SUDO get only a couple each until THE SHELL is sorted out, so we can see them work.
-- **The build, in batches** (Greg, 2026-11-16): 1, the real deck (THE BOARD, the save, POPS at USER, the mk buys; done: THE BOARD > YOU >
-  [ YOUR DECK ], save.deck, the DECK mk III and THE FUSE posts, 3 placeholder posts each on ELITE and SYSOP, the CPU's
-  switches turn posts off for runs (engine/save.js postOn), OVERCLOCK saved);
-  2, chips as loot (drops, a gear slot, cashing out; done: DATA CACHEs 20%, a PIER gear catch 25%, weighted by rarity,
-  on their own seeded streams; the 1UP and the starter chips never drop. A chip is gear (`chip_` + its key) that can't be
-  used, its belt code is its face (the two rows take turns), its tip says NEW or how many you have; a full belt gets
-  the swap; cash out and it goes home (a YOUR DECK note), die and it's gone; the bench shreds it into its code's letters); 3, the first chip set (done, 22 chips: BOOT TRUST FUND, LOADOUT, BEAST MASTER, FRESH INSTALL; BIOS QUIET;
-  CRASH DEADMAN, BLACK BOX; SPOILS the switch; PSU the 4 cells; OVERVOLT GREED, LUCK, FAME, SPIKE; SHELL whoami, ps;
-  SUDO flatline; BOSS OMNI'S EYE; HEAT HARDCORE, TAXED. The chips slotted, open and powered as a run starts are on
-  for that run (run.chips; HARDCORE turns CRASH off). SHELL and SUDO chips teach a command in THE SHELL (`): safe, but
-  the run is marked hacked. GLYPH and the CREW jacks have no chips yet); 4, the show (done: a chip with power sends a burst of confetti and tech blobs, more the
-  rarer, and a ring of light out across the board; no power drains the light into the socket, dims the board, fills it
-  back, with red static; sounds chipIn (a chime by rarity), chipDead, fanUp (a cell), powerDown; the traces lean to the
-  mk's color; toned-back silkscreen, vias and data packets; the NO POWER bar steps through the chips; the CRASH stick
-  swaps words with a scramble); 5, later (SHELL, SUDO, ripped chips, fusing, BOSS, UPLINK, PORTS).
+- **The first chip set** (Greg, 2026-11-16): chips for most of the groups, from things the game already has: 22 chips
+  (BOOT TRUST FUND, LOADOUT, BEAST MASTER, FRESH INSTALL; BIOS QUIET; CRASH DEADMAN, BLACK BOX; SPOILS the switch; PSU
+  the 4 cells; OVERVOLT GREED, LUCK, FAME, SPIKE; SHELL whoami, ps; SUDO flatline; BOSS OMNI'S EYE; HEAT HARDCORE, TAXED).
+- **How it runs** (Greg, 2026-11-16):
+  - **The deck:** save.deck, the DECK mk III and THE FUSE posts; the CPU's switches turn posts off for runs
+    (engine/save.js postOn); OVERCLOCK is saved.
+  - **Chips as loot:** DATA CACHEs 20%, a PIER gear catch 25%, weighted by rarity, on their own seeded streams; the 1UP
+    and the starter chips never drop. A chip is gear (`chip_` + its key) that can't be used, its belt code is its face
+    (the two rows take turns), its tip says NEW or how many you have; a full belt gets the swap; cash out and it goes
+    home (a YOUR DECK note), die and it's gone; the bench shreds it into its code's letters.
+  - **In a run:** the chips slotted, open and powered as a run starts are on for that run (run.chips; HARDCORE turns
+    CRASH off). SHELL and SUDO chips teach a command in THE SHELL (`): safe, but the run is marked hacked.
+  - **The show:** a chip with power sends a burst of confetti and tech blobs, more the rarer, and a ring of light out
+    across the board; no power drains the light into the socket, dims the board, fills it back, with red static;
+    sounds chipIn (a chime by rarity), chipDead, fanUp (a cell), powerDown; the traces lean to the mk's color;
+    toned-back silkscreen, vias and data packets; the NO POWER bar steps through the chips; the CRASH stick swaps
+    words with a scramble.
 - **The cuts:** once the lists settle. BOOT and BIOS could share 4 sockets; UPLINK could fold into PORTS.
 
 ## The second chip set (Greg, 2026-11-16)
@@ -879,10 +872,9 @@ engine/deck.js)" where it lives. tools/checks/tests/chips.js checks them.
   NO MEDS (no PATCH anywhere, no market repair, +20%), INFLATION (prices +10% a sector, +15%), DECAY (mods drop a step
   every sector, BUFFER keeps its step, +30%), FOG (the map shows the next row only, +15%), GLITCH (each ICE hit
   glitches the screen, worse every time, +10%).
-- **BETA** (`DECK_BETA`: what each one is missing). They show BETA in your deck and never drop; the editor's "unlock
-  all chips" and THE SHELL give them. HEADSTART, FRESH and the theme chips (CASINO, CLOCK, DARK), EVENTS, ADWARE, SAFE
-  ROUTE, PIER PASS, ALMANAC, FORGET-ME-NOT, GAMBLE, AUCTION, SALVAGE, HEIRLOOM, SPORE CELL (its power works, and the mold
-  creeps over the deck: v15.46). Most are map work, or need the placeholder corps so seeds hold still (Seeds, above).
+- **BETA** (`DECK_BETA`, from each chip's `beta` in data/chips.js: what it's missing). They show BETA in your deck and
+  never drop; the editor's "unlock all chips" and THE SHELL give them: ADWARE, SPORE CELL (its power works, and the mold
+  creeps over the deck).
 
 **The sources** (each on its own seeded stream, so a seed's other rolls stay put; BETA chips never come from any):
 - DATA CACHEs (20%) and PIER gear catches (25%), as before.
@@ -891,18 +883,18 @@ engine/deck.js)" where it lives. tools/checks/tests/chips.js checks them.
 - **Rivals:** beat one (or flatline it) and 30% of the time it drops a chip (PH1SH'S HOOK: 60%). It's **RIPPED**: from
   the ripped set only.
 - **THE FENCE** (when THIEF made one): a RIPPED chip, at twice a market's price: a row in its list, under your stolen
-  mods, on its code chip like gear at a market (v15.09; Greg: "it should fit there the same way").
-- **RIPPED** (built v15.08): while one is on your belt, a rival comes to every corp with no other anomaly (QUIET still
+  mods, on its code chip like gear at a market (Greg: "it should fit there the same way").
+- **RIPPED**: while one is on your belt, a rival comes to every corp with no other anomaly (QUIET still
   stops them). Sell it, trash it or lose it to a rival and that's off; cash out and it's yours, a chip like any other.
   A rival that takes the corp's boss layer (not flatlined, not thrown out) takes one back (**Decided (Greg, 2026-11-21),
   v15.31:** the boss layer only; it was any layer). POPS calls the first time you
   get one, and the first time one is taken (save.deck.ripSeen, ripLost). Magenta runs through the chip on the belt and
   in your deck (deckRipGlow). They sell (their share of a market chip's price); other chips don't.
-- **The ripped set** (v15.08, Claude's; Greg to look): LIFTED WALLET (common BOOT, +50cr to start), TURBO'S NITRO (rare
+- **The ripped set** (Claude's; Greg to look): LIFTED WALLET (common BOOT, +50cr to start), TURBO'S NITRO (rare
   BOOT, 2 WARP to start), VULTURE'S CUT (rare BIOS, rivals pay +50%), D0PPEL'S MASK (epic BOOT, +2 max INT), PH1SH'S HOOK
   (epic BIOS, rivals drop chips twice as often), SYSOP'S KEY (legendary BOOT, a corp's first layer: the real node
   marked). Named for the rivals they came off. No exotic yet.
-- **Decided (Greg, 2026-11-21), ripped chips (built v15.08):**
+- **Decided (Greg, 2026-11-21), ripped chips:**
   - **The name:** RIPPED (you ripped it out: "w00f is gonna want that back"), was HOT, because HOT read like the HEAT
     group. Renamed in the code v15.06 (the drop, fence lines and button; v15.08 drops the run.ripped flag: the belt says). Dropped: SWIPED, FLAGGED,
     BOUNTY, CONTRABAND, PINCHED, RIP; BOOTLEG kept for later (BACKLOG, Parked).
@@ -917,5 +909,5 @@ engine/deck.js)" where it lives. tools/checks/tests/chips.js checks them.
     sockets.
   - **The look:** a ripped chip shows its own rarity color with magenta (the workbench's) cycling through it, animated.
     Not red: red is DIVINE's. Its one-line text says RIPPED.
-- **Quests** (beta): the OMNI RAID gives OMNI'S EYE, once. There's only the one quest so far.
+- **Quests**: the OMNI RAID gives OMNI'S EYE, once. There's only the one quest so far.
 - **Decided (Greg, 2026-11-17):** exotics stay in the random drops (weight 1, about 1 chip drop in 1,700). They're rare, and the quest still guarantees its one. Get it early, fine; get a dupe, sell or shred it.

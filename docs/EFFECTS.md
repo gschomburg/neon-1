@@ -1,6 +1,6 @@
 # Effects library
 
-Talked through with the user on 2026-11-04. Steps 1-3 built in v14.32 (2026-11-05); see "Where it stands" at the end.
+Talked through with the user on 2026-11-04.
 
 **Decided (Greg, 2026-11-04):** pull most of the ASCII effects into one shared library, with one locked-down way to apply them, so you can "add the glitch effect" anywhere in one line and change a look globally. Special cases stay special.
 
@@ -35,17 +35,7 @@ One way to attach them, anywhere:
 
 An **FX page in the neon editor**, like the g0d tab's mold slider: each effect playing on sample art, with its settings as sliders. Tune the global look there; try new effects there first.
 
-## Steps
-
-1. Pull the six building blocks into one file (one hash, one glitch set, windows, timelines, recolor, masking, motion).
-2. Rebuild the current effects on top of them as named effects, looking exactly as they do now. Check with before-and-after screenshots.
-3. Point the cutscenes, d0g's logo, the glitchy loot names and the mold flickers at the library.
-4. Add the editor's FX page.
-5. New effects (decrypt, dither fades, color cycling, rain...) become mostly a new entry.
-
-Steps 1-3 change nothing you can see.
-
-## Where it stands (v14.32, 2026-11-05)
+## How it works
 
 - `dist/engine/fx.js` is the library (`FX`): the building blocks (`hash`, `step`, `cycle`, `pick`, `easeOut`, `col`, `look`) and the effects built on them.
 - `dist/data/fx.js` is the global look (`FX_LOOKS`): every effect's numbers, each with a comment. They used to be written inline in the cutscene code.
@@ -65,22 +55,22 @@ Steps 1-3 change nothing you can see.
 - G0D's own hash (`G0D_LOOKS.hs`) stays for now. The mold spread, CERBERUS and the H3AV3N fight use it about 20 times, and their shapes were tuned by eye. Switching would change them.
 
 **v14.33:** a hacker's tics live in `data/hackers.js` (`HACKERS.d0g.tics`; w00f is a copy, so he has them too). The cutscene logo, the rival card and the death screen all read them: `FX.tics` + `FX.putTics` for a block of text rows. The d -> b swap is in his name, so it shows on the card's name line and the cutscene's tag; the death screen has no name, so it gets the tears and bursts only.
-- Not done: the breach screen, where a rival's logo is swapped for yours under DEFEATED. Those rows are plain one-color panel lines; tics there need a new option in the text board.
+- The breach screen, where a rival's logo is swapped for yours under DEFEATED, has no tics. Those rows are plain one-color panel lines; tics there need a new option in the text board.
 
-**v14.34:** the neon editor's **FX tab** (step 4).
+**v14.34:** the neon editor's **FX tab**.
 - One card per effect: its note, its settings as draggable number fields (the shared scrub fields), colors and characters as text, and revert.
 - **show** puts up a place that uses the effect. That's the real thing, not sample art: a cutscene frame on a loop, d0g's rival card or death screen, or G0D's mold glitch. The garble card plays its own line.
 - Edits go to the game live, and save writes `dist/data/fx.js` in place (Ctrl S, the same dist/data folder as training and economy).
 - `tools/data/fx_file.js` reads and writes the file and holds each effect's note, settings and show list. `node tools/data/fx_file.js` is the round-trip check.
 - **Decided (Claude, 2026-11-05):** the preview uses the real scenes rather than sample art, so what you tune is what plays. A new effect gets a show once a scene uses it.
 
-## Next
+## New effects
 
-- New effects (step 5) go where a place needs them (**Decided (Greg, 2026-11-05):** build the ones with a place to go; keep the other ideas). Each one: code in engine/fx.js, settings in data/fx.js, an entry in tools/data/fx_file.js LOOKS.
-  - **Built v14.35: decrypt**, for the encrypted codex (BACKLOG 9). Unfound names are ciphertext (hex), at their real length. Up to `hint` (half) of the letters show through as you find more of that tab. A new find decodes the first time the codex shows it (`save.codexRead`; a save from before it counts everything found as read). A corp's tell is ciphertext until you breach it, then decodes once.
-  - **Built v14.36: the mold transition** (`moldwipe`), with the mold slider on the G0D tab (BACKLOG, G0D's fights: "the g0d tab grows"). At a mold level from 0 to 1 (`st.moldDev`; engine/effects.js `wipeMold`), the regular wipe gets blotches of mold scrolling in the fill, mold in the breakdown noise, and mold lingering on some of the new screen a moment. The mold glitch reads the same slider (0.5 = its normal size). At 0 the wipe is exactly as before. **v14.39:** the M0LD events turn it up (light 0.3, heavy 0.7), and the mold **lags behind**: the fill's blotches stay put as the new screen comes in and clear late, as an overlay after the wipe (`applyMoldLag`), so the wipe ends on time and taps work while it clears. **Decided (Greg, 2026-11-05):** the moldy bits are slower than the rest, so as it cranks up it's clear something weird is happening.
+- New effects go where a place needs them (**Decided (Greg, 2026-11-05):** build the ones with a place to go; keep the other ideas). Each one: code in engine/fx.js, settings in data/fx.js, an entry in tools/data/fx_file.js LOOKS.
+  - **Decrypt**, for the encrypted codex (BACKLOG 9). Unfound names are ciphertext (hex), at their real length. Up to `hint` (half) of the letters show through as you find more of that tab. A new find decodes the first time the codex shows it (`save.codexRead`; a save from before it counts everything found as read). A corp's tell is ciphertext until you breach it, then decodes once.
+  - **The mold transition** (`moldwipe`), with the mold slider on the G0D tab (BACKLOG, G0D's fights: "the g0d tab grows"). At a mold level from 0 to 1 (`st.moldDev`; engine/effects.js `wipeMold`), the regular wipe gets blotches of mold scrolling in the fill, mold in the breakdown noise, and mold lingering on some of the new screen a moment. The mold glitch reads the same slider (0.5 = its normal size). At 0 the wipe is exactly as before. **v14.39:** the M0LD events turn it up (light 0.3, heavy 0.7), and the mold **lags behind**: the fill's blotches stay put as the new screen comes in and clear late, as an overlay after the wipe (`applyMoldLag`), so the wipe ends on time and taps work while it clears. **Decided (Greg, 2026-11-05):** the moldy bits are slower than the rest, so as it cranks up it's clear something weird is happening.
   - The intro pass bits (BACKLOG Polish): the logo decoding in (decrypt), noise in the log, the map drawing in with static, a burst on the handshake. Wait for the user: the intro pass comes after they've lived with it.
-  - **Built v14.70: G0D's eyes** (Greg's idea). `eyes`: red eyes in an area's blank spots (`FX.eyes(E, now, x, y, w, h, free, put)`, or over screen cells: `FX.eyeCells(cells, E, now, x, y, w, h)` gives the new list, eyes added); `anywhere` of them skip the clear-space rule and land on anything (v14.71); each glitches in, looks around, blinks, glitches out (`FX.eyeMarks`, one eye; the art: `FX.EYE_ART`). On the title. `eyewipe`: the transition at an eyes level (`st.eyesDev`, the G0D tab's slider; engine/effects.js `wipeEyes`, `applyEyeWipe`): red g / 0 / d letters in the fill and noise, eyes still on the glass that linger a little. The two share the eyes' look (color, in / out, blink, glitch).
+  - **G0D's eyes** (Greg's idea). `eyes`: red eyes in an area's blank spots (`FX.eyes(E, now, x, y, w, h, free, put)`, or over screen cells: `FX.eyeCells(cells, E, now, x, y, w, h)` gives the new list, eyes added); `anywhere` of them skip the clear-space rule and land on anything (v14.71); each glitches in, looks around, blinks, glitches out (`FX.eyeMarks`, one eye; the art: `FX.EYE_ART`). On the title. `eyewipe`: the transition at an eyes level (`st.eyesDev`, the G0D tab's slider; engine/effects.js `wipeEyes`, `applyEyeWipe`): red g / 0 / d letters in the fill and noise, eyes still on the glass that linger a little. The two share the eyes' look (color, in / out, blink, glitch).
 - Ideas with no place yet, kept (the user: "rain could be cool"): **rain** (a scene's weather, maybe the DISC city), **color cycling**, **dither fades**.
 - Maybe: tics on the breach screen's rival logo (see above).
 
@@ -94,7 +84,6 @@ Steps 1-3 change nothing you can see.
 - In a cutscene layer: `{ n: 'a_skyline', glitch: { where: { rect: [0, 8, 20, 10], density: 0.5 } }, tint: { col: 'danger', where: true } }`.
 - On a screen: `FX.apply(cells, 'glitch', { where: {...} }, now, t, origin)`.
 - The FX tab's MASK and TINT cards play a live preview: grey = strength, sample art glitching and tinting on it.
-- Nothing in the game uses a mask yet. It's waiting for the polish pass.
 
 ## Floors, pulses and pinned pics (v16.04, PRODIGAL's new art)
 

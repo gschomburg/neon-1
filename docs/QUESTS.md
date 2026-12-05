@@ -15,7 +15,7 @@ it wanted a bigger name. The last step is SYSTEM RESTORED (was WHAT IT WAS ALL F
 **Its words (calls, scenes, step names) are in `dist/data/quests.js`:** read and edit them there. As a script to read: `docs/QUEST_DIALOG.md`
 (generated: `node tools/data/quest_dialog.js` after editing).
 
-**Step names** (as built, v14.47; the step names are Claude's, to change): 1 PROVE IT, 2 THE DISC (GET OUT WITH THE
+**Step names** (the step names are Claude's, to change): 1 PROVE IT, 2 THE DISC (GET OUT WITH THE
 DISC while you hold it), 3 SAFEHOUSE, 4 DOG DAYS, 5 TRACE ROUTE (the PRODIGAL scene), 6 OMNI RAID, 7 G0D MODE,
 8 SYSTEM RESTORED.
 **Decided (Greg, 2026-11-06):** POPS joining your crew opens the quest on PROVE IT (clear a sector). Then THE DISC:
@@ -29,11 +29,11 @@ The user's dump, 2026-10-28, put in order. More is coming.
 
 ### When it can start
 - Only after you've gotten past the first sector (at least once, ever), and maybe only once POPS is on your crew.
-- **Built v14.42** (meat notes 2026-11-05): the first time you CALL POPS in, he joins your crew for free (a call:
+- **Meat notes 2026-11-05:** the first time you CALL POPS in, he joins your crew for free (a call:
   "you called. i came."). The DISC can drop once he's crew and you've cleared a sector. **MEDIX's boss always drops
   it** while you're looking (the story: b0y was in MEDIX's sub-basement).
 
-### Step 1: the quest item drops (the DISC: see "The story") (steps 1-4 built v13.77: engine/quests.js)
+### Step 1: the quest item drops (the DISC: see "The story") (steps 1-4: engine/quests.js)
 - Once it's unlocked, the quest item can start dropping anywhere loot drops: markets, fishing, loot nodes.
 - It has a special look: the REP color (the quest color), maybe tagged QUEST instead of gear, or maybe just legendary.
 - It's gear: it goes in your gear slots.
@@ -42,13 +42,13 @@ The user's dump, 2026-10-28, put in order. More is coming.
 ### Step 2: POPS calls
 - When it's in your slots, POPS sends a message: take it through the next checkpoint and cash out with it. So you beat
   the sector boss, then cash out at the UPLINK with the item.
-- The message is a **call** (calls don't exist yet): POPS's little face in the corner, something like the training's
+- The message is a **call**: POPS's little face in the corner, something like the training's
   popups, in the quest color.
 
 ### Step 3: the UPLINK
 - At the UPLINK with the item, POPS comes up again: cash out and bring it to him.
 - When you cash out: another POPS dialog, with a button to take the item to him. Other actions need to be blocked here,
-  or the quest needs a stored step you can come back into. (Not worried about which yet.)
+  or the quest needs a stored step you can come back into.
 
 ### Step 4: the cutscene (the item)
 - You give POPS the item. It's an old lost treasure of his son's; he thinks his son got lost somewhere in the net, or
@@ -56,7 +56,7 @@ The user's dump, 2026-10-28, put in order. More is coming.
   times? Then maybe one more time.)
 
 ### Step 5: the d0g seed
-- ~~Maybe POPS has to be LVL 2 before he gives you the seed.~~ **Dropped** (the user, 2026-11-04: leveling him is hard enough already): POPS gives you HADES at the end of the DISC scene (built v14.25), at any level.
+- ~~Maybe POPS has to be LVL 2 before he gives you the seed.~~ **Dropped** (the user, 2026-11-04: leveling him is hard enough already): POPS gives you HADES at the end of the DISC scene, at any level.
 - POPS gives you a seed. Entering it does not make the run practice; maybe it's a **quest mode** run.
 - The seed is a special version of rivals where d0g is the only rival, and it can bring rivals into the first sector.
   You can play it over and over to get your d0g defeats.
@@ -78,13 +78,12 @@ The user's dump, 2026-10-28, put in order. More is coming.
     in the regular world as a boss.
   - **d0g's cursor splits into 3, now and then** (the user, 2026-10-30): everywhere he shows up (RIVAL corps too), not
     always 3, and it doesn't change his abilities. Just a subtle thing when you fight him; maybe the player puts it
-    together (d0g = Cerberus). **Built v14.47** (the user, 2026-11-06: one cursor clicks; the three stay stacked while
+    together (d0g = Cerberus). (The user, 2026-11-06: one cursor clicks; the three stay stacked while
     he thinks, burst apart as he's about to tap, the other two hover a moment; engine/hackers.js `HK_HEADS`).
-- **Built v14.25-v14.28:** the seed handoff, the QUEST card, the HAD3S run (THE HUNT, wins / escaped, the DOGTAG, TRACE ROUTE as a stub), the rival gear, MYCONET and CERBERUS (no mold). Still to do: TRACE ROUTE onward (steps 6-10); CERBERUS in the regular game after HAD3S; the gear outside HAD3S.
 - **Decided 2026-11-04 (the user), building HAD3S:**
-  - **The name: HAD3S** (the seed; POPS gives it at the end of the DISC scene, v14.25).
+  - **The name: HAD3S** (the seed; POPS gives it at the end of the DISC scene).
   - **Two sectors**, scripted like H3AV3N. Tuned so 10 d0g wins can happen within the two sectors if you path well.
-  - **Sector 1's boss: a new mold corp** (MYCONET / SPORE / MILDEW / BLIGHT, see below; build it out). **Sector 2's
+  - **Sector 1's boss: a new mold corp** (MYCONET / SPORE / MILDEW / BLIGHT, see below). **Sector 2's
     final boss: CERBERUS, no mold** (the eyes are the tell).
   - **d0g wins count anywhere** while you're on DOG DAYS, HAD3S or not, if you run into him out there.
   - **The gear:** you start HAD3S with one; the rest is hidden around HAD3S (drops). **H0NEY drops from APIARY** in
@@ -114,8 +113,8 @@ The user's dump, 2026-10-28, put in order. More is coming.
   medic at MEDIX once; only his son called him doc. The trace ends in MEDIX's sub-basement three.
 - Why it fits: the ten wins, CERBERUS, the mold in HAD3S (MYCONET), why b0y knows where G0D went and its tricks (he
   built some of them), why he can't help much against heaven's CERBERUS (it was built to stop him), the DISC.
-- **Built v14.29:** steps 6-10 as: the DOGTAG cash-out -> POPS calls -> PRODIGAL (the trace + the d0g scene in one)
-  -> b0y on the crew (no REP buy, no LVL 2) -> OMNI RAID (built v14.48: he rides in the tray, [b], till the sector's done; break an OMNI boss with him there; v15.28: on the boss he comes in by himself if you haven't called him) ->
+- **Steps 6-10:** the DOGTAG cash-out -> POPS calls -> PRODIGAL (the trace + the d0g scene in one)
+  -> b0y on the crew (no REP buy, no LVL 2) -> OMNI RAID (he rides in the tray, [b], till the sector's done; break an OMNI boss with him there; on the boss he comes in by himself if you haven't called him) ->
   HEAVEN'S GATE -> G0D MODE (the H3AV3N seed on a QUEST card) -> done when you beat G0D.
 
 ### Step 6: the trace
@@ -137,7 +136,7 @@ The user's dump, 2026-10-28, put in order. More is coming.
   different node, so you can tell it's probably one of those 3; when they're ready they all go to the same one (maybe one
   at a time). (Claude: so the hint sharpens over time, 3 maybes, then 2, then 1, and the clock or the maze drain is what
   waiting costs.)
-- **w00f** (the user, 2026-11-04; built v14.30): once b0y is crew, a copy of d0g called w00f takes his place everywhere (the dog without the boy), so there are still ten rivals and HAD3S replays still have a dog in them.
+- **w00f** (the user, 2026-11-04): once b0y is crew, a copy of d0g called w00f takes his place everywhere (the dog without the boy), so there are still ten rivals and HAD3S replays still have a dog in them.
 - **Out of the rivals pool** (the user, 2026-10-30): once he's on your crew, d0g no longer shows up as a rival.
   (Claude: hkRivalFor in engine/hackers.js picks from HK_RIVALS, d0g from sector 3 on; drop him there once b0y is crew.
   A RIVAL corp that would have rolled d0g then rolls someone else: still fixed by the seed.)
@@ -159,7 +158,7 @@ The user's dump, 2026-10-28, put in order. More is coming.
   to get past heaven's first sector; G0D is fought at the end of sector 1, then again as sector 2's final boss, then one
   more set of layers after the success screen; maybe no tells, maybe beaten only by learning the seed.
 
-**H3AV3N as a seed you can play** (the user, 2026-10-31). Batch 1 built v13.99 (the seed, the QUEST run, sector 1 with its market, the broken uplink, heaven as sector 2, the placeholder ending); batch 2 built v13.100 (the M0LD events, light and deep; the [b] button); CERBERUS built v13.101 (three eyes, the breakable mold, BLEACH). Next: play it and tune.
+**H3AV3N as a seed you can play** (the user, 2026-10-31): the seed, the QUEST run, sector 1 with its market, the broken uplink, heaven as sector 2, the ending; the M0LD events, light and deep; the [b] button; CERBERUS (three eyes, the breakable mold, BLEACH).
 - **Typing H3AV3N is all it takes** for now: it assumes you're where the quest would have you (b0y unlocked, on your
   side). The rest of the quest chain (steps 5-10) can wait; filling in those steps' unlocks is fine if it makes this easier.
 - **You start with nothing** (a fresh run). You replay the seed until you learn it: that's the point.
@@ -182,9 +181,9 @@ The user's dump, 2026-10-28, put in order. More is coming.
   (Claude: alone that may be too easy; add some bite: shorter blue, an eye that sometimes looks wrong, or a clock.)
 - **CERBERUS** (sector 1's boss): its mod should be good against G0D, or for fighting the mold. On the boss the mold
   may work differently: maybe that's where you get to break it (a function of the fight, not a mod).
-- **Sector 2** (built: the 3 rows of corps, the maze, the shop, G0D): very moldy, the corps nearly impossible to read
+- **Sector 2** (the 3 rows of corps, the maze, the shop, G0D): very moldy, the corps nearly impossible to read
   through it.
-- **The win** (placeholders for now: get it flowing, fill in later): docs/ENDGAME.md's ending: a cutscene, a brief
+- **The win**: docs/ENDGAME.md's ending: a cutscene, a brief
   credits / thanks for playing, "there is more to explore", the reward (shown as a REP unlock, already paid).
 
 **The H3AV3N run, settled** (the user, 2026-10-30):
@@ -223,7 +222,7 @@ The user's dump, 2026-10-28, put in order. More is coming.
     the real node**, and that node blinks for a second.
     **The eyes aren't nodes** (the user, 2026-10-30): they sit on the nodes but don't break. **The eyes always show
     through the mold**, and the mold is why b0y can't help as much here: you need CERBERUS's tells.
-    **Open: how mods and gear work with all this** (the eyes, the mold). (Claude: a simple rule: the mold only hides
+    **How mods and gear work with all this** (the eyes, the mold). (Claude: a simple rule: the mold only hides
     what you see, it doesn't change what anything does. Mods and gear work as usual underneath; a mod that marks a node
     (ROOT-style) marks it under the mold, and you see the mark only once the mold's off, or the mark shows through like
     the eyes. BLEACH is the one thing made for the mold.)
@@ -239,7 +238,7 @@ The user's dump, 2026-10-28, put in order. More is coming.
 - **The name stays H3AV3N:** if it comes up at random or someone types it in, without b0y they probably won't get through.
 - **Replayable** after you win.
 
-### Story still to fill in
+### More story
 - The user, 2026-10-28: "some story elements i left out or that could be added". Roughly, the main quest is the above.
 
 ## What G0D is (the lore, for us)
@@ -289,7 +288,7 @@ in the game. Mix details in where they fit.
 - **The MOLD is the same on every run of the seed** to start (a memory test; with the same seed it always is, unless
   the mold changes the data). Try a more random mold later.
 - **Getting POPS on your crew:** he joins on your first CALL now (questCalled). Before that it took ~45 CALLs. v13.78 weights the plain CALL toward POPS until he's crew (~18 CALLs) and toward crew you've called under 5 times, and markets carry CALL more (41% of markets).
-- Not picked up (yet): G0D's eyes following your cursor; the boss mods as bits of corp AI (G0D is what they become).
+- Also: G0D's eyes following your cursor; the boss mods as bits of corp AI (G0D is what they become).
 
 ## G0D's fights (the user's rough ideas, 2026-10-28)
 Three fights, then the end. d0g on your crew should be very useful in them (in the maze above all).
@@ -355,7 +354,7 @@ network more than the layer. The face notes below are history.
     frown speeds up); real nodes you hit break that part of the face, so it falls apart as you win; the patch cursor
     repairs the damage if you're slow (d0g fights the patcher); broken enough, it stops patching and its weak points
     show, straight into the last stand. Needs big face art (near board size, with expressions; asXii).
-  - **Open: where the challenge is.** Waiting for its moves and countering them; it can be made hard (see the levers
+  - **Where the challenge is:** waiting for its moves and countering them; it can be made hard (see the levers
     under "Still to decide").
 
 ### The last stand
@@ -382,8 +381,8 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
 - **Music:** these fights need their own tracks, and they have to be great (BACKLOG, Music).
 
 ### The three stages, written out (the user, 2026-10-29; more coming)
-**Prototype built v13.87** (engine/g0dproto.js; the neon editor's g0d tab, PLAY THE PROTOTYPE): all three stages playable, rough, with b0y on / off. What it does and what to judge: docs/REVIEW.md.
-**Prototype feedback, round 1** (the user, meat notes 2026-10-30; done in v13.88 unless marked):
+**The prototype** (engine/g0dproto.js; the neon editor's g0d tab, PLAY THE PROTOTYPE): all three stages playable, rough, with b0y on / off. What it does and what to judge: docs/REVIEW.md.
+**Prototype feedback, round 1** (the user, meat notes 2026-10-30):
 - Maze: interesting. b0y's chat in the terminal got lost (now his own line on the board). The mold isn't a factor there:
   probably fine. Getting hurt and sent back should be clearer: the nodes come back in one at a time. The 5s timer is
   short, maybe fine (kept). b0y's cursors should sit on the nodes themselves, not above.
@@ -467,7 +466,7 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
   to >---<, jolts), and gets bloodshot (red in the white) as his health drops; a time bar and the hits left under it. **A hit**
   blows the mold right round the eye out (it crumbles), then the regrow rushes back in; **the bar's chunk breaks off and
   falls**. **The combo** (the second eye): a ring pulses round the eye. **A stage break**: the eye screams shut (red), red
-  traces fire out of it across the board, the mold slams back in from the edges. (Next: the cinematics.)
+  traces fire out of it across the board, the mold slams back in from the edges.
 - Round 27 (the user: no hit counter under the eye; let the eye's colors say it): **the eye is its own hit counter.** Blue =
   hits left, scattered over it (not like a bar): one eye node found, it opens about half blue; both, all blue. Every hit
   blasts some blue off (it flies) and that part turns red; all red, it shuts. No time / hits line under it: in its last 2s
@@ -475,21 +474,20 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
 - Round 28 (the user: it still needs a timer): the seconds left sit in the eye's bottom edge ('--7s-'): they count down,
   jump and flash white when the second eye adds time, go red under 2s and flicker with the eye.
 - **Into the real game** (the user, 2026-10-30: "would it make sense to work it more into the engine?"): 5 steps. (1) a heaven
-  sector you can jump to, (2) the maze as real layers [both built v13.89: engine/heaven.js], (3) the fight as the boss, with
+  sector you can jump to, (2) the maze as real layers [engine/heaven.js], (3) the fight as the boss, with
   the wake-up on the real map, (4) the fake win on the real G0D BREACHED screen, then the final stand, (5) the collapse and
   a placeholder ending. Cinematics: a tap skips (after a beat); the editor gets a jump per step and a skip-cinematics toggle.
-  Step 3 built v13.90: the wake-up on the real map, then the fight as the boss (the run's INT, restarts with what you walked in with).
-  Step 4 built v13.91: the fake win (G0D BREACHED types in, freezes ~20%, the mold takes it, his bar refills), then the final stand.
-  Step 5 built v13.92: the collapse (the network crumbles, the last eye fizzles, the bar shatters, a mess not black), a placeholder ending card, back to the map. All five steps in.
+  Step 3: the wake-up on the real map, then the fight as the boss (the run's INT, restarts with what you walked in with).
+  Step 4: the fake win (G0D BREACHED types in, freezes ~20%, the mold takes it, his bar refills), then the final stand.
+  Step 5: the collapse (the network crumbles, the last eye fizzles, the bar shatters, a mess not black), then the ending.
   Dying in heaven (the user): the game over's top button is RETRY H3AV3N (big, where NEW RUN was; R too): the same seed, back at the
   bottom of heaven's map. NEW RUN and BACK under it. (The G0D fight's own deaths still restart the fight.)
   First play-through (the user: "this is so cool"): G0D dies before the fake win (as long as the collapse); the fake win is the
-  real rewards screen, frozen partway; tap-to-skip off by default; b0y in the real maze (cursors, his clue in the terminal). b0y
-  in heaven's other corps: later. Maybe a heaven sector event card that says b0y is with you.
-- **Later (the user): make the maze a little harder.** b0y in heaven's other corps.
-  (v14.03, the user: in the maze b0y gives the name clue every layer; [b] brings out his cursors, pointing. In the deep M0LD
+  real rewards screen, frozen partway; tap-to-skip off by default; b0y in the real maze (cursors, his clue in the terminal). Maybe a heaven sector event card that says b0y is with you.
+- **Make the maze a little harder** (the user).
+  (The user: in the maze b0y gives the name clue every layer; [b] brings out his cursors, pointing. In the deep M0LD
   corps his [b] holds the mold back with his blue edge and marks. The fight's nodes can't sit on top of each other now.)
-- **H3AV3N feedback, round 5** (the user, meat notes 2026-10-31, as written; all built v13.98, see SPEC):
+- **H3AV3N feedback, round 5** (the user, meat notes 2026-10-31, as written):
   - boy should maybe not have the V unless he's actually pointing.. like maybe it's just a : and then for pointing he switches to V.. and maybe the V part moves up and down like when he's pointing on the maze
   - eyes on the last stand maybe need to stand out a little more.. maybe they hace the invert glitch a lot and when boy grabs them the blue is also inverted and glitchy. it's just kinda hard to read the screen with all the red lines, it camoflages the eyes right now a little too well
   - at the end of the last stand you left a bunch of junk mold and network bits on the screen those don't need to be there. i think i said that at some point, but we don't need it.. i think we would probably have the screen go to mostly dark and have a quest dialog pop up with some little bit of boy/pops test and then a button and theat would take you to a cut scene.
@@ -515,7 +513,7 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
   - is there a sound when you're tapping to break mold? there should be
   - i'm kind of curious about adding some color to the mold. like maybe more steps in the ramp. or maybe it shifts throughout the fight, maybe some cyans or yellows maybe that's a little bit of the clues of which nodes are the blue nodes under there, if it's a blue node it's a little more cyan or something
   - i think there's maybe a little glitch with boy and his resting place? i see some text down by the mod tray that just says boy while i also see boys cursor moving around up by my INT
-- **H3AV3N feedback, round 4** (the user, 2026-10-31; built v13.97): the tracks and the transitions look pretty good.
+- **H3AV3N feedback, round 4** (the user, 2026-10-31): the tracks and the transitions look pretty good.
   - The rewards screen's mold specks: not just there; they come in on the lines as the lines come in, and scroll with them
     (a word each: a few at random, words the screen has once, and T A K E).
   - The fake win's spread was too circular: tendrils shoot out of the hole (wandering like the traces, mostly outward),
@@ -529,35 +527,35 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
     a pause, some more, then all of it at once.
   - Music: the wake-up is great; the fight kicks in with stage 2's section (B) right away, then B harder, then C.
 - **H3AV3N feedback, round 3** (the user, meat notes 2026-10-31):
-  - **b0y in the fight** (done v13.95): during HANDS OFF no "here": he hides, and the terminal says "stop digging.
+  - **b0y in the fight:** during HANDS OFF no "here": he hides, and the terminal says "stop digging.
     he's charging up."; when the mold is on your INT his tag says "protect your INT". He only points at what is
     really there: wandering, his cursor just says "b0y"; when he finds it, "here", and he keeps up with the node as it
     moves (he pointed at old spots).
   - Can nodes overlap in the fight? They shouldn't.
-  - **(done v13.95) Failing the final stand takes you back to the start of the G0D fight** (the user, 2026-10-31: like most bosses, you
+  - **Failing the final stand takes you back to the start of the G0D fight** (the user, 2026-10-31: like most bosses, you
     get through all the stages or start over; both fights are easy once you know them).
-  - **(built v13.95) G0D's first death (the fight won), v2** (the user, 2026-10-31): keep the mold exploding off (good). Not the
+  - **G0D's first death (the fight won), v2** (the user, 2026-10-31): keep the mold exploding off (good). Not the
     network lines exploding: they draw in toward his eye, grey, from the edges into the eye wherever it is (like the
     attack's red traces). The eye stays where it is (no snap to the middle). More glitching on it, its colors
     inverting, maybe it blows up into a smaller eye, more gradual. Keep the TV-off at the end (he sucks down to
     nothing), a little more drama before it. The terminal band keeps its dark red background as its text goes: the
     band should go too, letter by letter, like the header.
-  - **(built v13.95) The fake win, v3:** the rewards screen is great; a little pause on it. A bit of mold already on it as it draws
+  - **The fake win, v3:** the rewards screen is great; a little pause on it. A bit of mold already on it as it draws
     in (on TAKE, a few other places). Then a small hole in the middle: the mold punches through, each cell in the hole
     falls out (background and all) and mold characters come in. With a big enough hole, the mold spreads out from it
     over the whole screen, fast, and it really covers (solid background: nothing of the old screen shows through, like
     the user logo's background did).
-  - **(built v13.95) Into the final stand:** wires come out of the hole the mold made and replace all the mold (maybe the hand-off to
+  - **Into the final stand:** wires come out of the hole the mold made and replace all the mold (maybe the hand-off to
     the real game is here). Eyes come out of the hole too: (o) at first, growing once they're out; they all come out
     and start moving, then the clock starts. G0D's bar comes back in like the wake-up's (more dramatic). As eyes die,
     maybe fewer wires: the wire count is more about the clock and the urgency.
-  - **(done v13.97) G0D's defeat:** his eye jumps to the middle (a cut, like the wake-up's was). Instead: the screen starts
+  - **G0D's defeat:** his eye jumps to the middle (a cut, like the wake-up's was). Instead: the screen starts
     exploding around him, everything falls apart, the eye last; maybe it slowly drifts toward the middle, maybe not;
     maybe it blows up into a smaller eye, then that falls apart.
   - **Into the final stand:** G0D's bar should come back in the way it did in the fight (the wake-up's), maybe more
     dramatic. The layering and the cuts into the final stand need the same attention the wake-up got.
-- **H3AV3N feedback, round 2** (the user, meat notes 2026-10-30; all done v13.94, plus b0y v2):
-  - ~~b0y lags on the maze nodes~~ (done: once a node is taken he clears out, and he starts fresh ~0.3s into the next layer).
+- **H3AV3N feedback, round 2** (the user, meat notes 2026-10-30):
+  - **b0y on the maze nodes:** once a node is taken he clears out, and he starts fresh ~0.3s into the next layer.
   - **Getting through the maze should feel like a success:** probably a real rewards screen.
   - **G0D taking over the network, more dramatic:** before the mold closes in, the corp nodes break apart, shift, move and
     glitch to red or to G0D; bring in the red network traces and the normal network background (the circuit), then the
@@ -566,7 +564,7 @@ Two pages of mockups (G0D MODE, G0D MODE II: 20 ideas), all of them viewable in 
     (see the INFIDEL feat).
   - **The win screen to the final stand isn't smooth:** things seem to overlap. It should start with the random bar traces,
     and the network lines could come out the same way, in white or grey.
-- **b0y, what's wrong (the user, 2026-10-30; done v13.94: b0y v2):** (1) his resting spot: he's still on screen, so it's confusing
+- **b0y, what's wrong (the user, 2026-10-30; b0y v2):** (1) his resting spot: he's still on screen, so it's confusing
   whether he's pointing at something: **he should hide when he isn't actively searching.** (2) it isn't clear when he's doing
   something: elsewhere (the hackers on the board) the cursor switches to a v to point; do the same here, **and put some of his
   dialog on his cursor**: short tags like "here", "watch out", "eye!", "tap" / "dig".
@@ -586,7 +584,7 @@ Names: **G0D MAZE** (fight 1, the maze), **G0D FIGHT**, **G0D FINAL STAND**.
   screen and even spills out of the game area a bit.
 - POPS or d0g chime in on the terminal: encouragement, "we gotta break through that mold".
 
-- **The wake-up v3 (the user, 2026-10-30; built v13.95, to tune by feel):** v13.94 still cuts hard into the fight (a screen wipe, new mold,
+- **The wake-up v3 (the user, 2026-10-30, to tune by feel):** v13.94 cut hard into the fight (a screen wipe, new mold,
   the eyes / traces / nodes all gone in one frame). Pace it out more and make it one scene that becomes the fight:
   - At the start, the sector map is swapped for things that animate (not an overlay on the map): the old map is gone.
     The corp nodes become glitched G0D nodes that can move, off the grid a little (smoother, subtler moves).
@@ -602,7 +600,7 @@ Names: **G0D MAZE** (fight 1, the maze), **G0D FIGHT**, **G0D FINAL STAND**.
   - When it is pretty full, taps work and the fight is on (no wipe, no reset). b0y comes in: "wtf" or similar.
   - How (the user): the wake-up can stay its own layer. The mold is the bridge: it is the fight's real mold, drawn on top of
     the cinematic; once it covers the screen, the fight swaps in underneath and the same mold stays on top.
-  - Heaven's network (which corps, which links) isn't settled yet: the wake-up reads whatever the map shows when you
+  - Heaven's network (which corps, which links): the wake-up reads whatever the map shows when you
     breach (each node, its spot, its label, its links, the boss node), nothing hard-coded.
 
 **G0D FIGHT: the fight**
@@ -647,7 +645,7 @@ under it.
   shows in the terminal, if you can see it: if the mold isn't covering the terminal. **The burn** (all red): every tap
   costs INT.
 - **Stolen INT / credits don't carry into the last stand:** it doesn't matter if you got them back; you shouldn't need
-  them there. (Still open: whether the mold also reaches for your mods, THE GRAB.)
+  them there.
 
 **G0D FIGHT: dying in it** (the user, 2026-10-30): **die and the fight restarts** (not the run). Going back through
 heaven's network and the maze again isn't fun, and by then they've likely played it a few times already. (Claude: you
@@ -678,7 +676,7 @@ they'll have plenty of REP by then). They can still quit from the menu.
 - A timer: POPS or d0g, "he's trying to escape to another sector, we must stop him". Not all his eyes in time = fail;
   a fail replays the final stand.
 - Take out all his eyes: a last threat ("there will be others"), more death animations. The screen doesn't go to black:
-  it's all messed up from the fight. (More to come.)
+  it's all messed up from the fight.
 
 ### After the final stand
 The ending, the rewards for beating the game and the rest of the end game: **docs/ENDGAME.md**.
@@ -690,12 +688,12 @@ The ending, the rewards for beating the game and the rest of the end game: **doc
   money first, then maybe realize it's after your health too.
 - **The eye-reveal node looks like THE WATCHER glyph** (Claude's pick, the maze's last answer). It animates and looks
   around; the o turns to @ when it's angry or charging; it can be smaller, just (o), as it animates up or takes damage.
-- **G0D's lines:** Claude writes them when we flesh this out. As its health gets low, its data falls apart: random facts,
+- **G0D's lines:** Claude writes them. As its health gets low, its data falls apart: random facts,
   and it starts sounding like corps you've fought (MEGAMART: "everyday low prices. everyday."; NIMBUS's forecasts:
   "70% chance of ICE.").
 - (Old, from the face fight: G0D's tell, Claude's difficulty levers. Superseded by G0D FIGHT.)
 
-## Knowing you're on a quest, and getting back on it (Claude's ideas, 2026-10-28, for the user to pick from)
+## Knowing you're on a quest, and getting back on it (Claude's ideas, 2026-10-28)
 **Knowing:**
 - The DISC's drop is its own moment: a quest-color pop (not the usual loot pop), then POPS calls right away. The call
   is the "quest started" beat. Terminal: `QUEST: <name>` in the quest color (like the FEAT line).
@@ -712,7 +710,7 @@ The ending, the rewards for beating the game and the rest of the end game: **doc
   that matters (the UPLINK). The hints get plainer the longer a step sits.
 - Quest seeds live on THE BOARD (a "play the d0g seed" button), so nobody has to remember them.
 
-## The G0D.exe quest: the cult (Greg, meat notes 2026-11-22; ideas, nothing decided or built)
+## The G0D.exe quest: the cult (Greg, meat notes 2026-11-22; ideas)
 How you get G0D.exe (BACKLOG section 3) for real. Greg's notes, filed as he wrote them; the questions are for the next talk.
 - **The story:** a corp cult is trying to resurrect G0D and bind it under their control. You have to beat them to it.
   - The cult is a conglomerate. Maybe a new corp.
@@ -754,7 +752,7 @@ How you get G0D.exe (BACKLOG section 3) for real. Greg's notes, filed as he wrot
   Mockups: docs/mockups/cultfight.html (5 directions).
   - **The keyboard is the WORKBENCH's, at its real size** (engine/bench.js benchKbGeom: keys about 3 columns wide and 2
     rows tall, your count of each letter in the corner, colored by how many you hold). **Decided (Greg, 2026-11-22):**
-    in this fight it drops its top SPECIAL row (wildcards, BLANKs, the DIVINE letters later). The rest (digits, QWERTY,
+    in this fight it drops its top SPECIAL row (wildcards, BLANKs, the DIVINE letters). The rest (digits, QWERTY,
     ASDF, ZXCV with DEL, and a G0D.exe key where ENTER is) takes about 10 rows. The whole screen is 38 rows by 36
     columns on a phone and on desktop alike (the game scales it; measured 2026-11-22), and the keyboard is 31% of it with
     the SPECIAL row, 25% without. With no header the cult gets about 28 rows.
@@ -804,22 +802,11 @@ How you get G0D.exe (BACKLOG section 3) for real. Greg's notes, filed as he wrot
 - **THE KILN** (Greg): where a golem's clay is fired. Short, and it's the forge's name now. (THE CHROME KILN was close.)
 - **Minecraft,** lightly: the crafting grid is 3 by 3, G0D is 3 letters; a ghostly god figure in its fan lore. A nod, no names.
 
-## What it needs that doesn't exist yet
-- **Quest items:** a gear kind (quest color, QUEST tag, one at a time), the unlock gate, drop odds everywhere loot drops.
-- **Calls:** a hacker's face in the corner with their line (like the training's popups, in the quest color).
-- **Quest state:** saved across runs (the step, the d0g count), a way back into a step (the UPLINK hand-in).
-- **Cutscenes:** none in the game yet (BACKLOG has a "cut scenes" heading in meat notes, empty).
-- **Quest mode runs:** a seed that isn't practice, with its own rules (only d0g as the rival, rivals in sector 1).
-- **d0g as crew:** today he's a bad hacker only; he needs a good side (a CALL, an AI, a LVL 2), and a crew move that
-  takes a boss for you (the OMNI raid).
-- **Heaven and G0D:** the H3AV3N network, G0D's fights (BACKLOG item 2).
-
 ## Where quests live
-- **A QUESTS tab on THE BOARD** (the user, 2026-10-28): STATS moved under FEATS (v13.76) to make room. Each quest's
+- **A QUESTS tab on THE BOARD** (the user, 2026-10-28): STATS moved under FEATS to make room. Each quest's
   current step as a plain objective, the steps done, the quest seeds as buttons. (POPS's messages as a thread is Claude's
   idea for how a quest reads in it.)
 
 ## Questions for later
 - Does the quest show up as a post on THE BOARD (PROGRESSION.md's ELITE level) as well, or only through the item?
-- Where you see your quest progress (a QUESTS tab on THE BOARD?).
 - "Safehouses": the [+] repair stops?
