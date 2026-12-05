@@ -5,12 +5,16 @@
 //   4. tools/checks/playtest.js: every corp played, compared to tools/checks/golden-play.json (slow: skip with --quick)
 // Usage: node tools/test.js [--quick] [--log] [name ...]   (names: only those tests/*.js files; --log prints what they say())
 // A name that matches no test fails, and so does a test that passes nothing.
+// At the end it repeats what failed, so you don't scroll for it. Each run is saved (tools/checks/out/, gitignored):
+// test-last.txt is the whole of the last run, and test-history.txt gets a line a run (when, what, how long, the fails).
 'use strict';
 if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/test.js [--quick] [--log] [test names]   (data round-trips, check.js, tools/checks/tests/*.js, playtest.js)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), H = require('./checks/harness.js');
 const args = process.argv.slice(2), quick = args.includes('--quick'), showLog = args.includes('--log'), only = args.filter(a => !a.startsWith('--'));
 let failed = 0;
-const ok = (good, line) => { console.log((good ? 'ok    ' : 'FAIL  ') + line); if (!good) failed++; };
+const lines = [], fails = [], started = Date.now();
+const say = s => { console.log(s); lines.push(s); };   // (everything printed also goes in test-last.txt)
+const ok = (good, line) => { say((good ? 'ok    ' : 'FAIL  ') + line); if (!good) { failed++; fails.push(line); } };
 const node = (file, extra = []) => {
   try { return { ok: true, out: execFileSync(process.execPath, [path.join(__dirname, file), ...extra], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim() }; }
   catch (e) { return { ok: false, out: String((e.stdout || '') + (e.stderr || '')).trim() }; }
@@ -35,7 +39,7 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
     // 2. the golden fingerprint
     const c = node('checks/check.js');
     ok(c.ok, 'check.js: ' + last(c.out));
-    if (!c.ok) console.log(c.out.split('\n').slice(0, 12).map(l => '        ' + l).join('\n'));
+    if (!c.ok) say(c.out.split('\n').slice(0, 12).map(l => '        ' + l).join('\n'));
   }
   // 3. the test pages
   const dir = path.join(__dirname, 'checks', 'tests');
@@ -52,15 +56,27 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
     if (r.error) return ok(false, `tests/${t.name}: ${r.error}`);
     const errs = (r.errors || []).filter(e => !/Script error/.test(e));
     ok(!r.fails.length && !errs.length && r.passes > 0, `tests/${t.name}: ${r.passes} passed${r.fails.length ? `, ${r.fails.length} failed` : ''}${errs.length ? ', page errors' : ''}`);
-    for (const f of r.fails) console.log('        - ' + f);
-    for (const e of errs) console.log('        ! ' + e);
-    if (showLog) for (const l of r.log || []) console.log(l);
+    for (const f of r.fails) say('        - ' + f);
+    for (const e of errs) say('        ! ' + e);
+    if (showLog) for (const l of r.log || []) say(l);
   });
   // 4. the playtest
   if (!quick && !only.length) {
     const p = node('checks/playtest.js');
     ok(p.ok, 'playtest.js: ' + (p.out.match(/corps: .*/) || [last(p.out)])[0]);
   }
-  console.log(failed ? `\n${failed} failed.` : '\nall good.');
+  // the fails again, at the end (a long run scrolls them away)
+  if (failed) { say('\nfailed:'); for (const f of fails) say('  ' + f); }
+  say(failed ? `\n${failed} failed.` : '\nall good.');
   process.exitCode = failed ? 1 : 0;
+  // save the run (a failed save never fails the run)
+  const secs = Math.round((Date.now() - started) / 1000), d = new Date(), p2 = n => String(n).padStart(2, '0');
+  const when = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;   // (local time)
+  const what = args.length ? args.join(' ') : 'full';
+  try {
+    const out = path.join(__dirname, 'checks', 'out'); fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, 'test-last.txt'), `node tools/test.js ${args.join(' ')}\n${when}, ${secs}s\n\n${lines.join('\n')}\n`);
+    const fl = fails.map(f => f.split(':')[0]).join(', ');
+    fs.appendFileSync(path.join(out, 'test-history.txt'), `${when}  ${what}  ${secs}s  ${failed ? failed + ' failed: ' + fl : 'all good'}\n`);
+  } catch (e) { console.log('(could not save the run: ' + e.message + ')'); }
 })();

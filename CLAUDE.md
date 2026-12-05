@@ -24,6 +24,8 @@ version by version. docs/REVIEW.md is what Greg still has to look at. docs/meat_
 - Run `node tools/test.js` (or `--quick`) before committing engine or data changes. It fails on any difference from
   `tools/checks/golden.json` / `tools/checks/golden-play.json`. When a change is on purpose, re-accept with
   `node tools/checks/check.js --accept` / `node tools/checks/playtest.js --accept` and say so in the commit.
+  It lists what failed again at the end. Each run is saved in `tools/checks/out/`: `test-last.txt` (the whole last
+  run) and `test-history.txt` (a line a run: when, what, how long, the fails). Read those instead of running it again.
 - New behavior worth keeping gets a check in `tools/checks/tests/` (a page script; see tools/checks/harness.js `pageKit`).
 - A test page's helpers live inside its function: the game's globals (`st`, `save`...) can't be redeclared.
 - `tools/` layout: `bump.js`, `test.js` and the HTML tools at the top; `checks/` (the checks, goldens, tests, `out/` for
