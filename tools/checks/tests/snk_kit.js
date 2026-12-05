@@ -28,6 +28,15 @@ module.exports = { name: 'snk_kit', query: 'nointro=1', body: `
       const k = (S.x + c[0]) + ',' + (S.y + c[1]), h0 = S.heat || 0; f.ptiles = new Map([[k, { armed: true, known: true }]]);
       D().act(c[0], c[1]); await sleep(80);
       check(!f.ptiles.get(k).armed && (S.heat || 0) === h0, 'SABOTEUR: a found tile stepped on is cut, no ALERT'); } }
+  // LONG ARM (Greg, 2026-12-04): a machine you can see, from any distance: USE it (a TERMINAL: HACK); not the TELEPORTER
+  { const S = D().S, f = S.floors[S.fi]; D().givePassives(['NPG']);
+    let c = null; for (let y = 0; y < S.vis.length && !c; y++) for (let x = 0; x < S.vis[y].length && !c; x++) if (S.vis[y][x] && f.t[y][x] === '.' && Math.abs(x - S.x) + Math.abs(y - S.y) > 1 && !(f.stations && f.stations.has(x + ',' + y))) c = [x, y];
+    if (!c) check(false, 'a seen cell away from you'); else {
+      const k = c[0] + ',' + c[1], ids = async kind => { f.stations.set(k, { kind }); S.info = { x: c[0], y: c[1], glyph: '?', name: kind, text: '' }; D().draw(); await sleep(60); const r = D().hits.map(h => h.id); f.stations.delete(k); return r; };
+      check((await ids('J')).includes('reach'), 'LONG ARM: USE a JUNCTION BOX across the room');
+      check((await ids('T')).includes('hack'), 'LONG ARM: HACK a TERMINAL across the room');
+      check(!(await ids('O')).includes('reach'), 'LONG ARM: not the TELEPORTER');
+      S.info = null; } }
   // a new floor: THE LINE WIPE
   { st.lineWipe = null; D().goFloor(1); await sleep(30);
     check(!!st.lineWipe, 'a new floor: THE LINE WIPE'); await sleep(1500); }

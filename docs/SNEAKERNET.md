@@ -908,6 +908,9 @@ meet or split there's a ◇ junction mark. Inside a doubled stretch, where it st
   (ahead, left, ahead, right). Seeing you, it gives chase, then goes back to its post. One per generated floor.
 - **LONG ARM** (a passive, Greg): take loot you can see from any distance (through a friendly CAM too): a LOOT CACHE,
   or the payload itself (the ALARM's length then counts from where you are). Tap it, then GRAB.
+  **Decided (Greg, 2026-12-04):** it uses stations too: tap one you can see, then USE (a TERMINAL: HACK). Not the
+  TELEPORTER or the COFFEE, which take you standing there. REMOTE keeps what LONG ARM can't do: any TERMINAL you've
+  seen, from anywhere, out of sight too.
 - **Fixed:** since SPRINTER went in, taking the payload left it on the map and didn't clear the backup timer (a
   comment had swallowed the line). Now one function, `takePayload`.
 - **Notes, 2026-11-24 (Greg):**

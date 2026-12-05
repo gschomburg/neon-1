@@ -14,6 +14,11 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-04, v16.73)
+- [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info
+  card's button, apart from the ACTIONS menu (what's beside you). You feel they belong in one menu, but want to play it
+  as it is first. Then say: leave it, or put the tapped far target into ACTIONS too.
+
 ## New (2026-11-29, v16.11-v16.12)
 - [ ] **Row 7 with a clock and a tell:** the clock shrinks to its seconds with the hint beside it (DIALTONE's beeps);
   TOLLGATE's gate takes turns with the clock. Readable in a hurry?

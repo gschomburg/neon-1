@@ -21,7 +21,7 @@ SNK.CHIPS = {
   NPD: ['REMOTE', 'snkp', 'epic', 2, 'hack any TERMINAL you\'ve seen, from anywhere on the floor: tap it, then HACK.', ['[T]', 'RMT'], 'hack seen terminals.', {}],
   NPE: ['SABOTEUR', 'snkp', 'rare', 1, 'wreck a CAM, the SCANNER or a PRESSURE TILE you\'ve found, for good: step into it, or WRECK it from beside it (ACTIONS).', ['[x]', 'SAB'], 'wreck CAMs, SCANNER, tiles.', {}],
   NPF: ['ROOTKIT', 'snkp', 'rare', 1, 'every TERMINAL offers every command you own, not one a pack, and its BONUS. (goes well with ROOT: 2 picks.)', ['[#]', 'RKT'], 'terminals: all yours.', {}],
-  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'reach what you can see, from any distance (a friendly CAM\'s view too): GRAB loot or the payload, KNOCK on a wall, and with SABOTEUR, WRECK a CAM or a tile.', ['[$]', 'LNG'], 'reach what you can see.', {}],
+  NPG: ['LONG ARM', 'snkp', 'epic', 2, 'reach what you can see, from any distance (a friendly CAM\'s view too): GRAB it, USE it, KNOCK on a wall, and with SABOTEUR, WRECK a CAM or a tile.', ['[$]', 'LNG'], 'reach what you can see.', {}],
   // (unseen: Greg, 2026-11-24. Where they work: spotted(); FADE's clock, tick; STILL's wait, act)
   NPH: ['FADE', 'snkp', 'epic', 2, 'the moment a CAM or a patrol would see you, you fade instead: nothing sees you for 10 turns. then it takes 75 turns to charge again.', ['[ ]', 'FAD'], 'seen: you fade, 10 turns.', { turns: 10, recharge: 75 }],
   NPI: ['STILL', 'snkp', 'rare', 1, 'wait 3 turns in a row, anywhere, and nothing sees you till you move.', ['[.]', 'STL'], 'wait 3: unseen.', { wait: 3 }],
