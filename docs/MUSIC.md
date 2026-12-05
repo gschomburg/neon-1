@@ -192,6 +192,7 @@ All the tracks blur together because they share so few patterns. Upgrade the eng
 - **Fully custom tracks first for a handful of corps:** the signature ones, the final bosses, BONEYARD.
 
 ### Fewer, better tracks (the user, 2026-10-23)
+Dropped (Greg, 2026-12-05): "music is probably fine. it's been like it is for a while." Kept here as the idea.
 Clean up the tracks; not every corp needs its own. Maybe:
 - **8 main tracks**, with corps varying off one of them (key, tempo, a layer).
 - **About 8 specialty tracks** for bosses and the higher-level corps.
