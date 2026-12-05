@@ -3,7 +3,8 @@
 Claude's first pass, 2026-11-04, from the user's ask: a quest for each crew member, some more hidden or random than
 others, showing up once they're on your crew (like POPS's). Maybe one that unlocks a crew member. Each about its crew
 member. Built from how the main quest went (docs/QUESTS.md) and the ideas floating around (BACKLOG item 3, ADS.md
-"Secret ads", the meat notes). **Nothing here is decided.** Pick, cut, rewrite.
+"Secret ads", the meat notes). **A brainstorm, not a plan** (Greg, 2026-12-05): pick, cut, rewrite. The ones built
+are ROOT's and DIALUP's (DIALUP's is NEW USER: docs/NEW_USER.md); their notes here are how they started.
 
 ## The spine: every crew member already has a rival
 

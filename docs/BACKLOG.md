@@ -625,7 +625,7 @@ A word or a rough idea, kept in case it fits something later. Not planned work. 
 - **Not sure yet** (the user, 2026-10-29): **A general popup over a node:** pull COIN FLIP's hold / drag box into one shared piece (`nodePopup`). **Flipped characters:** MIRRORLINE's glyphs flip with its mirror; a backwards mod.
 - **MULTIPLAYER: shelved** (it works and stays in; finish the core game first). Later: maybe p5.party instead of
   Firebase; co-op (NeoN+m, Keep Talking style); a roulette mode.
-- **Music:** the engine pass and fewer, better tracks: docs/MUSIC.md.
+- **Music:** fewer, better tracks: docs/MUSIC.md "Fewer, better tracks". (The engine pass is built.)
 - **Analytics:** the play stats are collected (greglytics); reading them (which corps beat people, what gets bought).
 
 ## Probably not (Greg: ideas kept, but unlikely)

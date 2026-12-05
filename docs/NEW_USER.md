@@ -136,8 +136,9 @@ comes after the corp.
   time.
 - **Any time, not only here** (Claude's take, 2026-11-25; docs/archive/SNEAKERNET_2026-12-05.md "The training, any time"): it's also on
   the QUESTS tab or in HOW TO PLAY, as the other trainings are, and nothing blocks it. If you've done it before the quest
-  gets here, this step ticks itself and the quest goes on to THE BBS. It's also the one step of READ THE RULES, a
-  quest of its own that starts when you first meet SNEAKERNET (docs/SNEAKERNET.md): done in either, done in both.
+  gets here, this step ticks itself and the quest goes on to THE BBS.
+- Dropped (Greg, 2026-12-05): READ THE RULES as a quest of its own, for meeting SNEAKERNET before the training,
+  because every way in comes after the training now. READ THE RULES stays as the training's feat.
 - It's SYSOP's demo world: **two floors**, clean and small (Greg, 2026-11-25). THE BOARD'S RULES are signs on its
   walls, and DIALUP types a tip the first time you meet each thing.
 - After the quest, it stays on the QUESTS tab (or in help) as **EPISODE 1**, to replay any time.
