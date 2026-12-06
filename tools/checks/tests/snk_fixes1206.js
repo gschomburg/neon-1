@@ -35,4 +35,27 @@ module.exports = { name: 'snk_fixes1206', body: `
       const x0 = S.x, y0 = S.y; D.mapTap({ x: x0 + 1, y: y0 + 1 + 8 }); await sleep(200);   // (a slant: not one of its lines)
       check(!S.aim && S.x === x0 && S.y === y0 && S.gear[0].n === 1, 'a tap off the lit cells: put away, nothing spent'); }
     SNK.stop(); await sleep(300); }
+
+  // CUSTOM's name (Greg, 2026-12-06): the first augment's, unless a combo has one of its own; TEMP with neither
+  { const n = (p, g) => SNK.customName({ p, g });
+    check(n(['NPJ', '-'], ['flare', 'noise']) === 'SHINOBI' && n(['-', 'NPW'], ['flare', 'noise']) === 'INSPECTOR', 'by its augment (' + n(['NPJ', '-'], ['flare', 'noise']) + ')');
+    check(n(['NPH', 'NPJ'], ['flare', 'noise']) === 'PHANTOM' && n(['NP4', '-'], ['flare', 'adren']) === 'FLASH' && n(['-', '-'], ['drill', 'smoke']) === 'FIREMAN', 'combos, any order');
+    check(n(['-', '-'], ['flare', 'noise']) === 'TEMP', 'no augment, no combo: TEMP');
+    const all = Object.values(SNK.AUG_NAMES).concat(SNK.COMBO_NAMES.map(c => c[0]), ['TEMP']);
+    check(all.every(s => s.length <= 9), 'every name 9 letters at most (the header puts ALERT after it)'); }
+
+  // CUSTOM's picker: a tap on a row opens it; a tap picks (it stays up), a second tap on it closes it
+  { save.snk = { help: 1, owned: ['NP5', 'NPJ', 'NPH'], kit: 'CUSTOM', custom: { p: ['-', '-'], g: ['flare', 'noise'] } }; persist();   // (as tests/snk_kit.js)
+    snkOpen('PICK1'); await sleep(400);
+    const D = __demo;
+    const L = D.scr; L.tab = 5; await sleep(150);   // (CUSTOM: after the 5 trees)
+    L.tap(20, 12); await sleep(150);
+    check(!!L.pick && L.pick.row === 0, 'a tap on an AUG row opens its picker');
+    L.tap(10, 13); await sleep(150);   // (its list: - none -, then the augments you own)
+    check(!!L.pick && L.name === 'SHINOBI', 'a tap picks it, the picker stays up, the name follows (' + L.name + ')');
+    L.tap(10, 13); await sleep(150);
+    check(!L.pick, 'a second tap on it closes the picker');
+    L.tap(20, 14); await sleep(150); L.tap(10, 13); await sleep(150); L.tap(20, 0); await sleep(150);   // (the second AUG row; its list leaves SHADOW out: FADE is second; then a tap off the box)
+    check(!L.pick && L.name === 'PHANTOM', 'SHADOW and FADE: PHANTOM; a tap off the box closes it (' + L.name + ')');
+    SNK.stop(); await sleep(300); }
 ` };

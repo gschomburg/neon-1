@@ -4,13 +4,14 @@ NEON_FILES.push(['data/mods.js', 'v16.75']);
 
 // The ladder (the user, 2026-10-25): scrap (white) > common (green) > rare (blue) > epic (purple) > legendary (orange)
 // > exotic (gold). Legendary is as high as an upgrade goes; corp (boss) mods are legendary and never upgrade. Exotics
-// are the rule-benders, above all of it. LEGEND is the label on screen (it fits the 6-letter slot of COMMON / EXOTIC).
+// are the rule-benders, above all of it. label: the word in lists and tight spots (LEG: Greg, 2026-12-06, was LEGEND);
+// full: the word where a line describes it (rarityFull, engine/mods.js), when it isn't the label.
 const RARITY = {
   scrap:     { label: 'SCRAP',  lvl: 0 },
   common:    { label: 'COMMON', lvl: 1 },
   rare:      { label: 'RARE',   lvl: 2 },
   epic:      { label: 'EPIC',   lvl: 3 },
-  legendary: { label: 'LEGEND', lvl: 4 },
+  legendary: { label: 'LEG', full: 'LEGENDARY', lvl: 4 },
   exotic:    { label: 'EXOTIC', lvl: 5 },
   quest:     { label: 'QUEST',  lvl: 4, hidden: true },   // quest gear (engine/quests.js): its chip is the REP color; not a real rarity step
   divine:    { label: 'DIVINE', lvl: 6, hidden: true },   // G0D's own things, in his red (G0D.exe; Greg, 2026-11-08). Above exotic; nothing drops it

@@ -1027,7 +1027,7 @@ function benchBookLines(T, B, X, lines) {
   const code = codes[b.bkSel], rc = R[code], v = recipeView(rc), seen = !!save.seen[rc.key] && recipeKnown(rc), lock = recipeLocked(rc), miss = benchMissing(code);
   if (seen) {
     X(rc.kind === 'mod' ? { badge: rc.key, badgeTier: 0 } : { gearHead: rc.key, gearTier: 0, text: v.name });
-    T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind === 'chip' ? DECK_GROUPS[DECK_CHIPS[rc.chip][1]][0] + ' chip' : rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29; a chip: its socket group, BIOS / SUDO..., meat notes 2026-11-30)
+    T(`${rarityFull(v.rarity).toLowerCase()} ${rc.kind === 'chip' ? DECK_GROUPS[DECK_CHIPS[rc.chip][1]][0] + ' chip' : rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29; a chip: its socket group, BIOS / SUDO..., meat notes 2026-11-30)
     { const full = rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '', t0 = b.bkT || 0;   // (a chip: its short text; the belt tip is long)
       if (full.length <= L.wc) T(full, C.text);   // (too long, FORK's "+4 charges." ran off: it scrolls. Greg, 2026-12-06)
       else X({ h: 1, draw: (ctx, y) => ctx.put(0, y, FX.ticker(full, L.wc, t0, ctx.now, 6), C.text, 'ui') }); }

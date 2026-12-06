@@ -256,12 +256,27 @@ row reads "custom only", so it's plain they're less than CUSTOM.
 **CUSTOM:** two augments you own, and two tools from what your trees have unlocked (each slot gives the tool's
 `stack`; the same tool twice, twice as many).
 
+**CUSTOM's name** (Greg, 2026-12-06; `SNK.customName`, sneakernet/loadout.js): not a name for every combo. Each
+augment has a name, and the kit takes the first augment's: SHADOW SHINOBI, FADE WRAITH, TAGGED AHAB, LOADING
+INSPECTOR, GLITCH PUNK, SABOTEUR MECHANIC, TURNCOAT MASK, LONG ARM LOCKJAW, SPRINTER RABBIT, SPAM JOHNNY. Some combos,
+in any order, have names of their own; the first that matches wins, two augments first:
+- Two augments: PHANTOM (SHADOW + FADE), ORACLE (TAGGED + LOADING), GREMLIN (GLITCH + SABOTEUR), BULLDOG (TURNCOAT +
+  LONG ARM), BLUR (SPRINTER + SPAM), NOBODY (SHADOW + GLITCH), SLEEPER (TURNCOAT + SHADOW), MIRAGE (SPAM + FADE).
+- An augment and a tool: FLASH (SPRINTER + ADRENAL), MOLE (TURNCOAT + UNIFORM), GECKO (SPRINTER + GRAPPLE), BLACKOUT
+  (SABOTEUR + EMP), NARC (TAGGED + BUG).
+- Two tools: FIREMAN (SMOKE + DRILL), RAMMAN (DRILL + CHARGE), DUTCH (SNARE + CHARGE), PAINTER (HOLO + SMOKE), COURIER
+  (BOX + UNIFORM), DENTIST (MED KIT + DRILL), SHERPA (ROPE + GRAPPLE).
+- No augment and no combo: TEMP. A name is 9 letters at most: the run's header puts ALERT after it.
+
 **The screens** (built from the round 6 mockup, `docs/mockups/skilltree_drum_v6.html`):
 - **THE DRUM** (`sneakernet/drum.js`), from THE DECK's SNEAKERNET jack: SKILLS and TOOLS, drag or tap a name to turn,
   a node's card with `[ BUY n REP ]`, a tree's card from its icon. The trees' icons are Greg's
   (asxii_art/skilltree_icons_v01.asxii.json; change both together).
 - **THE LOADOUT** (`sneakernet/loadout.js`), the start of every run: a tab per kit and CUSTOM (`[<] [>]` steps its
   rows), the card for the row you touched, `O F F I C E V E R S E` to dive in. `[< BACK]` leaves without going in.
+  **CUSTOM's picker** (Greg, 2026-12-06; like YOU's color picker): a tap on a row opens a list of what goes there,
+  over the rows. A tap picks it, and the card under shows it with the list still up. A second tap on it, `[ CLOSE ]`
+  or a tap off the box closes it. The keys step it; Enter or Esc close it.
   The training shows two LITE kits (GHOST LITE, BRUTE LITE) and makes you take GHOST LITE.
 - **Decided (Greg, 2026-11-27): the tree keeps its own palette** (`SNK.TREE_PAL`), whatever the player's: HIDDEN
   accent, ECHO money, HACK rep, TOUGH danger, QUICK green. The colors mean something.

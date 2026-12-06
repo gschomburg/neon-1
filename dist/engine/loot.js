@@ -205,7 +205,7 @@ function grantLoot(r, tier) {
   // the roll (lootRoll): the quest's DISC, an item (more often with STASH; half of them loot for the bag), or credits
   const g = lootRoll(r, tier);
   if (g.key === 'disc' && addItem('disc', 0)) return 'got loot: DISC. (a quest)';
-  if (g.key && addItem(g.key, g.tier)) return `got ${isLoot(g.key) ? 'loot' : 'gear'}: ${ITEMS[g.key].name}${g.tier ? ' ' + RARITY[itemView(g.key, g.tier).rarity].label.toLowerCase() : ''}.`;
+  if (g.key && addItem(g.key, g.tier)) return `got ${isLoot(g.key) ? 'loot' : 'gear'}: ${ITEMS[g.key].name}${g.tier ? ' ' + rarityFull(itemView(g.key, g.tier).rarity).toLowerCase() : ''}.`;
   const cr = g.cr != null ? g.cr : Math.round(earnCr(ECON.loot.base) + tier * earnCr(ECON.loot.perTier));
   earn(cr, run);
   return `+${cr}cr`;

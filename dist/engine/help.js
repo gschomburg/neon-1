@@ -307,7 +307,7 @@ function buildTrayPage(T, X) {
   P('tap a mod or gear to see what it does, tap again to use it. on desktop, hover for info; number keys use gear.');
   T('');
   H('MOD RARITY');
-  const ex = { scrap: 'the basics', common: 'small perks', rare: 'solid upgrades', epic: 'build-defining', legendary: 'boss mods, top upgrades', exotic: 'they bend the rules' };
+  const ex = { scrap: 'the basics', common: 'small perks', rare: 'solid upgrades', epic: 'build-defining', legendary: 'legendary. boss mods', exotic: 'they bend the rules' };
   for (const r of Object.keys(RARITY).filter(r => !RARITY[r].hidden)) X({ text: `${RARITY[r].label.padEnd(7)} ${ex[r]}`.padEnd(HELP_W), col: C.text, chips: true });
 }
 
@@ -366,7 +366,7 @@ function openHelp(want) {
     if (p.rarity) {
       T('mods and gear come in six tiers:');
       T('');
-      const ex = { scrap: 'the basics.', common: 'small perks.', rare: 'solid upgrades.', epic: 'build-defining.', legendary: 'boss mods, top upgrades.', exotic: 'they bend the rules.' };
+      const ex = { scrap: 'the basics.', common: 'small perks.', rare: 'solid upgrades.', epic: 'build-defining.', legendary: 'legendary. boss mods.', exotic: 'they bend the rules.' };
       for (const r of Object.keys(RARITY).filter(r => !RARITY[r].hidden)) X({ text: `${RARITY[r].label.padEnd(7)} ${ex[r]}`.padEnd(30), col: C.text, chips: true });
     }
     return out;

@@ -497,7 +497,7 @@ async function enterLayer() {
   if (c.mutateNew && run.mutateAs && MODS[run.mutateAs]) {
     c.mutateNew = false; st.mutateAt = performance.now(); modFired('mutate'); Sound.probe();
     const mv = modView(run.mutateAs, run.mutateTier || 0);
-    setMsg(`> mutate: now ${mv.name.toLowerCase()} (${RARITY[mv.rarity].label.toLowerCase()}).`, C.accent);
+    setMsg(`> mutate: now ${mv.name.toLowerCase()} (${rarityFull(mv.rarity).toLowerCase()}).`, C.accent);
   } else if (c.hasBoss && n > 1) {
     // tap-to-use mods: the first time each one is ready in a run, say so
     const k = run.mods.find(k => MODS[k].active && modUsable(k) && !(run.tapHinted || []).includes(k));

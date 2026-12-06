@@ -738,7 +738,7 @@ function openTree() {
   $('tree-form').hidden = false; if (S) S.form = true;
 }
 function closeTree() { $('tree-form').hidden = true; treeMsg = ''; if (S) { S.form = !$('kit-form').hidden; if (!S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } draw(); } }   // (your skills now; your tools as they were)
-const kitName = () => S.kit === 'CUSTOM' ? 'CUSTOM' : S.training && TRAIN_LITE[S.kit] ? TRAIN_LITE[S.kit].name : SNK_CHIPS[S.kit][0];
+const kitName = () => S.kit === 'CUSTOM' ? SNK.customName(custom) : S.training && TRAIN_LITE[S.kit] ? TRAIN_LITE[S.kit].name : SNK_CHIPS[S.kit][0];
 // the kit, on the message line (Greg, 2026-12-04: the whole list didn't fit): only its augments; the rest is in YOUR KIT
 const kitAugs = () => S.passives.filter(k => NODES[k] && NODES[k].aug);
 const kitLine = () => (kitAugs().map(k => SNK_CHIPS[k][0]).join(' + ') || 'no augment') + '.';
@@ -2111,8 +2111,9 @@ function drawFrame() {
   put(SW - 9, 2, 'INT ', C.mid); put(SW - 5, 2, '#'.repeat(Math.max(0, S.int)) + '-'.repeat(Math.max(0, S.intMax - Math.max(0, S.int))), S.int <= 1 ? C.danger : C.accent);
   btn(0, 3, kitName(), 'kit', openKit, C.accent);   // (tap: YOUR KIT, your passives and gear)
   // the ALERT meter (heatUp): a box a step, filled as you're seen
-  put(8, 3, 'ALERT', C.mid); put(14, 3, '■'.repeat(S.heat) + '□'.repeat(S.heatMax - S.heat), S.heat ? C.danger : C.dim);
-  if (S.have || S.envelope) put(15 + S.heatMax, 3, S.envelope ? '▬' : '$', C.money);   // (the payload's in your pack; THE BBS: the credstick you're bringing in, ▬: S.envelope, its old name)
+  const alertX = Math.max(8, kitName().length + 1);   // (after the kit's name: CUSTOM's run to 9, INSPECTOR)
+  put(alertX, 3, 'ALERT', C.mid); put(alertX + 6, 3, '■'.repeat(S.heat) + '□'.repeat(S.heatMax - S.heat), S.heat ? C.danger : C.dim);
+  if (S.have || S.envelope) put(alertX + 7 + S.heatMax, 3, S.envelope ? '▬' : '$', C.money);   // (the payload's in your pack; THE BBS: the credstick you're bringing in, ▬: S.envelope, its old name)
   if (S.have) { const s = (S.waves && !S.training ? 'BACKUP IN ' : 'OUT IN ') + String(S.alarm).padStart(2, '0'); put(SW - s.length, 3, s, clockOff ? C.mid : alarmBlink ? C.bg : C.danger, false, alarmBlink ? C.danger : null); }   // (batch D: after the first patrol, the next one's count)
   else if (f.trip > 0) { const s = `BACKUP IN ${String(f.trip).padStart(2, '0')}`; put(SW - s.length, 3, s, clockOff ? C.mid : alarmBlink ? C.bg : C.danger, false, alarmBlink ? C.danger : null); }
   else if (timed && f.clock != null) putR(3, f.clock > 0 ? `FLOOR CLOCK ${String(f.clock).padStart(3, '0')}` : 'FLOOR CLOCK OUT', clockOff ? C.mid : f.clock > 0 ? C.money : C.danger);

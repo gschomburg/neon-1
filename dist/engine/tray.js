@@ -101,7 +101,7 @@ function buildTray(ctx, y) {
     put(0, y + 1, '\\_', C.mid);
     putChip(put, bg, 2, y + 1, m.short, m.rarity, 'tray', true);
     const mv = key === 'mutate' && run.mutateAs && MODS[run.mutateAs] ? modView(run.mutateAs, run.mutateTier || 0) : null;
-    const tip = mv ? `now: ${mv.name.toLowerCase()} (${RARITY[mv.rarity].label.toLowerCase()}). ${mv.tip}`
+    const tip = mv ? `now: ${mv.name.toLowerCase()} (${rarityFull(mv.rarity).toLowerCase()}). ${mv.tip}`
       : key === 'compost' ? `compost ${(run.compost || 0) % 3}/3. ${m.tip}`
       : key === 'leverage' ? (run.credits < 0 ? `debt shield ${Math.round(debtShield() * 100)}%. limit ${creditFloor()}.` : `no debt. limit ${creditFloor()}.`) + ` loan ${DEBT.payment + DEBT.paymentSector * (run.sector || 0)}cr/layer.`
       : key === 'zombie' ? `rot ${run.rot || 0}/${rotMax()}. ${tapsToBreak()} taps a node.` : m.tip;

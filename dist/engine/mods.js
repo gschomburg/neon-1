@@ -4,9 +4,10 @@ NEON_FILES.push(['engine/mods.js', 'v16.75']);
 
 const rarityCol = r => C[r] || C.text;   // a rarity's key color (its chip's background)
 // Rarity chips (CHIPS in core.js): chipOf(r) = { fg, bg }. rarityChips(text) finds the rarity words
-// (SCRAP COMMON RARE EPIC LEGEND EXOTIC) in a line, so only those words get chipped.
+// (SCRAP COMMON RARE EPIC LEG EXOTIC, and LEGENDARY: the full words too) in a line, so only those words get chipped.
 const chipOf = r => r === 'quest' ? { fg: '#140a26', bg: C.rep || '#9b7bff' } : CHIPS[r] || CHIPS.common;   // (quest gear: the REP color)
-const RARITY_OF_LABEL = Object.fromEntries(Object.entries(RARITY).map(([k, v]) => [v.label, k]));
+const RARITY_OF_LABEL = Object.fromEntries(Object.entries(RARITY).flatMap(([k, v]) => [[v.label, k]].concat(v.full ? [[v.full, k]] : [])));
+const rarityFull = r => RARITY[r].full || RARITY[r].label;   // (the word where a line describes it: LEGENDARY, not LEG)
 const RARITY_WORDS = new RegExp('\\b(' + Object.keys(RARITY_OF_LABEL).join('|') + ')\\b', 'g');
 const rarityChips = text => [...String(text).matchAll(RARITY_WORDS)].map(m => ({ from: m.index, len: m[0].length, r: RARITY_OF_LABEL[m[0]] }));
 const TIERED_ITEMS = Object.keys(ITEMS).filter(k => ITEMS[k].tiers);

@@ -10,7 +10,7 @@ NEON_FILES.push(['engine/editor.js', 'v16.75']);
 function lootPreview(r, tier) {
   const g = lootRoll(r, tier);   // (engine/loot.js: the same roll the game makes)
   if (g.key === 'disc') return 'the DISC (the quest)';
-  if (g.key) return `${ITEMS[g.key].name}${g.tier ? ' ' + RARITY[itemView(g.key, g.tier).rarity].label.toLowerCase() : ''} (${isLoot(g.key) ? 'loot' : 'gear'})`;
+  if (g.key) return `${ITEMS[g.key].name}${g.tier ? ' ' + rarityFull(itemView(g.key, g.tier).rarity).toLowerCase() : ''} (${isLoot(g.key) ? 'loot' : 'gear'})`;
   return g.cr + 'cr';
 }
 // The loot items dropLoot would give (engine/loot.js), nothing taken
@@ -40,8 +40,8 @@ function lootReport() {
   const run = st.run, id = st.mapSel || st.mapPeek || st.hoverNode || run.at, n = run.map[id];
   if (!n) return 'no node: pick one on the map.';
   const pct = x => (x * 100).toFixed(x < 0.1 ? 1 : 0) + '%';
-  const name = o => o.kind === 'gear' || o.kind === 'item' ? `${itemView(o.key, o.tier).name} ${RARITY[itemView(o.key, o.tier).rarity].label.toLowerCase()} x${o.n || 1} (gear)`
-    : o.kind === 'repair' ? 'REPAIR (service)' : `${modView(o.key, o.tier).name} ${RARITY[modView(o.key, o.tier).rarity].label.toLowerCase()} (mod)`;
+  const name = o => o.kind === 'gear' || o.kind === 'item' ? `${itemView(o.key, o.tier).name} ${rarityFull(itemView(o.key, o.tier).rarity).toLowerCase()} x${o.n || 1} (gear)`
+    : o.kind === 'repair' ? 'REPAIR (service)' : `${modView(o.key, o.tier).name} ${rarityFull(modView(o.key, o.tier).rarity).toLowerCase()} (mod)`;
   const drops = () => {   // a loot roll: an item (half loot for the bag, half gear), else credits
     const ch = has('stash') ? tv('stash', ECON.modx.stash) : ECON.loot.itemChance, list = (pool, share) => {
       const tot = pool.reduce((a, k) => a + gearWeight(k), 0);

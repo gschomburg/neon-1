@@ -273,7 +273,7 @@ function openCodex(want) {
       const kind = m.kind === 'corp' ? 'corp mod' : m.kind === 'minor' ? 'minor mod' : 'mod';
       X({ badge: k });
       const sg = STAGES[m.stage];   // when it fires (the trigger order)
-      X({ text: `${RARITY[m.rarity].label} // ${kind} // ${sg.order ? sg.order + '.' : ''}${sg.label}`, col: C.mid, chips: true });
+      X({ text: `${rarityFull(m.rarity)} // ${kind} // ${sg.order ? sg.order + '.' : ''}${sg.label}`, col: C.mid, chips: true });
       const tiers = m.tiers ? m.tiers.map((_, i) => tierView(m, i)) : [];   // (the text: keywords and names in their colors, help.js kwCols)
       const d = wrapText(m.codex || m.desc, 34).slice(0, 12 - 3 - tiers.length - (tiers.length ? 1 : 0) - cxWhereOwn(modWhere(m), cxShellTop('mod', k)));
       d.forEach(l => X({ text: l.padEnd(34), colorAt: kwCols(l) }));
@@ -282,7 +282,7 @@ function openCodex(want) {
       for (let i = 3 + d.length + tiers.length + (tiers.length ? 1 : 0) + own; i < 12; i++) T('');
     } else {
       const it = ITEMS[k], tiers = it.tiers ? it.tiers.map((_, i) => tierView(it, i)) : [];
-      X(isLoot(k) ? { text: it.name, chip: it.rarity, bold: true } : { gearHead: k, gearTier: 0, text: it.name }); X({ text: `${!['scrap', 'common'].includes(it.rarity) ? RARITY[it.rarity].label + ' ' : ''}gear // single use`, col: C.mid, chips: true });
+      X(isLoot(k) ? { text: it.name, chip: it.rarity, bold: true } : { gearHead: k, gearTier: 0, text: it.name }); X({ text: `${!['scrap', 'common'].includes(it.rarity) ? rarityFull(it.rarity) + ' ' : ''}gear // single use`, col: C.mid, chips: true });
       const boss = it.corp && CORPS[it.corp];   // boss gear: which boss gives it, how many
       const from = `from: ${boss ? `${boss.name} boss (x${boss.gear ? boss.gear.n : 1}).` : it.where || ITEM_WHERE}`, shTop = cxShellTop('gear', k);
       const dl = wrapText(it.codex || it.desc, 34).slice(0, 12 - 3 - tiers.length - (tiers.length ? 1 : 0) - cxWhereOwn(from, shTop));

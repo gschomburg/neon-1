@@ -171,6 +171,8 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 - **An item's head:** `{ badge: modKey }` (a mod's badge), `{ gearHead: key, text }`, `{ tileInfo: glyph, lines }`
   (a node drawn beside 5 lines).
 - **Chips:** `putChip` (tray.js): text on its rarity's chip; `chipOf(rarity)` gives the colors.
+- **Rarity words** (Greg, 2026-12-06): lists and tight spots say LEG (`RARITY.legendary.label`); a line that
+  describes a thing (the codex's detail, the bench's build line, messages) says LEGENDARY (`rarityFull`).
 - **Moving text:** `FX.ticker(text, w, t0, now)`: one line that holds a beat, then scrolls. `FX.swapLines(lines, w,
   t0, now)`: lines that take turns on one row. Use them where it's tight (Decided, Greg 2026-11-05: stacked text
   where it fits). Look for spare rows first: REP's post text got 4 rows instead of a ticker (2026-11-23), and a line

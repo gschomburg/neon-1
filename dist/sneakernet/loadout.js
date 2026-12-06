@@ -23,6 +23,26 @@ SNK.KIT_ABOUT = {
   CUSTOM: 'build your own: 2 augments, 2 tools, and every skill you own. unlock more in the tree.',
 };
 SNK.CUSTOM_ICON = ['.-.', '(+)', "'-'"];   // (CUSTOM's tab: build your own)
+// CUSTOM's name (Greg, 2026-12-06; docs/SNEAKERNET.md "CUSTOM's name"). A combo of its augments and tools has a name
+// of its own, in any order: the first in COMBO_NAMES that matches (two augments, then an augment and a tool, then two
+// tools). Else the first augment's name, else TEMP. 9 letters at most: the run's header puts ALERT after it.
+SNK.AUG_NAMES = { NPJ: 'SHINOBI', NPH: 'WRAITH', NPC: 'AHAB', NPW: 'INSPECTOR', NPK: 'PUNK', NPE: 'MECHANIC', NP7: 'MASK',
+  NPG: 'LOCKJAW', NP4: 'RABBIT', NPZ: 'JOHNNY' };   // (SHADOW, FADE, TAGGED, LOADING, GLITCH, SABOTEUR, TURNCOAT, LONG ARM, SPRINTER, SPAM)
+SNK.COMBO_NAMES = [
+  // two augments: a tree's pair, then across trees
+  ['PHANTOM', 'NPJ', 'NPH'], ['ORACLE', 'NPC', 'NPW'], ['GREMLIN', 'NPK', 'NPE'], ['BULLDOG', 'NP7', 'NPG'], ['BLUR', 'NP4', 'NPZ'],
+  ['NOBODY', 'NPJ', 'NPK'], ['SLEEPER', 'NP7', 'NPJ'], ['MIRAGE', 'NPZ', 'NPH'],
+  // an augment and a tool
+  ['FLASH', 'NP4', 'adren'], ['MOLE', 'NP7', 'uniform'], ['GECKO', 'NP4', 'grapple'], ['BLACKOUT', 'NPE', 'emp'], ['NARC', 'NPC', 'bug'],
+  // two tools (frag: CHARGE)
+  ['FIREMAN', 'smoke', 'drill'], ['RAMMAN', 'drill', 'frag'], ['DUTCH', 'snare', 'frag'], ['PAINTER', 'holo', 'smoke'],
+  ['COURIER', 'box', 'uniform'], ['DENTIST', 'medkit', 'drill'], ['SHERPA', 'rope', 'grapple'],
+];
+SNK.customName = c => {   // (c: { p: [aug, aug], g: [tool, tool] }, '-': none)
+  const augs = c.p.filter(k => k && k !== '-'), have = new Set(augs.concat(c.g.filter(Boolean)));
+  const m = SNK.COMBO_NAMES.find(([, a, b]) => have.has(a) && have.has(b));
+  return m ? m[0] : SNK.AUG_NAMES[augs[0]] || 'TEMP';
+};
 
 SNK.makeLoadout = (env) => {
   const LOADOUT_SHINE = 2639;   // (ms: how often its title shines, on the game's BREATHE wave: env.breathe)
@@ -69,6 +89,39 @@ SNK.makeLoadout = (env) => {
   const lends = t => LITE ? LITE[kitFor[t]].lend : (env.CHIPS[kitFor[t]][7].lend || []);
   const kitName = t => LITE ? LITE[kitFor[t]].name : env.CHIPS[kitFor[t]][0];
   const nm = id => env.NODES[id] ? env.NODES[id].name : id;
+  // CUSTOM's picker (Greg, 2026-12-06; as YOU's color picker): a tap on a row opens a list of what goes there, over the
+  // rows. A tap picks it and the card under shows it, the list still up; a second tap on it, CLOSE, or a tap off the
+  // box closes it. Up / Down (or Left / Right) step it, Enter or Esc close it. lo.pick = { row, top, lastK, lastT }.
+  const PK_Y = 11, PK_H = 16, PK_ROWS = PK_H - 3, PK_DOUBLE_MS = 350;   // (rows 11-26: over the rows and the big button; the card stays seen)
+  const pickOpts = r => r < 2 ? ['-', ...env.ownedAugs().filter(x => x !== C.p[1 - r])] : env.tools();   // (step()'s order)
+  const pickCur = r => r < 2 ? C.p[r] : C.g[r - 2];
+  const pickLabel = (r, k) => {
+    if (r < 2) return k === '-' ? ['- none -', P.mid] : ['{' + nm(k) + '}', TCOL[treeOf(k)] || P.text];
+    const tt = toolTree(k); return ['<' + env.ITEMS[k].name + '> x' + env.ITEMS[k].stack, tt < 0 ? P.text : TCOL[tt]];
+  };
+  function drawPick() {
+    const p = lo.pick, r = p.row, opts = pickOpts(r), cur = pickCur(r), i = Math.max(0, opts.indexOf(cur)), bc = P.accent;
+    if (i < p.top) p.top = i; if (i >= p.top + PK_ROWS) p.top = i - PK_ROWS + 1;
+    p.top = Math.max(0, Math.min(p.top, opts.length - PK_ROWS));
+    cells = cells.filter(([x, y]) => !(y >= PK_Y && y < PK_Y + PK_H));   // (the rows under it: every fill paints before every glyph)
+    hit(0, 0, W, 38, () => { lo.pick = null; });   // (a tap off the box closes it)
+    hit(1, PK_Y, W - 2, PK_H, () => {});   // (on its border: nothing)
+    fill(0, PK_Y, W, PK_H, P.bg);   // (the whole width: a row's highlight under it showed at the sides)
+    put(1, PK_Y, '+' + '-'.repeat(W - 4) + '+', bc); put(3, PK_Y, r < 2 ? ' AUG ' : ' TOOL ', bc, true);
+    put(1, PK_Y + PK_H - 1, '+' + '-'.repeat(W - 4) + '+', bc);
+    for (let y = PK_Y + 1; y < PK_Y + PK_H - 1; y++) { put(1, y, '|', bc); put(W - 2, y, '|', bc); }
+    for (let j = 0; j < PK_ROWS; j++) {
+      const k = opts[p.top + j]; if (k == null) break;
+      const y = PK_Y + 1 + j, sel = k === cur, [s, col] = pickLabel(r, k);
+      if (sel) fill(2, y, W - 4, 1, P.money, 0.18);
+      put(3, y, (sel ? '> ' : '  ') + s, col, sel);
+      hit(2, y, W - 4, 1, () => { const now = performance.now(), dbl = p.lastK === k && now - p.lastT < PK_DOUBLE_MS;
+        step(r, 0); if (r < 2) C.p[r] = k; else C.g[r - 2] = k; p.lastK = k; p.lastT = now; if (dbl) lo.pick = null; });
+    }
+    const by = PK_Y + PK_H - 2;
+    if (opts.length > PK_ROWS) { if (p.top > 0) put(3, by, '^ more', P.mid); if (p.top + PK_ROWS < opts.length) put(W - 10, by, 'more v', P.mid); }
+    btn(Math.floor((W - 9) / 2), by, '[ CLOSE ]', P.bright, () => { lo.pick = null; });
+  }
   function go() { const t = lo.tab; lo.t0 = performance.now(); env.go(t === CU ? 'CUSTOM' : kitFor[t]); }
   function draw(now) {
     hits = []; cells = []; fills.length = 0;
@@ -88,14 +141,14 @@ SNK.makeLoadout = (env) => {
       hit(x, 3, 5, 3, () => { lo.tab = t; lo.row = 0; });
     }
     const t = lo.tab, cu = t === CU, key0 = cu ? 'CUSTOM' : kitFor[t], kc = cu ? P.bright : TCOL[t];
-    put(1, 7, cu ? 'CUSTOM' : kitName(t), kc, true);
+    put(1, 7, cu ? SNK.customName(C) : kitName(t), kc, true);   // (CUSTOM: its name from what's in it)
     { const s = cu ? ' YOURS ' : ' ' + TREES[t].name + ' '; fill(W - 1 - s.length, 7, s.length, 1, kc); put(W - 1 - s.length, 7, s, P.bg, true); }
     wrap((LITE && !cu ? LITE[key0].about : SNK.KIT_ABOUT[key0]) || '', 34).slice(0, 3).forEach((l, j) => put(1, 8 + j, l, P.text));
     ROW_Y.forEach((y, r) => {
       const [kind, key, n] = rowOf(t, r), sel = lo.row === r;
       if (sel) fill(0, y, W, 1, P.money, 0.12);
       put(1, y, kind === 'aug' ? 'AUG' : kind === 'tool' ? 'TOOL' : 'SKILLS', sel ? P.bright : P.mid, true);
-      hit(0, y, W, 1, () => { lo.row = r; }); hits[hits.length - 1].row = r;   // (row: focusing it shows its card)
+      hit(0, y, W, 1, () => { lo.row = r; if (cu && r < 4) lo.pick = { row: r, top: 0 }; }); hits[hits.length - 1].row = r;   // (row: focusing it shows its card; CUSTOM's: a tap opens its picker)
       let s, col;
       if (key === 'lite') { s = kind === 'aug' ? '· full kit only ·' : '· found on the way ·'; col = P.dim; }
       else if (kind === 'aug') { if (key === null) { s = '· custom only ·'; col = P.dim; } else if (key === '-') { s = '- none -'; col = P.mid; } else { s = '{' + nm(key) + '}'; col = TCOL[treeOf(key)] || P.text; } }
@@ -122,6 +175,7 @@ SNK.makeLoadout = (env) => {
     else if (kind === 'aug') { put(1, y0, 'AUG', P.bright, true); body(key === null ? 'a kit gives you one augment. CUSTOM takes two.' : env.ownedAugs().length ? 'no augment in this slot. step through the ones you own.' : 'no augments yet: buy one on THE DRUM (THE DECK).'); }
     else if (kind === 'tool' && key) { const it = env.ITEMS[key], k = toolTree(key); put(1, y0, it.name + ' x' + n, P.bright, true); tag(k < 0 ? ' EVERYONE ' : ' ' + TREES[k].name + ' ', k < 0 ? P.text : TCOL[k]); put(1, y0 + 1, 'TOOL', P.mid); body(env.itemDesc ? env.itemDesc(it) : it.desc); }
     else if (kind === 'skills') { put(1, y0, 'SKILLS', P.bright, true); put(1, y0 + 1, 'always on', P.mid); body(cu ? 'every skill you own is on in every run. buy more on THE DRUM.' : 'every skill you own, and for this run, on loan: ' + lends(t).map(nm).join(' and ') + '.'); }
+    if (lo.pick && t === CU) drawPick(); else lo.pick = null;
     SNK.navMark(nav, hits, fill);
     for (const f of fills) env.fill(...f);
     for (const c of cells) env.put(...c);
@@ -134,6 +188,12 @@ SNK.makeLoadout = (env) => {
     // keys: Tab, Up / Down step the focus through the buttons (a row's focus shows its card); Left / Right step a
     // CUSTOM row (the focused one, or the one on the card), else change tabs; Enter / Space press it (none: dive in)
     key(k, shift) {
+      if (lo.pick) {   // (the picker: the arrows step it, Enter / Space / Esc close it)
+        if (['ArrowUp', 'ArrowLeft'].includes(k)) step(lo.pick.row, -1);
+        else if (['ArrowDown', 'ArrowRight'].includes(k)) step(lo.pick.row, 1);
+        else if (['Enter', ' ', 'Escape'].includes(k)) lo.pick = null;
+        return true;
+      }
       if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = k === 'ArrowLeft' ? -1 : 1; if (lo.tab === CU && lo.row < 4) step(lo.row, d); else { do lo.tab = (lo.tab + d + TABS) % TABS; while (lo.tab < NT && !kitFor[lo.tab]); lo.row = 0; } }
       else if (k === 'Tab' || k === 'ArrowUp' || k === 'ArrowDown') { const h = SNK.navStep(nav, hits || [], k === 'ArrowUp' || (k === 'Tab' && shift) ? -1 : 1); if (h && h.row != null) lo.row = h.row; else if (h && h.y >= 12 && h.y <= 20) lo.row = [12, 14, 16, 18, 20].indexOf(h.y); }
       else if (k === 'Enter' || k === ' ') { if (!SNK.navPress(nav, hits || [])) go(); }
@@ -143,5 +203,6 @@ SNK.makeLoadout = (env) => {
     },
     // (for a check)
     get tab() { return lo.tab; }, set tab(v) { lo.tab = v; }, get row() { return lo.row; }, get focus() { return nav.focus; }, step, go, kitFor,
+    get pick() { return lo.pick; }, get name() { return lo.tab === CU ? SNK.customName(C) : kitName(lo.tab); },
   };
 };

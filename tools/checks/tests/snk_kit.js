@@ -13,7 +13,7 @@ module.exports = { name: 'snk_kit', query: 'nointro=1', body: `
     check(!long.length, 'every text fits THE LOADOUT card: ' + (long.join(', ') || 'yes')); }
   snkOpen('KITSEED'); await sleep(400);
   D().pickLoadout(); await sleep(300);
-  check(D().S.msg === 'CUSTOM: SHADOW + LOADING.', 'the kit line: its augments only (' + D().S.msg + ')');
+  check(D().S.msg === 'SHINOBI: SHADOW + LOADING.', 'the kit line: its name (SHADOW first: SHINOBI), its augments only (' + D().S.msg + ')');
   // YOUR KIT: a line each, augments, then skills, then tools; tapping one shows its text
   D().openKit(); await sleep(100);
   { const p = D().S.popup, tags = p.mine.map(m => m[0]), order = ['AUG', 'SKILL', 'TOOL', 'FEAT'];
