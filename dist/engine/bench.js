@@ -803,7 +803,8 @@ function benchBuildLines(T, B, X) {
         put(1, y, msg, C.mid, 'board');
       }
     } else if (j.kind === 'ok') {
-      const rc = benchRecipes()[j.code], v = recipeView(rc), tip = (rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '').slice(0, L.wc);   // (a chip: its short text; the belt tip is long)
+      const rc = benchRecipes()[j.code], v = recipeView(rc), full = rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '';   // (a chip: its short text; the belt tip is long)
+      const tip = full.length > L.wc - 2 ? FX.ticker(full, L.wc - 2, Math.max(0, ...b.slotT), performance.now(), 6) : full;   // (too long, FORK's "+4 charges." ran off: it scrolls. Greg, 2026-12-06)
       put(Math.floor((L.wc - tip.length) / 2), y, tip, C.text, 'board');
       const note = rc.kind === 'chip' ? 'a chip: it goes into your deck.' : d && rc.kind === 'mod' ? `x${d}: mods don't stack.` : d ? `x${d}: ${Math.round(BENCH.multi * 100)}% you get ${d}.` : 'it goes up to the locker.';
       put(Math.floor((L.wc - note.length) / 2), y + 1, note, d ? C.money : C.dim, 'board');
@@ -1027,7 +1028,9 @@ function benchBookLines(T, B, X, lines) {
   if (seen) {
     X(rc.kind === 'mod' ? { badge: rc.key, badgeTier: 0 } : { gearHead: rc.key, gearTier: 0, text: v.name });
     T(`${RARITY[v.rarity].label.toLowerCase()} ${rc.kind === 'chip' ? DECK_GROUPS[DECK_CHIPS[rc.chip][1]][0] + ' chip' : rc.kind}${rc.kind === 'chip' && deckHave(rc.chip) ? ' · OWNED' : ''}`, C.mid);   // (OWNED: Greg, 2026-11-29; a chip: its socket group, BIOS / SUDO..., meat notes 2026-11-30)
-    T((rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '').slice(0, L.wc), C.text);   // (a chip: its short text; the belt tip is long)
+    { const full = rc.kind === 'chip' ? DECK_CHIPS[rc.chip][6] : v.tip || '', t0 = b.bkT || 0;   // (a chip: its short text; the belt tip is long)
+      if (full.length <= L.wc) T(full, C.text);   // (too long, FORK's "+4 charges." ran off: it scrolls. Greg, 2026-12-06)
+      else X({ h: 1, draw: (ctx, y) => ctx.put(0, y, FX.ticker(full, L.wc, t0, ctx.now, 6), C.text, 'ui') }); }
   } else { T('???', C.dim); T('not found yet.', C.mid); T(rc.kind === 'chip' ? 'see one to log it.' : 'own one to log it. or spell it.', C.dim); }
   X({ h: 3, draw: (ctx, y) => {
     const left = miss.split('');
