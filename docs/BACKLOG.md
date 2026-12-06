@@ -109,12 +109,9 @@ chips at the workbench and SELF DESTRUCT are built.)
   TRUST rework around debt (its boss mod could offer a bigger limit), and what cashing out in debt does (EXOTICS.md).
 
 ## Playtest notes (Greg's meat notes, 2026-12-06)
-(Built from them in v16.75: the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
+(Built from them in v16.75: YOUR DOOR going blank, the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
 the deck's sub-tabs, DIALUP's tour of THE DRUM and his "backdoor". CHANGELOG.md has them.)
 
-- **SNEAKERNET: the main exit's characters still hide when you try to leave.** Greg sees just a background-colored
-  cell. Not found in the code yet (YOUR DOOR draws dark on a green chip: sneakernet.js, the floor's cells). Needs the
-  moment it happens, or a screenshot.
 - **MIRRORLINE's tell is weak** (corps/mirror.js: the real node mirrors the last one). Swap it for something else.
 - **YOU on THE BOARD, with sub-tabs** (Greg: THE BOARD's buys are on the deck's ON sub-tab; a more general home?).
   Claude's mockup, for Greg: YOU gets CARD (today's), BONUSES (everything on for your runs: THE BOARD's posts, the

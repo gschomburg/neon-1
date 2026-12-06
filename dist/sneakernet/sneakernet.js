@@ -2145,9 +2145,13 @@ function drawFrame() {
       if (c === 'T' && pass('NPD') && f.stations.get(k0) && !f.stations.get(k0).used) col = C[TCOL.T]; }   // (REMOTE: a terminal you can still hack stays lit, out of sight too: Greg, 2026-11-24)
     else {
       const k = x + ',' + y;
+      // a chip tile (YOUR DOOR, a crate, a BOX: its glyph dark on its chip) keeps its chip under a view, tinted with it.
+      // The wash in its place left the glyph dark on dark: YOUR DOOR went as SECURITY came in by it (Greg, 2026-12-06).
+      const chip0 = 'xXE'.includes(c) && bg && bg[0] === '#' ? bg : null; let seen0 = null;
       if (litAt(f, x, y) && !f.litAll && c !== 'x') bg = rgba(C.money, 0.05);   // (lit: a faint warm wash)
-      if (patCells.has(k)) bg = S.uniform > 0 ? rgba(C.money, 0.08) : rgba(C.leg, 0.13);   // (a patrol's view: orange, fainter than a CAM's)
-      if (camCells.has(k) && c !== 'x') bg = rgba(f.friendly ? C.green : C.danger, 0.2);   // (FRIENDLY CAMS: their view, green)
+      if (patCells.has(k)) { bg = S.uniform > 0 ? rgba(C.money, 0.08) : rgba(C.leg, 0.13); seen0 = S.uniform > 0 ? C.money : C.leg; }   // (a patrol's view: orange, fainter than a CAM's)
+      if (camCells.has(k) && c !== 'x') { bg = rgba(f.friendly ? C.green : C.danger, 0.2); seen0 = f.friendly ? C.green : C.danger; }   // (FRIENDLY CAMS: their view, green)
+      if (chip0) bg = seen0 ? mixHex(chip0, seen0, 0.4) : chip0;
       if (armSet.has(k)) { ch = armBeam(f); col = f.friendlyBeams ? C.green : C.danger; }
       else if (wsSet.has(k)) { const w = wsSet.get(k), other = (f.wscans || []).some(o => o !== w && wscanBeam(f, o).some(([a, b]) => a + ',' + b === k)); ch = other ? '╋' : w.bx ? '━' : '┃'; col = f.friendlyBeams ? C.green : C.danger; }   // (two beams cross: ╋)   // (the wall SCANNER's beam)
       if (trail.has(k) && c === '.') { ch = '•'; col = C.rep; }
