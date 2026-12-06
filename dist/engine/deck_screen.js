@@ -47,7 +47,10 @@ let deckSilkCells = null;
 function deckLook() {   // the silkscreen's cells and the vias, worked out once
   if (deckSilkCells) return deckSilkCells;
   const ART = deckArt(), cover = (x, y) => DECK_SOCKETS.concat(DECK_PARTS).some(r => x >= r.x - 1 && x < r.x + r.w + 1 && y >= r.y && y < r.y + r.h);
-  const free = (x, y) => ART[y] && x >= 0 && x < DECK_ART_W && (ART[y][x] || ' ') === ' ' && !cover(x, y);
+  // (nothing from here in the G0D section: board v08's edge row and below, its art has gaps on purpose. Moves with the art)
+  // (and its teeth above it, the `vv v vv` between SU3 and HT3)
+  const god = DECK_PARTS.find(p => p.id === 'god'), inGod = (x, y) => !!god && (y > god.y || (y >= god.y - 3 && x >= god.x + 3 && x < god.x + 10));
+  const free = (x, y) => ART[y] && !inGod(x, y) && x >= 0 && x < DECK_ART_W && (ART[y][x] || ' ') === ' ' && !cover(x, y);
   const silk = DECK_SILK.filter(([x, y, t]) => [...t].every((_, i) => free(x + i, y) && free(x + i - 1, y) && free(x + i + 1, y)));
   const vias = [];
   for (let y = 0; y < ART.length; y++) for (let x = 0; x < DECK_ART_W; x++) {
@@ -431,11 +434,17 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     for (const [x, y] of lk.vias) bput(x, y, 'o', mixHex(C.dim, tc, 0.25)); }
   const fx = d.fx, fxAge = fx ? now - fx.t0 : 0, still = reduced(), en = deckEnergy(pw), lk = deckLook();
   const hh = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  // the hidden tech blobs: the livelier your deck, the more of them glow (dim), and now and then one twinkles
-  if (!under) for (const [x, y, ch, h] of lk.blobs) {
+  // the hidden tech blobs (Greg, 2026-12-06): not there at rest. Now and then one blinks on, fading up quick to its
+  // dim color or brighter, holds, and fades away. The livelier your deck, the more of them can, and the more often.
+  // (A chip going in still shows them all: the ripple, below. Reduced effects: none.)
+  if (!under && !still) for (const [x, y, ch, h] of lk.blobs) {
     if (!deckOpen(deckBand(y)) || h > en * 0.75) continue;
-    const tw = !still && hh(x * 13 + y, Math.floor(now / 350)) < 0.01 + 0.05 * en;
-    bput(x, y, ch, tw ? mixHex(tc, C.bright, 0.4) : mixHex(C.dim, tc, 0.15 + 0.3 * en), tw);
+    const per = 2600 + 3400 * hh(x, y * 7), cyc = Math.floor((now + per * hh(y, x * 5)) / per), age = (now + per * hh(y, x * 5)) % per;
+    if (hh(x * 13 + y, cyc) > 0.08 + 0.22 * en) continue;   // (this time round, it stays dark)
+    const life = 600 + 700 * hh(cyc, x + y), k = age < 110 ? age / 110 : age < life - 260 ? 1 : age < life ? (life - age) / 260 : 0;
+    if (k <= 0) continue;
+    const bright = hh(cyc * 3, x * y + 1) < 0.35, top = bright ? mixHex(tc, C.bright, 0.4) : mixHex(C.dim, tc, 0.15 + 0.3 * en);
+    bput(x, y, ch, mixHex(C.bg, top, k), bright && k === 1);
   }
   // SPORE CELL (a cell): the mold creeps over your board from the PSU, more with every run it powers (save.deck.spore;
   // the dev deck: some). G0D's mold, its colors and marks (engine/fx.js moldCol). Never over a socket.
