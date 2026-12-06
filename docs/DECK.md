@@ -782,6 +782,12 @@ there (engine/deck.js DECK_GOD_EMPTY, deckGodOpen; the dev deck shows it open). 
     \   |   /
      '-----'
   ```
+- **Greg's ideas (2026-12-06), not decided:**
+  - **It charges:** the socket isn't always lit with the x3 letters; you charge it before G0D.exe can run. How is
+    open: finding the letters (the DIVINE ones?) and crafting it; or a G0D chip that drops, that you slot to power it,
+    with limited uses: once it's spent you find another and cash out with it.
+  - **Always alive once unlocked:** effects coming off it all the time, like a chip's socketing burst but in DIVINE
+    red, reaching much farther across the board, and a little different from the chips' (their own shapes or motion).
 
 ### UPLINK (2 jacks, mk IV): things that play for you
 **Decided (Greg, 2026-12-06):** no G0D stuff here now (it went to the G0D socket). Its card is cryptic, like PORTS's.

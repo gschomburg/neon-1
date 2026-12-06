@@ -72,7 +72,8 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **The deck's training:** one POPS line on your first chip drop in a run.
 - **The deck's G0D socket** (Greg, 2026-12-06; docs/DECK.md "The G0D socket"): how you unlock it (engine/deck.js
   deckGodOpen is false on a real deck for now), and its label going from DIV to G0D once G0D.exe works. Open, it could
-  show G0D at x3 size across its middle (Greg's sketch is in DECK.md).
+  show G0D at x3 size across its middle (Greg's sketch is in DECK.md). Ideas there too: charging it (letters and a
+  craft, or a limited-use G0D chip you slot and cash out with), and red DIVINE effects coming off it once unlocked.
 - **What the UPLINK's jacks hold** now that G0D.exe moved out (its card is cryptic for now, like PORTS).
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
