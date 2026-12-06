@@ -130,5 +130,5 @@ function pipeGlyph(f, x, y) {
   const k = (u(x, y - 1) ? 1 : 0) | (u(x, y + 1) ? 2 : 0) | (u(x + 1, y) ? 4 : 0) | (u(x - 1, y) ? 8 : 0);
   return ['═', '║', '║', '║', '═', '╚', '╔', '╠', '═', '╝', '╗', '╣', '═', '╩', '╦', '╬'][k];
 }
-return { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM_DIRS, ARM_GLYPH, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL, drawFloorCard };
+return { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM_DIRS, ARM_GLYPH, armBeam, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL, drawFloorCard };
 };

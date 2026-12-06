@@ -109,10 +109,31 @@ chips at the workbench and SELF DESTRUCT are built.)
   TRUST rework around debt (its boss mod could offer a bigger limit), and what cashing out in debt does (EXOTICS.md).
 
 ## Playtest notes (Greg's meat notes, 2026-12-06)
-(Built from them in v16.75: YOU's EFFECTS and STATS, YOUR DOOR going blank, the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
+(Built from them in v16.75: the SCANNER beam that broke the frame, YOU's EFFECTS and STATS, YOUR DOOR going blank, the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
 the deck's sub-tabs, DIALUP's tour of THE DRUM and his "backdoor". CHANGELOG.md has them.)
 
 - **MIRRORLINE's tell is weak** (corps/mirror.js: the real node mirrors the last one). Swap it for something else.
+- **SNEAKERNET: names for a CUSTOM kit** (Greg). Not a name for every combo. Each augment has a name, and the kit takes
+  the name of the augment in the first slot. Some combos of augments and tools get a name of their own instead (any
+  order; the first that matches wins: two augments, then an augment and a tool, then two tools). The existing kits
+  keep theirs (GHOST, HACKER, BRUTE, RUNNER, SPOTTER). Claude's proposal, waiting on Greg (his names, plus 15 new):
+  - By augment: SHADOW SHINOBI, FADE WRAITH, TAGGED AHAB, LOADING INSPECTOR, GLITCH PUNK, SABOTEUR MECHANIC,
+    TURNCOAT MASK, LONG ARM LOCKJAW, SPRINTER RABBIT, SPAM JOHNNY. No augment and no combo: TEMP.
+  - Greg's, as combos: FIREMAN (SMOKE + DRILL), RAMMAN (DRILL + CHARGE), FLASH (SPRINTER + ADRENAL), DUTCH (SNARE +
+    CHARGE), PAINTER (HOLO + SMOKE).
+  - Both augments of a tree: PHANTOM (SHADOW + FADE), ORACLE (TAGGED + LOADING), GREMLIN (GLITCH + SABOTEUR), BULLDOG
+    (TURNCOAT + LONG ARM), BLUR (SPRINTER + SPAM).
+  - Two augments across trees: NOBODY (SHADOW + GLITCH), SLEEPER (TURNCOAT + SHADOW), MIRAGE (SPAM + FADE).
+  - An augment and a tool: MOLE (TURNCOAT + UNIFORM), GECKO (SPRINTER + GRAPPLE), BLACKOUT (SABOTEUR + EMP), NARC
+    (TAGGED + BUG).
+  - Two tools: COURIER (BOX + UNIFORM), DENTIST (MED KIT + DRILL), SHERPA (ROPE + GRAPPLE).
+  - Check when building: where the name shows (the LOADOUT's card, the run's header) and how long it can be.
+    INSPECTOR is the longest here (9).
+- **SNEAKERNET: CUSTOM's rows open a picker** (Greg). Tap an item and a list pops up, as well as the [<] [>]. The pick
+  shows its info in the kit screen's info area, with the picker still open. A double tap picks and closes it; a CLOSE
+  button too. Follow YOU's color picker (engine/menus.js drawColorPick). Look for one to reuse first.
+- **Rarity labels: LEGEND reads LEG?** (Greg: "maybe"). data/mods.js's label; check what lines up with it first.
+- **G0D.EXE: a phrase-guessing game** (Greg), like WHEEL OF FORTUNE or WORDLE. An idea for now.
 ## Big features: the next layer of the game
 
 The user, 2026-10-26: these are the features still to flesh out. REP and quests tie together: some quests are
