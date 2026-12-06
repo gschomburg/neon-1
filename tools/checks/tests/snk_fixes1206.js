@@ -18,4 +18,21 @@ module.exports = { name: 'snk_fixes1206', body: `
   check(f.t[S.y][S.x + 1] !== '#', 'the beam has room to show (' + f.t[S.y][S.x + 1] + ')');
   check(!errs.some(e => /frame error/.test(e)), 'the frame draws with a SCANNER beam in view' + (errs.length ? ' (' + errs[0].slice(0, 120) + ')' : ''));
   SNK.stop(); await sleep(300);
+
+  // GRAPPLE picks a cell (Greg, 2026-12-06): tap it and the cells it reaches light up; a tap on one zips you there, and
+  // stops there; a tap anywhere else puts it away. (MAP_Y 8: the board's first map row)
+  { snkOpen('GRAP1'); await sleep(300); __demo.pickLoadout(); await sleep(100);
+    const D = __demo, S = D.S, f = S.floors[S.fi], T = (x, y) => (f.t[y] || [])[x]; let spot = null;
+    for (let y = 1; y < f.t.length - 1 && !spot; y++) for (let x = 1; x < f.t[0].length - 6 && !spot; x++)
+      if ([0, 1, 2, 3, 4, 5].every(i => T(x + i, y) === '.') && !f.pats.some(p => p.y === y && p.x >= x && p.x <= x + 5)) spot = [x, y];
+    if (!spot) check(false, 'a run of floor to GRAPPLE along'); else {
+      S.x = spot[0]; S.y = spot[1]; S.gear = [{ key: 'grapple', n: 2 }];
+      D.useGear('grapple');
+      check(S.aim === 'GRAPPLE', 'GRAPPLE: aiming');
+      D.mapTap({ x: spot[0] + 3, y: spot[1] + 8 }); await sleep(900);
+      check(S.x === spot[0] + 3 && S.y === spot[1] && S.gear[0].n === 1 && !S.aim, 'a tap on a lit cell: zipped there and stopped (' + (S.x - spot[0]) + ')');
+      D.useGear('grapple');
+      const x0 = S.x, y0 = S.y; D.mapTap({ x: x0 + 1, y: y0 + 1 + 8 }); await sleep(200);   // (a slant: not one of its lines)
+      check(!S.aim && S.x === x0 && S.y === y0 && S.gear[0].n === 1, 'a tap off the lit cells: put away, nothing spent'); }
+    SNK.stop(); await sleep(300); }
 ` };

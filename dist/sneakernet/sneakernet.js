@@ -1787,7 +1787,7 @@ const GEAR_USE = {
   noise() { S.aim = S.aim === 'NOISE' ? null : 'NOISE'; say(S.aim ? 'NOISE: throw it which way?' : 'no NOISE.', S.aim ? C.accent : C.mid); return false; },
   // (batch I1) HOLO, GRAPPLE, DRILL: pick the way first, as NOISE (aimed spends it)
   holo() { S.aim = S.aim === 'HOLO' ? null : 'HOLO'; say(S.aim ? 'HOLO: throw it which way?' : 'no HOLO.', S.aim ? C.accent : C.mid); return false; },
-  grapple() { S.aim = S.aim === 'GRAPPLE' ? null : 'GRAPPLE'; say(S.aim ? 'GRAPPLE: which way?' + (canClimb(F()) ? ' or tap the chute ▴: up it.' : '') : 'no GRAPPLE.', S.aim ? C.accent : C.mid); return false; },
+  grapple() { S.aim = S.aim === 'GRAPPLE' ? null : 'GRAPPLE'; say(S.aim ? 'GRAPPLE: tap a lit cell.' + (canClimb(F()) ? ' or the chute ▴: up it.' : '') : 'no GRAPPLE.', S.aim ? C.accent : C.mid); return false; },
   drill() { S.aim = S.aim === 'DRILL' ? null : 'DRILL'; say(S.aim ? 'DRILL: which wall?' : 'no DRILL.', S.aim ? C.accent : C.mid); return false; },
   bug(f, it) { if ((f.bugs || []).some(b => b.x === S.x && b.y === S.y)) { say('there\'s a BUG here already.', C.mid); return false; } (f.bugs = f.bugs || []).push({ x: S.x, y: S.y }); say('BUG: stuck down. you see all round it, from now on.', C.accent); },
   snare(f, it) { f.snares = f.snares || new Map(); if (f.snares.has(S.x + ',' + S.y)) { say('a SNARE\'s here already.', C.mid); return false; } f.snares.set(S.x + ',' + S.y, { t: null }); say('SNARE: laid. the first one in springs it.', C.accent); },
@@ -1873,9 +1873,30 @@ function throwHolo(dx, dy) {
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= it.heard) { p.chase = 8; p.lx = x; p.ly = y; n++; }
   say('HOLO: a copy of you, talking loud. ' + (n ? n + ' come' + (n > 1 ? '' : 's') + ' to look.' : 'nobody near.'), C.rep); tick(); look(); draw();
 }
-function grapple(dx, dy) {
+// Where GRAPPLE can take you (Greg, 2026-12-06: tap it, the cells light up, tap one and you zip there): each of the 4
+// ways out, a cell at a time, as far as grapple() goes that way. { x, y, dx, dy, n } (n: cells to it). The same rule
+// as grapple()'s loop: change both together.
+function grappleCells(f) {
+  const it = SNK_ITEMS.grapple, out = [];
+  for (const [dx, dy] of D4) { let x = S.x, y = S.y;
+    for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy;
+      if (S.onRoof && at(f, nx, ny) === 'o' && lv(it, 'roof')) { out.push({ x: nx, y: ny, dx, dy, n: i + 1 }); break; }   // (LVL 2: THE EDGE)
+      if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny) || f.pats.some(p => !p.dead && p.x === nx && p.y === ny)) break;
+      x = nx; y = ny; out.push({ x, y, dx, dy, n: i + 1 }); } }
+  return out;
+}
+// a tap while GRAPPLE aims: a lit cell zips you there (the chute's end climbs it, LVL 2); anywhere else puts it away
+function grappleTap(c) {
+  const f = F(), mx = c.x, my = c.y - MAP_Y;
+  S.aim = null; S.info = null;
+  if (f.trash && mx === f.trash.x && my === f.trash.y && canClimb(f)) return grappleUp();
+  const t = grappleCells(f).find(g => g.x === mx && g.y === my);
+  if (t) return grapple(t.dx, t.dy, t.n);
+  say('GRAPPLE: put away.', C.mid); draw();
+}
+function grapple(dx, dy, max = Infinity) {   // (max: stop after that many cells, a tapped one: grappleTap)
   const f = F(), it = SNK_ITEMS.grapple; let x = S.x, y = S.y;
-  for (let i = 0; i < it.range; i++) { const nx = x + dx, ny = y + dy;
+  for (let i = 0; i < Math.min(it.range, max); i++) { const nx = x + dx, ny = y + dy;
     if (S.onRoof && at(f, nx, ny) === 'o' && lv(it, 'roof')) { if (!spend('grapple')) return draw(); S.x = nx; S.y = ny; return roofOut('off the edge on your GRAPPLE'); }   // (LVL 2: THE EDGE is a way out, your last one too)
     if (!T[at(f, nx, ny)].walk || opaque(f, nx, ny) || f.pats.some(p => !p.dead && p.x === nx && p.y === ny)) break; x = nx; y = ny; }
   if (x === S.x && y === S.y) { say('nothing to zip to that way.', C.mid); return draw(); }
@@ -2130,6 +2151,7 @@ function drawFrame() {
   for (const p of f.pats) if (!p.dead && !p.stun && !(p.ko > 0) && !(p.blind > 0) && !p.mimic && S.vis[p.y][p.x]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (S.vis[y][x] && inCone(f, p.x, p.y, Math.atan2(p.fy, p.fx), PAT_HALF, PAT_RANGE, x, y)) patCells.add(x + ',' + y);
   const trail = new Set(S.have ? f.trail.slice(0, f.trailIn == null ? f.trail.length : f.trailIn).map(([x, y]) => x + ',' + y) : []);
   const crateSlides = [];
+  const grapSet = S.aim === 'GRAPPLE' ? new Set(grappleCells(f).map(g => g.x + ',' + g.y)) : null;   // (where GRAPPLE can take you: lit)
   if (f.crateSlide) { const ms = GAME.FX.look('moves').crate; for (const [k, cs] of f.crateSlide) if (now - cs.t >= ms) f.crateSlide.delete(k); }   // (done ones go, seen or not: one left over kept the floor repainting)
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const c = at(f, x, y), vis = S.vis[y][x], seen = f.seen[y][x];
@@ -2156,6 +2178,7 @@ function drawFrame() {
       else if (wsSet.has(k)) { const w = wsSet.get(k), other = (f.wscans || []).some(o => o !== w && wscanBeam(f, o).some(([a, b]) => a + ',' + b === k)); ch = other ? '╋' : w.bx ? '━' : '┃'; col = f.friendlyBeams ? C.green : C.danger; }   // (two beams cross: ╋)   // (the wall SCANNER's beam)
       if (trail.has(k) && c === '.') { ch = '•'; col = C.rep; }
     }
+    if (grapSet && grapSet.has(k0)) { bg = rgba(C.accent, 0.3 + 0.15 * GAME.FX.breathe(now)); if (c === '.') col = C.accent; }   // (GRAPPLE: a cell you can zip to)
     // USED AND UNUSED, one look for every station (Greg, 2026-12-04; data/fx.js stations): unused, its own color,
     // breathing a little; used, it fades to dim (usedT: when it was first drawn used)
     { const sto = T[c].station && f.stations && f.stations.get(k0), M = GAME.FX.look('stations');
@@ -2614,7 +2637,7 @@ function mapTap(c, g0) {
   const mx = c.x, my = c.y - MAP_Y, f = F();
   if (!inb(mx, my)) return;
   S.armed = null;
-  if (S.aim === 'GRAPPLE' && f.trash && mx === f.trash.x && my === f.trash.y && canClimb(f)) { S.aim = null; S.info = null; return grappleUp(); }   // (GRAPPLE LVL 2: tap the chute's end)
+  if (S.aim === 'GRAPPLE') return grappleTap(c);   // (GRAPPLE aiming: a lit cell, the chute's end at LVL 2, or put away. onDown sends it here first)
   if (S.ring) { const o = phoneRooms(f).find(o => o.set.has(mx + ',' + my)); if (o) return ringRoom(f, o); }   // (PHONE RING: a tap anywhere in a room with a #)
   const now = performance.now(), dbl = !!lastTap && now - lastTap.t < DOUBLE_TAP_MS && lastTap.x === mx && lastTap.y === my, me = mx === S.x && my === S.y;
   lastTap = dbl ? null : { x: mx, y: my, t: now };   // (a third tap starts again)
@@ -2655,6 +2678,7 @@ const onDown = ev => { if (!mine()) return;
   if (helpOpen) return toggleHelp();
   if (S.popup) return;   // (a tap off its buttons: nothing)
   if (S.over || G) return;
+  if (S.aim === 'GRAPPLE') return grappleTap(c);   // (GRAPPLE aiming: a tap picks a lit cell, or puts it away; no stick)
   // (IN, not cv: hosted, cv is SNEAKERNET's own hidden canvas, and a capture there sent a mouse's release away from us:
   // the stick stayed up and kept steering. Greg, 2026-12-02)
   try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }

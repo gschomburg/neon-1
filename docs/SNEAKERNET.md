@@ -236,6 +236,9 @@ augment, row 3 a skill. Prices by row (`TIER_COST`): root 10, row 1 15, augment 
   name shows (`itemName`: a +, or `x2 LV2` in the tray). Some LVL 2s are new actions: BOX (PICK UP BOX), ROPE (CLIMB
   ROPE), CHARGE (LAY A MINE), GRAPPLE and ROPE (off THE ROOF's edge; GRAPPLE up the chute).
 - **Decided (Greg, 2026-11-28):** DRILL isn't LOUD; at LVL 2 it's heard within 4, not 8.
+- **GRAPPLE picks a cell** (Greg, 2026-12-06). Tap GRAPPLE and the cells it can reach light up (each of the 4 ways, as
+  far as it's clear, up to 6). Tap one and you zip there and stop. A tap anywhere else puts it away, nothing spent; no
+  stick while it aims. The keys still aim it a way, full length. (sneakernet.js grappleCells, grappleTap.)
 - **CHARGE** is in no kit (Greg, 2026-11-24: no blowing things up till objects break properly). CUSTOM can take it
   once TOUGH's row 1 is bought.
 
