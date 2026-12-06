@@ -5,7 +5,7 @@
 // TRAINING tab). Started from the title ([ TRAINING ], until you've done it once) and from HOW TO PLAY.
 'use strict';
 // (POPS's popups themselves, their drawing and hints: engine/callouts.js)
-NEON_FILES.push(['engine/tutorial.js', 'v16.74']);
+NEON_FILES.push(['engine/tutorial.js', 'v16.75']);
 
 const TUT = {
   palette: 'c_safeharbor',   // navy + teal: clearly not a normal run
@@ -417,8 +417,9 @@ async function benchTutScript(T) {
 // ---------------- the DECK's SNEAKERNET jack (Greg's meat notes, 2026-12-02) ----------------
 // DIALUP shows you the SNEAKERNET slot on your own deck, the first time you open it with SNEAKERNET unlocked (his call
 // offers it: engine/deck.js openDeck). It points, and has you tap the slot; nothing on the deck changes. Where it is,
-// what SKILL TREE opens, skills (passive, all of them in every sneak), augments (one in a kit, two in CUSTOM), the
-// TERMINAL's commands, how tools unlock. The words: data/tutorial.js, the s_ lines. In his colors, as SNEAKERNET's
+// then SKILL TREE: THE DRUM opens and he shows you round it (sneakernet.js DRUM_TOUR: turn it, each tree's theme,
+// skills, augments, the TERMINAL's commands, TOOLS and how they unlock); BACK, and he signs off here (Greg,
+// 2026-12-06). The words: data/tutorial.js, the s_ lines. In his colors, as SNEAKERNET's
 // training (sneakernet.js DIALUP_CALLOUT).
 const SNK_DECK_POP = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };
 // from: 'deck' (his call, on your open deck) or 'help' (HOW TO PLAY > TRAINING, Greg 2026-12-04: it opens your deck
@@ -453,11 +454,11 @@ async function snkDeckTutScript(T) {
   await say('s_hello', D());
   await ask('s_slot', { btn: ['dkp_snk'] }, () => calm() && DECK.sel.kind === 'part' && DECK.sel.id === 'snk', D({ target: { btn: 'dkp_snk', pulse: true }, miniTarget: { btn: 'dkp_snk', pulse: true } }));
   await wait(400);
-  await say('s_tree', D({ target: { btn: 'dksnk', pulse: true } }));
-  await say('s_skills', D());
-  await say('s_augs', D());
-  await say('s_term', D());
-  await say('s_tools', D());
+  // into the tree (Greg, 2026-12-06: show it, don't tell it): SKILL TREE opens THE DRUM, and he carries on in there
+  // (sneakernet.js DRUM_TOUR: turn it, the themes, skills, augments, TOOLS); its BACK brings you here for his goodbye
+  await ask('s_tree', { btn: ['dksnk'] }, () => !!st.snk, D({ target: { btn: 'dksnk', pulse: true }, miniTarget: { btn: 'dksnk', pulse: true } }));
+  await until(() => !st.snk && calm());
+  await wait(400);
   await say('s_bye', D());
   save.deck.snkTrained = 1; persist();
   T.done = true;
@@ -470,8 +471,8 @@ async function snkDeckTutScript(T) {
 // time (POPS offers it: engine/deck.js openDeck) and from HOW TO PLAY > TRAINING. After it: a feat (DECKHAND), and from
 // your deck, ROOT's quest card. The words are in data/tutorial.js (the d_ lines).
 const DTUT = {
-  chips: { SC1: 1, FA1: 1, TF1: 1, SP3: 1 },   // the STOCK CELL to slot, FIRST AID waiting for power, TRUST FUND for you to slot
-  slots: { BT1: 'FA1', SPL: 'SP3' },
+  chips: { SC1: 1, FA1: 1, TF1: 1, ST0: 1 },   // the STOCK CELL to slot, FIRST AID waiting for power, TRUST FUND for you to slot
+  slots: { BT1: 'FA1', SPL: 'ST0' },
   yours: 'TF1', into: 'BT2',
 };
 const deckTutOn = () => !!(st.tut && st.tut.deck);
@@ -480,7 +481,7 @@ function startDeckTraining(from = 'help') {
   if (st.tut || st.transitioning) return;   // (swapTo would drop it and the training would never end: audit 2026-11-23)
   const T = st.tut = { deck: true, from, pop: null, allow: null, spots: {}, started: true };
   const go = () => {
-    DECK = Object.assign(deckView(), { real: false, train: true, rep: 0, mk: 2, fuse: false, blown: false, spoils: 0, glyph: null, favB: 'loot', crew: new Set(),
+    DECK = Object.assign(deckView(), { real: false, train: true, rep: 0, mk: 2, fuse: false, blown: false, glyph: null, favB: 'loot', crew: new Set(),
       chips: Object.assign({}, DTUT.chips), slots: Object.assign({}, DTUT.slots), order: Object.keys(DTUT.slots), sw: new Set(), nemesis: null, archive: null, overclock: false, seenMk: 2 });
     DECK.sel = { kind: 'socket', id: 'BT1' };
     openPanel('THE DECK', deckLines, null, { full: true });

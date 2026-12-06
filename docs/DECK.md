@@ -114,7 +114,7 @@ Everything here is Claude's unless it says Greg. The socket count gets tuned onc
 - **A power warning:** (Claude's take) the PWR count in the header turns red with the number off, the `]8[` readout
   blinks `!`, the bottom row says which chips have none, and leaving the deck with a chip off asks once.
 - **Chip faces use both rows:** letters and symbols, e.g. DEADMAN is `DED` over `MAN`. The 3-letter code stays in
-  the data. (Claude: a chip with a setting can show it, like SPOILS' `RWD` / `HP+` / `$$$`.)
+  the data. (No chip has a setting now: Greg, 2026-12-06, SPOILS.)
 
 ## The words (Greg, 2026-11-29)
 **Decided (Greg, 2026-11-29):** a **socket** takes a chip. A **jack** is where something plugs in that isn't a chip:
@@ -156,9 +156,9 @@ Claude's ladder, so the 1UP always has somewhere to go:
 - **Where you'd see it in a run:** a boss that breaches your deck (below, PSU).
 
 **First pass, to playtest (Greg, 2026-11-15: "solid enough for a first pass").**
-- **What needs power** (board v06): mk II has 10 chip sockets (SPOILS is a 0-power switch, so 9 that cost), mk III
+- **What needs power** (board v06): mk II has 10 chip sockets (STITCH, in SPOILS, costs 0, so 9 that cost), mk III
   has 3 (OVERVOLT; the GLYPH is free), mk IV has 5 (SUDO, BOSS; the HEAT sockets are free).
-- **Costs:** 0 for switches, handicaps and looks (SPOILS, HEAT, PET, the cells). 1 for most chips (commons, small
+- **Costs:** 0 for switches, handicaps and looks (STITCH, HEAT, PET, the cells). 1 for most chips (commons, small
   tools: ls, EJECT, DEADMAN). 2 for strong ones (market, undo, GAMBLE, GREED). 3 for run-changers (1UP, mode.god,
   ssh, the BOSS chips).
 - **The cell powers mk II and mk III**, one cell per stage of the ladder: STOCK 6 (comes with the deck: half the top
@@ -537,7 +537,13 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
     bleeds, it leads"). (Greg likes it.)
 
 ### SPOILS (1): what corp bosses give
-- **The switch** (Greg): REWARDS / HEAL / CASH. Skip a corp boss's rewards for a heal or for money.
+- **Decided (Greg, 2026-12-06): no switches on a chip.** The SPOILS switch (REWARDS / HEAL / CASH, a setting on the
+  chip) was confusing: you looked for the choice on the rewards screen. Each choice is its own chip now:
+  - **STITCH** (common, comes with the deck, in place of the switch): skip a corp boss's rewards and you heal 1 INT,
+    not +20cr.
+  - **HAZARD PAY** (common): the skip pays 40cr, not 20cr.
+  - **LOOT TABLE** (epic): the rewards get two more picks, HEAL (2 INT) and CASH (60cr). You choose on the rewards screen.
+  - Dropped: the switch, because a setting on a chip is a hidden extra choice.
 - **GEAR:** skip the mods, take a gear. And one that skips them for loot (Greg).
 - More:
   - Dropped: CHIP HUNT, because there's no chip per corp now. Instead (Greg): chips show up in boss rewards more, or
@@ -833,7 +839,7 @@ Greg: sockets that open earlier should sit higher on the board.
   (Claude: it fits. One snag: "the board" means the REP screen and also this doc's circuit art; say "your deck" for
   the whole thing.)
 - **The first chip set** (Greg, 2026-11-16): chips for most of the groups, from things the game already has: 22 chips
-  (BOOT TRUST FUND, LOADOUT, BEAST MASTER, FRESH INSTALL; BIOS QUIET; CRASH DEADMAN, BLACK BOX; SPOILS the switch; PSU
+  (BOOT TRUST FUND, LOADOUT, BEAST MASTER, FRESH INSTALL; BIOS QUIET; CRASH DEADMAN, BLACK BOX; SPOILS STITCH; PSU
   the 4 cells; OVERVOLT GREED, LUCK, FAME, SPIKE; SHELL whoami, ps; SUDO flatline; BOSS OMNI'S EYE; HEAT HARDCORE, TAXED).
 - **How it runs** (Greg, 2026-11-16):
   - **The deck:** save.deck, the DECK mk III and THE FUSE posts; the CPU's switches turn posts off for runs
@@ -865,7 +871,7 @@ engine/deck.js)" where it lives. tools/checks/tests/chips.js checks them.
 - **CRASH:** CHECKPOINT (once a run, back with nothing but full INT), EJECT (THE SHELL's `eject`: cash out from the
   map, once a run; not marked hacked), INSURANCE (half your credits, next run), DEAD DROP (your gear, in next run's first
   DATA CACHE), OBITUARY (die past layer 30: all your REP).
-- **SPOILS** (in place of the switch): GEAR (3 gear, not mods), OFFERING (no rewards, +6 REP), PROTECTION (no rewards,
+- **SPOILS** (in place of STITCH): HAZARD PAY, LOOT TABLE, GEAR (3 gear, not mods), OFFERING (no rewards, +6 REP), PROTECTION (no rewards,
   2 FWALLs).
 - **PSU:** BROWNOUT (12; one chip off each run, from the seed, and a line says which), POTATO (4; the 1s are free),
   WIND-UP (2, +2 a sector of your last cash-out, 14 at most).

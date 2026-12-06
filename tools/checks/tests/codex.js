@@ -5,7 +5,7 @@ module.exports = { name: 'codex', body: `
   save.deck = save.deck || deckFreshSave();
   const chips0 = JSON.stringify(save.deck.chips);
   const subs = () => cxTabs().flatMap(t => t[2]);
-  save.deck.chips = { SC1: 1, SP3: 1 };
+  save.deck.chips = { SC1: 1, ST0: 1 };
   check(!subs().includes('chips'), "only the deck's own chips: no CHIPS tab");
   save.deck.chips.CD2 = 1;
   check(subs().join(' ') === 'items mods chips corps glyphs sectors crew rivals', 'a chip of your own: CHIPS under TECH: ' + subs().join(' '));

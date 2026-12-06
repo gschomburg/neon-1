@@ -5,7 +5,7 @@
 // game's, or the editor's copy of it).
 // Loads after sneakernet/gen.js, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/look.js', 'v16.74']);
+NEON_FILES.push(['sneakernet/look.js', 'v16.75']);
 var SNK = window.SNK = window.SNK || {};
 
 // SNEAKERNET's colors from one of the game's palettes (data/palettes.js: p) and its rarity chips (chips): what

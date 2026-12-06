@@ -17,21 +17,40 @@ module.exports = { name: 'snk_decktut', body: `
   shot('call');
   callKey('enter'); await sleep(1500);
   check(st.tut && st.tut.snkDeck && st.tut.pop && st.tut.pop.id === 's_hello' && st.tut.pop.name === 'DIALUP' && st.tut.pop.face === 'dialup', 'SHOW ME: his first line, his face and name');
-  const ids = [];
-  for (let i = 0; i < 40 && st.tut; i++) {
-    const p = st.tut.pop;
-    if (p && ids[ids.length - 1] !== p.id) { ids.push(p.id); await sleep(700); shot(p.id); }
-    if (p && p.mini) {
-      check(!tutAllows('btn', 'dksnk') && tutAllows('btn', 'dkp_snk'), 'tap SNEAKERNET: only the slot answers');
-      deckTapPart('snk'); await sleep(500);
-      continue;
+  const ids = [], kd = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  // the tour, the deck's half and THE DRUM's (Greg, 2026-12-06: into the tree, turn it, TOOLS, BACK: sneakernet.js DRUM_TOUR)
+  const tour = async () => {
+    for (let i = 0; i < 80 && st.tut; i++) {
+      if (st.snk) {   // in THE DRUM: his lines (any key: on) and his tasks, done as you would
+        const dt = SNK.drumTour(), D = __demo.scr;
+        if (dt && ids[ids.length - 1] !== dt.step) { ids.push(dt.step); await sleep(700); shot(dt.step); }
+        if (!dt) { await sleep(300); continue; }
+        if (dt.line) { kd('Enter'); await sleep(60); kd('Enter'); }
+        else if (dt.step === 's_turn') D.goTo(D.tree + 1);
+        else if (dt.step === 's_totools') D.setTab('tools');
+        else if (dt.step === 's_back') { const h = D.hits.find(h => h.x === 0 && h.y === 0); if (h) h.fn(); }
+        await sleep(500); continue;
+      }
+      const p = st.tut.pop;
+      if (p && ids[ids.length - 1] !== p.id) { ids.push(p.id); await sleep(700); shot(p.id); }
+      if (p && p.mini && p.id === 's_slot') {
+        check(!tutAllows('btn', 'dksnk') && tutAllows('btn', 'dkp_snk'), 'tap SNEAKERNET: only the slot answers');
+        deckTapPart('snk'); await sleep(500); continue;
+      }
+      if (p && p.mini && p.id === 's_tree') {
+        check(tutAllows('btn', 'dksnk') && !tutAllows('btn', 'dkp_snk'), 'tap SKILL TREE: only its button answers');
+        snkTree(); await sleep(500); continue;
+      }
+      if (p && p.ok) { tutDismiss(); await sleep(60); tutDismiss(); }
+      await sleep(500);
     }
-    if (p && p.ok) { tutDismiss(); await sleep(60); tutDismiss(); }
-    await sleep(500);
-  }
-  check(ids.join() === 's_hello,s_slot,s_tree,s_skills,s_augs,s_term,s_tools,s_bye', 'his lines in order (' + ids.join() + ')');
-  check(!st.tut && save.deck.snkTrained === 1 && st.mode === 'panel' && DECK && DECK.real, 'done: back on your deck');
+  };
+  await tour();
+  check(ids.join() === 's_hello,s_slot,s_tree,s_drum,s_turn,s_themes,s_skills,s_augs,s_term,s_totools,s_tools,s_back,s_bye', 'his lines in order, the deck and THE DRUM (' + ids.join() + ')');
+  check(!st.tut && !st.snk && save.deck.snkTrained === 1 && st.mode === 'panel' && DECK && DECK.real, 'done: back on your deck');
   check(DECK.sel.kind === 'part' && DECK.sel.id === 'snk', 'the slot still picked');
+  // THE DRUM opened on its own (not the tour): no DIALUP
+  snkTree(); await sleep(300); check(st.snk && !SNK.drumTour(), 'THE DRUM by itself: no tour'); SNK.stop(); await sleep(300);
   showTitle(); await sleep(300); CALL_QUEUE.length = 0;
   openDeck(); await sleep(1200);
   check(!st.callBox || st.callBox.who !== 'dialup', 'seen once: no call the next time');
@@ -50,12 +69,7 @@ module.exports = { name: 'snk_decktut', body: `
   shot('helpbox');
   startSnkDeckTraining('help'); await sleep(1500);
   check(st.mode === 'panel' && DECK && DECK.real && st.tut && st.tut.snkDeck && !st.callBox, 'the box: your deck, his tour, no call on top');
-  for (let i = 0; i < 40 && st.tut; i++) {
-    const p = st.tut.pop;
-    if (p && p.mini) { deckTapPart('snk'); await sleep(500); continue; }
-    if (p && p.ok) { tutDismiss(); await sleep(60); tutDismiss(); }
-    await sleep(500);
-  }
+  ids.length = 0; await tour();
   await sleep(1200);
   for (let i = 0; i < 30; i++) st.scroll(1); await sleep(200);
   check(!st.tut && !DECK && !!hit('snkdecktut'), 'done: back on the TRAINING page');

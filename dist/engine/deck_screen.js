@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.74']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.75']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -313,7 +313,7 @@ const deckSep = (x, w) => ({ h: 1, draw: (g, ctx, y) => g.put(x + 1, y, rule(w -
 // a chip's face: 3 x 2 (5 x 2 for BOSS), both rows art, on its rarity chip (grey with no power)
 function deckFace(g, x, y, key, off) {
   const c = DECK_CHIPS[key], ch = off ? DECK_OFF : chipOf(c[2]), w = c[1] === 'boss' ? 5 : 3;
-  const bot = key === 'SP3' ? DECK_SPOILS[DECK.spoils][1] : c[5][1];
+  const bot = c[5][1];
   g.bg(x, y, w, 2, ch.bg, 1); g.put(x, y, c[5][0], ch.fg, true); g.put(x, y + 1, bot, ch.fg, true);
   if (deckIsRipped(key) && !off) for (let r = 0; r < 2; r++) deckRipGlow((cx, cy, col, a) => g.bg(cx, cy, 1, 1, col, a), x, y + r, w, performance.now() - r * 150);   // RIPPED: magenta runs through it
 }
@@ -385,7 +385,7 @@ function deckHeader(ctx, y) {
   // the sub-tabs: SLOTS, CHIPS and ON, in a strip (the same look as engine/textboard.js drawSubTabs), the power on the right
   g.bg(0, y + 3, W, 1, C.dim, 0.35);
   const tab = (v, label, id, x) => { const s = ` ${label} `, on = d.view === v; if (on) g.bg(x, y + 3, s.length, 1, C.accent, 1);
-    deckBtn(ctx, g, x, y + 3, s, on ? C.bg : C.bright, id, () => { if (d.view === v) return; d.view = v; d.pick = null; d.cpu = null; d.carry = null; Sound.tick(); }); return x + s.length + 1; };
+    deckBtn(ctx, g, x, y + 3, s, on ? C.bg : C.bright, id, () => { if (d.view === v) return; d.view = v; d.pick = null; d.cpu = null; d.carry = null; deckSelect(deckTabSel(v)); Sound.tick(); }); return x + s.length + 1; };
   const x2 = tab('board', 'SLOTS', 'dktb', 1); const x3a = tab('chips', `CHIPS ${deckOwned().length}`, 'dktc', x2), x3 = tab('on', 'ON', 'dkto', x3a);   // (ON: everything doing something, deckActiveList)
   let pwt = `PWR ${pw.used}/${pw.budget}` + (pw.fuse ? ` F${pw.fuse.used}/${pw.fuse.budget}` : '') + (pw.off.length ? ` !${pw.off.length}` : '');
   if (W - pwt.length < x3) pwt = `PWR ${pw.used}/${pw.budget}`;   // (tight: the fuse and the count give way to the tabs)
@@ -635,6 +635,15 @@ function deckTapPart(id) {
 }
 function deckCpuOpen() { DECK.pick = null; DECK.cpu = { t0: performance.now() }; deckSelect({ kind: 'part', id: 'cpu' }); Sound.ui(); }
 
+// A sub-tab's first pick, so the info box under it is about that tab (Greg, 2026-12-06: it kept the last tab's socket).
+// SLOTS: the CPU; CHIPS: the first chip in the list (deckChipList's order: by group); ON: the first chip running.
+function deckTabSel(v) {
+  const d = DECK, pw = deckPower();
+  const first = ks => ks.length ? { kind: 'chip', key: ks[0] } : { kind: 'part', id: 'cpu' };
+  if (v === 'chips') return first(Object.keys(DECK_GROUPS).flatMap(gk => deckOwned().filter(k => DECK_CHIPS[k][1] === gk)));
+  if (v === 'on') return first(Object.entries(d.slots).filter(([s, k]) => DECK_CHIPS[k] && (pw.on.has(s) || DECK_CHIPS[k][1] === 'psu')).map(([, k]) => k));
+  return { kind: 'part', id: 'cpu' };
+}
 // the CHIPS tab: every chip you own, grouped (a chip is 2 rows, a dashed row between)
 function deckChipList(ctx, y0, sa) {
   const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [];
@@ -683,7 +692,7 @@ function deckActiveList(ctx, y0, sa) {
   if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], C.bright, k, n++)); }
   if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++)); }
   const crew = deckOpen(3) ? deckJacked() : [];
-  if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : ''), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++)); }
+  if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : '') + ' · PWR ' + deckCrewLv(c), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++)); }
   const posts = d.real && typeof LEGACY !== 'undefined' ? LEGACY.filter(u => postLv(u.key) > 0 && !u.chip) : [];
   if (posts.length) { head('THE BOARD', C.rep); posts.forEach(u => { const sw = legacyLv(u.key) > 0 && !postOn(u.key); line(u.name + (sw ? ' (off)' : ''), u.levels ? u.levels[Math.min(postLv(u.key), u.levels.length) - 1] : u.desc, sw ? C.mid : C.bright, null, n++); }); }
   if (!items.length) items.push({ h: 2, draw: (g, ctx, y) => { g.put(2, y, 'nothing on yet.', C.mid); g.put(2, y + 1, 'slot a chip, or buy posts on THE BOARD.', C.dim); } });
@@ -1048,7 +1057,7 @@ function deckCard(ctx, y0) {
     g.put(x + meta.length, y, c[1] === 'psu' ? `power ${deckCellPower(key)}` : `PWR ${c[3]}`, off ? C.danger : C.mid);
     if (off && Math.floor(now / 500) % 2) g.put(W - 9, y, 'NO POWER', C.danger, true);
     g.bg(x, y + 1, c[0].length + 2, 1, ch.bg, 1); g.put(x + 1, y + 1, c[0], ch.fg, true);
-    tick(x + 1, key === 'SP3' ? 'bosses: ' + DECK_SPOILS[d.spoils][2] : deckBoxKind(key) ? deckBoxLine(deckBoxKind(key)) : sid && deckShellPending(deckSock(sid)) ? 'no shell yet: get ROOT on your crew (THE BOARD > QUESTS).' : c[6]);
+    tick(x + 1, deckBoxKind(key) ? deckBoxLine(deckBoxKind(key)) : sid && deckShellPending(deckSock(sid)) ? 'no shell yet: get ROOT on your crew (THE BOARD > QUESTS).' : c[6]);
     return x;
   };
   if (sel.kind === 'chip') {
@@ -1074,7 +1083,7 @@ function deckCard(ctx, y0) {
       else btns(s.mk === 3 && d.mk < 3 ? [[deckRepText('mk III', 'deck3'), deckRepCol('deck3'), 'dkmk3', deckUpgrade3]] : s.mk === 4 ? [[d.blown ? '[ REPLACE FUSE ]' : '[ SEE THE FUSE ]', C.rep, 'dkfuse', () => deckTapPart('fuse')]] : [], s.w + 3);
     } else if (key) {
       frame(s); chipRows(key, s.id);
-      btns([['[ CHANGE ]', C.accent, 'dkchg', () => deckPick(s.id)], ...(key === 'SP3' ? [[`[ ${DECK_SPOILS[d.spoils][0]} > ]`, C.money, 'dkspl', () => { d.spoils = (d.spoils + 1) % 3; Sound.tick(); }]] : []),
+      btns([['[ CHANGE ]', C.accent, 'dkchg', () => deckPick(s.id)],
         ...deckBoxBtn(key)], s.w + 3);
     } else {
       frame(s);
@@ -1116,13 +1125,13 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
     head('PORTS', FX.swapLines(['no peripherals found...', 'searching...'], L.wc - 2, d.selT, ctx.now, 1800).text, C.mid);
   } else if (id === 'crew') {
     const open = deckOpen(3), inn = open ? deckJacked() : [];
-    head('CREW JACKS' + (open ? '' : ' · LOCKED'), open ? inn.length + '/' + deckJackMax() + ' plugged in · their boons, every run' : 'opens with mk III', open ? C.text : C.mid);
-    tick(1, !open ? 'mk III has the jacks.' : inn.length ? inn.map(c => HACKERS[c].name + ': ' + DECK_JACKS[c][deckCrewLv(c) - 1] + (pw.crewOff.includes(c) ? ' (NO POWER)' : '') + '.').join('   ')
+    head('CREW JACKS' + (open ? '' : ' · LOCKED'), open ? inn.length + '/' + deckJackMax() + ' plugged in · PWR ' + inn.reduce((a, c) => a + deckCrewLv(c), 0) + ' · their boons' : 'opens with mk III', open ? C.text : C.mid);
+    tick(1, !open ? 'mk III has the jacks.' : inn.length ? inn.map(c => HACKERS[c].name + ' (PWR ' + deckCrewLv(c) + '): ' + DECK_JACKS[c][deckCrewLv(c) - 1] + (pw.crewOff.includes(c) ? ' (NO POWER)' : '') + '.').join('   ')
       : deckCrewPool().length ? 'nobody plugged in. OPEN to plug in your crew.' : 'no crew yet: call crew in on your runs. after 5 calls one can join (THE BOARD > REP).');
     if (open) btns([['[ OPEN ]', C.accent, 'dkcrewo', deckCrewOpen]]);
   } else if (id === 'snk') {   // SNEAKERNET (the merge, step 5): its SKILL TREE, bought with REP (engine/snk_host.js snkTree)
     const on = !!save.snkOpen;
-    head('SNEAKERNET' + (on ? '' : ' · LOCKED'), on ? `skill tree · ${snkOwned()}/${snkNodeCount()} · ${save.rep || 0} REP` : 'an old jack. 2400 baud.', on ? C.text : C.mid);
+    head('SNEAKERNET' + (on ? '' : ' · LOCKED'), on ? `skill tree · ${snkOwned()}/${snkNodeCount()} · ${save.rep || 0} REP` : 'an old module. 2400 baud.', on ? C.text : C.mid);
     tick(1, on ? 'your skills, bought with REP: on in every sneak. augments and tools go in the kit you pick as you go in.' : 'something old plugs in here. DIALUP would know.');
     if (on) btns([['[ SKILL TREE ]', C.accent, 'dksnk', snkTree]]);
   } else if (id === 'uplink') {

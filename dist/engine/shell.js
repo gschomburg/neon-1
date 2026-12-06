@@ -4,7 +4,7 @@
 // It's plain HTML over the canvas (a black field, white text, its own colours: the palettes don't touch it), so a
 // phone's keyboard, autocorrect and the browser's own text box all just work.
 'use strict';
-NEON_FILES.push(['engine/shell.js', 'v16.74']);
+NEON_FILES.push(['engine/shell.js', 'v16.75']);
 
 // ---------- helpers the commands share ----------
 // The editor's TESTING tab calls these too (engine/editor.js TEST), so the two can't drift. The ones that end a run
@@ -388,7 +388,7 @@ const SHELL_CMDS = shellGroups([
   ...DECK_SHELL_CMDS,
   // testing the deck (engine/deck.js DECK_TEST: the editor's TESTING tab does the same)
   { name: 'give.chip', args: [{ name: 'chip', of: 'chips' }], help: 'a chip on your belt (cash out to keep it)', run: a => { const s = DECK_TEST.belt(a[0]); Sound.buy(); return s; } },
-  { name: 'deck.chips', args: [{ name: 'all|reset|none', of: fixed(['all', 'every chip'], ['reset', 'the STOCK CELL and SPOILS'], ['none', 'no deck: POPS calls again']) }], help: 'your deck: every chip, the starting two, or no deck', safe: true,
+  { name: 'deck.chips', args: [{ name: 'all|reset|none', of: fixed(['all', 'every chip'], ['reset', 'the STOCK CELL and STITCH'], ['none', 'no deck: POPS calls again']) }], help: 'your deck: every chip, the starting two, or no deck', safe: true,
     run: a => a[0] === 'all' ? DECK_TEST.all() : a[0] === 'reset' ? DECK_TEST.reset() : DECK_TEST.remove() },
   { name: 'deck.add', args: [{ name: 'chip', of: 'chips' }], help: 'a chip straight into your deck', safe: true, run: a => DECK_TEST.add(a[0]) },
   { name: 'deck.mk', args: [{ name: '2|3|4', of: fixed(['2', 'mk II'], ['3', 'mk III'], ['4', 'mk IV: the FUSE']) }], help: "your deck's mk (THE BOARD's posts)", safe: true, run: a => DECK_TEST.mk(a[0]) },

@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.74']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.75']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -99,7 +99,10 @@ function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floor
 addEventListener('load', () => { const q = new URLSearchParams(location.search).get('snk'); if (q) setTimeout(() => snkOpen(q === '1' ? undefined : q), 600); });
 // THE DECK's SNEAKERNET jack (engine/deck_screen.js): THE DRUM, its skill tree (sneakernet/drum.js), over the deck as
 // SNEAKERNET's own screen (st.snk: the game draws nothing and takes no keys); its BACK closes it, back to the deck.
-function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!SNK.booted) SNK.boot(snkHost()); Sound.ui(); st.snk = true; snkDone = null; SNK.openDrum(); }
+// From the deck's SNEAKERNET tour (engine/tutorial.js snkDeckTutScript), DIALUP's tour of THE DRUM comes with it: its
+// words are data/tutorial.js's s_ lines (tutLine), lent so SNEAKERNET reads none of the game's globals.
+function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!SNK.booted) SNK.boot(snkHost()); Sound.ui(); st.snk = true; snkDone = null;
+  SNK.openDrum(st.tut && st.tut.snkDeck ? { train: { line: id => { const l = tutLine(id); return { text: l.text || '', act: l.act || '' }; } } } : {}); }
 // what THE DECK's slot shows: skills owned (save.snk), of all the tree's
 const snkOwned = () => ((save.snk && save.snk.owned) || []).length;
 const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.TREES ? SNK.TREES.length * 8 : 40;   // (a tree: a root, 2 branches of 3, a capstone)

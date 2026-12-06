@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.74']);
+NEON_FILES.push(['engine/save.js', 'v16.75']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -10,12 +10,23 @@ const freshSave = () => ({
   corpStats: {},          // per corp: { breached, lost }
   rep: 0, repTotal: 0, legacy: {}, cashouts: 0, bestSector: 0,   // legacy (THE BOARD)
 });
+// SPOILS (SP3, a switch) became STITCH (ST0) (Greg, 2026-12-06; data/chips.js): the deck keeps it where it was.
+// (tools/checks/tests/deck.js checks it)
+function saveFixDeck(dk) {
+  if (!dk) return;
+  if (dk.chips && dk.chips.SP3 != null) {
+    dk.chips.ST0 = (dk.chips.ST0 || 0) + dk.chips.SP3; delete dk.chips.SP3;
+    for (const id in dk.slots || {}) if (dk.slots[id] === 'SP3') dk.slots[id] = 'ST0';
+  }
+  delete dk.spoils;
+}
 const save = (() => {
   const d = freshSave();
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (raw && raw.format === SAVE_FORMAT) Object.assign(d, raw);
   } catch (e) { /* storage unavailable */ }
+  saveFixDeck(d.deck);
   d.palette = OLD_PALETTES[d.palette] || d.palette;
   if (!PALETTES[d.palette]) d.palette = DEFAULT_PALETTE;   // a palette that's gone (or palettes.js didn't load)
   return d;

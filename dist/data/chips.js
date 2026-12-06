@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.74']);
+NEON_FILES.push(['data/chips.js', 'v16.75']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -48,8 +48,11 @@ const DECK_CHIPS = {
   '1UP': ['1UP', 'crash', 'exotic', 3, "b0y's crash unit, from beating G0D: die in a corp and CONTINUE? from its start, the way you went in. it charges again every sector.", ['1UP', 'b0y'], "die: back to the corp's start.", { tags: ['you'], noDrop: 1 }],   // (engine/oneup.js oneUpOpen; never drops: deckGift)
   SD6: ['SELF DESTRUCT', 'crash', 'rare', 1, 'when you die, it shreds every mod and gear on you (not loot or chips). the letters land at your WORKBENCH.', ['*!*', 'SDX'], 'die: your mods and gear shred.', { tags: ['you'] }],   // (deckSelfDestruct)
   BB7: ['BLACK BOX', 'crash', 'rare', 2, "when you die, your best mod goes into your WORKBENCH's LOCKER, a step lower (if there's room).", ['[#]', 'BOX'], 'a mod survives your death.', { tags: ['you'] }],
-  // SPOILS: what corp bosses give
-  SP3: ['SPOILS', 'spoils', 'common', 0, 'a switch for corp bosses: take the REWARDS, or skip them for a HEAL (2 INT) or for CASH (60cr).', ['SPL', null], 'take boss rewards, a heal, or cash.', { tags: ['rules'], noDrop: 1 }],
+  // SPOILS: what corp bosses give. No switches on a chip (Greg, 2026-12-06): each choice is its own chip. STITCH comes
+  // with the deck (was SPOILS, SP3, a switch: engine/save.js moves old saves over). Their hooks: engine/panels.js openReward.
+  ST0: ['STITCH', 'spoils', 'common', 0, "skip a corp boss's rewards and you heal 1 INT, not +20cr.", ['+++', 'STC'], 'skip boss rewards: +1 INT.', { tags: ['rules'], noDrop: 1 }],
+  HZ1: ['HAZARD PAY', 'spoils', 'common', 1, "skip a corp boss's rewards for 40cr, not 20cr.", ['$$$', 'x2 '], 'skip boss rewards: 40cr.', { tags: ['rules'] }],
+  LT2: ['LOOT TABLE', 'spoils', 'epic', 2, "a corp boss's rewards get two more picks: HEAL (2 INT) and CASH (60cr).", ['[+]', '[$]'], 'rewards: + HEAL and CASH.', { tags: ['rules'] }],
   // PSU: the cell
   SC1: ['STOCK CELL', 'psu', 'common', 0, 'comes with the deck. power 6.', ['[+]', 'C:6'], 'power 6.', { tags: ['you'], cell: 6, noDrop: 1 }],
   LI2: ['LI-ION', 'psu', 'rare', 0, 'a better cell. power 9.', ['[+]', 'Li9'], 'power 9.', { tags: ['you'], cell: 9 }],

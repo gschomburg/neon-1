@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.74']);
+NEON_FILES.push(['engine/deck.js', 'v16.75']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -26,7 +26,6 @@ const deckHidden = k => DECK_SNK.includes(k) && !save.snkOpen;
 const deckCellPower = key => key === 'WU3' ? Math.min(14, 2 + 2 * ((save.deck && save.deck.windup) || 0)) : DECK_CELL[key] || 0;
 const DECK_FUSE_PWR = 8;
 const deckHex = n => n.toString(36).toUpperCase();   // (past F: G H I..., so HCF'S CORE's 18 and a big budget still fit the PSU's 3 cells: audit 2026-11-23)
-const DECK_SPOILS = [['REWARDS', 'RWD', 'take the REWARDS.'], ['HEAL', 'HP+', 'skip them: HEAL 2 INT.'], ['CASH', '$$$', 'skip them: take CASH.']];
 // GLYPH (mk III; Greg, 2026-11-22): no chips. Pick your favourite from the real glyphs you've seen (the codex's), then
 // its bonus. Only where it shows: corps that draw their own symbols replace the glyph, so it's never there (a tile's glyph
 // is the very MOTIFS entry: deckFavIs). LOOT is free; the others are THE BOARD's posts. save.deck.fav (an ART_GLYPHS
@@ -370,16 +369,16 @@ function deckRunChips(run) {
   // browned-out HARDCORE takes its rule with it; not SPIKE, whose power is already counted (audit 2026-11-23)
   if (keys.includes('BO1') && run) { const pool = keys.filter(k => DECK_CHIPS[k][1] !== 'psu' && k !== 'SK1'); if (pool.length) { brown = pickR(pool, rngFor(run.seed, 'brownout')); keys = keys.filter(k => k !== brown); } }
   if (keys.includes('HC1')) keys = keys.filter(k => DECK_CHIPS[k][1] !== 'crash');   // HARDCORE: no CRASH chip works
-  const spoils = d.spoils, crew = {}, fav = deckOpen(3) && d.glyph != null ? d.glyph : null, favB = deckFavBOpen(d.favB) ? d.favB : 'loot';   // (GLYPH)
+  const crew = {}, fav = deckOpen(3) && d.glyph != null ? d.glyph : null, favB = deckFavBOpen(d.favB) ? d.favB : 'loot';   // (GLYPH)
   for (const id of pw.crewOn) crew[id] = deckCrewLv(id);   // CREW JACKS
   const under = pw.off.length > 0;   // a slotted chip with no power (UNDERPOWERED, a feat)
   DECK = was;
-  return { keys, spoils, brown, crew, fav, favB, under };
+  return { keys, brown, crew, fav, favB, under };
 }
 // INT a chip costs (or gives) as a run starts
 function deckRunStart(run, opts = {}) {
   if (opts.tutorial || st.mp) return;
-  const { keys, spoils, brown, crew, fav, favB, under } = deckRunChips(run);
+  const { keys, brown, crew, fav, favB, under } = deckRunChips(run);
   if (under) tally('underpowered');   // UNDERPOWERED (engine/feats.js)
   deckRunCarry(run);   // INSURANCE and DEAD DROP from your last death (they come whatever's slotted now)
   // PURGE is a chip once you have the deck (Greg, 2026-11-22): no PURGE chip on, no PURGE at the start
@@ -389,7 +388,7 @@ function deckRunStart(run, opts = {}) {
   if (Object.keys(run.jacks).length) deckJackSector(run, true);   // (at the start: KLUDGE's letter only; the gear comes as you clear a sector)
   { const fav = deckFavor(run, keys || []); if (fav.length) run.map = genMap(run.seed, null, fav); }   // NEMESIS, FRESH, CASINO...: sector 1 made again with them (the map comes before the chips)
   if (!keys || !keys.length) return;
-  run.chips = keys; run.spoils = spoils || 0;
+  run.chips = keys;
   deckCharges(run);   // THE SHELL's charges, full
   if (brown) { run.brownout = brown; setTimeout(() => { if (st.run === run) setMsg(`> BROWNOUT: ${DECK_CHIPS[brown][0]} is offline this run.`, C.danger); }, 1600); }
   const di = keys.reduce((a, k) => a + (DECK_INT[k] || 0), 0);
@@ -815,8 +814,11 @@ function deckGiveChip(a) {
   run.hacked = true; Sound.buy();
   return `give.chip: ${DECK_CHIPS[k][0]} on your belt. cash out to keep it.`;
 }
-// SPOILS (engine/panels.js openReward): 0 the rewards, 1 a heal, 2 cash
-const deckSpoils = run => chipOn('OF1', run) ? 3 : chipOn('PT1', run) ? 4 : chipOn('SP3', run) ? run.spoils || 0 : 0;   // (3 OFFERING, 4 PROTECTION: chips)
+// SPOILS chips that take the place of a corp boss's rewards (engine/panels.js openReward): 3 OFFERING, 4 PROTECTION
+const deckSpoils = run => chipOn('OF1', run) ? 3 : chipOn('PT1', run) ? 4 : 0;
+// LOOT TABLE (engine/panels.js openReward): HEAL and CASH as two more picks. kind 'spoil': openChoice takes them.
+const DECK_LOOT_TABLE = [{ kind: 'spoil', key: 'heal', int: 2 }, { kind: 'spoil', key: 'cash', cr: 60 }];   // (data/chips.js LT2's text says these numbers)
+const deckLootTable = run => chipOn('LT2', run) ? DECK_LOOT_TABLE.map(o => Object.assign({}, o)) : [];
 // (THE SHELL's charges and the chips' commands: engine/deck_shell.js)
 
 // ---------- testing: the editor's TESTING tab (engine/editor.js TEST) and THE SHELL's deck commands (engine/shell.js)
@@ -830,7 +832,7 @@ const DECK_TEST = {
     else swapTo(() => openBoard('you'));
   },
   all() { const sd = save.deck || (save.deck = deckFreshSave()); for (const k of Object.keys(DECK_CHIPS)) sd.chips[k] = Math.max(1, sd.chips[k] || 0); persist(); DECK_TEST.again(); return `every chip in your deck (${Object.keys(DECK_CHIPS).length}).`; },
-  reset() { save.deck = Object.assign(deckFreshSave(), { off: (save.deck && save.deck.off) || [] }); persist(); DECK_TEST.again(); return 'your deck: just the STOCK CELL and SPOILS.'; },
+  reset() { save.deck = Object.assign(deckFreshSave(), { off: (save.deck && save.deck.off) || [] }); persist(); DECK_TEST.again(); return 'your deck: just the STOCK CELL and STITCH.'; },
   remove() { save.deck = null; persist(); DECK_TEST.again(); return 'no deck: POPS calls again when THE BOARD opens at USER.'; },
   mk(m) {
     m = clamp(Math.round(+m || 2), 2, 4); save.legacy = save.legacy || {};
@@ -853,7 +855,7 @@ const DECK_TEST = {
   },
   run() {   // the deck's chips onto this run now, without what a run starts with (credits, gear, INT)
     if (!st.run || st.run.ended) throw new Error('no run: start one first');
-    const r = deckRunChips(); st.run.chips = (r && r.keys) || []; st.run.spoils = (r && r.spoils) || 0;
+    const r = deckRunChips(); st.run.chips = (r && r.keys) || [];
     return `this run's chips: ${st.run.chips.join(' ') || 'none'}`;
   },
   drops(on) { DECK_ALWAYS = on == null ? !DECK_ALWAYS : !!on; return 'chips always drop: ' + (DECK_ALWAYS ? 'on' : 'off'); },
@@ -864,25 +866,25 @@ const DECK_TEST = {
 // ---------- state ----------
 // DECK is the deck on screen: the dev one (DECK_DEV, kept while the page lives) or the real one (made from save.deck
 // each time it opens, and written back by deckPersist whenever it changes).
-// save.deck: { chips: { key: how many }, slots: { socket: key }, order: [sockets, oldest first], spoils, fav, favB (GLYPH),
+// save.deck: { chips: { key: how many }, slots: { socket: key }, order: [sockets, oldest first], fav, favB (GLYPH),
 //   crew: [crew ids: the CREW JACKS, in order], off: [posts switched off: engine/save.js postOn], overclock, blown }
 let DECK = null, DECK_DEV = null;
 const deckView = () => ({ view: 'board', scroll: 0, list: { top: 0 }, sel: { kind: 'socket', id: 'BT1' }, selT: 0, pick: null, carry: null,
   bits: [0, 0, 0, 0, 0, 0, 0, 0], tick: null, msg: null, leave: 0 });
 function deckDev() {
   if (!DECK_DEV) DECK_DEV = Object.assign(deckView(), {
-    real: false, rep: 2400, mk: 2, fuse: false, blown: false, spoils: 0, glyph: Math.max(0, ART_GLYPHS.findIndex(g => g.name === 'THE WATCHER')), favB: 'loot', crew: new Set(['pops']),
-    slots: { PSU: 'SC1', BT1: 'LD3', BI1: 'QT0', CRS: 'DM5', SPL: 'SP3', SH1: 'WH0' },
+    real: false, rep: 2400, mk: 2, fuse: false, blown: false, glyph: Math.max(0, ART_GLYPHS.findIndex(g => g.name === 'THE WATCHER')), favB: 'loot', crew: new Set(['pops']),
+    slots: { PSU: 'SC1', BT1: 'LD3', BI1: 'QT0', CRS: 'DM5', SPL: 'ST0', SH1: 'WH0' },
     order: ['PSU', 'BT1', 'BI1', 'CRS', 'SPL', 'SH1'],   // the sockets in the order their chips went in: power goes oldest first
     sw: new Set(['starter', 'stray']), nemesis: CORPS.burgertron ? 'burgertron' : null, archive: null, gearbox: null,
   });
   return DECK_DEV;
 }
-// What you start with (the deck comes with its cell, and the SPOILS switch).
-const DECK_START = { chips: { SC1: 1, SP3: 1 }, slots: { PSU: 'SC1', SPL: 'SP3' }, order: ['PSU', 'SPL'] };
+// What you start with (the deck comes with its cell, and STITCH, in the SPOILS socket).
+const DECK_START = { chips: { SC1: 1, ST0: 1 }, slots: { PSU: 'SC1', SPL: 'ST0' }, order: ['PSU', 'SPL'] };
 // USER and no deck yet: it's yours, and POPS calls about it. From THE BOARD (a level opens: engine/feats.js
 // boardLevelNews; or a save from before the deck: engine/menus.js openBoard).
-const deckFreshSave = () => Object.assign(JSON.parse(JSON.stringify(DECK_START)), { spoils: 0, fav: null, favB: 'loot', crew: [], off: [], overclock: false, blown: false });
+const deckFreshSave = () => Object.assign(JSON.parse(JSON.stringify(DECK_START)), { fav: null, favB: 'loot', crew: [], off: [], overclock: false, blown: false });
 function deckEnsure() {
   if (save.deck || boardLevel() < 2) return deckGift();
   save.deck = Object.assign(deckFreshSave(), { seenMk: deckMkNow() });
@@ -927,7 +929,7 @@ function deckReal() {
   const nem = owned.includes('nemesis') && !(sd.off || []).includes('nemesis') && CORPS[save.nemesis] ? save.nemesis : null;
   const arc = MODS[save.archive] ? save.archive : null, gbx = save.gearbox && ITEMS[gearId(save.gearbox).key] ? save.gearbox : null;   // (MODBOX's mod, GEARBOX's gear: the picker sets them)
   const d = Object.assign(deckView(), {
-    real: true, mk: deckMkNow(), fuse: legacyLv('fuse') > 0, blown: !!sd.blown, spoils: sd.spoils || 0, glyph: sd.fav != null && ART_GLYPHS[sd.fav] ? sd.fav : null, favB: DECK_FAV_B[sd.favB] ? sd.favB : 'loot',   // (glyph: an ART_GLYPHS index, saved as fav)
+    real: true, mk: deckMkNow(), fuse: legacyLv('fuse') > 0, blown: !!sd.blown, glyph: sd.fav != null && ART_GLYPHS[sd.fav] ? sd.fav : null, favB: DECK_FAV_B[sd.favB] ? sd.favB : 'loot',   // (glyph: an ART_GLYPHS index, saved as fav)
    
     crew: new Set((sd.crew || []).map(c => String(c).toLowerCase()).filter(c => DECK_JACKS[c])), chips: Object.assign({}, sd.chips), slots: Object.assign({}, sd.slots), order: (sd.order || []).slice(),
     sw: new Set(owned.filter(k => !DECK_PICKERS.includes(k) && !(sd.off || []).includes(k))), nemesis: nem, archive: arc, gearbox: gbx, overclock: !!sd.overclock, seenMk: sd.seenMk || 2,
@@ -943,7 +945,7 @@ function deckReal() {
 // the part of the real deck that's saved (NEMESIS with no corp breached yet isn't "off": there's nothing to pick)
 function deckSnap(d) {
   const owned = DECK_SWITCHES.filter(k => legacyLv(k));
-  return { chips: d.chips, slots: d.slots, order: d.order, spoils: d.spoils, fav: d.glyph, favB: d.favB, crew: [...d.crew],
+  return { chips: d.chips, slots: d.slots, order: d.order, fav: d.glyph, favB: d.favB, crew: [...d.crew],
     off: owned.filter(k => k === 'nemesis' ? !d.nemesis && (!d.real || nemesisPool().length > 0) : !d.sw.has(k)), overclock: !!d.overclock, blown: !!d.blown, seenMk: d.seenMk || 2 };
 }
 // Each frame on the real deck: anything changed goes into the save (one place, so no change is missed).
@@ -1074,7 +1076,7 @@ function openDeck(o = {}) {
   // startSnkDeckTraining. Greg, 2026-12-02)
   if (d.real && save.snkOpen && !save.deck.snkSeen) {
     save.deck.snkSeen = true; persist();
-    CALL_QUEUE.push({ who: 'dialup', lines: ["there it is. my jack, in your deck.", 'want the tour?'],
+    CALL_QUEUE.push({ who: 'dialup', lines: ["there it is. my backdoor, in your deck.", 'want the tour?'],
       btns: [{ text: '[ SHOW ME ]', onTap: () => startSnkDeckTraining() }, { text: '[ SKIP ]', onTap: () => {} }] });
   }
   if (d.real) rootStart();   // ROOT's quest starts here, or at a bench (engine/quests.js)

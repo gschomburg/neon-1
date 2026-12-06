@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.74']);
+NEON_FILES.push(['engine/bench.js', 'v16.75']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -1097,7 +1097,8 @@ function benchLockerLines(T, B, X) {
   T(SEP, C.dim);
   if (e) { const v = e.kind === 'mod' ? modView(e.key, e.tier) : itemView(e.key, e.tier);
     X(e.kind === 'mod' ? { badge: e.key, badgeTier: e.tier } : { gearHead: e.key, gearTier: e.tier, text: v.name });
-    T(v.tip || '', C.text); X(box); }
+    const tip = v.tip || '', t0 = b.lkT || 0; X({ h: 1, draw: (ctx, y) => { const s = FX.ticker(tip, L.wc - 2, t0, ctx.now, 6); ctx.put(Math.floor((L.wc - s.length) / 2), y, s, C.text, 'ui'); } });   // (a chip's text is long, FORK's ran off: a ticker, as THE LOST's below. Greg, 2026-12-06)
+    X(box); }
   else { T(b.lkView === 'take' ? 'an empty slot.' : 'nothing on you.', C.mid); T('what you build lands here.', C.dim); T(''); T(''); T(''); T(''); }
   T(SEP, C.dim);
   T(b.log[b.log.length - 1].replace(/^> /, ''), C.accent);

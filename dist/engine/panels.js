@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.74']);
+NEON_FILES.push(['engine/panels.js', 'v16.75']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -416,6 +416,11 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
     if (o && locked) return Sound.deny();
     if (!picked && !locked && options.length) { picked = true; statPick(title, options, o); }   // play stats
     if (o && !locked && onTake) onTake(o);   // (a cache: its pick's taken, no going back in for another)
+    if (o && o.kind === 'spoil') {   // LOOT TABLE (a chip: engine/deck.js DECK_LOOT_TABLE): a heal or cash
+      if (o.key === 'heal') { heal(o.int); Sound.buy(); setMsg(`> loot table: +${o.int} INT.`, C.accent); }
+      else { earn(o.cr); Sound.loot(); setMsg(`> loot table: +${o.cr}cr.`, C.money); }
+      return leave();
+    }
     if (o && o.kind === 'gear') {   // a stack of gear (corp boss rewards): onto the belt, all of it
       const v = itemView(o.key, o.tier);
       if (has('ramdoubler')) {   // RAM DOUBLER: no belt, so it's sold
@@ -473,11 +478,16 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
       return;
     }
     if (!by) T('');   // (with the logo, the screen is full: no gap)
-    if (options.length) T(locked ? 'what you could have had:' : options.length > 1 ? (options.some(o => o.kind === 'gear') ? 'choose one:' : 'choose one mod:') : options[0].kind !== 'gear' ? 'mod found:' : ITEMS[options[0].key] && ITEMS[options[0].key].chip ? 'chip found:' : 'gear found:', C.mid);   // (one gear or chip said mod found: 2026-11-29)
+    if (options.length) T(locked ? 'what you could have had:' : options.length > 1 ? (options.some(o => o.kind === 'gear' || o.kind === 'spoil') ? 'choose one:' : 'choose one mod:') : options[0].kind !== 'gear' ? 'mod found:' : ITEMS[options[0].key] && ITEMS[options[0].key].chip ? 'chip found:' : 'gear found:', C.mid);   // (one gear or chip said mod found: 2026-11-29)
     // each offer shows what you'd end up with (a mod you have = an upgrade, "+")
-    const viewOf = o => o.kind === 'gear' ? itemView(o.key, o.tier) : modView(o.key, upgradeTo(o.key, o.tier));
+    const viewOf = o => o.kind === 'spoil' ? {} : o.kind === 'gear' ? itemView(o.key, o.tier) : modView(o.key, upgradeTo(o.key, o.tier));
+    const spoilName = o => o.key === 'heal' ? `HEAL +${o.int} INT` : `CASH +${o.cr}cr`;
     options.forEach((o, i) => {
-      const v = viewOf(o), up = o.kind !== 'gear' && has(o.key), mc = locked ? C.dim : C.bright;
+      const v = viewOf(o), up = o.kind !== 'gear' && o.kind !== 'spoil' && has(o.key), mc = locked ? C.dim : C.bright;
+      if (o.kind === 'spoil') {   // LOOT TABLE (a chip): HEAL and CASH
+        X({ list: true, id: 'opt' + i, onTap: () => { sel = i; Sound.tick(); }, sel: i === sel, name: spoilName(o), col: mc, faded: locked, right: 'loot', rightCol: o.key === 'heal' ? C.accent : C.money, reveal: i, revealId: 'opt' + i, rarity: 'epic' });
+        return;
+      }
       if (o.mystery) {   // GAMBLE (a chip): what it is stays hidden till you take it
         X({ list: true, id: 'opt' + i, onTap: () => { sel = i; Sound.tick(); }, sel: i === sel, name: '? ? ?', col: mc, faded: locked, right: 'mystery', rightCol: C.rep, reveal: i, revealId: 'opt' + i, rarity: 'rare' });
         return;
@@ -501,10 +511,17 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
       // TAKE, and the SPOILS chip's button beside it (Greg, 2026-11-22: two big boxes; TAKE unspaced so both fit). The
       // chip's second line: its letters or price, or why it can't. (The SPOILS socket holds one chip: more go under.)
       const altCtx = { options, done: () => { if (!picked) { picked = true; statPick(title, options, o); } if (onTake) onTake(o); leave(); }, swap: nu => { options[sel] = nu; st.choice.options = options.slice(); } };
-      const altBox = a => { const w = a.why(o); return { box: true, text: a.label(o), sub: w || (a.sub ? a.sub(o) : ''), id: a.id, disabled: !!w, disCol: C.dim, onTap: () => { if (st.transitioning || a.why(o)) return Sound.deny(); a.run(o, altCtx); } }; };
+      const altWhy = a => o.kind === 'spoil' ? 'loot' : a.why(o);   // (LOOT TABLE's HEAL and CASH: no LOCKER, SALVAGE or REROLL)
+      const altBox = a => { const w = altWhy(a); return { box: true, text: a.label(o), sub: w || (a.sub ? a.sub(o) : ''), id: a.id, disabled: !!w, disCol: C.dim, onTap: () => { if (st.transitioning || altWhy(a)) return Sound.deny(); a.run(o, altCtx); } }; };
       const takeBox = o => alts.length ? X({ boxes: [{ text: 'TAKE', id: 'take', onTap: () => take(o) }, altBox(alts[0])] }) : X({ box: true, text: 'T A K E', id: 'take', onTap: () => take(o), minW: 18 });
       T(SEP, C.dim);
-      if (shown && o.mystery) {
+      if (shown && o.kind === 'spoil') {   // LOOT TABLE (a chip)
+        X({ text: spoilName(o), col: o.key === 'heal' ? C.accent : C.money, bold: true });
+        T(o.key === 'heal' ? `patch up: +${o.int} INT, in place of a mod.` : `take the cash: +${o.cr}cr, in place of a mod.`, C.text);
+        T('LOOT TABLE (a chip in your deck).', C.dim);
+        if (locked) { T(''); T('skipped: you cannot take it.', C.dangerDim); T(''); }
+        else takeBox(o);
+      } else if (shown && o.mystery) {
         X({ text: '? ? ?', col: C.rep, bold: true });
         T('a mystery pick: good, or lame.', C.text);
         T('take it and see.', C.dim);
@@ -640,10 +657,13 @@ function openReward(node, skipped = false) {
   const run = st.run;
   const def = corpDef(node.corp);
   // the corp's own pick (its boss gear or its corp mod), a general mod, a random third, and half the time a CALL stack
-  const sp = skipped ? 0 : deckSpoils(run);   // SPOILS (a chip: engine/deck.js): 1 a heal, 2 cash, in place of the rewards
-  if (sp === 1) heal(2); else if (sp === 2) earn(60, run); else if (sp === 3) run.repBonus = (run.repBonus || 0) + 6; else if (sp === 4) { for (let i = 0; i < 2; i++) addItem('wall', 0); }   // (OFFERING, PROTECTION: chips)
+  const sp = skipped ? 0 : deckSpoils(run);   // SPOILS (a chip: engine/deck.js): 3 OFFERING, 4 PROTECTION, in place of the rewards
+  if (sp === 3) run.repBonus = (run.repBonus || 0) + 6; else if (sp === 4) { for (let i = 0; i < 2; i++) addItem('wall', 0); }
   const options = sp ? [] : chipOn('GE1') ? deckGearRewards(node) : rewardOptions(node);   // (GEAR: a chip)
   if (!sp && !skipped) { const g = deckGambleOption(node, options); if (g) options.push(g); }   // GAMBLE (a chip): a mystery pick
+  if (!sp && !skipped) options.push(...deckLootTable(run));   // LOOT TABLE (a chip): HEAL and CASH, two more picks
+  // the skip: +20cr; HAZARD PAY (a chip) doubles it, STITCH (a chip) heals 1 INT in its place (Greg, 2026-12-06)
+  const stitch = chipOn('ST0', run), skipCr = earnInt(ECON.skip.boss) * (chipOn('HZ1', run) ? 2 : 1);
   const loot = skipped ? [] : bossLoot(node);   // loot for the bag (ECON.loot.boss; the user: bosses drop it)
   // FIRST BREACH (the user, 2026-10-29): the first time you ever beat this corp, its logo and its tell come before the
   // rewards (only as the screen builds in after the boss; corpStat counted this breach already)
@@ -655,11 +675,11 @@ function openReward(node, skipped = false) {
     rival: st.breachReveal && !skipped ? st.breachRival : null,   // a rival here: their logo comes in first, DEFEATED, then yours
     escaped: st.breachEscaped,   // (they took the last node: ESCAPED instead, and a line says so)
     title: 'CORP BREACHED', col: C.accent,
-    head: skipped ? [[def.name, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[def.name, C.text]].concat(escapedLine(), sp ? [[['', 'SPOILS: +2 INT, no rewards.', 'SPOILS: +60cr, no rewards.', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot),
+    head: skipped ? [[def.name, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[def.name, C.text]].concat(escapedLine(), sp ? [[['', '', '', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot),
     by: skipped ? null : profile(),
     options, locked: skipped || !!sp, alts: skipped || sp ? [] : deckRewardAlts(node),   // (HEIRLOOM, SALVAGE, AUCTION: chips, engine/deck.js)
-    skipLabel: skipped || sp ? '[ CONTINUE ]' : '[ SKIP  +20cr ]',
-    onSkip: skipped || sp ? null : () => { const cr = earnInt(ECON.skip.boss); earn(cr, run); Sound.loot(); },
+    skipLabel: skipped || sp ? '[ CONTINUE ]' : stitch ? '[ SKIP  +1 INT ]' : `[ SKIP  +${skipCr}cr ]`,
+    onSkip: skipped || sp ? null : stitch ? () => { heal(1); Sound.buy(); } : () => { earn(skipCr, run); Sound.loot(); },
     msg: skipped ? { text: '> skipjack: boss skipped.', col: C.dangerDim } : breachSummary(),
   });
 }

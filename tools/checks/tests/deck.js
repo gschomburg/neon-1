@@ -84,16 +84,16 @@ module.exports = { name: 'deck', body: `
   deckEnsure(); check(!save.deck, 'GUEST: no deck yet');
   for (const k of ['hard', 'cash', 'kit', 'belt']) save.legacy[k] = 1;
   boardLevelNews(2);
-  check(save.deck && save.deck.slots.PSU === 'SC1' && save.deck.chips.SP3 === 1, 'USER: the deck is yours, with its cell and SPOILS: ' + JSON.stringify(save.deck && save.deck.slots));
+  check(save.deck && save.deck.slots.PSU === 'SC1' && save.deck.chips.ST0 === 1, 'USER: the deck is yours, with its cell and STITCH: ' + JSON.stringify(save.deck && save.deck.slots));
   check(CALL_QUEUE.some(c => c.who === 'pops' && c.btn), 'POPS calls about it, with a button to see it');
   FEAT_QUEUE.length = 0; CALL_QUEUE.length = 0;
   openDeck(); await sleep(300);
-  check(DECK.real && DECK.mk === 2 && deckOwned().sort().join() === 'FA1,PG0,SC1,SP3' && DECK.slots.BT2 === 'PG0' && DECK.slots.BT1 === 'FA1', 'it opens the real deck: mk II, its cell, SPOILS, PURGE, and FIRST AID (bought before): ' + deckOwned());
+  check(DECK.real && DECK.mk === 2 && deckOwned().sort().join() === 'FA1,PG0,SC1,ST0' && DECK.slots.BT2 === 'PG0' && DECK.slots.BT1 === 'FA1', 'it opens the real deck: mk II, its cell, STITCH, PURGE, and FIRST AID (bought before): ' + deckOwned());
   check(buildScene(performance.now(), false).length > 300, 'the real deck draws');
   deckPull('SPL'); buildScene(performance.now(), false);
   check(!save.deck.slots.SPL && !save.deck.order.includes('SPL'), 'a change goes into the save: ' + JSON.stringify(save.deck.slots));
-  deckSlot('SP3', 'SPL'); buildScene(performance.now(), false);
-  check(save.deck.slots.SPL === 'SP3', 'and back');
+  deckSlot('ST0', 'SPL'); buildScene(performance.now(), false);
+  check(save.deck.slots.SPL === 'ST0', 'and back');
   deckUpgrade3(); check(DECK.mk === 2 && !legacyLv('deck3'), 'mk III waits for ELITE');
   for (const k of ['drops', 'remote', 'bench']) save.legacy[k] = 1;
   check(boardLevel() === 3, 'ELITE');
@@ -144,15 +144,15 @@ module.exports = { name: 'deck', body: `
   check(fo.kind === 'gear' && (fo.key === 'patch' || ITEMS[fo.key].chip), 'the PIER: a gear catch is gear or a chip');
   // ---- the first chip set in a run: slotted, open and powered chips are on (run.chips)
   save.deck.chips = Object.fromEntries(Object.keys(DECK_CHIPS).map(k => [k, 1]));
-  save.deck.slots = { PSU: 'LI2', BT1: 'LD3', BT2: 'TF1', BI1: 'QT0', CRS: 'DM5', SPL: 'SP3', SH1: 'WH0', SH3: 'PS4' };
-  save.deck.order = ['PSU', 'BT1', 'BT2', 'BI1', 'CRS', 'SPL', 'SH1', 'SH3']; save.deck.spoils = 2;
+  save.deck.slots = { PSU: 'LI2', BT1: 'LD3', BT2: 'TF1', BI1: 'QT0', CRS: 'DM5', SPL: 'HZ1', SH1: 'WH0', SH3: 'PS4' };
+  save.deck.order = ['PSU', 'BT1', 'BT2', 'BI1', 'CRS', 'SPL', 'SH1', 'SH3'];
   endRun && st.run && (st.run.ended = true);
   B.startRun('CHIPS3', false); await settle('chips run');
   const run3 = st.run;
-  check(['TF1', 'LD3', 'QT0', 'DM5', 'SP3', 'WH0', 'PS4'].every(k => chipOn(k)) && !chipOn('FL3'), 'the slotted, powered chips are on the run: ' + run3.chips);
+  check(['TF1', 'LD3', 'QT0', 'DM5', 'HZ1', 'WH0', 'PS4'].every(k => chipOn(k)) && !chipOn('FL3'), 'the slotted, powered chips are on the run: ' + run3.chips);
   check(run3.items.some(x => x.key === 'wall' && x.n >= 3) && run3.items.some(x => x.key === 'frag'), 'LOADOUT: FWALLs and FRAGs in the belt: ' + JSON.stringify(run3.items));
   check(run3.credits >= 60, 'TRUST FUND: +60cr: ' + run3.credits);
-  check(deckSpoils(run3) === 2, 'SPOILS is set to CASH');
+  check(deckSpoils(run3) === 0, 'HAZARD PAY leaves the rewards up');
   save.legacy.crew_root = 0;   // THE SHELL is ROOT's (its quest, PAPERWORK): no ROOT, no commands
   check(shellDev() || !shellKnows(SHELL_BY.whoami), 'no ROOT on your crew: THE SHELL knows no chip commands');
   save.legacy.crew_root = 1;
@@ -174,15 +174,29 @@ module.exports = { name: 'deck', body: `
   run3.chips = []; check(!nodeInfo(cn).lines.some(l => /^tell: /.test(l.text)), 'without it: no tell');
   run3.chips = ['FI2']; openStartReward(run3.map['0:1']); await sleep(300);
   check(st.mode === 'panel' && buildScene(performance.now(), false).length > 100, 'FRESH INSTALL: the starter screen, with no perk');
-  run3.chips = ['SP3']; run3.spoils = 1; run3.integrity = 1; openReward(cn); await sleep(300);
-  check(run3.integrity === 3, 'SPOILS on HEAL: +2 INT in place of the rewards: ' + run3.integrity);
-  run3.spoils = 2; const cs = run3.credits; openReward(cn); await sleep(300);
-  check(run3.credits - cs === 60, 'SPOILS on CASH: +60cr: ' + (run3.credits - cs));
+  // the SPOILS chips (Greg, 2026-12-06): STITCH and HAZARD PAY change the skip, LOOT TABLE adds HEAL and CASH picks
+  const skipBoss = async () => { openReward(cn); await sleep(300); st.choice.take(null); await sleep(300); };
+  run3.chips = ['ST0']; run3.integrity = 1; const cs0 = run3.credits; await skipBoss();
+  check(run3.integrity === 2 && run3.credits === cs0, 'STITCH: a skip heals 1 INT, no cash: ' + run3.integrity + ' ' + (run3.credits - cs0));
+  run3.chips = ['HZ1']; const cs1 = run3.credits; await skipBoss();
+  check(run3.credits - cs1 === 2 * earnInt(ECON.skip.boss), 'HAZARD PAY: a skip pays double: ' + (run3.credits - cs1));
+  run3.chips = []; const cs2 = run3.credits; await skipBoss();
+  check(run3.credits - cs2 === earnInt(ECON.skip.boss), 'no SPOILS chip: the plain skip: ' + (run3.credits - cs2));
+  run3.chips = ['LT2']; openReward(cn); await sleep(300);
+  const lt = st.choice.options.filter(o => o.kind === 'spoil');
+  check(lt.map(o => o.key).join() === 'heal,cash' && st.choice.options.length > 2, 'LOOT TABLE: HEAL and CASH among the picks: ' + st.choice.options.map(o => o.key));
+  check(buildScene(performance.now(), false).length > 100, 'LOOT TABLE: the rewards screen draws');
+  run3.integrity = 1; st.choice.take(lt[0]); await sleep(300);
+  check(run3.integrity === 3, 'LOOT TABLE: HEAL, +2 INT: ' + run3.integrity);
+  openReward(cn); await sleep(300); const cs3 = run3.credits; st.choice.take(st.choice.options.find(o => o.key === 'cash')); await sleep(300);
+  check(run3.credits - cs3 === 60, 'LOOT TABLE: CASH, +60cr: ' + (run3.credits - cs3));
+  { const od = { chips: { SC1: 1, SP3: 1 }, slots: { PSU: 'SC1', SPL: 'SP3' }, order: ['PSU', 'SPL'], spoils: 2 }; saveFixDeck(od);
+    check(od.chips.ST0 === 1 && od.chips.SP3 == null && od.slots.SPL === 'ST0' && od.spoils === undefined, 'an old save: SPOILS (SP3) becomes STITCH (ST0), in its socket: ' + JSON.stringify(od)); }
   run3.chips = []; FEAT_QUEUE.length = 0;
   // ---- testing tools (engine/deck.js DECK_TEST; the editor's TESTING tab and THE SHELL call them)
   DECK_TEST.remove(); check(save.deck === null, 'remove the deck');
   DECK_TEST.all(); check(save.deck && Object.keys(DECK_CHIPS).every(k => save.deck.chips[k] >= 1), 'unlock all chips (it makes the deck)');
-  DECK_TEST.reset(); check(Object.keys(save.deck.chips).join() === 'SC1,SP3' && save.deck.slots.PSU === 'SC1', 'reset chips: the starting two');
+  DECK_TEST.reset(); check(Object.keys(save.deck.chips).join() === 'SC1,ST0' && save.deck.slots.PSU === 'SC1', 'reset chips: the starting two');
   DECK_TEST.mk(4); check(deckMkNow() === 4 && legacyLv('deck3') && legacyLv('fuse'), 'mk IV'); DECK_TEST.mk(2); check(deckMkNow() === 2 && !legacyLv('fuse'), 'back to mk II');
   DECK_TEST.add('FL3'); check(save.deck.chips.FL3 === 1, 'add a chip to the deck');
   st.run.items = []; DECK_TEST.belt('OMNI'); check(st.run.items.some(x => x.key === 'chip_OMNI'), 'give a chip onto the belt');

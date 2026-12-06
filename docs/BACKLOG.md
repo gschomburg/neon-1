@@ -109,34 +109,16 @@ chips at the workbench and SELF DESTRUCT are built.)
   TRUST rework around debt (its boss mod could offer a bigger limit), and what cashing out in debt does (EXOTICS.md).
 
 ## Playtest notes (Greg's meat notes, 2026-12-06)
+(Built from them in v16.75: the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
+the deck's sub-tabs, DIALUP's tour of THE DRUM and his "backdoor". CHANGELOG.md has them.)
 
-### Bugs and checks
-- **SNEAKERNET: the guard Z stays on the map.** The Z left where you lost sight of a patrol should go once you see that
-  guard walking around again.
-- **SNEAKERNET: the main exit's characters still hide when you try to leave.** Greg sees just a background-colored cell.
-- **SNEAKERNET: a FLEA ran in circles in a room** on a lookalike floor. In the code it goes through doors (`+` is
-  walkable; sneakernet.js fleasStep), so find out what boxed it in: a door tile it can't take, or a room with no `+`.
-- **FORK's text runs too long in the workbench BOOK.** The BOOK shows a chip's short text cut to the screen's width
-  (engine/bench.js, the BOOK's details); FORK's is "fork: two real nodes, a corp." Look at it on a phone.
+- **SNEAKERNET: the main exit's characters still hide when you try to leave.** Greg sees just a background-colored
+  cell. Not found in the code yet (YOUR DOOR draws dark on a green chip: sneakernet.js, the floor's cells). Needs the
+  moment it happens, or a screenshot.
 - **MIRRORLINE's tell is weak** (corps/mirror.js: the real node mirrors the last one). Swap it for something else.
-
-### The deck
-- **SPOILS works, but you can't find it.** The SPOILS chip's switch is the `[ REWARDS > ]` button on its card in THE
-  DECK (REWARDS / HEAL / CASH; checked by tests/deck.js). Make it easier to find. Also rename the chip, since SPOILS is
-  the slot's name too.
-- **Show the power each CREW module uses** on the deck.
-- **The sub-tabs don't reset the info box.** Switch sub-tabs with a socket picked and its info stays up. Clear it, or
-  pick a default (the CPU for slots, the first chip for chips).
-- **The ON sub-tab also shows THE BOARD's buys.** Maybe they belong somewhere more general: a YOU area with sub-tabs
-  for a profile, stats, or bonuses?
-
-### Training
-- **SNEAKERNET's deck training could show the skill tree.** First the slot; tap it and you're in the tree. Let the
-  player turn it, then point them at the tools. Say only that buying skills unlocks tools. Maybe say each tree has a
-  theme.
-- **DIALUP calls SNEAKERNET "my jack"** (data/tutorial.js `s_hello`). It's more of a module, or his backdoor code.
-  Reword.
-
+- **YOU on THE BOARD, with sub-tabs** (Greg: THE BOARD's buys are on the deck's ON sub-tab; a more general home?).
+  Claude's mockup, for Greg: YOU gets CARD (today's), BONUSES (everything on for your runs: THE BOARD's posts, the
+  deck's chips running, your crew jacked in) and STATS (from under FEATS). The deck's ON keeps the deck only.
 ## Big features: the next layer of the game
 
 The user, 2026-10-26: these are the features still to flesh out. REP and quests tie together: some quests are
