@@ -579,6 +579,8 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
   if (!under) {
     for (const id of pw.off) { const s = deckSock(id), r = ring(s), f = Math.floor(now / 110);
       if (hh(id.charCodeAt(2) + f, f) < 0.18) { const c = r[Math.floor(hh(f, id.charCodeAt(1)) * r.length)]; bput(c[0], c[1], pickR(["'", '*', '+', ','], Math.random), C.danger); } }
+    if (pw.crewOff && pw.crewOff.length) { const r = ring(DECK_PARTS.find(q => q.id === 'crew')).filter(([x]) => x >= 0), f = Math.floor(now / 110);   // the CREW JACKS with no power: the same static (Greg, 2026-12-06)
+      if (hh(67 + f, f) < 0.18) { const c = r[Math.floor(hh(f, 82) * r.length)]; bput(c[0], c[1], pickR(["'", '*', '+', ','], Math.random), C.danger); } }
     if (fx && fx.kind === 'dead' && fxAge < 1400) { const s = deckSock(fx.sid), r = ring(s);
       for (let i = 0; i < 6; i++) { const c = r[Math.floor(Math.random() * r.length)]; bput(c[0], c[1], noiseCh(), Math.random() < 0.6 ? C.danger : C.bright, true); } }
   }
@@ -605,6 +607,10 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     bput(p.x, p.y, '+=SNK=+', col, on); bput(p.x, p.y + 1, on ? ': NET :' : ':     :', col); bput(p.x, p.y + 2, on ? ':' + (n + '/' + snkNodeCount()).padStart(5).slice(-5) + ':' : ':     :', on ? C.text : col); bput(p.x, p.y + 3, '+.....+', col); }
   if (d.sel.kind === 'part') { const p = DECK_PARTS.find(q => q.id === d.sel.id); if (p) bbg(p.x, p.y, p.w, p.h, C.accent, 0.18); }
   if (pw.crewOff && pw.crewOff.length) { const p = DECK_PARTS.find(q => q.id === 'crew'); bbg(p.x, p.y, p.w, p.h, C.danger, 0.15 + 0.2 * (Math.sin(now / 300) + 1) / 2); }   // a CREW JACK with no power: red, glowing
+  // the CREW JACKS' power, between its two ====] lines, as the sockets show theirs under them (Greg, 2026-12-06: "X](1)").
+  // Red with one of them out of power. (Its row in the art: deck_board's "X]    |" under the first "X]====]".)
+  if (deckOpen(3)) { const p = DECK_PARTS.find(q => q.id === 'crew'), inn = deckJacked(), n = inn.reduce((a, c) => a + deckCrewLv(c), 0), off = pw.crewOff && pw.crewOff.length;
+    bclr(p.x + 2, p.y + 2, 3, 1); bput(p.x + 2, p.y + 2, `(${n})`, off ? C.danger : inn.length ? C.mid : C.dim, !!off); }
   // the "more" rows; a drag or the wheel moves a row at a time
   g.clr(0, y0, L.wc, 1); g.clr(0, y0 + sa - 1, L.wc, 1);
   deckMore(ctx, g, 0, L.wc, y0, true, top > 0, () => { d.scroll = clamp(d.scroll - DECK_BOARD_STEP, 0, maxTop); }, 'dkup');
