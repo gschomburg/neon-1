@@ -716,6 +716,10 @@ all pretty solid, we should move them out of the maybe and towards the real ques
 2026-11-22 ones, as he wrote them: where the plan differs, the plan wins.
 
 ### The plan (Greg, 2026-12-06)
+**First: G0D'S EYE.** **Decided:** it's the first thing POPS sends you for, once you're ready for the quest. You need
+it to see the DIVINE letters. Beat G0D 10 times in the heaven sim (once more, if you've beaten him 10 times already),
+and you get the eye (a BOSS chip: docs/DECK.md).
+
 **LIMBO, the seed where you find the DIVINE letters.**
 - **Decided:** a quest seed, **LIMBO**. Every node on its map links to the ones beside it, diagonally and up and down
   (a mesh, not the usual map), so you can go almost anywhere.
@@ -751,7 +755,7 @@ all pretty solid, we should move them out of the maybe and towards the real ques
 - The cult's name: a brainstorm (the ideas so far are in "Names and references").
 - How the cult fits LIMBO, and where its fight is now. The 2026-11-22 notes put it at your first visit to THE KILN.
 - How many letters a chip takes; how the route shows; the route gear's name; markets dropping letters or not.
-- The unlock (beaten G0D; ELITE or SYSOP too?), and whether G0D'S EYE (10 wins in the heaven sim) stays the first step.
+- When you're "ready for the quest" (beaten G0D; ELITE or SYSOP too?).
 - Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
   from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
 
