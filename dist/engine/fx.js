@@ -472,6 +472,95 @@ const FX = (() => {
     }
     return true;
   }
+  // ---------- TRAILS and their ends (THE DECK's slot burst; Greg, 2026-12-06: its own effects, for SNEAKERNET too) ----------
+  // TRAILS: count[0] to count[1] lines shoot out of a box (bx: { x, y, w, h }, in cells) in rounded box lines, each from
+  // a random cell on its edge heading away, len[0] to len[1] cells, turning `turn` of the steps, `stagger` ms apart, a
+  // cell every ms[0] to ms[1]. ok(x, y): a cell it may go on (the area's edges; the box itself is never on). Returns
+  // [{ path: [[x, y]...], ch: [...], t0, ms, tail }]. Where each one stops, its `end` (trailEnd). rnd: 0-1 randoms.
+  const TRAIL_CH = { h: '─', v: '│', ul: '╯', ur: '╰', dl: '╮', dr: '╭' };
+  function trailChars(path, C2 = TRAIL_CH) {   // a cell's line from where the path comes in and goes out
+    return path.map(([x, y], j) => {
+      const nb = [path[j - 1], path[j + 1]].filter(Boolean).map(([a, b]) => [a - x, b - y]);
+      const h = nb.some(([a]) => a), v = nb.some(([, b]) => b);
+      if (!h || !v) return h ? C2.h : C2.v;
+      const l = nb.some(([a]) => a < 0), u = nb.some(([, b]) => b < 0);
+      return u ? (l ? C2.ul : C2.ur) : (l ? C2.dl : C2.dr);
+    });
+  }
+  function trails(bx, now, ok, T = FX_LOOKS.trails, rnd = Math.random) {
+    const inBox = (a, b) => a >= bx.x && a < bx.x + bx.w && b >= bx.y && b < bx.y + bx.h, out = [];
+    const ring = [];   // the cells around the box, heading away from it
+    for (let x = bx.x; x < bx.x + bx.w; x++) ring.push([x, bx.y - 1, 0, -1], [x, bx.y + bx.h, 0, 1]);
+    for (let y = bx.y; y < bx.y + bx.h; y++) ring.push([bx.x - 1, y, -1, 0], [bx.x + bx.w, y, 1, 0]);
+    const starts = ring.filter(([x, y]) => ok(x, y)), n = T.count[0] + Math.floor(rnd() * (T.count[1] - T.count[0] + 1));
+    for (let i = 0; i < n && starts.length; i++) {
+      let [x, y, hx, hy] = starts[Math.floor(rnd() * starts.length)];
+      const path = [[x, y]], seen = new Set([x + ',' + y]), len = T.len[0] + Math.floor(rnd() * (T.len[1] - T.len[0] + 1));
+      for (let k = 0; k < len; k++) {
+        const turn = rnd() < T.turn, dirs = (turn ? [[hy, hx], [-hy, -hx], [hx, hy]] : [[hx, hy], [hy, hx], [-hy, -hx]]).filter(([dx, dy]) => {
+          const a = x + dx, b = y + dy; return ok(a, b) && !seen.has(a + ',' + b) && !inBox(a, b); });
+        if (!dirs.length) break;
+        const [dx, dy] = turn && dirs.length > 1 && rnd() < 0.5 ? dirs[1] : dirs[0];
+        hx = dx; hy = dy; x += dx; y += dy; seen.add(x + ',' + y); path.push([x, y]);
+      }
+      out.push({ path, ch: trailChars(path), t0: now + i * T.stagger, ms: T.ms[0] + rnd() * (T.ms[1] - T.ms[0]), tail: T.tail });
+    }
+    return out;
+  }
+  // A trail now: its lit cells [[x, y, ch, j]] (j: 0 the head, up to tail), with .ended (the head's on its last cell,
+  // or past it) and .done (all gone). Works on any { path, ch, t0, ms, tail } (THE DECK's under-traces too).
+  function trailCells(tr, now) {
+    const hd = Math.floor((now - tr.t0) / tr.ms), tl = tr.tail || 5, out = [];
+    out.ended = hd >= tr.path.length - 1; out.done = hd - tl >= tr.path.length;
+    if (hd < 0 || out.done) return out;
+    for (let j = 0; j <= tl; j++) { const c = tr.path[hd - j]; if (c) out.push([c[0], c[1], tr.ch[hd - j], j]); }
+    return out;
+  }
+  // a trail cell's color: the head col, `glow` of the way to bright; the tail fades from col down to the dim
+  const trailInk = (c, j, tl, T = FX_LOOKS.trails) => j ? mixHex(C.dim, c, 1 - j / (tl + 2)) : mixHex(c, C.bright, T.glow);
+  // TRAIL ENDS: what a trail leaves where it stops (TRAILS' `end`): a TECH blob, a CRUMBLE or a MOLD spot (FX_LOOKS
+  // techend / crumble / moldend). trailEnd(kind, x, y, c, now, ok, have) places one (ok(x, y): a cell it may use;
+  // have: the ones still up, kept apart) and returns it, or null if there's no room; endCells(e, now, put) draws it,
+  // put(x, y, text, ink, bold), and says false once it's over. c: its color (a palette color; MOLD keeps its own).
+  const TRAIL_END_LOOK = { tech: 'techend', crumble: 'crumble', mold: 'moldend' };
+  const END_NEAR = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [-1, -1], [-1, 1]];
+  function trailEnd(kind, x, y, c, now, ok, have = [], rnd = Math.random) {
+    const kd = kind === 'crumble' || kind === 'mold' ? kind : 'tech', E = FX_LOOKS[TRAIL_END_LOOK[kd]];
+    const t = kd === 'tech' ? pick(E.set.split('|'), rnd()) : '', w = kd === 'tech' ? t.length : 1;
+    for (const [dx, dy] of END_NEAR) {
+      const bx = x + dx - Math.floor((w - 1) / 2), by = y + dy;
+      if ([...Array(w)].some((_, i) => !ok(bx + i, by))) continue;
+      if (have.some(o => o.y === by && bx < o.x + o.w + 1 && o.x < bx + w + 1)) continue;
+      return { kind: kd, x: bx, y: by, w, t, c, t0: now, seed: Math.floor(rnd() * 1000),
+        life: E.life[0] + rnd() * (E.life[1] - E.life[0]), ok };
+    }
+    return null;
+  }
+  function endCells(e, now, put) {
+    const a = now - e.t0, k = a / e.life;
+    if (k >= 1) return false;
+    if (a < 0) return true;
+    if (e.kind === 'tech') {   // scrambled, then it settles and glows, then dims out to dots
+      const E = FX_LOOKS.techend, txt = a < E.scramble ? [...e.t].map((_, i) => pick(FX_NOISE, hash(i, e.seed, step(now, 50)))).join('') : k > E.dots ? e.t.replace(/./g, '.') : e.t;
+      put(e.x, e.y, txt, a < E.scramble ? C.bright : mixHex(e.c, C.dim, clamp01((k - E.fade) / (1 - E.fade))), k < E.fade);
+    } else if (e.kind === 'crumble') {   // a lump that breaks down through `set`, bits falling off it as it goes
+      const E = FX_LOOKS.crumble, bits = [[0, 0]].concat([...Array(E.bits)].map((_, b) => [Math.round((hash(b, e.seed, 61) - 0.5) * 2 * E.spread), 0]));
+      bits.forEach(([dx], b) => {
+        const q = clamp01(k * (1 + 0.5 * hash(b, e.seed, 62)) - (b ? 0.15 : 0)), fall = b ? Math.floor(q * E.fall + 0.3) : 0, x = e.x + dx, y = e.y + fall;
+        if (q >= 1 || (b && q <= 0) || !e.ok(x, y)) return;
+        put(x, y, E.set[Math.min(E.set.length - 1, Math.floor(q * E.set.length))], mixHex(e.c, C.dim, q), !b && q < 0.3);
+      });
+    } else {   // MOLD: a spot of G0D's mold grows out to `size`, holds, then thins away (engine/fx.js moldCol, MOLD)
+      const E = FX_LOOKS.moldend, grow = Math.min(1, k / E.grow), thin = k > 1 - E.thin ? (k - (1 - E.thin)) / E.thin : 0, R = E.size * grow;
+      for (let dy = -Math.ceil(R / 2); dy <= Math.ceil(R / 2); dy++) for (let dx = -Math.ceil(R); dx <= Math.ceil(R); dx++) {
+        const dist = Math.hypot(dx * 0.6, dy), edge = R * (0.55 + 0.45 * hash(dx, dy, e.seed));
+        if (dist > edge || hash(dx, dy, e.seed + 7) < thin || !e.ok(e.x + dx, e.y + dy)) continue;
+        const th = Math.max(0, Math.min(3.9, (1 - dist / Math.max(edge, 0.01)) * 4.2 * (1 - thin)));
+        put(e.x + dx, e.y + dy, E.set[Math.min(E.set.length - 1, Math.floor((4 - th) * 2))], moldCol(th), th > 3);
+      }
+    }
+    return true;
+  }
   // BREATHE: a 0-1 wave, out and back, once a `period` (the training's boxes; THE LOADOUT's title gives its own period).
   const breathe = (now, period = FX_LOOKS.breathe.period) => (Math.sin(now * 2 * Math.PI / period) + 1) / 2;
   // TWINKLE: glints that come and go (a quest item). spots: how many places one can show; returns [{ at, ch }] for now.
@@ -759,7 +848,7 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

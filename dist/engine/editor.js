@@ -341,6 +341,7 @@ if (EDITOR) {
   }, 100);
   function fxShowOff() {   // whatever the last "show" put up goes away
     clearTimeout(fxShowOff.t);
+    if (DECK) DECK.endTry = null;   // (fxdeck's trail end)
     if (st.qScene && st.qScene.fxLoop) st.qScene = null;
     if (st.hkDeath && st.hideAll) { st.hkDeath = null; st.hideAll = false; }
     st.hkCard = null;
@@ -411,6 +412,18 @@ if (EDITOR) {
       if (m.key === 'echo') D.givePassives(['NPM']);
       else if (m.key === 'loading') { D.givePassives(['NPW']); D.replayLoad(); }
       else if (m.key === 'boom') D.boom(D.S.x + 3, D.S.y);
+    },
+    // THE DECK's slot burst (the FX tab's TRAILS and trail ends: tools/data/fx_file.js DECK_SLOT): the deck (the dev one if
+    // none is up), a chip going into its CRASH socket again and again; m.end tries that trail end (DECK.endTry), else
+    // data/fx.js trails.end. It stops when another show starts (fxShowOff) or the deck goes.
+    fxdeck: m => {
+      fxShowOff();
+      const up = () => DECK && st.panelTitle === 'THE DECK';
+      if (!up()) { endRun(); openDeck({ dev: true }); }
+      DECK.endTry = m.end || null;
+      const sid = DECK.slots.CRS ? 'CRS' : Object.keys(DECK.slots).find(k => deckSock(k));
+      const go = () => { if (!up()) return; DECK.scroll = 0; deckFx('in', sid, DECK.slots[sid]); fxShowOff.t = setTimeout(go, 2600); };
+      go();
     },
     // the mold slider (the G0D tab): how much mold the transitions and the mold glitch carry; null = off
     moldlvl: m => { st.moldDev = m.m == null ? null : clamp(+m.m, 0, 1); },

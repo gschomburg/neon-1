@@ -163,34 +163,12 @@ function deckUnderSnake(sid, i, now, ms = 45, back = false) {
 }
 // The slot burst (Greg, 2026-11-16): 4 to 7 snakes in rounded box lines, out of the chip in random directions,
 // gone in about 2 seconds. Their paths are fresh each time and go anywhere on the board, but they run under the
-// sockets and the parts (deckUnderAt: they don't draw there), so they never cover a chip.
+// sockets and the parts (deckUnderAt: they don't draw there), so they never cover a chip. They're the library's
+// TRAILS (engine/fx.js trails, data/fx.js trails; Greg, 2026-12-06), and where each stops, its trail end (deckEnd).
 const deckUnderAt = (x, y) => DECK_SOCKETS.concat(DECK_PARTS).some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
 function deckRoundSnakes(sid, rc, now) {
-  const s = deckSock(sid), H = deckArt().length, out = [], n = 4 + Math.floor(Math.random() * 4);   // (Greg: 4 to 7)
-  const ring = [];   // the cells around the socket, heading away from it
-  for (let x = s.x; x < s.x + s.w; x++) ring.push([x, s.y - 1, 0, -1], [x, s.y + s.h, 0, 1]);
-  for (let y = s.y; y < s.y + s.h; y++) ring.push([s.x - 1, y, -1, 0], [s.x + s.w, y, 1, 0]);
-  const starts = ring.filter(([x, y]) => x >= 0 && y >= 0 && x < DECK_ART_W && y < H);
-  for (let i = 0; i < n && starts.length; i++) {
-    let [x, y, hx, hy] = pickR(starts, Math.random);
-    const path = [[x, y]], seen = new Set([y * 64 + x]), len = 14 + Math.floor(Math.random() * 7);   // (Greg: a bit further, fewer turns, about 2 seconds)
-    for (let k = 0; k < len; k++) {
-      const turn = Math.random() < 0.15, dirs = (turn ? [[hy, hx], [-hy, -hx], [hx, hy]] : [[hx, hy], [hy, hx], [-hy, -hx]]).filter(([dx, dy]) => {
-        const a = x + dx, b = y + dy; return a >= 0 && b >= 0 && a < DECK_ART_W && b < H && !seen.has(b * 64 + a) && !(a >= s.x && a < s.x + s.w && b >= s.y && b < s.y + s.h); });
-      if (!dirs.length) break;
-      const [dx, dy] = turn && dirs.length > 1 && Math.random() < 0.5 ? dirs[1] : dirs[0];
-      hx = dx; hy = dy; x += dx; y += dy; seen.add(y * 64 + x); path.push([x, y]);
-    }
-    const ch = path.map(([x, y], j) => {
-      const nb = [path[j - 1], path[j + 1]].filter(Boolean).map(([a, b]) => [a - x, b - y]);
-      const h = nb.some(([a]) => a), v = nb.some(([, b]) => b);
-      if (!h || !v) return h ? '─' : '│';
-      const l = nb.some(([a]) => a < 0), u = nb.some(([, b]) => b < 0);
-      return u ? (l ? '╯' : '╰') : (l ? '╮' : '╭');
-    });
-    out.push({ path, ch, t0: now + i * 70, ms: (75 + Math.random() * 20) / 1.2, rc, tail: 5, under: true });
-  }
-  return out;
+  const H = deckArt().length;
+  return FX.trails(deckSock(sid), now, (x, y) => x >= 0 && y >= 0 && x < DECK_ART_W && y < H).map(t => Object.assign(t, { rc, under: true }));
 }
 // tech blobs around a chip that just went in: they pop up around the socket, decode, glow in its rarity, then fade
 // (more the rarer). d.techs = [{ x, y, t, t0, life, col }]
@@ -207,18 +185,14 @@ function deckTechs(sid, lvl, col, now, n = 5 + 3 * lvl) {
   }
   return out;
 }
-// ...and one where a slot burst's snake ends (Greg, 2026-11-16: the wires go out and run around, then a tech blob where
-// each one ends, in the chip's rarity). On the end cell or next to it, never on a socket, a part or another blob.
+// ...and where a slot burst's snake ends (Greg, 2026-11-16: the wires go out and run around, then a tech blob where
+// each one ends, in the chip's rarity): FX.trailEnd, the kind from data/fx.js trails.end (tech, crumble, mold; the FX
+// tab's show can try one: DECK.endTry). On the end cell or next to it, never on a socket, a part or another one.
 const DECK_TECH_END = true;
-function deckTechAt(x, y, col, now) {
-  const d = DECK, H = deckArt().length, t = pickR(DECK_TECH, Math.random), have = d.techs || [];
-  for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [-1, -1], [-1, 1]]) {
-    const bx = x + dx - Math.floor((t.length - 1) / 2), by = y + dy;
-    if ([...t].some((_, i) => bx + i < 0 || bx + i >= DECK_ART_W || by < 0 || by >= H || deckUnderAt(bx + i, by))) continue;
-    if (have.some(o => o.y === by && bx < o.x + o.t.length + 1 && o.x < bx + t.length + 1)) continue;
-    d.techs = have.concat({ x: bx, y: by, t, t0: now, life: 900 + Math.random() * 500, col });
-    return;
-  }
+function deckEnd(x, y, col, now) {
+  const d = DECK, H = deckArt().length, have = d.ends || [];
+  const e = FX.trailEnd(d.endTry || FX_LOOKS.trails.end, x, y, col, now, (a, b) => a >= 0 && a < DECK_ART_W && b >= 0 && b < H && !deckUnderAt(a, b) && deckOpen(deckBand(b)), have);
+  if (e) d.ends = have.concat(e);
 }
 // How alive your deck is (0-1): more chips in, more power used, a higher mk (Greg: more tech blobs, more active, as you
 // slot more and your deck levels up). It sets how many hidden blobs glow and how often snakes run on their own.
@@ -490,14 +464,15 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     const sn = d.snakes[i], hd = Math.floor((now - sn.t0) / sn.ms);
     if (hd < 0) continue;
     const tl = sn.tail || 5;
-    if (sn.under && !sn.ended && hd >= sn.path.length - 1) { sn.ended = true; const e = sn.path[sn.path.length - 1]; if (DECK_TECH_END && deckOpen(deckBand(e[1]))) deckTechAt(e[0], e[1], sn.rc, now); }   // (a tech blob where it ends)
-    if (hd - tl >= sn.path.length) { d.snakes.splice(i, 1); continue; }
-    if (sn.ch) {   // an under-trace: box lines in the chip's rarity, fading down the tail
-      for (let j = 0; j <= tl; j++) { const c = sn.path[hd - j]; if (!c || !deckOpen(deckBand(c[1]))) continue;
-        if (sn.under && deckUnderAt(c[0], c[1])) continue;   // (under the chips)
-        bput(c[0], c[1], sn.ch[hd - j], j ? mixHex(C.dim, sn.rc, 1 - j / (tl + 2)) : mixHex(sn.rc, C.bright, 0.55), j < 2); }
+    if (sn.ch) {   // a trail (FX.trailCells): box lines in the chip's rarity, fading down the tail
+      const cells = FX.trailCells(sn, now);
+      if (sn.under && !sn.ended && cells.ended) { sn.ended = true; const e = sn.path[sn.path.length - 1]; if (DECK_TECH_END && deckOpen(deckBand(e[1]))) deckEnd(e[0], e[1], sn.rc, now); }   // (its end where it stops)
+      if (cells.done) { d.snakes.splice(i, 1); continue; }
+      for (const [x, y, ch, j] of cells) { if (!deckOpen(deckBand(y)) || (sn.under && deckUnderAt(x, y))) continue;   // (under the chips)
+        bput(x, y, ch, FX.trailInk(sn.rc, j, tl), j < 2); }
       continue;
     }
+    if (hd - tl >= sn.path.length) { d.snakes.splice(i, 1); continue; }
     for (let j = 0; j <= 5; j++) { const c = sn.path[hd - j]; if (!c || !deckOpen(deckBand(c[1]))) continue;
       bput(c[0], c[1], j ? ART[c[1]][c[0]] : (sn.dim ? 'o' : '*'), j ? mixHex(idle, tc, (sn.dim ? 0.55 : 1) - j * 0.12) : mixHex(tc, C.bright, sn.dim ? 0.2 : 0.6), !j); }
   }
@@ -508,7 +483,9 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     const s = deckSock(d.sel.id), key = s && d.slots[s.id];
     if (s && deckOpen(s.mk) && inView(s.y + 1)) d.techs = (d.techs || []).concat(deckTechs(s.id, 0, key && DECK_CHIPS[key] ? rarityCol(DECK_CHIPS[key][2]) : tc, now, 1));
   }
-  // the tech blobs around a chip that just went in: scrambled, then they settle and glow, then dim out
+  // the trail ends (FX.endCells: a tech blob, a crumble, a mold spot)
+  if (!under && d.ends) { d.ends = d.ends.filter(e => FX.endCells(e, now, (x, y, t, c, b) => { if (deckOpen(deckBand(y))) bput(x, y, t, c, b); })); if (!d.ends.length) d.ends = null; }
+  // the tech blobs around the selected socket: scrambled, then they settle and glow, then dim out
   if (!under && d.techs) {
     d.techs = d.techs.filter(b => now - b.t0 < b.life);
     for (const b of d.techs) { const a = now - b.t0; if (a < 0 || !deckOpen(deckBand(b.y))) continue;

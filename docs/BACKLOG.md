@@ -115,6 +115,9 @@ the deck's sub-tabs, DIALUP's tour of THE DRUM and his "backdoor". CHANGELOG.md 
 
 - **MIRRORLINE's tell is weak** (corps/mirror.js: the real node mirrors the last one). Swap it for something else.
 - **G0D.EXE: a phrase-guessing game** (Greg), like WHEEL OF FORTUNE or WORDLE. An idea for now (Greg: "could be good").
+- **TRAILS in SNEAKERNET** (Greg: "i kinda want to add it to sneaker net at some point"): the deck's slot burst is in the
+  library now (docs/EFFECTS.md "Trails and their ends"). Where it goes in SNEAKERNET is open. The G0D socket's red effects
+  could be TRAILS too.
 ## Big features: the next layer of the game
 
 The user, 2026-10-26: these are the features still to flesh out. REP and quests tie together: some quests are

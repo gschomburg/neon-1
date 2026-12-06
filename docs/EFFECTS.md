@@ -113,3 +113,18 @@ These are cutscene layer options, in engine/scene_floor.js and engine/quests.js 
 - **TWINKLE** (`FX.twinkle(now, seed, spots)`, v16.17): glints that come and go at a set of spots. A quest item: around the LOOT bag's `[£]` while you carry one, and its row in the bag.
 - The shake isn't in the library (it's pixels: engine/effects.js). DENY uses the game's `shake()` through `host.shake`, with a new `'no'` style (side to side).
 - Each card on the FX tab has a show button that opens SNEAKERNET with it (engine/editor.js `fxsnk`).
+
+## Trails and their ends (Greg, 2026-12-06)
+
+**Decided (Greg, 2026-12-06):** THE DECK's slot burst is two library effects, so SNEAKERNET can use it later, and the
+end can be swapped.
+
+- **TRAILS** (`FX.trails(box, now, ok)`): lines shooting out of a box in rounded box lines (`╭─╮│`), a lit head and a
+  fading tail. `ok(x, y)` says where they may go. `FX.trailCells(trail, now)` gives a trail's lit cells (and when it's
+  ended and done); `FX.trailInk(col, j, tail)` its colors. Settings: data/fx.js `trails` (its `end` picks the end).
+- **TRAIL ENDS** (`FX.trailEnd(kind, x, y, col, now, ok, have)`, then `FX.endCells(end, now, put)`): what a trail
+  leaves where it stops. `tech` (a tech blob: scrambled, glows, dims to dots; data/fx.js `techend`), `crumble` (a lump
+  breaking down, bits falling off it: `crumble`), `mold` (a spot of G0D's mold growing and thinning away: `moldend`).
+- THE DECK uses both (engine/deck_screen.js `deckRoundSnakes`, `deckEnd`). The FX tab's show opens the deck and puts a
+  chip in again and again (engine/editor.js `fxdeck`); each end's card shows it with that end.
+- Two effects, not one (Greg left it open): so the end (tech, crumble, mold) swaps on its own.

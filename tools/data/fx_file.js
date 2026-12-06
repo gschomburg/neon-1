@@ -27,6 +27,9 @@
   // SNEAKERNET's shows (engine/editor.js fxsnk): a run with an augment on, a boom by you, the training
   const SNK_ECHO = { label: 'SNEAKERNET: ECHO', snk: 'echo' }, SNK_LOADING = { label: 'SNEAKERNET: LOADING', snk: 'loading' };
   const SNK_BOOM = { label: 'SNEAKERNET: a boom', snk: 'boom' }, SNK_TRAINING = { label: 'SNEAKERNET: the training', snk: 'training' };
+  // THE DECK's slot burst (engine/editor.js fxdeck): the dev deck, a chip going in; end: which trail end it leaves
+  const DECK_SLOT = { label: 'THE DECK: a chip going in', deck: 'slot' }, DECK_SLOT_TECH = { label: 'THE DECK: a chip going in (tech ends)', deck: 'slot', end: 'tech' };
+  const DECK_SLOT_CRUMBLE = { label: 'THE DECK: a chip going in (crumble ends)', deck: 'slot', end: 'crumble' }, DECK_SLOT_MOLD = { label: 'THE DECK: a chip going in (mold ends)', deck: 'slot', end: 'mold' };
   const f = (k, kind, label, extra) => Object.assign({ k, kind, label }, extra || {});
   const LOOKS = [
     { key: 'reveal', title: 'DRAWING IN', show: [DISC_CITY, PROD_ROOM],
@@ -144,6 +147,19 @@
     { key: 'boom', title: 'BOOM', show: [SNK_BOOM],
       note: 'marks (ch) flying out from a cell over `ms`, `spread` cells farther by the end, in col, then col2 from `turn` of the way (SNEAKERNET\'s CHARGE and MINE).',
       fields: [f('ms', 'ms', 'takes'), f('spread', 'cells', 'spreads'), f('ch', 'chars', 'mark'), f('col', 'col', 'color'), f('col2', 'col', 'then'), f('turn', 'share', 'turns at')] },
+    // the trails and their ends (THE DECK's slot burst; engine/fx.js trails, trailEnd)
+    { key: 'trails', title: 'TRAILS', show: [DECK_SLOT],
+      note: 'lines shooting out of something (THE DECK: a chip going in, in its rarity): count (from / to) of them, rounded box lines, each from a random cell on its edge heading away, `len` cells (from / to), turning `turn` of the steps, `stagger` ms apart, a cell every `ms` (from / to). The head is `glow` of the way to bright; a tail `tail` long fades out behind it. Where each one stops it leaves its `end`: tech, crumble or mold.',
+      fields: [f('count', 'pair', 'lines / up to', { step: 1 }), f('len', 'pair', 'long / up to', { step: 1 }), f('turn', 'share', 'turns'), f('stagger', 'ms', 'apart'), f('ms', 'pair', 'a cell every / up to', { step: 1 }), f('tail', 'num', 'tail'), f('glow', 'share', 'head glow'), f('end', 'chars', 'end (tech, crumble, mold)')] },
+    { key: 'techend', title: 'TRAIL END: TECH', show: [DECK_SLOT_TECH],
+      note: 'a tech blob (one of `set`, split by |) where a trail stops, in its color: scrambled for `scramble`, then it glows (bold till `fade` of its life), dims from `fade`, and goes to dots at `dots`. It lasts `life` (from / to).',
+      fields: [f('set', 'chars', 'blobs (|)'), f('life', 'pair', 'lasts / up to', { step: 10 }), f('scramble', 'ms', 'scrambled for'), f('fade', 'share', 'dims from'), f('dots', 'share', 'dots at')] },
+    { key: 'crumble', title: 'TRAIL END: CRUMBLE', show: [DECK_SLOT_CRUMBLE],
+      note: 'a lump where a trail stops, breaking down through `set` (whole to crumbs) in its color, dimming, and `bits` bits falling off it, up to `spread` cells to the side and `fall` rows down. It lasts `life` (from / to).',
+      fields: [f('set', 'chars', 'whole to crumbs'), f('life', 'pair', 'lasts / up to', { step: 10 }), f('bits', 'num', 'bits'), f('spread', 'cells', 'to the side'), f('fall', 'cells', 'falls')] },
+    { key: 'moldend', title: 'TRAIL END: MOLD', show: [DECK_SLOT_MOLD],
+      note: 'a spot of G0D\'s mold where a trail stops (its own colors: MOLD), growing out to `size` cells over the first `grow` of its life, then thinning away over the last `thin`. Its marks: `set`, thick to thin. It lasts `life` (from / to).',
+      fields: [f('set', 'chars', 'thick to thin'), f('life', 'pair', 'lasts / up to', { step: 10 }), f('size', 'cells', 'grows to'), f('grow', 'share', 'grows for'), f('thin', 'share', 'thins over')] },
     { key: 'breathe', title: 'BREATHE', show: [SNK_TRAINING],
       note: 'a 0-1 wave, out and back, once a `period` (SNEAKERNET\'s training boxes grow and fade on it; THE LOADOUT\'s title shines on its own, slower one).',
       fields: [f('period', 'ms', 'period')] },

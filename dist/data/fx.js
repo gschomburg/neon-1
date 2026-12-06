@@ -135,6 +135,23 @@ const FX_LOOKS = {
   // BOOM: marks (ch) flying out from a cell over `ms`, `spread` cells farther by the end, in col, then col2 from
   // `turn` of the way (SNEAKERNET's CHARGE and MINE).
   boom: { ms: 500, spread: 1, ch: '*', col: 'money', col2: 'danger', turn: 0.5 },
+  // TRAILS: lines shooting out of something (THE DECK: a chip going in, in its rarity): count (from / to) of them,
+  // rounded box lines, each from a random cell on its edge heading away, `len` cells (from / to), turning `turn` of
+  // the steps, `stagger` ms apart, a cell every `ms` (from / to). The head is `glow` of the way to bright; a tail
+  // `tail` long fades out behind it. Where each one stops it leaves its `end`: tech, crumble or mold.
+  trails: { count: [4, 7], len: [14, 20], turn: 0.15, stagger: 70, ms: [62, 79], tail: 5, glow: 0.55, end: 'tech' },
+  // TRAIL END: TECH: a tech blob (one of `set`, split by |) where a trail stops, in its color: scrambled for
+  // `scramble`, then it glows (bold till `fade` of its life), dims from `fade`, and goes to dots at `dots`. It lasts
+  // `life` (from / to).
+  techend: { set: 'o|#|=o=|[]|0x|::|<>|+|*|1o|=#', life: [900, 1400], scramble: 140, fade: 0.45, dots: 0.8 },
+  // TRAIL END: CRUMBLE: a lump where a trail stops, breaking down through `set` (whole to crumbs) in its color,
+  // dimming, and `bits` bits falling off it, up to `spread` cells to the side and `fall` rows down. It lasts `life`
+  // (from / to).
+  crumble: { set: '#%=:.', life: [900, 1400], bits: 3, spread: 1, fall: 2 },
+  // TRAIL END: MOLD: a spot of G0D's mold where a trail stops (its own colors: MOLD), growing out to `size` cells over
+  // the first `grow` of its life, then thinning away over the last `thin`. Its marks: `set`, thick to thin. It lasts
+  // `life` (from / to).
+  moldend: { set: '%&#*;:,.', life: [1400, 2000], size: 2.5, grow: 0.3, thin: 0.35 },
   // BREATHE: a 0-1 wave, out and back, once a `period` (SNEAKERNET's training boxes grow and fade on it; THE LOADOUT's
   // title shines on its own, slower one).
   breathe: { period: 1634 },
