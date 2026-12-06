@@ -710,8 +710,52 @@ The ending, the rewards for beating the game and the rest of the end game: **doc
   that matters (the UPLINK). The hints get plainer the longer a step sits.
 - Quest seeds live on THE BOARD (a "play the d0g seed" button), so nobody has to remember them.
 
-## The G0D.exe quest: the cult (Greg, meat notes 2026-11-22; ideas)
-How you get G0D.exe (BACKLOG section 3) for real. Greg's notes, filed as he wrote them; the questions are for the next talk.
+## The G0D.exe quest: the cult (Greg, meat notes 2026-11-22; the plan 2026-12-06)
+How you get G0D.exe (BACKLOG section 3) for real. "The plan" is where it's heading (Greg, 2026-12-06: "these ideas are
+all pretty solid, we should move them out of the maybe and towards the real quest"). The notes under it are the
+2026-11-22 ones, as he wrote them: where the plan differs, the plan wins.
+
+### The plan (Greg, 2026-12-06)
+**LIMBO, the seed where you find the DIVINE letters.**
+- **Decided:** a quest seed, **LIMBO**. Every node on its map links to the ones beside it, diagonally and up and down
+  (a mesh, not the usual map), so you can go almost anywhere.
+- **The ritual route:** each sector has a route through its nodes, its own as you go deeper. **Decided:** while the
+  node you came from and the node you're on are both on the route, a DIVINE letter can drop: about 20%, in loot nodes
+  and boss rewards, maybe markets. Off the route, none. You need **G0D'S EYE** slotted too.
+- **You know you're on it:** your trail on the map goes DIVINE red instead of its usual color, maybe with a sound on a
+  route node.
+- **Seeing the route** (leaning): you don't know sector 1's. After its UPLINK, the route comes as a reward, or as a gear
+  you activate to show it on the map. It drops nowhere else; maybe you can craft it. How it shows is open: a sector
+  event's card when you arrive, then it fades; or always there, pulsing now and then.
+- **Maybe endless:** no final boss in LIMBO. You go as deep as you can.
+- **Its corps are stacked** (Decided): every corp in LIMBO is a corrupted amalgam of others, each layer a different
+  corp's rules (maybe its palette too). Their logos are glitched mashups of other corps' logos.
+- **G0D.exe in LIMBO:** you can bring one, but every corp counts as unknown (they're corrupted), so it only guesses. LIMBO
+  is a seed, though, so its answers are the same every time: you can learn them.
+- **After the quest:** the normal sectors get routes too. Follow one with G0D'S EYE slotted and you have a chance at
+  DIVINE letters there.
+
+**THE KILN, the chip and its clicks.**
+- **Decided:** G0D.exe is a **chip** you craft at **THE KILN** (a fancy WORKBENCH, in a seed; it may craft other things
+  later), from DIVINE letters: more than one G0D, maybe 3 of each. You slot it into your deck: the G0D socket (docs/DECK.md
+  "The G0D socket").
+- **The gear:** crafting the chip may also put a G0D.exe gear in your LOCKER. With the chip in, you can craft more
+  G0D.exe gear from G, 0 and D at a WORKBENCH or THE KILN.
+- **Clicks:** a new chip holds about 500 clicks. Every G0D.exe gear you use spends them, across runs. When they're gone,
+  you go back through LIMBO for letters and to THE KILN for a new chip. Crafting a chip when you have one adds about 500.
+- **Tuning it:** the chip has a menu to set how G0D.exe plays: does it fish, does it cash out after the first sector,
+  does it go after corps it doesn't know, and so on (maybe for REP). Its dev settings today (engine/g0dexe.js g0dxCfg)
+  are a start.
+
+**Still open:**
+- The cult's name: a brainstorm (the ideas so far are in "Names and references").
+- How the cult fits LIMBO, and where its fight is now. The 2026-11-22 notes put it at your first visit to THE KILN.
+- How many letters a chip takes; how the route shows; the route gear's name; markets dropping letters or not.
+- The unlock (beaten G0D; ELITE or SYSOP too?), and whether G0D'S EYE (10 wins in the heaven sim) stays the first step.
+- Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
+  from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
+
+### The notes (Greg, 2026-11-22)
 - **The story:** a corp cult is trying to resurrect G0D and bind it under their control. You have to beat them to it.
   - The cult is a conglomerate. Maybe a new corp.
   - It needs a good name: something holy, like angels, cherubs, templars.

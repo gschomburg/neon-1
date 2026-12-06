@@ -217,8 +217,10 @@ unlocked by REP, and some quests unlock REP.
   - **The H3AV3N maze a little harder** (docs/QUESTS.md).
   - **G0D.exe** (built from the dev menu, v14.60-v14.62: engine/g0dexe.js; its design and build notes are in the
     archive). Open:
-    - **The quest to get it** (Greg, meat notes 2026-11-22): a cult racing you to bind G0D; DIVINE letters, G0D'S
-      EYE, a ritual route, stacked corps. docs/QUESTS.md "The G0D.exe quest: the cult". **Not a cheat (Greg,
+    - **The quest to get it** (Greg, meat notes 2026-11-22; the plan 2026-12-06): LIMBO, a seed of stacked corps on
+      a mesh map, where DIVINE letters drop while you stay on each sector's ritual route; THE KILN crafts the G0D.exe
+      chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/QUESTS.md
+      "The G0D.exe quest: the cult", "The plan". Open there: the cult's name, where its fight goes, how the route shows. **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
@@ -233,7 +235,8 @@ unlocked by REP, and some quests unlock REP.
   the PSYCHO MANTIS boss (section 7: go offline, a hidden word in the URL / tab title / console) and rebuilding G0D as
   your AI assistant (G0D.exe, section 3). Claude's thoughts, to talk through: the G, the 0 and the D (G0D.exe's pieces)
   could each be hidden that way (one in the page's URL, one in the console, one only while you're offline), and MANTIS
-  guards the last one. Section 10 ("make it more of a hacking game") fits here too.
+  guards the last one. Dropped for G0D.exe (Greg, 2026-12-06): its letters come from LIMBO now. Hiding things outside the
+  game is still worth keeping for something else. Section 10 ("make it more of a hacking game") fits here too.
 - **More boss seeds** (Greg, 2026-11-06: "i really like how the god boss turned out"; "all worth keeping around", he's
   thinking on them). Not a long quest like SYSTEM FAILURE: find a seed somewhere, two sectors of buildup, then a boss
   (like H3AV3N). A new one is an entry in engine/seeds.js `SEED_DEFS`. Claude's ideas:
