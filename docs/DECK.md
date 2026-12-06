@@ -1,7 +1,7 @@
 # THE DECK: the sockets, the chips, and how it opens
 
 **In the game:** `dist/engine/deck.js` (with deck_screen.js and deck_shell.js), opened from THE BOARD's DECK tab. Its state
-lives in the save (`save.deck`). The art is `asxii_art/deck_board_v06` (copied in by `node tools/data/scene_art.js`).
+lives in the save (`save.deck`). The art is `asxii_art/deck_board_v08` (copied in by `node tools/data/scene_art.js`).
 The HTML mockups: `docs/mockups/deck_v4.html` (round 4), `deck_v3.html` (round 3), `deck.html` and `deck_v2.html`
 (the first boards). Started 2026-11-15 from Greg's board v2 (`asxii_art/deck_board_v02.asxii.json`).
 BACKLOG section 11 has where the idea came from.
@@ -337,10 +337,14 @@ Every place gives a chip two rows, and any list it's in has to scroll by row:
   itself (`draw`, with its own height), so it has room.
 
 ## The map
-Board v06 (`asxii_art/deck_board_v06.asxii.json`). The history: v03 made every chip socket 5 x 4 for the 3x2 chips
+Board v08 (`asxii_art/deck_board_v08.asxii.json`, 36 x 64: the save's canvas is 75 rows, the copy is cut to the last drawn row). The history: v03 made every chip socket 5 x 4 for the 3x2 chips
 and moved GLYPH down into mk III; Greg's v04 put your hacker name on the CPU and tweaked a few things; v05 added a
 `socket labels` layer (each code on its socket's top border, so it reads with a chip in); v06 added the CRASH socket
-right of the stick, and a `readouts` layer (the stick showing the slotted crash chip; in the game it scrolls).
+right of the stick, and a `readouts` layer (the stick showing the slotted crash chip; in the game it scrolls). v07 put
+SNEAKERNET's jack in the art. v08 (Greg, 2026-12-06): the FUSE down by the UPLINK (it powers mk IV), its trace into the
+mk IV header; SNEAKERNET's jack (`snk socket V2`, `[SNEAK]`) where the FUSE was, its 4th row the skill tree's buys,
+owned of all (the art's `10/40`); the UPLINK's jacks redrawn; a board edge, and the **G0D socket** at the foot (see
+"The G0D socket"). The game draws `snk socket V2` and `GODexe` itself (engine/deck.js DECK_ART_SKIP).
 
 The codes: BT1-2, BI1-2, CRS, SPL, SH1-4, PSU, BYT, PRT (the `[X` ports), GLY, OV1-3, CRW (the crew jacks), SU1-3,
 BS1-2 (the wide BOSS sockets), HT1-3, UPL (the uplink jacks).
@@ -425,7 +429,8 @@ X]    ' +=-=-=+ +...+ +...+ +...+ }
 | SUDO | SU1-SU3 | IV | 3 | the strong shell commands |
 | BOSS | the two wide `o.o` sockets | IV | 2 | big chips from the big bosses |
 | HEAT | HT1-HT3 | IV | 3 | harder runs, more REP |
-| UPLINK | the `}-` jacks, left edge | IV | 2 | things that play for you |
+| UPLINK | the `X}-` jacks, left edge | IV | 2 | cryptic for now, like PORTS |
+| G0D | the socket at the foot | ? | 1 | G0D.exe |
 
 (OVERVOLT was OVERCLOCK and SUDO was ROOT: OVERCLOCK is a mod and ROOT is a crew member. The chip names are
 checked against the game's mods, gear, glyphs and hackers: no clashes.)
@@ -763,7 +768,24 @@ dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.ju
   - **GLITCH:** every ICE hit adds glitch to the screen (section 6's "glitching up"). UPSIDE.
   - (Greg likes all of these.)
 
+### The G0D socket
+**Decided (Greg, 2026-12-06):** G0D.exe and its things go in the G0D socket at the board's foot, not the UPLINK. Its
+art (the `GODexe` layer) is hidden till you unlock it; till then the game draws an empty socket labeled DIV (DIVINE)
+there (engine/deck.js DECK_GOD_EMPTY, deckGodOpen; the dev deck shows it open). The label becomes G0D once G0D.exe works.
+- **Greg's idea (2026-12-06):** once it's open, G0D at x3 size fills the socket's middle, a 3 x 3 block a letter:
+  ```
+     .-----.
+    /   |   \
+   /ggg000ddd\
+  {-ggg000ddd-}
+   \ggg000ddd/
+    \   |   /
+     '-----'
+  ```
+
 ### UPLINK (2 jacks, mk IV): things that play for you
+**Decided (Greg, 2026-12-06):** no G0D stuff here now (it went to the G0D socket). Its card is cryptic, like PORTS's.
+The G0D.exe ideas below move with it.
 - **G0D.exe**, if it isn't a BOSS chip. Or the AI crew member (Low priority), which may be the same thing.
 - More:
   - **More clicks:** a second jack doubles G0D.exe's click limit.

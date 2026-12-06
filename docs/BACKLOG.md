@@ -70,10 +70,10 @@ chips at the workbench and SELF DESTRUCT are built.)
   REP); SUDO's `run.seed` as a chip (pick your next run's seed); `fork` duplicating the cursor (a maybe); **SLAG**, a
   failed workbench craft now and then fuses its burnt parts into a junk chip with a small random effect.
 - **The deck's training:** one POPS line on your first chip drop in a run.
-- **The FUSE's place on the deck** (meat notes, Greg 2026-11-30): it sits up with the mk III parts, but it powers mk IV;
-  it belongs down by the UPLINK. The game draws asxii_art/deck_board_v06 (deck_board_v07 is in asxii_art/ but not wired
-  in): move it in the art, then its coordinates (engine/deck.js DECK_PARTS fuse; engine/deck_screen.js, the FUSE's
-  bput lines).
+- **The deck's G0D socket** (Greg, 2026-12-06; docs/DECK.md "The G0D socket"): how you unlock it (engine/deck.js
+  deckGodOpen is false on a real deck for now), and its label going from DIV to G0D once G0D.exe works. Open, it could
+  show G0D at x3 size across its middle (Greg's sketch is in DECK.md).
+- **What the UPLINK's jacks hold** now that G0D.exe moved out (its card is cryptic for now, like PORTS).
 
 ## Playtest notes (Greg's meat notes, from 2026-11-21)
 

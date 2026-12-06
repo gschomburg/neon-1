@@ -234,7 +234,7 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 | SECTOR CLEARED picture | up to 30 x 13 | data/art/root.js | centered in a 30 x 13 box |
 | The boot world map | 34 x 12 | data/art/worldmap.js | in the login box |
 | Cutscenes | 36 wide, any height | asxii_art/ to data/scene_art.js | they scroll (the DISC scene is 150 tall) |
-| The deck's board | 36 x 56 | asxii_art/deck_board_v06 | scrolls; socket spots are read off the art (deck.js) |
+| The deck's board | 36 x 64 | asxii_art/deck_board_v08 | scrolls; socket spots are read off the art (deck.js) |
 | The title art | the whole title screen | data/title.js | |
 | A node on the board | 7 x 5 | | the glyph sits in it |
 

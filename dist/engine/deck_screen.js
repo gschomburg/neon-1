@@ -562,9 +562,10 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
       if (i > (full.length - 8) * 2) d.tick = null; else s = full.substr(i % (full.length - 8), 8); }
     bclr(26, 25, 8, 1); bput(26, 25, d.tick ? s : s.replace(/ /g, '.'), d.tick ? C.accent : C.dim, !!d.tick); }
   // the FUSE
-  { const fc = d.blown ? C.danger : d.fuse ? C.money : C.dim;
-    bput(24, 30, d.blown ? (Math.floor(now / 200) % 2 ? '><' : '  ') : ')(', fc, true); bput(24, 29, '||', fc); bput(24, 31, '||', fc);
-    if (pw.fuse) { bclr(26, 30, 1, 1); bput(26, 30, deckHex(pw.fuse.left), pw.fuse.left ? C.money : C.mid, true); } }   // (the fuse's power left)
+  // (its spots are the art's FUSE layer, deck_board_v08: the ")(" at 3,43. Move both together)
+  { const p = DECK_PARTS.find(q => q.id === 'fuse'), fx0 = p.x + 3, fy = p.y + 3, fc = d.blown ? C.danger : d.fuse ? C.money : C.dim;
+    bput(fx0, fy, d.blown ? (Math.floor(now / 200) % 2 ? '><' : '  ') : ')(', fc, true); bput(fx0, fy - 1, '||', fc); bput(fx0, fy + 1, '||', fc);
+    if (pw.fuse) { bclr(fx0 + 2, fy, 1, 1); bput(fx0 + 2, fy, deckHex(pw.fuse.left), pw.fuse.left ? C.money : C.mid, true); } }   // (the fuse's power left)
   if (!deckOpen(3)) bput(21, 33, 'mk III', C.dim);
   if (!deckOpen(4)) bput(25, 42, d.blown ? 'FUSE BLOWN' : 'mk IV', d.blown ? C.danger : C.dim);
   // the parts, then the sockets (on top, so their taps win)
@@ -599,12 +600,18 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
       } else if (fx.kind === 'dead') { flash(C.danger, 0.08, 0.3); shake(2, 0.25); }
     }
   }
-  { // SNEAKERNET's jack (a jack, not a socket: no chip goes in. Drawn here, not in the deck's art): its tree, skills owned of all. Lit once NEW USER opens
-    // it (save.snkOpen); dim till then. On its own on the left, between the CREW JACKS and the UPLINK, a trace out to
-    // the mk III section's (Greg, 2026-11-29: under BS2 it got mixed up with the BOSS sockets and SUDO).
-    const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, n = snkOwned();
-    bput(p.x + p.w, p.y + 1, '--', col);   // (to the art's  there: deck_board_v06's traces. Move both together)
-    bput(p.x, p.y, '+=SNK=+', col, on); bput(p.x, p.y + 1, on ? ': NET :' : ':     :', col); bput(p.x, p.y + 2, on ? ':' + (n + '/' + snkNodeCount()).padStart(5).slice(-5) + ':' : ':     :', on ? C.text : col); bput(p.x, p.y + 3, '+.....+', col); }
+  { // SNEAKERNET's jack (a jack, not a socket: no chip goes in): the art's "snk socket V2" layer (deck_board_v08, where the
+    // FUSE was), drawn here so it lights. Its 4th row: skill tree buys, owned of all (the art's 10/40). Lit once NEW USER
+    // opens it (save.snkOpen); dim till then, with no count.
+    const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, a = SCENE_ART.deck.layers['snk socket V2'];
+    a.rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ') bput(a.x + i, a.y + j, c, col, on && j === 2); }));
+    bclr(p.x + 1, p.y + 3, 5, 1); bput(p.x + 1, p.y + 3, on ? (snkOwned() + '/' + snkNodeCount()).padStart(5).slice(-5) : '-----', on ? C.text : col); }
+  { // the G0D socket (Greg, 2026-12-06): G0D.exe's place, at the board's foot. The art's GODexe layer shows once it's
+    // unlocked (deckGodOpen: nothing unlocks it in a real game yet; the dev deck shows it). Till then an empty socket,
+    // labeled DIV (DIVINE: G0D once G0D.exe works).
+    const p = DECK_PARTS.find(q => q.id === 'god'), open = deckGodOpen(), a = SCENE_ART.deck.layers.GODexe;
+    const rows = open ? a.rows.map(r => r.slice(p.x - a.x)) : DECK_GOD_EMPTY;
+    rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ') bput(p.x + i, p.y + j, c, open ? C.danger : C.dim, open && /[G0D]/.test(c)); })); }
   if (d.sel.kind === 'part') { const p = DECK_PARTS.find(q => q.id === d.sel.id); if (p) bbg(p.x, p.y, p.w, p.h, C.accent, 0.18); }
   if (pw.crewOff && pw.crewOff.length) { const p = DECK_PARTS.find(q => q.id === 'crew'); bbg(p.x, p.y, p.w, p.h, C.danger, 0.15 + 0.2 * (Math.sin(now / 300) + 1) / 2); }   // a CREW JACK with no power: red, glowing
   // the CREW JACKS' power, between its two ====] lines, as the sockets show theirs under them (Greg, 2026-12-06: "X](1)").
@@ -1141,8 +1148,12 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
     tick(1, on ? 'your skills, bought with REP: on in every sneak. augments and tools go in the kit you pick as you go in.' : 'something old plugs in here. DIALUP would know.');
     if (on) btns([['[ SKILL TREE ]', C.accent, 'dksnk', snkTree]]);
   } else if (id === 'uplink') {
-    head('UPLINK' + (deckOpen(4) ? '' : ' · LOCKED'), deckOpen(4) ? 'empty' : 'opens with mk IV', deckOpen(4) ? C.text : C.mid);
-    tick(1, 'G0D.exe plugs in here: it plays for you, with its click limit. a second jack doubles the clicks.');
+    // (Greg, 2026-12-06: cryptic, like PORTS. G0D.exe went to the G0D socket. What goes here: docs/DECK.md UPLINK)
+    head('UPLINK', FX.swapLines(['no carrier...', 'redialing...', 'line busy.'], L.wc - 2, d.selT, ctx.now, 1800).text, C.mid);
+  } else if (id === 'god') {
+    const open = deckGodOpen();
+    head(open ? 'G0D' : 'DIV · LOCKED', open ? 'G0D.exe' : 'an empty socket. it hums.', open ? C.danger : C.mid);
+    tick(1, open ? 'G0D.exe plugs in here: it plays for you, with its click limit.' : 'something divine goes in here. nothing you have fits.');
   } else if (id === 'hdr3' || id === 'hdr4') {
     const m = id === 'hdr3' ? 3 : 4;
     head(`EXPANSION · mk ${deckMk(m)}`, deckOpen(m) ? 'plugged in' : 'empty', deckOpen(m) ? C.money : C.mid);

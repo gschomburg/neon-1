@@ -3,7 +3,7 @@
 // - The real deck: THE BOARD > YOU > [ YOUR DECK ]. You get it at USER (POPS calls). What you own and where it sits is
 //   save.deck; your mk comes from THE BOARD's posts (DECK mk III, THE FUSE: engine/save.js LEGACY), your REP is save.rep.
 // - The dev screen: the editor's "the deck (dev)" (engine/editor.js SCENES.deck). Every chip, its own REP, nothing saved.
-// The board art: SCENE_ART.deck (asxii_art/deck_board_v06, copied in by tools/data/scene_art.js). The socket and part
+// The board art: SCENE_ART.deck (asxii_art/deck_board_v08, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
 NEON_FILES.push(['engine/deck.js', 'v16.75']);
@@ -60,8 +60,21 @@ const DECK_SOCKETS = [
 ];
 // the parts that aren't sockets: id, x, y, w, h
 const DECK_PARTS = [['cpu', 3, 4, 14, 7], ['rom', 3, 11, 14, 1], ['stick', 22, 9, 3, 7], ['readout', 29, 16, 3, 1],
-  ['byte', 25, 22, 10, 4], ['hdr3', 6, 28, 14, 4], ['fuse', 23, 27, 4, 6], ['ports', 33, 28, 3, 3],
-  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 44, 4, 5], ['snk', 0, 39, 7, 4]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
+  ['byte', 25, 22, 10, 4], ['hdr3', 6, 28, 14, 4], ['fuse', 0, 40, 6, 7], ['ports', 33, 28, 3, 3],
+  ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 48, 5, 5], ['snk', 22, 27, 7, 5],
+  ['god', 15, 54, 13, 7]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
+// the G0D socket: G0D.exe's (Greg, 2026-12-06). Its art (the GODexe layer) shows once it's unlocked; how is open
+// (docs/BACKLOG.md). Till then this empty socket, the same size, sits in its spot (deck_screen.js draws both).
+const deckGodOpen = () => !DECK.real;
+const DECK_GOD_EMPTY = [
+  "   .-----.   ",
+  "  /       \\  ",
+  " /  . . .  \\ ",
+  "{--[ DIV ]--}",
+  " \\  ' ' '  / ",
+  "  \\       /  ",
+  "   '-----'   ",
+];
 // the CPU shows your hacker name (PROFILE): WORD_WORD, 13 at most; 2 lines when it's over 10
 const deckName = () => { try { return profile().name || 'POTATO_SAUCE'; } catch (e) { return 'POTATO_SAUCE'; } };
 const DECK_POSTS = ['HARDENED', 'SEED MONEY', 'GEAR SLOT', 'RESTOCK', 'SECOND WIND', 'REMOTE ACCESS', 'WORKBENCH', 'TELL LIGHT'];
@@ -160,9 +173,10 @@ const BYTE_CALLS = {
     [3800, "i'm hanging up now."],
   ] },
 };
-const DECK_ART_SKIP = ['cpu label', 'readouts'];   // drawn live (the hacker name, the stick)
+// drawn live: the hacker name, the stick, SNEAKERNET's jack (its count), the G0D socket (deck_screen.js, after the FUSE)
+const DECK_ART_SKIP = ['cpu label', 'readouts', 'snk socket V2', 'GODexe'];
 const DECK_ART_W = 36;
-const DECK_BOARD_STEP = 5;   // rows a "more" tap moves the board (it's 56 rows)
+const DECK_BOARD_STEP = 5;   // rows a "more" tap moves the board (it's 64 rows)
 const DECK_CARD_H = 5;       // the bar (rule / messages / NO POWER) and the 4-row card
 const DECK_MORE_UP = '[ ^ ^ ^  more  ^ ^ ^ ]', DECK_MORE_DN = '[ v v v  more  v v v ]';   // engine/codex.js scrollArea's rows
 const DECK_OFF = { fg: '#5f7470', bg: '#141b1a' };   // an unpowered chip: grey

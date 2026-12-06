@@ -9,7 +9,8 @@ const SOURCES = { disc: 'asxii_art/n_cutscene_01_v02.asxii.json', popshead: 'asx
   prodigal: 'asxii_art/n_cutscene_02_prodig_v2al.asxii.json', gate: 'asxii_art/n_cutscene_03_gate.asxii.json',
   ending: 'asxii_art/n_cutscene_04_ending.asxii.json',
   forty: 'asxii_art/n_cutscene_05_forty.asxii.json',   // NEW USER (Claude's placeholders, to redraw)
-  deck: 'asxii_art/deck_board_v06.asxii.json' };   // THE DECK's board (engine/deck.js, dev only for now)
+  deck: 'asxii_art/deck_board_v08.asxii.json' };   // THE DECK's board (engine/deck.js; its socket and part spots: DECK_SOCKETS, DECK_PARTS)
+const TRIM = ['deck'];
 const VERSION = (fs.readFileSync(path.join(ROOT, 'dist/data/quests.js'), 'utf8').match(/NEON_FILES\.push\(\['data\/quests\.js', '([^']+)'\]\)/) || [, 'v0'])[1];
 
 const out = [
@@ -22,9 +23,11 @@ const out = [
 ];
 for (const [key, file] of Object.entries(SOURCES)) {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-  out.push(`  ${key}: { src: ${JSON.stringify(path.basename(file))}, w: ${d.width}, h: ${d.height}, layers: {`);
-  for (const l of d.layers) {
-    if (!l.visible || l.img || !l.rows || !l.rows.some(r => r.trim())) continue;
+  const shown = d.layers.filter(l => l.visible && !l.img && l.rows && l.rows.some(r => r.trim()));
+  // TRIM: canvases cut to their last drawn row (Greg grew the deck's canvas for room; the board scrolls to its h)
+  const h = TRIM.includes(key) ? Math.min(d.height, Math.max(...shown.map(l => l.y + l.rows.length - [...l.rows].reverse().findIndex(r => r.trim())))) : d.height;
+  out.push(`  ${key}: { src: ${JSON.stringify(path.basename(file))}, w: ${d.width}, h: ${h}, layers: {`);
+  for (const l of shown) {
     out.push(`    ${JSON.stringify(l.name)}: { x: ${l.x}, y: ${l.y}, rows: [`);
     for (const r of l.rows) out.push(`      ${JSON.stringify(r)},`);
     out.push('    ] },');

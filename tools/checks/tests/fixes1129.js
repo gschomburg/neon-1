@@ -30,9 +30,11 @@ module.exports = { name: 'fixes1129', body: `
     run.items.push({ key: 'chip_GR8', tier: 0, n: 2 }, { key: 'chip_RF4', tier: 0, n: 1 });
     check(deckNewChips(run) === 2, 'new chips: 2 (a dupe counts once): ' + deckNewChips(run));
     run.items = keep; check(deckNewChips(run) === 0, 'none: no line'); }
-  // the deck: SNEAKERNET's socket on its own, on the left, its trace out to mk III's
-  { const p = DECK_PARTS.find(q => q.id === 'snk'), others = DECK_PARTS.filter(q => q.id !== 'snk');
-    check(p.x === 0 && !others.some(q => q.x < p.x + p.w && p.x < q.x + q.w && q.y < p.y + p.h && p.y < q.y + q.h), 'the SNEAKERNET socket: on the left, clear of the other parts'); }
+  // the deck: no part or socket overlaps another (board v08 moved SNEAKERNET to the FUSE's old spot, the FUSE by the UPLINK)
+  { const all = DECK_SOCKETS.concat(DECK_PARTS), hit = (p, q) => q.x < p.x + p.w && p.x < q.x + q.w && q.y < p.y + p.h && p.y < q.y + q.h;
+    const bad = all.flatMap((p, i) => all.slice(i + 1).filter(q => hit(p, q)).map(q => p.id + '/' + q.id));
+    check(!bad.length, 'the deck: parts and sockets clear of each other ' + bad.join(' '));
+    const H = deckArt().length; check(H === 64 && all.every(p => p.y + p.h <= H), 'the deck: 64 rows, everything on it: ' + H); }
 
   // THE BOARD: a post whose one before isn't bought is greyed and can't be bought (LAST WILL III before II)
   { save.legacy = save.legacy || {}; const keep = Object.assign({}, save.legacy); Object.assign(save.legacy, { dms: 1 }); delete save.legacy.dms2;
