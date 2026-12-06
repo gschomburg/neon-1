@@ -753,9 +753,16 @@ and you get the eye (a BOSS chip: docs/DECK.md).
   does it go after corps it doesn't know, and so on (maybe for REP). Its dev settings today (engine/g0dexe.js g0dxCfg)
   are a start.
 
+**The cult's fight: a seed of its own.** **Decided (Greg, 2026-12-06):**
+- A quest seed named for the cult (CULT till it has a name): one simple sector with two nodes. The first is THE KILN,
+  where you craft the G0D.exe chip. The one after it is the boss fight (the typing fight: "The notes", below).
+- You don't need mods or gear there: it's all crafting.
+- Beat it and you get a **KILN seed**: just THE KILN, no fight, to craft at whenever you like. The cult's seed stays,
+  so you can do the fight again.
+
 **Still open:**
 - The cult's name: a brainstorm (the ideas so far are in "Names and references").
-- How the cult fits LIMBO, and where its fight is now. The 2026-11-22 notes put it at your first visit to THE KILN.
+- How the cult shows up in LIMBO, if it does.
 - How many letters a chip takes; how the route shows; the route gear's name; markets dropping letters or not.
 - Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
   from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
