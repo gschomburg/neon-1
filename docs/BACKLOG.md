@@ -109,21 +109,10 @@ chips at the workbench and SELF DESTRUCT are built.)
   TRUST rework around debt (its boss mod could offer a bigger limit), and what cashing out in debt does (EXOTICS.md).
 
 ## Playtest notes (Greg's meat notes, 2026-12-06)
-(Built from them in v16.75: YOUR DOOR going blank, the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
+(Built from them in v16.75: YOU's EFFECTS and STATS, YOUR DOOR going blank, the SPOILS chips, the guard z, the FLEA and doors, the LOCKER's long tips, CREW power,
 the deck's sub-tabs, DIALUP's tour of THE DRUM and his "backdoor". CHANGELOG.md has them.)
 
 - **MIRRORLINE's tell is weak** (corps/mirror.js: the real node mirrors the last one). Swap it for something else.
-- **YOU on THE BOARD, with sub-tabs** (Greg: THE BOARD's buys are on the deck's ON sub-tab; a more general home?).
-  YOU gets CARD (today's), the list below, and STATS. **Decided (Greg, 2026-12-06):** STATS moves here from under
-  FEATS. Dropped: the name BONUSES, because Greg isn't a fan; MODIFIERS or EFFECTS instead.
-  - **The list, grouped by what it changes** (Greg's idea): a group's total first, then what makes it up. INT:
-    `start INT 6`, then HARDENED II +2, the FIRST AID chip +1... CREDITS: what you start with and what you earn
-    (SEED MONEY, TRUST FUND, GREED, TAXED). REP: the multiplier (CLOUT, FAME, the HEAT chips) and LAST WILL. Totals
-    only where a few things add up; the rest is a list. A MISC group for things like "start with 3 FWALLs" (a GEAR
-    group, maybe; Greg doubts it). Sources: THE BOARD's posts, the deck's chips running, the crew jacked in.
-  - **What it needs:** the posts' effects are words only (engine/save.js LEGACY desc). Each post and chip gets its
-    numbers and its group as data (as the chips' `int`, `charges` already are), so the totals add up from them. A
-    check: the INT and credits totals match a real run's start.
 ## Big features: the next layer of the game
 
 The user, 2026-10-26: these are the features still to flesh out. REP and quests tie together: some quests are

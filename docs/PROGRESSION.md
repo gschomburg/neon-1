@@ -10,7 +10,7 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
   `[ v v v  more  v v v ]` at the bottom, when there's more that way). The game-over screen's map scroll should switch
   to the same system, so every scroll area works alike.
 - **THE BOARD is the hub.** Its BBS header sits at the top of every hub screen, with the tabs under it: **YOU** (the
-  profile), **REP** (the posts you buy), **FEATS**, **CREW**, **STATS**. The title keeps `[ THE BOARD ]` (opens on REP)
+  profile, with its sub-tabs CARD, EFFECTS and STATS), **REP** (the posts you buy), **FEATS**, **CREW**, **QUESTS**. The title keeps `[ THE BOARD ]` (opens on REP)
   and your name button (opens on YOU).
 - **BACK is in one spot on every hub screen:** centered at the bottom, like the codex's.
 - **Colors:** everything uses palette colors (text, mid, dim, accent, money, danger), so each palette repaints it. The
@@ -43,7 +43,18 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
   posts that feats open) sit at the top.
 - **The crew:** 5 calls to recruit. 2 levels. A crew member's LVL 2 upgrade is fixed in the code (a set mod or
   upgrade), so nothing extra to test.
-- **STATS:** one scrolling column, values right-aligned, alternating row shading.
+- **STATS:** one scrolling column, values right-aligned, alternating row shading. **Decided (Greg, 2026-12-06):** it's
+  a sub-tab of YOU (it sat under the FEATS list).
+- **YOU > EFFECTS** (Greg, 2026-12-06): everything on for your runs, grouped by what it changes. INT, CREDITS and REP
+  lead with a total (INT and credits: what a run starts with; REP: what a run's REP is multiplied by), then what makes
+  it up, a row each, its number on the right. Things with no number get their text under their name. MISC is the
+  rest ("start with 3 FWALLs", LOYALTY CARD, the crew jacked in). Names in their colors: a chip's rarity, a post's
+  REP color. The sources: THE BOARD's posts, the deck's chips a run would get, the crew jacked in. The numbers come
+  from the code that uses them (engine/menus.js boardEffects says where), and tests/effects.js holds the INT and
+  credits totals to a real run's start. Dropped: the name BONUSES, because Greg isn't a fan. Dropped: a GEAR group
+  (Greg doubted it); starting gear is in MISC.
+- **The deck's ON** (Greg, 2026-12-06): only what the deck runs: the chips running and the crew jacked in, each name in
+  its rarity color with its power on the right. THE BOARD's posts moved to YOU > EFFECTS.
 - **YOU** keeps [ RANDOMIZE ALL ].
 - **During play, a feat shows in the terminal line** (the message line) for a second or two, in a **gold band** (the
   palette's money color behind dark text). No popup, no POPS face. Progress ticks ("GG_EZ down. 3 of 5.") use the
@@ -139,13 +150,13 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
 ## 7. The screens (mockups on the page)
 
 1. **Title:** `[ THE BOARD ]` and your name button (in your player color); a `*` on either when something is new.
-2. **THE BOARD:** its header, then the tabs YOU, REP, FEATS, CREW, STATS; BACK centered at the bottom.
-3. **YOU:** the card (logo, name, title, access level, record), then logo / title / color pickers, NEW NAME,
-   RANDOMIZE ALL. Met rivals' logos are in the picker, dimmed with progress.
+2. **THE BOARD:** its header, then the tabs YOU, REP, FEATS, CREW, QUESTS; BACK centered at the bottom.
+3. **YOU:** sub-tabs CARD, EFFECTS, STATS. CARD: the card (logo, name, title, access level, record), then logo / title /
+   color pickers, NEW NAME, RANDOMIZE ALL. Met rivals' logos are in the picker, dimmed with progress.
 4. **REP:** PRIVATE MESSAGES, then the levels, scrolling, with the detail box.
 5. **FEATS:** grouped, scrolling, with the detail box (and the title it gives).
 6. **CREW:** a scroll list of crew cards.
-7. **STATS:** one column, right-aligned values, alternating shading.
+7. **STATS** (under YOU): one column, right-aligned values, alternating shading.
 8. **Codex HACKERS** (the codex tab row wraps to two rows): laid out like the mod list. The selected hacker's details
    are at the top (face, name, RIVAL or CREW, shtick, lore, in that side's color, no logo). Below is a scroll list with
    the name and RIVAL / CREW on the right. Only hackers you've met; ??? for the rest.

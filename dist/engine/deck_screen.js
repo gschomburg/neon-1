@@ -674,28 +674,28 @@ function deckChipList(ctx, y0, sa) {
   g.flush();
 }
 
-// ON (Greg, 2026-11-29: "a list of all the deck bonuses"): everything doing something for your runs, in one list. The
-// chips running (slotted, powered; the ones with no power after), your crew plugged in with their boons, and THE
-// BOARD's posts you own (switched off ones say so). A post that gives a chip isn't listed: its chip is, when it's in.
-// A long line scrolls (FX.ticker). A chip's row picks it, like the CHIPS list.
+// ON (Greg, 2026-11-29: "a list of all the deck bonuses"): what your deck is running. The chips running (slotted,
+// powered; the ones with no power after), then your crew plugged in with their boons. Each name in its color (a chip's
+// rarity) with its power on the right (Greg, 2026-12-06). THE BOARD's posts moved to YOU > EFFECTS (engine/menus.js
+// boardEffects), which lists all of it by what it changes. A long line scrolls (FX.ticker). A chip's row picks it.
 function deckActiveList(ctx, y0, sa) {
   const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [], t0 = d.onT0 || (d.onT0 = performance.now());
   const head = (name, col) => { if (items.length) items.push({ h: 1, draw: () => {} }); items.push({ h: 1, draw: (g, ctx, y) => { g.put(1, y, `-- ${name} `, col); g.put(5 + name.length, y, rule(W - 7 - name.length), C.dim); } }); };
-  const line = (name, text, col, key, i) => items.push({ h: 2, stop: true, draw: (g, ctx, y) => {
+  const line = (name, text, col, key, i, pwr) => items.push({ h: 2, stop: true, draw: (g, ctx, y) => {
     if (key && d.sel.kind === 'chip' && d.sel.key === key) g.bg(0, y, W, 2, C.accent, 0.18);
-    g.put(2, y, name, col, true);
+    g.put(2, y, name.slice(0, W - 4 - (pwr ? pwr.length + 1 : 0)), col, true);
+    if (pwr) g.put(W - 1 - pwr.length, y, pwr, C.mid);
     g.put(2, y + 1, text.length > W - 3 ? FX.ticker(text, W - 3, t0 + i * 700, ctx.now, 6) : text, C.text);
     if (key) { ctx.hl(0, y, W, 2, 'dko_' + key, false); ctx.addHit(0, y, W, 2, { kind: 'btn', id: 'dko_' + key, onTap: () => { deckSelect({ kind: 'chip', key }); Sound.tick(); } }); }
   } });
   let n = 0;
   const slotted = Object.entries(d.slots).filter(([, k]) => DECK_CHIPS[k]), on = slotted.filter(([s]) => pw.on.has(s) || DECK_CHIPS[d.slots[s]][1] === 'psu'), off = slotted.filter(e => !on.includes(e));
-  if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], C.bright, k, n++)); }
-  if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++)); }
+  const pwr = k => DECK_CHIPS[k][1] === 'psu' ? `+${deckCellPower(k)} PWR` : `PWR ${DECK_CHIPS[k][3]}`;   // (as the CHIPS list says it)
+  if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], rarityCol(DECK_CHIPS[k][2]), k, n++, pwr(k))); }
+  if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++, pwr(k))); }
   const crew = deckOpen(3) ? deckJacked() : [];
-  if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : '') + ' · PWR ' + deckCrewLv(c), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++)); }
-  const posts = d.real && typeof LEGACY !== 'undefined' ? LEGACY.filter(u => postLv(u.key) > 0 && !u.chip) : [];
-  if (posts.length) { head('THE BOARD', C.rep); posts.forEach(u => { const sw = legacyLv(u.key) > 0 && !postOn(u.key); line(u.name + (sw ? ' (off)' : ''), u.levels ? u.levels[Math.min(postLv(u.key), u.levels.length) - 1] : u.desc, sw ? C.mid : C.bright, null, n++); }); }
-  if (!items.length) items.push({ h: 2, draw: (g, ctx, y) => { g.put(2, y, 'nothing on yet.', C.mid); g.put(2, y + 1, 'slot a chip, or buy posts on THE BOARD.', C.dim); } });
+  if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : ''), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++, 'PWR ' + deckCrewLv(c))); }
+  if (!items.length) items.push({ h: 2, draw: (g, ctx, y) => { g.put(2, y, 'nothing on yet.', C.mid); g.put(2, y + 1, 'slot a chip in SLOTS.', C.dim); } });
   d.onList = d.onList || {};
   const sc = deckRows(ctx, g, 0, W, y0, sa, items, d.onList, 'dkon');
   st.scroll = sc.line; d.keyStep = sc.step;

@@ -96,7 +96,8 @@ function resetSave() {
 // (the posts you buy with REP), FEATS, STATS. The BBS header sits over the tabs on every tab, the body is always
 // BOARD_BODY lines and BACK stays in one spot. The title's [ THE BOARD ] opens it (on FEATS when a feat is new,
 // else on REP); your name opens it on YOU.
-const BOARD_TABS = [['you', 'YOU', 'tby'], ['rep', 'REP', 'tbr'], ['feats', 'FEATS', 'tbf'], ['crew', 'CREW', 'tbc'], ['quests', 'QUESTS', 'tbq']];   // (STATS is under the feats list)
+const BOARD_TABS = [['you', 'YOU', 'tby'], ['rep', 'REP', 'tbr'], ['feats', 'FEATS', 'tbf'], ['crew', 'CREW', 'tbc'], ['quests', 'QUESTS', 'tbq']];   // (STATS is under YOU)
+const YOU_SUBS = [['card', 'CARD'], ['effects', 'EFFECTS'], ['stats', 'STATS']];   // YOU's sub-tabs (Greg, 2026-12-06: STATS moved here from under FEATS)
 const BOARD_BODY = 26;   // (was 24: REP's post card got 2 more rows for its text, REP_DESC_ROWS; Greg, 2026-11-23)
 const FEAT_GROUPS = [['runs', 'RUNS'], ['corps', 'CORPS'], ['odd', 'ODD'], ['tech', 'TECH'], ['rivals', 'RIVALS'], ['crew', 'CREW'], ['heaven', 'H3AV3N'], ['snk', 'SNEAKERNET']];   // (snk: SNEAKERNET's own, engine/snk_host.js)
 // A hacker's feats show once you've met them (a rival came in, you called the crew member).
@@ -177,6 +178,83 @@ function boardStatRows() {
     ['ads closed', statOf('ads')], ['casts', statOf('casts')], ['phish landed', statOf('fish')], ['biggest catch', statOf('phishKB') ? fmtKB(statOf('phishKB')) : '-'],
     ['rivals beaten', HK_RIVALS.reduce((a, id) => a + statOf('hack:beat:' + id), 0)], ['crew called', HK_CREW.reduce((a, id) => a + statOf('hack:call:' + id), 0)], ['feats', `${done}/${featsShown().length}`],
   ];
+}
+// ---------- EFFECTS ----------
+// YOU > EFFECTS (Greg, 2026-12-06): what's on for your runs, grouped by what it changes. INT, CREDITS and REP lead with
+// a total, then what makes it up; MISC is the rest. The sources: THE BOARD's posts, the deck's chips a run gets
+// (deckRunChips), the crew jacked in. The totals copy the code that makes them: engine/run.js startRun (INT: HARDENED;
+// credits: SEED MONEY), engine/deck.js deckRunStart (DECK_INT, DECK_START_CR) and deckRunCarry (INSURANCE), engine/save.js
+// repFor (CLOUT) and deck.js deckRepMult / deckCredits / LAST_WILL. Change one and change this; tests/effects.js holds
+// the INT and credits totals to a real run's start. A post switched off on the deck still counts there, so here too.
+const EFF_INT_TEXT = { ST0: 'skip boss: +1 INT' }, EFF_CR_TEXT = { HZ1: 'skip boss: 40cr' };   // (one line, no total)
+const EFF_REP_TEXT = ['DM5', 'OB1', 'PD2'];   // (DEADMAN, OBITUARY, PADDING: their own text)
+function boardEffects() {
+  const rc = save.deck ? deckRunChips(null) : {}, keys = rc.keys || [], fr = { chips: keys }, done = new Set();
+  const chipCol = k => rarityCol(DECK_CHIPS[k][2]);
+  // a post, by its ladder's top rung bought (HARDENED III, not I)
+  const post = (key, val, text) => {
+    if (!legacyLv(key)) return null;
+    const ks = [key].concat(LADDERS[key] || []).filter(k => postLv(k) > 0), u = LEGACY.find(p => p.key === ks[ks.length - 1]) || LEGACY.find(p => p.key === key);
+    [key].concat(LADDERS[key] || []).forEach(k => done.add(k));
+    return { name: u.name + (postOn(key) ? '' : ' (off)'), val, text, col: C.rep };
+  };
+  const chip = (k, val, text) => { done.add(k); return { name: DECK_CHIPS[k][0], val, text, col: chipCol(k) }; };
+  const pct = m => (m >= 1 ? '+' : '-') + Math.round(Math.abs(m - 1) * 100) + '%';
+  const groups = [];
+  // INT: what a run starts with
+  { const di = keys.reduce((a, k) => a + (DECK_INT[k] || 0), 0), total = Math.max(1, CONFIG.startIntegrity + legacyLv('hard') + di);
+    const rows = [{ name: 'to start', val: String(CONFIG.startIntegrity), col: C.mid }, post('hard', '+' + legacyLv('hard'))];
+    for (const k of keys) if (DECK_INT[k]) rows.push(chip(k, (DECK_INT[k] > 0 ? '+' : '') + DECK_INT[k]));
+    rows.push(post('wind', null, 'heal 1 INT every new sector.'));
+    for (const k of keys) if (EFF_INT_TEXT[k]) rows.push(chip(k, null, EFF_INT_TEXT[k]));
+    groups.push({ name: 'INT', total: 'start ' + total, rows }); }
+  // CREDITS: what a run starts with, then what earning pays
+  { const lv = legacyLv('cash'), ins = save.deck && !st.practice ? save.deck.insured || 0 : 0;
+    const total = 25 * lv + keys.reduce((a, k) => a + (DECK_START_CR[k] || 0), 0) + ins;
+    const rows = [post('cash', `+${25 * lv}cr`)];
+    for (const k of keys) if (DECK_START_CR[k]) rows.push(chip(k, `+${DECK_START_CR[k]}cr`));
+    if (ins) rows.push({ name: 'INSURANCE payout', val: `+${ins}cr`, col: C.money });
+    for (const k of keys) { const m = deckCredits(1000, { chips: [k] }) / 1000; if (m !== 1) rows.push(chip(k, 'earn ' + pct(m))); }
+    const all = deckCredits(1000, fr) / 1000; if (all !== 1 && rows.filter(r => r && /^earn/.test(r.val || '')).length > 1) rows.push({ name: 'earning, in all', val: 'x' + all.toFixed(2), col: C.mid });
+    for (const k of keys) if (EFF_CR_TEXT[k]) rows.push(chip(k, null, EFF_CR_TEXT[k]));
+    groups.push({ name: 'CREDITS', total: `start ${total}cr`, rows }); }
+  // REP: what a run banks, and what dying keeps
+  { const total = (1 + 0.25 * legacyLv('clout')) * deckRepMult(fr);
+    const rows = [post('clout', pct(1 + 0.25 * legacyLv('clout')))];
+    for (const k of keys) { const m = deckRepMult({ chips: [k] }); if (m !== 1) rows.push(chip(k, pct(m))); }
+    rows.push(post('dms', `dying keeps ${Math.round(LAST_WILL[Math.min(3, legacyLv('dms'))] * 100)}%`));
+    for (const k of keys) if (EFF_REP_TEXT.includes(k)) rows.push(chip(k, null, DECK_CHIPS[k][6]));
+    groups.push({ name: 'REP', total: total !== 1 ? 'x' + total.toFixed(2) : '', rows }); }
+  // MISC: the rest of what's on
+  { const rows = [];
+    for (const k of keys) if (!done.has(k)) rows.push(chip(k, null, DECK_CHIPS[k][6]));
+    for (const u of LEGACY) {
+      if (u.ladder || u.crew || done.has(u.key) || !legacyLv(u.key) || ((u.chip || u.key === 'oneup') && save.deck)) continue;   // (a post that gives a chip: its chip, when it's in; 1UP's comes with the deck: deckGift)
+      const r = post(u.key, null, ''), ks = [u.key].concat(LADDERS[u.key] || []).filter(k => postLv(k) > 0), top = LEGACY.find(p => p.key === ks[ks.length - 1]);
+      r.text = top.levels ? top.levels[Math.min(postLv(top.key), top.levels.length) - 1] : top.desc; rows.push(r);
+    }
+    for (const [id, lv] of Object.entries(rc.crew || {})) rows.push({ name: HACKERS[id].name + (lv > 1 ? ' LVL 2' : ''), text: DECK_JACKS[id][lv - 1] + '.', col: C.accent });
+    groups.push({ name: 'MISC', total: '', rows }); }
+  for (const g of groups) g.rows = g.rows.filter(Boolean);
+  return groups.filter(g => g.rows.some(r => r.col !== C.mid));   // (INT's "to start" alone isn't an effect)
+}
+// EFFECTS as scrollArea rows: a header with its total, then a row a thing (its number on the right), or two (its text
+// under its name; a long one scrolls). Names in their colors: a chip's rarity, a post's REP, the crew's accent.
+function boardEffectItems(t0) {
+  const W = 32, ox = Math.floor((L.wc - W) / 2), items = [];
+  for (const g of boardEffects()) {
+    if (items.length) items.push({ text: '' });
+    const r = g.total ? ` ${g.total} --` : '', h = `-- ${g.name} `.padEnd(W - r.length, '-') + r;
+    items.push({ text: h, colorAt: i => i >= W - r.length + 1 && i < W - 3 ? C.bright : C.mid });
+    g.rows.forEach((w, i) => {
+      if (w.val != null) { const v = w.val, n = w.name.slice(0, W - v.length - 1), s = n + ' '.repeat(W - n.length - v.length) + v; items.push({ text: s, colorAt: k => k >= W - v.length ? C.bright : w.col }); return; }
+      items.push({ text: w.name.slice(0, W).padEnd(W), col: w.col });   // (padded: a short row is centered)
+      const tx = '  ' + w.text;
+      items.push(tx.length <= W ? { text: tx.padEnd(W), col: C.text } : { h: 1, draw: (ctx, y) => ctx.put(ox + 2, y, FX.ticker(w.text, W - 2, t0 + i * 700, ctx.now, 6), C.text, 'ui') });
+    });
+  }
+  if (!items.length) items.push({ text: 'nothing on yet.'.padEnd(W), col: C.mid }, { text: 'buy posts on REP, slot chips in'.padEnd(W), col: C.dim }, { text: 'your deck.'.padEnd(W), col: C.dim });
+  return items;
 }
 // The logo picker: yours, plus hacker logos you've met (still locked, they show with a banner on the card).
 const pickerLogos = () => ART_LOGOS.filter(l => logoUnlocked(l) || (l.kind === 'hacker' && hkMet(l.hacker)));
@@ -296,6 +374,9 @@ function openBoard(tab) {
   let featSel = (() => { const ls = featLines(), i = ls.findIndex(l => l.f && featUnseen(l.f.id)); return i >= 0 ? i : ls.findIndex(l => l.f); })();
   scrollFollow(featS, featSel, featLines().length, FEAT_LIST_ROWS);
   let colorPick = false;   // YOU: the card color picker is open (in place of the card)
+  let youSub = 'card', effT0 = performance.now();
+  const effS = { top: 0 };
+  const setYouSub = (k, d) => { if (k === youSub) return; tabSlide(d || Math.sign(YOU_SUBS.findIndex(s => s[0] === k) - YOU_SUBS.findIndex(s => s[0] === youSub)), 'yus_' + youSub); youSub = k; colorPick = false; effS.top = statS.top = 0; effT0 = performance.now(); Sound.tick(); };
   // the picker's ways to a locked color: its feat on FEATS, CHROMATOPHORE on REP (that tab, that line picked)
   const colorGo = {
     feat: id => { const ls = featLines(), i = ls.findIndex(l => l.f && l.f.id === id); if (i < 0) return; featSel = i; scrollFollow(featS, featSel, ls.length, FEAT_LIST_ROWS); setTab('feats'); },
@@ -328,7 +409,10 @@ function openBoard(tab) {
     let used = 0;
     const t = (s, c) => { T(s, c); used++; }, x = o => { X(o); used += o.box ? (o.sub ? 4 : 3) : 1; };
 
-    if (tab === 'you') {
+    if (tab === 'you' && !colorPick) x({ h: 1, draw: (ctx, y) => drawSubTabs(ctx, y, YOU_SUBS.map(([k, label]) => ({ id: 'yus_' + k, text: label, on: youSub === k, onTap: () => setYouSub(k) })), 0) });
+    if (tab === 'you' && youSub === 'effects') scrollArea(x, t, effS, boardEffectItems(effT0), BOARD_BODY - used, 'ef');   // (boardEffects)
+    else if (tab === 'you' && youSub === 'stats') scrollArea(x, t, statS, boardStatItems(), BOARD_BODY - used, 'st');   // the record
+    else if (tab === 'you') {
       // your card, all in your player color: logo, name, title, record
       const prof = profile(), sty = styleOf(st.cardTry != null && st.cardTry >= 0 ? st.cardTry : prof.style), W = 32;   // (cardTry: the editor's FX tab showing a card color)
       const mid = (s, w = W) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
@@ -422,7 +506,6 @@ function openBoard(tab) {
         : { list: true, id: 'ft' + i, onTap: () => { featSel = i; Sound.tick(); }, sel: i === featSel,
           name: (featUnseen(l.f.id) ? '*' : '') + l.f.name, col: featDone(l.f.id) ? C.rep : C.bright,
           right: featProgText(l.f), rightCol: featDone(l.f.id) ? C.rep : C.mid });
-      items.push({ text: '' }, { text: '-- STATS '.padEnd(32, '-'), col: C.mid }, ...boardStatItems());   // the record, under the feats
       scrollArea(x, t, featS, items, FEAT_LIST_ROWS, 'fl');
       panel.push(...panel.splice(d0, d1 - d0));
     } else if (tab === 'crew') {
@@ -449,10 +532,11 @@ function openBoard(tab) {
       };
       if (tab === 'rep') return list(repLines(repSub), l => l.post, repSel, v => { repSel = v; }, repS, REP_LIST_ROWS);
       if (tab === 'feats') return list(featLines(), l => l.f, featSel, v => { featSel = v; }, featS, FEAT_LIST_ROWS);
+      if (tab === 'you' && youSub !== 'card') { const a = youSub === 'effects' ? effS : statS; if (d < 0 && !(a.top > 0)) return false; if (st.scroll) st.scroll(d); return true; }   // (EFFECTS, STATS: the arrows scroll)
       // the others: their buttons, top to bottom (not the tabs, the way out or DECK). QUESTS: the list first (engine/quests.js
       // questListStep), then the picked quest's buttons under it; up from the first of those comes back to the list.
       const tabIds = BOARD_TABS.map(b => b[2]).concat(['tbd', 'back']);
-      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !tabIds.includes(id) && !/^(rps_|qpick_|qlup|qldn)/.test(id)), i = btns.indexOf(st.kbFocus);
+      const btns = (st.focusables || []).map(f => f.id).filter(id => id && !tabIds.includes(id) && !/^(rps_|yus_|qpick_|qlup|qldn)/.test(id)), i = btns.indexOf(st.kbFocus);
       if (tab === 'quests' && i < 0) {
         if (questListStep(d)) return true;
         if (d < 0) return false;
@@ -467,7 +551,8 @@ function openBoard(tab) {
     const ri = REP_SUBS.findIndex(s => s[0] === repSub);
     return tabKeys(k, {
       main: { ids: BOARD_TABS.map(b => b[2]), on: BOARD_TABS.findIndex(b => b[0] === tab), go: (i, d) => setTab(BOARD_TABS[i][0], d) },
-      sub: tab === 'rep' ? { ids: REP_SUBS.map(s => 'rps_' + s[0]), on: ri, go: (i, d) => setRepSub(REP_SUBS[i][0], d) } : null,
+      sub: tab === 'rep' ? { ids: REP_SUBS.map(s => 'rps_' + s[0]), on: ri, go: (i, d) => setRepSub(REP_SUBS[i][0], d) }
+        : tab === 'you' ? { ids: YOU_SUBS.map(s => 'yus_' + s[0]), on: YOU_SUBS.findIndex(s => s[0] === youSub), go: (i, d) => setYouSub(YOU_SUBS[i][0], d) } : null,
       move,
     });
   };

@@ -375,6 +375,9 @@ function deckRunChips(run) {
   DECK = was;
   return { keys, brown, crew, fav, favB, under };
 }
+// Credits a chip starts a run with: TRUST FUND, FRESH INSTALL (and no starter perk: engine/panels.js openStartReward),
+// LIFTED WALLET (RIPPED). THE BOARD's YOU > EFFECTS adds these up too (engine/menus.js boardEffects).
+const DECK_START_CR = { TF1: 60, FI2: 100, LW1: 50 };
 // INT a chip costs (or gives) as a run starts
 function deckRunStart(run, opts = {}) {
   if (opts.tutorial || st.mp) return;
@@ -394,9 +397,7 @@ function deckRunStart(run, opts = {}) {
   const di = keys.reduce((a, k) => a + (DECK_INT[k] || 0), 0);
   if (di) { run.maxInt = Math.max(1, run.maxInt + di); run.integrity = Math.max(1, Math.min(run.maxInt, run.integrity + di)); }
   if (chipOn('SPC', run) && save.deck) save.deck.spore = (save.deck.spore || 0) + 1;   // SPORE CELL: the mold on your board grows a run at a time (deckMold)
-  if (chipOn('TF1', run)) run.credits += 60;   // TRUST FUND
-  if (chipOn('FI2', run)) run.credits += 100;   // FRESH INSTALL (and no starter perk: engine/panels.js openStartReward)
-  if (chipOn('LW1', run)) run.credits += 50;   // LIFTED WALLET (RIPPED)
+  for (const [k, n] of Object.entries(DECK_START_CR)) if (chipOn(k, run)) run.credits += n;   // TRUST FUND, FRESH INSTALL, LIFTED WALLET
   const give = (key, n) => { for (let i = 0; i < n; i++) if (!addItem(key, 0)) break; };
   if (chipOn('FA1', run)) give('patch', 1);   // FIRST AID (THE BOARD's post, as a chip)
   if (chipOn('LS1', run)) { const pool = shopGear().filter(k => ITEMS[k].rarity === 'common'); if (pool.length) give(pickR(pool, rngFor(run.seed, 'lucky')), 1); }   // LUCKY START (the same)

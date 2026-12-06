@@ -1,5 +1,6 @@
 // tools/checks/tests/deck_on.js: the deck's ON view (engine/deck_screen.js deckActiveList; Greg's batch 4, 2026-11-29):
-// the chips running, the crew plugged in and THE BOARD's posts in one list, nothing off the screen. And b0y's LVL 2 is a
+// the chips running and the crew plugged in, each with its power, nothing off the screen. THE BOARD's posts aren't
+// there (Greg, 2026-12-06: they're on YOU > EFFECTS, tests/effects.js). And b0y's LVL 2 is a
 // post on THE BOARD (data/hackers.js lvl2Post: 10 calls led nowhere before). Run by tools/test.js.
 module.exports = { name: 'deck_on', body: `
   await settle();
@@ -13,7 +14,8 @@ module.exports = { name: 'deck_on', body: `
   const text = Object.values(rows).map(r => r.join('')).join(String.fromCharCode(10));
   say(text);
   check(off === 0, 'nothing off the sides (' + off + ')');
-  check(/CHIPS RUNNING/.test(text) && /THE BOARD/.test(text), 'chips running and THE BOARD sections');
+  check(/CHIPS RUNNING/.test(text) && !/-- THE BOARD/.test(text), 'chips running, and no BOARD section');
+  check(/\\+\\d+ PWR/.test(text), 'a cell shows its power (+n PWR)');
   check(/ ON /.test(text), 'the ON tab in the strip');
   // b0y: a LVL 2 post, once he's crew (the quest puts him there)
   const p = LEGACY.find(u => u.key === 'crew2_b0y');
