@@ -226,7 +226,9 @@ unlocked by REP, and some quests unlock REP.
       likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/QUESTS.md "The fight's stages"). For
       stage 1 (now the cult's bench and the binding): the routes (three to try; more are a few lines in `ROUTES`),
       the steps' speed and rest, how fast corps come, the fast and corrupted shares, the cult's start, the binding's
-      words, G0D.exe's speed and what it knows. Then: the leader's animations, stage 2 (the leader himself), or
+      words, G0D.exe's speed and what it knows. Greg's first play (2026-12-07): still easy, too much time to type
+      the tags and they're short; corps could come in from other places; the corruption helps. He's playing more
+      before any tuning. Then: the leader's animations, stage 2 (the leader himself), or
       the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
