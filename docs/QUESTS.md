@@ -885,12 +885,20 @@ asxii_art/cultfight_reaping_v01.asxii.json.
     so it's yours. **Fast corps** (`»`) step quicker and barely rest.
   - **Overtaking** (Greg, 2026-12-07: fast ones got stuck behind slow ones): a fast corp held up only by slow ones
     hops over them, on an arc, to the first clear turn past them. It swaps places in the line.
-  - **The swarm** (Greg, 2026-12-07): a knot of noise gathers in the middle of the field, then 5-9 corps burst out
-    and latch onto the nearest free cell on a wire (not by a door or the mouth), then go on like the rest (some fast,
-    some corrupted). One comes right off the bat, 3 seconds into the fight (Greg, 2026-12-07: typing well, he only saw the one at half once he was binding), then more as their G0D empties (a knob: one, at half).
-    Not during the binding.
-  - **The binding:** your G0D appears big in the middle of the field, and binding words come one at a time (BIND,
-    FORGE, INVOKE...). Each right key lights a piece, so the words fill all three letters; the last one binds
+  - **The hub** (Greg, 2026-12-07): a box on the board between the twin's tracks. The swarm comes out of it and
+    the binding happens in it, so the board has a part that makes sense of both. A route's hub is data (ROUTES); a
+    route with none (THE V, ZIGZAG) uses the middle of the field and the big panel.
+  - **The swarm** (Greg, 2026-12-07): a knot of noise gathers in the hub, then 5-9 corps burst out and latch onto
+    the nearest free cell on a wire (not by a door or the mouth), then go on like the rest (some fast, some
+    corrupted). One comes right off the bat, 3 seconds into the fight, then one for every 10 tags you trap yourself
+    (G0D.exe's don't count). **Decided (Greg, 2026-12-07):** by tags you trap, not by how empty their G0D is: trap a
+    run of them and they all hit the shredder one after another with nothing the cult can do, so the cult answers
+    with a swarm. (Dropped: one at half empty, because typing well he only saw it once he was binding.) Not during
+    the binding.
+  - **The binding:** in the hub: your G0D as three 3x3 letters (the bench's size) in G0D's ghost, the word under
+    it a plate a letter, and how far along in the hub's border (`╡3/5╞`). Binding words come one at a time (BIND,
+    FORGE, INVOKE...). Kept as a knob to come back to (Greg liked it, but the hub is neater): a big panel over the
+    field with G0D in letters twice the size. Each right key lights a piece, so the words fill all three letters; the last one binds
     G0D.exe to you and ends the stage. Corps keep climbing and G0D.exe takes every tag behind you (the binding clears
     the corruption). One that gets through costs you a word (a knob). The G0D letters are never typed: no 0 key.
   - Greg's other ideas, kept for later: a rhythm (a letter lands only on the beat, say while a corp rests), and a

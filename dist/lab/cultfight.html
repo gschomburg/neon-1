@@ -131,7 +131,7 @@ body:not(.knobs) aside { display: none; }
     { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2200, min: 200, max: 10000, step: 100 },
     { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker, barely rest, and hop past a slow one at a turn' },
     { key: 's1SwarmFirst', label: 'the first swarm, into the fight (ms)', def: 3000, min: 0, max: 30000, step: 500, note: 'one right off the bat (Greg, 2026-12-07); 0: none' },
-    { key: 's1Swarms', label: 'swarms later in the fight', def: 1, min: 0, max: 4, step: 1, note: 'a burst from the middle that latches onto the wires; they come as their G0D empties (one: at half)' },
+    { key: 's1SwarmEvery', label: 'another swarm every (tags you trap)', def: 10, min: 0, max: 50, step: 1, note: 'yours only, not G0D.exe\'s; 0: none' },
     { key: 's1SwarmMin', label: 'a swarm, fewest corps', def: 5, min: 1, max: 20, step: 1 },
     { key: 's1SwarmMax', label: 'a swarm, most corps', def: 9, min: 1, max: 20, step: 1 },
     { key: 's1Start', label: 'the cult\'s pieces at the start (of 27)', def: 14, min: 1, max: 26, step: 1 },
@@ -139,6 +139,7 @@ body:not(.knobs) aside { display: none; }
     { key: 's1CorruptMax', label: 'corrupted corps, as their letters empty (%)', def: 60, min: 0, max: 100, step: 5, note: 'it climbs from the start\'s share to this as you blow their pieces out' },
     { key: 's1Hide', label: 'a corrupted tag hides (% of the time)', def: 45, min: 0, max: 95, step: 5 },
     { key: 's1Known', label: 'G0D.exe knows at the start (tags)', def: 8, min: 0, max: 80, step: 1, note: 'of 80 (every corp); in the game, the corps you\'ve beaten' },
+    { key: 's1BindLook', label: 'the binding, where', def: 'hub', opts: [['hub', 'the hub, where the swarm comes from'], ['panel', 'a big panel over the field']], note: 'a route with no hub (THE V, ZIGZAG) uses the panel' },
     { key: 's1BindWords', label: 'the binding: words to type', def: 5, min: 1, max: 10, step: 1 },
     { key: 's1BindLoss', label: 'a corp getting through costs a binding word', def: true, note: 'G0D.exe types every clean tag while you bind' },
     { key: 's1G0dMs', label: 'G0D.exe, ms a letter', def: 170, min: 10, max: 2000, step: 10 },
@@ -452,10 +453,13 @@ body:not(.knobs) aside { display: none; }
   // A route is paths from a door to the machine's mouth (17, MOUTH). A path is a start cell, then moves:
   //   ['to', x, y]           across to x, then up or down to y
   //   ['stairs', dir, runs]  a step for each run: that many cells across (dir 1 right, -1 left), then one up
+  // hub: a box between the tracks (x, y its top left, w by h with its border), where the swarm comes out and the
+  //   binding happens (Greg, 2026-12-07). Keep a tag's width (and its cursor) clear of it. No hub: the middle of the
+  //   field, and the binding's big panel.
   // mirror: each path gets its twin on the other side (x -> 34 - x). A tag is 3 cells, centered on its cell, and the
   // cursor sits 2 cells left of that: keep paths at x 2 to 32.
   const ROUTES = {
-    twin: { name: 'LONG STAIRS: TWIN (the v4 pick)', mirror: true, paths: [
+    twin: { name: 'LONG STAIRS: TWIN (the v4 pick)', mirror: true, hub: { x: 11, y: 15, w: 13, h: 6 }, paths: [
       { from: [2, 28], moves: [['stairs', 1, [3, 3, 3, 3]], ['to', 15, 24], ['to', 15, 22], ['stairs', -1, [3, 3, 3, 3]],
         ['to', 2, 18], ['to', 2, 16], ['stairs', 1, [3, 3, 3, 3]], ['to', 16, 12], ['to', 16, 10], ['to', 17, 10], ['to', 17, MOUTH]] },
     ] },
@@ -523,12 +527,12 @@ body:not(.knobs) aside { display: none; }
   function makeSim1(K, seed) {
     const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const paths = routePaths(K.s1Route);
+    const paths = routePaths(K.s1Route), hub = (ROUTES[K.s1Route] || ROUTES.twin).hub || null;
     const S = { stage: 1, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, focus: null, focusT: -1e9,
       seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], known: new Set(),
       bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
       shred: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
-      swarm: null, swarmsDone: 0, swarmFirst: false,
+      swarm: null, swarmOwed: 0, swarmFirst: false, hub,
       stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0 } };
     S.leader = makeLeader(R, 1, 8);
     for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
@@ -605,6 +609,7 @@ body:not(.knobs) aside { display: none; }
     // (Greg, 2026-12-07: "god could just finish that one for you"). A corrupted one it still can't read.
     function trap(c, who) {
       c.trapped = true;
+      if (who === 'you' && S.phase === 'play' && K.s1SwarmEvery > 0 && (S.stats.typed + 1) % K.s1SwarmEvery === 0) S.swarmOwed++;
       if (who === 'you') { S.stats.typed++; if (!S.known.has(c.tag)) { S.known.add(c.tag); say('learned ' + c.tag); } }
       else S.stats.g0d++;
       keepFocus();
@@ -613,11 +618,13 @@ body:not(.knobs) aside { display: none; }
     const prog = () => Math.max(0, Math.min(1, 1 - filled() / S.startFill));
     const newCorp = (p, pos) => ({ id: S.ids++, p, pos, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: pos, to: pos, dur: 0,
       corrupt: S.phase === 'play' && R() * 100 < K.s1CorruptMin + (K.s1CorruptMax - K.s1CorruptMin) * prog(), fast: R() * 100 < K.s1Fast });
-    // The swarm (Greg, 2026-12-07): as their G0D empties (K.s1Swarms of them, spread over the fight: one comes at
-    // half), they gather in the middle of the field, then 5-9 burst out and latch onto the nearest wire they can.
+    // The swarm (Greg, 2026-12-07): one right off the bat (K.s1SwarmFirst), then one every K.s1SwarmEvery tags you
+    // trap yourself (G0D.exe's don't count: trap a run of them and the cult answers). They gather in the hub (or the
+    // middle of the field), then 5-9 burst out and latch onto the nearest wire they can.
     // A swarm corp is a corp like the rest once it lands (some fast, some corrupted). Not while you bind.
     const SWARM_GATHER_MS = 900, SWARM_FLY_MS = 750;
-    S.swarmAt = (() => {   // the middle of the field: halfway between the doors and the mouth
+    S.swarmAt = (() => {   // the hub's middle, or the middle of the field: halfway between the doors and the mouth
+      if (hub) return [hub.x + (hub.w - 1) / 2, hub.y + (hub.h - 1) / 2];
       const ys = paths.flatMap(p => p.c.map(q => q[1]));
       return [17, Math.round((Math.min(...ys) + Math.max(...ys)) / 2)];
     })();
@@ -742,9 +749,9 @@ body:not(.knobs) aside { display: none; }
       }
       if (S.phase !== 'play' && S.phase !== 'bind') return;
       // the swarm: it gathers, then bursts
-      // one right off the bat (K.s1SwarmFirst), then K.s1Swarms more as their G0D empties
+      // one right off the bat (K.s1SwarmFirst), then one for every K.s1SwarmEvery tags you trap
       if (S.phase === 'play' && !S.swarm && !S.swarmFirst && K.s1SwarmFirst > 0 && S.phaseT >= K.s1SwarmFirst) { S.swarm = { t: 0 }; S.swarmFirst = true; S.leader.feel('glee', SWARM_GATHER_MS); }
-      if (S.phase === 'play' && !S.swarm && S.swarmsDone < K.s1Swarms && prog() >= (S.swarmsDone + 1) / (K.s1Swarms + 1)) { S.swarm = { t: 0 }; S.swarmsDone++; S.leader.feel('glee', SWARM_GATHER_MS); }
+      if (S.phase === 'play' && !S.swarm && S.swarmOwed > 0) { S.swarm = { t: 0 }; S.swarmOwed--; S.leader.feel('glee', SWARM_GATHER_MS); }
       if (S.swarm && (S.swarm.t += dt) >= SWARM_GATHER_MS) { S.swarm = null; if (S.phase === 'play') burst(); }
       // a new corp at a door; the emptier their G0D, the more come corrupted
       if ((S.next -= dt) <= 0) {
@@ -1080,6 +1087,18 @@ body:not(.knobs) aside { display: none; }
     const trapCol = K.s1Trap === 'boy' ? C.boy : C.rep, tk = K.s1Trap === 'boy' ? 'y' : 'p';
     txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, 25, 0, 'THE REAPING', 'b');
     for (const [x, y, ch, k, q] of s1Art(S)) if (q < intro) txt(G, x, y, ch, k);   // the intro: the routes come up from the doors
+    // the hub: a box between the tracks. Red while a swarm gathers in it, accent while you bind in it.
+    const hub = S.hub && !(K.s1BindLook === 'panel' && S.bind) ? S.hub : null;
+    if (hub && intro >= 1) {
+      const bindHere = S.bind && (S.phase === 'bind' || out === 'won');
+      const hk = S.swarm ? (f % 2 ? 'r' : 'm') : bindHere ? (S.t - S.bind.lostT < 500 && f % 2 ? 'r' : 'a') : 'd';
+      const { x, y, w, h } = hub, x1 = x + w - 1, y1 = y + h - 1;
+      for (let yy = y; yy <= y1; yy++) for (let xx = x; xx <= x1; xx++) {
+        const edgeX = xx === x || xx === x1, edgeY = yy === y || yy === y1;
+        txt(G, xx, yy, edgeX && edgeY ? (yy === y ? (xx === x ? '╔' : '╗') : (xx === x ? '╚' : '╝')) : edgeY ? '═' : edgeX ? '║' : ' ', hk);
+      }
+      if (bindHere && out !== 'won') { const lb = '╡' + (S.bind.w + 1) + '/' + S.bind.words.length + '╞'; txt(G, x + Math.floor((w - lb.length) / 2), y1, lb, 'm'); }
+    }
     // ---------- the machine: the leader's cab (x 0-13), the shredder (x 14-20), the cult's bench (x 21-34) ----------
     const sh = S.shred, chew = sh && !sh.done;
     const frame = out === 'lost' ? (f % 2 ? 'r' : 'm') : out === 'won' ? 'd' : chew ? (f % 2 ? 'r' : 'm') : 'm';
@@ -1132,6 +1151,17 @@ body:not(.knobs) aside { display: none; }
       if (c.fast && !c.trapped) glyph(cx + 2, cy, '»', 'r');
       if (c === S.focus) glyph(cx - 2, cy, '>', 'a');
     }
+    // the binding in the hub: your G0D (3x3 letters, as the bench), lit a piece a key; the word under it, a plate a
+    // letter. With no binding yet, G0D's ghost waits there.
+    if (hub && intro >= 1) {
+      const b = S.bind && (S.phase === 'bind' || out === 'won') ? S.bind : null, lit = out === 'won' ? 27 : b ? S.bindLit() : 0;
+      const gx = hub.x + Math.floor((hub.w - 11) / 2), gy = hub.y + 1;
+      for (let gi = 0; gi < 3; gi++) bigLetter(gx + gi * 4, gy, 'G0D'[gi], 1, p => gi * 9 + p < lit, C.bg, C.accent, null);
+      if (b && out !== 'won') {
+        const word = b.words[b.w], x0 = Math.round(hub.x + hub.w / 2 - word.length / 2), wy = gy + 3 + bounce();
+        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; plate(x0 + i, wy, ch, look[0], look[1]); });
+      }
+    }
     // the swarm gathering in the middle: a knot of noise that grows, then bursts
     if (S.swarm) {
       const k = S.swarm.t / 900, [sx, sy] = S.swarmAt, n = 3 + Math.floor(k * 14);
@@ -1140,8 +1170,8 @@ body:not(.knobs) aside { display: none; }
         glyph(sx + Math.cos(a) * r * 1.6, sy + Math.sin(a) * r, '░▒▓'[Math.floor(hh(f, i + 80) * 3)], f % 2 ? 'r' : 'm');
       }
     }
-    // the binding: your G0D in the middle of the field, big, lit a piece a key; the word to type under it
-    if (S.bind && (S.phase === 'bind' || out === 'won')) {
+    // the binding on a big panel over the field (K.s1BindLook 'panel', or a route with no hub): kept to come back to
+    if (!hub && S.bind && (S.phase === 'bind' || out === 'won')) {
       const b = S.bind, lit = out === 'won' ? 27 : S.bindLit(), px0 = 4, py0 = 8;
       g.fillStyle = C.bg; g.fillRect(px0 * L.cw, py0 * L.chh, (W - 2 * px0) * L.cw, 15 * L.chh);
       g.strokeStyle = S.t - b.lostT < 500 && f % 2 ? C.danger : C.accent; g.lineWidth = 1;
