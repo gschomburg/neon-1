@@ -98,6 +98,7 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: true },
     { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always']] },
+    { key: 'focusLook', label: 'how the framed word shows', def: 'bar', opts: [['bar', 'its time bar, thick and accent'], ['arrow', 'an arrow beside it'], ['outline', 'an outline (under the bar)']], note: 'only shown with 2+ white words up' },
   ];
   const KNOB_STORE = 'knobs.v2';   // (v2: the defaults changed, 2026-12-07; old saves are left behind)
   const K = {};
@@ -522,12 +523,19 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
         chip(x, wy, ch, look[0], look[1], { a: done ? 1 - w.t / 350 : 1 });
       });
       const x0 = w.x * L.cw, x1 = (w.x + WP * w.text.length) * L.cw;
-      if (w.state === 'wait' && !w.g0d) {   // its time: a bar under it that runs out
-        const left = Math.max(0, 1 - w.t / w.life);
-        g.fillStyle = left < 0.3 ? C.danger : C.mid; g.fillRect(x0, (wy + 2) * L.chh, (x1 - x0) * left, 2);
+      // the frame (the word your keys go to): marked only when there's a choice (2+ white words up)
+      const framed = w === S.focus && !S.box && S.whites().length > 1;
+      if (w.state === 'wait' && !w.g0d) {   // its time: a bar under it that runs out (framed, 'bar': thick, accent)
+        const left = Math.max(0, 1 - w.t / w.life), big = framed && K.focusLook === 'bar';
+        g.fillStyle = left < 0.3 ? C.danger : big ? C.accent : C.mid;
+        g.fillRect(x0, (wy + 2) * L.chh, (x1 - x0) * left, big ? 4 : 2);
       }
-      if (w === S.focus && !S.box) {   // the frame: the word your keys go to
-        g.strokeStyle = C.accent; g.lineWidth = 2; g.strokeRect(x0 - 2, wy * L.chh - 2, x1 - x0 + 4, 2 * L.chh + 4);
+      if (framed && K.focusLook === 'arrow') {   // left of the word, or right of it when it's at the edge
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        if (w.x >= 1.5) glyph(w.x - 1, wy + 0.5, '▶', 'a'); else glyph(w.x + WP * w.text.length, wy + 0.5, '◀', 'a');
+      }
+      if (framed && K.focusLook === 'outline') {   // its bottom edge below the time bar
+        g.strokeStyle = C.accent; g.lineWidth = 2; g.strokeRect(x0 - 2, wy * L.chh - 2, x1 - x0 + 4, 2 * L.chh + 8);
       }
     }
     drawGrid(O);

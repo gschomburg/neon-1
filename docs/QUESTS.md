@@ -806,7 +806,10 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
 - **The frame, ENTER and DEL** (Greg's idea, 2026-12-07; on the page to try): when there's more than one word you
   could type (stage 1 will have that), a frame marks the one your keys go to. ENTER (back on the keyboard; Tab on a
   real one) moves it to the next word, DEL back (DEL can't delete: every letter typed is right). On the page, a word's
-  first letter can move the frame to it too (a knob), and more than one white word can be up (a knob).
+  first letter can move the frame to it too (a knob), and more than one white word can be up (a knob). How the frame
+  shows is a knob too: the outline Greg wasn't sure of (it hid the time bar) is now one choice; the default is the
+  word's own time bar, thick and in the accent, and an arrow beside the word is the third. It shows only when there's a
+  choice (2+ white words up).
 - **The screen** (36 x 38 cells): row 0 the NeoN+1 line, rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28
   the channel's track, 29 G0D.exe's line, the keyboard the bottom 8 rows (3 rows of keys, no number row).
 - **The lab page:** dist/lab/cultfight.html (docs/LAB.md). Its rules are `makeSim` in it; the knobs on the page are

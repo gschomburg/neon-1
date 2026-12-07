@@ -20,7 +20,8 @@ runs (batch 4).
   G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. Not checked by eye at phone
   size (the knobs should drop under the frame). Tell me which numbers to keep, and what the bust says that you'd change.
 - [ ] **The frame, ENTER and DEL:** set "white words up at once" to 2 and try it. Does a word's first letter moving the
-  frame (the knob) help, or should only ENTER and DEL move it?
+  frame (the knob) help, or should only ENTER and DEL move it? And "how the framed word shows": the thick accent time
+  bar (the default), an arrow, or the outline (now below the bar). Pick one.
 
 ## New (2026-12-04, v16.73)
 - [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info
