@@ -1,0 +1,258 @@
+{
+ "app": "asXii",
+ "appVersion": "0.149",
+ "format": 1,
+ "name": "cultfight_reaping_v02",
+ "width": 36,
+ "height": 38,
+ "active": 0,
+ "mirror": {
+  "x": null,
+  "y": null
+ },
+ "blocks": {
+  "w": 3,
+  "h": 2,
+  "depth": 1,
+  "fill": {
+   "front": "",
+   "top": "",
+   "side": ""
+  },
+  "seams": false,
+  "solid": true,
+  "view": "diag",
+  "size": 2,
+  "dir": 1,
+  "level": 0,
+  "flat": true,
+  "ox": 0,
+  "oy": 0,
+  "placed": false,
+  "moved": false,
+  "dcells": [],
+  "cells": []
+ },
+ "layers": [
+  {
+   "name": "texture",
+   "visible": true,
+   "x": 0,
+   "y": 7,
+   "rows": [
+    "                             :",
+    "                    .      .  ░",
+    "          ░ .         .   ░.",
+    "        ░:            ░",
+    "      ░                ░",
+    "        .",
+    "  ░.                     .       ░",
+    "                           .",
+    "",
+    "",
+    "",
+    "",
+    " .                         ░",
+    "",
+    ":",
+    "                            ░  .   .",
+    "                : :       ░    : :",
+    " ░ :         :    ░",
+    "      ░         :░",
+    "                   :             :",
+    ".",
+    " .              .:    :"
+   ]
+  },
+  {
+   "name": "wires (LONG STAIRS: TWIN)",
+   "visible": true,
+   "x": 0,
+   "y": 6,
+   "rows": [
+    "                 │",
+    "                 │",
+    "                 │",
+    "                 │",
+    "                ╭┴╮",
+    "                │ │",
+    "              ╭─╯ ╰─╮",
+    "           ╭──╯     ╰──╮",
+    "        ╭──╯           ╰──╮",
+    "     ╭──╯                 ╰──╮",
+    "  ╭──╯                       ╰──╮",
+    "  │                             │",
+    "  ╰╮                           ╭╯",
+    "   ╰──╮                     ╭──╯",
+    "      ╰──╮               ╭──╯",
+    "         ╰──╮         ╭──╯",
+    "            ╰──╮   ╭──╯",
+    "               │   │",
+    "              ╭╯   ╰╮",
+    "           ╭──╯     ╰──╮",
+    "        ╭──╯           ╰──╮",
+    "     ╭──╯                 ╰──╮",
+    "  ───╯                       ╰───"
+   ]
+  },
+  {
+   "name": "hub",
+   "visible": true,
+   "x": 11,
+   "y": 15,
+   "rows": [
+    "╔═══════════╗",
+    "║           ║",
+    "║           ║",
+    "║           ║",
+    "║           ║",
+    "╚═══════════╝"
+   ]
+  },
+  {
+   "name": "hub: G0D (ghost; lit while you bind)",
+   "visible": true,
+   "x": 12,
+   "y": 16,
+   "rows": [
+    "░░░ ░░░ ░░░",
+    "░G░ ░0░ ░D░",
+    "░░░ ░░░ ░░░"
+   ]
+  },
+  {
+   "name": "hub: a binding word",
+   "visible": false,
+   "x": 15,
+   "y": 19,
+   "rows": [
+    "SUMMON"
+   ]
+  },
+  {
+   "name": "hub: how far along (while you bind)",
+   "visible": false,
+   "x": 15,
+   "y": 20,
+   "rows": [
+    "╡2/5╞"
+   ]
+  },
+  {
+   "name": "keyboard (the game draws it)",
+   "visible": true,
+   "x": 0,
+   "y": 30,
+   "rows": [
+    "────────────────────────────────────",
+    " Q   W  E   R   T  Y   U   I  O   P ",
+    "                                    ",
+    "                                    ",
+    "   A   S  D   F   G  H   J  K   L   ",
+    "                                    ",
+    " DEL   Z  X   C   V  B   N  M       "
+   ]
+  },
+  {
+   "name": "machine",
+   "visible": true,
+   "x": 0,
+   "y": 1,
+   "rows": [
+    "╔════════════╦═══════╦════════════╗",
+    "║            ║       ║            ║",
+    "║            ║       ║            ║",
+    "║            ║       ║            ║",
+    "╚════════════╩══╛ ╘══╩════════════╝"
+   ]
+  },
+  {
+   "name": "shredder teeth",
+   "visible": true,
+   "x": 14,
+   "y": 2,
+   "rows": [
+    "╱╲╱╲╱╲╱",
+    "╲╱╲╱╲╱╲",
+    "╱╲╱╲╱╲╱"
+   ]
+  },
+  {
+   "name": "leader (walks his cab)",
+   "visible": true,
+   "x": 1,
+   "y": 1,
+   "rows": [
+    " /^\\ ",
+    "(°_°)",
+    "/|_|\\"
+   ]
+  },
+  {
+   "name": "the cult's bench: their G0D",
+   "visible": true,
+   "x": 22,
+   "y": 2,
+   "rows": [
+    "░░░ ░░░ ░░░",
+    "░G░ ░0░ ░D░",
+    "░░░ ░░░ ░░░"
+   ]
+  },
+  {
+   "name": "header",
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "NeoN+1                   THE REAPING"
+   ]
+  },
+  {
+   "name": "G0D.exe line",
+   "visible": true,
+   "x": 0,
+   "y": 29,
+   "rows": [
+    "G0D.exe watching             knows 8"
+   ]
+  },
+  {
+   "name": "corps (a sample)",
+   "visible": false,
+   "x": 0,
+   "y": 0,
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                BSC",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                          SHL",
+    "",
+    "",
+    "",
+    "    MDX",
+    "",
+    "",
+    "                   ECH",
+    "",
+    "",
+    "",
+    "",
+    "      KRN",
+    ""
+   ]
+  }
+ ]
+}
