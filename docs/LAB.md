@@ -35,6 +35,11 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 - Each character drawn with `fillText`, centered in its own cell (engine/render.js, the cell loop; engine/screen.js
   `pxX` / `pxY`). Not HTML text: the web font lacks the box and block glyphs, and the fallback font shifts them.
 - Painted cells with `fillRect`. Big letters like engine/bench.js `drawPiece` (a piece a cell, clipped).
+- What moves can break the grid: draw it at a fraction of a cell, with easing (Greg, 2026-12-07, the cult fight's
+  words). What stands still stays on the grid.
+- Effects: the game's library (engine/fx.js, engine/effects.js) leans on the game's globals, so a small trial copies
+  the few it needs (with a "copy of" comment) and keeps them minimal. Loading the real ones waits for the lab on the
+  real core.
 - Scale the canvas by `devicePixelRatio`.
 - Colors by the palette's role names (`bg`, `dim`, `mid`, `text`, `bright`, `accent`...), never hex in the drawing, so
   the code ports and every palette works.

@@ -16,9 +16,11 @@ runs (batch 4).
 
 ## New (2026-12-07, the cult fight's lab page)
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
-  6 cells/s in, 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time, a wrong key clears the
-  word, the hint ring on the first password. Not checked by eye at phone size (the knobs should drop under the frame).
-  Tell me which numbers to keep, and what the bust says that you'd change.
+  9 cells/s in on average (eased), 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time,
+  G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. Not checked by eye at phone
+  size (the knobs should drop under the frame). Tell me which numbers to keep, and what the bust says that you'd change.
+- [ ] **The frame, ENTER and DEL:** set "white words up at once" to 2 and try it. Does a word's first letter moving the
+  frame (the knob) help, or should only ENTER and DEL move it?
 
 ## New (2026-12-04, v16.73)
 - [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info

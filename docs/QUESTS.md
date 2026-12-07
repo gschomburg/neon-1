@@ -795,6 +795,18 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
 - Dropped: a word-solving (Wordle) puzzle; the password is typed, not guessed.
 - **Decided (Greg, 2026-12-07):** stage 0 is training for now: you can't lose it. It hands over to stage 1 (the lab
   page stops on a "stage 0 done" screen for now). It takes the drawn keys and a real keyboard both.
+- **Decided (Greg, 2026-12-07, after playing the lab page):** the pacing is about right.
+  - A cross word's chips touch (one every 2 cells, no space between): the long words were too long.
+  - What moves breaks the grid: a word eases in (fast at first, slowing as it lands; a little faster than before),
+    and the channel eases when it shifts.
+  - Words come from both sides for now. Greg wonders if they should always come from the right, so you can read them
+    as they come in (a knob on the page).
+  - G0D.exe types very fast.
+  - While a red word (G0D.exe's) is up, another white word comes for you. The rule: you type the white words.
+- **The frame, ENTER and DEL** (Greg's idea, 2026-12-07; on the page to try): when there's more than one word you
+  could type (stage 1 will have that), a frame marks the one your keys go to. ENTER (back on the keyboard; Tab on a
+  real one) moves it to the next word, DEL back (DEL can't delete: every letter typed is right). On the page, a word's
+  first letter can move the frame to it too (a knob), and more than one white word can be up (a knob).
 - **The screen** (36 x 38 cells): row 0 the NeoN+1 line, rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28
   the channel's track, 29 G0D.exe's line, the keyboard the bottom 8 rows (3 rows of keys, no number row).
 - **The lab page:** dist/lab/cultfight.html (docs/LAB.md). Its rules are `makeSim` in it; the knobs on the page are
@@ -811,6 +823,10 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - The word pools and the bust's lines are in the page. In the game: a data file.
   - The random: the page's seeded `rng`. In the game: the run's.
   - The done screen hands over to stage 1.
+  - The words and the channel move a fraction of a cell at a time (drawPiece takes a fractional cx already), with
+    their own easing. In the game: engine/fx.js's easing.
+  - The wrong key's shake is a copy of DENY (data/fx.js deny). In the game: `shakeNo`.
+  - ENTER and DEL: kbDraw has both (`o.del`, `o.enter`); here they move the frame, not delete or send.
 
 **Stage 1, THE REAPING.** The pick: docs/mockups/cultfight_stage1_v4.html (LONG STAIRS TWIN), art in
 asxii_art/cultfight_reaping_v01.asxii.json.

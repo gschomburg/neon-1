@@ -16,19 +16,19 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 "JetBrains Mono", Consolas, monospace; }
 main { display: flex; height: 100vh; height: 100dvh; }
-#stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+#stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: hidden; }
 #frame { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 aside { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--dim); padding: 12px 14px 24px; }
 aside h1 { margin: 0 0 2px; font-size: 14px; color: var(--bright); letter-spacing: 1px; }
 aside p { margin: 0 0 10px; color: var(--mid); }
 aside h2 { margin: 14px 0 6px; font-size: 11px; font-weight: 400; letter-spacing: 2px; color: var(--mid); }
-.knob { display: grid; grid-template-columns: 1fr 76px; gap: 6px; align-items: center; margin-bottom: 5px; }
+.knob { display: grid; grid-template-columns: 1fr 96px; gap: 6px; align-items: center; margin-bottom: 5px; }
 .knob span { color: var(--text); }
 .knob small { grid-column: 1 / -1; color: var(--mid); margin-top: -4px; }
-input, select, button { font: 16px "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--dim); padding: 3px 5px; }
+input, select, button { font: 16px "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--dim); padding: 3px 5px; min-width: 0; }
 input[type=checkbox] { width: 20px; height: 20px; justify-self: end; }
 button { color: var(--accent); border-color: var(--accent); cursor: pointer; padding: 5px 10px; margin: 0 6px 6px 0; }
-textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); resize: vertical; }
+textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); resize: vertical; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 760px) {
   main { display: block; height: auto; }
@@ -42,7 +42,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
   <div id="stage"><canvas id="frame"></canvas></div>
   <aside>
     <h1>THE PASSWORD · stage 0</h1>
-    <p>Type the cross word (keys or a keyboard) and its gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word goes, no penalty. Three passwords. A word you typed once comes back red: G0D.exe types it.</p>
+    <p>Type the white words (the keys, or a keyboard) and each one's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word goes, no penalty. Three passwords. A word you typed once comes back red, and G0D.exe types it. The framed word is the one your keys go to: ENTER (or Tab) moves to the next word, DEL (or Backspace) back.</p>
     <button id="restart">[ restart ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -83,23 +83,27 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
 
   // ---------- the knobs ----------
   const KNOBS = [
-    { key: 'slide', label: 'word slide in (cells/s)', def: 6, min: 1, max: 40, step: 1 },
+    { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
     { key: 'outSpeed', label: 'word slide out (cells/s)', def: 18, min: 1, max: 60, step: 1 },
-    { key: 'chanSpeed', label: 'channel slide (cells/s)', def: 12, min: 1, max: 60, step: 1 },
+    { key: 'chanSpeed', label: 'channel slide, average (cells/s)', def: 14, min: 1, max: 60, step: 1 },
+    { key: 'sides', label: 'words come from', def: 'both', opts: [['both', 'both sides'], ['right', 'the right'], ['left', 'the left']] },
     { key: 'timeBase', label: 'time to type, base (ms)', def: 2500, min: 0, max: 20000, step: 100, note: 'counts from when the word stops; you can type it while it slides in' },
     { key: 'timePer', label: 'time to type, per letter (ms)', def: 700, min: 0, max: 5000, step: 50 },
     { key: 'minLen', label: 'word length, min', def: 3, min: 3, max: 11, step: 1 },
     { key: 'maxLen', label: 'word length, max', def: 11, min: 3, max: 11, step: 1 },
     { key: 'gap', label: 'between words (ms)', def: 600, min: 0, max: 5000, step: 100 },
-    { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 220, min: 20, max: 2000, step: 10 },
+    { key: 'whites', label: 'white words up at once', def: 1, min: 1, max: 3, step: 1, note: 'a red word (G0D.exe\'s) comes on top of these' },
+    { key: 'autoSwitch', label: 'a word\'s first letter moves the frame to it', def: true, note: 'off: only ENTER and DEL move it' },
+    { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 45, min: 10, max: 2000, step: 5 },
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: true },
     { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always']] },
   ];
+  const KNOB_STORE = 'knobs.v2';   // (v2: the defaults changed, 2026-12-07; old saves are left behind)
   const K = {};
   const defaults = () => { for (const k of KNOBS) K[k.key] = k.def; };
   defaults();
-  try { Object.assign(K, JSON.parse(store.get('knobs') || '{}')); } catch (e) { /* a bad save: keep the defaults */ }
+  try { Object.assign(K, JSON.parse(store.get(KNOB_STORE) || '{}')); } catch (e) { /* a bad save: keep the defaults */ }
   function knobText() { $('knobText').value = KNOBS.map(k => k.key + ': ' + JSON.stringify(K[k.key])).join(', '); }
   function buildKnobs() {
     const box = $('knobs'); box.innerHTML = '';
@@ -115,7 +119,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
         else if (typeof k.def === 'boolean') K[k.key] = el.checked;
         else { const v = parseFloat(el.value); K[k.key] = isFinite(v) ? Math.max(k.min, Math.min(k.max, v)) : k.def; el.value = K[k.key]; }
         if (K.minLen > K.maxLen) K.maxLen = K.minLen;
-        store.set('knobs', JSON.stringify(K)); knobText();
+        store.set(KNOB_STORE, JSON.stringify(K)); knobText();
       });
       row.appendChild(el);
       if (k.note) { const n = document.createElement('small'); n.textContent = k.note; row.appendChild(n); }
@@ -151,19 +155,33 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
 
   // ---------- the sim: rules only, no DOM, no canvas (it moves into the engine nearly as it is) ----------
   const W = 36, ROWS = 38, FIELD0 = 7, FIELD1 = 27, MIDX = 17;
+  const WP = 2;   // a cross word's chips: one every 2 cells, touching (Greg, 2026-12-07: no spaces between them)
+  const easeOut = k => 1 - Math.pow(1 - k, 3);                                     // (engine/fx.js easeOut)
+  const easeInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  // The channel slides so the word fits: as near the middle as the word allows (a chip every 3 cells).
-  const channelX = (len, k) => Math.max(3 * k, Math.min(MIDX, 34 - 3 * (len - 1 - k)));
+  // The channel slides so the first word fits: as near the middle as the word allows.
+  const channelX = (len, k) => Math.max(WP * k, Math.min(MIDX, 34 - WP * (len - 1 - k)));
+  // Where letter i of a word can cross a channel at cx and still fit on screen.
+  const fitsAt = (len, i, cx) => WP * i <= cx && cx + WP * (len - 1 - i) <= 34;
+  const live = w => w.state === 'in' || w.state === 'wait';
   function makeSim(K, seed) {
     const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
-    const S = { seed, t: 0, pw: 0, pass: '', locked: [], order: [], fx: {}, used: [], known: new Set(), word: null, next: 800,
-      cx: MIDX, ctx: MIDX, cAcc: 0, keys: {}, say: null, sayT: 0, quiet: 1500, g0dMsg: '', g0dT: 0, box: null, done: false,
-      stats: { typed: 0, g0d: 0, missed: 0, wrong: 0 } };
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const S = { seed, t: 0, pw: 0, pass: '', locked: [], order: [], fx: {}, used: [], known: new Set(), words: [], focus: null, next: 800,
+      chan: { a: MIDX, b: MIDX, t: 0, dur: 0 }, keys: {}, say: null, sayT: 0, quiet: 1500, g0dMsg: '', g0dT: 0, box: null, done: false,
+      deny: -1e9, elapsed: 0, stats: { typed: 0, g0d: 0, missed: 0, wrong: 0 } };
     const say = (kind, ms = 2200) => { S.say = pick(SAY[kind]); S.sayT = ms; };
+    // the channel: where it is now (a fraction of a cell while it slides), and whether it has stopped
+    S.cx = () => { const c = S.chan; return c.dur ? c.a + (c.b - c.a) * easeInOut(Math.min(1, c.t / c.dur)) : c.b; };
+    const chanStill = () => S.chan.t >= S.chan.dur;
+    function moveChannel(to) {
+      const from = S.cx();
+      S.chan = { a: from, b: to, t: 0, dur: Math.abs(to - from) / K.chanSpeed * 1000 };
+    }
     function newPass() {
       const left = PASSWORDS.filter(p => !S.used.includes(p));
       S.pass = pick(left.length ? left : PASSWORDS); S.used.push(S.pass);
-      S.locked = Array(S.pass.length).fill(false); S.order = []; S.word = null; S.next = 700;
+      S.locked = Array(S.pass.length).fill(false); S.order = []; S.words = []; S.focus = null; S.next = 700;
     }
     newPass();
     // the password's layout: up to 7 letters a row apart (a chip every 3 rows), 8-9 packed (every 2 rows)
@@ -171,66 +189,95 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
       const n = S.pass.length, step = n > 7 ? 2 : 3;
       return { n, step, packed: n > 7, y0: FIELD0 + Math.floor((FIELD1 - FIELD0 + 1 - (step * n - (step - 2))) / 2) };
     };
-    function spawn() {
-      const open = S.locked.map((l, j) => l ? -1 : j).filter(j => j >= 0);
-      if (!open.length) return;
-      const at = pick(open), ch = S.pass[at];
-      let pool = WORDS.filter(w => w.includes(ch) && w.length >= K.minLen && w.length <= K.maxLen);
-      if (!pool.length) pool = WORDS.filter(w => w.includes(ch));
-      const last = S.lastWord, fresh = pool.filter(w => w !== last);
-      if (fresh.length) pool = fresh;
-      const known = pool.filter(w => S.known.has(w)), unknown = pool.filter(w => !S.known.has(w));
-      let text;
-      if (known.length && R() * 100 < K.comeback) text = pick(known);
-      else if (unknown.length) text = pick(unknown);
-      else if (pool.length) text = pick(pool);
-      else {   // no word has the letter: make one up around it
-        const n = 3 + Math.floor(R() * 3), k = Math.floor(R() * n);
-        text = ''; for (let i = 0; i < n; i++) text += i === k ? ch : pick([...'BCDFGHJKLMNPRSTVWXZ']);
-      }
-      const ks = [...text].map((c, i) => c === ch ? i : -1).filter(i => i >= 0), k = pick(ks);
-      const side = R() < 0.5 ? -1 : 1, len = text.length;
-      S.ctx = channelX(len, k);
-      const tx = S.ctx - 3 * k;
-      S.word = { text, k, at, side, x: side < 0 ? -3 * len : W, tx, state: 'in', t: 0, life: K.timeBase + K.timePer * len,
-        typed: 0, g0d: S.known.has(text), gT: 0 };
-      S.lastWord = text;
+    // The white words (yours) up now, top to bottom: the frame (S.focus) moves through these.
+    S.whites = () => S.words.filter(w => live(w) && !w.g0d).sort((a, b) => a.at - b.at);
+    function keepFocus() {
+      const ws = S.whites();
+      if (!ws.includes(S.focus)) S.focus = ws.find(w => w.typed > 0) || ws[0] || null;
     }
-    function lock() {
-      const w = S.word;
+    // A new word: a white one while there's room for one more; it may be a known word instead (red: G0D.exe's),
+    // which doesn't take a white word's room, so another white one comes too. The first word on screen picks
+    // where the channel goes; the rest have to fit where it is.
+    function spawn() {
+      const up = S.words.filter(live), whites = up.filter(w => !w.g0d), g0dUp = up.some(w => w.g0d);
+      if (whites.length >= K.whites) return false;
+      const sep = S.layout().packed ? 2 : 1, free = !up.length, cx = S.chan.b;
+      const open = S.locked.map((l, j) => l || up.some(w => Math.abs(w.at - j) < sep) ? -1 : j).filter(j => j >= 0);
+      const ksOf = (w, ch) => [...w].map((c, i) => c === ch && (free || fitsAt(w.length, i, cx)) ? i : -1).filter(i => i >= 0);
+      const clash = w => up.some(o => o.text === w || (!o.g0d && o.text[0] === w[0]));   // two white words never start alike
+      for (const at of shuffle(open)) {
+        const ch = S.pass[at];
+        let pool = WORDS.filter(w => w.length >= K.minLen && w.length <= K.maxLen && w !== S.lastWord && ksOf(w, ch).length && !clash(w));
+        if (!pool.length) pool = WORDS.filter(w => ksOf(w, ch).length && !clash(w));
+        const known = pool.filter(w => S.known.has(w)), fresh = pool.filter(w => !S.known.has(w));
+        let text = null;
+        if (!g0dUp && known.length && R() * 100 < K.comeback) text = pick(known);
+        else if (fresh.length) text = pick(fresh);
+        else if (free) {   // no word has the letter: make one up around it
+          const n = 3 + Math.floor(R() * 3), k = Math.floor(R() * n);
+          text = ''; for (let i = 0; i < n; i++) text += i === k ? ch : pick([...'BCDFGHJKLMNPRSTVWXZ']);
+        }
+        if (!text) continue;
+        const k = pick(ksOf(text, ch)), len = text.length;
+        if (free) moveChannel(channelX(len, k));
+        const side = K.sides === 'right' ? 1 : K.sides === 'left' ? -1 : R() < 0.5 ? -1 : 1;
+        const x0 = side < 0 ? -WP * len : W, tx = S.chan.b - WP * k;
+        S.words.push({ text, k, at, side, x0, x: x0, tx, dur: Math.abs(tx - x0) / K.slide * 1000, state: 'in', t: 0,
+          life: K.timeBase + K.timePer * len, typed: 0, g0d: S.known.has(text), gT: 0 });
+        S.lastWord = text;
+        keepFocus();
+        return true;
+      }
+      return false;
+    }
+    function lock(w) {
       S.locked[w.at] = true; S.order.push(w.at); S.fx[w.at] = { kind: 'lock', t0: S.t };
       if (!w.g0d && !S.known.has(w.text)) { S.known.add(w.text); S.g0dMsg = 'learned ' + w.text; S.g0dT = 1800; }
       if (w.g0d) S.stats.g0d++; else S.stats.typed++;
       w.state = 'done'; w.t = 0;
+      keepFocus();
       if (S.locked.every(Boolean)) {
         S.pw++;
-        if (S.pw >= 3) { S.done = true; say('done', 1e9); S.box = { kind: 'done', t0: S.t }; }
+        S.words = [w]; S.focus = null;   // the rest go with the password
+        if (S.pw >= 3) { S.done = true; say('done', 1e9); S.box = { kind: 'done' }; }
         else { say('seal', 2600); S.box = { kind: 'seal', t: 2400, lines: ['PASSWORD ' + S.pw + ' OF 3', S.pass, '', 'A PAIR OF CANDLES GOES OUT'] }; }
       } else say('lock', 1800);
     }
-    function wrong(ch) {
-      S.keys[ch] = { who: 'bad', t: 260 }; S.stats.wrong++;
-      if (K.wrongClears) S.word.typed = 0;
+    function wrong(ch, w) {
+      S.keys[ch] = { who: 'bad', t: 260 }; S.stats.wrong++; S.deny = S.t;
+      if (K.wrongClears && w) w.typed = 0;
       const j = S.order.pop();
       if (j != null) { S.locked[j] = false; S.fx[j] = { kind: 'lost', t0: S.t }; }
       say('wrong', 1800);
     }
-    // a key from you (A-Z). No word up, or G0D.exe typing: the key does nothing.
+    // A key from you (A-Z): it goes to the framed word. A key that starts another white word moves the frame there,
+    // if the framed one isn't started (K.autoSwitch). No white word up: the key does nothing.
     S.type = ch => {
-      const w = S.word;
-      if (S.box || S.done || !w || w.g0d || (w.state !== 'in' && w.state !== 'wait')) return;
-      if (w.text[w.typed] !== ch) { wrong(ch); return; }
+      if (S.box || S.done) return;
+      keepFocus();
+      let w = S.focus;
+      if (!w) return;
+      if (w.text[w.typed] !== ch && K.autoSwitch && w.typed === 0) {
+        const o = S.whites().find(o => o.typed === 0 && o.text[0] === ch);
+        if (o) w = S.focus = o;
+      }
+      if (w.text[w.typed] !== ch) { wrong(ch, w); return; }
       S.keys[ch] = { who: 'you', t: 160 };
-      if (++w.typed >= w.text.length) lock();
+      if (++w.typed >= w.text.length) lock(w);
     };
-    S.back = () => { const w = S.word; if (w && !w.g0d && w.typed > 0) w.typed--; };
+    // ENTER: the frame to the next white word (down, round to the top); DEL: back. (DEL deletes nothing: every letter
+    // typed is right, so there's nothing to take back. Greg, 2026-12-07.)
+    S.step = d => {
+      const ws = S.whites(); if (ws.length < 2) return;
+      const i = ws.indexOf(S.focus);
+      S.focus = ws[((i < 0 ? 0 : i + d) % ws.length + ws.length) % ws.length];
+    };
     // the key you'd press next (the training's hint)
     S.hint = () => {
-      const w = S.word;
-      if (K.hint === 'off' || (K.hint === 'first' && S.pw > 0) || !w || w.g0d || S.box || (w.state !== 'in' && w.state !== 'wait')) return null;
-      return w.text[w.typed];
+      if (K.hint === 'off' || (K.hint === 'first' && S.pw > 0) || S.box) return null;
+      keepFocus();
+      return S.focus ? S.focus.text[S.focus.typed] : null;
     };
-    S.elapsed = 0;
     S.update = dt => {
       S.t += dt;
       if (!S.done) S.elapsed += dt;
@@ -239,27 +286,27 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
       if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';
       if (S.sayT > 0) { if ((S.sayT -= dt) <= 0) { S.say = null; S.quiet = 2500; } }
       else if ((S.quiet -= dt) <= 0) say('idle', 3500);
-      // the channel slides a cell at a time toward where the word needs it
-      if (S.cx !== S.ctx) { S.cAcc += dt * K.chanSpeed / 1000; while (S.cAcc >= 1 && S.cx !== S.ctx) { S.cx += Math.sign(S.ctx - S.cx); S.cAcc -= 1; } }
-      else S.cAcc = 0;
-      const w = S.word;
-      if (w && w.state === 'done' && (w.t += dt) > 350) { S.word = null; S.next = K.gap; }
-      if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; newPass(); } return; }
-      if (S.done) return;
-      if (!w || w.state === 'done') { if (!S.word && (S.next -= dt) <= 0) spawn(); return; }
-      w.t += dt;
-      if (w.state === 'in') {
-        const d = w.tx - w.x, step = K.slide * dt / 1000;
-        w.x = Math.abs(d) <= step ? w.tx : w.x + Math.sign(d) * step;
-        if (w.x === w.tx && S.cx === S.ctx) { w.state = 'wait'; w.t = 0; if (w.g0d) { S.g0dMsg = ''; if (R() < 0.5) say('g0d', 1800); } }
-      } else if (w.state === 'wait') {
-        if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
-          if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 160 }; if (++w.typed >= w.text.length) lock(); }
-        } else if (w.t >= w.life) { w.state = 'out'; w.typed = 0; S.stats.missed++; say('miss', 1800); }
-      } else if (w.state === 'out') {   // too slow: it goes on out the far side, no penalty
-        w.x += -w.side * K.outSpeed * dt / 1000;
-        if (w.x > W || w.x < -3 * w.text.length) { S.word = null; S.next = K.gap; }
+      S.chan.t += dt;
+      for (const w of S.words) {
+        w.t += dt;
+        if (w.state === 'done') { if (w.t > 350) w.gone = true; continue; }
+        if (S.box) continue;
+        if (w.state === 'in') {   // it eases in: fast at first, slowing as it lands
+          w.x = w.x0 + (w.tx - w.x0) * easeOut(Math.min(1, w.t / w.dur));
+          if (w.t >= w.dur && chanStill()) { w.x = w.tx; w.state = 'wait'; w.t = 0; if (w.g0d && R() < 0.5) say('g0d', 1800); }
+        } else if (w.state === 'wait') {
+          if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
+            if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 120 }; if (++w.typed >= w.text.length) lock(w); }
+          } else if (w.t >= w.life) { w.state = 'out'; w.typed = 0; S.stats.missed++; say('miss', 1800); keepFocus(); }
+        } else if (w.state === 'out') {   // too slow: it goes on out the far side, no penalty
+          w.x += -w.side * K.outSpeed * dt / 1000;
+          if (w.x > W || w.x < -WP * w.text.length) w.gone = true;
+        }
       }
+      S.words = S.words.filter(w => !w.gone);
+      if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; newPass(); } return; }
+      if (S.done || S.box) return;
+      if ((S.next -= dt) <= 0) S.next = spawn() ? K.gap : 150;
     };
     return S;
   }
@@ -267,6 +314,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
   // ---------- the frame: cells, drawn the game's way ----------
   // A grid of the game's cells (36 x 38). Each character is drawn centered in its own cell (engine/render.js's cell
   // loop, engine/screen.js pxX / pxY); big letters are chips drawn a cell at a time (engine/bench.js drawPiece).
+  // What moves (the words, the channel) is drawn off the grid, a fraction of a cell at a time (Greg, 2026-12-07).
   const FONT = '"JetBrains Mono", Consolas, "Courier New", monospace', LINE_H = 1.22;   // engine/core.js FONT, LINE_H
   const cv = $('frame'), g = cv.getContext('2d');
   let L = { fs: 16, cw: 9.6, chh: 19.5 }, dpr = 1;
@@ -305,11 +353,14 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
       }
     }
   }
+  // a character off the grid: x a fraction of a cell
+  function glyph(x, y, ch, kind) { const [col, b] = KIND[kind]; g.font = `${b ? 700 : 400} ${L.fs}px ${FONT}`; g.fillStyle = C[col]; g.fillText(ch, pxX(x), pxY(y)); }
   const hh = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
   // A big letter over n x n cells, a cell at a time (copy of engine/bench.js drawPiece; the letter 2.7 x n/3 of the
   // font). inset: px kept clear above and below (the password's chips packed a row apart). age: ms since it lit;
-  // young, its cells come on one by one and glitch (engine/bench.js benchBlock's bulbs).
-  function chip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0 } = {}) {
+  // young, its cells come on one by one and glitch (engine/bench.js benchBlock's bulbs). a: its alpha.
+  function chip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0, a = 1 } = {}) {
+    g.globalAlpha = a;
     for (let p = 0; p < n * n; p++) {
       const px = p % n, py = Math.floor(p / n);
       if (age < 400 && age < hh(p, seed) * 110) continue;
@@ -324,6 +375,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
       }
       g.restore();
     }
+    g.globalAlpha = 1;
   }
   // the chips' looks (the mockup's LOOK), from the palette's roles
   const LOOK = () => ({
@@ -361,7 +413,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
     if (line) { const s = '« ' + line + ' »'; txt(G, Math.floor((W - s.length) / 2), 6, s, 'b'); }
   }
 
-  // ---------- the keyboard: 3 rows, no number row (engine/keyboard.js kbGeom / kbDraw's sizes) ----------
+  // ---------- the keyboard: 3 rows, no number row; DEL and ENTER (engine/keyboard.js kbGeom / kbDraw's sizes) ----------
   // Its colors: each letter's rarity chip as the mockups had them (the game's letterChip reads the bench's recipes).
   const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
   const TIER_CHIP = [null, 'common', 'rare', 'epic', 'legendary'];
@@ -375,7 +427,7 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
     const hint = S.hint();
     const key = (x, y, w, label) => {
       const ch = label.length === 1 ? label : null, f = ch && S.keys[ch];
-      let look = ch ? CHIPS[TIER_CHIP[TIER[ch]]] : CHIPS.scrap;
+      let look = ch ? CHIPS[TIER_CHIP[TIER[ch]]] : label === 'ENTER' ? { fg: C.bg, bg: C.accent } : CHIPS.scrap;
       if (!look) look = { fg: C.bg, bg: C.text };
       if (f) look = f.who === 'you' ? { fg: C.bg, bg: C.accent } : { fg: C.bg, bg: C.danger };
       g.fillStyle = look.bg; g.fillRect(x, y, w, kh);
@@ -388,39 +440,44 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
     g.textAlign = 'center'; g.textBaseline = 'middle';
     let y = top + pad;
     ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((row, r) => {
-      const side = kw * 1.5, extra = r === 2 ? side + gap : 0;
+      const side = kw * 1.5, extra = r === 2 ? 2 * (side + gap) : 0;
       let x = (gw - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
       if (r === 2) { key(x, y, side, 'DEL'); x += side + gap; }
       for (const ch of row) { key(x, y, kw, ch); x += kw + gap; }
+      if (r === 2) key(x, y, side, 'ENTER');
       y += kh + gap;
     });
   }
 
   // ---------- a frame ----------
   let S = null;
+  // DENY, the game's one shake for a wrong move (data/fx.js deny: 0.6 cells, 300ms, side to side; engine/render.js)
+  const DENY = { cells: 0.6, ms: 300 };
   function draw() {
     const G = grid(), O = grid(), lk = LOOK();
     hits = [];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.bg; g.fillRect(0, 0, W * L.cw, ROWS * L.chh);
+    const sk = S.t - S.deny;
+    if (sk < DENY.ms) g.translate(Math.sin(sk / 22) * DENY.cells * L.cw * (1 - sk / DENY.ms), 0);
     topAltar(G, S.pw, S.say);
-    const lay = S.layout(), w = S.word, cx = S.cx;
-    const wy = w ? lay.y0 + w.at * lay.step : -9, wx = w ? Math.round(w.x) : 0;
-    // the texture (stage 1's wall), not on the channel or the word's rows
+    const lay = S.layout(), cx = S.cx(), rowOf = w => lay.y0 + w.at * lay.step;
+    const wordRows = new Set(); for (const w of S.words) { wordRows.add(rowOf(w)); wordRows.add(rowOf(w) + 1); }
+    // the texture (stage 1's wall), not on the channel or the words' rows
     for (let y = FIELD0; y <= FIELD1; y++) for (let x = 0; x < W; x++) {
-      if ((x >= cx - 1 && x <= cx + 2) || y === wy || y === wy + 1) continue;
+      if ((x >= Math.floor(cx) - 1 && x <= Math.ceil(cx) + 2) || wordRows.has(y)) continue;
       const h = Math.floor(hh(x, y) * 19);
       if (h === 0) txt(G, x, y, '░', 'd'); else if (h === 1) txt(G, x, y, '.', 'd'); else if (h === 2) txt(G, x, y, ':', 'd');
     }
-    for (let y = FIELD0; y <= FIELD1; y++) if (y !== wy && y !== wy + 1) { txt(G, cx - 1, y, '┊', 'd'); txt(G, cx + 2, y, '┊', 'd'); }
     // the track: where the channel sits, and the middle
     txt(G, 0, 28, '·'.repeat(W), 'd');
-    if (cx !== MIDX) txt(G, MIDX, 28, '¦', 'd');
-    txt(G, cx, 28, '▲▲', 'm');
+    for (let x = Math.floor(cx); x <= Math.ceil(cx) + 1; x++) txt(G, x, 28, ' ', 'd', true);
+    if (Math.abs(cx - MIDX) > 1) txt(G, MIDX, 28, '¦', 'd');
     // row 29: G0D.exe
     txt(G, 0, 29, 'G0D.exe', 'r');
-    const gm = w && w.g0d && w.state !== 'in' ? 'is typing it for you' : S.g0dMsg || 'watching you type';
-    txt(G, 8, 29, gm, S.g0dMsg || (w && w.g0d && w.state !== 'in') ? 'b' : 'm');
+    const gw = S.words.find(w => w.g0d && w.state === 'wait');
+    const gm = gw ? 'is typing ' + gw.text : S.g0dMsg || 'watching you type';
+    txt(G, 8, 29, gm, gw || S.g0dMsg ? 'b' : 'm');
     const kn = 'knows ' + S.known.size;
     if (8 + gm.length + 1 + kn.length <= W) txt(G, W - kn.length, 29, kn, 'm');
     // a box over the field: a password solved, or the end
@@ -436,31 +493,41 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
       txt(O, bx, by + 1 + lines.length, '╚' + '═'.repeat(bw - 2) + '╝', 'a', true);
     }
     drawGrid(G);
+    // the channel's rails and its mark on the track, off the grid (they slide with it)
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let y = FIELD0; y <= FIELD1; y++) if (!wordRows.has(y)) { glyph(cx - 1, y, '┊', 'd'); glyph(cx + 2, y, '┊', 'd'); }
+    glyph(cx, 28, '▲', 'm'); glyph(cx + 1, 28, '▲', 'm');
     // the password down the channel
     const inset = lay.packed ? 2 : 0;
+    const sitting = new Set(S.words.filter(w => live(w) && w.state === 'wait').map(w => w.at));   // a word's own letter sits there
     [...S.pass].forEach((ch, j) => {
+      if (sitting.has(j)) return;
       const y = lay.y0 + j * lay.step, fx = S.fx[j], age = fx ? S.t - fx.t0 : 1e9;
-      if (w && j === w.at && (w.state === 'in' || w.state === 'wait') && wx + 3 * w.k === cx) return;   // the word's own letter sits here
       let look = S.locked[j] ? lk.lock : lk.open;
       if (fx && fx.kind === 'lock' && age < 450) look = age < 120 ? lk.flash : lk.lock;
       if (fx && fx.kind === 'lost') look = age < 600 ? lk.lost : look;
       chip(cx, y, S.locked[j] || (fx && fx.kind === 'lost') ? ch : '', look[0], look[1], { inset, age: fx && fx.kind === 'lock' ? age : 1e9, seed: j });
     });
-    // the cross word
-    if (w) {
+    // the cross words
+    for (const w of S.words) {
+      const wy = rowOf(w), done = w.state === 'done';
       [...w.text].forEach((ch, i) => {
-        const x = wx + 3 * i; if (x < -1 || x > W - 1) return;
+        const x = w.x + WP * i; if (x < -2 || x > W) return;
+        if (done && i === w.k) return;   // it's locked in the channel now
         let look;
-        if (w.state === 'done') look = w.g0d ? lk.KF : lk.NF;
+        if (done) look = w.g0d ? lk.KF : lk.NF;
         else if (i === w.k) look = i < w.typed ? lk.wantF : lk.want;
         else if (w.g0d) look = i < w.typed ? lk.KF : lk.K;
         else look = i < w.typed ? lk.NF : lk.N;
-        if (w.state === 'done' && i === w.k) return;   // it's locked in the channel now
-        chip(x, wy, ch, look[0], look[1]);
+        chip(x, wy, ch, look[0], look[1], { a: done ? 1 - w.t / 350 : 1 });
       });
+      const x0 = w.x * L.cw, x1 = (w.x + WP * w.text.length) * L.cw;
       if (w.state === 'wait' && !w.g0d) {   // its time: a bar under it that runs out
-        const left = Math.max(0, 1 - w.t / w.life), x0 = wx * L.cw, x1 = (wx + 3 * (w.text.length - 1) + 2) * L.cw;
+        const left = Math.max(0, 1 - w.t / w.life);
         g.fillStyle = left < 0.3 ? C.danger : C.mid; g.fillRect(x0, (wy + 2) * L.chh, (x1 - x0) * left, 2);
+      }
+      if (w === S.focus && !S.box) {   // the frame: the word your keys go to
+        g.strokeStyle = C.accent; g.lineWidth = 2; g.strokeRect(x0 - 2, wy * L.chh - 2, x1 - x0 + 4, 2 * L.chh + 4);
       }
     }
     drawGrid(O);
@@ -482,10 +549,14 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
   $('seed').value = store.get('seed') || '';
   $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
   $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
-  $('resetKnobs').addEventListener('click', e => { defaults(); store.set('knobs', JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
+  $('resetKnobs').addEventListener('click', e => { defaults(); store.set(KNOB_STORE, JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
 
   // ---------- input: the drawn keys, and a real keyboard ----------
-  function press(label) { if (label === 'DEL') S.back(); else S.type(label); }
+  function press(label) {
+    if (label === 'ENTER') { if (S.done) start(); else S.step(1); }
+    else if (label === 'DEL') S.step(-1);
+    else S.type(label);
+  }
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -496,7 +567,8 @@ textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas,
   });
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if (e.key === 'Enter' && S.done) { start(); e.preventDefault(); return; }
+    if (e.key === 'Tab') { press(e.shiftKey ? 'DEL' : 'ENTER'); e.preventDefault(); return; }
+    if (e.key === 'Enter') { press('ENTER'); e.preventDefault(); return; }
     if (e.key === 'Backspace') { press('DEL'); e.preventDefault(); return; }
     if (/^[a-z]$/i.test(e.key)) { press(e.key.toUpperCase()); e.preventDefault(); }
   });

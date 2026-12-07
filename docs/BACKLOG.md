@@ -224,8 +224,10 @@ unlocked by REP, and some quests unlock REP.
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
     - **The cult's fight, stage 0 (THE PASSWORD): Greg tries the lab page** (dist/lab/cultfight.html, built
       2026-12-07; design: docs/QUESTS.md "The fight's stages"). Tune the knobs and pick: the speeds, the word lengths,
-      the time to type, how often a known word comes back, whether a wrong key clears the word, the hint ring. Then
-      stage 1 (THE REAPING) as a lab page, or stage 0 into the game (its "For the merge" list in QUESTS.md).
+      the time to type, how often a known word comes back, whether a wrong key clears the word, the hint ring, which
+      side words come from, how many white words at once, the frame (ENTER / DEL, first-letter switching). Effects
+      for it (minimal: only what it needs; today the lock's bulbs, the DENY shake, a word fading). Then stage 1 (THE
+      REAPING) as a lab page, or stage 0 into the game (its "For the merge" list in QUESTS.md).
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
     - **Its face** is a placeholder eye (data/art/faces.js `g0dexe`): redraw in the ART tab.
