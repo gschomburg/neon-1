@@ -42,7 +42,7 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
   <div id="stage"><canvas id="frame"></canvas></div>
   <aside>
     <h1>THE PASSWORD · stage 0</h1>
-    <p>Type the white words (the keys, or a keyboard) and each one's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word goes, no penalty. Three passwords. A word you typed once comes back red, and G0D.exe types it. The framed word is the one your keys go to: ENTER (or Tab) moves to the next word, DEL (or Backspace) back.</p>
+    <p>Type the white words (the keys, or a keyboard) and each one's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords. A word you typed once comes back red, and G0D.exe types it. The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up.</p>
     <button id="restart">[ restart ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -84,7 +84,7 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
   // ---------- the knobs ----------
   const KNOBS = [
     { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
-    { key: 'outSpeed', label: 'word slide out (cells/s)', def: 18, min: 1, max: 60, step: 1 },
+    { key: 'fadeMs', label: 'a missed word breaks up (ms)', def: 600, min: 100, max: 3000, step: 50, note: 'its letters go one by one, in a random order, where it stands' },
     { key: 'chanSpeed', label: 'channel slide, average (cells/s)', def: 14, min: 1, max: 60, step: 1 },
     { key: 'sides', label: 'words come from', def: 'both', opts: [['both', 'both sides'], ['right', 'the right'], ['left', 'the left']] },
     { key: 'timeBase', label: 'time to type, base (ms)', def: 2500, min: 0, max: 20000, step: 100, note: 'counts from when the word stops; you can type it while it slides in' },
@@ -92,15 +92,16 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
     { key: 'minLen', label: 'word length, min', def: 3, min: 3, max: 11, step: 1 },
     { key: 'maxLen', label: 'word length, max', def: 11, min: 3, max: 11, step: 1 },
     { key: 'gap', label: 'between words (ms)', def: 600, min: 0, max: 5000, step: 100 },
-    { key: 'whites', label: 'white words up at once', def: 1, min: 1, max: 3, step: 1, note: 'a red word (G0D.exe\'s) comes on top of these' },
-    { key: 'autoSwitch', label: 'a word\'s first letter moves the frame to it', def: true, note: 'off: only ENTER and DEL move it' },
+    { key: 'whites', label: 'white words up at once', def: 3, min: 1, max: 9, step: 1, note: 'a red word (G0D.exe\'s) comes on top of these; the password\'s open letters cap it' },
+    { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
+    { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 45, min: 10, max: 2000, step: 5 },
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
-    { key: 'wrongClears', label: 'a wrong key clears the word', def: true },
+    { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, the password loses its last letter' },
     { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always']] },
-    { key: 'focusLook', label: 'how the framed word shows', def: 'bar', opts: [['bar', 'its time bar, thick and accent'], ['arrow', 'an arrow beside it'], ['outline', 'an outline (under the bar)']], note: 'only shown with 2+ white words up' },
+    { key: 'focusLook', label: 'the cursor (the word your keys go to)', def: 'cursor', opts: [['cursor', 'a > at its left'], ['bar', 'its time bar, thick and accent'], ['outline', 'an outline (under the bar)']] },
   ];
-  const KNOB_STORE = 'knobs.v2';   // (v2: the defaults changed, 2026-12-07; old saves are left behind)
+  const KNOB_STORE = 'knobs.v3';   // (v3: the defaults changed again, 2026-12-07; old saves are left behind)
   const K = {};
   const defaults = () => { for (const k of KNOBS) K[k.key] = k.def; };
   defaults();
@@ -161,10 +162,13 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
   const easeInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // The channel slides so the first word fits: as near the middle as the word allows.
-  const channelX = (len, k) => Math.max(WP * k, Math.min(MIDX, 34 - WP * (len - 1 - k)));
+  // (A word starts at cell 1 or later: cell 0 is kept for the cursor, the > at its left.)
+  const channelX = (len, k) => Math.max(1 + WP * k, Math.min(MIDX, 34 - WP * (len - 1 - k)));
   // Where letter i of a word can cross a channel at cx and still fit on screen.
-  const fitsAt = (len, i, cx) => WP * i <= cx && cx + WP * (len - 1 - i) <= 34;
+  const fitsAt = (len, i, cx) => 1 + WP * i <= cx && cx + WP * (len - 1 - i) <= 34;
   const live = w => w.state === 'in' || w.state === 'wait';
+  // time a white word has left (one still sliding in: all of it, plus the slide)
+  const timeLeft = w => w.state === 'wait' ? w.life - w.t : w.life + Math.max(0, w.dur - w.t);
   function makeSim(K, seed) {
     const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -190,11 +194,17 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       const n = S.pass.length, step = n > 7 ? 2 : 3;
       return { n, step, packed: n > 7, y0: FIELD0 + Math.floor((FIELD1 - FIELD0 + 1 - (step * n - (step - 2))) / 2) };
     };
-    // The white words (yours) up now, top to bottom: the frame (S.focus) moves through these.
+    // The white words (yours) up now, top to bottom: the cursor (S.focus) moves through these.
     S.whites = () => S.words.filter(w => live(w) && !w.g0d).sort((a, b) => a.at - b.at);
+    // The cursor lost its word (typed, missed): it goes to the word with the least time left (Greg, 2026-12-07).
     function keepFocus() {
       const ws = S.whites();
-      if (!ws.includes(S.focus)) S.focus = ws.find(w => w.typed > 0) || ws[0] || null;
+      if (!ws.includes(S.focus)) S.focus = ws.slice().sort((a, b) => timeLeft(a) - timeLeft(b))[0] || null;
+    }
+    // The cursor moves off a word you started: it clears (K.leaveClears; Greg's idea, 2026-12-07).
+    function moveFocus(to) {
+      if (S.focus && S.focus !== to && K.leaveClears) S.focus.typed = 0;
+      S.focus = to;
     }
     // A new word: a white one while there's room for one more; it may be a known word instead (red: G0D.exe's),
     // which doesn't take a white word's room, so another white one comes too. The first word on screen picks
@@ -202,8 +212,9 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
     function spawn() {
       const up = S.words.filter(live), whites = up.filter(w => !w.g0d), g0dUp = up.some(w => w.g0d);
       if (whites.length >= K.whites) return false;
-      const sep = S.layout().packed ? 2 : 1, free = !up.length, cx = S.chan.b;
-      const open = S.locked.map((l, j) => l || up.some(w => Math.abs(w.at - j) < sep) ? -1 : j).filter(j => j >= 0);
+      const sep = S.layout().packed ? 2 : 1, free = !S.words.length, cx = S.chan.b;   // (not while one breaks up)
+      // a row is taken while any word is on it, one breaking up or fading included: words never cross
+      const open = S.locked.map((l, j) => l || S.words.some(w => Math.abs(w.at - j) < sep) ? -1 : j).filter(j => j >= 0);
       const ksOf = (w, ch) => [...w].map((c, i) => c === ch && (free || fitsAt(w.length, i, cx)) ? i : -1).filter(i => i >= 0);
       const clash = w => up.some(o => o.text === w || (!o.g0d && o.text[0] === w[0]));   // two white words never start alike
       for (const at of shuffle(open)) {
@@ -251,8 +262,8 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       if (j != null) { S.locked[j] = false; S.fx[j] = { kind: 'lost', t0: S.t }; }
       say('wrong', 1800);
     }
-    // A key from you (A-Z): it goes to the framed word. A key that starts another white word moves the frame there,
-    // if the framed one isn't started (K.autoSwitch). No white word up: the key does nothing.
+    // A key from you (A-Z): it goes to the cursor's word. A key that starts another white word moves the cursor there,
+    // if the cursor's word isn't started (K.autoSwitch). No white word up: the key does nothing.
     S.type = ch => {
       if (S.box || S.done) return;
       keepFocus();
@@ -260,18 +271,18 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       if (!w) return;
       if (w.text[w.typed] !== ch && K.autoSwitch && w.typed === 0) {
         const o = S.whites().find(o => o.typed === 0 && o.text[0] === ch);
-        if (o) w = S.focus = o;
+        if (o) { moveFocus(o); w = o; }
       }
       if (w.text[w.typed] !== ch) { wrong(ch, w); return; }
       S.keys[ch] = { who: 'you', t: 160 };
       if (++w.typed >= w.text.length) lock(w);
     };
-    // ENTER: the frame to the next white word (down, round to the top); DEL: back. (DEL deletes nothing: every letter
-    // typed is right, so there's nothing to take back. Greg, 2026-12-07.)
+    // ENTER: the cursor to the next white word down (the bottom one wraps to the top); DEL: up (the top one wraps to
+    // the bottom). DEL deletes nothing: every letter typed is right, so there's nothing to take back. Greg, 2026-12-07.
     S.step = d => {
       const ws = S.whites(); if (ws.length < 2) return;
       const i = ws.indexOf(S.focus);
-      S.focus = ws[((i < 0 ? 0 : i + d) % ws.length + ws.length) % ws.length];
+      moveFocus(ws[((i < 0 ? 0 : i + d) % ws.length + ws.length) % ws.length]);
     };
     // the key you'd press next (the training's hint)
     S.hint = () => {
@@ -298,10 +309,12 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
         } else if (w.state === 'wait') {
           if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
             if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 120 }; if (++w.typed >= w.text.length) lock(w); }
-          } else if (w.t >= w.life) { w.state = 'out'; w.typed = 0; S.stats.missed++; say('miss', 1800); keepFocus(); }
-        } else if (w.state === 'out') {   // too slow: it goes on out the far side, no penalty
-          w.x += -w.side * K.outSpeed * dt / 1000;
-          if (w.x > W || w.x < -WP * w.text.length) w.gone = true;
+          } else if (w.t >= w.life) {   // too slow: it breaks up where it stands, no penalty (Greg, 2026-12-07)
+            w.state = 'break'; w.t = 0; w.typed = 0; w.order = shuffle([...w.text].map((c, i) => i));
+            S.stats.missed++; say('miss', 1800); keepFocus();
+          }
+        } else if (w.state === 'break') {   // its letters go one by one, in w.order
+          if (w.t >= K.fadeMs) w.gone = true;
         }
       }
       S.words = S.words.filter(w => !w.gone);
@@ -500,7 +513,10 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
     glyph(cx, 28, '▲', 'm'); glyph(cx + 1, 28, '▲', 'm');
     // the password down the channel
     const inset = lay.packed ? 2 : 0;
-    const sitting = new Set(S.words.filter(w => live(w) && w.state === 'wait').map(w => w.at));   // a word's own letter sits there
+    // a missed word's letters go in w.order: letter i is gone once its place in the order is passed
+    const broken = (w, i) => w.state === 'break' && w.order.indexOf(i) < Math.floor(w.t / K.fadeMs * w.text.length);
+    // a word's own letter sits there (till it breaks off)
+    const sitting = new Set(S.words.filter(w => w.state === 'wait' || (w.state === 'break' && !broken(w, w.k))).map(w => w.at));
     [...S.pass].forEach((ch, j) => {
       if (sitting.has(j)) return;
       const y = lay.y0 + j * lay.step, fx = S.fx[j], age = fx ? S.t - fx.t0 : 1e9;
@@ -515,6 +531,7 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       [...w.text].forEach((ch, i) => {
         const x = w.x + WP * i; if (x < -2 || x > W) return;
         if (done && i === w.k) return;   // it's locked in the channel now
+        if (broken(w, i)) return;
         let look;
         if (done) look = w.g0d ? lk.KF : lk.NF;
         else if (i === w.k) look = i < w.typed ? lk.wantF : lk.want;
@@ -523,16 +540,16 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
         chip(x, wy, ch, look[0], look[1], { a: done ? 1 - w.t / 350 : 1 });
       });
       const x0 = w.x * L.cw, x1 = (w.x + WP * w.text.length) * L.cw;
-      // the frame (the word your keys go to): marked only when there's a choice (2+ white words up)
-      const framed = w === S.focus && !S.box && S.whites().length > 1;
+      // the cursor (the word your keys go to)
+      const framed = w === S.focus && !S.box;
       if (w.state === 'wait' && !w.g0d) {   // its time: a bar under it that runs out (framed, 'bar': thick, accent)
         const left = Math.max(0, 1 - w.t / w.life), big = framed && K.focusLook === 'bar';
         g.fillStyle = left < 0.3 ? C.danger : big ? C.accent : C.mid;
         g.fillRect(x0, (wy + 2) * L.chh, (x1 - x0) * left, big ? 4 : 2);
       }
-      if (framed && K.focusLook === 'arrow') {   // left of the word, or right of it when it's at the edge
+      if (framed && K.focusLook === 'cursor') {   // a > in the cell left of the word (words start at cell 1 or later)
         g.textAlign = 'center'; g.textBaseline = 'middle';
-        if (w.x >= 1.5) glyph(w.x - 1, wy + 0.5, '▶', 'a'); else glyph(w.x + WP * w.text.length, wy + 0.5, '◀', 'a');
+        glyph(w.x - 1, wy + 0.5, '>', 'a');
       }
       if (framed && K.focusLook === 'outline') {   // its bottom edge below the time bar
         g.strokeStyle = C.accent; g.lineWidth = 2; g.strokeRect(x0 - 2, wy * L.chh - 2, x1 - x0 + 4, 2 * L.chh + 8);

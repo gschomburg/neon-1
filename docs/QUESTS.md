@@ -803,13 +803,19 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
     as they come in (a knob on the page).
   - G0D.exe types very fast.
   - While a red word (G0D.exe's) is up, another white word comes for you. The rule: you type the white words.
-- **The frame, ENTER and DEL** (Greg's idea, 2026-12-07; on the page to try): when there's more than one word you
-  could type (stage 1 will have that), a frame marks the one your keys go to. ENTER (back on the keyboard; Tab on a
-  real one) moves it to the next word, DEL back (DEL can't delete: every letter typed is right). On the page, a word's
-  first letter can move the frame to it too (a knob), and more than one white word can be up (a knob). How the frame
-  shows is a knob too: the outline Greg wasn't sure of (it hid the time bar) is now one choice; the default is the
-  word's own time bar, thick and in the accent, and an arrow beside the word is the third. It shows only when there's a
-  choice (2+ white words up).
+  - A word you're too slow for breaks up where it stands (its letters go one by one, in a random order), so the next
+    word can come on. It doesn't slide off: one sliding off crossed a word coming on.
+  - Words never cross: a row stays taken till the word on it is all gone.
+- **The cursor, ENTER and DEL** (Greg's idea, 2026-12-07; on the page to try): when there's more than one word you
+  could type (stage 1 will have that), a cursor marks the one your keys go to: a `>` in the cell left of the word
+  (Greg wasn't sure of the outline, which hid the time bar; the outline and a thick accent time bar are still knob
+  choices). ENTER (back on the keyboard; Tab on a real one) moves it to the next word down, the bottom one wrapping to
+  the top; DEL moves it up, the top wrapping to the bottom (DEL can't delete: every letter typed is right). When you
+  finish a word, the cursor goes to the word with the least time left. On the page, up to 3 white words at once (Greg:
+  "triple it"; a knob up to 9; the password's open letters cap it), and a word's first letter can move the cursor too
+  (a knob).
+  - Greg isn't sure a wrong key should clear the word you're on. To try: a wrong key keeps it (the password still
+    loses its last letter), and moving the cursor off a word you started clears it (both knobs).
 - **The screen** (36 x 38 cells): row 0 the NeoN+1 line, rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28
   the channel's track, 29 G0D.exe's line, the keyboard the bottom 8 rows (3 rows of keys, no number row).
 - **The lab page:** dist/lab/cultfight.html (docs/LAB.md). Its rules are `makeSim` in it; the knobs on the page are
@@ -829,7 +835,9 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - The words and the channel move a fraction of a cell at a time (drawPiece takes a fractional cx already), with
     their own easing. In the game: engine/fx.js's easing.
   - The wrong key's shake is a copy of DENY (data/fx.js deny). In the game: `shakeNo`.
-  - ENTER and DEL: kbDraw has both (`o.del`, `o.enter`); here they move the frame, not delete or send.
+  - ENTER and DEL: kbDraw has both (`o.del`, `o.enter`); here they move the cursor, not delete or send.
+  - A missed word's break-up is the page's own (letters go in a random order). In the game: maybe an engine/fx.js
+    effect (SCRAMBLE's cousin).
 
 **Stage 1, THE REAPING.** The pick: docs/mockups/cultfight_stage1_v4.html (LONG STAIRS TWIN), art in
 asxii_art/cultfight_reaping_v01.asxii.json.

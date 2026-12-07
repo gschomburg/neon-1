@@ -19,9 +19,9 @@ runs (batch 4).
   9 cells/s in on average (eased), 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time,
   G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. Not checked by eye at phone
   size (the knobs should drop under the frame). Tell me which numbers to keep, and what the bust says that you'd change.
-- [ ] **The frame, ENTER and DEL:** set "white words up at once" to 2 and try it. Does a word's first letter moving the
-  frame (the knob) help, or should only ENTER and DEL move it? And "how the framed word shows": the thick accent time
-  bar (the default), an arrow, or the outline (now below the bar). Pick one.
+- [ ] **The cursor, ENTER and DEL:** 3 white words up now, a `>` on the one your keys go to. Does a word's first letter
+  moving the cursor (a knob) help, or should only ENTER and DEL move it? A wrong key keeps the word and moving off a
+  word clears it (two knobs): right? Is 600ms right for a missed word to break up?
 
 ## New (2026-12-04, v16.73)
 - [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info
