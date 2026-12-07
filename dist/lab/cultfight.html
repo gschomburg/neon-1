@@ -531,7 +531,7 @@ body:not(.knobs) aside { display: none; }
     const S = { stage: 1, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, focus: null, focusT: -1e9,
       seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], known: new Set(),
       bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
-      shred: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
+      shreds: [], g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
       swarm: null, swarmOwed: 0, swarmFirst: false, hub,
       stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0 } };
     S.leader = makeLeader(R, 1, 8);
@@ -737,16 +737,19 @@ body:not(.knobs) aside { display: none; }
       S.leader.update(dt);
       if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO1_MS : 0)) { S.phase = 'play'; S.phaseT = 0; } return; }
       if (S.phase === 'outro') { if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO1_MS : 0)) endPopup(); return; }
-      if (S.shred) {
-        S.shred.t += dt;
-        if (!S.shred.done && S.shred.t >= SHRED_MS) {
-          S.shred.done = true;
+      // the shredder takes every corp that comes, each on its own clock (Greg, 2026-12-07: it held them up at the
+      // mouth while it showed the last one)
+      for (const sh of S.shreds.slice()) {
+        sh.t += dt;
+        if (!sh.done && sh.t >= SHRED_MS) {
+          sh.done = true;
           if (S.phase === 'bind') {   // one got through while you bind: it costs you a word (K.s1BindLoss)
-            if (!S.shred.trapped && K.s1BindLoss && S.bind.w > 0) { S.bind.w--; S.bind.typed = 0; S.bind.lostT = S.t; S.stats.lost++; say('a word slips', 1600); }
-          } else if (S.shred.trapped) blowPiece(); else fillPiece();
+            if (!sh.trapped && K.s1BindLoss && S.bind.w > 0) { S.bind.w--; S.bind.typed = 0; S.bind.lostT = S.t; S.stats.lost++; say('a word slips', 1600); }
+          } else if (sh.trapped) blowPiece(); else fillPiece();
+          if (S.phase === 'outro') break;   // that one ended it
         }
-        if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
       }
+      S.shreds = S.shreds.filter(sh => sh.t < SHRED_MS + SHOW_MS);
       if (S.phase !== 'play' && S.phase !== 'bind') return;
       // the swarm: it gathers, then bursts
       // one right off the bat (K.s1SwarmFirst), then one for every K.s1SwarmEvery tags you trap
@@ -773,7 +776,7 @@ body:not(.knobs) aside { display: none; }
           if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; c.hop = false; }
         } else if (c.t >= K.s1Pause * (c.fast ? 0.35 : 1)) {
           if (c.pos >= c.p.c.length - 1) {   // at the mouth: in, when the shredder is free
-            if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; if (S.g0d && S.g0d.c === c) S.g0d = null; }
+            S.shreds.push({ tag: c.tag, trapped: c.trapped, t: 0 }); c.gone = true; if (S.g0d && S.g0d.c === c) S.g0d = null;
           } else {
             const to = c.p.turns.find(i => i > c.pos);
             const bs = blockers(c, to), hop = bs.length ? hopTo(c, bs) : -1;
@@ -1100,7 +1103,7 @@ body:not(.knobs) aside { display: none; }
       if (bindHere && out !== 'won') { const lb = '╡' + (S.bind.w + 1) + '/' + S.bind.words.length + '╞'; txt(G, x + Math.floor((w - lb.length) / 2), y1, lb, 'm'); }
     }
     // ---------- the machine: the leader's cab (x 0-13), the shredder (x 14-20), the cult's bench (x 21-34) ----------
-    const sh = S.shred, chew = sh && !sh.done;
+    const sh = S.shreds.filter(x => !x.done).pop() || S.shreds[S.shreds.length - 1], chew = sh && !sh.done;   // it shows the newest
     const frame = out === 'lost' ? (f % 2 ? 'r' : 'm') : out === 'won' ? 'd' : chew ? (f % 2 ? 'r' : 'm') : 'm';
     txt(G, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', frame);
     for (const y of [2, 3, 4]) for (const x of [0, 13, 21, 34]) txt(G, x, y, '║', frame);
