@@ -63,7 +63,8 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
   plain panel has no cells to fit, so the lab spends its time on the fight, not the box. Draw in the frame only what
   is the game's own screen.
 - A page can hold more than one stage of a thing (the cult fight: stage 0 and stage 1), each its own `makeSim` and
-  draw, sharing the frame, the keys and the knobs (a heading for each stage's knobs).
+  draw, sharing the frame, the keys and the knobs: a heading for each stage's knobs, and only the knobs for the stage
+you're on show, with the ones for every stage (Greg, 2026-12-07).
 
 ## Built to move into the game
 

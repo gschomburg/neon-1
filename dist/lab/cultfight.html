@@ -105,7 +105,7 @@ body:not(.knobs) aside { display: none; }
     { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, in stage 0 the password loses its last letter' },
     { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always (stage 1 too)']] },
-    { head: 'STAGE 0: THE PASSWORD' },
+    { head: 'STAGE 0: THE PASSWORD', stage: 0 },
     { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
     { key: 'fadeMs', label: 'a missed word breaks up (ms)', def: 600, min: 100, max: 3000, step: 50, note: 'its letters go one by one, in a random order, where it stands' },
     { key: 'chanSpeed', label: 'channel slide, average (cells/s)', def: 14, min: 1, max: 60, step: 1 },
@@ -123,7 +123,7 @@ body:not(.knobs) aside { display: none; }
     { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 45, min: 10, max: 2000, step: 5 },
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
     { key: 'focusLook', label: 'the cursor (the word your keys go to)', def: 'cursor', opts: [['cursor', 'a > at its left'], ['bar', 'its time bar, thick and accent'], ['outline', 'an outline (under the bar)']] },
-    { head: 'STAGE 1: THE REAPING' },
+    { head: 'STAGE 1: THE REAPING', stage: 1 },
     { key: 's1Route', label: 'the route', def: 'twin', opts: [['twin', 'LONG STAIRS: TWIN'], ['vee', 'THE V'], ['zigzag', 'ZIGZAG']], note: 'the routes are data (ROUTES in the page): add one there' },
     { key: 's1Speed', label: 'a corp\'s step, average (cells/s)', def: 7, min: 1, max: 40, step: 0.5, note: 'it eases along to the next turn, then rests' },
     { key: 's1Pause', label: 'it rests at each turn (ms)', def: 500, min: 0, max: 3000, step: 50 },
@@ -141,10 +141,17 @@ body:not(.knobs) aside { display: none; }
   defaults();
   try { Object.assign(K, JSON.parse(store.get(KNOB_STORE) || '{}')); } catch (e) { /* a bad save: keep the defaults */ }
   function knobText() { $('knobText').value = KNOBS.filter(k => k.key).map(k => k.key + ': ' + JSON.stringify(K[k.key])).join(', '); }
+  // Each heading starts a group; a stage's group shows only while you're on that stage (Greg, 2026-12-07).
   function buildKnobs() {
-    const box = $('knobs'); box.innerHTML = '';
+    const top = $('knobs'); top.innerHTML = '';
+    let box = top;
     for (const k of KNOBS) {
-      if (k.head) { const h = document.createElement('h3'); h.textContent = k.head; box.appendChild(h); continue; }
+      if (k.head) {
+        box = document.createElement('div'); box.className = 'knob-group';
+        if (k.stage != null) box.dataset.stage = k.stage;
+        const h = document.createElement('h3'); h.textContent = k.head; box.appendChild(h); top.appendChild(box);
+        continue;
+      }
       const row = document.createElement('label'); row.className = 'knob';
       const name = document.createElement('span'); name.textContent = k.label; row.appendChild(name);
       let el;
@@ -163,6 +170,10 @@ body:not(.knobs) aside { display: none; }
       box.appendChild(row);
     }
     knobText();
+    showKnobGroups(+K.startStage);
+  }
+  function showKnobGroups(ix) {   // ix: the stage you're on
+    document.querySelectorAll('.knob-group[data-stage]').forEach(el => { el.hidden = +el.dataset.stage !== ix; });
   }
   buildKnobs();
 
@@ -976,6 +987,7 @@ body:not(.knobs) aside { display: none; }
   function start(ix = +K.startStage) {
     const v = $('seed').value.trim(), seed = v ? (parseInt(v, 10) >>> 0) : Math.floor(Math.random() * 1e9);
     S = ix === 1 ? makeSim1(K, (seed ^ 0x9e3779b9) >>> 0) : makeSim(K, seed);
+    showKnobGroups(ix);
     $('seedNow').textContent = "this run's seed: " + seed + ' (stage ' + ix + ')';
   }
   // ---------- popups: plain dev panels over the frame (docs/LAB.md) ----------
