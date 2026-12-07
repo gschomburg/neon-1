@@ -227,9 +227,11 @@ unlocked by REP, and some quests unlock REP.
       stage 1 (now the cult's bench and the binding): the routes (three to try; more are a few lines in `ROUTES`),
       the steps' speed and rest, how fast corps come, the fast and corrupted shares, the swarms (how many, how big), the cult's start, the binding's
       words, G0D.exe's speed and what it knows. Greg's first play (2026-12-07): still easy, too much time to type
-      the tags and they're short; corps could come in from other places; the corruption helps. He's playing more
-      before any tuning. Then: the leader's animations, stage 2 (the leader himself), or
-      the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
+      the tags and they're short; corps could come in from other places; the corruption helps. Then: a swarm from
+      the hub, fast corps overtaking, the burst knocking trapped tags off, the shredder taking every corp; **Greg
+      (2026-12-07): stage 1 feels right now** (chaotic, not too hard, not too easy). **Next: talk over stage 2** (the
+      leader himself; QUESTS.md "Stage 2: next to talk over" has the old ideas), in a fresh session. After that: the
+      leader's animations, or the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
       once the fight is in the game, with its effects and animation.

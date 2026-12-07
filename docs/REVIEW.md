@@ -15,11 +15,8 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-07, the cult fight's lab page)
-- [ ] **Stage 1, THE REAPING:** open `dist/lab/cultfight.html` and press `[ stage 1 ]` (or win stage 0). It's the
-  cult's bench and the binding now (QUESTS.md). My guesses: 14 of 27 pieces in at the start, steps at 9 cells/s with
-  0.4s at each turn, a corp every 1.2-2.2s, 20% fast, corrupted 10% rising to 60%, hidden 45% of the time, G0D.exe
-  knows 8 of 80 tags and types a letter every 170ms, 5 binding words. Fast corps hop past slow ones; a swarm (5-9 corps) bursts from the hub between the tracks 3 seconds in, then one every 10 tags you trap; the binding is in the hub now (the big panel is a knob). A burst knocks half your trapped tags off: too mean? Hard enough now? Try the three routes. The
-  popups are plain dev panels (LAB.md): fine?
+- [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
+  ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
   9 cells/s in on average (eased), 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time,
   G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. On a phone, tap NeoN+1 for

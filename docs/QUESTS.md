@@ -906,6 +906,20 @@ asxii_art/cultfight_reaping_v01.asxii.json. The lab page's board as it is now (t
     the corruption). One that gets through costs you a word (a knob). The G0D letters are never typed: no 0 key.
   - Greg's other ideas, kept for later: a rhythm (a letter lands only on the beat, say while a corp rests), and a
     trap zone (a tag can only be trapped on one stretch of the route).
+  - **Decided (Greg, 2026-12-07):** stage 1 feels right as the lab page has it now: "nice and chaotic... not super
+    difficult but it doesn't feel stupid easy either". Its knobs' defaults are the picks for now.
+
+**Stage 2: next to talk over** (Greg, 2026-12-07: a fresh session for it). Nothing decided yet. What's on the table
+from before (all ideas, none picked):
+- **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
+  throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
+  cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
+  typed one reflects his shots at him.
+- **The leader comes down himself** (2026-11-22): with the longest word, one nobody has typed, so G0D.exe can't help.
+- The leader is built to take animations now (the lab page's LEADER: a hat, faces, bodies, anims), so stage 2 can be
+  him moving and attacking. G0D.exe is bound to you at the end of stage 1, so in stage 2 it's yours.
+- Stage 0 into stage 1's transition (the vault door) and the busier background are above; stage 1 into stage 2's
+  isn't planned yet.
 - **Every stage gets an intro and an outro** (Greg, 2026-12-07; stage 0 too). The page has placeholders (stage 0:
   the field comes on from the top, the password flashes down the channel at the end; stage 1: the routes draw up from
   the doors, the machine stops or flashes at the end). Maybe the real ones wait for the game's effects and animation.
