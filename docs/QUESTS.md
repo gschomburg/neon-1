@@ -871,8 +871,24 @@ asxii_art/cultfight_reaping_v01.asxii.json.
     THE V, ZIGZAG.
   - The leader has no legs and no build count beside him: he walks back and forth in his cab. He's built as a
     character you put animations on (faces, bodies, animations as data: `LEADER`), since he'll get more.
-  - Knobs: the route, the step speed and rest, how often corps come, how much faster each fizzle, what G0D.exe knows
-    at the start, its speed, the trapped color.
+  - Knobs: the route, the step speed and rest, how often corps come, what G0D.exe knows at the start, its speed, the
+    trapped color, and the ones below.
+- **Harder: the cult builds G0D, and you bind it** (Greg, 2026-12-07: v4's tally was easy, since G0D.exe learned all 16
+  tags and did the work; on the lab page, replacing the tally and the fizzle):
+  - **Every corp's tag** (80, from their names; letters only, since the keys have no numbers), so G0D.exe can't learn
+    them all in one fight.
+  - **The cult's bench:** G 0 D as three 3x3 letters in the machine's right cab, built a piece a cell (the bench's
+    big letters). Some pieces are in at the start. A clean corp fills a piece; a trapped one blows a piece out. All
+    27 in: they win. All out: the binding. (Dropped: a full letter locking, because a locked letter could never be
+    emptied, so you could never win.)
+  - **Corruption rises as their G0D empties:** a corrupted tag keeps hiding its letters, and G0D.exe can't read it,
+    so it's yours. **Fast corps** (`»`) step quicker and barely rest.
+  - **The binding:** your G0D appears big in the middle of the field, and binding words come one at a time (BIND,
+    FORGE, INVOKE...). Each right key lights a piece, so the words fill all three letters; the last one binds
+    G0D.exe to you and ends the stage. Corps keep climbing and G0D.exe takes every tag behind you (the binding clears
+    the corruption). One that gets through costs you a word (a knob). The G0D letters are never typed: no 0 key.
+  - Greg's other ideas, kept for later: a rhythm (a letter lands only on the beat, say while a corp rests), and a
+    trap zone (a tag can only be trapped on one stretch of the route).
 - **Every stage gets an intro and an outro** (Greg, 2026-12-07; stage 0 too). The page has placeholders (stage 0:
   the field comes on from the top, the password flashes down the channel at the end; stage 1: the routes draw up from
   the doors, the machine stops or flashes at the end). Maybe the real ones wait for the game's effects and animation.

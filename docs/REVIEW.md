@@ -15,10 +15,11 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-07, the cult fight's lab page)
-- [ ] **Stage 1, THE REAPING:** open `dist/lab/cultfight.html` and press `[ stage 1 ]` (or win stage 0). My guesses:
-  steps at 7 cells/s with half a second at each turn, a corp every 1.7-2.9s, 25% faster each fizzle, G0D.exe knows 4
-  tags at the start and types a letter every 170ms. Try the three routes. Is a twin tag turning red for G0D.exe right?
-  The popups are plain dev panels now (LAB.md): fine?
+- [ ] **Stage 1, THE REAPING:** open `dist/lab/cultfight.html` and press `[ stage 1 ]` (or win stage 0). It's the
+  cult's bench and the binding now (QUESTS.md). My guesses: 14 of 27 pieces in at the start, steps at 9 cells/s with
+  0.4s at each turn, a corp every 1.2-2.2s, 20% fast, corrupted 10% rising to 60%, hidden 45% of the time, G0D.exe
+  knows 8 of 80 tags and types a letter every 170ms, 5 binding words. Hard enough now? Try the three routes. The
+  popups are plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
   9 cells/s in on average (eased), 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time,
   G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. On a phone, tap NeoN+1 for

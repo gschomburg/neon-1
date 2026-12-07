@@ -56,7 +56,7 @@ body:not(.knobs) aside { display: none; }
     <p>NeoN+1 (top left) shows and hides these knobs.</p>
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
-    <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. A clean corp gives the cult a letter of G0D, a trapped one an ×. Nine in the tally: all trapped, you win; half or more, they go again, faster; fewer, you lose.</p>
+    <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
     <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -125,17 +125,23 @@ body:not(.knobs) aside { display: none; }
     { key: 'focusLook', label: 'the cursor (the word your keys go to)', def: 'cursor', opts: [['cursor', 'a > at its left'], ['bar', 'its time bar, thick and accent'], ['outline', 'an outline (under the bar)']] },
     { head: 'STAGE 1: THE REAPING', stage: 1 },
     { key: 's1Route', label: 'the route', def: 'twin', opts: [['twin', 'LONG STAIRS: TWIN'], ['vee', 'THE V'], ['zigzag', 'ZIGZAG']], note: 'the routes are data (ROUTES in the page): add one there' },
-    { key: 's1Speed', label: 'a corp\'s step, average (cells/s)', def: 7, min: 1, max: 40, step: 0.5, note: 'it eases along to the next turn, then rests' },
-    { key: 's1Pause', label: 'it rests at each turn (ms)', def: 500, min: 0, max: 3000, step: 50 },
-    { key: 's1SpawnMin', label: 'a new corp every, min (ms)', def: 1700, min: 200, max: 10000, step: 100 },
-    { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2900, min: 200, max: 10000, step: 100 },
-    { key: 's1Faster', label: 'each fizzle, faster by (%)', def: 25, min: 0, max: 100, step: 5 },
-    { key: 's1Known', label: 'G0D.exe knows at the start (tags)', def: 4, min: 0, max: 16, step: 1, note: 'of 16; in the game, the corps you\'ve beaten' },
+    { key: 's1Speed', label: 'a corp\'s step, average (cells/s)', def: 9, min: 1, max: 40, step: 0.5, note: 'it eases along to the next turn, then rests' },
+    { key: 's1Pause', label: 'it rests at each turn (ms)', def: 400, min: 0, max: 3000, step: 50 },
+    { key: 's1SpawnMin', label: 'a new corp every, min (ms)', def: 1200, min: 200, max: 10000, step: 100 },
+    { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2200, min: 200, max: 10000, step: 100 },
+    { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker and barely rest' },
+    { key: 's1Start', label: 'the cult\'s pieces at the start (of 27)', def: 14, min: 1, max: 26, step: 1 },
+    { key: 's1CorruptMin', label: 'corrupted corps, at the start (%)', def: 10, min: 0, max: 100, step: 5, note: 'G0D.exe can\'t read a corrupted tag: it\'s yours' },
+    { key: 's1CorruptMax', label: 'corrupted corps, as their letters empty (%)', def: 60, min: 0, max: 100, step: 5, note: 'it climbs from the start\'s share to this as you blow their pieces out' },
+    { key: 's1Hide', label: 'a corrupted tag hides (% of the time)', def: 45, min: 0, max: 95, step: 5 },
+    { key: 's1Known', label: 'G0D.exe knows at the start (tags)', def: 8, min: 0, max: 80, step: 1, note: 'of 80 (every corp); in the game, the corps you\'ve beaten' },
+    { key: 's1BindWords', label: 'the binding: words to type', def: 5, min: 1, max: 10, step: 1 },
+    { key: 's1BindLoss', label: 'a corp getting through costs a binding word', def: true, note: 'G0D.exe types every clean tag while you bind' },
     { key: 's1G0dMs', label: 'G0D.exe, ms a letter', def: 170, min: 10, max: 2000, step: 10 },
     { key: 's1G0dWait', label: 'G0D.exe, rest between tags (ms)', def: 420, min: 0, max: 5000, step: 20 },
     { key: 's1Trap', label: 'trapped color', def: 'rep', opts: [['rep', 'quest purple'], ['boy', 'b0y blue']] },
   ];
-  const KNOB_STORE = 'knobs.v3';   // (v3: the defaults changed again, 2026-12-07; old saves are left behind)
+  const KNOB_STORE = 'knobs.v4';   // (v4: stage 1's defaults changed, 2026-12-07; old saves are left behind)
   const K = {};
   const defaults = () => { for (const k of KNOBS) if (k.key) K[k.key] = k.def; };
   defaults();
@@ -424,12 +430,19 @@ body:not(.knobs) aside { display: none; }
 
 
   // ======================= STAGE 1: THE REAPING =======================
-  // Corps climb a route to the machine at the top: the leader's cab (left), the shredder (middle), the tally (right).
-  // Each corp carries a 3-letter tag: type it and the corp is trapped. Whatever reaches the mouth gets chewed: a clean
-  // corp gives the cult a letter of G0D, a trapped one an ×. Nine in the tally: all trapped, you win the stage; half or
-  // more, it fizzles and they go again, faster; fewer, they bind G0D.exe and you lose. G0D.exe types the tags it knows.
-  // (docs/QUESTS.md "Stage 1, THE REAPING"; the rules are the v4 mockup's, docs/mockups/cultfight_stage1_v4.html.)
-  const TAGS = ['OMN', 'MDX', 'BRG', 'KRN', 'LDG', 'GLC', 'CHR', 'FSL', 'APY', 'ECH', 'DWY', 'HYD', 'BYT', 'LXN', 'GRV', 'CPR'];
+  // Corps climb a route to the machine at the top: the leader's cab (left), the shredder (middle), the cult's bench
+  // (right), where they're building G0D: three 3x3 letters, G 0 D, some pieces already in. Each corp carries a 3-letter
+  // tag: type it and the corp is trapped. Whatever reaches the mouth gets chewed: a clean corp fills a piece of their
+  // G0D, a trapped one blows a piece out. They fill all 27: they win. You empty them: the binding, where you type a few
+  // words to bind G0D.exe to yourself while G0D.exe handles the corps behind you. (Greg, 2026-12-07; the route and the
+  // machine are the v4 mockup's, docs/mockups/cultfight_stage1_v4.html; docs/QUESTS.md "Stage 1, THE REAPING".)
+  // The tags: every corp's (dist/corps/*.js names; letters only: the keyboard has no number row).
+  const TAGS = ('AGS APR BSC BDB BTR BLC BNY BRG BLL BRR BYT CRP CHN CHR CHS CPH CLN CLD DCB DML DWY DLT DRP ECH ENT FMG ' +
+    'FRG FRM FSS FRT GNC GLC GRV GRD GRN HLF HTC HDL HYD KRN KRG LGR LDG LXC LFT LCK MDX MGM MRR MCH SHL MNT NMB NRS NMR ' +
+    'PRC PWN PRM PLY PLT PRD PRL RYD SFH SKR SGL SMN SPC SQL STR SYN TLP TMP TLL TMB TWN UPS VRD WTC ZDC').split(' ');
+  // The binding's words (holy, crafty; 4 letters and up)
+  const BIND_WORDS = ['BIND', 'FORGE', 'INVOKE', 'SUMMON', 'KINDLE', 'AWAKEN', 'COMPILE', 'ENSHRINE', 'INSCRIBE', 'IGNITE',
+    'CONJURE', 'EXECUTE', 'INSTALL', 'CONSECRATE', 'BUILD', 'SEAL', 'CLAIM', 'OVERWRITE'];
   const MOUTH = 6, FIELD_BOT = 28, SHRED_MS = 900, SHOW_MS = 500;
   // ---------- the routes: data, so an arrangement is easy to change or add (Greg, 2026-12-07) ----------
   // A route is paths from a door to the machine's mouth (17, MOUTH). A path is a start cell, then moves:
@@ -508,12 +521,18 @@ body:not(.knobs) aside { display: none; }
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const paths = routePaths(K.s1Route);
     const S = { stage: 1, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, focus: null, focusT: -1e9,
-      seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], tally: [[], [], []], round: 1, known: new Set(),
-      shred: null, flying: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0, evalT: 0,
-      pause: 0, after: null, stats: { typed: 0, g0d: 0, wrong: 0, rounds: 1 } };
+      seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], known: new Set(),
+      bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
+      shred: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
+      stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0 } };
     S.leader = makeLeader(R, 1, 8);
     for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
-    const mult = () => 1 + K.s1Faster / 100 * (S.round - 1);
+    // the cult's pieces at the start: random, no letter full
+    { const all = []; for (let gi = 0; gi < 3; gi++) for (let ci = 0; ci < 9; ci++) all.push([gi, ci]);
+      let n = 0; for (const [gi, ci] of shuffle(all)) { if (n >= K.s1Start) break; if (S.bench[gi].filter(Boolean).length < 8) { S.bench[gi][ci] = true; n++; } }
+      S.startFill = n; }
+    const filled = () => S.bench.flat().filter(Boolean).length;
+    S.filled = filled;
     const rem = c => c.p.c.length - 1 - c.pos;
     // where a corp is: a fraction of a cell while it moves
     S.at = c => {
@@ -531,49 +550,76 @@ body:not(.knobs) aside { display: none; }
       }
       return false;
     }
-    // The cursor goes through the white tags (not trapped, not known: G0D.exe has the red ones), top to bottom.
-    const white = c => !c.trapped && !S.known.has(c.tag);
+    // G0D.exe can't read a corrupted tag, so those are always yours. While you bind, it takes every clean tag.
+    const g0dCan = c => !c.trapped && !c.corrupt && (S.phase === 'bind' || S.known.has(c.tag));
+    // The cursor goes through your tags (white: not trapped, not G0D.exe's), top to bottom. None while you bind.
+    const white = c => S.phase === 'play' && !c.trapped && (c.corrupt || !S.known.has(c.tag));
+    S.white = white;
     S.whites = () => S.cult.filter(white).sort((a, b) => S.at(a)[1] - S.at(b)[1] || S.at(a)[0] - S.at(b)[0]);
     const setFocus = c => { if (c !== S.focus) S.focusT = S.t; S.focus = c; };
     // the cursor lost its tag: it goes to the one nearest the mouth (the least time left, as stage 0)
     function keepFocus() { const ws = S.whites(); if (!ws.includes(S.focus)) setFocus(ws.slice().sort((a, b) => rem(a) - rem(b))[0] || null); }
     function moveFocus(c) { if (S.focus && S.focus !== c && K.leaveClears) S.focus.typed = 0; setFocus(c); }
-    // Trapped. A tag you trap, G0D.exe learns: any other corp with it on screen turns red, and G0D.exe finishes it
-    // (Greg, 2026-12-07: "god could just finish that one for you").
+    // Trapped. A tag you trap, G0D.exe learns: another corp with it on screen turns red and G0D.exe finishes it
+    // (Greg, 2026-12-07: "god could just finish that one for you"). A corrupted one it still can't read.
     function trap(c, who) {
       c.trapped = true;
       if (who === 'you') { S.stats.typed++; if (!S.known.has(c.tag)) { S.known.add(c.tag); say('learned ' + c.tag); } }
       else S.stats.g0d++;
       keepFocus();
     }
-    function addTally(trapped) {
-      const gi = pick([0, 1, 2].filter(i => S.tally[i].length < 3));
-      S.flying = { ch: trapped ? '×' : 'G0D'[gi], trapped, t: 700 + SHOW_MS };
-      S.tally[gi].push(S.flying);
-      S.leader.feel(trapped ? 'mad' : 'glee', 800);
-      if (S.tally.every(t => t.length === 3)) S.evalT = 700;
+    // the cult's bench: a clean corp fills a piece, a trapped one blows one out
+    function fillPiece() {
+      const open = []; S.bench.forEach((l, gi) => l.forEach((on, ci) => { if (!on) open.push([gi, ci]); }));
+      if (!open.length) return;
+      const [gi, ci] = pick(open);
+      S.bench[gi][ci] = true; S.stats.filled++;
+      S.flying = { gi, ci, t: 0 };   // it flies from the mouth to its place (drawn as empty till it lands)
+      S.leader.feel('glee', 800);
+      if (filled() >= 27) { S.result = 'lost'; S.leader.feel('won', 1e9); S.phase = 'outro'; S.phaseT = 0; S.cult = []; S.focus = null; S.g0d = null; }
     }
-    function judge() {
-      const n = S.tally.flat().filter(x => x.trapped).length;
-      S.cult = []; S.g0d = null; S.focus = null;
-      if (n === 9) { S.result = 'won'; S.leader.feel('beat', 1e9); S.phase = 'outro'; S.phaseT = 0; }
-      else if (n >= 5) {
-        S.leader.feel('fizz', 2800);
-        S.popup = { lines: ['IT FIZZLES', n + ' of 9 trapped', 'again, faster'] };
-        S.pause = 2800; S.after = () => { S.round++; S.stats.rounds++; };
-      } else { S.result = 'lost'; S.lostN = n; S.leader.feel('won', 1e9); S.phase = 'outro'; S.phaseT = 0; }
+    function blowPiece() {
+      const on = []; S.bench.forEach((l, gi) => l.forEach((x, ci) => { if (x) on.push([gi, ci]); }));
+      if (!on.length) return;
+      const [gi, ci] = pick(on);
+      S.bench[gi][ci] = false; S.stats.blown++;
+      S.benchFx[gi + ',' + ci] = S.t;   // it shatters
+      S.leader.feel('mad', 800);
+      if (!filled()) startBind();
+    }
+    // Their G0D is empty: the binding. Words come one at a time; each right key lights a piece of your G0D.
+    function startBind() {
+      const words = shuffle(BIND_WORDS).slice(0, K.s1BindWords);
+      S.bind = { words, w: 0, typed: 0, total: words.join('').length, done: 0, lostT: -1e9 };
+      S.phase = 'bind'; S.phaseT = 0; S.focus = null; S.focusT = S.t;
+      S.leader.feel('fizz', 1e9);
+      say('bind it to you', 2400);
+      for (const c of S.cult) { c.typed = 0; c.corrupt = false; }   // their hold is broken: G0D.exe reads every tag now
+    }
+    // how many of your 27 pieces are lit: letters typed so far, of all the binding's letters
+    S.bindLit = () => { const b = S.bind; if (!b) return 0; return Math.floor(27 * (b.words.slice(0, b.w).join('').length + b.typed) / b.total); };
+    function bindKey(ch) {
+      const b = S.bind, word = b.words[b.w];
+      if (word[b.typed] !== ch) { S.keys[ch] = { who: 'bad', t: 260 }; S.stats.wrong++; S.deny = S.t; if (K.wrongClears) b.typed = 0; return; }
+      S.keys[ch] = { who: 'you', t: 160 };
+      if (++b.typed >= word.length) {
+        b.w++; b.typed = 0; S.focusT = S.t;
+        if (b.w >= b.words.length) { S.result = 'won'; S.leader.feel('beat', 1e9); S.phase = 'outro'; S.phaseT = 0; S.g0d = null; }
+      }
     }
     function endPopup() {
       const st = S.stats;
       S.finished = S.result;
       S.popup = S.result === 'won'
-        ? { lines: ['A LAME G0D.exe', 'stage 1 done', '', 'tags you trapped: ' + st.typed, 'G0D.exe trapped: ' + st.g0d, 'rounds: ' + st.rounds,
-            'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
-        : { lines: ['THEY BIND G0D.exe', 'only ' + S.lostN + ' of 9 trapped', '', 'you lose stage 1'], buttons: [{ label: 'again', act: 'again' }] };
+        ? { lines: ['G0D.exe IS BOUND TO YOU', 'stage 1 done', '', 'tags you trapped: ' + st.typed, 'G0D.exe trapped: ' + st.g0d, 'pieces blown out: ' + st.blown,
+            'pieces they added: ' + st.filled, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
+        : { lines: ['THEY BUILT G0D', 'all 27 pieces are in', '', 'you lose stage 1'], buttons: [{ label: 'again', act: 'again' }] };
     }
-    // A key from you: it goes to the cursor's tag (a first letter can move the cursor, as stage 0: K.autoSwitch).
+    // A key from you: in the fight it goes to the cursor's tag (a first letter can move the cursor, as stage 0:
+    // K.autoSwitch); while you bind, to the binding's word.
     S.type = ch => {
-      if (S.phase !== 'play' || S.pause > 0 || S.evalT > 0) return;
+      if (S.phase === 'bind') { bindKey(ch); return; }
+      if (S.phase !== 'play') return;
       keepFocus();
       let c = S.focus;
       if (!c) return;
@@ -592,55 +638,64 @@ body:not(.knobs) aside { display: none; }
       const i = ws.indexOf(S.focus);
       moveFocus(ws[((i < 0 ? 0 : i + d) % ws.length + ws.length) % ws.length]);
     };
-    S.hint = () => { if (K.hint !== 'all' || S.phase !== 'play') return null; keepFocus(); return S.focus ? S.focus.tag[S.focus.typed] : null; };
+    S.hint = () => {
+      if (K.hint !== 'all') return null;
+      if (S.phase === 'bind') return S.bind.words[S.bind.w][S.bind.typed];
+      if (S.phase !== 'play') return null;
+      keepFocus(); return S.focus ? S.focus.tag[S.focus.typed] : null;
+    };
     S.update = dt => {
       S.t += dt; S.phaseT += dt;
       if (!S.finished) S.elapsed += dt;
       for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
-      S.tally.flat().forEach(x => { x.t = Math.max(0, x.t - dt); });
+      for (const k in S.benchFx) if (S.t - S.benchFx[k] > 500) delete S.benchFx[k];
+      if (S.flying && (S.flying.t += dt) >= SHOW_MS) S.flying = null;
       if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
       S.leader.update(dt);
       if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO1_MS : 0)) { S.phase = 'play'; S.phaseT = 0; } return; }
       if (S.phase === 'outro') { if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO1_MS : 0)) endPopup(); return; }
       if (S.shred) {
         S.shred.t += dt;
-        if (!S.shred.done && S.shred.t >= SHRED_MS) { S.shred.done = true; addTally(S.shred.trapped); }
+        if (!S.shred.done && S.shred.t >= SHRED_MS) {
+          S.shred.done = true;
+          if (S.phase === 'bind') {   // one got through while you bind: it costs you a word (K.s1BindLoss)
+            if (!S.shred.trapped && K.s1BindLoss && S.bind.w > 0) { S.bind.w--; S.bind.typed = 0; S.bind.lostT = S.t; S.stats.lost++; say('a word slips', 1600); }
+          } else if (S.shred.trapped) blowPiece(); else fillPiece();
+        }
         if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
       }
-      if (S.evalT > 0 && (S.evalT -= dt) <= 0) judge();
-      if (S.pause > 0) {
-        if ((S.pause -= dt) <= 0) { S.popup = null; S.tally = [[], [], []]; if (S.after) S.after(); S.after = null; S.next = 600; }
-        return;
-      }
-      if (S.evalT > 0 || S.phase !== 'play') return;
-      // a new corp at a door
+      if (S.phase !== 'play' && S.phase !== 'bind') return;
+      // a new corp at a door; the emptier their G0D, the more come corrupted
       if ((S.next -= dt) <= 0) {
         const p = pick(paths);
         if (!S.cult.some(o => near(S.at(o), p.c[0]))) {
-          S.cult.push({ id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: 0, to: 0, dur: 0 });
+          const prog = Math.max(0, Math.min(1, 1 - filled() / S.startFill));
+          const corrupt = S.phase === 'play' && R() * 100 < K.s1CorruptMin + (K.s1CorruptMax - K.s1CorruptMin) * prog;
+          S.cult.push({ id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: 0, to: 0, dur: 0,
+            corrupt, fast: R() * 100 < K.s1Fast });
           keepFocus();
         }
-        S.next = (K.s1SpawnMin + R() * Math.max(0, K.s1SpawnMax - K.s1SpawnMin)) / mult();
+        S.next = K.s1SpawnMin + R() * Math.max(0, K.s1SpawnMax - K.s1SpawnMin);
       }
       // They move in steps (Greg, 2026-12-07): ease along to the next turn, rest there (K.s1Pause), then on.
-      // The ones in front go first.
+      // A fast one steps quicker and barely rests. The ones in front go first.
       for (const c of S.cult.slice().sort((a, b) => rem(a) - rem(b))) {
         c.t += dt;
         if (c.state === 'walk') {
           c.pos = c.from + (c.to - c.from) * easeInOut(Math.min(1, c.t / c.dur));
           if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; }
-        } else if (c.t >= K.s1Pause / mult()) {
+        } else if (c.t >= K.s1Pause * (c.fast ? 0.35 : 1)) {
           if (c.pos >= c.p.c.length - 1) {   // at the mouth: in, when the shredder is free
             if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; if (S.g0d && S.g0d.c === c) S.g0d = null; }
           } else {
             const to = c.p.turns.find(i => i > c.pos);
-            if (!blocked(c, to)) { c.state = 'walk'; c.t = 0; c.from = c.pos; c.to = to; c.dur = (to - c.pos) / (K.s1Speed * mult()) * 1000; }
+            if (!blocked(c, to)) { c.state = 'walk'; c.t = 0; c.from = c.pos; c.to = to; c.dur = (to - c.pos) / (K.s1Speed * (c.fast ? 1.7 : 1)) * 1000; }
           }
         }
       }
       S.cult = S.cult.filter(c => !c.gone);
       keepFocus();
-      // G0D.exe: the known tag nearest the mouth, a key every K.s1G0dMs
+      // G0D.exe: the tag it can type nearest the mouth, a key every K.s1G0dMs
       if (S.g0d) {
         const c = S.g0d.c;
         if (c.gone || c.trapped) { S.g0d = null; S.g0dWait = 300; }
@@ -649,7 +704,7 @@ body:not(.knobs) aside { display: none; }
           if (++S.g0d.n >= 3) { trap(c, 'g0d'); S.g0d = null; S.g0dWait = K.s1G0dWait; }
         }
       } else if ((S.g0dWait -= dt) <= 0) {
-        const c = S.cult.filter(o => !o.trapped && S.known.has(o.tag)).sort((a, b) => rem(a) - rem(b))[0];
+        const c = S.cult.filter(g0dCan).sort((a, b) => rem(a) - rem(b))[0];
         if (c) S.g0d = { c, n: 0, t: 0 };
       }
     };
@@ -912,12 +967,27 @@ body:not(.knobs) aside { display: none; }
     s1ArtCache.set(S, cells);
     return cells;
   }
-  // a letter on a plate, one cell, anywhere (x, y fractions of a cell): a tag's letter, a tally's letter
+  // a letter on a plate, one cell, anywhere (x, y fractions of a cell): a tag's letter
   function plate(x, y, ch, fg, bg) {
     const px = x * L.cw, py = y * L.chh;
     g.fillStyle = C.bg; g.fillRect(px, py, L.cw + 0.6, L.chh + 0.6);
     if (bg) { g.fillStyle = bg; g.fillRect(px, py, L.cw + 0.6, L.chh + 0.6); }
     g.fillStyle = fg; g.font = '700 ' + L.fs + 'px ' + FONT; g.fillText(ch, pxX(x), pxY(y));
+  }
+  // A big letter in 3x3 pieces (the bench's way: engine/bench.js drawPiece draws one big letter a cell at a time,
+  // clipped). sc: cells a piece. on(p): is piece p in. An empty piece shows the letter's ghost. flash(p): bright.
+  function bigLetter(x, y, ch, sc, on, fg, bg, flash) {
+    const w = L.cw * sc, h = L.chh * sc;
+    g.font = '700 ' + (L.fs * 2.7 * sc) + 'px ' + FONT;
+    for (let p = 0; p < 9; p++) {
+      const px = (x + (p % 3) * sc) * L.cw, py = (y + Math.floor(p / 3) * sc) * L.chh, lit = on(p), fl = flash && flash(p);
+      g.save(); g.beginPath(); g.rect(px, py, w + 0.6, h + 0.6); g.clip();
+      g.fillStyle = C.bg; g.fillRect(px, py, w + 0.6, h + 0.6);
+      g.fillStyle = fl ? C.bright : lit ? bg : rgba(C.dim, 0.3); g.fillRect(px + 0.5, py + 0.5, w - 0.4, h - 0.4);
+      g.fillStyle = fl ? C.bg : lit ? fg : rgba(C.mid, 0.4);
+      g.fillText(ch, (x + 1.5 * sc) * L.cw, (y + 1.55 * sc) * L.chh);
+      g.restore();
+    }
   }
   function drawStage1(G, O) {
     const lk = LOOK(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
@@ -925,7 +995,7 @@ body:not(.knobs) aside { display: none; }
     const trapCol = K.s1Trap === 'boy' ? C.boy : C.rep, tk = K.s1Trap === 'boy' ? 'y' : 'p';
     txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, 25, 0, 'THE REAPING', 'b');
     for (const [x, y, ch, k, q] of s1Art(S)) if (q < intro) txt(G, x, y, ch, k);   // the intro: the routes come up from the doors
-    // ---------- the machine: the leader's cab (x 0-13), the shredder (x 14-20), the tally's cab (x 21-34) ----------
+    // ---------- the machine: the leader's cab (x 0-13), the shredder (x 14-20), the cult's bench (x 21-34) ----------
     const sh = S.shred, chew = sh && !sh.done;
     const frame = out === 'lost' ? (f % 2 ? 'r' : 'm') : out === 'won' ? 'd' : chew ? (f % 2 ? 'r' : 'm') : 'm';
     txt(G, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', frame);
@@ -944,40 +1014,53 @@ body:not(.knobs) aside { display: none; }
       [...sh.tag].forEach((c, i) => txt(G, 16 + i, 3, p > 0.2 + 0.22 * i ? '▓▒░'[Math.floor(hh(f, i) * 3)] : c, sh.trapped ? tk : 'r'));
       if (p > 0.35) for (let i = 0; i < 4; i++) txt(G, 14 + Math.floor(hh(f, i + 7) * 7), 2 + Math.floor(hh(f, i + 13) * 3), '░▒·'[i % 3], sh.trapped ? tk : 'm');
     }
-    // the tally's cab: G over 0 over D, three slots each
-    const slotAt = (gi, j) => [27 + j * 2, 2 + gi];
-    S.tally.forEach((t, gi) => {
-      txt(G, 24, 2 + gi, 'G0D'[gi], 'm'); txt(G, 26, 2 + gi, '[', 'd'); txt(G, 32, 2 + gi, ']', 'd');
-      for (let j = t.length; j < 3; j++) { const [x, y] = slotAt(gi, j); txt(G, x, y, '·', 'd'); }
-    });
     // row 29: G0D.exe
     txt(G, 0, 29, 'G0D.exe', 'r');
-    const gm = S.g0d ? 'is typing ' + S.g0d.c.tag : S.msg || 'watching';
+    const gm = S.g0d ? 'is typing ' + S.g0d.c.tag : S.msg || (S.phase === 'bind' ? 'guarding you' : 'watching');
     txt(G, 8, 29, gm, S.g0d || S.msg ? 'b' : 'm');
     const kn = 'knows ' + S.known.size;
     if (8 + gm.length + 1 + kn.length <= W) txt(G, W - kn.length, 29, kn, 'm');
     drawGrid(G);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    // the tally's letters, and the one flying in from the shredder
-    S.tally.forEach((t, gi) => t.forEach((x, j) => {
-      if (sh && sh.done && x === S.flying) return;
-      const [cx, cy] = slotAt(gi, j), fl = x.t > 0 && f % 2;
-      plate(cx, cy, x.ch, C.bg, fl ? C.bright : x.trapped ? trapCol : C.danger);
-    }));
-    if (sh && sh.done && S.flying) {
-      const gi = S.tally.findIndex(t => t.includes(S.flying)), [tx, ty] = slotAt(gi, S.tally[gi].indexOf(S.flying));
-      const q = easeOut(Math.min(1, (sh.t - SHRED_MS) / (SHOW_MS * 0.8)));
-      plate(17 + (tx - 17) * q, 3 + (ty - 3) * q, S.flying.ch, C.bg, S.flying.trapped ? trapCol : C.danger);
+    // the cult's bench: their G0D, three 3x3 letters, a piece a cell (the one flying in shows once it lands)
+    const fly = S.flying;
+    for (let gi = 0; gi < 3; gi++) {
+      bigLetter(22 + gi * 4, 2, 'G0D'[gi], 1,
+        p => S.bench[gi][p] && !(fly && fly.gi === gi && fly.ci === p),
+        C.bg, C.danger, p => S.benchFx[gi + ',' + p] != null && f % 2);
     }
-    // the corps: their tags, a fraction of a cell at a time; the cursor's tag hops when the cursor comes to it
+    if (fly) {   // a piece flies from the mouth to its place
+      const q = easeOut(Math.min(1, fly.t / SHOW_MS)), tx = 22 + fly.gi * 4 + fly.ci % 3, ty = 2 + Math.floor(fly.ci / 3);
+      plate(17 + (tx - 17) * q, 4 + (ty - 4) * q, '▪', C.danger, null);
+    }
+    // the corps: their tags, a fraction of a cell at a time; the cursor's tag hops when the cursor comes to it.
+    // A corrupted tag hides its letters some of the time (K.s1Hide), behind a faint red plate; a fast one has a ».
     for (const c of S.cult) {
       const [cx, cy0] = S.at(c), cy = cy0 + (c === S.focus ? bounce() : 0);
-      const known = S.known.has(c.tag), g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
+      const known = S.known.has(c.tag) && !c.corrupt, g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
       [...c.tag].forEach((ch, i) => {
-        const look = c.trapped ? [C.bg, trapCol] : i < g0n ? lk.KF : known ? lk.K : i < c.typed ? lk.NF : lk.N;
-        plate(cx - 1 + i, cy, ch, look[0], look[1]);
+        const hide = c.corrupt && !c.trapped && i >= c.typed && hh(Math.floor(S.t / 170) + c.id * 3.1, i) * 100 < K.s1Hide;
+        let look = c.trapped ? [C.bg, trapCol] : i < g0n ? lk.KF : known ? lk.K : i < c.typed ? lk.NF : lk.N;
+        if (c.corrupt && !c.trapped && i >= c.typed) look = [look[0], rgba(C.danger, 0.18)];
+        plate(cx - 1 + i, cy, hide ? '▓▒░'[Math.floor(hh(S.t / 90, c.id + i) * 3)] : ch, look[0], look[1]);
       });
+      if (c.fast && !c.trapped) glyph(cx + 2, cy, '»', 'r');
       if (c === S.focus) glyph(cx - 2, cy, '>', 'a');
+    }
+    // the binding: your G0D in the middle of the field, big, lit a piece a key; the word to type under it
+    if (S.bind && (S.phase === 'bind' || out === 'won')) {
+      const b = S.bind, lit = out === 'won' ? 27 : S.bindLit(), px0 = 4, py0 = 8;
+      g.fillStyle = C.bg; g.fillRect(px0 * L.cw, py0 * L.chh, (W - 2 * px0) * L.cw, 15 * L.chh);
+      g.strokeStyle = S.t - b.lostT < 500 && f % 2 ? C.danger : C.accent; g.lineWidth = 1;
+      g.strokeRect(px0 * L.cw + 0.5, py0 * L.chh + 0.5, (W - 2 * px0) * L.cw - 1, 15 * L.chh - 1);
+      for (let gi = 0; gi < 3; gi++) bigLetter(6 + gi * 9, 9, 'G0D'[gi], 2, p => gi * 9 + p < lit, C.bg, C.accent, null);
+      if (out !== 'won') {
+        const word = b.words[b.w], x0 = Math.round((W - WP * word.length) / 2), wy = 18.5 + bounce();
+        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; chip(x0 + WP * i, wy, ch, look[0], look[1]); });
+        glyph(x0 - 1, wy + 0.5, '>', 'a');
+        const label = 'bind ' + (b.w + 1) + ' of ' + b.words.length;
+        g.fillStyle = C.mid; g.font = '400 ' + L.fs + 'px ' + FONT; g.fillText(label, W / 2 * L.cw, 21.5 * L.chh);
+      }
     }
     drawGrid(O);
   }

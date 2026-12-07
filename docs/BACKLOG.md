@@ -224,8 +224,9 @@ unlocked by REP, and some quests unlock REP.
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
     - **The cult's fight: Greg tries the lab page** (dist/lab/cultfight.html: stage 0, THE PASSWORD, which Greg
       likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/QUESTS.md "The fight's stages"). For
-      stage 1: the routes (three to try; more are a few lines in `ROUTES`), the steps' speed and rest, how fast
-      corps come, G0D.exe's speed and what it knows. Then: the leader's animations, stage 2 (the leader himself), or
+      stage 1 (now the cult's bench and the binding): the routes (three to try; more are a few lines in `ROUTES`),
+      the steps' speed and rest, how fast corps come, the fast and corrupted shares, the cult's start, the binding's
+      words, G0D.exe's speed and what it knows. Then: the leader's animations, stage 2 (the leader himself), or
       the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
