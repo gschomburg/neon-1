@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cult Fight: THE PASSWORD</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's cult fight, stage 0, THE PASSWORD, live (Greg, 2026-12-07). Starts from the pick,
+   docs/mockups/cultfight_stage0_v5.html (THE ALTAR), and v1's live sim. The design: docs/QUESTS.md "The fight's
+   stages"; what this page fakes that the game has: that section's "For the merge". The rules for lab pages:
+   docs/LAB.md. Loads only ../data/palettes.js. Not the game. */
+:root { color-scheme: dark; --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef; --accent: #3cf0ff; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 "JetBrains Mono", Consolas, monospace; }
+main { display: flex; height: 100vh; height: 100dvh; }
+#stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+#frame { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+aside { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--dim); padding: 12px 14px 24px; }
+aside h1 { margin: 0 0 2px; font-size: 14px; color: var(--bright); letter-spacing: 1px; }
+aside p { margin: 0 0 10px; color: var(--mid); }
+aside h2 { margin: 14px 0 6px; font-size: 11px; font-weight: 400; letter-spacing: 2px; color: var(--mid); }
+.knob { display: grid; grid-template-columns: 1fr 76px; gap: 6px; align-items: center; margin-bottom: 5px; }
+.knob span { color: var(--text); }
+.knob small { grid-column: 1 / -1; color: var(--mid); margin-top: -4px; }
+input, select, button { font: 16px "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--dim); padding: 3px 5px; }
+input[type=checkbox] { width: 20px; height: 20px; justify-self: end; }
+button { color: var(--accent); border-color: var(--accent); cursor: pointer; padding: 5px 10px; margin: 0 6px 6px 0; }
+textarea { width: 100%; height: 86px; font: 11px/1.3 "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); resize: vertical; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 760px) {
+  main { display: block; height: auto; }
+  #stage { height: 100vh; height: 100dvh; padding: 0; }
+  aside { width: auto; border-left: 0; border-top: 1px solid var(--dim); }
+}
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"><canvas id="frame"></canvas></div>
+  <aside>
+    <h1>THE PASSWORD · stage 0</h1>
+    <p>Type the cross word (keys or a keyboard) and its gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word goes, no penalty. Three passwords. A word you typed once comes back red: G0D.exe types it.</p>
+    <button id="restart">[ restart ]</button><button id="resetKnobs">[ reset knobs ]</button>
+    <h2>THE RUN</h2>
+    <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
+    <p id="seedNow"></p>
+    <div class="knob"><span>palette</span><select id="pal"></select></div>
+    <h2>KNOBS</h2>
+    <div id="knobs"></div>
+    <h2>THE KNOBS AS TEXT (to copy into the doc)</h2>
+    <textarea id="knobText" readonly></textarea>
+  </aside>
+</main>
+<script src="../data/palettes.js?v=16.75"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem('neon.cultfight.' + k); } catch (e) { return null; /* private mode */ } },
+    set(k, v) { try { localStorage.setItem('neon.cultfight.' + k, v); } catch (e) { /* private mode / quota */ } },
+  };
+
+  // ---------- colors: the game's palettes ----------
+  const PALS = (window.NEON_PALETTES && window.NEON_PALETTES.palettes) || {};
+  const CHIPS = (window.NEON_PALETTES && window.NEON_PALETTES.chips) || {};
+  let C = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  function setPal(k) {
+    const p = PALS[k]; if (!p) return;
+    C = Object.assign({}, C, p);
+    if (!p.rep) C.rep = C.accent;   // as engine/core.js applyPalette: a palette from before rep
+    for (const s of ['bg', 'dim', 'mid', 'text', 'bright', 'accent']) document.documentElement.style.setProperty('--' + s, C[s]);
+    store.set('pal', k);
+  }
+  { const sel = $('pal'), keys = Object.keys(PALS).filter(k => !PALS[k].hidden);
+    sel.innerHTML = keys.map(k => '<option value="' + k + '">' + PALS[k].name + '</option>').join('');
+    let k0 = keys[0]; const s = store.get('pal'); if (keys.includes(s)) k0 = s;
+    sel.value = k0; setPal(k0); sel.addEventListener('change', () => { setPal(sel.value); sel.blur(); }); }
+
+  // ---------- the knobs ----------
+  const KNOBS = [
+    { key: 'slide', label: 'word slide in (cells/s)', def: 6, min: 1, max: 40, step: 1 },
+    { key: 'outSpeed', label: 'word slide out (cells/s)', def: 18, min: 1, max: 60, step: 1 },
+    { key: 'chanSpeed', label: 'channel slide (cells/s)', def: 12, min: 1, max: 60, step: 1 },
+    { key: 'timeBase', label: 'time to type, base (ms)', def: 2500, min: 0, max: 20000, step: 100, note: 'counts from when the word stops; you can type it while it slides in' },
+    { key: 'timePer', label: 'time to type, per letter (ms)', def: 700, min: 0, max: 5000, step: 50 },
+    { key: 'minLen', label: 'word length, min', def: 3, min: 3, max: 11, step: 1 },
+    { key: 'maxLen', label: 'word length, max', def: 11, min: 3, max: 11, step: 1 },
+    { key: 'gap', label: 'between words (ms)', def: 600, min: 0, max: 5000, step: 100 },
+    { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 220, min: 20, max: 2000, step: 10 },
+    { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 'wrongClears', label: 'a wrong key clears the word', def: true },
+    { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always']] },
+  ];
+  const K = {};
+  const defaults = () => { for (const k of KNOBS) K[k.key] = k.def; };
+  defaults();
+  try { Object.assign(K, JSON.parse(store.get('knobs') || '{}')); } catch (e) { /* a bad save: keep the defaults */ }
+  function knobText() { $('knobText').value = KNOBS.map(k => k.key + ': ' + JSON.stringify(K[k.key])).join(', '); }
+  function buildKnobs() {
+    const box = $('knobs'); box.innerHTML = '';
+    for (const k of KNOBS) {
+      const row = document.createElement('label'); row.className = 'knob';
+      const name = document.createElement('span'); name.textContent = k.label; row.appendChild(name);
+      let el;
+      if (k.opts) { el = document.createElement('select'); el.innerHTML = k.opts.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join(''); el.value = K[k.key]; }
+      else if (typeof k.def === 'boolean') { el = document.createElement('input'); el.type = 'checkbox'; el.checked = !!K[k.key]; }
+      else { el = document.createElement('input'); el.type = 'number'; el.min = k.min; el.max = k.max; el.step = k.step; el.value = K[k.key]; }
+      el.addEventListener('change', () => {
+        if (k.opts) K[k.key] = el.value;
+        else if (typeof k.def === 'boolean') K[k.key] = el.checked;
+        else { const v = parseFloat(el.value); K[k.key] = isFinite(v) ? Math.max(k.min, Math.min(k.max, v)) : k.def; el.value = K[k.key]; }
+        if (K.minLen > K.maxLen) K.maxLen = K.minLen;
+        store.set('knobs', JSON.stringify(K)); knobText();
+      });
+      row.appendChild(el);
+      if (k.note) { const n = document.createElement('small'); n.textContent = k.note; row.appendChild(n); }
+      box.appendChild(row);
+    }
+    knobText();
+  }
+  buildKnobs();
+
+  // ---------- words ----------
+  // The passwords: holy and ominous (QUESTS.md; not MERCY). Up to 7 letters a row apart, 8-9 packed.
+  const PASSWORDS = ['OBEY', 'KNEEL', 'WRATH', 'ATONE', 'TITHE', 'DEVOUR', 'ANOINT', 'REPENT', 'SUBMIT', 'TRIBUTE', 'ABSOLVE', 'CONFESS', 'OFFERING', 'SACRIFICE', 'OBEDIENCE'];
+  // The cross words: corpo speak, 3 to 11 letters
+  const WORDS = ('ROI KPI CTO CEO CFO COO SLA OKR EOD PTO QBR SOP SKU MVP API FYI ' +
+    'ASAP SYNC PING SILO LEAN DECK MEMO TEAM GOAL PLAN DEAL LOOP GRIT PERK ' +
+    'PIVOT SCALE AUDIT ASSET QUOTA MERGE AGILE ALIGN BRAND CHURN VALUE SPEND TRUST LEVER ' +
+    'BUDGET IMPACT METRIC UPSELL LEGACY SPRINT LAYOFF EQUITY MARGIN PROFIT GROWTH TALENT SYNCUP ' +
+    'SYNERGY ROADMAP ROLLOUT OFFSITE STANDUP BACKLOG KICKOFF PAYROLL VESTING INVOICE EXPENSE CULTURE DIGITAL ' +
+    'PIPELINE LEVERAGE MONETIZE OPTIMIZE PARADIGM WORKFLOW DEADLINE TIMELINE PRIORITY RESOURCE STRATEGY VERTICAL FORECAST OVERHEAD SCALABLE WELLNESS FOLLOWUP ' +
+    'HEADCOUNT BANDWIDTH OUTSOURCE RIGHTSIZE ECOSYSTEM BENCHMARK MILESTONE INCENTIVE QUARTERLY MINDSHARE TOUCHBASE ' +
+    'ONBOARDING DOWNSIZING DISRUPTION ACTIONABLE COMPLIANCE VISIBILITY WHITEPAPER ' +
+    'STAKEHOLDER DELIVERABLE').split(' ');
+  // The bust's lines: corpo scripture, and lines for what you do (each fits « » on 36 cells: 32 letters at most)
+  const SAY = {
+    idle: ['THE QUARTER GIVETH AND TAKETH', 'BLESSED ARE THE MARGINS', 'PER MY LAST PRAYER', 'THY WILL BE DELIVERABLE', 'LET US CIRCLE BACK TO THE DIVINE', 'IN SYNERGY WE TRUST', 'HONOR THY STAKEHOLDERS', 'GO FORTH AND MONETIZE', 'ALL THINGS ROLL UP TO HIM', 'THE MEEK SHALL BE RIGHTSIZED'],
+    lock: ['ANOTHER LETTER FALLS', 'THE SEAL WEAKENS', 'THIS WILL BE NOTED', 'HOLD. HOLD.'],
+    wrong: ['THE FLOCK STRAYS', 'A MISSTEP, CHILD', 'THY FINGERS BETRAY THEE', 'AS IT WAS WRITTEN'],
+    miss: ['THE WORD PASSETH', 'IT SHALL BE TABLED', 'TOO SLOW FOR THE ROADMAP', 'LET IT GO TO VOICEMAIL'],
+    seal: ['A SEAL IS BROKEN', 'THE CANDLES DIM', 'THIS IS NOT IN THE PLAN'],
+    g0d: ['WHAT IS THAT MACHINE?', 'WHO AUTHORIZED THIS?', 'IT LEARNS...'],
+    done: ['NO. THE LOCK. NO.'],
+  };
+
+  // ---------- the sim: rules only, no DOM, no canvas (it moves into the engine nearly as it is) ----------
+  const W = 36, ROWS = 38, FIELD0 = 7, FIELD1 = 27, MIDX = 17;
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // The channel slides so the word fits: as near the middle as the word allows (a chip every 3 cells).
+  const channelX = (len, k) => Math.max(3 * k, Math.min(MIDX, 34 - 3 * (len - 1 - k)));
+  function makeSim(K, seed) {
+    const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
+    const S = { seed, t: 0, pw: 0, pass: '', locked: [], order: [], fx: {}, used: [], known: new Set(), word: null, next: 800,
+      cx: MIDX, ctx: MIDX, cAcc: 0, keys: {}, say: null, sayT: 0, quiet: 1500, g0dMsg: '', g0dT: 0, box: null, done: false,
+      stats: { typed: 0, g0d: 0, missed: 0, wrong: 0 } };
+    const say = (kind, ms = 2200) => { S.say = pick(SAY[kind]); S.sayT = ms; };
+    function newPass() {
+      const left = PASSWORDS.filter(p => !S.used.includes(p));
+      S.pass = pick(left.length ? left : PASSWORDS); S.used.push(S.pass);
+      S.locked = Array(S.pass.length).fill(false); S.order = []; S.word = null; S.next = 700;
+    }
+    newPass();
+    // the password's layout: up to 7 letters a row apart (a chip every 3 rows), 8-9 packed (every 2 rows)
+    S.layout = () => {
+      const n = S.pass.length, step = n > 7 ? 2 : 3;
+      return { n, step, packed: n > 7, y0: FIELD0 + Math.floor((FIELD1 - FIELD0 + 1 - (step * n - (step - 2))) / 2) };
+    };
+    function spawn() {
+      const open = S.locked.map((l, j) => l ? -1 : j).filter(j => j >= 0);
+      if (!open.length) return;
+      const at = pick(open), ch = S.pass[at];
+      let pool = WORDS.filter(w => w.includes(ch) && w.length >= K.minLen && w.length <= K.maxLen);
+      if (!pool.length) pool = WORDS.filter(w => w.includes(ch));
+      const last = S.lastWord, fresh = pool.filter(w => w !== last);
+      if (fresh.length) pool = fresh;
+      const known = pool.filter(w => S.known.has(w)), unknown = pool.filter(w => !S.known.has(w));
+      let text;
+      if (known.length && R() * 100 < K.comeback) text = pick(known);
+      else if (unknown.length) text = pick(unknown);
+      else if (pool.length) text = pick(pool);
+      else {   // no word has the letter: make one up around it
+        const n = 3 + Math.floor(R() * 3), k = Math.floor(R() * n);
+        text = ''; for (let i = 0; i < n; i++) text += i === k ? ch : pick([...'BCDFGHJKLMNPRSTVWXZ']);
+      }
+      const ks = [...text].map((c, i) => c === ch ? i : -1).filter(i => i >= 0), k = pick(ks);
+      const side = R() < 0.5 ? -1 : 1, len = text.length;
+      S.ctx = channelX(len, k);
+      const tx = S.ctx - 3 * k;
+      S.word = { text, k, at, side, x: side < 0 ? -3 * len : W, tx, state: 'in', t: 0, life: K.timeBase + K.timePer * len,
+        typed: 0, g0d: S.known.has(text), gT: 0 };
+      S.lastWord = text;
+    }
+    function lock() {
+      const w = S.word;
+      S.locked[w.at] = true; S.order.push(w.at); S.fx[w.at] = { kind: 'lock', t0: S.t };
+      if (!w.g0d && !S.known.has(w.text)) { S.known.add(w.text); S.g0dMsg = 'learned ' + w.text; S.g0dT = 1800; }
+      if (w.g0d) S.stats.g0d++; else S.stats.typed++;
+      w.state = 'done'; w.t = 0;
+      if (S.locked.every(Boolean)) {
+        S.pw++;
+        if (S.pw >= 3) { S.done = true; say('done', 1e9); S.box = { kind: 'done', t0: S.t }; }
+        else { say('seal', 2600); S.box = { kind: 'seal', t: 2400, lines: ['PASSWORD ' + S.pw + ' OF 3', S.pass, '', 'A PAIR OF CANDLES GOES OUT'] }; }
+      } else say('lock', 1800);
+    }
+    function wrong(ch) {
+      S.keys[ch] = { who: 'bad', t: 260 }; S.stats.wrong++;
+      if (K.wrongClears) S.word.typed = 0;
+      const j = S.order.pop();
+      if (j != null) { S.locked[j] = false; S.fx[j] = { kind: 'lost', t0: S.t }; }
+      say('wrong', 1800);
+    }
+    // a key from you (A-Z). No word up, or G0D.exe typing: the key does nothing.
+    S.type = ch => {
+      const w = S.word;
+      if (S.box || S.done || !w || w.g0d || (w.state !== 'in' && w.state !== 'wait')) return;
+      if (w.text[w.typed] !== ch) { wrong(ch); return; }
+      S.keys[ch] = { who: 'you', t: 160 };
+      if (++w.typed >= w.text.length) lock();
+    };
+    S.back = () => { const w = S.word; if (w && !w.g0d && w.typed > 0) w.typed--; };
+    // the key you'd press next (the training's hint)
+    S.hint = () => {
+      const w = S.word;
+      if (K.hint === 'off' || (K.hint === 'first' && S.pw > 0) || !w || w.g0d || S.box || (w.state !== 'in' && w.state !== 'wait')) return null;
+      return w.text[w.typed];
+    };
+    S.elapsed = 0;
+    S.update = dt => {
+      S.t += dt;
+      if (!S.done) S.elapsed += dt;
+      for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+      for (const j in S.fx) if (S.t - S.fx[j].t0 > 700) delete S.fx[j];
+      if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';
+      if (S.sayT > 0) { if ((S.sayT -= dt) <= 0) { S.say = null; S.quiet = 2500; } }
+      else if ((S.quiet -= dt) <= 0) say('idle', 3500);
+      // the channel slides a cell at a time toward where the word needs it
+      if (S.cx !== S.ctx) { S.cAcc += dt * K.chanSpeed / 1000; while (S.cAcc >= 1 && S.cx !== S.ctx) { S.cx += Math.sign(S.ctx - S.cx); S.cAcc -= 1; } }
+      else S.cAcc = 0;
+      const w = S.word;
+      if (w && w.state === 'done' && (w.t += dt) > 350) { S.word = null; S.next = K.gap; }
+      if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; newPass(); } return; }
+      if (S.done) return;
+      if (!w || w.state === 'done') { if (!S.word && (S.next -= dt) <= 0) spawn(); return; }
+      w.t += dt;
+      if (w.state === 'in') {
+        const d = w.tx - w.x, step = K.slide * dt / 1000;
+        w.x = Math.abs(d) <= step ? w.tx : w.x + Math.sign(d) * step;
+        if (w.x === w.tx && S.cx === S.ctx) { w.state = 'wait'; w.t = 0; if (w.g0d) { S.g0dMsg = ''; if (R() < 0.5) say('g0d', 1800); } }
+      } else if (w.state === 'wait') {
+        if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
+          if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 160 }; if (++w.typed >= w.text.length) lock(); }
+        } else if (w.t >= w.life) { w.state = 'out'; w.typed = 0; S.stats.missed++; say('miss', 1800); }
+      } else if (w.state === 'out') {   // too slow: it goes on out the far side, no penalty
+        w.x += -w.side * K.outSpeed * dt / 1000;
+        if (w.x > W || w.x < -3 * w.text.length) { S.word = null; S.next = K.gap; }
+      }
+    };
+    return S;
+  }
+
+  // ---------- the frame: cells, drawn the game's way ----------
+  // A grid of the game's cells (36 x 38). Each character is drawn centered in its own cell (engine/render.js's cell
+  // loop, engine/screen.js pxX / pxY); big letters are chips drawn a cell at a time (engine/bench.js drawPiece).
+  const FONT = '"JetBrains Mono", Consolas, "Courier New", monospace', LINE_H = 1.22;   // engine/core.js FONT, LINE_H
+  const cv = $('frame'), g = cv.getContext('2d');
+  let L = { fs: 16, cw: 9.6, chh: 19.5 }, dpr = 1;
+  function fit() {
+    const box = $('stage').getBoundingClientRect();
+    g.font = `400 100px ${FONT}`;
+    const ratio = (g.measureText('M').width / 100) || 0.6;
+    const fs = Math.max(6, Math.min((box.width - 4) / (W * ratio), (box.height - 4) / (ROWS * LINE_H)));
+    L = { fs, cw: fs * ratio, chh: fs * LINE_H };
+    dpr = window.devicePixelRatio || 1;
+    const w = W * L.cw, h = ROWS * L.chh;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const pxX = cx => cx * L.cw + L.cw / 2, pxY = cy => cy * L.chh + L.chh / 2;
+  // a cell's kind: its color and weight
+  const KIND = { d: ['dim', 0], m: ['mid', 0], t: ['text', 0], b: ['bright', 1], a: ['accent', 1], r: ['danger', 1], $: ['money', 1], p: ['rep', 1] };
+  const grid = () => ({ ch: Array.from({ length: ROWS }, () => Array(W).fill(' ')), k: Array.from({ length: ROWS }, () => Array(W).fill('')), solid: Array.from({ length: ROWS }, () => Array(W).fill(false)) });
+  function txt(G, x, y, s, k = 't', solid = false) {
+    let i = 0;
+    for (const c of s) {
+      const xx = x + i++;
+      if (y < 0 || y >= ROWS || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+      G.ch[y][xx] = c; G.k[y][xx] = k; G.solid[y][xx] = solid || G.solid[y][xx];   // (text on a box keeps its fill)
+    }
+  }
+  function drawGrid(G) {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < W; x++) if (G.solid[y][x]) { g.fillStyle = C.bg; g.fillRect(x * L.cw, y * L.chh, L.cw + 0.6, L.chh + 0.6); }
+    for (const bold of [0, 1]) {
+      g.font = `${bold ? 700 : 400} ${L.fs}px ${FONT}`;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < W; x++) {
+        const c = G.ch[y][x]; if (c === ' ') continue;
+        const [col, b] = KIND[G.k[y][x]] || KIND.t; if (b !== bold) continue;
+        g.fillStyle = C[col]; g.fillText(c, pxX(x), pxY(y));
+      }
+    }
+  }
+  const hh = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+  // A big letter over n x n cells, a cell at a time (copy of engine/bench.js drawPiece; the letter 2.7 x n/3 of the
+  // font). inset: px kept clear above and below (the password's chips packed a row apart). age: ms since it lit;
+  // young, its cells come on one by one and glitch (engine/bench.js benchBlock's bulbs).
+  function chip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0 } = {}) {
+    for (let p = 0; p < n * n; p++) {
+      const px = p % n, py = Math.floor(p / n);
+      if (age < 400 && age < hh(p, seed) * 110) continue;
+      const inv = age < 260 && hh(p + 11, Math.floor(age / 40)) < 0.12;
+      const cx = (x + px) * L.cw, cy = (y + py) * L.chh, t = py === 0 ? inset : 0, b = py === n - 1 ? inset : 0;
+      g.save();
+      g.beginPath(); g.rect(cx, cy + t, L.cw + 0.6, L.chh + 0.6 - t - b); g.clip();
+      g.fillStyle = inv ? fg : bg; g.fillRect(cx, cy, L.cw + 0.6, L.chh + 0.6);
+      if (ch) {
+        g.fillStyle = inv ? bg : fg; g.font = `700 ${L.fs * 2.7 * n / 3 * (inset ? 0.9 : 1)}px ${FONT}`;
+        g.fillText(ch, cx + (n / 2 - px) * L.cw, cy + (n / 2 + 0.05 - py) * L.chh);
+      }
+      g.restore();
+    }
+  }
+  // the chips' looks (the mockup's LOOK), from the palette's roles
+  const LOOK = () => ({
+    lock: ['#140a26', C.rep],                    // a locked letter: quest purple (engine/mods.js chipOf('quest'))
+    open: ['', rgba(C.dim, 0.45)],              // an empty slot
+    want: [C.money, rgba(C.dim, 0.45)],         // the letter this word locks: gold, waiting
+    wantF: [C.bg, C.money],                     // ...typed
+    N: [C.bright, rgba(C.bright, 0.12)],        // a cross word's letter (stage 1's tag look)
+    NF: [C.bg, C.accent],                       // typed
+    K: [C.danger, rgba(C.danger, 0.16)],        // a word G0D.exe knows
+    KF: [C.bg, C.danger],                       // G0D.exe typing it
+    flash: [C.bg, C.bright], lost: [C.bg, C.danger],
+  });
+
+  // ---------- the top: THE ALTAR (the mockup's topAltar) ----------
+  function topAltar(G, solved, line) {
+    txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, 24, 0, 'THE PASSWORD', 'b');
+    // the candles: short outside, tall inside; a pair goes out (the outer first) each password solved
+    [[1, 3], [3, 2], [5, 1]].forEach(([dx, fy], i) => {
+      const out = i < solved;
+      for (const x of [dx, 34 - dx]) {
+        if (out) { txt(G, x, fy, '˜', 'd'); if (fy > 1) txt(G, x, fy - 1, '·', 'd'); }
+        else { const fl = Math.floor(S.t / 160 + x * 7) % 5 === 0; txt(G, x, fy, '♦', '$'); if (fy > 1) txt(G, x, fy - 1, fl ? "'" : '.', '$'); }
+        for (let y = fy + 1; y <= 4; y++) txt(G, x, y, '║', out ? 'd' : 'b');
+      }
+    });
+    txt(G, 0, 5, '═╧═╧═╧═', 'm'); txt(G, 28, 5, '═╧═╧═╧═', 'm');
+    // the bust: stone, its eyes lit while it speaks
+    const lit = line ? 'r' : 'm';
+    txt(G, 16, 1, '/^\\', 'm');
+    txt(G, 15, 2, '(', 'm'); txt(G, 16, 2, '•', lit); txt(G, 17, 2, '_', 'm'); txt(G, 18, 2, '•', lit); txt(G, 19, 2, ')', 'm');
+    txt(G, 14, 3, '╱─────╲', 'm');
+    txt(G, 7, 4, '╔' + '═'.repeat(6) + '╧═════╧' + '═'.repeat(6) + '╗', 'm');
+    txt(G, 7, 5, '║ ◇ ═╪═   ✝   ═╪═ ◇ ║', 'm'); txt(G, 17, 5, '✝', 'r');
+    if (line) { const s = '« ' + line + ' »'; txt(G, Math.floor((W - s.length) / 2), 6, s, 'b'); }
+  }
+
+  // ---------- the keyboard: 3 rows, no number row (engine/keyboard.js kbGeom / kbDraw's sizes) ----------
+  // Its colors: each letter's rarity chip as the mockups had them (the game's letterChip reads the bench's recipes).
+  const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+  const TIER_CHIP = [null, 'common', 'rare', 'epic', 'legendary'];
+  let hits = [];
+  function drawKeyboard() {
+    const gw = W * L.cw, gap = Math.max(3, Math.round(L.cw * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, L.chh * 2.2), pad = gap * 2;
+    const h = 3 * kh + 3 * gap + pad * 2, top = ROWS * L.chh - h, H = ROWS * L.chh;
+    g.fillStyle = C.bg; g.fillRect(0, top, gw, H - top);
+    g.globalAlpha = 0.22; g.fillStyle = C.dim; g.fillRect(0, top, gw, H - top); g.globalAlpha = 1;
+    g.fillStyle = C.accent; g.fillRect(0, top, gw, 1);
+    const hint = S.hint();
+    const key = (x, y, w, label) => {
+      const ch = label.length === 1 ? label : null, f = ch && S.keys[ch];
+      let look = ch ? CHIPS[TIER_CHIP[TIER[ch]]] : CHIPS.scrap;
+      if (!look) look = { fg: C.bg, bg: C.text };
+      if (f) look = f.who === 'you' ? { fg: C.bg, bg: C.accent } : { fg: C.bg, bg: C.danger };
+      g.fillStyle = look.bg; g.fillRect(x, y, w, kh);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + kh - 3, w, 3);
+      if (hint && ch === hint) { g.strokeStyle = C.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, kh - 3); }
+      g.fillStyle = look.fg; g.font = `700 ${Math.round(ch ? kh * 0.46 : kh * 0.28)}px ${FONT}`;
+      g.fillText(label, x + w / 2, y + kh / 2 - 1);
+      hits.push({ x, y, w, h: kh, key: label });
+    };
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    let y = top + pad;
+    ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((row, r) => {
+      const side = kw * 1.5, extra = r === 2 ? side + gap : 0;
+      let x = (gw - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
+      if (r === 2) { key(x, y, side, 'DEL'); x += side + gap; }
+      for (const ch of row) { key(x, y, kw, ch); x += kw + gap; }
+      y += kh + gap;
+    });
+  }
+
+  // ---------- a frame ----------
+  let S = null;
+  function draw() {
+    const G = grid(), O = grid(), lk = LOOK();
+    hits = [];
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = C.bg; g.fillRect(0, 0, W * L.cw, ROWS * L.chh);
+    topAltar(G, S.pw, S.say);
+    const lay = S.layout(), w = S.word, cx = S.cx;
+    const wy = w ? lay.y0 + w.at * lay.step : -9, wx = w ? Math.round(w.x) : 0;
+    // the texture (stage 1's wall), not on the channel or the word's rows
+    for (let y = FIELD0; y <= FIELD1; y++) for (let x = 0; x < W; x++) {
+      if ((x >= cx - 1 && x <= cx + 2) || y === wy || y === wy + 1) continue;
+      const h = Math.floor(hh(x, y) * 19);
+      if (h === 0) txt(G, x, y, '░', 'd'); else if (h === 1) txt(G, x, y, '.', 'd'); else if (h === 2) txt(G, x, y, ':', 'd');
+    }
+    for (let y = FIELD0; y <= FIELD1; y++) if (y !== wy && y !== wy + 1) { txt(G, cx - 1, y, '┊', 'd'); txt(G, cx + 2, y, '┊', 'd'); }
+    // the track: where the channel sits, and the middle
+    txt(G, 0, 28, '·'.repeat(W), 'd');
+    if (cx !== MIDX) txt(G, MIDX, 28, '¦', 'd');
+    txt(G, cx, 28, '▲▲', 'm');
+    // row 29: G0D.exe
+    txt(G, 0, 29, 'G0D.exe', 'r');
+    const gm = w && w.g0d && w.state !== 'in' ? 'is typing it for you' : S.g0dMsg || 'watching you type';
+    txt(G, 8, 29, gm, S.g0dMsg || (w && w.g0d && w.state !== 'in') ? 'b' : 'm');
+    const kn = 'knows ' + S.known.size;
+    if (8 + gm.length + 1 + kn.length <= W) txt(G, W - kn.length, 29, kn, 'm');
+    // a box over the field: a password solved, or the end
+    if (S.box) {
+      const lines = S.box.kind === 'done' ? doneLines() : S.box.lines, bw = 30, bx = 3, by = 11;
+      txt(O, bx, by, '╔' + '═'.repeat(bw - 2) + '╗', 'a', true);
+      lines.forEach((l, i) => {
+        txt(O, bx, by + 1 + i, '║' + ' '.repeat(bw - 2) + '║', 'a', true);
+        const isBtn = l.startsWith('[');
+        txt(O, bx + 1 + Math.floor((bw - 2 - l.length) / 2), by + 1 + i, l, isBtn ? 'a' : i === 0 ? 'b' : 't');
+        if (isBtn) S.box.btn = { x: (bx + 1) * L.cw, y: (by + 1 + i - 0.5) * L.chh, w: (bw - 2) * L.cw, h: L.chh * 2 };
+      });
+      txt(O, bx, by + 1 + lines.length, '╚' + '═'.repeat(bw - 2) + '╝', 'a', true);
+    }
+    drawGrid(G);
+    // the password down the channel
+    const inset = lay.packed ? 2 : 0;
+    [...S.pass].forEach((ch, j) => {
+      const y = lay.y0 + j * lay.step, fx = S.fx[j], age = fx ? S.t - fx.t0 : 1e9;
+      if (w && j === w.at && (w.state === 'in' || w.state === 'wait') && wx + 3 * w.k === cx) return;   // the word's own letter sits here
+      let look = S.locked[j] ? lk.lock : lk.open;
+      if (fx && fx.kind === 'lock' && age < 450) look = age < 120 ? lk.flash : lk.lock;
+      if (fx && fx.kind === 'lost') look = age < 600 ? lk.lost : look;
+      chip(cx, y, S.locked[j] || (fx && fx.kind === 'lost') ? ch : '', look[0], look[1], { inset, age: fx && fx.kind === 'lock' ? age : 1e9, seed: j });
+    });
+    // the cross word
+    if (w) {
+      [...w.text].forEach((ch, i) => {
+        const x = wx + 3 * i; if (x < -1 || x > W - 1) return;
+        let look;
+        if (w.state === 'done') look = w.g0d ? lk.KF : lk.NF;
+        else if (i === w.k) look = i < w.typed ? lk.wantF : lk.want;
+        else if (w.g0d) look = i < w.typed ? lk.KF : lk.K;
+        else look = i < w.typed ? lk.NF : lk.N;
+        if (w.state === 'done' && i === w.k) return;   // it's locked in the channel now
+        chip(x, wy, ch, look[0], look[1]);
+      });
+      if (w.state === 'wait' && !w.g0d) {   // its time: a bar under it that runs out
+        const left = Math.max(0, 1 - w.t / w.life), x0 = wx * L.cw, x1 = (wx + 3 * (w.text.length - 1) + 2) * L.cw;
+        g.fillStyle = left < 0.3 ? C.danger : C.mid; g.fillRect(x0, (wy + 2) * L.chh, (x1 - x0) * left, 2);
+      }
+    }
+    drawGrid(O);
+    drawKeyboard();
+  }
+  const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const doneLines = () => {
+    const st = S.stats, row = (a, b) => a + ' '.repeat(Math.max(1, 26 - a.length - b.length)) + b;
+    return ['THE LOCK OPENS', 'STAGE 0 DONE', '', row('words you typed', String(st.typed)), row('G0D.exe typed', String(st.g0d)),
+      row('words missed', String(st.missed)), row('wrong keys', String(st.wrong)), row('time', mmss(S.elapsed)), '', '[ AGAIN ]'];
+  };
+
+  // ---------- the run ----------
+  function start() {
+    const v = $('seed').value.trim(), seed = v ? (parseInt(v, 10) >>> 0) : Math.floor(Math.random() * 1e9);
+    S = makeSim(K, seed);
+    $('seedNow').textContent = "this run's seed: " + seed;
+  }
+  $('seed').value = store.get('seed') || '';
+  $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
+  $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
+  $('resetKnobs').addEventListener('click', e => { defaults(); store.set('knobs', JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
+
+  // ---------- input: the drawn keys, and a real keyboard ----------
+  function press(label) { if (label === 'DEL') S.back(); else S.type(label); }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const b = S.done && S.box && S.box.btn;
+    if (b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { start(); return; }
+    const h = hits.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h);
+    if (h) press(h.key);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === 'Enter' && S.done) { start(); e.preventDefault(); return; }
+    if (e.key === 'Backspace') { press('DEL'); e.preventDefault(); return; }
+    if (/^[a-z]$/i.test(e.key)) { press(e.key.toUpperCase()); e.preventDefault(); }
+  });
+
+  // ---------- the loop ----------
+  window.CF = { get S() { return S; }, makeSim, K };   // for the console and a headless check
+  start();
+  fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  let last = performance.now();
+  (function frame(now) {
+    const dt = Math.min(100, now - last); last = now;
+    S.update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  })(last);
+})();
+</script>
+</body>
+</html>

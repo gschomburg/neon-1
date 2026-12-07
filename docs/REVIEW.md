@@ -14,6 +14,12 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-07, the cult fight's lab page)
+- [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
+  6 cells/s in, 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time, a wrong key clears the
+  word, the hint ring on the first password. Not checked by eye at phone size (the knobs should drop under the frame).
+  Tell me which numbers to keep, and what the bust says that you'd change.
+
 ## New (2026-12-04, v16.73)
 - [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info
   card's button, apart from the ACTIONS menu (what's beside you). You feel they belong in one menu, but want to play it

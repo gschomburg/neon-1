@@ -795,6 +795,22 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
 - Dropped: a word-solving (Wordle) puzzle; the password is typed, not guessed.
 - **Decided (Greg, 2026-12-07):** stage 0 is training for now: you can't lose it. It hands over to stage 1 (the lab
   page stops on a "stage 0 done" screen for now). It takes the drawn keys and a real keyboard both.
+- **The screen** (36 x 38 cells): row 0 the NeoN+1 line, rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28
+  the channel's track, 29 G0D.exe's line, the keyboard the bottom 8 rows (3 rows of keys, no number row).
+- **The lab page:** dist/lab/cultfight.html (docs/LAB.md). Its rules are `makeSim` in it; the knobs on the page are
+  the numbers still being tuned.
+- **For the merge** (what the lab page fakes that the game has):
+  - The keyboard: drawn by the page, 3 rows. engine/keyboard.js `kbGeom` / `kbDraw` always have the number row: they
+    need an option for 3. Its keys' colors are a fixed table (the mockups'), not `letterChip` (the bench's recipes).
+  - Keys and taps: the page's own listeners. In the game: an `inputLayer`.
+  - The chips: a copy of engine/bench.js `drawPiece`, and benchBlock's bulbs when a letter locks.
+  - The box between passwords and the done screen: cells drawn by the page. In the game: the NEON box, or a banner.
+  - No sounds (a key, a lock, a letter lost, a word missed, G0D.exe typing, the candles going out).
+  - The palette: picked on the page. In the game: the player's.
+  - G0D.exe's learned words live only in the run. In the game they carry to stage 1 (it types the tags it knows).
+  - The word pools and the bust's lines are in the page. In the game: a data file.
+  - The random: the page's seeded `rng`. In the game: the run's.
+  - The done screen hands over to stage 1.
 
 **Stage 1, THE REAPING.** The pick: docs/mockups/cultfight_stage1_v4.html (LONG STAIRS TWIN), art in
 asxii_art/cultfight_reaping_v01.asxii.json.

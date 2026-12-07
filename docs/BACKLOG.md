@@ -222,22 +222,10 @@ unlocked by REP, and some quests unlock REP.
       chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/QUESTS.md
       "The G0D.exe quest: the cult", "The plan". Open there: the cult's name, where its fight goes, how the route shows. **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
-    - **The cult's fight, stage 0 (THE PASSWORD): a lab page next** (Greg, 2026-12-07). Design: docs/QUESTS.md "The
-      fight's stages"; the pick: docs/mockups/cultfight_stage0_v5.html. Prep:
-      - `dist/lab/cultfight.html`, a small trial (docs/LAB.md has the rules every lab page follows). Its chips are
-        `drawPiece` letters (2.7 x n/3 of the font, clipped a cell at a time).
-      - 36 x 38 cells. Rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28 the channel's track, 29 G0D.exe's
-        line, the keyboard the bottom 8 (3 rows, no number row). engine/keyboard.js `kbGeom` always has the number
-        row: the lab can lay out 3 rows itself; the game will need a kbGeom option.
-      - Live rules to try: a word's time to type, and its slide in from a side; the channel sliding (`channelX` in the
-        mockup); a wrong key unlocking the last locked letter; G0D.exe learning words and typing the ones it knows
-        (how fast); the candles; the bust's lines (a pool, and lines for events). Word pools of 3 to 11 letters.
-      - The password: up to 7 letters with a row between chips; 8-9 packed a row apart (SACRIFICE: mockup v4 take 3).
-      - Its knobs: speeds, word lengths, the hint ring on the next key (first password only?).
-      - Starting code: the mockups' live sim (cultfight_stage0_v1.html `makeSim`: typing by prefix, timers, the
-        hint ring, G0D.exe's learned words).
-      - Training only for now, no losing; it ends on a "stage 0 done" screen; drawn keys and a real keyboard
-        (Greg, 2026-12-07: QUESTS.md).
+    - **The cult's fight, stage 0 (THE PASSWORD): Greg tries the lab page** (dist/lab/cultfight.html, built
+      2026-12-07; design: docs/QUESTS.md "The fight's stages"). Tune the knobs and pick: the speeds, the word lengths,
+      the time to type, how often a known word comes back, whether a wrong key clears the word, the hint ring. Then
+      stage 1 (THE REAPING) as a lab page, or stage 0 into the game (its "For the merge" list in QUESTS.md).
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
     - **Its face** is a placeholder eye (data/art/faces.js `g0dexe`): redraw in the ART tab.
