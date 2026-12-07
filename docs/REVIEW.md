@@ -22,6 +22,8 @@ runs (batch 4).
 - [ ] **The cursor, ENTER and DEL:** 3 white words up now, a `>` on the one your keys go to. Does a word's first letter
   moving the cursor (a knob) help, or should only ENTER and DEL move it? A wrong key keeps the word and moving off a
   word clears it (two knobs): right? Is 600ms right for a missed word to break up?
+- [ ] **The password moving on its own:** it holds 3s, gets ready 1.5s (short words only), then slides with the words
+  on it, up to 9 cells from the middle. Does it make the screen active enough without making words hard to read?
 
 ## New (2026-12-04, v16.73)
 - [ ] **LONG ARM's buttons vs ACTIONS:** LONG ARM now uses stations you can see (USE; a TERMINAL: HACK), on the info

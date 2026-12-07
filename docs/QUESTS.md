@@ -814,6 +814,13 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   finish a word, the cursor goes to the word with the least time left. On the page, up to 3 white words at once (Greg:
   "triple it"; a knob up to 9; the password's open letters cap it), and a word's first letter can move the cursor too
   (a knob).
+  - **The password moves on its own** (Greg's idea, 2026-12-07, to make the screen more active; on the page to try):
+    with 3 words up the screen was rarely empty, so the channel hardly moved. Now it holds still a few seconds, gets
+    ready (it picks where it goes next, and only words that fit both there and where it is come on, so they're
+    short), then slides there with every word on it (each pinned at its crossing letter). Then long words can come
+    again. Its stops are over on the other side of the middle, not all the way out. Over on the right, only words
+    whose crossing letter is near their end fit, so that comes from the fit rule, with no extra picking. Knobs: on/off,
+    the hold, the getting ready, how far it reaches.
   - Greg isn't sure a wrong key should clear the word you're on. To try: a wrong key keeps it (the password still
     loses its last letter), and moving the cursor off a word you started clears it (both knobs).
 - **The screen** (36 x 38 cells): row 0 the NeoN+1 line, rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28

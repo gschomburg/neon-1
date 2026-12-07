@@ -86,6 +86,10 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
     { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
     { key: 'fadeMs', label: 'a missed word breaks up (ms)', def: 600, min: 100, max: 3000, step: 50, note: 'its letters go one by one, in a random order, where it stands' },
     { key: 'chanSpeed', label: 'channel slide, average (cells/s)', def: 14, min: 1, max: 60, step: 1 },
+    { key: 'chanMove', label: 'the password moves on its own', def: true, note: 'off: it moves only when a word comes on to an empty screen' },
+    { key: 'chanHold', label: 'it holds still (ms)', def: 3000, min: 500, max: 20000, step: 250 },
+    { key: 'chanPrep', label: 'getting ready to move (ms)', def: 1500, min: 0, max: 10000, step: 250, note: 'only words that fit where it is and where it\'s going come on: short ones' },
+    { key: 'chanReach', label: 'how far from the middle it goes (cells)', def: 9, min: 3, max: 16, step: 1 },
     { key: 'sides', label: 'words come from', def: 'both', opts: [['both', 'both sides'], ['right', 'the right'], ['left', 'the left']] },
     { key: 'timeBase', label: 'time to type, base (ms)', def: 2500, min: 0, max: 20000, step: 100, note: 'counts from when the word stops; you can type it while it slides in' },
     { key: 'timePer', label: 'time to type, per letter (ms)', def: 700, min: 0, max: 5000, step: 50 },
@@ -187,6 +191,37 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       const left = PASSWORDS.filter(p => !S.used.includes(p));
       S.pass = pick(left.length ? left : PASSWORDS); S.used.push(S.pass);
       S.locked = Array(S.pass.length).fill(false); S.order = []; S.words = []; S.focus = null; S.next = 700;
+      S.plan = { phase: 'hold', t: 0, next: null };
+    }
+    // The password moves on its own (K.chanMove; Greg's idea, 2026-12-07): it holds still (K.chanHold), gets ready
+    // (K.chanPrep: it picks where it goes, and only words that fit there too come on: short ones), then slides there
+    // with every word on it (they're pinned to it at their crossing letter). Its stops are over on the other side of
+    // the middle, not all the way out (K.chanReach).
+    // Where the channel has to fit a new word: where it is, where it's sliding from, where it's going next.
+    const fitXs = () => {
+      const xs = [S.chan.b];
+      if (!chanStill()) xs.push(S.chan.a);
+      if (K.chanMove && S.plan.phase === 'prep') xs.push(S.plan.next);
+      return xs;
+    };
+    const fitsAll = (len, i, xs) => xs.every(x => fitsAt(len, i, x));
+    function pickStop() {
+      const cur = S.chan.b, up = S.words.filter(live), r = K.chanReach;
+      const ok = x => Math.abs(x - cur) >= 4 && up.every(w => fitsAt(w.text.length, w.k, x));
+      const side = cur > MIDX + 1 ? -1 : cur < MIDX - 1 ? 1 : R() < 0.5 ? -1 : 1;
+      const far = [], any = [];
+      for (let x = MIDX - r; x <= MIDX + r; x++) if (ok(x)) { any.push(x); if (Math.sign(x - MIDX) === side && Math.abs(x - MIDX) >= r / 2) far.push(x); }
+      return far.length ? pick(far) : any.length ? pick(any) : null;
+    }
+    function plan(dt) {
+      const P = S.plan;
+      P.t += dt;
+      if (P.phase === 'hold') {
+        if (P.t >= K.chanHold && chanStill()) { const x = pickStop(); if (x != null) { P.phase = 'prep'; P.t = 0; P.next = x; } }
+      } else if (P.t >= K.chanPrep) {
+        if (S.words.filter(live).every(w => fitsAt(w.text.length, w.k, P.next))) { moveChannel(P.next); P.phase = 'hold'; P.t = 0; P.next = null; }
+        else if (P.t >= K.chanPrep + 3000) { P.phase = 'hold'; P.t = K.chanHold; }   // a long word won't go: pick again
+      }
     }
     newPass();
     // the password's layout: up to 7 letters a row apart (a chip every 3 rows), 8-9 packed (every 2 rows)
@@ -207,15 +242,15 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       S.focus = to;
     }
     // A new word: a white one while there's room for one more; it may be a known word instead (red: G0D.exe's),
-    // which doesn't take a white word's room, so another white one comes too. The first word on screen picks
-    // where the channel goes; the rest have to fit where it is.
+    // which doesn't take a white word's room, so another white one comes too. With K.chanMove off, the first word on
+    // screen picks where the channel goes; else every word has to fit where it is (and where it's going: fitXs).
     function spawn() {
       const up = S.words.filter(live), whites = up.filter(w => !w.g0d), g0dUp = up.some(w => w.g0d);
       if (whites.length >= K.whites) return false;
-      const sep = S.layout().packed ? 2 : 1, free = !S.words.length, cx = S.chan.b;   // (not while one breaks up)
+      const sep = S.layout().packed ? 2 : 1, free = !K.chanMove && !S.words.length, xs = fitXs();   // (not while one breaks up)
       // a row is taken while any word is on it, one breaking up or fading included: words never cross
       const open = S.locked.map((l, j) => l || S.words.some(w => Math.abs(w.at - j) < sep) ? -1 : j).filter(j => j >= 0);
-      const ksOf = (w, ch) => [...w].map((c, i) => c === ch && (free || fitsAt(w.length, i, cx)) ? i : -1).filter(i => i >= 0);
+      const ksOf = (w, ch) => [...w].map((c, i) => c === ch && (free || fitsAll(w.length, i, xs)) ? i : -1).filter(i => i >= 0);
       const clash = w => up.some(o => o.text === w || (!o.g0d && o.text[0] === w[0]));   // two white words never start alike
       for (const at of shuffle(open)) {
         const ch = S.pass[at];
@@ -225,16 +260,16 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
         let text = null;
         if (!g0dUp && known.length && R() * 100 < K.comeback) text = pick(known);
         else if (fresh.length) text = pick(fresh);
-        else if (free) {   // no word has the letter: make one up around it
-          const n = 3 + Math.floor(R() * 3), k = Math.floor(R() * n);
-          text = ''; for (let i = 0; i < n; i++) text += i === k ? ch : pick([...'BCDFGHJKLMNPRSTVWXZ']);
+        else {   // no word has the letter (that fits): make one up around it
+          const n = 3 + Math.floor(R() * 3), ks = [...Array(n).keys()].filter(i => free || fitsAll(n, i, xs));
+          if (ks.length) { const k = pick(ks); text = ''; for (let i = 0; i < n; i++) text += i === k ? ch : pick([...'BCDFGHJKLMNPRSTVWXZ']); }
         }
         if (!text) continue;
         const k = pick(ksOf(text, ch)), len = text.length;
         if (free) moveChannel(channelX(len, k));
         const side = K.sides === 'right' ? 1 : K.sides === 'left' ? -1 : R() < 0.5 ? -1 : 1;
-        const x0 = side < 0 ? -WP * len : W, tx = S.chan.b - WP * k;
-        S.words.push({ text, k, at, side, x0, x: x0, tx, dur: Math.abs(tx - x0) / K.slide * 1000, state: 'in', t: 0,
+        const x0 = side < 0 ? -WP * len : W, tx = S.chan.b - WP * k;   // (it chases the channel: see update)
+        S.words.push({ text, k, at, side, x0, x: x0, dur: Math.abs(tx - x0) / K.slide * 1000, state: 'in', t: 0,
           life: K.timeBase + K.timePer * len, typed: 0, g0d: S.known.has(text), gT: 0 });
         S.lastWord = text;
         keepFocus();
@@ -301,11 +336,12 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       S.chan.t += dt;
       for (const w of S.words) {
         w.t += dt;
+        if (w.state !== 'in') w.x = S.cx() - WP * w.k;   // pinned to the channel at its crossing letter
         if (w.state === 'done') { if (w.t > 350) w.gone = true; continue; }
         if (S.box) continue;
         if (w.state === 'in') {   // it eases in: fast at first, slowing as it lands
-          w.x = w.x0 + (w.tx - w.x0) * easeOut(Math.min(1, w.t / w.dur));
-          if (w.t >= w.dur && chanStill()) { w.x = w.tx; w.state = 'wait'; w.t = 0; if (w.g0d && R() < 0.5) say('g0d', 1800); }
+          w.x = w.x0 + (S.cx() - WP * w.k - w.x0) * easeOut(Math.min(1, w.t / w.dur));
+          if (w.t >= w.dur && chanStill()) { w.state = 'wait'; w.t = 0; if (w.g0d && R() < 0.5) say('g0d', 1800); }
         } else if (w.state === 'wait') {
           if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
             if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 120 }; if (++w.typed >= w.text.length) lock(w); }
@@ -320,6 +356,7 @@ textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas
       S.words = S.words.filter(w => !w.gone);
       if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; newPass(); } return; }
       if (S.done || S.box) return;
+      if (K.chanMove) plan(dt);
       if ((S.next -= dt) <= 0) S.next = spawn() ? K.gap : 150;
     };
     return S;
