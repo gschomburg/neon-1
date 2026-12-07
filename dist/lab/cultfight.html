@@ -57,7 +57,7 @@ body:not(.knobs) aside { display: none; }
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
     <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
-    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="resetKnobs">[ reset knobs ]</button>
+    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
     <p id="seedNow"></p>
@@ -628,6 +628,7 @@ body:not(.knobs) aside { display: none; }
       }
       return best;
     }
+    S.swarmNow = () => { if (S.phase === 'play' && !S.swarm) S.swarm = { t: 0 }; };   // the knobs panel's [ swarm now ]
     function burst() {
       const n = K.s1SwarmMin + Math.floor(R() * (Math.max(K.s1SwarmMin, K.s1SwarmMax) - K.s1SwarmMin + 1));
       const [cx, cy] = S.swarmAt;
@@ -1182,6 +1183,7 @@ body:not(.knobs) aside { display: none; }
   $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
   $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
   $('stage1').addEventListener('click', e => { start(1); e.currentTarget.blur(); });
+  $('swarmNow').addEventListener('click', e => { if (S.swarmNow) S.swarmNow(); e.currentTarget.blur(); });   // (dev: see one without waiting for half)
   $('resetKnobs').addEventListener('click', e => { defaults(); store.set(KNOB_STORE, JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
 
   // ---------- the knobs: NeoN+1 shows and hides them ----------
