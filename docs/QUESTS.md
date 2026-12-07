@@ -887,7 +887,7 @@ asxii_art/cultfight_reaping_v01.asxii.json.
     hops over them, on an arc, to the first clear turn past them. It swaps places in the line.
   - **The swarm** (Greg, 2026-12-07): a knot of noise gathers in the middle of the field, then 5-9 corps burst out
     and latch onto the nearest free cell on a wire (not by a door or the mouth), then go on like the rest (some fast,
-    some corrupted). How many swarms a fight is a knob (one to start); they come as their G0D empties (one: at half).
+    some corrupted). One comes right off the bat, 3 seconds into the fight (Greg, 2026-12-07: typing well, he only saw the one at half once he was binding), then more as their G0D empties (a knob: one, at half).
     Not during the binding.
   - **The binding:** your G0D appears big in the middle of the field, and binding words come one at a time (BIND,
     FORGE, INVOKE...). Each right key lights a piece, so the words fill all three letters; the last one binds

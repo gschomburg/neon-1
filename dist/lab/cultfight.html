@@ -130,7 +130,8 @@ body:not(.knobs) aside { display: none; }
     { key: 's1SpawnMin', label: 'a new corp every, min (ms)', def: 1200, min: 200, max: 10000, step: 100 },
     { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2200, min: 200, max: 10000, step: 100 },
     { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker, barely rest, and hop past a slow one at a turn' },
-    { key: 's1Swarms', label: 'swarms in a fight', def: 1, min: 0, max: 4, step: 1, note: 'a burst from the middle that latches onto the wires; they come as their G0D empties (one: at half)' },
+    { key: 's1SwarmFirst', label: 'the first swarm, into the fight (ms)', def: 3000, min: 0, max: 30000, step: 500, note: 'one right off the bat (Greg, 2026-12-07); 0: none' },
+    { key: 's1Swarms', label: 'swarms later in the fight', def: 1, min: 0, max: 4, step: 1, note: 'a burst from the middle that latches onto the wires; they come as their G0D empties (one: at half)' },
     { key: 's1SwarmMin', label: 'a swarm, fewest corps', def: 5, min: 1, max: 20, step: 1 },
     { key: 's1SwarmMax', label: 'a swarm, most corps', def: 9, min: 1, max: 20, step: 1 },
     { key: 's1Start', label: 'the cult\'s pieces at the start (of 27)', def: 14, min: 1, max: 26, step: 1 },
@@ -527,7 +528,7 @@ body:not(.knobs) aside { display: none; }
       seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], known: new Set(),
       bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
       shred: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
-      swarm: null, swarmsDone: 0,
+      swarm: null, swarmsDone: 0, swarmFirst: false,
       stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0 } };
     S.leader = makeLeader(R, 1, 8);
     for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
@@ -741,6 +742,8 @@ body:not(.knobs) aside { display: none; }
       }
       if (S.phase !== 'play' && S.phase !== 'bind') return;
       // the swarm: it gathers, then bursts
+      // one right off the bat (K.s1SwarmFirst), then K.s1Swarms more as their G0D empties
+      if (S.phase === 'play' && !S.swarm && !S.swarmFirst && K.s1SwarmFirst > 0 && S.phaseT >= K.s1SwarmFirst) { S.swarm = { t: 0 }; S.swarmFirst = true; S.leader.feel('glee', SWARM_GATHER_MS); }
       if (S.phase === 'play' && !S.swarm && S.swarmsDone < K.s1Swarms && prog() >= (S.swarmsDone + 1) / (K.s1Swarms + 1)) { S.swarm = { t: 0 }; S.swarmsDone++; S.leader.feel('glee', SWARM_GATHER_MS); }
       if (S.swarm && (S.swarm.t += dt) >= SWARM_GATHER_MS) { S.swarm = null; if (S.phase === 'play') burst(); }
       // a new corp at a door; the emptier their G0D, the more come corrupted
