@@ -1,0 +1,66 @@
+# Lab pages
+
+A lab page is a live page for trying a thing before it goes into the game: a new screen, a fight, a control. It lives
+in `dist/lab/<name>.html`, gets uploaded with `dist/`, and isn't linked from the game. Today there's
+`stick_mockups.html`. This doc is how to make one. Change it as we learn; the rules here are for every lab page, and a
+page's own design stays in its topic doc.
+
+A static picture of a screen is a mockup, not a lab page: those go in `docs/mockups/` and aren't uploaded.
+
+## Two kinds
+
+- **A small trial** (the stick's looks, the cult fight's stage 0): one HTML file with its own canvas. It loads only
+  `../data/palettes.js` and fakes the rest. It is not the game.
+- **A big add-on on the real core**: loads the game's core files and a small lab host, so the menu, sounds, keys and
+  save are the real ones. Not possible yet: it waits for the core / game split (BACKLOG "A lab page on the real core";
+  why: docs/notes/2026-11-28-big-addon-lessons.md). Till then, a big add-on is a small trial, or starts in the game
+  behind the dev menu.
+
+## The page
+
+- `<head>`: charset, viewport (`viewport-fit=cover`), title, `<meta name="robots" content="noindex">`, and the
+  JetBrains Mono link (till the game hosts its own font: BACKLOG "Host the full JetBrains Mono").
+- A comment at the top of the `<style>` or the script says what it tries, who asked and when, the mockup it starts
+  from, what it loads, and "Not the game."
+- One script, `(() => { 'use strict'; ... })();`. Classic `<script src>` only, so it runs from file://.
+- Script links carry `?v=` with the current version. `node tools/bump.js` updates the lab pages' `?v=` too.
+- A palette picker from `NEON_PALETTES` (skip `hidden` ones), the pick kept at `neon.<name>.pal` in localStorage.
+  Wrap every localStorage call in `try { } catch (e) { /* private mode */ }`.
+- It works on a phone: pointer events, `touch-action: none` on the canvas, and taps big enough for a thumb.
+
+## Drawing it the game's way
+
+The frame is drawn on a canvas the way the game draws, so what you see is what the game will show:
+- A grid of cells, the game's size (36 wide on a phone; count rows as docs/LAYOUT.md does).
+- Each character drawn with `fillText`, centered in its own cell (engine/render.js, the cell loop; engine/screen.js
+  `pxX` / `pxY`). Not HTML text: the web font lacks the box and block glyphs, and the fallback font shifts them.
+- Painted cells with `fillRect`. Big letters like engine/bench.js `drawPiece` (a piece a cell, clipped).
+- Scale the canvas by `devicePixelRatio`.
+- Colors by the palette's role names (`bg`, `dim`, `mid`, `text`, `bright`, `accent`...), never hex in the drawing, so
+  the code ports and every palette works.
+- Code copied from the game gets a comment naming where it came from ("Copy of engine/bench.js drawPiece"), so a change
+  to one can find the other.
+
+## Knobs
+
+- The knobs sit outside the frame (beside it on a wide screen, under it on a phone). They can be plain HTML.
+- A knob for every number still being tuned (speeds, sizes, counts), toggles for rules still undecided, a seed if
+  anything is random, and a `[ restart ]`.
+- The knobs are kept in localStorage (`neon.<name>.knobs`), with a `[ reset knobs ]`.
+- A line that shows the current knobs as text, to copy into the topic doc once Greg picks them.
+
+## Built to move into the game
+
+- Keep the rules apart from the drawing: a `makeSim(opts)` with no DOM and no canvas, stepped by time and fed keys and
+  taps. That part moves into the engine nearly as it is, and a Node check can run it.
+- Use the game's names for the game's things.
+- Keep a **"For the merge"** list in the page's topic doc from day one: each time the page fakes something the game
+  has (a key, the keyboard's layout, a sound, a popup, the save, the menu, a callout), add a line. Most of SNEAKERNET's
+  merge surprises would have been on such a list.
+
+## Its docs
+
+- The work is a BACKLOG item; the design and Greg's picks go in the topic doc ("**Decided (Greg, date):** ...").
+- Add the page to the readme's tree (the `lab/` line).
+- When it's in the game, retire the page: move it to `_trash/`, and remind Greg to delete it from the live site on the
+  next upload.

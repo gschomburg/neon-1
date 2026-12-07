@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Mockups, round 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, round 2 (Greg, 2026-12-06): three takes on each stage, at the game's real size.
+   The screen is 36 x 38 cells (docs/LAYOUT.md section 1): a cell is 0.6 of the font wide and 1.22 of it tall. Row 0 is
+   the NeoN+1 line; rows 1-27 are the fight; the keyboard (engine/keyboard.js kbGeom, no SPECIAL row) fills the bottom
+   10 rows, its keys sized the way the game sizes them. The plan: docs/QUESTS.md "The G0D.exe quest". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --toxic: #7dff4a;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h2.stage { font-size: 20px; color: var(--rep); margin: 18px 0 0; letter-spacing: 2px; border-bottom: 1px solid var(--dim); padding-bottom: 6px; }
+h2.stage span { color: var(--mid); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0; max-width: 92ch; }
+code { color: var(--bright); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: 36ch; }
+.phone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* text colors (a row's {k:text}) */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-t { color: var(--text); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); }
+.k-p { color: var(--rep); font-weight: 700; } .k-P { color: var(--bg); background: var(--rep); font-weight: 700; }
+/* tags: K known to G0D.exe (its red), Kf G0D.exe typing; N new (white, a blinking ?), Nf you typing; T trapped (poisoned) */
+.k-K { color: var(--danger); background: rgba(255, 59, 78, 0.16); }
+.k-Kf { color: var(--bg); background: var(--danger); font-weight: 700; }
+.k-N { color: var(--bright); background: rgba(230, 244, 239, 0.12); font-weight: 700; }
+.k-Nf { color: var(--bg); background: var(--accent); font-weight: 700; }
+.k-T { color: var(--toxic); background: rgba(125, 255, 74, 0.13); font-weight: 700; }
+.k-q { color: var(--money); font-weight: 700; }
+/* the tally: X a clean letter they got, Tx a trapped one */
+.k-X { color: var(--bg); background: var(--danger); font-weight: 800; }
+.k-Tx { color: var(--bg); background: var(--toxic); font-weight: 800; }
+/* word games: g right spot, y wrong spot, x not in it, h a hidden tile */
+.k-g { color: var(--bg); background: var(--accent); font-weight: 800; }
+.k-y { color: var(--bg); background: var(--money); font-weight: 800; }
+.k-x { color: var(--mid); background: #141c1b; }
+.k-h { color: #1d2a28; background: #1d2a28; }
+.k-G { color: var(--bg); background: var(--danger); font-weight: 800; }
+.blink { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+/* The keyboard: engine/keyboard.js kbDraw, its size from kbGeom(false) at this font (sizes set by kbdHtml). A panel with
+   the accent line on top, keys as solid chips in their rarity color (engine/bench.js letterChip). No counts (Greg: the
+   fight restocks what you need). DEL on the left of the bottom row; ENTER on the right only where a stage needs it. */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .c0 { color: var(--dim); background: transparent; border: 1px solid var(--dim); }
+.kbd .cA { color: var(--bg); background: var(--accent); } .kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .cR { color: var(--danger); background: rgba(255, 59, 78, 0.12); border: 1px solid var(--danger); }
+.kbd .cB { color: var(--danger); background: transparent; border: 1px dashed var(--danger); }
+.kbd .cS { color: var(--bg); background: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.kbd .cg { color: var(--bg); background: var(--accent); } .kbd .cy { color: var(--bg); background: var(--money); }
+.kbd .cx { color: var(--mid); background: #141c1b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE CULT <b>FIGHT</b> <span style="color:var(--mid);font-size:14px">round 2</span></h1>
+    <p>Three takes on each stage of the G0D.exe quest's boss fight (Greg, 2026-12-06). Each one is the game's whole screen at its real size: 36 columns by 38 rows. Row 0 is the <code>NeoN+1</code> line. Rows 1 to 27 are the fight. The keyboard fills the bottom 10 rows, sized as the game sizes it (<code>engine/keyboard.js</code>, without the SPECIAL row). The keys are the WORKBENCH's chips with no counts: the fight restocks what you need. There's no G0D.exe key: G0D.exe's status is the line just above the keyboard. The 3-letter tags are made up from corp names for now (OMN, LDG, KRN...). THE PRIOR and DOUG are placeholder names. The plan is in <code>docs/QUESTS.md</code> ("The G0D.exe quest: the cult").</p>
+  </div>
+  <div class="legend">
+    <span><span class="k-p">G</span><span class="k-d">·</span><span class="k-N">KRN</span><span class="k-q">?</span> a cultist reaping for G, a tag G0D.exe hasn't seen (yours to type)</span>
+    <span><span class="k-Nf">KR</span><span class="k-N">N</span> you typing it</span>
+    <span><span class="k-K">OMN</span> a tag G0D.exe knows</span>
+    <span><span class="k-Kf">OM</span><span class="k-K">N</span> G0D.exe typing it</span>
+    <span><span class="k-T">OMN</span> trapped: its payload's poisoned</span>
+    <span><span class="k-X">G</span> a clean letter on the tally &nbsp;<span class="k-Tx">×</span> a trapped one</span>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- helpers ----------
+// A row is markup: {k:text} colors text with key k (the .k-* classes); bare text is the text color. At most 36 wide.
+// DATA START
+const vis = s => Array.from(s.replace(/{([^:}]+):([^}]*)}/g, '$2')).length;
+const lr = (l, r) => l + ' '.repeat(Math.max(1, 36 - vis(l) - vis(r))) + r;   // left and right ends of a row
+const cen = s => ' '.repeat(Math.max(0, Math.floor((36 - vis(s)) / 2))) + s;   // centered
+// pieces at set columns, left to right: put([col, markup], [col, markup]...)
+const put = (...parts) => { let s = '', w = 0; for (const [x, m] of parts) { if (!m) continue; s += ' '.repeat(Math.max(0, x - w)) + m; w = Math.max(w, x) + vis(m); } return s; };
+// a plain base row (in class k), with pieces laid over it at their columns
+function over(base, k, ...parts) {
+  const ch = Array.from(base.padEnd(36)); let s = '', x = 0;
+  const plain = (a, b) => { const t = ch.slice(a, b).join(''); return t.trim() ? '{' + k + ':' + t + '}' : t; };
+  for (const [at, m] of parts.sort((a, b) => a[0] - b[0])) { if (at > x) s += plain(x, at); s += m; x = at + vis(m); }
+  return s + plain(x, 36);
+}
+const hdr = (r = '') => lr('{a:NeoN+1}', r);   // row 0: the menu, and the stage on the right
+// tags: known to G0D.exe, it typing (n letters in), new (yours), you typing, trapped
+const K = t => '{K:' + t + '}', Kf = (t, n) => '{Kf:' + t.slice(0, n) + '}{K:' + t.slice(n) + '}';
+const N = t => '{N:' + t + '}{q:?}', Nf = (t, n) => '{Nf:' + t.slice(0, n) + '}{N:' + t.slice(n) + '}{q:?}';
+const T = t => '{T:' + t + '}';
+const cult = (l, tag) => '{p:' + l + '}{d:·}' + tag;   // a cultist: the letter it reaps for, its tag (5 wide, 6 with ?)
+// the tally: three groups (G, 0, D), each 3 slots: a letter = clean, × = trapped, . = empty
+const slots = s => Array.from(s).map(c => c === '×' ? '{Tx:×}' : c === '.' ? '{d:·}' : '{X:' + c.toUpperCase() + '}').join('');
+const tally = (g, o, d) => '{m:G}{d:[}' + slots(g) + '{d:]} {m:0}{d:[}' + slots(o) + '{d:]} {m:D}{d:[}' + slots(d) + '{d:]}';   // 20 wide
+const bars = (n, max, k = 'r') => '{' + k + ':' + '█'.repeat(n) + '}{d:' + '░'.repeat(max - n) + '}';
+const g0dLine = (what, n) => lr('{r:G0D.exe} ' + what, '{m:knows }{r:' + n + '}');   // the line over the keys
+// word-game tiles: ' X ' in a class (g y x h G)
+const tile = (k, c) => '{' + k + ': ' + c + ' }';
+const tiles = (spec, word) => Array.from(word).map((c, i) => tile(spec[i], c)).join(' ');   // 5 tiles: 19 wide
+// a row for the phrase board: words of tiles, one cell each; known letters shown, the rest hidden
+const board = (text, shown) => Array.from(text).map(c => c === ' ' ? ' ' : shown.includes(c) ? '{g:' + c + '}' : '{h:_}').join('');
+const TEXT_ROWS = 28;   // rows 0-27; the keyboard is rows 28-37
+// a screen's rows: its last one (G0D.exe's line) goes on row 27, just over the keys; blank rows fill the gap
+const fill = rows => { const last = rows.pop(); if (rows.length > TEXT_ROWS - 1) console.warn('too many rows: ' + rows.length); while (rows.length < TEXT_ROWS - 1) rows.push(''); rows.push(last); return rows; };
+// THE TOWER's floors: a corridor (32 inside), its stairs up (▲) at one end; and the floor line between, its number outside
+const corr = (up) => '│' + (up === 'L' ? '▲' : ' ') + ' .'.repeat(15) + (up === 'R' ? '▲' : ' ') + '│';
+const floorSep = () => '├' + '─'.repeat(32) + '┤';
+const SEP = '{d:' + '─'.repeat(36) + '}';
+
+const STAGES = [
+  { name: 'STAGE 1 · THE REAPING', sub: 'cultists carry harvested corps up to the altar. Type a tag to trap its payload.' },
+  { name: 'STAGE 2 · THE PRIEST', sub: 'he blasts your keyboard. Type a shield\'s word and it throws the blast back at him.' },
+  { name: 'STAGE 3a · THE PASSWORD', sub: 'DOUG locks the altar with a word. Six guesses, on a clock.' },
+  { name: 'STAGE 3b · THE MANTRA', sub: 'the cult chants its mantra. Fill it in a letter at a time.' },
+];
+const MOCKS = [
+  // ---------- STAGE 1: THE REAPING ----------
+  {
+    stage: 0, name: 'THE SWITCHBACKS', tag: 'one long ramp, back and forth',
+    rows: fill([
+      hdr('{p:THE REAPING} {m:build 3}'),
+      '',
+      cen('{p:/^\\}'),
+      cen('{p:(}{r:°}{p:_}{r:°}{p:)}'),
+      cen('{$:╔═════╡}{p:/|_|\\}{$:╞═════╗}'),
+      cen(tally('g×.', '×0.', '×d.')),
+      cen('{m:they need 3 of each}'),
+      over('═════════════════╗ ▲ ╔══════════════', 'd'),
+      over('                 ║   ║              ', 'd', [22, cult('0', Kf('OMN', 2))], [30, '{d:◄}']),
+      over('═════════════════╝   ╚════════════  ', 'd', [34, '{d:▲}']),
+      over('', 'd', [1, '{d:►}'], [4, cult('G', T('LDG'))], [13, cult('D', N('KRN'))], [24, cult('G', K('MDX'))]),
+      over('  ══════════════════════════════════', 'd', [0, '{d:▲}']),
+      over('', 'd', [5, cult('0', K('BRG'))], [17, cult('D', Nf('GLC', 1))], [32, '{d:◄}']),
+      over('════════════════════════════════    ', 'd', [33, '{d:▲}']),
+      over('', 'd', [1, '{d:►}'], [9, cult('G', T('OMN'))], [23, cult('0', K('LDG'))]),
+      over('  ══════════════════════════════════', 'd', [0, '{d:▲}']),
+      over('', 'd', [3, cult('D', K('CHR'))], [20, cult('G', K('BRG'))], [32, '{d:◄}']),
+      over('════════════════════════════════    ', 'd', [33, '{d:▲}']),
+      over('', 'd', [1, '{d:►}'], [6, cult('0', N('FSL'))], [27, cult('D', K('MDX'))]),
+      over('════════════════════════════════════', 'd'),
+      over('', 'd', [1, '{p:▶ they come in here}']),
+      '',
+      cen('{m:type a tag: its payload is poisoned.}'),
+      cen('{m:G0D.exe traps every tag it\'s seen.}'),
+      '', '',
+      g0dLine(Kf('OMN', 2), 7),
+    ]),
+    kb: { hit: 'L' },
+    how: [
+      '<b>One path, six flights.</b> Cultists come in at the bottom left and walk the ramp back and forth up to the altar. Which flight one is on tells you how close it is.',
+      'Each cultist reaps for a letter (purple: G, 0 or D) and carries a corp\'s tag. Type the tag and its payload is <b>trapped</b> (green). It keeps climbing.',
+      'At the altar the payload is shredded into the tally. A clean one gives them its letter (red); a trapped one lands as a × (green).',
+      'You\'re on <b>GLC</b> (new). G0D.exe is finishing <b>OMN</b>, which it learned when you trapped one: the rest of the OMNs go green without you.',
+    ],
+    note: 'Six flights at two rows each, plus the altar and the tally: it fits rows 1 to 27 with room for two lines of help. A long ramp gives time to read; faster walkers each build is the pressure.',
+  },
+  {
+    stage: 0, name: 'THE BELT', tag: 'SNEAKERNET\'s conveyors, into THE PRESS',
+    rows: fill([
+      hdr('{p:THE REAPING} {m:build 2}'),
+      lr('{p:THE PRIOR}', tally('g×.', '...', 'd×.')),
+      '',
+      put([11, '{$:╔═════════════╗}']),
+      put([11, '{$:║}{r:▓▓▓ PRESS ▓▓▓}{$:║}']),
+      put([11, '{$:╚══════╤══════╝}']),
+      put([16, '{T:[LDG]}'], [22, '{m:◄ shred it}']),
+      over('╭─────────────────┘                 ', 'd'),
+      over('│«  «  «  «  «  «  «  «  «  «  «  «', 'd', [3, '{K:[OMN]}'], [18, '{N:[KRN]}{q:?}']),
+      over('╰───────────────────────────────╮   ', 'd'),
+      over(' »  »  »  »  »  »  »  »  »  »  »│   ', 'd', [8, '{T:[MDX]}'], [24, '{Kf:[B}{K:RG]}']),
+      over('╭───────────────────────────────╯   ', 'd'),
+      over('│«  «  «  «  «  «  «  «  «  «  «  «', 'd', [12, '{Nf:[F}{N:SL]}{q:?}']),
+      over('╰───────────────────────────────╮   ', 'd'),
+      over(' »  »  »  »  »  »  »  »  »  »  »│   ', 'd', [2, '{K:[CHR]}'], [20, '{K:[OMN]}']),
+      over('╭───────────────────────────────╯   ', 'd'),
+      over('│«  «  «  «  «  «  «  «  «  «  «  «', 'd', [26, '{K:[GLC]}']),
+      over('╰─────── ◄ the cult loads it here ──', 'd'),
+      '',
+      put([2, '{p:g g 0 d g 0}'], [18, '{m:the reapers load}']),
+      put([18, '{m:the crates}']),
+      '',
+      cen('{m:type a crate\'s tag to poison it.}'),
+      '', '', '',
+      g0dLine(Kf('BRG', 2), 6),
+    ]),
+    kb: { hit: 'F' },
+    how: [
+      '<b>No walkers: crates.</b> The reapers load harvested corps onto a belt that snakes up to <b>THE PRESS</b> (SNEAKERNET\'s belts and press, its look).',
+      'Each crate\'s tag is its corp. Type it and the crate is poisoned (green). THE PRESS shreds every crate into the tally: a clean one gives a letter, a poisoned one a ×.',
+      'The belt speeds up with each build. The «/» marks crawl, so you can see the speed.',
+      'Here <b>LDG</b>, trapped, is about to be shredded: a × for them. You\'re on <b>FSL</b>.',
+    ],
+    note: 'It mixes in SNEAKERNET\'s conveyors and THE PRESS, so the cult reads as a machine (a corp, after all). A crate shows its letter on the tally only after it\'s shredded: more of a surprise.',
+  },
+  {
+    stage: 0, name: 'THE TOWER', tag: 'a cut-away: floor by floor to the roof',
+    rows: fill([
+      hdr('{p:THE REAPING} {m:build 1}'),
+      put([1, '{m:ROOF}'], [8, '{$:╔═}{p:/^\\}{$:═╗}'], [16, tally('...', '×..', 'd..')]),
+      put([8, '{$:╚═════╝}'], [16, '{m:THE PRIOR waits}']),
+      over('┌' + '─'.repeat(32) + '┐', 'd'),
+      over(corr('L'), 'd', [4, cult('0', K('MDX'))], [23, cult('G', Kf('OMN', 1))]),
+      over(floorSep(), 'd'),
+      over(corr('R'), 'd', [8, cult('D', N('KRN'))]),
+      over(floorSep(), 'd'),
+      over(corr('L'), 'd', [3, cult('G', T('LDG'))], [18, cult('0', K('BRG'))]),
+      over(floorSep(), 'd'),
+      over(corr('R'), 'd', [14, cult('D', Nf('GLC', 2))]),
+      over(floorSep(), 'd'),
+      over(corr('L'), 'd', [6, cult('G', K('CHR'))], [21, cult('0', N('FSL'))]),
+      over(floorSep(), 'd'),
+      over(corr('R'), 'd', [3, '{p:▶}'], [5, '{m:the lobby: they come in}']),
+      over('└' + '─'.repeat(32) + '┘', 'd'),
+      '',
+      cen('{m:they climb a floor at a time.}'),
+      cen('{m:▲ marks the stairs up.}'),
+      g0dLine('{m:idle}', 5),
+    ]),
+    kb: { hit: 'L' },
+    how: [
+      '<b>SNEAKERNET\'s floors, cut away.</b> The cult\'s building, a floor a row: they come in at the lobby and take the stairs (<b>▲</b>) at alternate ends, up to the roof.',
+      'The floors are SNEAKERNET\'s tiles (dots, walls). The cultists are SNEAKERNET-style units: a letter (the one they reap for) and their tag.',
+      'Build 1: only two on the tally so far. You\'re on <b>GLC</b>; G0D.exe has <b>OMN</b> going on the top floor.',
+      'Every floor is one long corridor for now. Rooms and doors could slow them (SNEAKERNET\'s locks).',
+    ],
+    note: 'Five floors at two rows each leave rows free at the bottom. Room for a 6th floor, or for doors that hold a cultist up a turn (SNEAKERNET\'s locks).',
+  },
+  // ---------- STAGE 2: THE PRIEST ----------
+  {
+    stage: 1, name: 'THE PULPIT', tag: 'he fires down; shields go up over the keys',
+    rows: fill([
+      hdr('{p:THE PRIEST} ' + bars(6, 10)),
+      '',
+      cen('{p:._______.}'),
+      cen('{p:/ }{r:◉}{p:   }{r:◉}{p: \\}'),
+      cen('{p:|   ═══   |}'),
+      cen('{p:\\_________/}'),
+      put([3, '{$:╔' + '═'.repeat(29) + '╗}']),
+      put([3, '{$:║}{d:' + 'the pulpit'.padStart(19).padEnd(29) + '}{$:║}']),
+      put([3, '{$:╚══╤' + '═══════╤'.repeat(3) + '══╝}']),
+      put([6, '{r:┃}'], [14, '{r:┃}']),
+      put([6, '{r:┃}'], [14, '{r:┃}'], [22, '{a:▲}']),
+      put([6, '{r:▼}'], [14, '{r:┃}'], [22, '{a:┃}'], [24, '{a:back at him}']),
+      put([14, '{r:┃}'], [22, '{a:┃}']),
+      put([14, '{r:▼}'], [22, '{a:┃}']),
+      '',
+      put([3, '{d:╔═════╗}'], [11, '{d:╔═════╗}'], [19, '{a:╔═════╗}'], [27, '{d:╔═════╗}']),
+      put([3, '{d:║ }' + N('VAT') + '{d:║}'], [11, '{d:║ }' + Nf('NOP', 1) + '{d:║}'], [19, '{a:║ }{T:BIT}{a: ║}'], [27, '{d:║ }' + K('SYN') + '{d: ║}']),
+      put([3, '{d:╚═════╝}'], [11, '{d:╚═════╝}'], [19, '{a:╚═════╝}'], [27, '{d:╚═════╝}']),
+      '',
+      cen('{m:type a shield\'s word to raise it.}'),
+      cen('{m:a raised shield throws it back.}'),
+      '', '',
+      lr('{m:keys left} {b:31}{m:/36}', '{m:a lost key is gone}'),
+      '', '',
+      g0dLine('{m:raises SYN}', 4),
+    ]),
+    kb: { burnt: 'QJZXU', hit: 'N', target: 'WR' },
+    how: [
+      '<b>No INT: the keyboard is your health.</b> His shots come straight down at keys. One that lands burns the key out (red dashes); out of keys, you lose.',
+      'Four shield plates sit over the keyboard, each with a word. Type it and the plate goes up (lit); a shot that hits a raised plate goes back up at him. That\'s the only way he takes damage.',
+      'Here two shots are coming down the left lanes, at the keys under them (W and R: outlined red), and one just bounced off <b>BIT</b>.',
+      'G0D.exe raises any plate whose word it has seen (<b>SYN</b>). Typing still spends nothing: keys are only lost to his shots.',
+    ],
+    note: 'The clearest one: shots fall in four lanes, one plate a lane. His bars are the reflected hits he can take. A resupply could relight burnt keys (THE STRAFE has one).',
+  },
+  {
+    stage: 1, name: 'THE STRAFE', tag: 'he moves; you build walls, catch supplies',
+    rows: fill([
+      hdr('{p:THE PRIEST} ' + bars(4, 10)),
+      put([20, '{p:◄═╤═►}']),
+      put([20, '{p:(}{r:°}{p:_}{r:°}{p:)}']),
+      put([22, '{r:┃}']),
+      put([6, '{a:▲}'], [22, '{r:┃}']),
+      put([6, '{a:┃}'], [22, '{r:▼}']),
+      put([6, '{a:┃}']),
+      '',
+      put([9, '{$:[BOX]}'], [16, '{m:◄ a resupply,}']),
+      put([16, '{m:falling: type it}']),
+      put([16, '{m:to catch it}']),
+      '',
+      '',
+      put([3, '{a:▀▀▀▀▀▀▀}'], [14, '{d:▄ ▄ ▄ ▄}'], [26, '{d:▄ ▄ ▄ ▄}']),
+      put([4, '{T:ROM}'], [15, N('RAM')], [27, Kf('CPU', 1)]),
+      '',
+      '',
+      cen('{m:type a wall\'s word to build it.}'),
+      cen('{m:he moves: a wall covers its spot.}'),
+      '',
+      lr('{m:keys left} {b:27}{m:/36}', '{$:BOX}{m: = 3 keys back}'),
+      '', '', '', '', '',
+      g0dLine(Kf('CPU', 1), 6),
+    ]),
+    kb: { burnt: 'QJZXUKPV', hit: 'R' },
+    how: [
+      '<b>Space Invaders, turned over.</b> THE PRIEST slides along the top and fires where he is. Walls sit low on the screen, one word each: type it and the wall goes up (solid).',
+      'A built wall throws his shot back (the cyan one rising from <b>ROM</b>). He moves, so the wall that matters keeps changing: type the one under him.',
+      '<b>A resupply</b> (a SNEAKERNET crate) drifts down now and then. Type <b>BOX</b> to catch it and it relights 3 burnt keys.',
+      'G0D.exe builds walls with words it knows (<b>CPU</b> now).',
+    ],
+    note: 'The busiest of the three, and the only one with a way to heal (the crate). The walls\' words could be hardware: ROM, RAM, CPU, BUS, I/O.',
+  },
+  {
+    stage: 1, name: 'THE SERMON', tag: 'his eyes charge; the targets are on your keys',
+    rows: fill([
+      hdr('{p:THE PRIEST} ' + bars(8, 10)),
+      '',
+      cen('{p:.───────────────────────.}'),
+      cen('{p:/                         \\}'),
+      cen('{p:│   .───.         .───.   │}'),
+      cen('{p:│   (}{r:◉◉◉}{p:)         (}{r:◉  }{p:)   │}'),
+      cen('{p:│   \'───\'         \'───\'   │}'),
+      cen('{p:│      charging    ░░▒▒   │}'),
+      cen('{p:│                         │}'),
+      cen('{p:│       .─────────.       │}'),
+      cen('{p:│       │ }{m:SYNERGY}{p: │       │}'),
+      cen('{p:│       \'─────────\'       │}'),
+      cen('{p:\\_________________________/}'),
+      '',
+      cen('{r:▼ he\'s aiming at  }{r:A S D F}{r:  ▼}'),
+      '',
+      cen('{d:╔══════════════════════╗}'),
+      cen('{d:║ }{m:shield those keys:}{d:   ║}'),
+      cen('{d:║         }' + Nf('HUB', 1) + '{d:         ║}'),
+      cen('{d:╚══════════════════════╝}'),
+      '',
+      cen('{m:his mouth preaches; his eyes fire.}'),
+      cen('{m:the keys he wants glow red below.}'),
+      '',
+      lr('{m:keys left} {b:33}{m:/36}', '{m:2.1s}'),
+      '', '',
+      g0dLine('{m:knows the next word}', 3),
+    ]),
+    kb: { burnt: 'QZX', target: 'ASDF', hit: 'H' },
+    how: [
+      '<b>The face again</b> (round 1\'s HIGH PRIEST), and the keyboard is the board. His eyes charge, and the keys he\'s about to hit glow red on the keyboard itself (A S D F, here).',
+      'A shield box asks for a word. Type it before the eyes fire and those keys are covered; the blast goes back into his face.',
+      'His mouth preaches corpo jargon (<b>SYNERGY</b>) while he charges: flavor, or a hint at the next word.',
+      'G0D.exe knows the next shield word if it\'s seen it before, and types it fast.',
+    ],
+    note: 'The calmest to look at: one big threat at a time, the danger shown on your own keys. Slower, so it could be the last of stage 2\'s three rounds, harder each time (two eyes, then three).',
+  },
+  // ---------- STAGE 3a: THE PASSWORD ----------
+  {
+    stage: 2, name: 'THE LOCK', tag: 'the plain word grid',
+    rows: fill([
+      hdr('{p:DOUG} {m:3 of 6}'),
+      '',
+      cen('{p:  ___  }'),
+      cen('{p:( }{r:¬}{p: _ }{r:¬}{p: )}'),
+      cen('{p:  ─┬─  }'),
+      cen('{m:DIRECTOR OF UNIFIED GROWTH}'),
+      '',
+      cen('{$:╔═════════════════════╗}'),
+      cen('{$:║ }' + tiles('xxxxx', 'SCALE') + '{$: ║}'),
+      cen('{$:║ }' + tiles('xxyyx', 'QUOTA') + '{$: ║}'),
+      cen('{$:║ }' + tiles('hGhhG', '_O__T') + '{$: ║}'),
+      cen('{$:║ }' + tiles('hhhhh', '     ') + '{$: ║}'),
+      cen('{$:║ }' + tiles('hhhhh', '     ') + '{$: ║}'),
+      cen('{$:║ }' + tiles('hhhhh', '     ') + '{$: ║}'),
+      cen('{$:╚═════════════════════╝}'),
+      '',
+      cen('{r:████████████}{d:░░░░░░}{m: 6s}'),
+      '',
+      cen('{m:a wrong word: he burns a key.}'),
+      cen('{m:out of time: he burns two.}'),
+      '',
+      cen('{r:G0D.exe}{m: moved the }{r:O}{m: and the }{r:T}'),
+      cen('{m:into place. you fill the rest.}'),
+      g0dLine('{m:placing letters}', 9),
+    ]),
+    kb: { word: { S: 'x', C: 'x', A: 'x', L: 'x', E: 'x', Q: 'x', U: 'x', O: 'y', T: 'y' }, enter: true },
+    how: [
+      '<b>The password, plainly.</b> Five letters, six tries, a clock. The keyboard shows what you\'ve learned (cyan right spot, gold wrong spot, grey not in it).',
+      '<b>G0D.exe\'s help</b> (Greg\'s idea): a letter you had in the wrong spot, it puts in the right spot on the next line (red tiles). QUOTA had the O and the T in the wrong spots; G0D.exe set them where they go. The word is POINT.',
+      'A wrong word or the clock running out costs keys, so stage 2\'s burnt keys carry over: fewer letters to guess with.',
+      'Words: corp jargon, 5 letters, from a list of 40 or so (PIVOT, SCALE, ASSET, MERGE, AUDIT, QUOTA, YIELD, PROXY...).',
+    ],
+    note: 'The one everybody already knows how to play. ENTER is on the keyboard here (bottom right): it\'s the one stage that needs it.',
+  },
+  {
+    stage: 2, name: 'THE LOGIN', tag: 'his single sign-on, as a terminal',
+    rows: fill([
+      hdr('{p:DOUG} {m:SSO}'),
+      '',
+      '{$:┌──────────────────────────────────┐}',
+      '{$:│}{b: SYNERGEX SINGLE SIGN-ON  v4.0  }{$:  │}',
+      '{$:│}{m: one login. one company. one god.}{$: │}',
+      '{$:└──────────────────────────────────┘}',
+      '',
+      ' {m:user:} {b:doug}',
+      '',
+      ' {m:>} {b:SCALE}   {d:.....}   {m:no}',
+      ' {m:>} {b:QUOTA}   {d:..}{$:++}{d:.}   {m:no}',
+      ' {m:>} {d:_}{r:O}{d:__}{r:T}{q:_}',
+      '',
+      ' {m:* right spot   + wrong spot}',
+      ' {m:. not in it}',
+      '',
+      ' {r:G0D.exe:} {m:the O goes second. the}',
+      '          {m:T goes last. it always}',
+      '          {m:goes last.}',
+      '',
+      lr(' {m:attempt} {b:3}{m:/6}', '{m:session} {r:████}{d:░░░░} '),
+      '',
+      ' {m:too many tries: your account is}',
+      ' {m:locked, and a key with it.}',
+      '', '',
+      '',
+      g0dLine('{m:watching}', 9),
+    ]),
+    kb: { word: { S: 'x', C: 'x', A: 'x', L: 'x', E: 'x', Q: 'x', U: 'x', O: 'y', T: 'y' }, enter: true, hit: 'P' },
+    how: [
+      '<b>The same game as a hacker\'s screen:</b> the cult\'s company sign-on (SYNERGEX is a stand-in name). Each guess is a log line; the marks after it are * right spot, + wrong spot, . not in it.',
+      'The session bar is the clock. A failed try "locks the account" and burns a key.',
+      'G0D.exe talks in the log, in red: its help is a line of advice, so it feels like it\'s thinking.',
+      'Fits the game\'s terminal look (the message line, THE SHELL).',
+    ],
+    note: 'Text only, so it\'s easy to build. It reads less at a glance than tiles: maybe tint the guessed letters as well as the marks.',
+  },
+  {
+    stage: 2, name: 'THE TUMBLERS', tag: 'a combination lock, a reel a letter',
+    rows: fill([
+      hdr('{p:DOUG} {m:3 of 6}'),
+      '',
+      cen('{p:the altar\'s lock}'),
+      '',
+      cen('{d:┌───┬───┬───┬───┬───┐}'),
+      cen('{d:│ }{d:Q}{d: │ }{d:A}{d: │ }{d:M}{d: │ }{d:R}{d: │ }{d:S}{d: │}'),
+      cen('{d:│ }{d:R}{d: │ }{d:B}{d: │ }{d:N}{d: │ }{d:S}{d: │ }{d:T}{d: │}'),
+      cen('{$:╞═══╪═══╪═══╪═══╪═══╡}'),
+      cen('{$:│}' + tile('x', 'H') + '{$:│}' + tile('G', 'O') + '{$:│}' + tile('x', 'P') + '{$:│}' + tile('x', 'L') + '{$:│}' + tile('G', 'T') + '{$:│}'),
+      cen('{$:╞═══╪═══╪═══╪═══╪═══╡}'),
+      cen('{d:│ }{d:F}{d: │ }{d:J}{d: │ }{d:Q}{d: │ }{d:W}{d: │ }{d:V}{d: │}'),
+      cen('{d:│ }{d:G}{d: │ }{d:K}{d: │ }{d:R}{d: │ }{d:X}{d: │ }{d:W}{d: │}'),
+      cen('{d:└───┴───┴───┴───┴───┘}'),
+      put([9, '{d:▲}'], [13, '{r:▲}'], [17, '{d:▲}'], [21, '{d:▲}'], [25, '{r:▲}']),
+      cen('{r:▲}{m: latched    }{d:▲}{m: still spinning}'),
+      '',
+      lr(' {m:tried:} {d:SCALE QUOTA}', '{r:██████}{d:░░}{m:4s} '),
+      '',
+      cen('{m:a guess spins every reel. a right}'),
+      cen('{m:letter latches its reel shut.}'),
+      '',
+      cen('{m:two latched. three to go.}'),
+      g0dLine('{m:latched O and T}', 9),
+    ]),
+    kb: { word: { S: 'x', C: 'x', A: 'x', L: 'x', E: 'x', Q: 'x', U: 'x', O: 'y', T: 'y' }, enter: true },
+    how: [
+      '<b>The password as a lock:</b> five reels. A guess spins all of them; a right letter latches its reel (it stops, lit), the rest keep spinning.',
+      'Gold (wrong spot) shows on the keyboard, not on the reels: the reels only show what\'s locked in.',
+      'G0D.exe latches a reel for you (red) when you\'ve found its letter somewhere else.',
+      'The spinning reels are the game\'s SCRAMBLE effect: cheap, and it moves.',
+    ],
+    note: 'Less information on screen than THE LOCK (no history of guesses): harder, more about the keyboard\'s colors. Maybe for a later round of the stage.',
+  },
+  // ---------- STAGE 3b: THE MANTRA ----------
+  {
+    stage: 3, name: 'THE BOARD', tag: 'the game-show board',
+    rows: fill([
+      hdr('{p:THE MANTRA}'),
+      '',
+      cen('{p:the cult\'s mantra}'),
+      cen('{m:category: MISSION STATEMENT}'),
+      '',
+      cen('{$:╔══════════════════════════╗}'),
+      cen('{$:║ }' + board('MOVE FAST AND', 'AEOST') + '{$:            ║}'),
+      cen('{$:║ }' + board('BIND GODS', 'AEOST') + '{$:                ║}'),
+      cen('{$:╚══════════════════════════╝}'),
+      '',
+      lr(' {m:used:} {a:A E O S T} {r:R L}', '{m:wrong 2/5} '),
+      '',
+      cen('{m:a right letter fills in everywhere.}'),
+      cen('{m:a vowel costs 2 keys\' worth: buy it.}'),
+      '',
+      put([4, '{p:♦ ♦ ♦ ♦ ♦}'], [18, '{m:the choir chants}']),
+      put([4, '{p:♦ ♦ ♦ ♦ ♦}'], [18, '{m:a line each miss}']),
+      '',
+      cen('{d:chant  }{r:███████}{d:░░░░░░░░}{m:  2 lines}'),
+      '',
+      cen('{m:a full chant: THE PRIEST fires.}'),
+      '', '', '', '', '',
+      g0dLine('{m:its best guess: }{r:D}', 9),
+    ]),
+    kb: { word: { A: 'g', E: 'g', O: 'g', S: 'g', T: 'g', R: 'x', L: 'x' } },
+    how: [
+      '<b>The game-show board.</b> The mantra in hidden tiles, a category over it. Type a letter: right, it turns over everywhere it\'s in; wrong, the choir chants a line.',
+      'A full chant (5 wrong) and the priest fires at your keys. Vowels could cost something, like buying one.',
+      'G0D.exe offers its best guess now and then (red), from how often letters come up.',
+      'The phrases are the cult\'s scripture: corporate slogans as prayers (MOVE FAST AND BIND GODS, PER MY LAST PRAYER, SYNERGY IS SALVATION...).',
+    ],
+    note: 'Two board rows fit 26 letters each: plenty for the phrases. The choir (♦ for now) could be the managers from stage 2, still around.',
+  },
+  {
+    stage: 3, name: 'THE CHANT', tag: 'the mantra on a ticker, coming round',
+    rows: fill([
+      hdr('{p:THE MANTRA}'),
+      '',
+      '',
+      cen('{p:o   o   o   o   o   o   o}'),
+      cen('{p:|\\_/|\\_/|\\_/|\\_/|\\_/|\\_/|}'),
+      cen('{m:they chant it, over and over}'),
+      '',
+      '{$:════════════════════════════════════}',
+      over(' P E R   M Y   L A S T   P R A Y E R', 'b', [3, '{h:_}'], [33, '{h:_}']),
+      '{$:════════════════════════════════════}',
+      cen('{m:◄ it scrolls; the gaps go by}'),
+      '',
+      '',
+      cen('{m:each time it comes round, a little}'),
+      cen('{m:more of it is in their voice:}'),
+      '',
+      cen('{r:██████████}{d:░░░░░░░░░░}'),
+      cen('{m:when it\'s all theirs, it\'s a blast}'),
+      '',
+      lr(' {m:used:} {a:A L M P R S T Y}', ''),
+      lr(' {m:wrong:} {r:I N}', ''),
+      '',
+      cen('{m:solve it before it\'s theirs.}'),
+      '', '', '',
+      g0dLine('{m:it hears an }{r:E}', 9),
+    ]),
+    kb: { word: { A: 'g', L: 'g', M: 'g', P: 'g', R: 'g', S: 'g', T: 'g', Y: 'g', I: 'x', N: 'x' } },
+    how: [
+      '<b>The mantra on one ticker line</b> (the game\'s FX.ticker), scrolling round and round, with gaps where you haven\'t got the letter.',
+      'The cult chants it each time round. The bar is how much is "in their voice": wrong letters and time both fill it. Full, and the priest fires.',
+      'You see the whole phrase only a piece at a time, so you read it as it goes by: harder than the board, and it feels like a chant.',
+      'G0D.exe "hears" a letter in the chant (red).',
+    ],
+    note: 'Fits the screen\'s tight-space rule (one line that scrolls). Here: PER MY LAST PRAYER. Slow the ticker down when it\'s nearly solved, or it\'s too hard.',
+  },
+  {
+    stage: 3, name: 'THE TABLET', tag: 'the golem\'s word, and one letter',
+    rows: fill([
+      hdr('{p:THE MANTRA}'),
+      '',
+      cen('{d:._______________________.}'),
+      cen('{d:/                         \\}'),
+      cen('{d:│   }' + board('SYNERGY IS', 'SYNERG') + '{d:            │}'),
+      cen('{d:│   }' + board('SALVATION', 'SNAL') + '{d:             │}'),
+      cen('{d:│                         │}'),
+      cen('{d:│      ═══ }{p:EMET}{d: ═══       │}'),
+      cen('{d:\\_________________________/}'),
+      '',
+      cen('{m:the mantra, cut into the clay}'),
+      '',
+      lr(' {m:used:} {a:A E G L N R S Y}', ''),
+      lr(' {m:wrong:} {r:K}', '{m:wrong 1/5} '),
+      '',
+      cen('{d:- - - - - - - - - - - - - - - -}'),
+      cen('{m:when it\'s solved, the clay wakes:}'),
+      cen('{m:its forehead says }{p:EMET}{m:, "truth".}'),
+      '',
+      cen('{m:take one letter off to make it}'),
+      cen('{p:MET}{m:, "dead", and it falls.}'),
+      cen('{m:(the fight\'s last move)}'),
+      '', '', '', '',
+      g0dLine('{m:knows SYNERGY}', 9),
+    ]),
+    kb: { word: { A: 'g', E: 'g', G: 'g', L: 'g', N: 'g', R: 'g', S: 'g', Y: 'g', K: 'x' } },
+    how: [
+      '<b>The golem.</b> The mantra is cut into a clay tablet: the cult\'s build, half made. Fill it in as on THE BOARD.',
+      'Solved, the clay wakes, a word on its forehead: <b>EMET</b>, truth. The last move: take one letter off to make <b>MET</b>, dead, and it falls (the golem legend: docs/QUESTS.md "Names and references"; it\'s never explained).',
+      'G0D.exe already knows a word of the mantra if it\'s heard it before (SYNERGY).',
+      'The phrase here: SYNERGY IS SALVATION.',
+    ],
+    note: 'The most story: the end of the whole fight could be this one move. The word could be the cult\'s G0D instead of EMET (G0D to G_D?), if the legend is too hidden.',
+  },
+];
+// DATA END
+// ---------- the keyboard, at the game's size (engine/keyboard.js kbGeom(false), at --fs) ----------
+// Each letter's chip color is its rarity in recipes (engine/bench.js letterTier): 1 green, 2 blue, 3 purple, 4 orange.
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 10;
+function kbdHtml({ burnt = '', hit = '', target = '', word = null, enter = false } = {}) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const H = KB_ROWS * CHH, top0 = H - (4 * kh + 4 * gap + pad * 2) + pad;   // (the keys sit at the bottom, as in the game)
+  const keys = [];
+  const key = (x, y, w, label, cls) => keys.push('<div class="k ' + cls + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + kh.toFixed(1) + 'px;font-size:' + Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px">' + label + '</div>');
+  const cls = ch => burnt.includes(ch) ? 'cB' : target.includes(ch) ? 'cR' : hit === ch ? 'cA' : word && word[ch] ? 'c' + word[ch] : 'c' + (TIER[ch] || 2);
+  const rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL'];
+  rows.forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, /\d/.test(ch) ? 'cx' : cls(ch)));
+  });
+  const y = top0 + 3 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, cls(ch)));
+  if (enter) key(gw - ww, y, ww, 'ENTER', 'cD');
+  return '<div class="kbd" style="height:' + H.toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px">' + keys.join('') + '</div>';
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function rowHtml(row, name, i) {
+  const w = vis(row);
+  if (w > 36) console.warn(name + ' row ' + i + ' is ' + w + ' wide');
+  row += ' '.repeat(Math.max(0, 36 - w));
+  let out = '', last = 0;
+  row.replace(/\{([^:}]+):([^}]*)\}/g, (m, k, txt, at) => {
+    out += esc(row.slice(last, at)) + '<span class="k-' + k.replace('$', '\\$') + (k === 'q' ? ' blink' : '') + '">' + esc(txt) + '</span>';
+    last = at + m.length;
+    return m;
+  });
+  return out + esc(row.slice(last));
+}
+const root = document.getElementById('mocks');
+let n = 0;
+STAGES.forEach((S, si) => {
+  const h = document.createElement('h2'); h.className = 'stage'; h.innerHTML = esc(S.name) + ' <span>· ' + esc(S.sub) + '</span>'; root.appendChild(h);
+  MOCKS.filter(m => m.stage === si).forEach(m => {
+    if (m.rows.length !== TEXT_ROWS) console.warn(m.name + ' has ' + m.rows.length + ' text rows');
+    const sec = document.createElement('section');
+    sec.innerHTML =
+      '<h3>' + (++n) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>' +
+      '<div class="mock"><div class="screen"><pre class="phone" tabindex="0">' + m.rows.map((r, i) => '<span class="k-t">' + rowHtml(r, m.name, i) + '</span>').join('\n') + '</pre>' + kbdHtml(m.kb) + '</div>' +
+      '<div class="side"><h4>HOW IT COULD PLAY</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<div class="q"><b>NOTE</b> ' + m.note + '</div></div></div>';
+    root.appendChild(sec);
+  });
+});
+})();
+</script>
+</body>
+</html>

@@ -222,6 +222,22 @@ unlocked by REP, and some quests unlock REP.
       chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/QUESTS.md
       "The G0D.exe quest: the cult", "The plan". Open there: the cult's name, where its fight goes, how the route shows. **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
+    - **The cult's fight, stage 0 (THE PASSWORD): a lab page next** (Greg, 2026-12-07). Design: docs/QUESTS.md "The
+      fight's stages"; the pick: docs/mockups/cultfight_stage0_v5.html. Prep:
+      - `dist/lab/cultfight.html`, a small trial (docs/LAB.md has the rules every lab page follows). Its chips are
+        `drawPiece` letters (2.7 x n/3 of the font, clipped a cell at a time).
+      - 36 x 38 cells. Rows 1-5 the altar, row 6 the bust's line, 7-27 the field, 28 the channel's track, 29 G0D.exe's
+        line, the keyboard the bottom 8 (3 rows, no number row). engine/keyboard.js `kbGeom` always has the number
+        row: the lab can lay out 3 rows itself; the game will need a kbGeom option.
+      - Live rules to try: a word's time to type, and its slide in from a side; the channel sliding (`channelX` in the
+        mockup); a wrong key unlocking the last locked letter; G0D.exe learning words and typing the ones it knows
+        (how fast); the candles; the bust's lines (a pool, and lines for events). Word pools of 3 to 11 letters.
+      - The password: up to 7 letters with a row between chips; 8-9 packed a row apart (SACRIFICE: mockup v4 take 3).
+      - Its knobs: speeds, word lengths, the hint ring on the next key (first password only?).
+      - Starting code: the mockups' live sim (cultfight_stage0_v1.html `makeSim`: typing by prefix, timers, the
+        hint ring, G0D.exe's learned words).
+      - Training only for now, no losing; it ends on a "stage 0 done" screen; drawn keys and a real keyboard
+        (Greg, 2026-12-07: QUESTS.md).
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
     - **Its face** is a placeholder eye (data/art/faces.js `g0dexe`): redraw in the ART tab.
@@ -570,6 +586,14 @@ corp (its sub-basement).
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
 ## Medium and small
+- **Host the full JetBrains Mono** (Greg, 2026-12-06), in the game and in asXii (its own repo). Google Fonts serves a
+  cut-down copy with no box lines or blocks (`╭ ═ ╲ ░ ▓ █`...), so those fall back to Consolas or another font. The game
+  and asXii draw each character centered in its own cell, so nothing shifts, but lines can look faintly dashed and the
+  two can differ from what a font with the characters would show. The full font is free (SIL OFL): the release zip on
+  github.com/JetBrains/JetBrainsMono has `fonts/webfonts/*.woff2`. Steps: first check its character list against every
+  character in `asxii_art/` and the game's data; put the 400, 700 and 800 woff2 files and `OFL.txt` in `dist/fonts/`
+  (asXii: `public/fonts/`); add `@font-face` rules and drop the Google Fonts link; credit it in the README; bump. It also
+  works offline and from file://.
 - **The neon editor: an update pass** (Greg, meat notes 2026-11-22): cover the new stuff (the deck's chips and crew
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How

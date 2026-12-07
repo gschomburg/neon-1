@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 1 (THE REAPING) Mockups, v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 1, THE REAPING (Greg, 2026-12-06): five live takes on how the cult's corps get
+   up to the shredder. Each is the game's whole screen (36 x 38 cells, docs/LAYOUT.md): row 0 the NeoN+1 line, rows 1-27
+   the fight, the keyboard (engine/keyboard.js kbGeom, no SPECIAL row) the bottom 10 rows. Round 2's other stages are in
+   cultfight_v2.html. The plan: docs/QUESTS.md "The G0D.exe quest". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --boy: #4aa8ff;
+  --trap: var(--rep);
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+:root[data-trap="boy"] { --trap: var(--boy); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 92ch; }
+code { color: var(--bright); }
+button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--dim); padding: 3px 10px; cursor: pointer; }
+button.on { color: var(--bg); background: var(--trap); border-color: var(--trap); }
+button:focus-visible, .screen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); cursor: text; }
+.screen.active { border-color: var(--accent); }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: 36ch; }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to: the web font has no box lines */
+.phone i { display: inline-block; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; overflow: visible; text-align: center; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* cells */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); font-weight: 700; }
+/* tags: N new to G0D.exe, K known (its red), Kf G0D.exe typing, Nf you typing, T trapped */
+.k-N { color: var(--bright); background: rgba(230, 244, 239, 0.12); font-weight: 700; }
+.k-K { color: var(--danger); background: rgba(255, 59, 78, 0.16); }
+.k-Kf { color: var(--bg); background: var(--danger); font-weight: 700; }
+.k-Nf { color: var(--bg); background: var(--accent); font-weight: 700; }
+.k-T { color: var(--bg); background: var(--trap); font-weight: 700; }
+.k-t { color: var(--trap); font-weight: 700; }
+/* the tally: X a clean letter, Tx a trapped one, fl just landed */
+.k-X { color: var(--bg); background: var(--danger); font-weight: 800; }
+.k-Tx { color: var(--bg); background: var(--trap); font-weight: 800; }
+.k-fl { color: var(--bg); background: var(--bright); font-weight: 800; }
+/* the keyboard: engine/keyboard.js kbDraw's size, engine/bench.js letterChip's colors; no counts, no G0D.exe key */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; transition: filter 0.08s; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cx { color: var(--mid); background: #141c1b; } .kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.g0d { background: var(--danger); color: var(--bg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE REAPING <b>stage 1</b> <span style="color:var(--mid);font-size:14px">v1, live</span></h1>
+    <p>Five takes on how the cult's corps climb to the shredder. They're live: <b>click a screen and type</b> (or tap its keys). Each one is the game's whole screen at its real size.</p>
+    <p>What's the same in all five (Greg, 2026-12-06):</p>
+    <ul>
+      <li><b>The leader</b> stands on top, on the shredder, all fight long: he's who you're beating. His face answers what lands.</li>
+      <li><b>THE SHREDDER</b> chews each corp that gets there and gives him a letter. The corps carry no letters: the shredder picks one he still needs.</li>
+      <li><b>Trapped</b> corps (you typed their tag) land as a <code>×</code> instead. The color is a toggle below: the quest's purple, or b0y's blue.</li>
+      <li><b>The tally</b> needs 3 each of G, 0 and D. Full with half or more trapped: it fizzles and they go again, faster. Fewer than half trapped: you lose. All nine trapped: a lame G0D.exe, and the stage is won.</li>
+      <li><b>G0D.exe</b> traps every tag it has seen, fast (red). New tags (white) are yours, and once you trap one, it knows it.</li>
+    </ul>
+    <p>The tags are made-up corp abbreviations for now. The leader has no name yet.</p>
+  </div>
+  <div class="bar">
+    <span>trapped color:</span>
+    <button type="button" id="trap-rep" class="on">quest purple</button>
+    <button type="button" id="trap-boy">b0y blue</button>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// DATA START
+// ---------- the grid ----------
+const W = 36, H = 28;   // rows 0-27; the keyboard is rows 28-37
+const FIELD_TOP = 8, FIELD_BOT = 25;   // where the corps walk; every path ends at (17, 8), the shredder's mouth
+const blank = () => ({ ch: Array.from({ length: H }, () => Array(W).fill(' ')), k: Array.from({ length: H }, () => Array(W).fill('')) });
+const copyG = g => ({ ch: g.ch.map(r => r.slice()), k: g.k.map(r => r.slice()) });
+// text at a cell; spaces are see-through unless solid
+function txt(g, x, y, s, k = '', solid = false) {
+  let i = 0;
+  for (const c of s) {
+    const xx = x + i++;
+    if (y < 0 || y >= H || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+    g.ch[y][xx] = c; g.k[y][xx] = k;
+  }
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- paths: a list of cells, one step apart ----------
+function P(x, y) {
+  const c = [[x, y]], me = { c };
+  const last = () => c[c.length - 1];
+  me.to = (x2, y2) => {   // across, then up or down
+    let [px, py] = last();
+    while (px !== x2) { px += Math.sign(x2 - px); c.push([px, py]); }
+    while (py !== y2) { py += Math.sign(y2 - py); c.push([px, py]); }
+    return me;
+  };
+  me.line = (x2, y2) => {   // a slope (Bresenham): diagonal steps where it needs them
+    let [x0, y0] = last();
+    const dx = Math.abs(x2 - x0), sx = Math.sign(x2 - x0), dy = -Math.abs(y2 - y0), sy = Math.sign(y2 - y0);
+    let err = dx + dy;
+    while (x0 !== x2 || y0 !== y2) {
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+      c.push([x0, y0]);
+    }
+    return me;
+  };
+  me.idx = (x2, y2) => c.findIndex(([a, b]) => a === x2 && b === y2);
+  return me;
+}
+// stairs: n steps, each `run` cells across then one up
+const stairs = (p, dir, run, n) => { for (let i = 0; i < n; i++) { const [x, y] = p.c[p.c.length - 1]; p.to(x + dir * run, y).to(x + dir * run, y - 1); } return p; };
+// box lines over a set of cells, joined by which neighbors are in it
+function boxArt(g, cells, k = 'd') {
+  const has = new Set(cells.map(([x, y]) => x + ',' + y));
+  const GL = { 0: '·', 1: '│', 2: '│', 3: '│', 4: '─', 8: '─', 12: '─', 5: '┘', 6: '┐', 9: '└', 10: '┌', 7: '┤', 11: '├', 13: '┴', 14: '┬', 15: '┼' };
+  for (const key of has) {
+    const [x, y] = key.split(',').map(Number);
+    const m = (has.has(x + ',' + (y - 1)) ? 1 : 0) | (has.has(x + ',' + (y + 1)) ? 2 : 0) | (has.has((x - 1) + ',' + y) ? 4 : 0) | (has.has((x + 1) + ',' + y) ? 8 : 0);
+    txt(g, x, y, GL[m], k);
+  }
+}
+
+// ---------- the five takes ----------
+const MOCKS = [
+  {
+    name: 'THE LONG STAIRS', tag: 'over, over, over, then up: three flights, switching back',
+    speed: 4.2,
+    paths() {
+      const p = P(0, 25);
+      stairs(p, 1, 6, 5);           // up to (30, 20)
+      p.to(34, 20).to(34, 18);      // the landing
+      stairs(p, -1, 6, 5);          // back to (4, 13)
+      p.to(1, 13).to(1, 11);
+      stairs(p, 1, 4, 3);           // up to (13, 8)
+      p.to(17, 8);
+      return [p];
+    },
+    art(g, [p]) {
+      // each cell is a tread (_) or, where the next cell is straight up, a riser (|)
+      p.c.forEach(([x, y], i) => { const n = p.c[i + 1]; txt(g, x, y, n && n[0] === x && n[1] === y - 1 ? '│' : '▁', 'd'); });
+      txt(g, 0, 26 - 1, '▶', 'm');
+    },
+    how: [
+      'One long staircase. Each step is a run across and one up, so a corp walks a while before it climbs. Three flights, switching back at the landings.',
+      'One door, bottom left. The path is long (about 90 cells), so they move quicker than in the others to get there in about 25 seconds.',
+      'Where a corp is on the stairs tells you how close it is at a glance: bottom flight, no hurry; top flight, now.',
+    ],
+    note: 'The closest to round 1\'s SWITCHBACKS, with real steps. The runs could vary (a long one, then short ones) so the pace changes as they climb.',
+  },
+  {
+    name: 'THE NAVE', tag: 'side doors, slow pews, one aisle up the middle',
+    speed: 3,
+    paths() {
+      const ps = [P(17, 25).to(17, 8)];   // the main door, at the bottom
+      for (const y of [11, 17, 23]) { const p = P(1, y).to(16, y).to(17, y).to(17, 8); p.slow = p.idx(17, y); ps.push(p); }
+      for (const y of [14, 20]) { const p = P(34, y).to(18, y).to(17, y).to(17, 8); p.slow = p.idx(17, y); ps.push(p); }
+      return ps;
+    },
+    art(g) {
+      const L = [11, 17, 23], R = [14, 20];
+      for (let y = FIELD_TOP + 1; y <= FIELD_BOT; y++) {
+        if (!L.includes(y)) txt(g, 15, y, '┃', 'm');
+        if (!R.includes(y)) txt(g, 19, y, '┃', 'm');
+        if (L.every(c => Math.abs(y - c) >= 2) && y % 2) txt(g, 3, y, '▬▬▬▬▬▬▬▬▬▬▬', 'd');
+        if (R.every(c => Math.abs(y - c) >= 2) && y % 2 === 0) txt(g, 21, y, '▬▬▬▬▬▬▬▬▬▬▬▬', 'd');
+      }
+      L.forEach(y => txt(g, 0, y, '▐', '$'));
+      R.forEach(y => txt(g, 35, y, '▌', '$'));
+      txt(g, 14, 25, '▀', '$'); txt(g, 20, 25, '▀', '$');
+    },
+    how: [
+      '<b>Back to an aisle.</b> Doors on both sides at different heights, and the main door at the bottom. The corps shuffle in slowly along the pews (half speed), then walk the aisle at full speed.',
+      'Higher doors are closer to the shredder, so a corp from the top left door is the urgent one even though it just came in.',
+      'They queue where the side rows meet the aisle: the one already in the aisle goes first.',
+    ],
+    note: 'The doors could open one at a time, with a beat (a door lights up) before a corp comes through: a warning for where to look.',
+  },
+  {
+    name: 'THE ORG CHART', tag: 'interns at the bottom, reporting up',
+    speed: 2.6,
+    paths() {
+      const top = (p, x, y) => p.to(x, y);
+      const mk = (x, j1, j2, j3) => {
+        const p = P(x, 25).to(x, 21).to(j1, 21).to(j1, 17);
+        if (j2 != null) p.to(j2, 17).to(j2, 13); else p.to(j1, 13);
+        p.to(17, 13).to(17, 8);
+        return p;
+      };
+      return [mk(3, 6, 12), mk(9, 6, 12), mk(15, 18, 12), mk(21, 18, 12), mk(27, 30, null), mk(33, 30, null)];
+    },
+    art(g, ps) {
+      boxArt(g, ps.flatMap(p => p.c), 'm');
+      [3, 9, 15, 21, 27, 33].forEach(x => txt(g, x - 1, 26 - 1, '▀▀▀', '$'));
+      txt(g, 0, 23, 'IC', 'd'); txt(g, 33, 19, 'MGR', 'd'); txt(g, 22, 15, 'VP', 'd'); txt(g, 20, 10, 'C-SUITE', 'd');
+    },
+    how: [
+      '<b>The cult as a company.</b> Six interns\' desks along the bottom; each corp reports up the chart, two lines merging into one at every level, up to the shredder.',
+      'The merges are where they bunch up: one goes first, the other waits. A crowd at a merge is a good moment to type.',
+      'The far right line skips a level (it reports straight to a VP), so corps from there arrive sooner than they look.',
+    ],
+    note: 'Corporate and a bit funny, which suits a cult of corps. The levels could have titles over the lines (IC, MGR, VP, C-SUITE here).',
+  },
+  {
+    name: 'THE LIFT', tag: 'a velvet-rope line, then the lift in batches',
+    speed: 3.2,
+    lift: true,
+    paths() {
+      const rest = p => p.to(30, 25).to(30, 23).to(5, 23).to(5, 21).to(17, 21).to(17, 8);
+      const a = rest(P(1, 25)), b = rest(P(34, 25));
+      for (const p of [a, b]) p.gate = p.idx(17, 18);
+      return [a, b];
+    },
+    art(g) {
+      for (let y = FIELD_TOP + 1; y <= 18; y++) { txt(g, 15, y, '║', 'm'); txt(g, 19, y, '║', 'm'); }
+      txt(g, 15, 19, '╨', 'm'); txt(g, 19, 19, '╨', 'm');
+      txt(g, 0, 24, '╥┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╥', '$');
+      txt(g, 7, 22, '╥┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╥', '$');
+      txt(g, 21, 11, 'THE LIFT', 'm');
+      txt(g, 21, 12, 'to the top', 'd');
+    },
+    how: [
+      '<b>Two moves:</b> the corps snake through a roped-off line in the lobby (in at both bottom corners), then wait at the lift. Every few seconds the doors open, three get on, and the car shoots up the shaft.',
+      'The line is slow and easy to read. The lift is the danger: once a corp is in the car, you have about a second.',
+      'So the play is to trap them in the line, before the doors open. The status by the shaft tells you when.',
+    ],
+    note: 'The most rhythm of the five: calm, calm, then a rush. Faster builds could open the doors more often, or take four at a time.',
+  },
+  {
+    name: 'THE MOUNT', tag: 'two trails winding up a peak',
+    speed: 2.8,
+    paths() {
+      const l = P(0, 25).to(3, 25).line(12, 20).line(8, 17).line(15, 13).line(14, 11).line(17, 8);
+      const r = P(35, 25).to(32, 25).line(23, 20).line(27, 17).line(20, 13).line(21, 11).line(17, 8);
+      return [l, r];
+    },
+    trail: '·',
+    art(g, ps) {
+      const on = new Set(ps.flatMap(p => p.c).map(([x, y]) => x + ',' + y));
+      for (let y = FIELD_TOP + 1; y <= 24; y++) {
+        const xl = Math.round(17 - (y - 8) * 17 / 16), xr = Math.round(18 + (y - 8) * 17 / 16);
+        if (!on.has(xl + ',' + y)) txt(g, xl, y, '/', 'm');
+        if (!on.has(xr + ',' + y)) txt(g, xr, y, '\\', 'm');
+        for (let x = xl + 1; x < xr; x++) if (!on.has(x + ',' + y) && (x * 7 + y * 13) % 11 === 0) txt(g, x, y, y < 12 ? '*' : '^', 'd');
+      }
+      txt(g, 0, 25, '▁▁▁', 'd'); txt(g, 33, 25, '▁▁▁', 'd');
+    },
+    how: [
+      '<b>No building:</b> the shredder is on a mountain top, and two trails wind up its faces in hairpins, from the left and from the right.',
+      'The trails go on the slant (the game\'s cells are tall, so a slope of about one across for one up looks steep), and they meet just under the peak.',
+      'The two sides take turns being the busy one, so your eye goes back and forth.',
+    ],
+    note: 'A pilgrimage: fits a cult. The peak could get snow (or static) as the build nears full.',
+  },
+];
+
+// ---------- the sim (one per take) ----------
+const TAGS = ['OMN', 'MDX', 'BRG', 'KRN', 'LDG', 'GLC', 'CHR', 'FSL', 'APY', 'ECH', 'DWY', 'HYD', 'BYT', 'LXN', 'GRV', 'CPR'];
+const START_KNOWN = ['OMN', 'MDX', 'BRG', 'CHR'];
+const FACES = { idle: ['(°_°)', '/|_|\\'], glee: ['(^_^)', '\\|_|/'], mad: ['(ò_ó)', '/|_|\\'], won: ['(^▽^)', '\\|_|/'], beat: ['(x_x)', '/|_|\\'], fizz: ['(╥_╥)', '/|_|\\'] };
+const SHRED_MS = 900, SHOW_MS = 500;
+function makeSim(mock) {
+  const paths = mock.paths();
+  const base = blank();
+  paths.forEach(p => p.c.forEach(([x, y]) => txt(base, x, y, mock.trail || '·', 'd')));
+  mock.art(base, paths);
+  const S = { mock, paths, base, cult: [], tally: [[], [], []], build: 1, buf: '', known: new Set(START_KNOWN), msg: '', msgT: 0,
+    shred: null, g0d: null, g0dWait: 600, face: 'idle', faceT: 0, pause: 0, pauseLines: [], after: null, evalT: 0,
+    next: 400, lift: { open: false, t: 0, boarded: 0 }, ids: 0, time: 0, keys: {} };
+  const rem = c => c.p.c.length - 1 - Math.floor(c.pos);
+  const cellOf = c => c.p.c[Math.floor(c.pos)];
+  const mult = () => 1 + 0.25 * (S.build - 1);
+  const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
+  const setFace = (f, ms = 800) => { S.face = f; S.faceT = ms; };
+  // a corp waits if one that's further along stands within a tag's width on the same row
+  function blocked(c, cell) {
+    for (const o of S.cult) {
+      if (o === c || o.gone) continue;
+      const oc = cellOf(o);
+      if (oc[1] === cell[1] && Math.abs(oc[0] - cell[0]) <= 3) {
+        const ro = rem(o), rc = rem(c);
+        if (ro < rc || (ro === rc && o.id < c.id)) return true;
+      }
+    }
+    return false;
+  }
+  function trap(c, who) {
+    c.trapped = true;
+    if (who === 'you' && !S.known.has(c.tag)) { S.known.add(c.tag); say('G0D.exe learned ' + c.tag); }
+  }
+  function addTally(trapped) {
+    const open = [0, 1, 2].filter(i => S.tally[i].length < 3);
+    const gi = pick(open);
+    S.tally[gi].push({ ch: trapped ? '×' : 'G0D'[gi], trapped, t: 700 });
+    setFace(trapped ? 'mad' : 'glee');
+    if (S.tally.every(t => t.length === 3)) S.evalT = 700;
+  }
+  function judge() {
+    const n = S.tally.flat().filter(s => s.trapped).length;
+    S.cult = []; S.g0d = null; S.buf = '';
+    if (n === 9) { S.pauseLines = ['all nine trapped.', 'a lame G0D.exe: stage won.']; setFace('beat', 4000); S.after = () => { S.build = 1; }; }
+    else if (n >= 5) { S.pauseLines = ['it fizzles: ' + n + ' of 9 trapped.', 'again, faster.']; setFace('fizz', 3000); S.after = () => { S.build++; }; }
+    else { S.pauseLines = ['only ' + n + ' of 9 trapped.', 'they bind G0D.exe. you lose.']; setFace('won', 4000); S.after = () => { S.build = 1; }; }
+    S.pause = n >= 5 && n < 9 ? 2800 : 4000;
+  }
+  S.type = ch => {
+    S.keys[ch] = { who: 'you', t: 160 };
+    if (S.pause > 0) return;
+    const cand = S.buf + ch, live = S.cult.filter(c => !c.trapped);
+    if (!live.some(c => c.tag.startsWith(cand))) { say('no ' + cand + ' out there'); S.buf = ''; return; }
+    S.buf = cand;
+    if (cand.length === 3) { trap(live.filter(c => c.tag === cand).sort((a, b) => rem(a) - rem(b))[0], 'you'); S.buf = ''; }
+  };
+  S.back = () => { S.buf = S.buf.slice(0, -1); };
+  S.update = dt => {
+    S.time += dt;
+    for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+    S.tally.flat().forEach(s => { s.t = Math.max(0, s.t - dt); });
+    if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
+    if (S.faceT > 0 && (S.faceT -= dt) <= 0) S.face = 'idle';
+    if (S.shred) {
+      S.shred.t += dt;
+      if (!S.shred.done && S.shred.t >= SHRED_MS) { S.shred.done = true; addTally(S.shred.trapped); }
+      if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
+    }
+    if (S.evalT > 0 && (S.evalT -= dt) <= 0) judge();
+    if (S.pause > 0) {
+      if ((S.pause -= dt) <= 0) { S.tally = [[], [], []]; if (S.after) S.after(); S.after = null; S.next = 600; }
+      return;
+    }
+    if (S.evalT > 0) return;
+    // the lift: shut a while, then open for a moment and take three
+    if (mock.lift) {
+      const L = S.lift; L.t += dt;
+      if (!L.open && L.t >= 4800 / mult()) { L.open = true; L.t = 0; L.boarded = 0; }
+      else if (L.open && L.t >= 1500) { L.open = false; L.t = 0; }
+    }
+    // new corps
+    if ((S.next -= dt) <= 0) {
+      const p = pick(paths), st = p.c[0];
+      const c = { id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false };
+      if (!blocked(c, st) && !S.cult.some(o => cellOf(o)[1] === st[1] && Math.abs(cellOf(o)[0] - st[0]) <= 3)) S.cult.push(c);
+      S.next = rnd(1700, 2900) / mult();
+    }
+    // walk, the ones in front first
+    for (const c of S.cult.slice().sort((a, b) => rem(a) - rem(b))) {
+      const pc = c.p; let idx = Math.floor(c.pos);
+      const sp = (mock.speed || 3) * mult() * (pc.slow != null && idx < pc.slow ? 0.45 : 1) * (pc.gate != null && idx >= pc.gate ? 5 : 1);
+      let np = c.pos + sp * dt / 1000;
+      while (Math.floor(np) > idx) {
+        const nx = idx + 1;
+        if (nx >= pc.c.length) {
+          if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; }
+          np = idx + 0.99; break;
+        }
+        if (blocked(c, pc.c[nx])) { np = idx + 0.99; break; }
+        if (pc.gate != null && nx === pc.gate) {
+          if (!(S.lift.open && S.lift.boarded < 3)) { np = idx + 0.99; break; }
+          S.lift.boarded++;
+        }
+        idx = nx;
+      }
+      c.pos = np;
+    }
+    S.cult = S.cult.filter(c => !c.gone);
+    // G0D.exe: the known tag nearest the top, a key every 170ms
+    if (S.g0d) {
+      const tg = S.g0d.c;
+      if (tg.gone || tg.trapped) { S.g0d = null; S.g0dWait = 300; }
+      else if ((S.g0d.t += dt) >= 170) {
+        S.g0d.t = 0; S.keys[tg.tag[S.g0d.n]] = { who: 'g0d', t: 140 }; S.g0d.n++;
+        if (S.g0d.n >= 3) { trap(tg, 'g0d'); S.g0d = null; S.g0dWait = 420; }
+      }
+    } else if ((S.g0dWait -= dt) <= 0) {
+      const c = S.cult.filter(o => !o.trapped && S.known.has(o.tag)).sort((a, b) => rem(a) - rem(b))[0];
+      if (c) S.g0d = { c, n: 0, t: 0 };
+    }
+  };
+  S.draw = () => {
+    const g = copyG(base);
+    const f = Math.floor(S.time / 120);
+    txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 25, 0, 'THE REAPING', 'b');
+    txt(g, 0, 1, 'build ' + S.build, 'm'); txt(g, 8, 1, '»'.repeat(Math.min(6, S.build - 1)), 'r');
+    let x = 16;
+    S.tally.forEach((t, gi) => {
+      txt(g, x, 1, 'G0D'[gi], 'm'); txt(g, x + 1, 1, '[', 'd'); txt(g, x + 5, 1, ']', 'd');
+      for (let j = 0; j < 3; j++) { const s = t[j]; txt(g, x + 2 + j, 1, s ? s.ch : '·', s ? (s.t > 0 && f % 2 ? 'fl' : s.trapped ? 'Tx' : 'X') : 'd'); }
+      x += 7;
+    });
+    // the leader, on the shredder
+    const [face, arms] = FACES[S.face];
+    txt(g, 16, 2, '/^\\', '$');
+    Array.from(face).forEach((c, i) => txt(g, 15 + i, 3, c, i === 1 || i === 3 ? 'r' : 'b'));
+    txt(g, 15, 4, arms, 'b');
+    // the shredder: a mouth at the bottom, a window of turning teeth
+    txt(g, 11, 5, '╔═══════════╗', 'm');
+    txt(g, 11, 6, '║', 'm'); txt(g, 23, 6, '║', 'm');
+    txt(g, 11, 7, '╚════╛ ╘════╝', 'm');
+    const sh = S.shred;
+    for (let i = 0; i < 11; i++) txt(g, 12 + i, 6, (i + f) % 2 ? '╲' : '╱', sh && !sh.done ? (f % 2 ? 'r' : 'm') : 'd');
+    if (sh && !sh.done) {
+      const p = sh.t / SHRED_MS;
+      Array.from(sh.tag).forEach((c, i) => txt(g, 16 + i, 6, p > 0.2 + 0.22 * i ? pick(['▓', '▒', '░']) : c, sh.trapped ? 'T' : 'K'));
+      if (p > 0.35) for (let i = 0; i < 3; i++) txt(g, 12 + Math.floor(Math.random() * 11), 6, pick(['░', '▒', '·']), sh.trapped ? 't' : 'm');
+    } else if (sh) {
+      const last = S.tally.flat().reduce((a, s) => (!a || s.t > a.t ? s : a), null);
+      txt(g, 15, 6, '   ', '', true); txt(g, 19, 6, '   ', '', true);
+      txt(g, 16, 6, ' ' + (last ? last.ch : '?') + ' ', sh.trapped ? 'Tx' : 'X', true);
+    }
+    // the lift's car and its doors
+    if (mock.lift) {
+      const ride = S.cult.filter(c => c.p.gate != null && Math.floor(c.pos) >= c.p.gate).map(c => cellOf(c)[1]);
+      if (ride.length) { txt(g, 16, Math.min(...ride) - 1, '▄▄▄', 'a'); txt(g, 16, Math.max(...ride) + 1, '▀▀▀', 'a'); }
+      txt(g, 21, 18, S.lift.open ? 'doors open ' : 'next lift ' + Math.max(0, (4800 / mult() - S.lift.t) / 1000).toFixed(1) + 's', S.lift.open ? 'a' : 'm', true);
+    }
+    // the corps: their tags, centered on their cell
+    for (const c of S.cult) {
+      const [cx, cy] = cellOf(c);
+      const known = S.known.has(c.tag), mine = !c.trapped && S.buf && c.tag.startsWith(S.buf) ? S.buf.length : 0;
+      const g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
+      Array.from(c.tag).forEach((ch, i) => txt(g, cx - 1 + i, cy, ch, c.trapped ? 'T' : i < g0n ? 'Kf' : i < mine ? 'Nf' : known ? 'K' : 'N'));
+    }
+    if (S.pause > 0) {
+      const w = 32, y0 = 14;
+      txt(g, 2, y0, '╔' + '═'.repeat(w - 2) + '╗', 'r', true);
+      S.pauseLines.forEach((l, i) => { txt(g, 2, y0 + 1 + i, '║' + l.padStart((w - 2 + l.length) >> 1).padEnd(w - 2) + '║', 'b', true); txt(g, 2, y0 + 1 + i, '║', 'r'); txt(g, 2 + w - 1, y0 + 1 + i, '║', 'r'); });
+      txt(g, 2, y0 + 1 + S.pauseLines.length, '╚' + '═'.repeat(w - 2) + '╝', 'r', true);
+    }
+    // row 26: what you're typing, and a message; row 27: G0D.exe
+    txt(g, 0, 26, '> ' + S.buf + (f % 8 < 4 ? '▌' : ' '), 'a');
+    if (S.msg) txt(g, 35 - S.msg.length, 26, S.msg, 'm');
+    txt(g, 0, 27, 'G0D.exe', 'r');
+    if (S.g0d) Array.from(S.g0d.c.tag).forEach((ch, i) => txt(g, 8 + i, 27, ch, i < S.g0d.n ? 'Kf' : 'K'));
+    else txt(g, 8, 27, 'watching', 'm');
+    const kn = 'knows ' + S.known.size;
+    txt(g, 36 - kn.length, 27, kn, 'm');
+    return g;
+  };
+  return S;
+}
+// DATA END
+
+// ---------- the page ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 10;
+// the keyboard at the game's size (engine/keyboard.js kbGeom(false)); keys are tappable
+function kbdEl(onKey) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CHH, top0 = kh0 - (4 * kh + 4 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const keys = {};
+  const key = (x, y, w, label, cls) => {
+    const k = document.createElement('div'); k.className = 'k ' + cls; k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    k.addEventListener('pointerdown', e => { e.preventDefault(); onKey(label); });
+    el.appendChild(k); keys[label] = k;
+  };
+  ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, /\d/.test(ch) ? 'cx' : 'c' + TIER[ch]));
+  });
+  const y = top0 + 3 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  return { el, keys };
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function gridHtml(g) {
+  return g.ch.map((row, y) => {
+    let out = '', run = '', k = null;
+    // every character gets a box one game cell wide, so a fallback font can't stretch or squeeze a row
+    const cells = t => Array.from(t).map(c => '<i>' + esc(c) + '</i>').join('');
+    const flush = () => { if (run) out += k ? '<span class="k-' + k + '">' + cells(run) + '</span>' : cells(run); run = ''; };
+    row.forEach((c, x) => { const kk = g.k[y][x] || ''; if (kk !== k) { flush(); k = kk; } run += c; });
+    flush();
+    return out;
+  }).join('\n');
+}
+const root = document.getElementById('mocks');
+const live = [];
+let active = null;
+const setActive = v => { active = v; live.forEach(o => o.screen.classList.toggle('active', o === v)); };
+MOCKS.forEach((m, n) => {
+  const S = makeSim(m);
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3>' + (n + 1) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const screen = document.createElement('div'); screen.className = 'screen'; screen.tabIndex = 0;
+  const pre = document.createElement('pre'); pre.className = 'phone';
+  const o = { S, screen, pre };
+  const kb = kbdEl(label => { setActive(o); if (label === 'DEL') S.back(); else if (/[A-Z]/.test(label)) S.type(label); });
+  o.kb = kb;
+  screen.append(pre, kb.el);
+  screen.addEventListener('pointerdown', () => setActive(o));
+  screen.addEventListener('focus', () => setActive(o));
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+  row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+  live.push(o);
+});
+setActive(live[0]);
+document.addEventListener('keydown', e => {
+  if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace') { active.S.back(); e.preventDefault(); return; }
+  if (/^[a-z]$/i.test(e.key)) { active.S.type(e.key.toUpperCase()); e.preventDefault(); }
+});
+for (const t of ['rep', 'boy']) document.getElementById('trap-' + t).addEventListener('click', () => {
+  document.documentElement.dataset.trap = t;
+  document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b.id === 'trap-' + t));
+});
+// every take runs all the time; only the one you clicked gets your keys
+let lastT = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(200, now - lastT); lastT = now;
+  for (const o of live) {
+    o.S.update(dt);
+    o.pre.innerHTML = gridHtml(o.S.draw());
+    for (const [label, el] of Object.entries(o.kb.keys)) {
+      const k = o.S.keys[label];
+      el.classList.toggle('you', !!k && k.who === 'you');
+      el.classList.toggle('g0d', !!k && k.who === 'g0d');
+    }
+  }
+}, 60);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 0 (THE PASSWORD) Mockups, v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 0, THE PASSWORD, v3 (Greg, 2026-12-07): three more vaults (v2's take 4 was
+   the interesting one) and three takes with the WORKBENCH's big letters. Still frames. A big letter is drawn the
+   bench's way (engine/bench.js benchBlock + drawPiece): a chip over a 3x3 or 2x2 block of cells, the letter
+   2.7 / 1.8 x the font, bold, on the chip's color; an empty slot is the dim color at 0.45. Each screen is the game's
+   (36 x 38 cells, docs/LAYOUT.md): row 0 the NeoN+1 line, rows 1-5 the machine, 6-28 the field, 29 G0D.exe's line,
+   the keyboard the bottom 8 rows. */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h2 { font-size: 18px; color: var(--money); margin: 10px 0 0; letter-spacing: 2px; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p, li { margin: 0 0 8px; max-width: 92ch; }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); }
+.field { position: relative; }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: calc(var(--fs) * 0.6 * 36); }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to (the web font has
+   no box lines); a flex box centers a glyph wider than its cell */
+.phone i { display: inline-flex; justify-content: center; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; overflow: visible; }
+/* the big letters, over the grid */
+.big { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 800; line-height: 1; overflow: hidden; }
+.big u { position: absolute; left: 0; right: 0; bottom: 0; text-decoration: none; text-align: center; color: var(--accent); font-size: var(--fs); line-height: 1.22; font-weight: 700; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* cells */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); font-weight: 700; }
+/* small chips, a cell each (painted a pixel taller, so rows don't seam): a cross word's letters in their key's colors
+   (engine/bench.js letterChip), Nf typed (cyan), O the letter it locks (gold) */
+[class^="k-t"] i, .k-Nf i, .k-O i, .k-Rk i { height: calc(var(--fs) * 1.22 + 1px); margin-bottom: -1px; font-weight: 700; }
+.k-t1 i { color: #0c3318; background: #6fdc84; } .k-t2 i { color: #0b2a55; background: #7fb6ff; }
+.k-t3 i { color: #2d0a4e; background: #c99bff; } .k-t4 i { color: #4a1300; background: #ff8a4a; }
+.k-Nf i { color: var(--bg); background: var(--accent); }
+.k-O i { color: var(--bg); background: var(--money); font-weight: 800; }
+.k-Rk i { background: var(--danger); color: var(--bg); }
+/* the keyboard: engine/keyboard.js kbGeom's key size, engine/bench.js letterChip's colors; 3 rows, no counts */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.hint { box-shadow: 0 0 0 2px var(--money) inset; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE PASSWORD <b>stage 0</b> <span style="color:var(--mid);font-size:14px">v3, still frames</span></h1>
+    <p>Three more vaults, and three takes with the WORKBENCH's big letters (Greg, 2026-12-07). Every big letter here is drawn the way the bench draws its slots: a chip over a 3×3 (or 2×2) block, the letter huge on it. Empty slots are the bench's dim plates; the one you're filling gets its cursor.</p>
+    <ul>
+      <li><b>Locked letters</b> are chips in their key's color, as on the bench (green, blue, purple, orange: the keyboard's colors). The quest purple for all of them is the other way to go.</li>
+      <li><b>A cross word's own letters</b> are small chips in their keys' colors, so the word on screen matches the keys you press. Typed ones go cyan; the letter it locks is gold, and it shows big and gold in its slot, waiting.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// DATA START
+// ---------- the grid ----------
+const W = 36, H = 30;   // rows 0-29; the keyboard is rows 30-37
+const blank = () => ({ ch: Array.from({ length: H }, () => Array(W).fill(' ')), k: Array.from({ length: H }, () => Array(W).fill('')), big: [] });
+function txt(g, x, y, s, k = '', solid = false) {
+  let i = 0;
+  for (const c of s) {
+    const xx = x + i++;
+    if (y < 0 || y >= H || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+    g.ch[y][xx] = c; g.k[y][xx] = k;
+  }
+}
+// a key's color tier (the keyboard's; engine/bench.js letterTier): 1 green, 2 blue, 3 purple, 4 orange
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const CHIP = { 1: ['#0c3318', '#6fdc84'], 2: ['#0b2a55', '#7fb6ff'], 3: ['#2d0a4e', '#c99bff'], 4: ['#4a1300', '#ff8a4a'] };
+
+// ---------- big letters (the bench's) ----------
+// lock: a locked letter, a chip in its key's color. open: an empty plate (cur: its cursor). want: the letter a cross
+// word up now will lock, gold on the plate. done: one you've finished typing, about to lock (cyan).
+const bigLock = (g, x, y, ch, n = 3) => g.big.push({ x, y, n, ch, fg: CHIP[TIER[ch]][0], bg: CHIP[TIER[ch]][1] });
+const bigOpen = (g, x, y, n = 3, cur = false) => g.big.push({ x, y, n, ch: '', bg: 'rgba(44, 58, 56, 0.45)', cur });
+const bigWant = (g, x, y, ch, n = 3) => g.big.push({ x, y, n, ch, fg: '#e8c66a', bg: 'rgba(44, 58, 56, 0.45)' });
+
+// ---------- cross words, in small chips ----------
+const cls = (ch, i, k, typed) => i === k ? 'O' : i < typed ? 'Nf' : 't' + TIER[ch];
+// across, through (cx, y), its letter k landing there: gap cells kept clear each side of it (the big slot)
+function crossH(g, cx, y, word, k, typed = 0, gap = 1) {
+  [...word].forEach((ch, i) => { if (i === k) return; txt(g, i < k ? cx - gap - (k - i) : cx + gap + (i - k), y, ch, cls(ch, i, k, typed)); });
+}
+function crossV(g, x, cy, word, k, typed = 0, gap = 1) {
+  [...word].forEach((ch, i) => { if (i === k) return; txt(g, x, i < k ? cy - gap - (k - i) : cy + gap + (i - k), ch, cls(ch, i, k, typed)); });
+}
+// a cross word all in big 2x2 chips, spaced 3 apart, through the slot at (sx, y)
+function crossBig(g, sx, y, word, k, typed) {
+  [...word].forEach((ch, i) => {
+    if (i === k) return;
+    const x = sx + (i - k) * 3;
+    if (i < typed) g.big.push({ x, y, n: 2, ch, fg: '#06090a', bg: '#3cf0ff' });
+    else g.big.push({ x, y, n: 2, ch, fg: CHIP[TIER[ch]][0], bg: CHIP[TIER[ch]][1] });
+  });
+}
+
+// ---------- the frame: the machine on top, G0D.exe's line under the field ----------
+function machine(g, pass, locked, word = 0, face = '(°_°)') {
+  txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 24, 0, 'THE PASSWORD', 'b');
+  txt(g, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', 'm');
+  for (const y of [2, 3, 4]) { txt(g, 0, y, '║', 'm'); txt(g, 13, y, '║', 'm'); txt(g, 21, y, '║', 'm'); txt(g, 34, y, '║', 'm'); }
+  txt(g, 0, 5, '╚' + '═'.repeat(12) + '╩' + '═'.repeat(7) + '╩' + '═'.repeat(12) + '╝', 'm');
+  txt(g, 2, 1, '/^\\', '$');
+  [...face].forEach((c, i) => txt(g, 1 + i, 2, c, i === 1 || i === 3 ? 'r' : 'b'));
+  txt(g, 1, 3, '/|_|\\', 'b'); txt(g, 1, 4, '_/ \\_', 'b');
+  txt(g, 7, 2, 'pass', 'm'); txt(g, 7, 3, 'word', 'm'); txt(g, 8, 4, (word + 1) + '/3', 'b');
+  txt(g, 15, 2, '╭───╮', 'r'); txt(g, 15, 3, '     ', 'Rk', true); txt(g, 15, 4, '  ●  ', 'Rk', true);
+  for (let i = 0; i < 3; i++) {
+    const y = 2 + i; txt(g, 23, y, String(i + 1), 'm');
+    if (i < word) txt(g, 25, y, '?????', 'b');
+    else if (i === word) [...pass].slice(0, 8).forEach((c, j) => txt(g, 25 + j, y, locked[j] ? c : '·', locked[j] ? 'a' : 'm'));
+    else txt(g, 25, y, '·····', 'd');
+  }
+}
+function g0dLine(g, known) {
+  txt(g, 0, 29, 'G0D.exe', 'r'); txt(g, 8, 29, 'watching you type', 'm');
+  const kn = 'knows ' + known; txt(g, 36 - kn.length, 29, kn, 'm');
+}
+// dots round an ellipse
+function ring(g, cx, cy, rx, ry, step, ch, k) {
+  for (let a = 0; a < 360; a += step) txt(g, Math.round(cx + rx * Math.sin(a * Math.PI / 180)), Math.round(cy - ry * Math.cos(a * Math.PI / 180)), ch, k);
+}
+
+// ---------- the takes ----------
+const MOCKS = [
+  { head: 'THE VAULT, three more' },
+  {
+    name: 'THE BIG DOOR', tag: 'v2\'s vault with the bench\'s 3×3 letters: six slots round the wheel',
+    known: 11, kb: { typed: 'BAL', hint: 'L' },
+    draw(g) {
+      const pass = 'ORACLE', locked = [1, 0, 1, 1, 0, 0];
+      machine(g, pass, locked, 2, '(ò_ó)');
+      ring(g, 17, 16.5, 15.5, 10.5, 3, '·', 'd');      // the door's rim
+      ring(g, 17, 16.5, 10, 7.5, 5, '·', 'd');         // the track the slots ride
+      for (const a of [45, 135, 225, 315]) txt(g, Math.round(17 + 15.5 * Math.sin(a * Math.PI / 180)), Math.round(16.5 - 10.5 * Math.cos(a * Math.PI / 180)), '◘', 'm');   // the hinges and bolts
+      txt(g, 14, 15, '╲ ┃ ╱', 'm'); txt(g, 13, 16, '━━ ┃ ━━', 'm'); txt(g, 13, 17, '━━━◉━━━', 'r'); txt(g, 13, 18, '━━ ┃ ━━', 'm'); txt(g, 14, 19, '╱ ┃ ╲', 'm');
+      const S = [[16, 8], [26, 12], [26, 19], [16, 23], [6, 19], [6, 12]];
+      S.forEach(([x, y], j) => {
+        if (locked[j]) bigLock(g, x, y, pass[j]);
+        else if (j === 1 || j === 4) bigWant(g, x, y, pass[j]);
+        else bigOpen(g, x, y);
+      });
+      crossH(g, 27, 13, 'PRIORITY', 1, 0);   // through the R
+      crossH(g, 7, 20, 'BALLOT', 2, 3);      // through the L: you've typed B, A, L
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>v2\'s vault, bigger:</b> six slots round the wheel, each a 3×3 bench slot. The password reads clockwise from the top: ORACLE.',
+      'A cross word runs across through a slot\'s middle row. A slot on the right takes words that cross early; one on the left, words that cross late.',
+      'Its letter waits big and gold in the slot. Finish the word and the gold goes to a chip, the bench\'s blink-on.',
+    ],
+    note: 'Six is as many 3×3 slots as the ring holds. The wheel could turn a notch each time a letter locks, and spin back when a wrong key unlocks one.',
+  },
+  {
+    name: 'THE BOLTS', tag: 'an 8-letter password in the door\'s bolts; words start at the left bolts and end at the right',
+    known: 8, kb: { typed: 'VE', hint: 'N' },
+    draw(g) {
+      const pass = 'COVENANT', locked = [1, 1, 0, 0, 1, 0, 0, 0];
+      machine(g, pass, locked, 1);
+      txt(g, 5, 7, '╔' + '═'.repeat(24) + '╗', 'm'); txt(g, 5, 27, '╚' + '═'.repeat(24) + '╝', 'm');
+      for (let y = 8; y <= 26; y++) { txt(g, 5, y, '║', 'm'); txt(g, 30, y, '║', 'm'); }
+      txt(g, 8, 10, '┌' + '─'.repeat(18) + '┐', 'd'); txt(g, 8, 24, '└' + '─'.repeat(18) + '┘', 'd');
+      for (let y = 11; y <= 23; y++) { txt(g, 8, y, '│', 'd'); txt(g, 27, y, '│', 'd'); }
+      for (const [x, y] of [[7, 8], [28, 8], [7, 26], [28, 26]]) txt(g, x, y, '◦', 'm');
+      txt(g, 15, 15, '╲ ┃ ╱', 'm'); txt(g, 14, 16, '━━━◉━━━', 'r'); txt(g, 15, 17, '╱ ┃ ╲', 'm');
+      const ys = [8, 13, 18, 23];
+      ys.forEach((y, j) => {
+        [[1, j], [32, j + 4]].forEach(([x, p]) => {
+          const bar = locked[p] ? 'a' : 'd';
+          txt(g, x === 1 ? 4 : 31, y + 1, '═', bar);
+          if (locked[p]) bigLock(g, x, y, pass[p]);
+          else if (p === 2 || p === 7) bigWant(g, x, y, pass[p]);
+          else bigOpen(g, x, y);
+        });
+      });
+      crossH(g, 2, 19, 'VENDOR', 0, 2);      // starts at the V (left bolt 3)
+      crossH(g, 33, 24, 'BUDGET', 5, 0);     // ends at the T (right bolt 4)
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>The door, square on,</b> with four bolts down each side, 3×3 slots. Eight letters: COVENANT, down the left and then down the right.',
+      'A bolt locks when its letter goes in, and its bar slides into the door (the cyan ═).',
+      'Words cross the door\'s face: <b>a left bolt\'s word starts with its letter</b> (VENDOR from the V), <b>a right bolt\'s ends with it</b> (BUDGE<b>T</b>). So every word comes in from a screen edge.',
+    ],
+    note: 'Starting and ending letters are a nice rule to learn: you can tell which bolt a word is for before you type it. The door\'s middle is left for the leader\'s taunts, or the wheel.',
+  },
+  {
+    name: 'THE DIAL', tag: 'a combination dial up top; words fall from it into five tumblers below',
+    known: 6, kb: { typed: 'L', hint: 'E' },
+    draw(g) {
+      const pass = 'MERCY', locked = [1, 0, 0, 1, 0];
+      machine(g, pass, locked);
+      ring(g, 17, 13.5, 8.5, 4, 12, '·', 'd');
+      const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      [...AZ].forEach((c, i) => {
+        const a = i * 360 / 26, x = Math.round(17 + 12 * Math.sin(a * Math.PI / 180)), y = Math.round(13.5 - 6 * Math.cos(a * Math.PI / 180));
+        txt(g, x, y, c, c === 'E' ? '$' : 'd');
+      });
+      txt(g, 15, 12, '╭───╮', 'm'); txt(g, 15, 13, '│ ◉ │', 'm'); txt(g, 15, 14, '╰───╯', 'm');
+      txt(g, 20, 12, '╱', '$'); txt(g, 22, 11, '╱', '$'); txt(g, 24, 10, '╱', '$');   // the needle, on the E
+      txt(g, 17, 6, '▼', '$');
+      txt(g, 1, 21, '─'.repeat(34), 'd'); txt(g, 1, 26, '─'.repeat(34), 'd');
+      [2, 9, 16, 23, 30].forEach((x, j) => {
+        if (locked[j]) bigLock(g, x, 22, pass[j]);
+        else if (j === 1 || j === 4) bigWant(g, x, 22, pass[j]);
+        else bigOpen(g, x, 22);
+      });
+      crossV(g, 10, 23, 'LEDGER', 1, 1);      // L typed; the E falls into tumbler 2
+      crossV(g, 31, 23, 'TRINITY', 6, 0);     // ends on the Y
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>A combination dial</b> on top, the alphabet round it, five tumblers in a row below (3×3 slots). MERCY.',
+      'Cross words <b>fall</b> from the dial, down through a tumbler; its letter drops in. The needle swings to the key you need next (the gold E), a training hint that\'s part of the picture.',
+      'A wrong key spins the dial back and a tumbler drops its letter.',
+    ],
+    note: 'The dial could also be the whole hint for the training (no gold ring on the keyboard). Words falling means they read down, which is harder: maybe the dial for the third password only.',
+  },
+  { head: 'THE WORKBENCH\'S LETTERS' },
+  {
+    name: 'THE BUILD LINE', tag: 'the bench\'s prompt: $ unlock and five 3×3 slots; words drop through them',
+    known: 7, kb: { typed: 'OVE', hint: 'R' },
+    draw(g) {
+      const pass = 'TITHE', locked = [1, 0, 0, 1, 0];
+      machine(g, pass, locked);
+      txt(g, 1, 7, '> PRIEST', 'm'); txt(g, 14, 7, 'too slow', 'd');
+      txt(g, 1, 8, '> TRUST', 'm'); txt(g, 14, 8, 'T locked', 'a');
+      txt(g, 1, 9, '> CHAPEL', 'm'); txt(g, 14, 9, 'H locked', 'a');
+      txt(g, 1, 10, '> ALTXR', 'r'); txt(g, 14, 10, 'wrong key, lost an I', 'r');
+      txt(g, 1, 12, '$', 'a'); txt(g, 3, 12, 'unlock', 'a');
+      txt(g, 4, 14, '+' + '-'.repeat(26) + '+', 'd'); txt(g, 4, 18, '+' + '-'.repeat(26) + '+', 'd');
+      for (let r = 15; r <= 17; r++) { txt(g, 4, r, '|', 'd'); txt(g, 31, r, '|', 'd'); }
+      [6, 11, 16, 21, 26].forEach((x, j) => {
+        if (locked[j]) bigLock(g, x, 15, pass[j]);
+        else if (j === 1 || j === 4) bigWant(g, x, 15, pass[j]);
+        else bigOpen(g, x, 15, 3, true);
+      });
+      crossV(g, 12, 16, 'SPIRIT', 2, 0, 2);     // the I, coming down
+      crossV(g, 27, 16, 'OVERHEAD', 2, 3, 2);   // the E: O, V, E typed
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>The bench\'s own screen:</b> a <b>$ unlock</b> prompt and a frame round five 3×3 slots, the bench\'s dim plates and its cursor. TITHE.',
+      'Cross words drop down through a slot, the letter it locks big and gold inside. You\'re on OVERHEAD (O, V, E typed: its E is about to lock).',
+      'Above, a log of your words like a terminal: what locked, what went by, and the key you missed.',
+    ],
+    note: 'Ties the fight to a screen the player already knows. It\'s the same typing too: on the bench you spell a code into the slots.',
+  },
+  {
+    name: 'THE STACK', tag: 'the password down the middle in 3×3 chips; words across',
+    known: 5, kb: { typed: 'C', hint: 'P' },
+    draw(g) {
+      const pass = 'PSALM', locked = [1, 1, 0, 0, 1];
+      machine(g, pass, locked);
+      for (let y = 6; y <= 27; y++) { txt(g, 15, y, '│', 'd'); txt(g, 19, y, '│', 'd'); }
+      txt(g, 15, 6, '┌───┐', 'd'); txt(g, 15, 27, '└───┘', 'd');
+      [7, 11, 15, 19, 23].forEach((y, j) => {
+        if (locked[j]) bigLock(g, 16, y, pass[j]);
+        else if (j === 2 || j === 3) bigWant(g, 16, y, pass[j]);
+        else bigOpen(g, 16, y);
+        txt(g, 13, y + 1, String(j + 1), 'd');
+      });
+      crossH(g, 17, 16, 'CAPITAL', 1, 1, 2);   // C typed, its A
+      crossH(g, 17, 20, 'LEDGER', 0, 0, 2);    // starts on the L
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>Your v1 tumblers with the bench\'s letters:</b> PSALM down the middle, a chip a letter, in a shaft.',
+      'Words come across through a slot\'s middle row, in small chips the color of their keys. Two up at once.',
+      'The simplest: easy to read and good for the first password, the training one.',
+    ],
+    note: 'Five 3×3 letters fill the column exactly. A longer password would go to 2×2 chips (the next take).',
+  },
+  {
+    name: 'ALL BIG', tag: 'the cross word in 2×2 chips too: one word at a time, everything big',
+    known: 3, kb: { typed: 'SA', hint: 'L' },
+    draw(g) {
+      const pass = 'GRACE', locked = [1, 1, 0, 0, 0];
+      machine(g, pass, locked, 0, '(ò_ó)');
+      for (let y = 7; y <= 26; y++) txt(g, 16, y, '┊', 'd'), txt(g, 19, y, '┊', 'd');
+      [7, 11, 15, 19, 23].forEach((y, j) => {
+        if (locked[j]) bigLock(g, 17, y, pass[j], 2);
+        else if (j === 2) bigWant(g, 17, y, pass[j], 2);
+        else bigOpen(g, 17, y, 2);
+      });
+      crossBig(g, 17, 15, 'SALVATION', 4, 2);   // S, A typed; its 5th letter, A, is the password's
+      txt(g, 9, 27, 'type SALVATION', 'm'); txt(g, 14, 27, 'SALVATION', 'b');
+      g0dLine(g, this.known);
+    },
+    how: [
+      '<b>Everything in the bench\'s chips:</b> the password down the middle in 2×2, and the cross word in 2×2 chips too, across, through its slot. GRACE.',
+      'One word at a time, so it reads as the training: one long word, big, every letter a key\'s color. Typed letters go cyan, one by one.',
+      'A 2×2 slot has no middle row, so a word sits on the slot itself: its letter is the one in the slot.',
+    ],
+    note: 'The plainest and the most like the bench. Nine letters fill the width (a chip every 3 cells); one word up at a time keeps it calm. Later passwords could put two words up, or go to the v2 small chips.',
+  },
+];
+// DATA END
+
+// ---------- the page ----------
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 8;
+const TIERCLS = { 1: 'c1', 2: 'c2', 3: 'c3', 4: 'c4' };
+// the keyboard: kbGeom's key size (engine/keyboard.js), three rows of letters; the last typed key lit, the next ringed
+function kbdEl({ typed = '', hint = '' } = {}) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CHH, top0 = kh0 - (3 * kh + 3 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const key = (x, y, w, label, c) => {
+    const k = document.createElement('div'); k.className = 'k ' + c + (typed.slice(-1) === label ? ' you' : '') + (hint === label ? ' hint' : ''); k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    el.appendChild(k);
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    [...r].forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, TIERCLS[TIER[ch]]));
+  });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  [...'ZXCVBNM'].forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, TIERCLS[TIER[ch]]));
+  return el;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// every character gets a box one game cell wide
+const cell = c => '<i>' + esc(c) + '</i>';
+function gridHtml(g) {
+  return g.ch.map((row, y) => {
+    let out = '', run = '', k = null;
+    const flush = () => { if (run) { const h = [...run].map(cell).join(''); out += k ? '<span class="k-' + k + '">' + h + '</span>' : h; } run = ''; };
+    row.forEach((c, x) => { const kk = g.k[y][x] || ''; if (kk !== k) { flush(); k = kk; } run += c; });
+    flush();
+    return out;
+  }).join('\n');
+}
+// a big letter: the bench's chip over n x n cells, the letter at 2.7 x the font for 3x3 (1.8 for 2x2: drawPiece)
+function bigEl(b) {
+  const el = document.createElement('div'); el.className = 'big';
+  Object.assign(el.style, { left: (b.x * CW) + 'px', top: (b.y * CHH) + 'px', width: (b.n * CW) + 'px', height: (b.n * CHH) + 'px', background: b.bg, color: b.fg || '', fontSize: (FS * 2.7 * b.n / 3) + 'px' });
+  el.textContent = b.ch;
+  if (b.cur) { const u = document.createElement('u'); u.textContent = '___'; el.appendChild(u); }
+  return el;
+}
+const root = document.getElementById('mocks');
+let n = 0;
+MOCKS.forEach(m => {
+  if (m.head) { const h = document.createElement('h2'); h.textContent = m.head; root.appendChild(h); return; }
+  const g = blank(); m.draw(g);
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3>' + (++n) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const screen = document.createElement('div'); screen.className = 'screen';
+  const field = document.createElement('div'); field.className = 'field';
+  const pre = document.createElement('pre'); pre.className = 'phone'; pre.innerHTML = gridHtml(g);
+  field.appendChild(pre); g.big.forEach(b => field.appendChild(bigEl(b)));
+  screen.append(field, kbdEl(m.kb));
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+  row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+});
+})();
+</script>
+</body>
+</html>

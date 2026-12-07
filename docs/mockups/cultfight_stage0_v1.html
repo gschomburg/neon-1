@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 0 (THE PASSWORD) Mockups, v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 0, THE PASSWORD (Greg, 2026-12-06): a crossword lock, and the fight's training
+   in typing. Three live takes. Each is the game's whole screen (36 x 38 cells, docs/LAYOUT.md): row 0 the NeoN+1 line,
+   rows 1-5 the machine (stage 1 v4's, cultfight_stage1_v4.html, with a lock in the middle), rows 6-28 the field, row
+   29 G0D.exe's line, the keyboard the bottom 8 rows (kbGeom's key size, 3 rows of keys). */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 92ch; }
+li { max-width: 92ch; }
+code { color: var(--bright); }
+.screen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); cursor: text; }
+.screen.active { border-color: var(--accent); }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: calc(var(--fs) * 0.6 * 36); }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to: the web font has no box lines */
+/* (a flex box centers a glyph that's wider than its cell; a plain box would let it spill out to the right) */
+.phone i { display: inline-flex; justify-content: center; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; overflow: visible; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* cells */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); font-weight: 700; }
+/* a cross word: N to type, Nf typed, O the letter it locks (gold), Of that one typed */
+.k-N { color: var(--bright); background: rgba(230, 244, 239, 0.12); font-weight: 700; }
+.k-Nf { color: var(--bg); background: var(--accent); font-weight: 700; }
+.k-O { color: var(--bg); background: var(--money); font-weight: 800; }
+.k-Of { color: var(--bg); background: var(--accent); font-weight: 800; box-shadow: inset 0 -3px 0 var(--money); }
+/* the padlock's keyhole: dark, cut into its body (red shut, cyan open) */
+/* (painted on the cells, a pixel taller, not on the run of text: a run's background is only the font's height, so rows
+   of it leave a seam between them) */
+.k-Rk, .k-Lk { color: var(--bg); }
+.k-Rk i, .k-Lk i { height: calc(var(--fs) * 1.22 + 1px); }
+.k-Rk i { background: var(--danger); } .k-Lk i { background: var(--accent); }
+/* the lock's column: L a locked letter, fl just locked, X just lost */
+.k-L { color: var(--bg); background: var(--accent); font-weight: 800; }
+.k-fl { color: var(--bg); background: var(--bright); font-weight: 800; }
+.k-X { color: var(--bg); background: var(--danger); font-weight: 800; }
+/* the keyboard: engine/keyboard.js kbGeom's key size, engine/bench.js letterChip's colors; 3 rows, no counts */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.bad { background: var(--danger); color: var(--bg); }
+.kbd .k.hint { box-shadow: 0 0 0 2px var(--money) inset; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE PASSWORD <b>stage 0</b> <span style="color:var(--mid);font-size:14px">v1, live</span></h1>
+    <p>The fight's first stage, and its training in typing (Greg, 2026-12-06). Live: <b>click a screen and type</b> (or tap its keys).</p>
+    <ul>
+      <li><b>The lock:</b> a 5-letter password stands down the middle, all blanks.</li>
+      <li><b>Cross words</b> appear across it, crossword style, one letter landing on a blank (gold). Type the cross word and that letter locks into the password.</li>
+      <li><b>Too slow</b>, and the cross word goes, no penalty; another comes somewhere else. <b>A wrong key</b> unlocks one of your letters.</li>
+      <li><b>Three passwords</b> open the lock. The cross words get longer each time in take 1; they're random lengths in take 3.</li>
+    </ul>
+    <p>Some ideas I added:</p>
+    <ul>
+      <li><b>G0D.exe watches you type.</b> Every cross word you finish, it learns, and it remembers them in stage 1: training here pays off there. Take 2 leans into this, with stage 1's 3-letter tags as the cross words.</li>
+      <li><b>The machine</b> is stage 1's, with a lock in the middle instead of the shredder, and the three passwords in the right cab. The leader is the one locking you out: he frowns when a letter locks and grins when you lose one.</li>
+      <li><b>A hint for the training:</b> the next key to press is ringed in gold on the keyboard. It could be on for the first password only.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// DATA START
+// ---------- the grid ----------
+const W = 36, H = 30;   // rows 0-29; the keyboard is rows 30-37
+const MID = 17;         // the lock's column
+const blank = () => ({ ch: Array.from({ length: H }, () => Array(W).fill(' ')), k: Array.from({ length: H }, () => Array(W).fill('')) });
+function txt(g, x, y, s, k = '', solid = false) {
+  let i = 0;
+  for (const c of s) {
+    const xx = x + i++;
+    if (y < 0 || y >= H || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+    g.ch[y][xx] = c; g.k[y][xx] = k;
+  }
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- words ----------
+// the passwords: the cult's words, corporate and holy
+const PASSWORDS = ['ALTAR', 'TITHE', 'RELIC', 'CREED', 'PSALM', 'VIGIL', 'SAINT', 'ORDER', 'MERGE', 'SCALE', 'AUDIT', 'PIVOT', 'QUOTA', 'ASSET', 'YIELD'];
+// stage 1's tags (made-up corp abbreviations), and other short words; by length
+const TAGS = ['OMN', 'MDX', 'BRG', 'KRN', 'LDG', 'GLC', 'CHR', 'FSL', 'APY', 'ECH', 'DWY', 'HYD', 'BYT', 'LXN', 'GRV', 'CPR', 'VLT', 'QRX', 'ZNT', 'PSK', 'TMB', 'WRD', 'JNX', 'SLV', 'AXL', 'DRM', 'TIL', 'EVO', 'UMB', 'IRA'];
+const CROSS = {
+  3: ['API', 'ROI', 'KPI', 'CEO', 'CFO', 'SEO', 'SQL', 'RAM', 'CPU', 'BUS', 'LAN', 'VPN', 'ZIP', 'ACK', 'SYN', 'NOP', 'HEX', 'BIT', 'LOG', 'DEV', 'OPS', 'ERP', 'CRM', 'HUB', 'TAX', 'YES', 'GUI', 'DOS', 'MIC', 'WEB', 'AVE', 'AMP', 'ICE', 'RIG', 'TEL', 'QUO', 'FAQ', 'PDF', 'VIP', 'IPO'],
+  4: ['SYNC', 'PING', 'NODE', 'DATA', 'LOOP', 'PUSH', 'GRID', 'LEAD', 'DEAL', 'SALE', 'PLAN', 'GOAL', 'TEAM', 'HYPE', 'BETA', 'DEMO', 'SPAM', 'HACK', 'BOOT', 'CODE', 'WIRE', 'TASK', 'QUIZ', 'ZONE', 'MEMO', 'FLOW', 'VOTE', 'JOBS', 'KICK', 'LIVE', 'EXIT', 'IDEA', 'YARD', 'UNIT'],
+  5: ['ASSET', 'AUDIT', 'PIVOT', 'SCALE', 'MERGE', 'QUOTA', 'PROXY', 'TOKEN', 'CLOUD', 'BLOCK', 'CACHE', 'QUERY', 'STACK', 'LOGIN', 'PATCH', 'BRAND', 'VALUE', 'SHARE', 'OFFER', 'GRANT', 'JOINT', 'EQUIP', 'TRUST', 'VAULT', 'ZEBRA', 'KIOSK', 'NEXUS'],
+};
+// a cross word of length n with letter ch in it (and where); prefer the list, else make one up around it
+function crossFor(ch, n, pool) {
+  const list = (pool || CROSS[n] || []).filter(w => w.length === n && w.includes(ch));
+  if (list.length) { const w = pick(list), at = [...w].map((c, i) => c === ch ? i : -1).filter(i => i >= 0); return { word: w, k: pick(at) }; }
+  const C = 'BCDFGHJKLMNPRSTVWXZ', k = Math.floor(Math.random() * n);
+  let w = ''; for (let i = 0; i < n; i++) w += i === k ? ch : pick([...C]);
+  return { word: w, k };
+}
+
+// ---------- the takes ----------
+const MOCKS = [
+  {
+    name: 'THE TUMBLERS', tag: 'one cross word at a time, spaced like tiles; longer every password',
+    rows: [10, 13, 16, 19, 22], sp: 2, max: 1,
+    len: S => 3 + S.word,               // 3, then 4, then 5
+    how: [
+      '<b>Your idea, straight:</b> the password\'s five tumblers stand down the middle, spinning. A cross word appears across one of them, its gold letter sitting on the tumbler.',
+      'Type the cross word: the gold letter locks its tumbler (it stops, lit). A bar under the word runs out if you wait; then it goes and another comes, no penalty.',
+      'A wrong key unlocks the last tumbler you locked. Three passwords; the cross words are 3 letters for the first, 4 for the second, 5 for the third.',
+      'The letters are spaced like tiles (A [L] T), so the tumbler shows between its neighbors.',
+    ],
+    note: 'One at a time is the gentlest: the right first stage, and the right training. The bar could start long and get shorter each password, instead of the words getting longer.',
+  },
+  {
+    name: 'THE TAGS', tag: 'up to three at once, stage 1\'s tags; G0D.exe learns them',
+    rows: [9, 13, 17, 21, 25], sp: 1, max: 3, tags: true,
+    len: () => 3,
+    how: [
+      '<b>Training for stage 1:</b> the cross words are stage 1\'s 3-letter tags, written tight like stage 1 writes them, and up to three are up at once, each with its own bar.',
+      'Typing picks the one that matches, as in stage 1 (two up at once never start with the same letter).',
+      '<b>G0D.exe learns every tag you finish</b> (the bottom line counts them). In stage 1 it traps those tags for you: the more you lock here, the easier stage 1 is.',
+      'A wrong key unlocks one of your letters, the same as take 1.',
+    ],
+    note: 'Ties the two stages together: stage 0 teaches you the tags and teaches G0D.exe too. The tags you meet here could be the very ones stage 1 sends.',
+  },
+  {
+    name: 'THE SLIDE', tag: 'cross words slide past the lock; random lengths',
+    rows: [10, 13, 16, 19, 22], sp: 1, max: 2, slide: true,
+    len: () => 3 + Math.floor(Math.random() * 3),   // 3 to 5
+    how: [
+      '<b>They move:</b> each cross word slides in from one side along its row, passes over the lock and goes off the other side. Type it before it\'s gone and it snaps into place, its gold letter on the tumbler.',
+      'No bar: the edge of the screen is the clock. Lengths are random, 3 to 5.',
+      'Two at once, from either side. Words moving is stage 1\'s other skill: reading tags as they walk.',
+    ],
+    note: 'The busiest. The snap (a word sliding back to line up) is a nice moment. Slower slides for the first password would make it a training.',
+  },
+];
+
+// ---------- the sim (one per take) ----------
+const FACES = { idle: ['(°_°)', '/|_|\\'], blink: ['(-_-)', '/|_|\\'], glee: ['(^_^)', '\\|_|/'], mad: ['(ò_ó)', '/|_|\\'], beat: ['(x_x)', '/|_|\\'] };
+function makeSim(mock) {
+  const S = { mock, word: 0, pass: '', locked: [], order: [], crosses: [], buf: '', next: 700, time: 0, keys: {}, flash: {}, lost: {},
+    face: 'idle', faceT: 0, msg: '', msgT: 0, pause: 0, pauseLines: [], after: null, known: new Set(), ids: 0, spin: [] };
+  const newPass = () => { S.pass = pick(PASSWORDS); S.locked = [false, false, false, false, false]; S.order = []; S.crosses = []; S.buf = ''; };
+  newPass();
+  const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
+  const setFace = (f, ms = 800) => { S.face = f; S.faceT = ms; };
+  const sp = mock.sp;
+  const xOf = c => mock.slide ? Math.round(c.px) : MID - c.k * sp;   // where a cross word's first letter is
+  function spawn() {
+    const free = [0, 1, 2, 3, 4].filter(j => !S.locked[j] && !S.crosses.some(c => c.row === j));
+    if (!free.length) return;
+    const j = pick(free), n = mock.len(S);
+    let cw = null;
+    for (let tries = 0; tries < 12; tries++) {   // no two up at once start alike (typing picks by the start)
+      const c = crossFor(S.pass[j], n, mock.tags ? TAGS : null);
+      if (!S.crosses.some(o => o.word[0] === c.word[0])) { cw = c; break; }
+    }
+    if (!cw) return;
+    const c = { id: S.ids++, row: j, word: cw.word, k: cw.k, life: 2600 + 650 * n, t: 0 };
+    if (mock.slide) { c.dir = Math.random() < 0.5 ? 1 : -1; c.px = c.dir > 0 ? -n : W; c.speed = 3.2 + S.word * 0.6; }
+    S.crosses.push(c);
+  }
+  function lockRow(c) {
+    S.locked[c.row] = true; S.order.push(c.row); S.flash[c.row] = 450;
+    S.known.add(c.word);
+    if (mock.tags) say('G0D.exe learned ' + c.word);
+    setFace('mad');
+    if (mock.slide) { c.snap = 300; c.px = MID - c.k; }
+    if (S.locked.every(Boolean)) {
+      S.crosses = []; S.buf = '';
+      S.word++;
+      if (S.word >= 3) { S.pauseLines = ['ACCESS GRANTED.', 'the lock opens: on to stage 1.']; setFace('beat', 4000); S.pause = 3600; S.after = () => { S.word = 0; newPass(); }; }
+      else { S.pauseLines = ['password ' + S.word + ' of 3: ' + S.pass + '.', 'next one: ' + (mock.tags ? 'more tags.' : mock.slide ? 'faster.' : 'longer words.')]; S.pause = 2200; S.after = newPass; }
+    }
+  }
+  function wrong(ch) {
+    S.keys[ch] = { who: 'bad', t: 260 };
+    S.buf = '';
+    const j = S.order.pop();
+    if (j != null) { S.locked[j] = false; S.lost[j] = 600; say('wrong key: the ' + S.pass[j] + ' came loose'); }
+    else say('wrong key');
+    setFace('glee');
+  }
+  S.type = ch => {
+    if (S.pause > 0) return;
+    const cand = S.buf + ch, live = S.crosses.filter(c => !c.done);
+    const hit = live.filter(c => c.word.startsWith(cand));
+    if (!hit.length) { wrong(ch); return; }
+    S.keys[ch] = { who: 'you', t: 160 };
+    S.buf = cand;
+    const done = hit.find(c => c.word === cand);
+    if (done) { done.done = true; S.buf = ''; lockRow(done); S.crosses = S.crosses.filter(c => c !== done || c.snap); }
+  };
+  S.back = () => { S.buf = S.buf.slice(0, -1); };
+  // the key you'd press next (the training's hint): the next letter of what you're typing, else the oldest word's first
+  S.hint = () => {
+    const live = S.crosses.filter(c => !c.done);
+    if (!live.length || S.pause > 0) return null;
+    const c = live.find(o => S.buf && o.word.startsWith(S.buf)) || live[0];
+    return c.word[S.buf.length] || null;
+  };
+  S.update = dt => {
+    S.time += dt;
+    for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+    for (const o of [S.flash, S.lost]) for (const j in o) if ((o[j] -= dt) <= 0) delete o[j];
+    if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
+    if (S.faceT > 0 && (S.faceT -= dt) <= 0) S.face = 'idle';
+    if (S.time % 100 < dt) S.spin = [0, 1, 2, 3, 4].map(() => pick([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']));
+    if (S.pause > 0) { if ((S.pause -= dt) <= 0) { if (S.after) S.after(); S.after = null; S.next = 600; } return; }
+    for (const c of S.crosses) {
+      if (c.snap != null) { if ((c.snap -= dt) <= 0) c.gone = true; continue; }
+      c.t += dt;
+      if (mock.slide) { c.px += c.dir * c.speed * dt / 1000; if ((c.dir > 0 && c.px > W) || (c.dir < 0 && c.px < -c.word.length)) c.gone = true; }
+      else if (c.t >= c.life) c.gone = true;
+      if (c.gone && S.buf && c.word.startsWith(S.buf) && !S.crosses.some(o => o !== c && !o.gone && o.word.startsWith(S.buf))) S.buf = '';
+    }
+    S.crosses = S.crosses.filter(c => !c.gone);
+    if (S.crosses.filter(c => c.snap == null).length < mock.max && (S.next -= dt) <= 0) { spawn(); S.next = rnd(700, 1500); }
+  };
+  S.draw = () => {
+    const g = blank(), f = Math.floor(S.time / 120), R = mock.rows;
+    txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 24, 0, 'THE PASSWORD', 'b');
+    // ---------- the machine: the leader's cab, the lock, the passwords' cab (stage 1 v4's, no mouth) ----------
+    const open = S.pause > 0 && S.word === 0 && S.pauseLines[0].startsWith('ACCESS');
+    txt(g, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', 'm');
+    for (const y of [2, 3, 4]) { txt(g, 0, y, '║', 'm'); txt(g, 13, y, '║', 'm'); txt(g, 21, y, '║', 'm'); txt(g, 34, y, '║', 'm'); }
+    txt(g, 0, 5, '╚' + '═'.repeat(12) + '╩' + '═'.repeat(7) + '╩' + '═'.repeat(12) + '╝', 'm');
+    const fk = S.face === 'idle' && S.time % 3400 < 160 ? 'blink' : S.face, [face, arms] = FACES[fk];
+    txt(g, 2, 1, '/^\\', '$');
+    Array.from(face).forEach((c, i) => txt(g, 1 + i, 2, c, i === 1 || i === 3 ? 'r' : 'b'));
+    txt(g, 1, 3, arms, 'b'); txt(g, 1, 4, '_/ \\_', 'b');
+    txt(g, 7, 2, 'pass', 'm'); txt(g, 7, 3, 'word', 'm'); txt(g, 8, 4, Math.min(3, S.word + 1) + '/3', 'b');
+    // the lock (red), open and lit when the third password is in
+    const lk = open ? 'a' : 'r';
+    // a wide shackle on a solid body, a keyhole cut in it; open, the shackle's left leg lifts out of the body
+    txt(g, 15, 2, open ? '╭───╮' : '╭───╮', lk);
+    if (open) txt(g, 15, 2, '╵', lk);
+    // the body is cells painted solid (a █ from the fallback font leaves stripes)
+    txt(g, 15, 3, '     ', open ? 'Lk' : 'Rk', true);
+    txt(g, 15, 4, '  ●  ', open ? 'Lk' : 'Rk', true);
+    // the three passwords: done, this one (its locked letters), to come
+    for (let i = 0; i < 3; i++) {
+      const y = 2 + i; txt(g, 23, y, String(i + 1), 'm');
+      if (i < S.word) txt(g, 25, y, '?????', 'b');
+      else if (i === S.word) Array.from(S.pass).forEach((c, j) => txt(g, 25 + j, y, S.locked[j] ? c : '·', S.locked[j] ? 'a' : 'm'));
+      else txt(g, 25, y, '·····', 'd');
+      if (i < S.word) txt(g, 31, y, '✓', 'a');
+    }
+    // ---------- the field: the lock's column, its tumblers, and the cross words ----------
+    for (let y = R[0] - 1; y <= R[4] + 1; y++) txt(g, MID, y, '┊', 'd');
+    txt(g, MID - 1, R[0] - 2, '╷ ╷', 'd'); txt(g, MID - 1, R[4] + 2, '╵ ╵', 'd');
+    R.forEach((y, j) => {
+      // a cross word over the tumbler hides its brackets (tight words would run into them)
+      const has = S.crosses.some(c => c.row === j && c.snap == null && xOf(c) <= MID + 1 && xOf(c) + (c.word.length - 1) * sp >= MID - 1);
+      if (sp === 2 || !has) { txt(g, MID - 1, y, '[', 'm'); txt(g, MID + 1, y, ']', 'm'); }
+      if (S.lost[j]) txt(g, MID, y, S.pass[j], 'X');
+      else if (S.locked[j]) txt(g, MID, y, S.pass[j], S.flash[j] ? 'fl' : 'L');
+      else txt(g, MID, y, S.spin[j] || '?', 'd');
+    });
+    for (const c of S.crosses) {
+      const y = R[c.row], x0 = xOf(c), typed = !c.done && S.buf && c.word.startsWith(S.buf) ? S.buf.length : c.done ? c.word.length : 0;
+      if (c.snap != null) { Array.from(c.word).forEach((ch, i) => i !== c.k && txt(g, x0 + i * sp, y, ch, 'a')); continue; }
+      Array.from(c.word).forEach((ch, i) => txt(g, x0 + i * sp, y, ch, i === c.k ? (i < typed ? 'Of' : 'O') : i < typed ? 'Nf' : 'N'));
+      if (!mock.slide) {   // its time: a bar under it that runs out
+        const w = (c.word.length - 1) * sp + 1, n = Math.ceil(w * (1 - c.t / c.life));
+        txt(g, x0, y + 1, '▔'.repeat(Math.max(0, n)), c.t / c.life > 0.7 ? 'r' : 'm');
+      }
+    }
+    if (S.pause > 0) {
+      const w = 32, y0 = 14;
+      txt(g, 2, y0, '╔' + '═'.repeat(w - 2) + '╗', 'a', true);
+      S.pauseLines.forEach((l, i) => { txt(g, 2, y0 + 1 + i, '║' + l.padStart((w - 2 + l.length) >> 1).padEnd(w - 2) + '║', 'b', true); txt(g, 2, y0 + 1 + i, '║', 'a'); txt(g, 2 + w - 1, y0 + 1 + i, '║', 'a'); });
+      txt(g, 2, y0 + 1 + S.pauseLines.length, '╚' + '═'.repeat(w - 2) + '╝', 'a', true);
+    }
+    // row 29: G0D.exe, watching you type
+    txt(g, 0, 29, 'G0D.exe', 'r');
+    txt(g, 8, 29, S.msg || 'watching you type', S.msg ? 'b' : 'm');
+    if (!S.msg) { const kn = 'knows ' + S.known.size; txt(g, 36 - kn.length, 29, kn, 'm'); }
+    return g;
+  };
+  return S;
+}
+// DATA END
+
+// ---------- the page ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 8;
+// the keyboard: kbGeom's key size (engine/keyboard.js), three rows of letters; keys are tappable
+function kbdEl(onKey) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CHH, top0 = kh0 - (3 * kh + 3 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const keys = {};
+  const key = (x, y, w, label, cls) => {
+    const k = document.createElement('div'); k.className = 'k ' + cls; k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    k.addEventListener('pointerdown', e => { e.preventDefault(); onKey(label); });
+    el.appendChild(k); keys[label] = k;
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  return { el, keys };
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function gridHtml(g) {
+  return g.ch.map((row, y) => {
+    let out = '', run = '', k = null;
+    // every character gets a box one game cell wide, so a fallback font can't stretch or squeeze a row
+    const cells = t => Array.from(t).map(c => '<i>' + esc(c) + '</i>').join('');
+    const flush = () => { if (run) out += k ? '<span class="k-' + k + '">' + cells(run) + '</span>' : cells(run); run = ''; };
+    row.forEach((c, x) => { const kk = g.k[y][x] || ''; if (kk !== k) { flush(); k = kk; } run += c; });
+    flush();
+    return out;
+  }).join('\n');
+}
+const root = document.getElementById('mocks');
+const live = [];
+let active = null;
+const setActive = v => { active = v; live.forEach(o => o.screen.classList.toggle('active', o === v)); };
+MOCKS.forEach((m, n) => {
+  const S = makeSim(m);
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3>' + (n + 1) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const screen = document.createElement('div'); screen.className = 'screen'; screen.tabIndex = 0;
+  const pre = document.createElement('pre'); pre.className = 'phone';
+  const o = { S, screen, pre };
+  o.kb = kbdEl(label => { setActive(o); if (label === 'DEL') S.back(); else S.type(label); });
+  screen.append(pre, o.kb.el);
+  screen.addEventListener('pointerdown', () => setActive(o));
+  screen.addEventListener('focus', () => setActive(o));
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+  row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+  live.push(o);
+});
+setActive(live[0]);
+document.addEventListener('keydown', e => {
+  if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace') { active.S.back(); e.preventDefault(); return; }
+  if (/^[a-z]$/i.test(e.key)) { active.S.type(e.key.toUpperCase()); e.preventDefault(); }
+});
+// every take runs all the time; only the one you clicked gets your keys
+let lastT = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(200, now - lastT); lastT = now;
+  for (const o of live) {
+    o.S.update(dt);
+    o.pre.innerHTML = gridHtml(o.S.draw());
+    const hint = o.S.hint();
+    for (const [label, el] of Object.entries(o.kb.keys)) {
+      const k = o.S.keys[label];
+      el.classList.toggle('you', !!k && k.who === 'you');
+      el.classList.toggle('bad', !!k && k.who === 'bad');
+      el.classList.toggle('hint', label === hint);
+    }
+  }
+}, 60);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 0 (THE PASSWORD) Mockups, v5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 0, THE PASSWORD, v5 (Greg, 2026-12-07): v4's take 1 (THE ALTAR) again, after
+   Greg's notes: six candles for the three passwords, a bust on the altar, the priest's corpo scripture as his lines. Still frames. Big letters are the bench's (engine/bench.js
+   benchBlock + drawPiece): a chip over 2x2 cells, the letter 1.8 x the font. Cross words are stage 1's tags
+   (cultfight_stage1_v4.html: white on a faint plate, cyan as you type, red when G0D.exe knows them). Each screen is
+   the game's (36 x 38 cells, docs/LAYOUT.md): row 0 the NeoN+1 line, rows 1-5 the top, 6-28 the field, 29 G0D.exe's
+   line, the keyboard the bottom 8 rows. */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p, li { margin: 0 0 8px; max-width: 92ch; }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); }
+.field { position: relative; }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: calc(var(--fs) * 0.6 * 36); }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to (the web font has
+   no box lines); a flex box centers a glyph wider than its cell */
+.phone i { display: inline-flex; justify-content: center; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; overflow: visible; }
+.big { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 800; line-height: 1; overflow: hidden; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* cells */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); font-weight: 700; }
+.k-p { color: var(--rep); font-weight: 700; }
+/* painted cells (a pixel taller, so rows don't seam) */
+.k-P i, .k-Rk i, .k-G i { height: calc(var(--fs) * 1.22 + 1px); margin-bottom: -1px; font-weight: 800; }
+.k-P i { color: #1a0d33; background: var(--rep); }       /* a locked letter, small */
+.k-G i { color: var(--bg); background: var(--money); }   /* lit (a candle, a pane) */
+.k-Rk i { background: var(--danger); color: var(--bg); }
+/* the keyboard: engine/keyboard.js kbGeom's key size, engine/bench.js letterChip's colors; 3 rows, no counts */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.g0d { background: var(--danger); color: var(--bg); }
+.kbd .k.hint { box-shadow: 0 0 0 2px var(--money) inset; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE PASSWORD <b>stage 0</b> <span style="color:var(--mid);font-size:14px">v5, a still frame</span></h1>
+    <p>v4's THE ALTAR, after Greg's notes (2026-12-07):</p>
+    <ul>
+      <li><b>The candles count the passwords:</b> three each side, and a pair goes out (the outer ones first) each time you solve one.</li>
+      <li><b>The altar carries no password:</b> it's on screen already. The room went to a finer altar, and the leader on it is <b>a stone bust</b>, not the man himself. Its eyes glow when it speaks.</li>
+      <li><b>The corpo scripture is what it says:</b> a line under the altar, changing as you play.</li>
+      <li>The rest is v4's: the words and letters, the sliding channel, the texture.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// DATA START
+// ---------- the grid ----------
+const W = 36, H = 30;   // rows 0-29; the keyboard is rows 30-37
+const blank = () => ({ ch: Array.from({ length: H }, () => Array(W).fill(' ')), k: Array.from({ length: H }, () => Array(W).fill('')), big: [] });
+function txt(g, x, y, s, k = '', solid = false) {
+  let i = 0;
+  for (const c of s) {
+    const xx = x + i++;
+    if (y < 0 || y >= H || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+    g.ch[y][xx] = c; g.k[y][xx] = k;
+  }
+}
+const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+
+// ---------- the big chips ----------
+const DIMPLATE = 'rgba(44, 58, 56, 0.45)';
+const LOOK = {
+  lock: ['#1a0d33', '#a27ef5'],                         // a locked letter: quest purple
+  open: ['', DIMPLATE],                                  // an empty slot
+  want: ['#e8c66a', DIMPLATE],                           // the letter the word up now will lock: gold, waiting
+  N: ['#e6f4ef', 'rgba(230, 244, 239, 0.12)'],           // a cross word's letter (stage 1's tag)
+  Nf: ['#06090a', '#3cf0ff'],                            // typed
+  K: ['#ff3b4e', 'rgba(255, 59, 78, 0.16)'],             // a word G0D.exe knows
+  Kf: ['#06090a', '#ff3b4e'],                            // G0D.exe typing it
+};
+const chip = (g, x, y, ch, look, n = 2, inset = 0) => g.big.push({ x, y, n, ch: look === 'open' ? '' : ch, fg: LOOK[look][0], bg: LOOK[look][1], inset });
+
+// ---------- the field: texture, the channel, the password, a cross word ----------
+// The channel slides so the word fits: x as near the middle as the word allows (a chip every 3 cells).
+const channelX = (word, k) => Math.max(3 * k, Math.min(17, 34 - 3 * (word.length - 1 - k)));
+function field(g, o) {
+  const { pass, locked, word, k, typed = 0, g0d = false, at } = o;
+  const n = pass.length, step = n > 7 ? 2 : 3, inset = n > 7 ? 2 : 0;
+  const y0 = 7 + Math.floor((21 - (step * n - (step - 2))) / 2);
+  const cx = channelX(word, k), wy = y0 + at * step;
+  // texture (stage 1's wall), not on the channel or the word's row
+  for (let y = 7; y <= 27; y++) for (let x = 0; x < W; x++) {
+    if ((x >= cx - 1 && x <= cx + 2) || y === wy || y === wy + 1) continue;
+    const h = hash(x, y) % 19;
+    if (h === 0) txt(g, x, y, '░', 'd'); else if (h === 1) txt(g, x, y, '.', 'd'); else if (h === 2) txt(g, x, y, ':', 'd');
+  }
+  for (let y = 7; y <= 27; y++) if (y !== wy && y !== wy + 1) { txt(g, cx - 1, y, '┊', 'd'); txt(g, cx + 2, y, '┊', 'd'); }
+  // the track: where the channel sits, and which way it slid
+  txt(g, 0, 28, '·'.repeat(W), 'd');
+  txt(g, cx, 28, '▲▲', 'm');
+  if (cx < 17) txt(g, cx + 3, 28, '►'.padEnd(17 - cx - 1, '·').replace(/·/g, ' '), 'd'), txt(g, 17, 28, '¦', 'd');
+  if (cx > 17) txt(g, 18, 28, '¦', 'd');
+  [...pass].forEach((ch, j) => {
+    const y = y0 + j * step;
+    if (j === at) return;
+    chip(g, cx, y, ch, locked[j] ? 'lock' : 'open', 2, inset);
+  });
+  chip(g, cx, wy, pass[at], 'want');
+  [...word].forEach((ch, i) => {
+    if (i === k) return;
+    const look = g0d ? (i < typed ? 'Kf' : 'K') : (i < typed ? 'Nf' : 'N');
+    chip(g, cx + 3 * (i - k), wy, ch, look);
+  });
+}
+function g0dLine(g, s, known) {
+  txt(g, 0, 29, 'G0D.exe', 'r'); txt(g, 8, 29, s, 'm');
+  if (known != null) { const kn = 'knows ' + known; txt(g, 36 - kn.length, 29, kn, 'm'); }
+}
+const leader = (g, x, y, face = '(°_°)') => {
+  txt(g, x + 1, y, '/^\\', '$');
+  [...face].forEach((c, i) => txt(g, x + i, y + 1, c, i === 1 || i === 3 ? 'r' : 'b'));
+  txt(g, x, y + 2, '/|_|\\', 'b');
+};
+const title = g => { txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 24, 0, 'THE PASSWORD', 'b'); };
+
+// ---------- the top ----------
+// THE ALTAR: a stone bust of the leader on a carved altar, three candles each side. A pair goes out (the outer
+// first) each time a password is solved. solved: how many passwords are done; say: the bust's line, under the altar.
+function topAltar(g, solved, say) {
+  title(g);
+  // the candles: short outside, tall inside (flames on rows 3, 2, 1), on a candelabrum each side
+  [[1, 3], [3, 2], [5, 1]].forEach(([dx, fy], i) => {
+    const out = i < solved;   // the outer ones go first
+    for (const x of [dx, 34 - dx]) {
+      if (out) { txt(g, x, fy, '˜', 'd'); if (fy > 1) txt(g, x, fy - 1, '·', 'd'); }
+      else { txt(g, x, fy, '♦', '$'); if (fy > 1) txt(g, x, fy - 1, '.', '$'); }
+      for (let y = fy + 1; y <= 4; y++) txt(g, x, y, '║', out ? 'd' : 'b');
+    }
+  });
+  txt(g, 0, 5, '═╧═╧═╧═', 'm'); txt(g, 28, 5, '═╧═╧═╧═', 'm');
+  // the bust: stone, eyes lit while it speaks
+  txt(g, 16, 1, '/^\\', 'm');
+  txt(g, 15, 2, '(', 'm'); txt(g, 16, 2, '•', say ? 'r' : 'm'); txt(g, 17, 2, '_', 'm'); txt(g, 18, 2, '•', say ? 'r' : 'm'); txt(g, 19, 2, ')', 'm');
+  txt(g, 14, 3, '╱─────╲', 'm');
+  // the altar: a top slab, a carved front
+  txt(g, 7, 4, '╔' + '═'.repeat(6) + '╧═════╧' + '═'.repeat(6) + '╗', 'm');
+  txt(g, 7, 5, '║ ◇ ═╪═   ✝   ═╪═ ◇ ║', 'm'); txt(g, 17, 5, '✝', 'r');
+  if (say) txt(g, Math.floor((W - say.length) / 2), 6, say, 'b');
+}
+
+// ---------- the take ----------
+const MOCKS = [
+  {
+    name: 'THE ALTAR', tag: 'candles for the passwords, a bust on a carved altar, its scripture under it',
+    kb: { typed: 'ONBO', hint: 'A' },
+    draw(g) {
+      const pass = 'DEVOUR', locked = [1, 0, 1, 0, 0, 1];
+      topAltar(g, 1, '« THE QUARTER GIVETH AND TAKETH »');
+      field(g, { pass, locked, word: 'ONBOARDING', k: 0, typed: 4, at: 3 });
+      g0dLine(g, 'learning', 6);
+    },
+    how: [
+      '<b>The second password:</b> one pair of candles is out (the outer ones), two pairs still lit. The last pair going out opens the lock.',
+      '<b>The bust</b> sits on the altar, stone grey; its eyes glow red when it speaks. Its line runs under the altar and changes: corpo scripture, and lines for what you do (a letter locks, a wrong key, a word that got away).',
+      'DEVOUR down the channel; ONBOARDING crosses on its first letter, so the channel slid left to fit it. O, N, B, O typed.',
+    ],
+    note: 'More lines for the bust: "BLESSED ARE THE MARGINS", "PER MY LAST PRAYER", "LET US CIRCLE BACK TO THE DIVINE", "THY WILL BE DELIVERABLE". A wrong key: "THE FLOCK STRAYS". The cult\'s real priest could stay for stage 1 (the leader on the machine), so the bust is the idol he serves.',
+  },
+];
+// DATA END
+
+// ---------- the page ----------
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 8;
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+// the keyboard: kbGeom's key size (engine/keyboard.js), three rows of letters; the last typed key lit, the next ringed
+function kbdEl({ typed = '', hint = '', g0d = false } = {}) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CHH, top0 = kh0 - (3 * kh + 3 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const key = (x, y, w, label, c) => {
+    const k = document.createElement('div'); k.className = 'k ' + c + (typed.slice(-1) === label ? (g0d ? ' g0d' : ' you') : '') + (hint === label ? ' hint' : ''); k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    el.appendChild(k);
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    [...r].forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  [...'ZXCVBNM'].forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  return el;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const cell = c => '<i>' + esc(c) + '</i>';   // every character in a box one game cell wide
+function gridHtml(g) {
+  return g.ch.map((row, y) => {
+    let out = '', run = '', k = null;
+    const flush = () => { if (run) { const h = [...run].map(cell).join(''); out += k ? '<span class="k-' + k + '">' + h + '</span>' : h; } run = ''; };
+    row.forEach((c, x) => { const kk = g.k[y][x] || ''; if (kk !== k) { flush(); k = kk; } run += c; });
+    flush();
+    return out;
+  }).join('\n');
+}
+// a big letter: the bench's chip over n x n cells, the letter at 1.8 x the font for 2x2 (drawPiece); inset: px kept
+// clear round it, when chips are packed a row apart
+function bigEl(b) {
+  const el = document.createElement('div'); el.className = 'big';
+  const i = b.inset || 0;
+  Object.assign(el.style, { left: (b.x * CW) + 'px', top: (b.y * CHH + i) + 'px', width: (b.n * CW) + 'px', height: (b.n * CHH - 2 * i) + 'px', background: b.bg, color: b.fg || '', fontSize: (FS * 2.7 * b.n / 3 * (i ? 0.9 : 1)) + 'px' });
+  el.textContent = b.ch;
+  return el;
+}
+const root = document.getElementById('mocks');
+MOCKS.forEach((m, n) => {
+  const g = blank(); m.draw(g);
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3>' + (n + 1) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const screen = document.createElement('div'); screen.className = 'screen';
+  const fld = document.createElement('div'); fld.className = 'field';
+  const pre = document.createElement('pre'); pre.className = 'phone'; pre.innerHTML = gridHtml(g);
+  fld.appendChild(pre); g.big.forEach(b => fld.appendChild(bigEl(b)));
+  screen.append(fld, kbdEl(m.kb));
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+  row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+});
+})();
+</script>
+</body>
+</html>

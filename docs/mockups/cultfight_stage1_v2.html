@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 1 (THE REAPING) Mockups, v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 1, THE REAPING, v2 (Greg, 2026-12-06): three takes on THE NAVE and two on THE
+   LONG STAIRS, after v1 (cultfight_stage1_v1.html). Each is the game's whole screen (36 x 38 cells, docs/LAYOUT.md):
+   row 0 the NeoN+1 line, rows 1-29 the fight, the keyboard the bottom 8 rows (engine/keyboard.js kbGeom's key size,
+   no number row and no SPECIAL row). The plan: docs/QUESTS.md "The G0D.exe quest". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --boy: #4aa8ff;
+  --trap: var(--rep);
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+:root[data-trap="boy"] { --trap: var(--boy); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h2 { font-size: 20px; color: var(--rep); margin: 0; letter-spacing: 2px; border-bottom: 1px solid var(--dim); padding-bottom: 6px; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 92ch; }
+code { color: var(--bright); }
+button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--dim); padding: 3px 10px; cursor: pointer; }
+button.on { color: var(--bg); background: var(--trap); border-color: var(--trap); }
+button:focus-visible, .screen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); cursor: text; }
+.screen.active { border-color: var(--accent); }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; width: 36ch; }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to: the web font has no box lines */
+.phone i { display: inline-block; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; overflow: visible; text-align: center; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.side b { color: var(--bright); }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* cells */
+.k-d { color: var(--dim); } .k-m { color: var(--mid); } .k-b { color: var(--bright); font-weight: 700; }
+.k-a { color: var(--accent); font-weight: 700; } .k-r { color: var(--danger); font-weight: 700; } .k-\$ { color: var(--money); font-weight: 700; }
+/* tags: N new to G0D.exe, K known (its red), Kf G0D.exe typing, Nf you typing, T trapped */
+.k-N { color: var(--bright); background: rgba(230, 244, 239, 0.12); font-weight: 700; }
+.k-K { color: var(--danger); background: rgba(255, 59, 78, 0.16); }
+.k-Kf { color: var(--bg); background: var(--danger); font-weight: 700; }
+.k-Nf { color: var(--bg); background: var(--accent); font-weight: 700; }
+.k-T { color: var(--bg); background: var(--trap); font-weight: 700; }
+.k-t { color: var(--trap); font-weight: 700; }
+/* the tally: X a clean letter, Tx a trapped one, fl just landed */
+.k-X { color: var(--bg); background: var(--danger); font-weight: 800; }
+.k-Tx { color: var(--bg); background: var(--trap); font-weight: 800; }
+.k-fl { color: var(--bg); background: var(--bright); font-weight: 800; }
+/* the keyboard: engine/keyboard.js kbDraw's key size, engine/bench.js letterChip's colors; no counts, no G0D.exe key */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.g0d { background: var(--danger); color: var(--bg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE REAPING <b>stage 1</b> <span style="color:var(--mid);font-size:14px">v2, live</span></h1>
+    <p>Three more takes on THE NAVE and two on THE LONG STAIRS, after v1's notes. They're live: <b>click a screen and type</b> (or tap its keys).</p>
+    <p>What changed in all five (Greg, 2026-12-06):</p>
+    <ul>
+      <li><b>The tally</b> is stacked on the right of the leader, G over 0 over D, with room between the slots.</li>
+      <li><b>No typing line</b>: what you type shows on the tags themselves (cyan). G0D.exe's line at the bottom also carries the messages ("learned FSL").</li>
+      <li><b>No number row</b>: the keyboard is 3 rows of keys (8 screen rows), so the field gets 2 more rows.</li>
+      <li><b>The leader</b> blinks now and then, on top of his reactions.</li>
+    </ul>
+  </div>
+  <div class="bar">
+    <span>trapped color:</span>
+    <button type="button" id="trap-rep" class="on">quest purple</button>
+    <button type="button" id="trap-boy">b0y blue</button>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// DATA START
+// ---------- the grid ----------
+const W = 36, H = 30;   // rows 0-29; the keyboard is rows 30-37
+const MOUTH = 7, FIELD_BOT = 28;   // every path ends at (17, MOUTH), under the shredder; the field runs down to row 28
+const blank = () => ({ ch: Array.from({ length: H }, () => Array(W).fill(' ')), k: Array.from({ length: H }, () => Array(W).fill('')) });
+const copyG = g => ({ ch: g.ch.map(r => r.slice()), k: g.k.map(r => r.slice()) });
+// text at a cell; spaces are see-through unless solid
+function txt(g, x, y, s, k = '', solid = false) {
+  let i = 0;
+  for (const c of s) {
+    const xx = x + i++;
+    if (y < 0 || y >= H || xx < 0 || xx >= W || (c === ' ' && !solid)) continue;
+    g.ch[y][xx] = c; g.k[y][xx] = k;
+  }
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+
+// ---------- paths: a list of cells, one step apart ----------
+function P(x, y) {
+  const c = [[x, y]], me = { c };
+  const last = () => c[c.length - 1];
+  me.to = (x2, y2) => {   // across, then up or down
+    let [px, py] = last();
+    while (px !== x2) { px += Math.sign(x2 - px); c.push([px, py]); }
+    while (py !== y2) { py += Math.sign(y2 - py); c.push([px, py]); }
+    return me;
+  };
+  me.idx = (x2, y2) => c.findIndex(([a, b]) => a === x2 && b === y2);
+  return me;
+}
+// stairs: a step for each run, `run` cells across then one up
+const stairs = (p, dir, runs) => { for (const run of runs) { const [x, y] = p.c[p.c.length - 1]; p.to(x + dir * run, y).to(x + dir * run, y - 1); } return p; };
+// box lines over a set of cells, joined by which neighbors are in it; round: rounded corners
+function boxArt(g, cells, k = 'd', round = false) {
+  const has = new Set(cells.map(([x, y]) => x + ',' + y));
+  const GL = { 0: '·', 1: '│', 2: '│', 3: '│', 4: '─', 8: '─', 12: '─', 5: '┘', 6: '┐', 9: '└', 10: '┌', 7: '┤', 11: '├', 13: '┴', 14: '┬', 15: '┼' };
+  if (round) Object.assign(GL, { 5: '╯', 6: '╮', 9: '╰', 10: '╭' });
+  for (const key of has) {
+    const [x, y] = key.split(',').map(Number);
+    const m = (has.has(x + ',' + (y - 1)) ? 1 : 0) | (has.has(x + ',' + (y + 1)) ? 2 : 0) | (has.has((x - 1) + ',' + y) ? 4 : 0) | (has.has((x + 1) + ',' + y) ? 8 : 0);
+    txt(g, x, y, GL[m], k);
+  }
+}
+// a side door's line: in at (x, y), across to the aisle (x = 17), then up; slow till it reaches the aisle
+const sideLine = (p, joinY) => { p.to(p.c[p.c.length - 1][0] < 17 ? 16 : 18, joinY).to(17, joinY).to(17, MOUTH); p.slow = p.idx(17, joinY); return p; };
+
+// ---------- the takes ----------
+const GROUPS = [
+  { name: 'THE NAVE, three ways', mocks: [0, 1, 2] },
+  { name: 'THE LONG STAIRS, two ways', mocks: [3, 4] },
+];
+const MOCKS = [
+  {
+    name: 'NAVE: WIRES', tag: 'thin lines, one bus up the middle',
+    speed: 3,
+    paths() {
+      const ps = [P(17, 28).to(17, MOUTH)];
+      for (const y of [10, 16, 22]) ps.push(sideLine(P(2, y), y));
+      for (const y of [13, 19, 25]) ps.push(sideLine(P(33, y), y));
+      return ps;
+    },
+    art(g, ps) {
+      boxArt(g, ps.flatMap(p => p.c), 'm');
+      for (const y of [10, 16, 22]) txt(g, 0, y, '◉─', '$');
+      for (const y of [13, 19, 25]) txt(g, 34, y, '─◉', '$');
+      txt(g, 17, 28, '◉', '$');
+    },
+    how: [
+      '<b>THE NAVE as a circuit.</b> No pews, no walls: each side door is a port on the edge (◉), its line runs in to one bus up the middle, and the bus runs up to the shredder.',
+      'Same rules as v1\'s NAVE: slow on the side lines, full speed on the bus, and the one already on the bus goes first where they meet.',
+      'Doors at six heights, alternating sides, and one at the bottom.',
+    ],
+    note: 'The lightest of the three: the lines are thin and grey, so the tags are what you see.',
+  },
+  {
+    name: 'NAVE: ROUNDED', tag: 'rounded lines that bend before they join',
+    speed: 3,
+    paths() {
+      const L = (y, bx, jy) => sideLine(P(1, y).to(bx, y).to(bx, jy), jy);
+      const R = (y, bx, jy) => sideLine(P(34, y).to(bx, y).to(bx, jy), jy);
+      return [P(17, 28).to(17, MOUTH), L(12, 5, 9), L(21, 9, 15), L(27, 4, 24), R(9, 27, 12), R(16, 25, 19), R(24, 30, 27)];
+    },
+    art(g, ps) {
+      boxArt(g, ps.flatMap(p => p.c), 'm', true);
+      for (const y of [12, 21, 27]) txt(g, 0, y, '◖', '$');
+      for (const y of [9, 16, 24]) txt(g, 35, y, '◗', '$');
+    },
+    how: [
+      '<b>Rounded lines</b> (╭ ╮ ╰ ╯), and each side line bends before it joins: the left ones climb, the right ones drop a little. A corp that comes in high on the right doesn\'t join the aisle high.',
+      'So where a door is doesn\'t tell you everything: follow its line.',
+      'Slow on the side lines, full speed up the middle.',
+    ],
+    note: 'Softer than the wires. The bends could be longer (a line that wraps round), for doors that look close but aren\'t.',
+  },
+  {
+    name: 'NAVE: TAPPER', tag: 'bars from both edges, the corps shuffle in',
+    speed: 3,
+    wander: 0.45,
+    paths() {
+      const ps = [];
+      for (const y of [11, 19, 27]) ps.push(sideLine(P(2, y), y));
+      for (const y of [15, 23]) ps.push(sideLine(P(33, y), y));
+      return ps;
+    },
+    trail: ' ',
+    art(g) {
+      for (let y = MOUTH + 1; y <= FIELD_BOT; y++) txt(g, 17, y, '┊', 'd');
+      for (const y of [11, 19, 27]) { txt(g, 0, y, '▐', '$'); txt(g, 1, y + 1, '▔'.repeat(15), '$'); }
+      for (const y of [15, 23]) { txt(g, 35, y, '▌', '$'); txt(g, 20, y + 1, '▔'.repeat(15), '$'); }
+    },
+    how: [
+      '<b>Like Tapper:</b> bars run in from the edges, three on the left and two on the right. The corps come in at the far end and shuffle along the bar toward the middle; now and then one steps back.',
+      'At the middle they let go of the bar and go straight up the rail (┊) to the shredder, fast.',
+      'The shuffling means a bar\'s order can change: the one in front isn\'t always the one in front a second later.',
+    ],
+    note: 'The bars are where you work; the rail is the last chance. A bar could get busier as the build goes on (Tapper\'s rounds), or a corp could slide back the whole bar when you trap the one in front of it.',
+  },
+  {
+    name: 'LONG STAIRS: WIRE', tag: 'the steps as one thin line; shorter steps near the top',
+    speed: 4.2,
+    paths() {
+      const p = P(0, 28);
+      stairs(p, 1, [7, 6, 6, 5, 5]);    // up to (29, 23)
+      p.to(34, 23).to(34, 21);           // the landing
+      stairs(p, -1, [6, 6, 5, 5, 4]);   // back to (8, 16)
+      p.to(2, 16).to(2, 14);
+      stairs(p, 1, [4, 4, 3, 3]);        // up to (16, 10)
+      p.to(17, 10).to(17, MOUTH);
+      return [p];
+    },
+    art(g, [p]) {
+      boxArt(g, p.c, 'm', true);
+    },
+    how: [
+      '<b>v1\'s LONG STAIRS, lighter:</b> the staircase is one rounded line (──╯ ╭──), not treads and risers.',
+      'The steps get shorter as they climb (7 across at the bottom, 3 at the top), so the corps rise faster near the end: the top flight feels urgent.',
+      'One door, bottom left; three flights.',
+    ],
+    note: 'It still reads as stairs. The steps\' lengths could be the build\'s speed instead: longer runs early, shorter ones later.',
+  },
+  {
+    name: 'LONG STAIRS: TWIN', tag: 'two stairways on a textured wall, and they wander',
+    speed: 3.2,
+    wander: 0.3,
+    paths() {
+      const half = (x0, dir) => {
+        const ex = 17 - dir;   // where it meets the middle: 16 from the left, 18 from the right
+        const p = P(x0, 28);
+        stairs(p, dir, [3, 3, 3, 3]);            // in from the edge
+        p.to(x0 + dir * 13, 24).to(x0 + dir * 13, 22);
+        stairs(p, -dir, [3, 3, 3, 3]);           // back out
+        p.to(x0, 18).to(x0, 16);
+        stairs(p, dir, [3, 3, 3, 3]);            // and in again
+        p.to(ex, 12).to(ex, 10).to(17, 10).to(17, MOUTH);
+        return p;
+      };
+      return [half(1, 1), half(34, -1)];
+    },
+    art(g, ps) {
+      const on = new Set(ps.flatMap(p => p.c).map(([x, y]) => x + ',' + y));
+      for (let y = MOUTH + 1; y <= FIELD_BOT; y++) for (let x = 0; x < W; x++) {
+        if (on.has(x + ',' + y) || on.has(x + ',' + (y - 1))) continue;
+        const h = hash(x, y) % 29;
+        if (h === 0) txt(g, x, y, '░', 'd'); else if (h === 1) txt(g, x, y, '.', 'd'); else if (h === 2) txt(g, x, y, ':', 'd');
+      }
+      boxArt(g, ps.flatMap(p => p.c), 'm', true);
+    },
+    how: [
+      '<b>Two staircases,</b> one up each half, mirror images, meeting in the middle just under the shredder. A door at each bottom corner.',
+      'The wall behind them has texture (like THE MOUNT), so the screen isn\'t just lines on black.',
+      '<b>They wander:</b> now and then a corp steps back down a stair. Its place on the track is less fixed, so you watch it, not the track.',
+    ],
+    note: 'The two sides take turns being busy, as on THE MOUNT. The middle, where they merge, is the crowded part.',
+  },
+];
+
+// ---------- the sim (one per take) ----------
+const TAGS = ['OMN', 'MDX', 'BRG', 'KRN', 'LDG', 'GLC', 'CHR', 'FSL', 'APY', 'ECH', 'DWY', 'HYD', 'BYT', 'LXN', 'GRV', 'CPR'];
+const START_KNOWN = ['OMN', 'MDX', 'BRG', 'CHR'];
+const FACES = { idle: ['(°_°)', '/|_|\\'], blink: ['(-_-)', '/|_|\\'], glee: ['(^_^)', '\\|_|/'], mad: ['(ò_ó)', '/|_|\\'], won: ['(^▽^)', '\\|_|/'], beat: ['(x_x)', '/|_|\\'], fizz: ['(╥_╥)', '/|_|\\'] };
+const SHRED_MS = 900, SHOW_MS = 500;
+function makeSim(mock) {
+  const paths = mock.paths();
+  const base = blank();
+  paths.forEach(p => p.c.forEach(([x, y]) => txt(base, x, y, mock.trail || '·', 'd')));
+  mock.art(base, paths);
+  const S = { mock, paths, base, cult: [], tally: [[], [], []], build: 1, buf: '', known: new Set(START_KNOWN), msg: '', msgT: 0,
+    shred: null, g0d: null, g0dWait: 600, face: 'idle', faceT: 0, pause: 0, pauseLines: [], after: null, evalT: 0,
+    next: 400, ids: 0, time: 0, keys: {} };
+  const rem = c => c.p.c.length - 1 - Math.floor(c.pos);
+  const cellOf = c => c.p.c[Math.floor(c.pos)];
+  const mult = () => 1 + 0.25 * (S.build - 1);
+  const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
+  const setFace = (f, ms = 800) => { S.face = f; S.faceT = ms; };
+  const near = (o, cell) => { const oc = cellOf(o); return oc[1] === cell[1] && Math.abs(oc[0] - cell[0]) <= 3; };
+  // a corp waits if one that's further along stands within a tag's width on the same row
+  function blocked(c, cell) {
+    for (const o of S.cult) {
+      if (o === c || o.gone || !near(o, cell)) continue;
+      const ro = rem(o), rc = rem(c);
+      if (ro < rc || (ro === rc && o.id < c.id)) return true;
+    }
+    return false;
+  }
+  function trap(c, who) {
+    c.trapped = true;
+    if (who === 'you' && !S.known.has(c.tag)) { S.known.add(c.tag); say('learned ' + c.tag); }
+  }
+  function addTally(trapped) {
+    const gi = pick([0, 1, 2].filter(i => S.tally[i].length < 3));
+    S.tally[gi].push({ ch: trapped ? '×' : 'G0D'[gi], trapped, t: 700 });
+    setFace(trapped ? 'mad' : 'glee');
+    if (S.tally.every(t => t.length === 3)) S.evalT = 700;
+  }
+  function judge() {
+    const n = S.tally.flat().filter(s => s.trapped).length;
+    S.cult = []; S.g0d = null; S.buf = '';
+    if (n === 9) { S.pauseLines = ['all nine trapped.', 'a lame G0D.exe: stage won.']; setFace('beat', 4000); S.after = () => { S.build = 1; }; }
+    else if (n >= 5) { S.pauseLines = ['it fizzles: ' + n + ' of 9 trapped.', 'again, faster.']; setFace('fizz', 3000); S.after = () => { S.build++; }; }
+    else { S.pauseLines = ['only ' + n + ' of 9 trapped.', 'they bind G0D.exe. you lose.']; setFace('won', 4000); S.after = () => { S.build = 1; }; }
+    S.pause = n >= 5 && n < 9 ? 2800 : 4000;
+  }
+  S.type = ch => {
+    S.keys[ch] = { who: 'you', t: 160 };
+    if (S.pause > 0) return;
+    const cand = S.buf + ch, live = S.cult.filter(c => !c.trapped);
+    if (!live.some(c => c.tag.startsWith(cand))) { say('no ' + cand + ' out there'); S.buf = ''; return; }
+    S.buf = cand;
+    if (cand.length === 3) { trap(live.filter(c => c.tag === cand).sort((a, b) => rem(a) - rem(b))[0], 'you'); S.buf = ''; }
+  };
+  S.back = () => { S.buf = S.buf.slice(0, -1); };
+  S.update = dt => {
+    S.time += dt;
+    for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+    S.tally.flat().forEach(s => { s.t = Math.max(0, s.t - dt); });
+    if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
+    if (S.faceT > 0 && (S.faceT -= dt) <= 0) S.face = 'idle';
+    if (S.shred) {
+      S.shred.t += dt;
+      if (!S.shred.done && S.shred.t >= SHRED_MS) { S.shred.done = true; addTally(S.shred.trapped); }
+      if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
+    }
+    if (S.evalT > 0 && (S.evalT -= dt) <= 0) judge();
+    if (S.pause > 0) {
+      if ((S.pause -= dt) <= 0) { S.tally = [[], [], []]; if (S.after) S.after(); S.after = null; S.next = 600; }
+      return;
+    }
+    if (S.evalT > 0) return;
+    // new corps
+    if ((S.next -= dt) <= 0) {
+      const p = pick(paths), c = { id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false };
+      if (!S.cult.some(o => near(o, p.c[0]))) S.cult.push(c);
+      S.next = rnd(1700, 2900) / mult();
+    }
+    // walk, the ones in front first
+    for (const c of S.cult.slice().sort((a, b) => rem(a) - rem(b))) {
+      const pc = c.p; let idx = Math.floor(c.pos);
+      // wandering: now and then a step back (only on the slow part, if the path has one)
+      if (mock.wander && idx > 0 && (pc.slow == null || idx < pc.slow) && Math.random() < mock.wander * dt / 1000) {
+        const back = pc.c[idx - 1];
+        if (!S.cult.some(o => o !== c && near(o, back) && rem(o) > rem(c))) { c.pos = idx - 1 + 0.01; continue; }
+      }
+      const sp = (mock.speed || 3) * mult() * (pc.slow != null && idx < pc.slow ? 0.45 : 1);
+      let np = c.pos + sp * dt / 1000;
+      while (Math.floor(np) > idx) {
+        const nx = idx + 1;
+        if (nx >= pc.c.length) {
+          if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; }
+          np = idx + 0.99; break;
+        }
+        if (blocked(c, pc.c[nx])) { np = idx + 0.99; break; }
+        idx = nx;
+      }
+      c.pos = np;
+    }
+    S.cult = S.cult.filter(c => !c.gone);
+    // G0D.exe: the known tag nearest the top, a key every 170ms
+    if (S.g0d) {
+      const tg = S.g0d.c;
+      if (tg.gone || tg.trapped) { S.g0d = null; S.g0dWait = 300; }
+      else if ((S.g0d.t += dt) >= 170) {
+        S.g0d.t = 0; S.keys[tg.tag[S.g0d.n]] = { who: 'g0d', t: 140 }; S.g0d.n++;
+        if (S.g0d.n >= 3) { trap(tg, 'g0d'); S.g0d = null; S.g0dWait = 420; }
+      }
+    } else if ((S.g0dWait -= dt) <= 0) {
+      const c = S.cult.filter(o => !o.trapped && S.known.has(o.tag)).sort((a, b) => rem(a) - rem(b))[0];
+      if (c) S.g0d = { c, n: 0, t: 0 };
+    }
+  };
+  S.draw = () => {
+    const g = copyG(base);
+    const f = Math.floor(S.time / 120);
+    txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 25, 0, 'THE REAPING', 'b');
+    // the left of the leader: the build and its speed
+    txt(g, 1, 2, 'build ' + S.build, 'm');
+    txt(g, 1, 3, '»'.repeat(Math.min(8, S.build)), S.build > 1 ? 'r' : 'd');
+    // the right: the tally, G over 0 over D
+    S.tally.forEach((t, gi) => {
+      const y = 2 + gi;
+      txt(g, 26, y, 'G0D'[gi], 'm'); txt(g, 28, y, '[', 'd'); txt(g, 34, y, ']', 'd');
+      for (let j = 0; j < 3; j++) { const s = t[j]; txt(g, 29 + j * 2, y, s ? s.ch : '·', s ? (s.t > 0 && f % 2 ? 'fl' : s.trapped ? 'Tx' : 'X') : 'd'); }
+    });
+    // the leader, on the shredder; he blinks when he has nothing else to do
+    const fk = S.face === 'idle' && S.time % 3400 < 160 ? 'blink' : S.face;
+    const [face, arms] = FACES[fk];
+    txt(g, 16, 1, '/^\\', '$');
+    Array.from(face).forEach((c, i) => txt(g, 15 + i, 2, c, i === 1 || i === 3 ? 'r' : 'b'));
+    txt(g, 15, 3, arms, 'b');
+    // the shredder: a window of turning teeth, a mouth at the bottom
+    txt(g, 11, 4, '╔═══════════╗', 'm');
+    txt(g, 11, 5, '║', 'm'); txt(g, 23, 5, '║', 'm');
+    txt(g, 11, 6, '╚════╛ ╘════╝', 'm');
+    const sh = S.shred;
+    for (let i = 0; i < 11; i++) txt(g, 12 + i, 5, (i + f) % 2 ? '╲' : '╱', sh && !sh.done ? (f % 2 ? 'r' : 'm') : 'd');
+    if (sh && !sh.done) {
+      const p = sh.t / SHRED_MS;
+      Array.from(sh.tag).forEach((c, i) => txt(g, 16 + i, 5, p > 0.2 + 0.22 * i ? pick(['▓', '▒', '░']) : c, sh.trapped ? 'T' : 'K'));
+      if (p > 0.35) for (let i = 0; i < 3; i++) txt(g, 12 + Math.floor(Math.random() * 11), 5, pick(['░', '▒', '·']), sh.trapped ? 't' : 'm');
+    } else if (sh) {
+      const last = S.tally.flat().reduce((a, s) => (!a || s.t > a.t ? s : a), null);
+      txt(g, 15, 5, '   ', '', true); txt(g, 19, 5, '   ', '', true);
+      txt(g, 16, 5, ' ' + (last ? last.ch : '?') + ' ', sh.trapped ? 'Tx' : 'X', true);
+    }
+    // the corps: their tags, centered on their cell
+    for (const c of S.cult) {
+      const [cx, cy] = cellOf(c);
+      const known = S.known.has(c.tag), mine = !c.trapped && S.buf && c.tag.startsWith(S.buf) ? S.buf.length : 0;
+      const g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
+      Array.from(c.tag).forEach((ch, i) => txt(g, cx - 1 + i, cy, ch, c.trapped ? 'T' : i < g0n ? 'Kf' : i < mine ? 'Nf' : known ? 'K' : 'N'));
+    }
+    if (S.pause > 0) {
+      const w = 32, y0 = 15;
+      txt(g, 2, y0, '╔' + '═'.repeat(w - 2) + '╗', 'r', true);
+      S.pauseLines.forEach((l, i) => { txt(g, 2, y0 + 1 + i, '║' + l.padStart((w - 2 + l.length) >> 1).padEnd(w - 2) + '║', 'b', true); txt(g, 2, y0 + 1 + i, '║', 'r'); txt(g, 2 + w - 1, y0 + 1 + i, '║', 'r'); });
+      txt(g, 2, y0 + 1 + S.pauseLines.length, '╚' + '═'.repeat(w - 2) + '╝', 'r', true);
+    }
+    // row 29: G0D.exe, and the messages
+    txt(g, 0, 29, 'G0D.exe', 'r');
+    if (S.g0d) Array.from(S.g0d.c.tag).forEach((ch, i) => txt(g, 8 + i, 29, ch, i < S.g0d.n ? 'Kf' : 'K'));
+    else txt(g, 8, 29, S.msg || 'watching', S.msg ? 'b' : 'm');
+    const kn = 'knows ' + S.known.size;
+    txt(g, 36 - kn.length, 29, kn, 'm');
+    return g;
+  };
+  return S;
+}
+// DATA END
+
+// ---------- the page ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, KB_ROWS = 8;
+// the keyboard: kbGeom's key size (engine/keyboard.js), three rows of letters; keys are tappable
+function kbdEl(onKey) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CHH, top0 = kh0 - (3 * kh + 3 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const keys = {};
+  const key = (x, y, w, label, cls) => {
+    const k = document.createElement('div'); k.className = 'k ' + cls; k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    k.addEventListener('pointerdown', e => { e.preventDefault(); onKey(label); });
+    el.appendChild(k); keys[label] = k;
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  return { el, keys };
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function gridHtml(g) {
+  return g.ch.map((row, y) => {
+    let out = '', run = '', k = null;
+    // every character gets a box one game cell wide, so a fallback font can't stretch or squeeze a row
+    const cells = t => Array.from(t).map(c => '<i>' + esc(c) + '</i>').join('');
+    const flush = () => { if (run) out += k ? '<span class="k-' + k + '">' + cells(run) + '</span>' : cells(run); run = ''; };
+    row.forEach((c, x) => { const kk = g.k[y][x] || ''; if (kk !== k) { flush(); k = kk; } run += c; });
+    flush();
+    return out;
+  }).join('\n');
+}
+const root = document.getElementById('mocks');
+const live = [];
+let active = null;
+const setActive = v => { active = v; live.forEach(o => o.screen.classList.toggle('active', o === v)); };
+let n = 0;
+GROUPS.forEach(G => {
+  const h = document.createElement('h2'); h.textContent = G.name; root.appendChild(h);
+  G.mocks.forEach(mi => {
+    const m = MOCKS[mi], S = makeSim(m);
+    const sec = document.createElement('section');
+    sec.innerHTML = '<h3>' + (++n) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>';
+    const row = document.createElement('div'); row.className = 'mock';
+    const screen = document.createElement('div'); screen.className = 'screen'; screen.tabIndex = 0;
+    const pre = document.createElement('pre'); pre.className = 'phone';
+    const o = { S, screen, pre };
+    o.kb = kbdEl(label => { setActive(o); if (label === 'DEL') S.back(); else S.type(label); });
+    screen.append(pre, o.kb.el);
+    screen.addEventListener('pointerdown', () => setActive(o));
+    screen.addEventListener('focus', () => setActive(o));
+    const side = document.createElement('div'); side.className = 'side';
+    side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+    row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+    live.push(o);
+  });
+});
+setActive(live[0]);
+document.addEventListener('keydown', e => {
+  if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace') { active.S.back(); e.preventDefault(); return; }
+  if (/^[a-z]$/i.test(e.key)) { active.S.type(e.key.toUpperCase()); e.preventDefault(); }
+});
+for (const t of ['rep', 'boy']) document.getElementById('trap-' + t).addEventListener('click', () => {
+  document.documentElement.dataset.trap = t;
+  document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b.id === 'trap-' + t));
+});
+// every take runs all the time; only the one you clicked gets your keys
+let lastT = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(200, now - lastT); lastT = now;
+  for (const o of live) {
+    o.S.update(dt);
+    o.pre.innerHTML = gridHtml(o.S.draw());
+    for (const [label, el] of Object.entries(o.kb.keys)) {
+      const k = o.S.keys[label];
+      el.classList.toggle('you', !!k && k.who === 'you');
+      el.classList.toggle('g0d', !!k && k.who === 'g0d');
+    }
+  }
+}, 60);
+})();
+</script>
+</body>
+</html>

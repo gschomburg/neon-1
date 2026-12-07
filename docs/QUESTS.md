@@ -767,6 +767,45 @@ and you get the eye (a BOSS chip: docs/DECK.md).
 - Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
   from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
 
+### The fight's stages (Greg, 2026-12-06 and 12-07, from the mockups)
+The fight is stages, and the leader (the "little guy") is on top in every one: he's who you're fighting.
+
+**Stage 0, THE PASSWORD: the training in typing.** The pick: docs/mockups/cultfight_stage0_v5.html (v1-v4 lead up to it).
+- **Decided:** a password stands down a channel in the middle, its letters blank: 2x2 chips, drawn the WORKBENCH's way
+  (engine/bench.js benchBlock + drawPiece). A cross word comes across it, crossword style, one of its letters on a
+  blank. Type the word and that letter locks (quest purple). Too slow: the word goes, no penalty, and another comes. A
+  wrong key unlocks one of your letters. Three passwords open the lock.
+- **Decided:** the password is holy and ominous (SACRIFICE, OFFERING, TRIBUTE, DEVOUR, OBEY, WRATH, ATONE...; not
+  MERCY). Which one doesn't matter, so they can come round again on another run. The cross words are corpo speak,
+  long and short mixed, 3-letter ones and abbreviations too (ROI, KPI, CTO, BANDWIDTH, STAKEHOLDER, ONBOARDING...).
+- **Decided:** the cross words look like stage 1's words (white on a faint plate, filling cyan as you type), so this
+  stage teaches them. Not the keys' colors.
+- **Decided:** it teaches G0D.exe too: a word you've typed once, it learns; when it comes back it's red, and G0D.exe
+  types it for you (mockup v4 take 3).
+- **Decided:** the channel slides left or right so a long word fits on screen (a chip every 3 cells: the channel's x is
+  as near the middle as the word allows).
+- **Decided:** a textured background (stage 1's wall: a few `░ . :` in dim).
+- **The top: THE ALTAR.** Three candles each side are the passwords: a pair goes out (outer first) each time you solve
+  one. On the altar, a stone bust of the leader (not the man himself), eyes lit when it speaks. The altar shows no
+  password (it's on screen already).
+- **The bust's lines are corpo scripture** ("THE QUARTER GIVETH AND TAKETH", "BLESSED ARE THE MARGINS", "PER MY LAST
+  PRAYER", "THY WILL BE DELIVERABLE"), one line under the altar, plus lines for a lock, a wrong key, a word missed.
+- Greg liked the words coming on from the sides, slowly (v1's THE SLIDE).
+- Dropped for now: v3's dial (the alphabet, a needle on the next key). Greg liked it but couldn't see how it works.
+- Dropped: a word-solving (Wordle) puzzle; the password is typed, not guessed.
+- **Decided (Greg, 2026-12-07):** stage 0 is training for now: you can't lose it. It hands over to stage 1 (the lab
+  page stops on a "stage 0 done" screen for now). It takes the drawn keys and a real keyboard both.
+
+**Stage 1, THE REAPING.** The pick: docs/mockups/cultfight_stage1_v4.html (LONG STAIRS TWIN), art in
+asxii_art/cultfight_reaping_v01.asxii.json.
+- Corps climb two stairways to a machine at the top: the leader sits in its shredder on the left, the G/0/D tally on
+  the right. Each corp carries a 3-letter tag; type it and its payload is trapped. Corps carry no G0D letters: the
+  shredder picks a letter the cult needs. A full tally with half or more trapped fizzles and the cult tries again,
+  faster; under half trapped, you lose; all trapped gives them a lame G0D.exe and you win the stage. G0D.exe types the
+  tags it knows.
+- Trapped is quest purple (or b0y's blue), not green. No typing line, no number row on the keyboard.
+- Open: the words' look (all one color, filling in as you type, probably; not the keys' colors).
+
 ### The notes (Greg, 2026-11-22)
 - **The story:** a corp cult is trying to resurrect G0D and bind it under their control. You have to beat them to it.
   - The cult is a conglomerate. Maybe a new corp.
