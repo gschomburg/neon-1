@@ -17,8 +17,8 @@ runs (batch 4).
 ## New (2026-12-07, the cult fight's lab page)
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
   9 cells/s in on average (eased), 2.5s + 0.7s a letter to type, words 3-11, a known word back 35% of the time,
-  G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. Not checked by eye at phone
-  size (the knobs should drop under the frame). Tell me which numbers to keep, and what the bust says that you'd change.
+  G0D.exe 45ms a letter, a wrong key clears the word, the hint ring on the first password. On a phone, tap NeoN+1 for
+  the knobs (checked in a phone-sized frame, not on a real phone). Tell me which numbers to keep, and what the bust says that you'd change.
 - [ ] **The cursor, ENTER and DEL:** 3 white words up now, a `>` on the one your keys go to. Does a word's first letter
   moving the cursor (a knob) help, or should only ENTER and DEL move it? A wrong key keeps the word and moving off a
   word clears it (two knobs): right? Is 600ms right for a missed word to break up?

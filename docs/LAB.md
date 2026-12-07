@@ -48,7 +48,11 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 
 ## Knobs
 
-- The knobs sit outside the frame (beside it on a wide screen, under it on a phone). They can be plain HTML.
+- The knobs sit outside the frame. They can be plain HTML. NeoN+1 at the frame's top left shows and hides them
+  (Greg, 2026-12-07; in the game it opens the menu). On a wide screen they sit beside the frame, shown at first. On a
+  phone they slide over the frame, hidden at first, with a `[ back to the fight ]`, and the page waits while they're
+  up. (Under the frame didn't work: the canvas fills the screen and takes the touches, so you can't scroll to them.)
+  Say so in a line at the top of the knobs.
 - A knob for every number still being tuned (speeds, sizes, counts), toggles for rules still undecided, a seed if
   anything is random, and a `[ restart ]`.
 - The knobs are kept in localStorage (`neon.<name>.knobs`), with a `[ reset knobs ]`.
