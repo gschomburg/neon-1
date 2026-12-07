@@ -122,6 +122,7 @@ body:not(.knobs) aside { display: none; }
     { key: 'whites', label: 'white words up at once', def: 3, min: 1, max: 9, step: 1, note: 'a red word (G0D.exe\'s) comes on top of these; the password\'s open letters cap it' },
     { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 45, min: 10, max: 2000, step: 5 },
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 'focusPop', label: 'when the cursor lands on a word', def: 'wave', opts: [['wave', 'its letters swell in turn, a wave'], ['bounce', 'it hops up and down'], ['none', 'nothing']], note: 'both stages' },
     { key: 'focusLook', label: 'the cursor (the word your keys go to)', def: 'cursor', opts: [['cursor', 'a > at its left'], ['bar', 'its time bar, thick and accent'], ['outline', 'an outline (under the bar)']] },
     { head: 'STAGE 1: THE REAPING', stage: 1 },
     { key: 's1Route', label: 'the route', def: 'twin', opts: [['twin', 'LONG STAIRS: TWIN'], ['vee', 'THE V'], ['zigzag', 'ZIGZAG']], note: 'the routes are data (ROUTES in the page): add one there' },
@@ -964,7 +965,16 @@ body:not(.knobs) aside { display: none; }
   // DENY, the game's one shake for a wrong move (data/fx.js deny: 0.6 cells, 300ms, side to side; engine/render.js)
   const DENY = { cells: 0.6, ms: 300 };
   // the cursor's bounce when it moves to a word: a hop up and back (Greg, 2026-12-07), in cells
-  const bounce = () => { const k = (S.t - S.focusT) / 240; return k >= 0 && k < 1 ? -0.4 * Math.sin(Math.PI * k) : 0; };
+  const bounce = () => { if (K.focusPop !== 'bounce') return 0; const k = (S.t - S.focusT) / 240; return k >= 0 && k < 1 ? -0.4 * Math.sin(Math.PI * k) : 0; };
+  // The wave (Greg, 2026-12-07: a scale up and down, not the hop): letter i swells and settles, each a beat after the
+  // one before. popped(i, cx, cy, draw) draws a letter scaled about its middle (cx, cy in cells).
+  const POP_MS = 200, POP_STEP = 55, POP_UP = 0.35;
+  const popScale = i => { if (K.focusPop !== 'wave') return 1; const k = (S.t - S.focusT - i * POP_STEP) / POP_MS; return k >= 0 && k < 1 ? 1 + POP_UP * Math.sin(Math.PI * k) : 1; };
+  function popped(i, cx, cy, draw) {
+    const sc = popScale(i);
+    if (sc === 1) { draw(); return; }
+    g.save(); g.translate(cx * L.cw, cy * L.chh); g.scale(sc, sc); g.translate(-cx * L.cw, -cy * L.chh); draw(); g.restore();
+  }
   function draw() {
     const G = grid(), O = grid();
     hits = [];
@@ -1029,7 +1039,8 @@ body:not(.knobs) aside { display: none; }
         else if (i === w.k) look = i < w.typed ? lk.wantF : lk.want;
         else if (w.g0d) look = i < w.typed ? lk.KF : lk.K;
         else look = i < w.typed ? lk.NF : lk.N;
-        chip(x, wy, ch, look[0], look[1], { a: done ? 1 - w.t / 350 : 1 });
+        const dr = () => chip(x, wy, ch, look[0], look[1], { a: done ? 1 - w.t / 350 : 1 });
+        if (w === S.focus) popped(i, x + 1, wy + 1, dr); else dr();
       });
       const x0 = w.x * L.cw, x1 = (w.x + WP * w.text.length) * L.cw;
       // the cursor (the word your keys go to)
@@ -1164,7 +1175,8 @@ body:not(.knobs) aside { display: none; }
         const hide = c.corrupt && !c.trapped && i >= c.typed && hh(Math.floor(S.t / 170) + c.id * 3.1, i) * 100 < K.s1Hide;
         let look = c.trapped ? [C.bg, trapCol] : i < g0n ? lk.KF : known ? lk.K : i < c.typed ? lk.NF : lk.N;
         if (c.corrupt && !c.trapped && i >= c.typed) look = [look[0], rgba(C.danger, 0.18)];
-        plate(cx - 1 + i, cy, hide ? '▓▒░'[Math.floor(hh(S.t / 90, c.id + i) * 3)] : ch, look[0], look[1]);
+        const dr = () => plate(cx - 1 + i, cy, hide ? '▓▒░'[Math.floor(hh(S.t / 90, c.id + i) * 3)] : ch, look[0], look[1]);
+        if (c === S.focus) popped(i, cx - 0.5 + i, cy + 0.5, dr); else dr();
       });
       if (c.fast && !c.trapped) glyph(cx + 2, cy, '»', 'r');
       if (c === S.focus) glyph(cx - 2, cy, '>', 'a');
@@ -1177,7 +1189,7 @@ body:not(.knobs) aside { display: none; }
       for (let gi = 0; gi < 3; gi++) bigLetter(gx + gi * 4, gy, 'G0D'[gi], 1, p => gi * 9 + p < lit, C.bg, C.accent, null);
       if (b && out !== 'won') {
         const word = b.words[b.w], x0 = Math.round(hub.x + hub.w / 2 - word.length / 2), wy = gy + 3 + bounce();
-        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; plate(x0 + i, wy, ch, look[0], look[1]); });
+        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; popped(i, x0 + i + 0.5, wy + 0.5, () => plate(x0 + i, wy, ch, look[0], look[1])); });
       }
     }
     // tags the burst knocked off: they tumble, letters scattering a little, and fade
@@ -1204,7 +1216,7 @@ body:not(.knobs) aside { display: none; }
       for (let gi = 0; gi < 3; gi++) bigLetter(6 + gi * 9, 9, 'G0D'[gi], 2, p => gi * 9 + p < lit, C.bg, C.accent, null);
       if (out !== 'won') {
         const word = b.words[b.w], x0 = Math.round((W - WP * word.length) / 2), wy = 18.5 + bounce();
-        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; chip(x0 + WP * i, wy, ch, look[0], look[1]); });
+        [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; popped(i, x0 + WP * i + 1, wy + 1, () => chip(x0 + WP * i, wy, ch, look[0], look[1])); });
         glyph(x0 - 1, wy + 0.5, '>', 'a');
         const label = 'bind ' + (b.w + 1) + ' of ' + b.words.length;
         g.fillStyle = C.mid; g.font = '400 ' + L.fs + 'px ' + FONT; g.fillText(label, W / 2 * L.cw, 21.5 * L.chh);
