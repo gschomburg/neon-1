@@ -895,6 +895,8 @@ asxii_art/cultfight_reaping_v01.asxii.json.
   - **Greg's idea, stage 0 into stage 1:** each password you entered slides back on, and they turn and cross each
     other like the bars on a dial or a round vault door, lock into place, then crumble, or a door in the middle opens
     on the next stage. The altar parts with the door, or rebuilds itself into the shredder.
+  - And it's G0D.exe that types the three passwords into the vault door and opens it (Greg, 2026-12-07): one more
+    thing you need it for.
 - **The background, for later** (Greg, 2026-12-07): it gets more active near the end of a stage or at a big moment:
   lights up, fills in, or scrolls up faster and faster as the cult is about to finish.
 
