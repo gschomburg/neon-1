@@ -58,6 +58,13 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 - The knobs are kept in localStorage (`neon.<name>.knobs`), with a `[ reset knobs ]`.
 - A line that shows the current knobs as text, to copy into the topic doc once Greg picks them.
 
+- Popups (a password solved, the end, a fizzle): plain dev panels over the frame, in the knobs' look, not a copy of
+  the game's NEON box (Claude's call, 2026-12-07; Greg's first thought). The game's popups are being redone, and a
+  plain panel has no cells to fit, so the lab spends its time on the fight, not the box. Draw in the frame only what
+  is the game's own screen.
+- A page can hold more than one stage of a thing (the cult fight: stage 0 and stage 1), each its own `makeSim` and
+  draw, sharing the frame, the keys and the knobs (a heading for each stage's knobs).
+
 ## Built to move into the game
 
 - Keep the rules apart from the drawing: a `makeSim(opts)` with no DOM and no canvas, stepped by time and fed keys and

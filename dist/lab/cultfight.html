@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cult Fight: THE PASSWORD</title>
+<title>Cult Fight (lab)</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
 <style>
-/* The G0D.exe quest's cult fight, stage 0, THE PASSWORD, live (Greg, 2026-12-07). Starts from the pick,
-   docs/mockups/cultfight_stage0_v5.html (THE ALTAR), and v1's live sim. The design: docs/QUESTS.md "The fight's
+/* The G0D.exe quest's cult fight, live (Greg, 2026-12-07): stage 0, THE PASSWORD (from the pick,
+   docs/mockups/cultfight_stage0_v5.html, THE ALTAR, and v1's live sim), and stage 1, THE REAPING (from the pick,
+   docs/mockups/cultfight_stage1_v4.html, LONG STAIRS: TWIN). Each stage has an intro and an outro (placeholders). The design: docs/QUESTS.md "The fight's
    stages"; what this page fakes that the game has: that section's "For the merge". The rules for lab pages:
    docs/LAB.md. Loads only ../data/palettes.js. Not the game. */
 :root { color-scheme: dark; --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef; --accent: #3cf0ff; }
@@ -16,7 +17,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 "JetBrains Mono", Consolas, monospace; }
 main { display: flex; height: 100vh; height: 100dvh; }
-#stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: hidden; }
+#stage { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: hidden; }
 #frame { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 aside { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--dim); padding: 12px 14px 24px; }
 aside h1 { margin: 0 0 2px; font-size: 14px; color: var(--bright); letter-spacing: 1px; }
@@ -30,6 +31,12 @@ input[type=checkbox] { width: 20px; height: 20px; justify-self: end; }
 button { color: var(--accent); border-color: var(--accent); cursor: pointer; padding: 5px 10px; margin: 0 6px 6px 0; }
 textarea { width: 100%; height: 100px; font: 11px/1.3 "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--mid); border: 1px solid var(--dim); resize: vertical; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+aside h3 { margin: 16px 0 6px; font-size: 12px; color: var(--accent); letter-spacing: 1px; border-top: 1px solid var(--dim); padding-top: 8px; }
+/* A popup: a plain dev panel over the frame, not the game's NEON box (docs/LAB.md: popups in a lab page) */
+#popup { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); min-width: 230px; max-width: 92%; z-index: 1;
+  background: var(--bg); border: 1px solid var(--mid); padding: 12px 16px 6px; font: 13px/1.5 "JetBrains Mono", Consolas, monospace; }
+#popup .pop-title { color: var(--bright); font-weight: 700; letter-spacing: 1px; }
+#popup .pop-btns { margin-top: 10px; }
 /* The knobs: NeoN+1 (top left of the frame) shows and hides them. Beside the frame on a wide screen (shown at first);
    on a phone, over the frame's right side (hidden at first; the fight waits while they're up). */
 body:not(.knobs) aside { display: none; }
@@ -43,12 +50,14 @@ body:not(.knobs) aside { display: none; }
 </head>
 <body>
 <main>
-  <div id="stage"><canvas id="frame"></canvas></div>
+  <div id="stage"><canvas id="frame"></canvas><div id="popup" hidden></div></div>
   <aside>
-    <h1>THE PASSWORD · stage 0</h1>
+    <h1>THE CULT FIGHT · lab</h1>
     <p>NeoN+1 (top left) shows and hides these knobs.</p>
-    <p>Type the white words (the keys, or a keyboard) and each one's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords. A word you typed once comes back red, and G0D.exe types it. The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up.</p>
-    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="resetKnobs">[ reset knobs ]</button>
+    <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
+    <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
+    <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. A clean corp gives the cult a letter of G0D, a trapped one an ×. Nine in the tally: all trapped, you win; half or more, they go again, faster; fewer, you lose.</p>
+    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
     <p id="seedNow"></p>
@@ -72,7 +81,8 @@ body:not(.knobs) aside { display: none; }
   // ---------- colors: the game's palettes ----------
   const PALS = (window.NEON_PALETTES && window.NEON_PALETTES.palettes) || {};
   const CHIPS = (window.NEON_PALETTES && window.NEON_PALETTES.chips) || {};
-  let C = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
+  let C = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5',
+    boy: '#4aa8ff' };   // (b0y's blue is fixed in the game, not a palette role: engine/g0dfight.js G0DF_BLUE)
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
   function setPal(k) {
     const p = PALS[k]; if (!p) return;
@@ -88,6 +98,14 @@ body:not(.knobs) aside { display: none; }
 
   // ---------- the knobs ----------
   const KNOBS = [
+    { head: 'BOTH STAGES' },
+    { key: 'startStage', label: '[ restart ] starts at', def: '0', opts: [['0', 'stage 0'], ['1', 'stage 1']] },
+    { key: 'introOutro', label: 'intros and outros', def: true, note: 'placeholders: the real ones wait for the game\'s effects' },
+    { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
+    { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
+    { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, in stage 0 the password loses its last letter' },
+    { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always (stage 1 too)']] },
+    { head: 'STAGE 0: THE PASSWORD' },
     { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
     { key: 'fadeMs', label: 'a missed word breaks up (ms)', def: 600, min: 100, max: 3000, step: 50, note: 'its letters go one by one, in a random order, where it stands' },
     { key: 'chanSpeed', label: 'channel slide, average (cells/s)', def: 14, min: 1, max: 60, step: 1 },
@@ -102,23 +120,31 @@ body:not(.knobs) aside { display: none; }
     { key: 'maxLen', label: 'word length, max', def: 11, min: 3, max: 11, step: 1 },
     { key: 'gap', label: 'between words (ms)', def: 600, min: 0, max: 5000, step: 100 },
     { key: 'whites', label: 'white words up at once', def: 3, min: 1, max: 9, step: 1, note: 'a red word (G0D.exe\'s) comes on top of these; the password\'s open letters cap it' },
-    { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
-    { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'g0dMs', label: 'G0D.exe, ms a letter', def: 45, min: 10, max: 2000, step: 5 },
     { key: 'comeback', label: 'a known word comes back (%)', def: 35, min: 0, max: 100, step: 5 },
-    { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, the password loses its last letter' },
-    { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always']] },
     { key: 'focusLook', label: 'the cursor (the word your keys go to)', def: 'cursor', opts: [['cursor', 'a > at its left'], ['bar', 'its time bar, thick and accent'], ['outline', 'an outline (under the bar)']] },
+    { head: 'STAGE 1: THE REAPING' },
+    { key: 's1Route', label: 'the route', def: 'twin', opts: [['twin', 'LONG STAIRS: TWIN'], ['vee', 'THE V'], ['zigzag', 'ZIGZAG']], note: 'the routes are data (ROUTES in the page): add one there' },
+    { key: 's1Speed', label: 'a corp\'s step, average (cells/s)', def: 7, min: 1, max: 40, step: 0.5, note: 'it eases along to the next turn, then rests' },
+    { key: 's1Pause', label: 'it rests at each turn (ms)', def: 500, min: 0, max: 3000, step: 50 },
+    { key: 's1SpawnMin', label: 'a new corp every, min (ms)', def: 1700, min: 200, max: 10000, step: 100 },
+    { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2900, min: 200, max: 10000, step: 100 },
+    { key: 's1Faster', label: 'each fizzle, faster by (%)', def: 25, min: 0, max: 100, step: 5 },
+    { key: 's1Known', label: 'G0D.exe knows at the start (tags)', def: 4, min: 0, max: 16, step: 1, note: 'of 16; in the game, the corps you\'ve beaten' },
+    { key: 's1G0dMs', label: 'G0D.exe, ms a letter', def: 170, min: 10, max: 2000, step: 10 },
+    { key: 's1G0dWait', label: 'G0D.exe, rest between tags (ms)', def: 420, min: 0, max: 5000, step: 20 },
+    { key: 's1Trap', label: 'trapped color', def: 'rep', opts: [['rep', 'quest purple'], ['boy', 'b0y blue']] },
   ];
   const KNOB_STORE = 'knobs.v3';   // (v3: the defaults changed again, 2026-12-07; old saves are left behind)
   const K = {};
-  const defaults = () => { for (const k of KNOBS) K[k.key] = k.def; };
+  const defaults = () => { for (const k of KNOBS) if (k.key) K[k.key] = k.def; };
   defaults();
   try { Object.assign(K, JSON.parse(store.get(KNOB_STORE) || '{}')); } catch (e) { /* a bad save: keep the defaults */ }
-  function knobText() { $('knobText').value = KNOBS.map(k => k.key + ': ' + JSON.stringify(K[k.key])).join(', '); }
+  function knobText() { $('knobText').value = KNOBS.filter(k => k.key).map(k => k.key + ': ' + JSON.stringify(K[k.key])).join(', '); }
   function buildKnobs() {
     const box = $('knobs'); box.innerHTML = '';
     for (const k of KNOBS) {
+      if (k.head) { const h = document.createElement('h3'); h.textContent = k.head; box.appendChild(h); continue; }
       const row = document.createElement('label'); row.className = 'knob';
       const name = document.createElement('span'); name.textContent = k.label; row.appendChild(name);
       let el;
@@ -176,12 +202,17 @@ body:not(.knobs) aside { display: none; }
   // Where letter i of a word can cross a channel at cx and still fit on screen.
   const fitsAt = (len, i, cx) => 1 + WP * i <= cx && cx + WP * (len - 1 - i) <= 34;
   const live = w => w.state === 'in' || w.state === 'wait';
+  // Every stage has an intro and an outro (Greg, 2026-12-07: plan for them, stage 0 too). Here they're placeholders;
+  // the real ones (the vault door, the altar opening: QUESTS.md) wait for the game's effects. K.introOutro off: skip.
+  const INTRO0_MS = 1400, OUTRO0_MS = 1600, INTRO1_MS = 1800, OUTRO1_MS = 1800;
+  const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   // time a white word has left (one still sliding in: all of it, plus the slide)
   const timeLeft = w => w.state === 'wait' ? w.life - w.t : w.life + Math.max(0, w.dur - w.t);
   function makeSim(K, seed) {
     const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const S = { seed, t: 0, pw: 0, pass: '', locked: [], order: [], fx: {}, used: [], known: new Set(), words: [], focus: null, next: 800,
+    const S = { stage: 0, phase: 'intro', phaseT: 0, popup: null, finished: null, focusT: -1e9,
+      seed, t: 0, pw: 0, pass: '', locked: [], order: [], fx: {}, used: [], known: new Set(), words: [], focus: null, next: 800,
       chan: { a: MIDX, b: MIDX, t: 0, dur: 0 }, keys: {}, say: null, sayT: 0, quiet: 1500, g0dMsg: '', g0dT: 0, box: null, done: false,
       deny: -1e9, elapsed: 0, stats: { typed: 0, g0d: 0, missed: 0, wrong: 0 } };
     const say = (kind, ms = 2200) => { S.say = pick(SAY[kind]); S.sayT = ms; };
@@ -237,14 +268,16 @@ body:not(.knobs) aside { display: none; }
     // The white words (yours) up now, top to bottom: the cursor (S.focus) moves through these.
     S.whites = () => S.words.filter(w => live(w) && !w.g0d).sort((a, b) => a.at - b.at);
     // The cursor lost its word (typed, missed): it goes to the word with the least time left (Greg, 2026-12-07).
+    // (S.focusT: when the cursor last moved, for its little bounce: Greg, 2026-12-07)
+    const setFocus = w => { if (w !== S.focus) S.focusT = S.t; S.focus = w; };
     function keepFocus() {
       const ws = S.whites();
-      if (!ws.includes(S.focus)) S.focus = ws.slice().sort((a, b) => timeLeft(a) - timeLeft(b))[0] || null;
+      if (!ws.includes(S.focus)) setFocus(ws.slice().sort((a, b) => timeLeft(a) - timeLeft(b))[0] || null);
     }
     // The cursor moves off a word you started: it clears (K.leaveClears; Greg's idea, 2026-12-07).
     function moveFocus(to) {
       if (S.focus && S.focus !== to && K.leaveClears) S.focus.typed = 0;
-      S.focus = to;
+      setFocus(to);
     }
     // A new word: a white one while there's room for one more; it may be a known word instead (red: G0D.exe's),
     // which doesn't take a white word's room, so another white one comes too. With K.chanMove off, the first word on
@@ -291,8 +324,8 @@ body:not(.knobs) aside { display: none; }
       if (S.locked.every(Boolean)) {
         S.pw++;
         S.words = [w]; S.focus = null;   // the rest go with the password
-        if (S.pw >= 3) { S.done = true; say('done', 1e9); S.box = { kind: 'done' }; }
-        else { say('seal', 2600); S.box = { kind: 'seal', t: 2400, lines: ['PASSWORD ' + S.pw + ' OF 3', S.pass, '', 'A PAIR OF CANDLES GOES OUT'] }; }
+        if (S.pw >= 3) { S.done = true; say('done', 1e9); S.phase = 'outro'; S.phaseT = 0; }
+        else { say('seal', 2600); S.box = { kind: 'seal', t: 2400 }; S.popup = { lines: ['PASSWORD ' + S.pw + ' OF 3', S.pass, '', 'a pair of candles goes out'] }; }
       } else say('lock', 1800);
     }
     function wrong(ch, w) {
@@ -305,7 +338,7 @@ body:not(.knobs) aside { display: none; }
     // A key from you (A-Z): it goes to the cursor's word. A key that starts another white word moves the cursor there,
     // if the cursor's word isn't started (K.autoSwitch). No white word up: the key does nothing.
     S.type = ch => {
-      if (S.box || S.done) return;
+      if (S.box || S.done || S.phase !== 'play') return;
       keepFocus();
       let w = S.focus;
       if (!w) return;
@@ -326,7 +359,7 @@ body:not(.knobs) aside { display: none; }
     };
     // the key you'd press next (the training's hint)
     S.hint = () => {
-      if (K.hint === 'off' || (K.hint === 'first' && S.pw > 0) || S.box) return null;
+      if (K.hint === 'off' || (K.hint === 'first' && S.pw > 0) || S.box || S.phase !== 'play') return null;
       keepFocus();
       return S.focus ? S.focus.text[S.focus.typed] : null;
     };
@@ -339,6 +372,8 @@ body:not(.knobs) aside { display: none; }
       if (S.sayT > 0) { if ((S.sayT -= dt) <= 0) { S.say = null; S.quiet = 2500; } }
       else if ((S.quiet -= dt) <= 0) say('idle', 3500);
       S.chan.t += dt;
+      S.phaseT += dt;
+      if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO0_MS : 0)) { S.phase = 'play'; S.phaseT = 0; } return; }
       for (const w of S.words) {
         w.t += dt;
         if (w.state !== 'in') w.x = S.cx() - WP * w.k;   // pinned to the channel at its crossing letter
@@ -359,10 +394,253 @@ body:not(.knobs) aside { display: none; }
         }
       }
       S.words = S.words.filter(w => !w.gone);
-      if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; newPass(); } return; }
+      if (S.box && S.box.kind === 'seal') { if ((S.box.t -= dt) <= 0) { S.box = null; S.popup = null; newPass(); } return; }
+      if (S.phase === 'outro') {   // the lock opens; then the done popup
+        if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO0_MS : 0)) {
+          const st = S.stats;
+          S.finished = 'won';
+          S.popup = { lines: ['THE LOCK OPENS', 'stage 0 done', '', 'words you typed: ' + st.typed, 'G0D.exe typed: ' + st.g0d, 'words missed: ' + st.missed,
+            'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'on to stage 1', act: 'next' }, { label: 'again', act: 'again' }] };
+        }
+        return;
+      }
       if (S.done || S.box) return;
       if (K.chanMove) plan(dt);
       if ((S.next -= dt) <= 0) S.next = spawn() ? K.gap : 150;
+    };
+    return S;
+  }
+
+
+  // ======================= STAGE 1: THE REAPING =======================
+  // Corps climb a route to the machine at the top: the leader's cab (left), the shredder (middle), the tally (right).
+  // Each corp carries a 3-letter tag: type it and the corp is trapped. Whatever reaches the mouth gets chewed: a clean
+  // corp gives the cult a letter of G0D, a trapped one an ×. Nine in the tally: all trapped, you win the stage; half or
+  // more, it fizzles and they go again, faster; fewer, they bind G0D.exe and you lose. G0D.exe types the tags it knows.
+  // (docs/QUESTS.md "Stage 1, THE REAPING"; the rules are the v4 mockup's, docs/mockups/cultfight_stage1_v4.html.)
+  const TAGS = ['OMN', 'MDX', 'BRG', 'KRN', 'LDG', 'GLC', 'CHR', 'FSL', 'APY', 'ECH', 'DWY', 'HYD', 'BYT', 'LXN', 'GRV', 'CPR'];
+  const MOUTH = 6, FIELD_BOT = 28, SHRED_MS = 900, SHOW_MS = 500;
+  // ---------- the routes: data, so an arrangement is easy to change or add (Greg, 2026-12-07) ----------
+  // A route is paths from a door to the machine's mouth (17, MOUTH). A path is a start cell, then moves:
+  //   ['to', x, y]           across to x, then up or down to y
+  //   ['stairs', dir, runs]  a step for each run: that many cells across (dir 1 right, -1 left), then one up
+  // mirror: each path gets its twin on the other side (x -> 34 - x). A tag is 3 cells, centered on its cell, and the
+  // cursor sits 2 cells left of that: keep paths at x 2 to 32.
+  const ROUTES = {
+    twin: { name: 'LONG STAIRS: TWIN (the v4 pick)', mirror: true, paths: [
+      { from: [2, 28], moves: [['stairs', 1, [3, 3, 3, 3]], ['to', 15, 24], ['to', 15, 22], ['stairs', -1, [3, 3, 3, 3]],
+        ['to', 2, 18], ['to', 2, 16], ['stairs', 1, [3, 3, 3, 3]], ['to', 16, 12], ['to', 16, 10], ['to', 17, 10], ['to', 17, MOUTH]] },
+    ] },
+    vee: { name: 'THE V: two short stairs into one aisle', mirror: true, paths: [
+      { from: [2, 28], moves: [['stairs', 1, [3, 3, 3, 3, 3]], ['to', 17, MOUTH]] },
+    ] },
+    zigzag: { name: 'ZIGZAG: one long road, one door', mirror: false, paths: [
+      { from: [2, 27], moves: [['to', 32, 27], ['to', 32, 23], ['to', 2, 23], ['to', 2, 19], ['to', 32, 19], ['to', 32, 15],
+        ['to', 2, 15], ['to', 2, 11], ['to', 17, 11], ['to', 17, MOUTH]] },
+    ] },
+  };
+  // A path's cells, one step apart, and its turns (where a corp rests: Greg, 2026-12-07, "steps").
+  function buildPath(def, flip) {
+    const fx = x => flip ? 34 - x : x, c = [[fx(def.from[0]), def.from[1]]];
+    const to = (x2, y2) => {
+      let [px, py] = c[c.length - 1];
+      while (px !== x2) { px += Math.sign(x2 - px); c.push([px, py]); }
+      while (py !== y2) { py += Math.sign(y2 - py); c.push([px, py]); }
+    };
+    for (const m of def.moves) {
+      if (m[0] === 'to') to(fx(m[1]), m[2]);
+      else if (m[0] === 'stairs') for (const run of m[2]) { const [x, y] = c[c.length - 1], dx = (flip ? -m[1] : m[1]) * run; to(x + dx, y); to(x + dx, y - 1); }
+    }
+    const turns = [];
+    for (let i = 1; i < c.length - 1; i++) {
+      const [a, b, d] = [c[i - 1], c[i], c[i + 1]];
+      if (b[0] - a[0] !== d[0] - b[0] || b[1] - a[1] !== d[1] - b[1]) turns.push(i);
+    }
+    turns.push(c.length - 1);
+    return { c, turns };
+  }
+  const routePaths = key => { const r = ROUTES[key] || ROUTES.twin; return r.paths.flatMap(p => r.mirror ? [buildPath(p, false), buildPath(p, true)] : [buildPath(p, false)]); };
+
+  // ---------- the leader: a character you can put animations on (Greg, 2026-12-07) ----------
+  // He's three rows, 5 cells wide: a hat (it pokes out of his cab's roof), a face, a body (no legs). A mood (glee,
+  // mad...) is a face and a body held for some ms; an animation is bodies in turn (LEADER.anims). With nothing else on,
+  // he walks back and forth in his cab. To add a move: a face or body here, an anim, and a line in update.
+  const LEADER = {
+    hat: ' /^\\ ',
+    faces: { idle: '(°_°)', blink: '(-_-)', glee: '(^_^)', mad: '(ò_ó)', won: '(^▽^)', beat: '(x_x)', fizz: '(╥_╥)' },
+    bodies: { idle: '/|_|\\', glee: '\\|_|/', won: '\\|_|/', walk1: '/|_|\\', walk2: '|\\_/|' },
+    anims: { walk: { bodies: ['walk1', 'walk2'], ms: 200 } },
+    stepMs: 260, blinkEvery: 3400, blinkMs: 160,
+  };
+  function makeLeader(R, x0, x1) {   // x0..x1: where his left edge can go
+    const A = { x: x0 + 2, to: x0 + 2, mood: null, moodT: 0, t: 0, stepT: 0, restT: 900 };
+    A.feel = (mood, ms) => { A.mood = mood; A.moodT = ms; };
+    A.update = dt => {
+      A.t += dt;
+      if (A.moodT > 0 && (A.moodT -= dt) <= 0) A.mood = null;
+      if (A.mood) return;
+      if (A.x === A.to) { if ((A.restT -= dt) <= 0) { A.to = x0 + Math.floor(R() * (x1 - x0 + 1)); A.restT = 900 + R() * 2200; } return; }
+      if ((A.stepT += dt) >= LEADER.stepMs) { A.stepT = 0; A.x += Math.sign(A.to - A.x); }
+    };
+    A.look = () => {
+      const walk = !A.mood && A.x !== A.to, an = LEADER.anims.walk;
+      const face = LEADER.faces[A.mood] || (A.t % LEADER.blinkEvery < LEADER.blinkMs ? LEADER.faces.blink : LEADER.faces.idle);
+      const body = walk ? LEADER.bodies[an.bodies[Math.floor(A.t / an.ms) % an.bodies.length]] : LEADER.bodies[A.mood] || LEADER.bodies.idle;
+      return { x: A.x, hat: LEADER.hat, face, body };
+    };
+    return A;
+  }
+
+  // ---------- stage 1's sim: rules only, no DOM, no canvas ----------
+  function makeSim1(K, seed) {
+    const R = rng(seed), pick = a => a[Math.floor(R() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const paths = routePaths(K.s1Route);
+    const S = { stage: 1, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, focus: null, focusT: -1e9,
+      seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], tally: [[], [], []], round: 1, known: new Set(),
+      shred: null, flying: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0, evalT: 0,
+      pause: 0, after: null, stats: { typed: 0, g0d: 0, wrong: 0, rounds: 1 } };
+    S.leader = makeLeader(R, 1, 8);
+    for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
+    const mult = () => 1 + K.s1Faster / 100 * (S.round - 1);
+    const rem = c => c.p.c.length - 1 - c.pos;
+    // where a corp is: a fraction of a cell while it moves
+    S.at = c => {
+      const p = c.p.c, i = Math.min(p.length - 1, Math.floor(c.pos)), j = Math.min(p.length - 1, i + 1), q = c.pos - i;
+      return [p[i][0] + (p[j][0] - p[i][0]) * q, p[i][1] + (p[j][1] - p[i][1]) * q];
+    };
+    const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
+    const near = (a, b) => Math.abs(a[1] - b[1]) < 1 && Math.abs(a[0] - b[0]) <= 3;   // within a tag's width, on its row
+    // A corp waits at a turn if one further along stands near any cell it would walk through.
+    function blocked(c, to) {
+      for (const o of S.cult) {
+        if (o === c || !(rem(o) < rem(c) || (rem(o) === rem(c) && o.id < c.id))) continue;
+        const oc = S.at(o);
+        for (let i = Math.floor(c.pos) + 1; i <= to; i++) if (near(oc, c.p.c[i])) return true;
+      }
+      return false;
+    }
+    // The cursor goes through the white tags (not trapped, not known: G0D.exe has the red ones), top to bottom.
+    const white = c => !c.trapped && !S.known.has(c.tag);
+    S.whites = () => S.cult.filter(white).sort((a, b) => S.at(a)[1] - S.at(b)[1] || S.at(a)[0] - S.at(b)[0]);
+    const setFocus = c => { if (c !== S.focus) S.focusT = S.t; S.focus = c; };
+    // the cursor lost its tag: it goes to the one nearest the mouth (the least time left, as stage 0)
+    function keepFocus() { const ws = S.whites(); if (!ws.includes(S.focus)) setFocus(ws.slice().sort((a, b) => rem(a) - rem(b))[0] || null); }
+    function moveFocus(c) { if (S.focus && S.focus !== c && K.leaveClears) S.focus.typed = 0; setFocus(c); }
+    // Trapped. A tag you trap, G0D.exe learns: any other corp with it on screen turns red, and G0D.exe finishes it
+    // (Greg, 2026-12-07: "god could just finish that one for you").
+    function trap(c, who) {
+      c.trapped = true;
+      if (who === 'you') { S.stats.typed++; if (!S.known.has(c.tag)) { S.known.add(c.tag); say('learned ' + c.tag); } }
+      else S.stats.g0d++;
+      keepFocus();
+    }
+    function addTally(trapped) {
+      const gi = pick([0, 1, 2].filter(i => S.tally[i].length < 3));
+      S.flying = { ch: trapped ? '×' : 'G0D'[gi], trapped, t: 700 + SHOW_MS };
+      S.tally[gi].push(S.flying);
+      S.leader.feel(trapped ? 'mad' : 'glee', 800);
+      if (S.tally.every(t => t.length === 3)) S.evalT = 700;
+    }
+    function judge() {
+      const n = S.tally.flat().filter(x => x.trapped).length;
+      S.cult = []; S.g0d = null; S.focus = null;
+      if (n === 9) { S.result = 'won'; S.leader.feel('beat', 1e9); S.phase = 'outro'; S.phaseT = 0; }
+      else if (n >= 5) {
+        S.leader.feel('fizz', 2800);
+        S.popup = { lines: ['IT FIZZLES', n + ' of 9 trapped', 'again, faster'] };
+        S.pause = 2800; S.after = () => { S.round++; S.stats.rounds++; };
+      } else { S.result = 'lost'; S.lostN = n; S.leader.feel('won', 1e9); S.phase = 'outro'; S.phaseT = 0; }
+    }
+    function endPopup() {
+      const st = S.stats;
+      S.finished = S.result;
+      S.popup = S.result === 'won'
+        ? { lines: ['A LAME G0D.exe', 'stage 1 done', '', 'tags you trapped: ' + st.typed, 'G0D.exe trapped: ' + st.g0d, 'rounds: ' + st.rounds,
+            'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
+        : { lines: ['THEY BIND G0D.exe', 'only ' + S.lostN + ' of 9 trapped', '', 'you lose stage 1'], buttons: [{ label: 'again', act: 'again' }] };
+    }
+    // A key from you: it goes to the cursor's tag (a first letter can move the cursor, as stage 0: K.autoSwitch).
+    S.type = ch => {
+      if (S.phase !== 'play' || S.pause > 0 || S.evalT > 0) return;
+      keepFocus();
+      let c = S.focus;
+      if (!c) return;
+      if (c.tag[c.typed] !== ch && K.autoSwitch && c.typed === 0) {
+        const o = S.whites().filter(o => o.typed === 0 && o.tag[0] === ch).sort((a, b) => rem(a) - rem(b))[0];
+        if (o) { moveFocus(o); c = o; }
+      }
+      if (c.tag[c.typed] !== ch) { S.keys[ch] = { who: 'bad', t: 260 }; S.stats.wrong++; S.deny = S.t; if (K.wrongClears) c.typed = 0; return; }
+      S.keys[ch] = { who: 'you', t: 160 };
+      if (++c.typed >= 3) trap(c, 'you');
+    };
+    // ENTER: the cursor down a tag (the bottom one wraps to the top); DEL: up (as stage 0)
+    S.step = d => {
+      if (S.phase !== 'play') return;
+      const ws = S.whites(); if (ws.length < 2) return;
+      const i = ws.indexOf(S.focus);
+      moveFocus(ws[((i < 0 ? 0 : i + d) % ws.length + ws.length) % ws.length]);
+    };
+    S.hint = () => { if (K.hint !== 'all' || S.phase !== 'play') return null; keepFocus(); return S.focus ? S.focus.tag[S.focus.typed] : null; };
+    S.update = dt => {
+      S.t += dt; S.phaseT += dt;
+      if (!S.finished) S.elapsed += dt;
+      for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+      S.tally.flat().forEach(x => { x.t = Math.max(0, x.t - dt); });
+      if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
+      S.leader.update(dt);
+      if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO1_MS : 0)) { S.phase = 'play'; S.phaseT = 0; } return; }
+      if (S.phase === 'outro') { if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO1_MS : 0)) endPopup(); return; }
+      if (S.shred) {
+        S.shred.t += dt;
+        if (!S.shred.done && S.shred.t >= SHRED_MS) { S.shred.done = true; addTally(S.shred.trapped); }
+        if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
+      }
+      if (S.evalT > 0 && (S.evalT -= dt) <= 0) judge();
+      if (S.pause > 0) {
+        if ((S.pause -= dt) <= 0) { S.popup = null; S.tally = [[], [], []]; if (S.after) S.after(); S.after = null; S.next = 600; }
+        return;
+      }
+      if (S.evalT > 0 || S.phase !== 'play') return;
+      // a new corp at a door
+      if ((S.next -= dt) <= 0) {
+        const p = pick(paths);
+        if (!S.cult.some(o => near(S.at(o), p.c[0]))) {
+          S.cult.push({ id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: 0, to: 0, dur: 0 });
+          keepFocus();
+        }
+        S.next = (K.s1SpawnMin + R() * Math.max(0, K.s1SpawnMax - K.s1SpawnMin)) / mult();
+      }
+      // They move in steps (Greg, 2026-12-07): ease along to the next turn, rest there (K.s1Pause), then on.
+      // The ones in front go first.
+      for (const c of S.cult.slice().sort((a, b) => rem(a) - rem(b))) {
+        c.t += dt;
+        if (c.state === 'walk') {
+          c.pos = c.from + (c.to - c.from) * easeInOut(Math.min(1, c.t / c.dur));
+          if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; }
+        } else if (c.t >= K.s1Pause / mult()) {
+          if (c.pos >= c.p.c.length - 1) {   // at the mouth: in, when the shredder is free
+            if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; if (S.g0d && S.g0d.c === c) S.g0d = null; }
+          } else {
+            const to = c.p.turns.find(i => i > c.pos);
+            if (!blocked(c, to)) { c.state = 'walk'; c.t = 0; c.from = c.pos; c.to = to; c.dur = (to - c.pos) / (K.s1Speed * mult()) * 1000; }
+          }
+        }
+      }
+      S.cult = S.cult.filter(c => !c.gone);
+      keepFocus();
+      // G0D.exe: the known tag nearest the mouth, a key every K.s1G0dMs
+      if (S.g0d) {
+        const c = S.g0d.c;
+        if (c.gone || c.trapped) { S.g0d = null; S.g0dWait = 300; }
+        else if ((S.g0d.t += dt) >= K.s1G0dMs) {
+          S.g0d.t = 0; S.keys[c.tag[S.g0d.n]] = { who: 'g0d', t: 140 };
+          if (++S.g0d.n >= 3) { trap(c, 'g0d'); S.g0d = null; S.g0dWait = K.s1G0dWait; }
+        }
+      } else if ((S.g0dWait -= dt) <= 0) {
+        const c = S.cult.filter(o => !o.trapped && S.known.has(o.tag)).sort((a, b) => rem(a) - rem(b))[0];
+        if (c) S.g0d = { c, n: 0, t: 0 };
+      }
     };
     return S;
   }
@@ -387,7 +665,7 @@ body:not(.knobs) aside { display: none; }
   }
   const pxX = cx => cx * L.cw + L.cw / 2, pxY = cy => cy * L.chh + L.chh / 2;
   // a cell's kind: its color and weight
-  const KIND = { d: ['dim', 0], m: ['mid', 0], t: ['text', 0], b: ['bright', 1], a: ['accent', 1], r: ['danger', 1], $: ['money', 1], p: ['rep', 1] };
+  const KIND = { d: ['dim', 0], m: ['mid', 0], t: ['text', 0], b: ['bright', 1], a: ['accent', 1], r: ['danger', 1], $: ['money', 1], p: ['rep', 1], y: ['boy', 1] };
   const grid = () => ({ ch: Array.from({ length: ROWS }, () => Array(W).fill(' ')), k: Array.from({ length: ROWS }, () => Array(W).fill('')), solid: Array.from({ length: ROWS }, () => Array(W).fill(false)) });
   function txt(G, x, y, s, k = 't', solid = false) {
     let i = 0;
@@ -509,13 +787,20 @@ body:not(.knobs) aside { display: none; }
   let S = null;
   // DENY, the game's one shake for a wrong move (data/fx.js deny: 0.6 cells, 300ms, side to side; engine/render.js)
   const DENY = { cells: 0.6, ms: 300 };
+  // the cursor's bounce when it moves to a word: a hop up and back (Greg, 2026-12-07), in cells
+  const bounce = () => { const k = (S.t - S.focusT) / 240; return k >= 0 && k < 1 ? -0.4 * Math.sin(Math.PI * k) : 0; };
   function draw() {
-    const G = grid(), O = grid(), lk = LOOK();
+    const G = grid(), O = grid();
     hits = [];
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = C.bg; g.fillRect(0, 0, W * L.cw, ROWS * L.chh);
     const sk = S.t - S.deny;
     if (sk < DENY.ms) g.translate(Math.sin(sk / 22) * DENY.cells * L.cw * (1 - sk / DENY.ms), 0);
+    if (S.stage === 1) drawStage1(G, O); else drawStage0(G, O);
+    drawKeyboard();
+  }
+  function drawStage0(G, O) {
+    const lk = LOOK();
     topAltar(G, S.pw, S.say);
     const lay = S.layout(), cx = S.cx(), rowOf = w => lay.y0 + w.at * lay.step;
     const wordRows = new Set(); for (const w of S.words) { wordRows.add(rowOf(w)); wordRows.add(rowOf(w) + 1); }
@@ -536,18 +821,6 @@ body:not(.knobs) aside { display: none; }
     txt(G, 8, 29, gm, gw || S.g0dMsg ? 'b' : 'm');
     const kn = 'knows ' + S.known.size;
     if (8 + gm.length + 1 + kn.length <= W) txt(G, W - kn.length, 29, kn, 'm');
-    // a box over the field: a password solved, or the end
-    if (S.box) {
-      const lines = S.box.kind === 'done' ? doneLines() : S.box.lines, bw = 30, bx = 3, by = 11;
-      txt(O, bx, by, '╔' + '═'.repeat(bw - 2) + '╗', 'a', true);
-      lines.forEach((l, i) => {
-        txt(O, bx, by + 1 + i, '║' + ' '.repeat(bw - 2) + '║', 'a', true);
-        const isBtn = l.startsWith('[');
-        txt(O, bx + 1 + Math.floor((bw - 2 - l.length) / 2), by + 1 + i, l, isBtn ? 'a' : i === 0 ? 'b' : 't');
-        if (isBtn) S.box.btn = { x: (bx + 1) * L.cw, y: (by + 1 + i - 0.5) * L.chh, w: (bw - 2) * L.cw, h: L.chh * 2 };
-      });
-      txt(O, bx, by + 1 + lines.length, '╚' + '═'.repeat(bw - 2) + '╝', 'a', true);
-    }
     drawGrid(G);
     // the channel's rails and its mark on the track, off the grid (they slide with it)
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -565,11 +838,12 @@ body:not(.knobs) aside { display: none; }
       let look = S.locked[j] ? lk.lock : lk.open;
       if (fx && fx.kind === 'lock' && age < 450) look = age < 120 ? lk.flash : lk.lock;
       if (fx && fx.kind === 'lost') look = age < 600 ? lk.lost : look;
+      if (S.phase === 'outro') { const q = S.phaseT / 110 - j; if (q >= 0 && q < 2) look = lk.flash; }
       chip(cx, y, S.locked[j] || (fx && fx.kind === 'lost') ? ch : '', look[0], look[1], { inset, age: fx && fx.kind === 'lock' ? age : 1e9, seed: j });
     });
     // the cross words
     for (const w of S.words) {
-      const wy = rowOf(w), done = w.state === 'done';
+      const wy = rowOf(w) + (w === S.focus ? bounce() : 0), done = w.state === 'done';
       [...w.text].forEach((ch, i) => {
         const x = w.x + WP * i; if (x < -2 || x > W) return;
         if (done && i === w.k) return;   // it's locked in the channel now
@@ -597,25 +871,133 @@ body:not(.knobs) aside { display: none; }
         g.strokeStyle = C.accent; g.lineWidth = 2; g.strokeRect(x0 - 2, wy * L.chh - 2, x1 - x0 + 4, 2 * L.chh + 8);
       }
     }
+    if (S.phase === 'intro') {   // the intro placeholder: the field comes on from the top
+      const y = FIELD0 + (FIELD1 + 2 - FIELD0) * easeOut(Math.min(1, S.phaseT / INTRO0_MS));
+      g.fillStyle = C.bg; g.fillRect(0, y * L.chh, W * L.cw, (FIELD1 + 2 - y) * L.chh);
+    }
     drawGrid(O);
-    drawKeyboard();
   }
-  const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const doneLines = () => {
-    const st = S.stats, row = (a, b) => a + ' '.repeat(Math.max(1, 26 - a.length - b.length)) + b;
-    return ['THE LOCK OPENS', 'STAGE 0 DONE', '', row('words you typed', String(st.typed)), row('G0D.exe typed', String(st.g0d)),
-      row('words missed', String(st.missed)), row('wrong keys', String(st.wrong)), row('time', mmss(S.elapsed)), '', '[ AGAIN ]'];
-  };
+
+
+  // ---------- stage 1's frame ----------
+  // The wall and the routes, worked out once a run (the v4 mockup's art: rounded box lines, the texture). q: how far
+  // along its path a cell is, so the intro can draw the routes in from the doors (-1: the texture, always there).
+  const s1ArtCache = new WeakMap();
+  function s1Art(S) {
+    if (s1ArtCache.has(S)) return s1ArtCache.get(S);
+    const cells = [], on = new Set(S.paths.flatMap(p => p.c).map(([x, y]) => x + ',' + y)), far = {};
+    for (let y = MOUTH + 1; y <= FIELD_BOT; y++) for (let x = 0; x < W; x++) {
+      if (on.has(x + ',' + y) || on.has(x + ',' + (y - 1))) continue;
+      const h = Math.floor(hh(x, y) * 29);
+      if (h <= 2) cells.push([x, y, '░.:'[h], 'd', -1]);
+    }
+    for (const p of S.paths) p.c.forEach(([x, y], i) => { const k = x + ',' + y; far[k] = Math.min(far[k] == null ? 1 : far[k], i / (p.c.length - 1)); });
+    const GL = { 0: '·', 1: '│', 2: '│', 3: '│', 4: '─', 8: '─', 12: '─', 5: '╯', 6: '╮', 9: '╰', 10: '╭', 7: '┤', 11: '├', 13: '┴', 14: '┬', 15: '┼' };
+    for (const k of on) {
+      const [x, y] = k.split(',').map(Number);
+      const m = (on.has(x + ',' + (y - 1)) ? 1 : 0) | (on.has(x + ',' + (y + 1)) ? 2 : 0) | (on.has((x - 1) + ',' + y) ? 4 : 0) | (on.has((x + 1) + ',' + y) ? 8 : 0);
+      cells.push([x, y, GL[m], 'm', far[k]]);
+    }
+    s1ArtCache.set(S, cells);
+    return cells;
+  }
+  // a letter on a plate, one cell, anywhere (x, y fractions of a cell): a tag's letter, a tally's letter
+  function plate(x, y, ch, fg, bg) {
+    const px = x * L.cw, py = y * L.chh;
+    g.fillStyle = C.bg; g.fillRect(px, py, L.cw + 0.6, L.chh + 0.6);
+    if (bg) { g.fillStyle = bg; g.fillRect(px, py, L.cw + 0.6, L.chh + 0.6); }
+    g.fillStyle = fg; g.font = '700 ' + L.fs + 'px ' + FONT; g.fillText(ch, pxX(x), pxY(y));
+  }
+  function drawStage1(G, O) {
+    const lk = LOOK(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
+    const intro = S.phase === 'intro' ? easeOut(Math.min(1, S.phaseT / INTRO1_MS)) : 1;
+    const trapCol = K.s1Trap === 'boy' ? C.boy : C.rep, tk = K.s1Trap === 'boy' ? 'y' : 'p';
+    txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, 25, 0, 'THE REAPING', 'b');
+    for (const [x, y, ch, k, q] of s1Art(S)) if (q < intro) txt(G, x, y, ch, k);   // the intro: the routes come up from the doors
+    // ---------- the machine: the leader's cab (x 0-13), the shredder (x 14-20), the tally's cab (x 21-34) ----------
+    const sh = S.shred, chew = sh && !sh.done;
+    const frame = out === 'lost' ? (f % 2 ? 'r' : 'm') : out === 'won' ? 'd' : chew ? (f % 2 ? 'r' : 'm') : 'm';
+    txt(G, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', frame);
+    for (const y of [2, 3, 4]) for (const x of [0, 13, 21, 34]) txt(G, x, y, '║', frame);
+    txt(G, 0, 5, '╚' + '═'.repeat(12) + '╩══╛ ╘══╩' + '═'.repeat(12) + '╝', frame);
+    // the leader in his cab, walking it (no legs, no build count: Greg, 2026-12-07)
+    const ld = S.leader.look();
+    txt(G, ld.x, 1, ld.hat, '$');
+    [...ld.face].forEach((c, i) => txt(G, ld.x + i, 2, c, i === 1 || i === 3 ? 'r' : 'b'));
+    txt(G, ld.x, 3, ld.body, 'b');
+    // the shredder: three rows of turning teeth (stopped when he's beaten); a corp chewed on the middle row
+    const tf = out === 'won' ? 0 : f;
+    for (const y of [2, 3, 4]) for (let i = 0; i < 7; i++) txt(G, 14 + i, y, (i + tf + y) % 2 ? '╲' : '╱', chew ? (f % 2 ? 'r' : 'm') : 'd');
+    if (chew) {
+      const p = sh.t / SHRED_MS;
+      [...sh.tag].forEach((c, i) => txt(G, 16 + i, 3, p > 0.2 + 0.22 * i ? '▓▒░'[Math.floor(hh(f, i) * 3)] : c, sh.trapped ? tk : 'r'));
+      if (p > 0.35) for (let i = 0; i < 4; i++) txt(G, 14 + Math.floor(hh(f, i + 7) * 7), 2 + Math.floor(hh(f, i + 13) * 3), '░▒·'[i % 3], sh.trapped ? tk : 'm');
+    }
+    // the tally's cab: G over 0 over D, three slots each
+    const slotAt = (gi, j) => [27 + j * 2, 2 + gi];
+    S.tally.forEach((t, gi) => {
+      txt(G, 24, 2 + gi, 'G0D'[gi], 'm'); txt(G, 26, 2 + gi, '[', 'd'); txt(G, 32, 2 + gi, ']', 'd');
+      for (let j = t.length; j < 3; j++) { const [x, y] = slotAt(gi, j); txt(G, x, y, '·', 'd'); }
+    });
+    // row 29: G0D.exe
+    txt(G, 0, 29, 'G0D.exe', 'r');
+    const gm = S.g0d ? 'is typing ' + S.g0d.c.tag : S.msg || 'watching';
+    txt(G, 8, 29, gm, S.g0d || S.msg ? 'b' : 'm');
+    const kn = 'knows ' + S.known.size;
+    if (8 + gm.length + 1 + kn.length <= W) txt(G, W - kn.length, 29, kn, 'm');
+    drawGrid(G);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    // the tally's letters, and the one flying in from the shredder
+    S.tally.forEach((t, gi) => t.forEach((x, j) => {
+      if (sh && sh.done && x === S.flying) return;
+      const [cx, cy] = slotAt(gi, j), fl = x.t > 0 && f % 2;
+      plate(cx, cy, x.ch, C.bg, fl ? C.bright : x.trapped ? trapCol : C.danger);
+    }));
+    if (sh && sh.done && S.flying) {
+      const gi = S.tally.findIndex(t => t.includes(S.flying)), [tx, ty] = slotAt(gi, S.tally[gi].indexOf(S.flying));
+      const q = easeOut(Math.min(1, (sh.t - SHRED_MS) / (SHOW_MS * 0.8)));
+      plate(17 + (tx - 17) * q, 3 + (ty - 3) * q, S.flying.ch, C.bg, S.flying.trapped ? trapCol : C.danger);
+    }
+    // the corps: their tags, a fraction of a cell at a time; the cursor's tag hops when the cursor comes to it
+    for (const c of S.cult) {
+      const [cx, cy0] = S.at(c), cy = cy0 + (c === S.focus ? bounce() : 0);
+      const known = S.known.has(c.tag), g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
+      [...c.tag].forEach((ch, i) => {
+        const look = c.trapped ? [C.bg, trapCol] : i < g0n ? lk.KF : known ? lk.K : i < c.typed ? lk.NF : lk.N;
+        plate(cx - 1 + i, cy, ch, look[0], look[1]);
+      });
+      if (c === S.focus) glyph(cx - 2, cy, '>', 'a');
+    }
+    drawGrid(O);
+  }
 
   // ---------- the run ----------
-  function start() {
+  // A run is a stage at a time: [ restart ] starts at K.startStage, stage 0's done popup goes on to stage 1.
+  function start(ix = +K.startStage) {
     const v = $('seed').value.trim(), seed = v ? (parseInt(v, 10) >>> 0) : Math.floor(Math.random() * 1e9);
-    S = makeSim(K, seed);
-    $('seedNow').textContent = "this run's seed: " + seed;
+    S = ix === 1 ? makeSim1(K, (seed ^ 0x9e3779b9) >>> 0) : makeSim(K, seed);
+    $('seedNow').textContent = "this run's seed: " + seed + ' (stage ' + ix + ')';
   }
+  // ---------- popups: plain dev panels over the frame (docs/LAB.md) ----------
+  let shown = null;
+  function showPopup() {
+    const P = S.popup, el = $('popup');
+    if (P === shown) return;
+    shown = P; el.innerHTML = '';
+    if (!P) { el.hidden = true; return; }
+    P.lines.forEach((l, i) => { const d = document.createElement('div'); d.textContent = l || '\u00a0'; if (i === 0) d.className = 'pop-title'; el.appendChild(d); });
+    if (P.buttons) {
+      const row = document.createElement('div'); row.className = 'pop-btns';
+      P.buttons.forEach((b, i) => { const bt = document.createElement('button'); bt.textContent = '[ ' + b.label + ' ]' + (i === 0 ? ' ⏎' : ''); bt.addEventListener('click', () => act(b.act)); row.appendChild(bt); });
+      el.appendChild(row);
+    }
+    el.hidden = false;
+  }
+  function act(a) { if (a === 'again') start(S.stage); else if (a === 'next') start(S.stage + 1); else if (a === 'stage0') start(0); }
   $('seed').value = store.get('seed') || '';
   $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
   $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
+  $('stage1').addEventListener('click', e => { start(1); e.currentTarget.blur(); });
   $('resetKnobs').addEventListener('click', e => { defaults(); store.set(KNOB_STORE, JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
 
   // ---------- the knobs: NeoN+1 shows and hides them ----------
@@ -627,7 +1009,7 @@ body:not(.knobs) aside { display: none; }
 
   // ---------- input: the drawn keys, and a real keyboard ----------
   function press(label) {
-    if (label === 'ENTER') { if (S.done) start(); else S.step(1); }
+    if (label === 'ENTER') { if (S.popup && S.popup.buttons) act(S.popup.buttons[0].act); else S.step(1); }
     else if (label === 'DEL') S.step(-1);
     else S.type(label);
   }
@@ -635,8 +1017,6 @@ body:not(.knobs) aside { display: none; }
     e.preventDefault();
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (y < 2 * L.chh && x < 8 * L.cw) { showKnobs(!knobsUp()); return; }   // NeoN+1 (and a thumb's room around it)
-    const b = S.done && S.box && S.box.btn;
-    if (b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { start(); return; }
     const h = hits.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h);
     if (h) press(h.key);
   });
@@ -649,7 +1029,7 @@ body:not(.knobs) aside { display: none; }
   });
 
   // ---------- the loop ----------
-  window.CF = { get S() { return S; }, makeSim, K };   // for the console and a headless check
+  window.CF = { get S() { return S; }, makeSim, makeSim1, K, start, act };   // for the console and a headless check
   start();
   fit();
   window.addEventListener('resize', fit);
@@ -659,6 +1039,7 @@ body:not(.knobs) aside { display: none; }
     const dt = Math.min(100, now - last); last = now;
     if (!(narrow() && knobsUp())) S.update(dt);   // on a phone the knobs cover the fight: it waits
     draw();
+    showPopup();
     requestAnimationFrame(frame);
   })(last);
 })();

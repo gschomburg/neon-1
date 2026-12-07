@@ -832,7 +832,8 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
     need an option for 3. Its keys' colors are a fixed table (the mockups'), not `letterChip` (the bench's recipes).
   - Keys and taps: the page's own listeners. In the game: an `inputLayer`.
   - The chips: a copy of engine/bench.js `drawPiece`, and benchBlock's bulbs when a letter locks.
-  - The box between passwords and the done screen: cells drawn by the page. In the game: the NEON box, or a banner.
+  - The popups (between passwords, the done screen, stage 1's fizzle and ends): plain dev panels over the frame
+    (docs/LAB.md). In the game: new NEON popups, a banner, or none.
   - No sounds (a key, a lock, a letter lost, a word missed, G0D.exe typing, the candles going out).
   - The palette: picked on the page. In the game: the player's.
   - G0D.exe's learned words live only in the run. In the game they carry to stage 1 (it types the tags it knows).
@@ -843,6 +844,9 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
     their own easing. In the game: engine/fx.js's easing.
   - The wrong key's shake is a copy of DENY (data/fx.js deny). In the game: `shakeNo`.
   - ENTER and DEL: kbDraw has both (`o.del`, `o.enter`); here they move the cursor, not delete or send.
+  - The keys are easy to miss on a phone (Greg, 2026-12-07): small keys, no guessing at what you meant the way a
+    phone's keyboard does, and the browser's address bar shrinks the page. Fix it on the game's keyboard once the
+    fight is in, so this one is just a version of it.
   - A missed word's break-up is the page's own (letters go in a random order). In the game: maybe an engine/fx.js
     effect (SCRAMBLE's cousin).
 
@@ -855,6 +859,28 @@ asxii_art/cultfight_reaping_v01.asxii.json.
   tags it knows.
 - Trapped is quest purple (or b0y's blue), not green. No typing line, no number row on the keyboard.
 - Open: the words' look (all one color, filling in as you type, probably; not the keys' colors).
+- **On the lab page** (dist/lab/cultfight.html, with stage 0; Greg, 2026-12-07, to try):
+  - Tags stay 3 letters, one cell each (the plate look stage 0's words copy). The `>` cursor and ENTER / DEL as
+    stage 0, and a tag hops a little when the cursor comes to it (stage 0's words too). The cursor goes through the
+    white tags; G0D.exe has the red ones.
+  - A tag you trap, G0D.exe learns, so any other corp with the same tag on screen turns red and G0D.exe finishes it
+    (Greg's guess at what happens when you finish a word and its twin is still out there).
+  - Corps move in steps, not all the time: ease along to the next turn, rest there (half a second), then on.
+  - The routes are data (`ROUTES` in the page: a path is a door and moves like "across to x, up to y" or "4 stairs of
+    3"; `mirror` adds the twin), so arrangements are quick to try. Three for now: LONG STAIRS: TWIN (the v4 pick),
+    THE V, ZIGZAG.
+  - The leader has no legs and no build count beside him: he walks back and forth in his cab. He's built as a
+    character you put animations on (faces, bodies, animations as data: `LEADER`), since he'll get more.
+  - Knobs: the route, the step speed and rest, how often corps come, how much faster each fizzle, what G0D.exe knows
+    at the start, its speed, the trapped color.
+- **Every stage gets an intro and an outro** (Greg, 2026-12-07; stage 0 too). The page has placeholders (stage 0:
+  the field comes on from the top, the password flashes down the channel at the end; stage 1: the routes draw up from
+  the doors, the machine stops or flashes at the end). Maybe the real ones wait for the game's effects and animation.
+  - **Greg's idea, stage 0 into stage 1:** each password you entered slides back on, and they turn and cross each
+    other like the bars on a dial or a round vault door, lock into place, then crumble, or a door in the middle opens
+    on the next stage. The altar parts with the door, or rebuilds itself into the shredder.
+- **The background, for later** (Greg, 2026-12-07): it gets more active near the end of a stage or at a big moment:
+  lights up, fills in, or scrolls up faster and faster as the cult is about to finish.
 
 ### The notes (Greg, 2026-11-22)
 - **The story:** a corp cult is trying to resurrect G0D and bind it under their control. You have to beat them to it.

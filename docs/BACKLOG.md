@@ -222,14 +222,16 @@ unlocked by REP, and some quests unlock REP.
       chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/QUESTS.md
       "The G0D.exe quest: the cult", "The plan". Open there: the cult's name, where its fight goes, how the route shows. **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
-    - **The cult's fight, stage 0 (THE PASSWORD): Greg tries the lab page** (dist/lab/cultfight.html, built
-      2026-12-07; design: docs/QUESTS.md "The fight's stages"). Tune the knobs and pick: the speeds, the word lengths,
-      the time to type, how often a known word comes back, whether a wrong key clears the word, the hint ring, which
-      side words come from, how many white words at once, the cursor (ENTER / DEL, first-letter switching, what clears a word), the password moving on its own (hold, getting
-      ready, reach). Effects
-      for it (minimal: only what it needs; today the lock's bulbs, the DENY shake, a word fading, a missed word
-      breaking up). Then stage 1 (THE
-      REAPING) as a lab page, or stage 0 into the game (its "For the merge" list in QUESTS.md).
+    - **The cult's fight: Greg tries the lab page** (dist/lab/cultfight.html: stage 0, THE PASSWORD, which Greg
+      likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/QUESTS.md "The fight's stages"). For
+      stage 1: the routes (three to try; more are a few lines in `ROUTES`), the steps' speed and rest, how fast
+      corps come, G0D.exe's speed and what it knows. Then: the leader's animations, stage 2 (the leader himself), or
+      the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
+    - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
+      lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
+      once the fight is in the game, with its effects and animation.
+    - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for
+      later").
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
     - **Its face** is a placeholder eye (data/art/faces.js `g0dexe`): redraw in the ART tab.
