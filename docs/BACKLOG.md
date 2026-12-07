@@ -225,7 +225,7 @@ unlocked by REP, and some quests unlock REP.
     - **The cult's fight: Greg tries the lab page** (dist/lab/cultfight.html: stage 0, THE PASSWORD, which Greg
       likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/QUESTS.md "The fight's stages"). For
       stage 1 (now the cult's bench and the binding): the routes (three to try; more are a few lines in `ROUTES`),
-      the steps' speed and rest, how fast corps come, the fast and corrupted shares, the cult's start, the binding's
+      the steps' speed and rest, how fast corps come, the fast and corrupted shares, the swarms (how many, how big), the cult's start, the binding's
       words, G0D.exe's speed and what it knows. Greg's first play (2026-12-07): still easy, too much time to type
       the tags and they're short; corps could come in from other places; the corruption helps. He's playing more
       before any tuning. Then: the leader's animations, stage 2 (the leader himself), or

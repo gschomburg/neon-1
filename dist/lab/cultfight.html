@@ -129,7 +129,10 @@ body:not(.knobs) aside { display: none; }
     { key: 's1Pause', label: 'it rests at each turn (ms)', def: 400, min: 0, max: 3000, step: 50 },
     { key: 's1SpawnMin', label: 'a new corp every, min (ms)', def: 1200, min: 200, max: 10000, step: 100 },
     { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2200, min: 200, max: 10000, step: 100 },
-    { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker and barely rest' },
+    { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker, barely rest, and hop past a slow one at a turn' },
+    { key: 's1Swarms', label: 'swarms in a fight', def: 1, min: 0, max: 4, step: 1, note: 'a burst from the middle that latches onto the wires; they come as their G0D empties (one: at half)' },
+    { key: 's1SwarmMin', label: 'a swarm, fewest corps', def: 5, min: 1, max: 20, step: 1 },
+    { key: 's1SwarmMax', label: 'a swarm, most corps', def: 9, min: 1, max: 20, step: 1 },
     { key: 's1Start', label: 'the cult\'s pieces at the start (of 27)', def: 14, min: 1, max: 26, step: 1 },
     { key: 's1CorruptMin', label: 'corrupted corps, at the start (%)', def: 10, min: 0, max: 100, step: 5, note: 'G0D.exe can\'t read a corrupted tag: it\'s yours' },
     { key: 's1CorruptMax', label: 'corrupted corps, as their letters empty (%)', def: 60, min: 0, max: 100, step: 5, note: 'it climbs from the start\'s share to this as you blow their pieces out' },
@@ -524,7 +527,8 @@ body:not(.knobs) aside { display: none; }
       seed, t: 0, keys: {}, deny: -1e9, elapsed: 0, paths, cult: [], known: new Set(),
       bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
       shred: null, g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
-      stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0 } };
+      swarm: null, swarmsDone: 0,
+      stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0 } };
     S.leader = makeLeader(R, 1, 8);
     for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
     // the cult's pieces at the start: random, no letter full
@@ -536,24 +540,60 @@ body:not(.knobs) aside { display: none; }
     const rem = c => c.p.c.length - 1 - c.pos;
     // where a corp is: a fraction of a cell while it moves
     S.at = c => {
+      if (c.state === 'fly') {   // the swarm: out from the middle through a scatter point, onto its cell (a curve)
+        const k = easeOut(Math.min(1, c.t / c.dur)), u = 1 - k, [x0, y0] = c.fly[0], [x1, y1] = c.fly[1], [x2, y2] = c.p.c[c.pos];
+        return [u * u * x0 + 2 * u * k * x1 + k * k * x2, u * u * y0 + 2 * u * k * y1 + k * k * y2];
+      }
       const p = c.p.c, i = Math.min(p.length - 1, Math.floor(c.pos)), j = Math.min(p.length - 1, i + 1), q = c.pos - i;
       return [p[i][0] + (p[j][0] - p[i][0]) * q, p[i][1] + (p[j][1] - p[i][1]) * q];
     };
     const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
     const near = (a, b) => Math.abs(a[1] - b[1]) < 1 && Math.abs(a[0] - b[0]) <= 3;   // within a tag's width, on its row
-    // A corp waits at a turn if one further along stands near any cell it would walk through.
-    function blocked(c, to) {
+    // A corp waits at a turn if one further along stands near any cell it would walk through. One in the air (a hop,
+    // the swarm flying in) counts where it will land, whichever side of it that is.
+    const landing = o => o.state === 'fly' ? o.p.c[o.pos] : o.hop ? o.p.c[o.to] : null;
+    function blockers(c, to, skip) {
+      const bs = [];
       for (const o of S.cult) {
-        if (o === c || !(rem(o) < rem(c) || (rem(o) === rem(c) && o.id < c.id))) continue;
-        const oc = S.at(o);
-        for (let i = Math.floor(c.pos) + 1; i <= to; i++) if (near(oc, c.p.c[i])) return true;
+        if (o === c || (skip && skip.includes(o))) continue;
+        const oc = landing(o) || (rem(o) < rem(c) || (rem(o) === rem(c) && o.id < c.id) ? S.at(o) : null);
+        if (!oc) continue;
+        // one walking counts where it's going too (two meeting where the twin's stairs join started together once)
+        const ot = !landing(o) && o.state === 'walk' ? o.p.c[o.to] : null;
+        for (let i = Math.floor(c.pos) + 1; i <= to; i++) if (ot && near(ot, c.p.c[i])) { bs.push(o); break; }
+        if (bs.includes(o)) continue;
+        for (let i = Math.floor(c.pos) + 1; i <= to; i++) if (near(oc, c.p.c[i])) { bs.push(o); break; }
       }
-      return false;
+      return bs;
+    }
+    // Overtaking (Greg, 2026-12-07: "the fast ones get stuck behind the slow ones"): a fast corp held up only by slow
+    // ones hops over them to the first turn past them that's clear, so it swaps places in the line. It's in the air
+    // while it hops (drawn on an arc), so nobody waits on it.
+    function hopTo(c, bs) {
+      if (!c.fast || bs.some(o => o.fast)) return -1;
+      for (const t of c.p.turns) {
+        if (t <= c.pos) continue;
+        const cell = c.p.c[t];
+        if (bs.some(o => near(S.at(o), cell) || (o.state === 'walk' && o.p === c.p && o.to >= t))) continue;   // still on them
+        if (blockers(c, t, bs).length) return -1;
+        if (!landFree(cell, c)) continue;
+        return t;
+      }
+      return -1;
+    }
+    // A cell nobody is on, nobody is walking through, and nobody is flying to.
+    function landFree(cell, self) {
+      for (const o of S.cult) {
+        if (o === self) continue;
+        if (o.state === 'fly' ? near(o.p.c[o.pos], cell) : near(S.at(o), cell)) return false;
+        if (o.state === 'walk' || o.hop) for (let i = Math.floor(o.pos) + 1; i <= o.to; i++) if (near(o.p.c[i], cell)) return false;
+      }
+      return true;
     }
     // G0D.exe can't read a corrupted tag, so those are always yours. While you bind, it takes every clean tag.
-    const g0dCan = c => !c.trapped && !c.corrupt && (S.phase === 'bind' || S.known.has(c.tag));
+    const g0dCan = c => !c.trapped && !c.corrupt && c.state !== 'fly' && (S.phase === 'bind' || S.known.has(c.tag));
     // The cursor goes through your tags (white: not trapped, not G0D.exe's), top to bottom. None while you bind.
-    const white = c => S.phase === 'play' && !c.trapped && (c.corrupt || !S.known.has(c.tag));
+    const white = c => S.phase === 'play' && !c.trapped && c.state !== 'fly' && (c.corrupt || !S.known.has(c.tag));
     S.white = white;
     S.whites = () => S.cult.filter(white).sort((a, b) => S.at(a)[1] - S.at(b)[1] || S.at(a)[0] - S.at(b)[0]);
     const setFocus = c => { if (c !== S.focus) S.focusT = S.t; S.focus = c; };
@@ -567,6 +607,40 @@ body:not(.knobs) aside { display: none; }
       if (who === 'you') { S.stats.typed++; if (!S.known.has(c.tag)) { S.known.add(c.tag); say('learned ' + c.tag); } }
       else S.stats.g0d++;
       keepFocus();
+    }
+    // A corp: the emptier their G0D, the likelier it's corrupted.
+    const prog = () => Math.max(0, Math.min(1, 1 - filled() / S.startFill));
+    const newCorp = (p, pos) => ({ id: S.ids++, p, pos, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: pos, to: pos, dur: 0,
+      corrupt: S.phase === 'play' && R() * 100 < K.s1CorruptMin + (K.s1CorruptMax - K.s1CorruptMin) * prog(), fast: R() * 100 < K.s1Fast });
+    // The swarm (Greg, 2026-12-07): as their G0D empties (K.s1Swarms of them, spread over the fight: one comes at
+    // half), they gather in the middle of the field, then 5-9 burst out and latch onto the nearest wire they can.
+    // A swarm corp is a corp like the rest once it lands (some fast, some corrupted). Not while you bind.
+    const SWARM_GATHER_MS = 900, SWARM_FLY_MS = 750;
+    S.swarmAt = (() => {   // the middle of the field: halfway between the doors and the mouth
+      const ys = paths.flatMap(p => p.c.map(q => q[1]));
+      return [17, Math.round((Math.min(...ys) + Math.max(...ys)) / 2)];
+    })();
+    function swarmLand(from) {   // the nearest cell on any wire that's free, not by a door, not by the mouth
+      let best = null, bd = 1e9;
+      for (const p of paths) for (let i = 3; i < p.c.length - 6; i++) {
+        const d = Math.hypot(p.c[i][0] - from[0], (p.c[i][1] - from[1]) * 1.6);
+        if (d < bd && landFree(p.c[i], null)) { bd = d; best = { p, i }; }
+      }
+      return best;
+    }
+    function burst() {
+      const n = K.s1SwarmMin + Math.floor(R() * (Math.max(K.s1SwarmMin, K.s1SwarmMax) - K.s1SwarmMin + 1));
+      const [cx, cy] = S.swarmAt;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + R() * 0.6, r = 4 + R() * 5;
+        const via = [cx + Math.cos(a) * r * 1.6, cy + Math.sin(a) * r];   // it scatters out, then curves onto its cell
+        const land = swarmLand(via);
+        if (!land) continue;   // no room on the wires: that one fizzles
+        const c = newCorp(land.p, land.i);
+        c.state = 'fly'; c.fly = [[cx, cy], via]; c.dur = SWARM_FLY_MS + R() * 300;
+        S.cult.push(c); S.stats.swarmed++;
+      }
+      S.leader.feel('glee', 1200); say('a swarm latches on', 1800);
     }
     // the cult's bench: a clean corp fills a piece, a trapped one blows one out
     function fillPiece() {
@@ -665,31 +739,38 @@ body:not(.knobs) aside { display: none; }
         if (S.shred.t >= SHRED_MS + SHOW_MS) S.shred = null;
       }
       if (S.phase !== 'play' && S.phase !== 'bind') return;
+      // the swarm: it gathers, then bursts
+      if (S.phase === 'play' && !S.swarm && S.swarmsDone < K.s1Swarms && prog() >= (S.swarmsDone + 1) / (K.s1Swarms + 1)) { S.swarm = { t: 0 }; S.swarmsDone++; S.leader.feel('glee', SWARM_GATHER_MS); }
+      if (S.swarm && (S.swarm.t += dt) >= SWARM_GATHER_MS) { S.swarm = null; if (S.phase === 'play') burst(); }
       // a new corp at a door; the emptier their G0D, the more come corrupted
       if ((S.next -= dt) <= 0) {
         const p = pick(paths);
-        if (!S.cult.some(o => near(S.at(o), p.c[0]))) {
-          const prog = Math.max(0, Math.min(1, 1 - filled() / S.startFill));
-          const corrupt = S.phase === 'play' && R() * 100 < K.s1CorruptMin + (K.s1CorruptMax - K.s1CorruptMin) * prog;
-          S.cult.push({ id: S.ids++, p, pos: 0, tag: pick(TAGS), trapped: false, typed: 0, state: 'rest', t: 0, from: 0, to: 0, dur: 0,
-            corrupt, fast: R() * 100 < K.s1Fast });
-          keepFocus();
-        }
+        if (!S.cult.some(o => near(S.at(o), p.c[0]))) { S.cult.push(newCorp(p, 0)); keepFocus(); }
         S.next = K.s1SpawnMin + R() * Math.max(0, K.s1SpawnMax - K.s1SpawnMin);
       }
       // They move in steps (Greg, 2026-12-07): ease along to the next turn, rest there (K.s1Pause), then on.
       // A fast one steps quicker and barely rests. The ones in front go first.
       for (const c of S.cult.slice().sort((a, b) => rem(a) - rem(b))) {
         c.t += dt;
-        if (c.state === 'walk') {
+        if (c.state === 'fly') {   // landing: if the cell got taken while it flew, it picks the next free one
+          if (c.t >= c.dur) {
+            if (landFree(c.p.c[c.pos], c)) { c.state = 'rest'; c.t = 0; c.from = c.to = c.pos; }
+            else { const l = swarmLand(c.p.c[c.pos]); if (l) { c.fly = [S.at(c), S.at(c)]; c.p = l.p; c.pos = l.i; c.t = 0; c.dur = 400; } else c.gone = true; }
+          }
+        } else if (c.state === 'walk') {
           c.pos = c.from + (c.to - c.from) * easeInOut(Math.min(1, c.t / c.dur));
-          if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; }
+          if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; c.hop = false; }
         } else if (c.t >= K.s1Pause * (c.fast ? 0.35 : 1)) {
           if (c.pos >= c.p.c.length - 1) {   // at the mouth: in, when the shredder is free
             if (!S.shred) { S.shred = { tag: c.tag, trapped: c.trapped, t: 0 }; c.gone = true; if (S.g0d && S.g0d.c === c) S.g0d = null; }
           } else {
             const to = c.p.turns.find(i => i > c.pos);
-            if (!blocked(c, to)) { c.state = 'walk'; c.t = 0; c.from = c.pos; c.to = to; c.dur = (to - c.pos) / (K.s1Speed * (c.fast ? 1.7 : 1)) * 1000; }
+            const bs = blockers(c, to), hop = bs.length ? hopTo(c, bs) : -1;
+            if (!bs.length || hop >= 0) {
+              c.state = 'walk'; c.t = 0; c.from = c.pos; c.to = hop >= 0 ? hop : to; c.hop = hop >= 0;
+              c.dur = (c.to - c.pos) / (K.s1Speed * (c.fast ? 1.7 : 1)) * 1000;
+              if (c.hop) { c.dur = Math.max(c.dur, 380); S.stats.hops++; }
+            }
           }
         }
       }
@@ -1036,7 +1117,7 @@ body:not(.knobs) aside { display: none; }
     // the corps: their tags, a fraction of a cell at a time; the cursor's tag hops when the cursor comes to it.
     // A corrupted tag hides its letters some of the time (K.s1Hide), behind a faint red plate; a fast one has a ».
     for (const c of S.cult) {
-      const [cx, cy0] = S.at(c), cy = cy0 + (c === S.focus ? bounce() : 0);
+      const [cx, cy1] = S.at(c), cy0 = cy1 - (c.hop ? 1.1 * Math.sin(Math.PI * Math.min(1, c.t / c.dur)) : 0), cy = cy0 + (c === S.focus ? bounce() : 0);
       const known = S.known.has(c.tag) && !c.corrupt, g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
       [...c.tag].forEach((ch, i) => {
         const hide = c.corrupt && !c.trapped && i >= c.typed && hh(Math.floor(S.t / 170) + c.id * 3.1, i) * 100 < K.s1Hide;
@@ -1046,6 +1127,14 @@ body:not(.knobs) aside { display: none; }
       });
       if (c.fast && !c.trapped) glyph(cx + 2, cy, '»', 'r');
       if (c === S.focus) glyph(cx - 2, cy, '>', 'a');
+    }
+    // the swarm gathering in the middle: a knot of noise that grows, then bursts
+    if (S.swarm) {
+      const k = S.swarm.t / 900, [sx, sy] = S.swarmAt, n = 3 + Math.floor(k * 14);
+      for (let i = 0; i < n; i++) {
+        const a = hh(f, i) * Math.PI * 2, r = hh(f, i + 40) * (0.6 + k * 2.4);
+        glyph(sx + Math.cos(a) * r * 1.6, sy + Math.sin(a) * r, '░▒▓'[Math.floor(hh(f, i + 80) * 3)], f % 2 ? 'r' : 'm');
+      }
     }
     // the binding: your G0D in the middle of the field, big, lit a piece a key; the word to type under it
     if (S.bind && (S.phase === 'bind' || out === 'won')) {

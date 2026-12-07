@@ -883,6 +883,12 @@ asxii_art/cultfight_reaping_v01.asxii.json.
     emptied, so you could never win.)
   - **Corruption rises as their G0D empties:** a corrupted tag keeps hiding its letters, and G0D.exe can't read it,
     so it's yours. **Fast corps** (`»`) step quicker and barely rest.
+  - **Overtaking** (Greg, 2026-12-07: fast ones got stuck behind slow ones): a fast corp held up only by slow ones
+    hops over them, on an arc, to the first clear turn past them. It swaps places in the line.
+  - **The swarm** (Greg, 2026-12-07): a knot of noise gathers in the middle of the field, then 5-9 corps burst out
+    and latch onto the nearest free cell on a wire (not by a door or the mouth), then go on like the rest (some fast,
+    some corrupted). How many swarms a fight is a knob (one to start); they come as their G0D empties (one: at half).
+    Not during the binding.
   - **The binding:** your G0D appears big in the middle of the field, and binding words come one at a time (BIND,
     FORGE, INVOKE...). Each right key lights a piece, so the words fill all three letters; the last one binds
     G0D.exe to you and ends the stage. Corps keep climbing and G0D.exe takes every tag behind you (the binding clears
