@@ -895,6 +895,9 @@ asxii_art/cultfight_reaping_v01.asxii.json. The lab page's board as it is now (t
     run of them and they all hit the shredder one after another with nothing the cult can do, so the cult answers
     with a swarm. (Dropped: one at half empty, because typing well he only saw it once he was binding.) Not during
     the binding.
+  - **The burst knocks your trapped tags off** (Greg, 2026-12-07: "just the trapped ones... not all of them but
+    some"): half of them (a knob), the nearest to the burst first. A knocked tag tumbles away and falls off the
+    board, and blows nothing out.
   - **The binding:** in the hub: your G0D as three 3x3 letters (the bench's size) in G0D's ghost, the word under
     it a plate a letter, and how far along in the hub's border (`╡3/5╞`). Binding words come one at a time (BIND,
     FORGE, INVOKE...). Kept as a knob to come back to (Greg liked it, but the hub is neater): a big panel over the

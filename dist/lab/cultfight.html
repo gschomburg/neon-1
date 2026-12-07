@@ -131,6 +131,7 @@ body:not(.knobs) aside { display: none; }
     { key: 's1SpawnMax', label: 'a new corp every, max (ms)', def: 2200, min: 200, max: 10000, step: 100 },
     { key: 's1Fast', label: 'fast corps (%)', def: 20, min: 0, max: 100, step: 5, note: 'marked »: they step quicker, barely rest, and hop past a slow one at a turn' },
     { key: 's1SwarmFirst', label: 'the first swarm, into the fight (ms)', def: 3000, min: 0, max: 30000, step: 500, note: 'one right off the bat (Greg, 2026-12-07); 0: none' },
+    { key: 's1Knock', label: 'trapped tags a burst knocks off (%)', def: 50, min: 0, max: 100, step: 5, note: 'the nearest to the burst first; a knocked tag falls away and blows nothing out' },
     { key: 's1SwarmEvery', label: 'another swarm every (tags you trap)', def: 10, min: 0, max: 50, step: 1, note: 'yours only, not G0D.exe\'s; 0: none' },
     { key: 's1SwarmMin', label: 'a swarm, fewest corps', def: 5, min: 1, max: 20, step: 1 },
     { key: 's1SwarmMax', label: 'a swarm, most corps', def: 9, min: 1, max: 20, step: 1 },
@@ -533,7 +534,7 @@ body:not(.knobs) aside { display: none; }
       bench: [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)], benchFx: {}, flying: null, bind: null,
       shreds: [], g0d: null, g0dWait: 600, msg: 'the reaping begins', msgT: 2200, next: 400, ids: 0,
       swarm: null, swarmOwed: 0, swarmFirst: false, hub,
-      stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0 } };
+      stats: { typed: 0, g0d: 0, wrong: 0, filled: 0, blown: 0, lost: 0, hops: 0, swarmed: 0, knocked: 0 }, falling: [] };
     S.leader = makeLeader(R, 1, 8);
     for (const t of shuffle(TAGS).slice(0, K.s1Known)) S.known.add(t);   // in the game: the corps you've beaten
     // the cult's pieces at the start: random, no letter full
@@ -650,6 +651,17 @@ body:not(.knobs) aside { display: none; }
         S.cult.push(c); S.stats.swarmed++;
       }
       S.leader.feel('glee', 1200); say('a swarm latches on', 1800);
+      // The burst knocks your trapped tags off the wires (Greg, 2026-12-07): K.s1Knock% of them, the nearest first.
+      // They tumble away from the burst and fall off the board: none of them blows a piece out.
+      const tr = S.cult.filter(c => c.trapped && c.state !== 'fly').map(c => ({ c, d: Math.hypot(S.at(c)[0] - cx, (S.at(c)[1] - cy) * 1.6) })).sort((a, b) => a.d - b.d);
+      for (const { c } of tr.slice(0, Math.round(tr.length * K.s1Knock / 100))) {
+        const [x, y] = S.at(c), d = Math.hypot(x - cx, y - cy) || 1;
+        S.falling.push({ tag: c.tag, x, y, vx: (x - cx) / d * 9, vy: (y - cy) / d * 6 - 5, t: 0, spin: R() < 0.5 ? -1 : 1 });
+        c.gone = true; S.stats.knocked++;
+        if (S.g0d && S.g0d.c === c) S.g0d = null;
+      }
+      if (tr.length && K.s1Knock > 0) say(tr.length > 1 ? 'the swarm knocks your tags off' : 'the swarm knocks a tag off', 1800);
+      S.cult = S.cult.filter(c => !c.gone); keepFocus();
     }
     // the cult's bench: a clean corp fills a piece, a trapped one blows one out
     function fillPiece() {
@@ -789,6 +801,9 @@ body:not(.knobs) aside { display: none; }
         }
       }
       S.cult = S.cult.filter(c => !c.gone);
+      // knocked tags fall (cells a second; gravity pulls them down off the board)
+      for (const k of S.falling) { k.t += dt; k.x += k.vx * dt / 1000; k.y += k.vy * dt / 1000; k.vy += 28 * dt / 1000; }
+      S.falling = S.falling.filter(k => k.t < 1400 && k.y < 30);
       keepFocus();
       // G0D.exe: the tag it can type nearest the mouth, a key every K.s1G0dMs
       if (S.g0d) {
@@ -1164,6 +1179,13 @@ body:not(.knobs) aside { display: none; }
         const word = b.words[b.w], x0 = Math.round(hub.x + hub.w / 2 - word.length / 2), wy = gy + 3 + bounce();
         [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; plate(x0 + i, wy, ch, look[0], look[1]); });
       }
+    }
+    // tags the burst knocked off: they tumble, letters scattering a little, and fade
+    for (const k of S.falling) {
+      const a = Math.max(0, 1 - k.t / 1400);
+      g.globalAlpha = a;
+      [...k.tag].forEach((ch, i) => plate(k.x - 1 + i + k.spin * (i - 1) * k.t / 900, k.y + k.spin * (i - 1) * k.t / 1200, ch, C.bg, trapCol));
+      g.globalAlpha = 1;
     }
     // the swarm gathering in the middle: a knot of noise that grows, then bursts
     if (S.swarm) {
