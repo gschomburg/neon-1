@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 2 Mockups, v4 (faces, drills, big words)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 2, v4 (Greg, 2026-12-08): still frames. After v3: no hat and no collar, just
+   a head about THE BOND's size (with face variations, and the red lips). His words come down vertically, in one
+   column, and drill: a letter a cell. Your attack and defend words sit above the keyboard in 2x2 chips (stage 0's),
+   attack on top, defend under it; a blast that gets through can hit them, or go over them to the keys. A loose key
+   is greyed out till you put it back. Each frame is the game's whole screen (36 x 38 cells, docs/LAYOUT.md). Earlier
+   rounds: cultfight_stage2_v1.html .. v3.html. The plan: docs/QUESTS.md "Stage 2". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --hot: #ff5cd6;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--hot); }
+p { margin: 0 0 8px; max-width: 100ch; }
+b { color: var(--bright); }
+#mocks { display: flex; flex-wrap: wrap; gap: 30px 26px; }
+.frame { display: flex; flex-direction: column; gap: 6px; width: 347px; }
+.cap { color: var(--bright); font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+.cap span { color: var(--mid); font-weight: 400; font-size: 12px; letter-spacing: 0; }
+.frame ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); }
+.field { position: relative; }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; font-weight: 700; }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to */
+.phone i, .ob i { display: inline-flex; justify-content: center; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; }
+.legend span { white-space: nowrap; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; max-width: 100ch; }
+.q b { color: var(--money); }
+/* text colors */
+.d { color: var(--dim); } .m { color: var(--mid); } .t { color: var(--text); } .b { color: var(--bright); }
+.a { color: var(--accent); } .r { color: var(--danger); } .g { color: var(--money); } .p { color: var(--rep); }
+.bm { color: var(--money); } .bw { color: #2a1d00; background: var(--money); }
+.sd { color: #1a1426; background: #0d0a16; } .sg { color: var(--danger); background: #0d0a16; }
+.sh { color: var(--rep); background: #0f0b1a; } .hot { color: var(--hot); }
+/* the wall: your bricks, the newest, the shredder's junk, a drill's hole */
+.P1 { color: #ddd2ff; background: #45366f; } .P2 { color: #ddd2ff; background: #392c5e; }
+.K1 { color: #ffd6da; background: #6e1f29; }
+.R1 { color: #7d8b87; background: #222b29; } .R2 { color: #65726e; background: #1a2120; }
+.dr { color: var(--money); background: #2a1d05; }
+/* his word charging: its cells marked out, then filling in */
+.ow { color: rgba(232, 198, 106, 0.4); box-shadow: inset 0 0 0 1px rgba(232, 198, 106, 0.55); }
+/* your attack's letters */
+.sw { color: var(--accent); text-shadow: 0 0 6px var(--accent); } .swd { color: rgba(60, 240, 255, 0.45); }
+.ov { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ob { position: absolute; display: inline-flex; font-size: var(--fs); line-height: 1.22; font-weight: 700; white-space: pre; transform-origin: 50% 50%; }
+.ball { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(60, 240, 255, 0.35), rgba(60, 240, 255, 0.06) 70%, transparent); box-shadow: 0 0 14px rgba(60, 240, 255, 0.55); }
+.ball u { position: absolute; text-decoration: none; color: var(--bright); font-size: 15px; font-weight: 800; text-shadow: 0 0 4px var(--accent); }
+/* your two words: 2x2 chips (stage 0's), attack pink, defend purple, typed cyan, G0D.exe's red, hit by a blast */
+.chip { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 800; line-height: 1; font-size: calc(var(--fs) * 1.8); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.chip.atk { color: #ffd3f5; background: #4a1a40; } .chip.def { color: #ddd2ff; background: #2f2552; }
+.chip.typed { color: var(--bg); background: var(--accent); }
+.chip.known { color: #ffd6da; background: #4d1820; } .chip.ktyped { color: var(--bg); background: var(--danger); }
+.chip.blown { color: #3a4040; background: #111616; transform: translate(3px, 5px) rotate(14deg); box-shadow: inset 0 0 0 1px #3a4a47, 0 4px 8px #000; }
+.chip.dim { opacity: 0.45; }
+/* the keyboard */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .slot { position: absolute; border: 1px dashed #3a4a47; background: #070b0b; }
+.kbd .loose { z-index: 3; color: #8a9290; background: #3b4140; box-shadow: 0 5px 9px rgba(0, 0, 0, 0.75); }
+.kbd .seat { outline: 2px solid var(--accent); }
+.kbd .seat::after { content: attr(data-n); position: absolute; top: -9px; right: -10px; font-size: 9px; line-height: 13px; background: var(--accent); color: var(--bg); padding: 0 3px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>STAGE 2 <b>FACES, DRILLS, BIG WORDS</b> <span style="color:var(--mid);font-size:14px">v4, still</span></h1>
+    <p><b>He's only a head</b> now, about THE BOND's size, no hat and no collar, so the field gets those rows back: six faces, one a screen. <b>His words come down vertically</b>: each marks out its column, fills in a letter at a time, then drops and <b>drills a cell deep for each letter</b>, so a short word stops in your wall and a long one can punch through. <b>Your two words are down above the keyboard in 2x2 chips</b> (stage 0's), attack on top, defend under it, left-aligned or centered. A drill that gets through either <b>hits your words</b> (the chip it hits is knocked off and your typing on that word starts over) or <b>goes over them</b> to the keys. A loose key is <b>greyed out</b> till you put it back.</p>
+    <p class="legend">The colors: <span class="R1">&nbsp;▒▓░&nbsp;</span> the shredder's junk, <span class="P1">&nbsp;HEDGE&nbsp;</span> your brick, <span class="ow">&nbsp;</span> his word charging, <span class="bw">&nbsp;K&nbsp;</span> his word built, <span class="dr">&nbsp;┃&nbsp;</span> a drill's hole, <span class="sw">L E V</span> your attack. Chips: pink attack, purple defend, cyan typed, red G0D.exe's.</p>
+  </div>
+  <div id="mocks"></div>
+  <div class="q"><b>THE RULE TO TRY</b> A drill goes a cell per letter of his word. So you read his word's length while it builds, and what's under it: a 3-letter word only scuffs a thick wall, an 8-letter one goes through all but the thickest. Hitting his word while it's building (your attack) breaks it before it drops.</div>
+</div>
+<script>
+(() => {
+'use strict';
+const W = 36, H = 30, FT = 8, FB = 23, ATK_Y = 25, DEF_Y = 27;   // the wall lives in rows FT-FB; your words in 25-28
+const FS = 16, CW = FS * 0.6, CH = FS * 1.22, KB_ROWS = 8;
+const rng = seed => () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+const grid = () => ({ ch: [...Array(H)].map(() => Array(W).fill(' ')), k: [...Array(H)].map(() => Array(W).fill('')) });
+function put(g, x, y, c, k) { if (x < 0 || y < 0 || x >= W || y >= H) return; g.ch[y][x] = c; g.k[y][x] = k; }
+function txt(g, x, y, s, k) { let i = 0; for (const c of s) { if (c !== ' ') put(g, x + i, y, c, k); i++; } }
+const hdr = (g, n, max = 15) => { txt(g, 0, 0, 'NeoN+1', 'a'); const s = 'HIGH PRIEST '; txt(g, W - s.length - max, 0, s, 'b'); txt(g, W - max, 0, '█'.repeat(n), 'r'); txt(g, W - max + n, 0, '░'.repeat(max - n), 'd'); };
+// row 29: G0D.exe on the left, how many keys are loose on the right (8 and the keyboard falls apart)
+const foot = (g, what, wk, n) => { txt(g, 0, 29, 'G0D.exe', 'r'); txt(g, 8, 29, what, wk); txt(g, 21, 29, 'loose', 'm'); for (let i = 0; i < 8; i++) put(g, 27 + i, 29, i < n ? '▮' : '▯', i < n ? 'r' : 'd'); };
+
+// ---------- the faces: lines of text, a class for each character (default purple) ----------
+const FACES = {
+  LIPS: { lines: [
+    '╭────────────╮',
+    '│ ▁▁▁    ▁▁▁ │',
+    '│  ◉      ◉  │',
+    '│            │',
+    '│   ◢████◣   │',
+    '╰────────────╯'], map: { '◢': 'r', '◣': 'r', '█': 'r' } },
+  SQUINT: { lines: [
+    '╭──────────────╮',
+    '│ ╲▁▁▁▁  ▁▁▁▁╱ │',
+    '│  ━◉━    ━◉━  │',
+    '│      ╻╻      │',
+    '│    ◢████◣    │',
+    '╰─╮          ╭─╯',
+    '  ╰──────────╯'], map: { '◢': 'r', '◣': 'r', '█': 'r' } },
+  SMILE: { lines: [
+    '╭──────────────╮',
+    '│   ◉      ◉   │',
+    '│              │',
+    '│ ◢██████████◣ │',
+    '│ ◥▔▔▔▔▔▔▔▔▔▔◤ │',
+    '╰──────────────╯'], map: { '◢': 'r', '◣': 'r', '█': 'r', '◥': 'r', '◤': 'r', '▔': 'b' } },
+  SHADES: { lines: [
+    '╭──────────────╮',
+    '│▄▄▄▄▄▄  ▄▄▄▄▄▄│',
+    '│▓▓▀▓▓▓▀▀▓▓▀▓▓▓│',
+    '│              │',
+    '│    ◢████◣    │',
+    '╰──────────────╯'], map: { '▄': 'sd', '▀': 'sg', '▓': 'sd', '◢': 'r', '◣': 'r', '█': 'r' } },
+  THIRD: { lines: [
+    '╭──────────────╮',
+    '│     ◢◉◣      │',
+    '│              │',
+    '│  ‿‿      ‿‿  │',
+    '│              │',
+    '│    ◢████◣    │',
+    '╰──────────────╯'], map: { '◉': 'r', '█': 'r', '◢': 'r', '◣': 'r' } },
+  SCREEN: { lines: [
+    '╔══════════════╗',
+    '║ ▓▓        ▓▓ ║',
+    '║ ▓▓        ▓▓ ║',
+    '║              ║',
+    '║    ◢████◣    ║',
+    '╚══════╤╤══════╝',
+    '      ═╧╧═'], map: { '◢': 'r', '◣': 'r', '█': 'r', '▓': 'a', '╤': 'm', '╧': 'm', '═': 'p' } },
+};
+// eyes: the class for ◉ / ▓ (red while he charges)
+function face(g, F, o = {}) {
+  const w = Math.max(...F.lines.map(l => Array.from(l).length)), x0 = Math.floor((W - w) / 2), y0 = o.y ?? 1;
+  F.lines.forEach((l, j) => Array.from(l).forEach((c, i) => {
+    if (c === ' ') return;
+    let k = F.map[c] || 'p';
+    if (o.eyes && (c === '◉' || (c === '▓' && F === FACES.SCREEN))) k = o.eyes;
+    if (F.map[c] === undefined && (c === '█' || c === '◢' || c === '◣')) k = 'r';
+    put(g, x0 + i, y0 + j, c, k);
+  }));
+  return y0 + F.lines.length;
+}
+
+// ---------- the wall in cells ----------
+const RUB = '▒▓░▒▓░▒▓░╬';
+const rubC = R => RUB[Math.floor(R() * RUB.length)];
+const rub = (R, n) => Array.from({ length: n }, () => rubC(R)).join('');
+function rubbleWall(g, R, h) {
+  for (let y = FB; y >= FT; y--) { let x = 0; while (x < W) { const w = 2 + Math.floor(R() * 4), k = R() < 0.5 ? 'R1' : 'R2'; for (let i = 0; i < w && x < W; i++, x++) if (FB - y < h[x]) put(g, x, y, rubC(R), k); } }
+}
+const heights = f => [...Array(W)].map((_, x) => Math.max(1, f(x)));
+const WALL = new Set(['R1', 'R2', 'P1', 'P2', 'K1']);
+const top = (g, x) => { for (let y = FT; y <= FB; y++) if (WALL.has(g.k[y][x])) return y; return FB + 1; };
+function brickAt(g, x, y, s, k) { const w = s.length + 2; for (let i = 0; i < w; i++) put(g, x + i, y, ' ', k); txt(g, x + 1, y, s, k); }
+function landY(g, x, s) { let y = FB + 1; for (let i = 0; i < s.length + 2; i++) y = Math.min(y, top(g, x + i)); return y - 1; }
+function land(g, x, s, k) { brickAt(g, x, landY(g, x, s), s, k); }
+// his word, down one column: its cells marked out, `built` letters in
+function hisV(g, x, y, s, built) { Array.from(s).forEach((c, i) => put(g, x, y + i, i < built ? c : ' ', i < built ? 'bw' : 'ow')); }
+// his word dropping: it falls to the wall and drills a cell per letter. Returns the row it got to (past FB: through).
+function drill(g, x, y, s) {
+  Array.from(s).forEach((c, i) => put(g, x, y + i, c, 'bw'));
+  const t = top(g, x), end = t + s.length - 1;
+  for (let yy = y + s.length; yy < t; yy++) put(g, x, yy, '┃', 'bm');
+  for (let yy = t; yy <= Math.min(end, FB); yy++) put(g, x, yy, '┃', 'dr');
+  if (end <= FB) { put(g, x, end, '▓', 'bw'); put(g, x - 1, end, '▒', 'g'); put(g, x + 1, end, '▒', 'g'); put(g, x, end + 1, '░', 'g'); }
+  put(g, x - 2, t - 1, '*', 'g'); put(g, x + 2, t - 1, '·', 'g'); put(g, x - 1, t - 2, '\'', 'g'); put(g, x + 1, t, '▒', 'g');
+  return end;
+}
+
+// ---------- off the grid ----------
+function heap(fx, R, rows, pick, o = {}) {
+  for (const [y, x0, x1] of rows) {
+    let x = x0 + R() * 0.5;
+    while (x < x1 - 1) {
+      const b = pick(R), w = Array.from(b.s).length;
+      if (x + w > x1 + 1.5) { const left = Math.floor(x1 + 1 - x); if (left >= 2 && !(o.skip && o.skip(x, left, y))) fx.push({ x, y: y + (R() - 0.5) * 0.3, s: rub(R, left), k: R() < 0.5 ? 'R1' : 'R2', rot: (R() - 0.5) * 8 }); break; }
+      if (!(o.skip && o.skip(x, w, y))) fx.push({ x: x + (R() - 0.5) * 0.3, y: y + (R() - 0.5) * 0.28, s: b.s, k: b.k, rot: (R() - 0.5) * 2 * (o.rot ?? 4) });
+      x += w + (R() < 0.15 ? 0.4 + R() : 0.06);
+    }
+  }
+}
+const pickRubble = R => ({ s: rub(R, 2 + Math.floor(R() * 4)), k: R() < 0.5 ? 'R1' : 'R2' });
+const BRICKS = ['HEDGE', 'BUFFER', 'ESCROW', 'FIREWALL', 'BACKUP', 'COMPLY', 'INSURE', 'SHELTER', 'KPI', 'ROI', 'SILO', 'POLICY', 'CLAUSE', 'NDA', 'LEGAL', 'HR', 'AUDIT'];
+const pickWords = pRub => R => R() < pRub ? pickRubble(R) : { s: ' ' + BRICKS[Math.floor(R() * BRICKS.length)] + ' ', k: R() < 0.5 ? 'P1' : 'P2' };
+function swarm(fx, pts) {
+  pts.forEach(([x, y, c], i) => {
+    fx.push({ x, y, s: c, k: 'sw', rot: (i * 37 % 50) - 25 });
+    const n = pts[i + 1]; if (n) fx.push({ x: (x + n[0]) / 2, y: (y + n[1]) / 2, s: '·', k: 'swd', rot: 0 });
+  });
+}
+// your word in 2x2 chips at row y: o.x (default: left, after the icon; 'c' centers it), o.typed, o.known, o.blown (an index)
+function chips(g, fx, y, s, kind, o = {}) {
+  const n = s.length, x = o.x === 'c' ? Math.floor((W - 2 * n) / 2) + 1 : (o.x ?? 2);
+  put(g, x - 2, y, kind === 'atk' ? '▲' : '■', kind === 'atk' ? 'hot' : 'p');
+  if (o.cur) put(g, x - 2, y + 1, '>', 'a');
+  Array.from(s).forEach((c, i) => {
+    const cls = i === o.blown ? 'blown' : o.known ? (i < (o.typed || 0) ? 'ktyped' : 'known') : i < (o.typed || 0) ? 'typed' : kind;
+    fx.push({ chip: true, x: x + 2 * i, y, ch: c, cls: cls + (o.dim ? ' dim' : '') });
+  });
+}
+// a drill that went through and over your words: a beam on top of the chips, down to the keys
+const over = (fx, x, y0, y1) => { for (let y = y0; y <= y1; y++) fx.push({ x, y, s: '┃', k: 'bm', rot: 0 }); fx.push({ x: x - 0.1, y: y1 + 0.3, s: '✶', k: 'b', rot: 0 }); };
+
+// ---------- the screens ----------
+const MOCKS = [
+  { name: 'THE LIPS', tag: 'the start: the shredder\'s junk, left-aligned words', kb: {},
+    draw(g, fx) {
+      hdr(g, 15); face(g, FACES.LIPS);
+      rubbleWall(g, rng(3), heights(x => 5 + Math.round(1.5 * Math.sin(x / 4 + 1)) + (x > 28 ? -2 : 0)));
+      hisV(g, 27, 9, 'OBEY', 0); txt(g, 29, 10, '◄ his', 'd'); txt(g, 29, 11, 'word', 'd');
+      txt(g, 4, 12, 'the shredder\'s wreck', 'm'); txt(g, 4, 13, 'is your first wall', 'm');
+      chips(g, fx, ATK_Y, 'ESCALATE', 'atk', { cur: true }); chips(g, fx, DEF_Y, 'HEDGE', 'def');
+      foot(g, 'watching', 'm', 0);
+    },
+    how: ['The v3 lips, a plain face, the eyes up under the brows.', 'His first word marks out its column (OBEY: 4 cells, so it will drill 4 deep).', 'Your words sit just over the keys: attack on top, defend under it.'] },
+  { name: 'THE SQUINT', tag: 'cells; a drill gets through and hits your attack word', kb: { loose: { G: [6, -4, 12] } },
+    draw(g, fx) {
+      hdr(g, 10); face(g, FACES.SQUINT, { eyes: 'r' });
+      rubbleWall(g, rng(5), heights(x => 4 + Math.round(1.5 * Math.sin(x / 3.5))));
+      land(g, 1, 'FIREWALL', 'P1'); land(g, 20, 'HEDGE', 'P2'); land(g, 27, 'BUFFER', 'P1'); land(g, 6, 'ROI', 'P2');
+      hisV(g, 5, 9, 'KNEEL', 2);
+      const end = drill(g, 12, 9, 'CONFORM');
+      for (let y = FB + 1; y < ATK_Y; y++) put(g, 12, y, '┃', 'bm');
+      swarm(fx, [[24.5, 9.5, 'D'], [25.6, 11.2, 'I'], [26.4, 13.0, 'S'], [27.0, 14.9, 'R'], [27.3, 16.8, 'U']]);
+      chips(g, fx, ATK_Y, 'DISRUPT', 'atk', { blown: 5 }); chips(g, fx, DEF_Y, 'BACKUP', 'def', { cur: true, typed: 2 });
+      put(g, 11, 24, '*', 'g'); put(g, 14, 24, '✶', 'b');
+      foot(g, 'watching', 'm', 1);
+    },
+    how: ['Heavy brows, slit eyes, jowls. Red eyes: he\'s firing.', '<b>CONFORM</b> (7) drilled 7 deep: through a thin spot, out the bottom, into <b>DISRUPT</b>. Its P is knocked off, and DISRUPT starts over.', 'So a drill that gets through costs you the word in its way, and the keys are safe this time.'] },
+  { name: 'THE SMILE', tag: 'cells, centered words; the drill goes over them to the keys; a ball', kb: { loose: { T: [5, 14, -16], B: [-4, -8, 12], N: [7, -3, -20] }, seat: 'B' },
+    draw(g, fx) {
+      hdr(g, 9); face(g, FACES.SMILE);
+      rubbleWall(g, rng(8), heights(x => 4 + Math.round(1.8 * Math.sin(x / 4 + 2)) + (x > 13 && x < 20 ? -2 : 0)));
+      land(g, 22, 'ESCROW', 'P1'); land(g, 1, 'POLICY', 'P2'); land(g, 9, 'NDA', 'P1');
+      hisV(g, 29, 8, 'TITHE', 0);
+      drill(g, 17, 8, 'SUBMIT');
+      for (let y = FB + 1; y < ATK_Y; y++) put(g, 17, y, '┃', 'bm');
+      fx.push({ ball: true, x: 7.5, y: 11.5, r: 2.8, s: 'PURGE' });
+      [[6.6, 14.3], [6.0, 15.3], [5.6, 16.2]].forEach(([x, y], i) => fx.push({ x, y, s: i ? '·' : '╱', k: 'swd', rot: 0 }));
+      chips(g, fx, ATK_Y, 'PIVOT', 'atk', { x: 'c', dim: true }); chips(g, fx, DEF_Y, 'SHELTER', 'def', { x: 'c', cur: true, typed: 3, dim: true });
+      over(fx, 17, ATK_Y, 28);
+      foot(g, 'watching', 'm', 3);
+    },
+    how: ['A wide red grin with a row of teeth.', 'Centered words. Here a drill that gets through <b>goes over your words</b> (they dim while it passes) and knocks the key under it loose: T.', 'B is loose too and pressed once (1/2): one more press puts it back.'] },
+  { name: 'THE SHADES', tag: 'the heap (physics); a drill blasts the heap apart; a swarm', kb: { loose: { E: [8, 12, -14], R: [-6, 5, 9] }, seat: 'E' },
+    draw(g, fx) {
+      hdr(g, 11); face(g, FACES.SHADES);
+      const R = rng(17), skip = (x, w, y) => y <= 20 && x < 22 && x + w > 18;
+      heap(fx, R, [[16, 11, 24], [17, 7, 28], [18, 3, 31], [19, 1, 34]], pickRubble, { skip, rot: 6 });
+      heap(fx, R, [[20, 0, 35], [21, 0, 35], [22, 0, 35], [23, 0, 35]], pickWords(0.25), { rot: 3, skip: (x, w, y) => y <= 21 && x < 22 && x + w > 18 });
+      // REPENT (6) drilled 6 deep: the blocks round its hole are thrown aside
+      Array.from('REPENT').forEach((c, i) => put(g, 20, 8 + i, c, 'bw'));
+      for (let y = 14; y <= 21; y++) put(g, 20, y, '┃', y > 15 ? 'dr' : 'bm');
+      put(g, 20, 21, '▓', 'bw');
+      [[16.8, 14.6, '▒', 40], [22.9, 14.1, '▓', -30], [17.4, 15.6, ' HR ', -24, 'P1'], [23.6, 15.9, '░▒', 28], [15.9, 16.6, '·', 0]].forEach(([x, y, s, rot, k]) => fx.push({ x, y, s, k: k || 'R1', rot }));
+      hisV(g, 6, 8, 'ATONE', 4);
+      swarm(fx, [[7.4, 14.0, 'L'], [8.6, 15.6, 'E'], [9.5, 17.3, 'V'], [10.2, 19.0, 'E'], [10.6, 20.8, 'R']]);
+      fx.push({ x: 6.6, y: 12.6, s: '✶', k: 'sw', rot: 0 });
+      chips(g, fx, ATK_Y, 'AUDIT', 'atk', { cur: true, typed: 1 }); chips(g, fx, DEF_Y, 'INSURE', 'def');
+      foot(g, 'watching', 'm', 2);
+    },
+    how: ['Corporate shades with a red glint, the lips under them.', 'The heap: <b>REPENT</b> drilled 6 deep and threw the blocks round its hole aside (an HR brick in the air).', 'Your swarm (LEVERAGE) is going for <b>ATONE</b>, 4 of 5 built: hit it before it drops and it breaks.'] },
+  { name: 'THE THIRD EYE', tag: 'cells, centered; short and long drills; G0D.exe has the defend word', kb: { loose: { P: [-6, 10, 14] } },
+    draw(g, fx) {
+      hdr(g, 12); face(g, FACES.THIRD, { eyes: 'r' });
+      rubbleWall(g, rng(21), heights(x => 5 + Math.round(1.5 * Math.sin(x / 3 + 1))));
+      land(g, 3, 'COMPLY', 'P1'); land(g, 14, 'BUFFER', 'K1'); land(g, 25, 'LEGAL', 'P2'); land(g, 10, 'HR', 'P2');
+      drill(g, 7, 10, 'BOW');
+      hisV(g, 18, 9, 'GROVEL', 0);
+      hisV(g, 29, 8, 'TRIBUTE', 5);
+      txt(g, 21, 11, '7: deep ►', 'd'); txt(g, 9, 10, '◄ 3: a scuff', 'd');
+      chips(g, fx, ATK_Y, 'OVERRIDE', 'atk', { x: 'c' }); chips(g, fx, DEF_Y, 'FIREWALL', 'def', { x: 'c', cur: false, known: true, typed: 5 });
+      foot(g, 'FIREWALL', 'r', 1);
+    },
+    how: ['Eyes shut in prayer, and a third eye on his forehead that does the looking (red: he\'s firing).', 'Word length is the threat: <b>BOW</b> only scuffed the wall, <b>TRIBUTE</b> (5 of 7 built) will go right through the wall under it.', 'G0D.exe knew FIREWALL and is typing it (red chips) while you take OVERRIDE.'] },
+  { name: 'THE SCREEN', tag: 'cells, left-aligned; nearly lost: 6 keys loose', kb: { loose: { Q: [6, 12, 18], A: [-5, -12, 14], S: [9, -6, -22], D: [4, 8, 9], O: [-8, 10, -12], L: [6, -10, 24] }, seat: 'S' },
+    draw(g, fx) {
+      hdr(g, 4); face(g, FACES.SCREEN, { eyes: 'r' });
+      rubbleWall(g, rng(34), heights(x => 3 + Math.round(1.2 * Math.sin(x / 2.5)) + (x < 6 ? -1 : 0)));
+      land(g, 12, 'HEDGE', 'P1'); land(g, 24, 'KPI', 'P2');
+      hisV(g, 3, 9, 'OBEY', 2); hisV(g, 30, 9, 'SUBMIT', 1);
+      drill(g, 21, 10, 'KNEEL');
+      fx.push({ ball: true, x: 4.5, y: 14.8, r: 2.8, s: 'ESCALATE' });
+      [[5.6, 17.6], [6.2, 18.6], [6.7, 19.5]].forEach(([x, y], i) => fx.push({ x, y, s: i ? '·' : '╲', k: 'swd', rot: 0 }));
+      chips(g, fx, ATK_Y, 'PURGE', 'atk'); chips(g, fx, DEF_Y, 'SHELTER', 'def', { cur: true, typed: 1 });
+      foot(g, 'watching', 'm', 6);
+    },
+    how: ['His head is a monitor on a stand: pixel eyes, the same lips.', 'Six keys loose (grey): A, S and D gone means most words are stuck. Putting keys back is the move now, not typing.', 'Your ball is on its way to <b>OBEY</b>.'] },
+];
+
+// ---------- the keyboard (engine/keyboard.js kbGeom's key size, three rows of letters) ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+// loose: { KEY: [dx px, dy px, degrees] } knocked out of its slot, greyed out; seat: the key pressed once (a real keyboard takes 2)
+function kbdHtml({ loose = {}, seat = '' } = {}) {
+  const gw = W * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CH * 2.2), pad = gap * 2;
+  const H0 = KB_ROWS * CH, top0 = H0 - (3 * kh + 3 * gap + pad * 2) + pad, keys = [];
+  const key = (x, y, w, label, cls) => {
+    const st = 'left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + kh.toFixed(1) + 'px';
+    const fsz = ';font-size:' + Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px', L = loose[label];
+    if (!L) { keys.push('<div class="k ' + cls + '" style="' + st + fsz + '">' + label + '</div>'); return; }
+    keys.push('<div class="slot" style="' + st + '"></div>');
+    keys.push('<div class="k loose' + (seat === label ? ' seat" data-n="1/2' : '') + '" style="' + st + fsz + ';transform:translate(' + L[0] + 'px,' + L[1] + 'px) rotate(' + L[2] + 'deg)">' + label + '</div>');
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => { const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2; Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), top0 + j * (kh + gap), kw, ch, 'c' + TIER[ch])); });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch]));
+  key(ww + gap + 7 * (kw + gap), y, ww, 'ENTER', 'cD');
+  return '<div class="kbd" style="height:' + H0.toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px">' + keys.join('') + '</div>';
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const gridHtml = g => g.ch.map((row, y) => row.map((c, x) => '<i' + (g.k[y][x] ? ' class="' + g.k[y][x] + '"' : '') + '>' + esc(c) + '</i>').join('')).join('\n');
+function fxHtml(f, R) {
+  if (f.chip) return '<div class="chip ' + f.cls + '" style="left:' + (f.x * CW).toFixed(1) + 'px;top:' + (f.y * CH).toFixed(1) + 'px;width:' + (2 * CW).toFixed(1) + 'px;height:' + (2 * CH).toFixed(1) + 'px">' + esc(f.ch) + '</div>';
+  if (f.ball) {
+    const r = f.r * CW, ls = Array.from(f.s).map(c => { const a = R() * Math.PI * 2, d = R() * r * 0.7; return '<u style="left:' + (r + Math.cos(a) * d - 4).toFixed(1) + 'px;top:' + (r + Math.sin(a) * d - 9).toFixed(1) + 'px;transform:rotate(' + Math.round(R() * 360) + 'deg)">' + esc(c) + '</u>'; });
+    return '<div class="ball" style="left:' + (f.x * CW - r).toFixed(1) + 'px;top:' + (f.y * CH - r).toFixed(1) + 'px;width:' + (2 * r).toFixed(1) + 'px;height:' + (2 * r).toFixed(1) + 'px">' + ls.join('') + '</div>';
+  }
+  return '<span class="ob ' + f.k + '" style="left:' + (f.x * CW).toFixed(1) + 'px;top:' + (f.y * CH).toFixed(1) + 'px;transform:rotate(' + (f.rot || 0).toFixed(1) + 'deg)">' + Array.from(f.s).map(c => '<i>' + esc(c) + '</i>').join('') + '</span>';
+}
+const root = document.getElementById('mocks');
+MOCKS.forEach((m, mi) => {
+  const g = grid(), fx = []; m.draw(g, fx);
+  const R = rng(100 + mi);
+  const el = document.createElement('div'); el.className = 'frame';
+  el.innerHTML = '<div class="cap">' + (mi + 1) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></div>' +
+    '<div class="screen"><div class="field"><pre class="phone">' + gridHtml(g) + '</pre><div class="ov">' + fx.map(f => fxHtml(f, R)).join('') + '</div></div>' + kbdHtml(m.kb) + '</div>' +
+    '<ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  root.appendChild(el);
+});
+})();
+</script>
+</body>
+</html>

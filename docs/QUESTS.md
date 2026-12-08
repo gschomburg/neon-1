@@ -952,6 +952,19 @@ from before (all ideas, none picked):
     attack can break one of his words while it builds (THE SERMON); catching his words as bricks (THE CATCH).
   - Dropped: THE PROCESSION (you march words up to him), too close to stage 1. The mirror words that reflect are gone
     in this round: the attack word does their job.
+- **Round 4: faces, drills, big words** (Greg, 2026-12-08, after v3): docs/mockups/cultfight_stage2_v4.html, 6 still
+  screens, each a different face.
+  - **He's a head, no hat:** the hat took too many rows. No yellow line across the screen, no ╬. THE BOND's head size
+    is right; Greg likes the red lips (v3 THE SERMON's). Faces on the page: THE LIPS, THE SQUINT, THE SMILE, THE
+    SHADES, THE THIRD EYE, THE SCREEN.
+  - **His words are vertical:** they come down in one spot and drill deep. Claude's rule to try: a cell per letter,
+    so a long word punches through and a short one scuffs.
+  - **Your words are down above the keyboard**, maybe in 2x2 letters (stage 0's chips): attack on one line, defend
+    under it, left-aligned or centered. They're in the way of a blast that gets through: either it hits them (on the
+    page: the chip it hits is knocked off and the word starts over) or it goes over them to the keys. Both are on the
+    page.
+  - **Loose keys go fully grey** so it's clear they're off till you put them back. The jumbled keyboard and the
+    shredder's junk look fine (Greg).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

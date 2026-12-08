@@ -26,6 +26,10 @@ runs (batch 4).
   (the start on the shredder's wreck, and mid-fight): THE HEAP (physics, words push in from below), THE PRESS (the
   same push in cells: words tear), THE SERMON (he fires words that mark out, fill in, crash), THE PORTALS (magic beams;
   bricks tumble), THE CATCH (catch his words as bricks). Keys get knocked loose. Which wall, which attacks?
+- [ ] **Stage 2, faces and drills (still):** `docs/mockups/cultfight_stage2_v4.html`. Six faces with no hat (THE LIPS,
+  THE SQUINT, THE SMILE, THE SHADES, THE THIRD EYE, THE SCREEN). His words come down vertically and drill a cell per
+  letter. Your words are 2x2 chips over the keys (left or centered); a drill that gets through hits them or goes over
+  them. Which face? Hit the words or go over?
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:
