@@ -855,7 +855,7 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
     effect (SCRAMBLE's cousin).
 
 **Stage 1, THE REAPING.** The pick: docs/mockups/cultfight_stage1_v4.html (LONG STAIRS TWIN), art in
-asxii_art/cultfight_reaping_v01.asxii.json. The lab page's board as it is now (the bench, the hub): asxii_art/cultfight_reaping_v02.asxii.json, and stage 0's: asxii_art/cultfight_password_v01.asxii.json (2026-12-07; a chip is its letter in ▒).
+asxii_art/cultfight_reaping_v01.asxii.json. The lab page's board as it is now (the bench, the hub): asxii_art/cultfight_reaping_v02.asxii.json, and stage 0's: asxii_art/cultfight_password_v01.asxii.json (2026-12-07; a chip is its letter in ▒). Stage 2's: asxii_art/cultfight_wall_v01.asxii.json (2026-12-08; a 2x2 letter is the letter four times).
 - Corps climb two stairways to a machine at the top: the leader sits in its shredder on the left, the G/0/D tally on
   the right. Each corp carries a 3-letter tag; type it and its payload is trapped. Corps carry no G0D letters: the
   shredder picks a letter the cult needs. A full tally with half or more trapped fizzles and the cult tries again,
