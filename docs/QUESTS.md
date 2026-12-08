@@ -1039,6 +1039,11 @@ from before (all ideas, none picked):
     (v5), green / purple, pink / blue, green / blue, white / purple. The shots take the attack's color, the bricks
     the defend's. Gold is out too (his letters). A typed letter now fills in its word's color (a knob: or the
     accent's cyan, as before). **Decided:** pink / blue (the knob's default now).
+  - **Stalling works:** he only gets worse as his health drops, so you can defend until the wall is full and G0D.exe
+    knows the defend words, then attack behind it. A bot that only defends for 60s, then plays, wins every time (5
+    of 5 at 1.6 keys a second, where playing straight loses 5 of 5). **Decided (Greg, 2026-12-08):** keep it;
+    players may not find it right away. Maybe later: an attack or two that comes with time, not damage (a mouth
+    attack, say), so stalling isn't free.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

@@ -236,7 +236,8 @@ unlocked by REP, and some quests unlock REP.
       the live page"). Greg plays it more and tunes: his health, how often he attacks, the wall's max height, how
       many loose keys lose. Still open: his face (THE THIRD EYE is a stand-in), the stage's name, physics or cells
       (cells for now), and the effects (more shakes, the red pulse) once it's in the game. G0D.exe learning every word
-      makes it easier (QUESTS.md "After the lab page"): his health may need to go up.
+      makes it easier (QUESTS.md "After the lab page"): his health may need to go up. Maybe: an attack that comes
+      with time, not damage (a mouth attack), so stalling behind a full wall isn't free (Greg is fine without it).
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
       once the fight is in the game, with its effects and animation.
