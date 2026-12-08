@@ -19,6 +19,9 @@ runs (batch 4).
   G0D, 5 where they hit your keyboard). Shield words stack 3 deep; gold words are mirrors that bounce the blast back
   up as wire traces. Each take adds one choice, so it isn't only typing fast (the list is at the top of the page).
   Guessed numbers: punch 3 (4 at 40% down, 5 at 70%), his health 30, charge 2.8s. Pick the target and the takes to keep.
+- [ ] **Stage 2 layouts, still:** `docs/mockups/cultfight_stage2_v2.html`. Five priest heads (THE MITRE, THE HOOD,
+  THE COUNCIL of three, THE ICON in stained glass, THE CHOIR) and five deep walls of word bricks (THE WALL, THE
+  TOWERS, THE BOND, THE ROSE WINDOW, THE FILL). All hit the keyboard. Which head, which wall?
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:

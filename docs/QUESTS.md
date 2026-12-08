@@ -923,6 +923,13 @@ from before (all ideas, none picked):
     volleys on a clock where you give up a piece (THE QUARTER), G0D.exe banks your typing to strike or guard (THE
     CHARGE), read the head's drift (THE SERMON), shut an eye or let it fire into a mirror (THE HIGH PRIEST), he burns
     your most-used keys and only G0D.exe can type words with them (THE BURN), gun kinds and crates (THE STRAFE).
+- **Layouts, round 2** (Greg, 2026-12-07: v1's takes felt samey; still layouts, no animation): docs/mockups/
+  cultfight_stage2_v2.html. Heads that look more like a priest, or more priests: a bishop's mitre, a dark hood with a
+  swinging censer (a gun he holds), a council of three (C.F.O., C.E.O., C.O.O.), a stained-glass saint whose halo of
+  words is where mirrors come from, a high priest over a choir whose singers are the guns. Deep walls (8+ rows, like
+  Breakout): a full wall whose holes keep their ghost words, four towers up to 11 tall, a brick bond, an arch-shaped
+  window wall, and a Tetris wall whose gaps take words that fit. Greg isn't sold on DOUG as the name: the layouts say
+  THE HIGH PRIEST for now.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

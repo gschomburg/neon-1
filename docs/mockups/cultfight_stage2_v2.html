@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 2 Mockups, v2 (layouts)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 2, v2 (Greg, 2026-12-07): still layouts, no animation. Five with big priest
+   heads (or more priests), five with deep walls of shield words packed like Breakout bricks. Each is the game's whole
+   screen (36 x 38 cells, docs/LAYOUT.md): rows 0-29 the fight, the keyboard the bottom 8 rows. v1 (the live takes):
+   cultfight_stage2_v1.html. The plan: docs/QUESTS.md "Stage 2". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --fs: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h2 { font-size: 20px; color: var(--rep); margin: 12px 0 0; letter-spacing: 2px; border-bottom: 1px solid var(--dim); padding-bottom: 6px; }
+h2 span { color: var(--mid); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 92ch; }
+b { color: var(--bright); }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); }
+.phone { margin: 0; padding: 0; font-size: var(--fs); line-height: 1.22; white-space: pre; font-weight: 700; }
+/* a cell is exactly the game's (0.6 x 1.22 of the font), whatever font a character falls back to */
+.phone i { display: inline-flex; justify-content: center; width: calc(var(--fs) * 0.6); height: calc(var(--fs) * 1.22); font-style: normal; vertical-align: top; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+/* text colors */
+.d { color: var(--dim); } .m { color: var(--mid); } .t { color: var(--text); } .b { color: var(--bright); }
+.a { color: var(--accent); } .r { color: var(--danger); } .g { color: var(--money); } .p { color: var(--rep); }
+.rb { color: var(--danger); background: rgba(255, 59, 78, 0.18); }
+.bm { color: var(--money); } .bw { color: var(--bright); background: rgba(232, 198, 106, 0.35); }
+.tr { color: #c9b1ff; } .th { color: var(--bright); }
+/* shade inside a hood or a window */
+.sh { color: var(--rep); background: #0f0b1a; } .sh2 { color: var(--dim); background: #070510; }
+.sr { color: var(--danger); background: #070510; }
+.gl1 { color: #d9ccff; background: #2a1f48; } .gl2 { color: #ffd0d5; background: #3a1418; } .gl3 { color: #fff0bd; background: #3a3014; } .gl4 { color: #c8fbff; background: #0f3036; }
+/* bricks: plain (two shades), mirror (gold, two shades), known to G0D.exe (red), hard (2 hits), a hole with its ghost word */
+.P1 { color: #ddd2ff; background: #45366f; } .P2 { color: #ddd2ff; background: #392c5e; }
+.M1 { color: #fff0bd; background: #7d6a2f; } .M2 { color: #fff0bd; background: #6a5926; }
+.K1 { color: #ffd6da; background: #6e1f29; } .K2 { color: #ffd6da; background: #5c1922; }
+.H1 { color: #e6f4ef; background: #3c4f57; } .H2 { color: #e6f4ef; background: #33444b; }
+.X { color: #1e2826; } .gh { color: #2f3d3b; }
+.cr { color: var(--money); background: #2a1a08; }
+/* word plates waiting to be typed: new (white), mirror (gold), being typed (cyan), G0D.exe typing (red) */
+.N { color: var(--bright); background: rgba(230, 244, 239, 0.12); } .NM { color: var(--money); background: rgba(232, 198, 106, 0.18); }
+.Nf { color: var(--bg); background: var(--accent); } .Kf { color: var(--bg); background: var(--danger); }
+.K { color: var(--danger); background: rgba(255, 59, 78, 0.16); }
+/* the keyboard */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .burnt { color: #5a2228; background: #140809; border: 1px dashed var(--danger); }
+.kbd .aim { box-shadow: 0 0 0 2px var(--danger) inset; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>STAGE 2 <b>LAYOUTS</b> <span style="color:var(--mid);font-size:14px">v2, still</span></h1>
+    <p>Layouts only, not animated (v1's live takes are <b>cultfight_stage2_v1.html</b>). Each screen is frozen mid-fight. Five have bigger heads that look more like a priest, or several priests. Five have deep walls of shield words, 8 or more layers, packed in like Breakout bricks. The boss is <b>THE HIGH PRIEST</b> for now (the name's still open). His blasts hit your keyboard in all of these.</p>
+    <p>The colors, as in v1: <span class="P1">&nbsp;plain&nbsp;</span> a shield word (soaks 1 punch), <span class="M1">&nbsp;mirror&nbsp;</span> throws back what's left, <span class="K1">&nbsp;red&nbsp;</span> G0D.exe knows it, <span class="H1">&nbsp;steel&nbsp;</span> takes 2 hits, <span class="gh">░ghost░</span> a hole where a brick was. A gold beam <span class="bm">┃</span> is his blast, and a purple wire <span class="tr">╭─╯</span> is a blast thrown back.</p>
+  </div>
+  <div id="mocks"></div>
+</div>
+<script>
+(() => {
+'use strict';
+const W = 36, H = 30;
+// a seeded random, so the walls come out the same every load
+const rng = seed => () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+const grid = () => ({ ch: [...Array(H)].map(() => Array(W).fill(' ')), k: [...Array(H)].map(() => Array(W).fill('')) });
+function put(g, x, y, c, k) { if (x < 0 || y < 0 || x >= W || y >= H) return; g.ch[y][x] = c; g.k[y][x] = k; }
+function txt(g, x, y, s, k, solid) { let i = 0; for (const c of s) { if (c !== ' ' || solid) put(g, x + i, y, c, k); i++; } }
+const cen = (g, y, s, k) => txt(g, Math.floor((W - Array.from(s).length) / 2), y, s, k);
+const fill = (g, x, y, w, h, k, c = ' ') => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) put(g, xx, yy, c, k); };
+function box(g, x, y, w, h, k, st = 'round') {
+  const S = { round: '╭╮╰╯─│', double: '╔╗╚╝═║', plain: '┌┐└┘─│' }[st];
+  put(g, x, y, S[0], k); put(g, x + w - 1, y, S[1], k); put(g, x, y + h - 1, S[2], k); put(g, x + w - 1, y + h - 1, S[3], k);
+  for (let i = 1; i < w - 1; i++) { put(g, x + i, y, S[4], k); put(g, x + i, y + h - 1, S[4], k); }
+  for (let j = 1; j < h - 1; j++) { put(g, x, y + j, S[5], k); put(g, x + w - 1, y + j, S[5], k); }
+}
+// a path's box lines (engine/fx.js trailChars)
+function trail(g, path, k = 'tr', head = true) {
+  path.forEach(([x, y], j) => {
+    const nb = [path[j - 1], path[j + 1]].filter(Boolean).map(([a, b]) => [a - x, b - y]);
+    const hz = nb.some(([a]) => a), v = nb.some(([, b]) => b);
+    let c = !hz || !v ? (hz ? '─' : '│') : (() => { const l = nb.some(([a]) => a < 0), u = nb.some(([, b]) => b < 0); return u ? (l ? '╯' : '╰') : (l ? '╮' : '╭'); })();
+    put(g, x, y, c, head && j === path.length - 1 ? 'th' : k);
+  });
+}
+// a path from moves: P([x, y], 'u3', 'l4', 'u2'...)
+function P(start, ...mv) { const p = [start.slice()]; for (const m of mv) { const d = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[m[0]], n = +m.slice(1); for (let i = 0; i < n; i++) { const [x, y] = p[p.length - 1]; p.push([x + d[0], y + d[1]]); } } return p; }
+const beam = (g, x, y0, y1, wide) => { for (let y = y0; y <= y1; y++) { put(g, x, y, '┃', y === y1 ? 'b' : 'bm'); if (wide) { put(g, x - 1, y, '│', 'bm'); put(g, x + 1, y, '│', 'bm'); } } put(g, x, y1, '✶', 'b'); put(g, x - 2, y1 - 1, '*', 'g'); put(g, x + 2, y1, '·', 'g'); put(g, x + 1, y1 - 2, '\'', 'g'); };
+const aim = (g, x, y0, y1) => { for (let y = y0; y <= y1; y += 2) put(g, x, y, '┊', 'r'); };
+const plate = (g, x, y, w, k, typed = 0, tk = 'Nf') => Array.from(w).forEach((c, i) => put(g, x + i, y, c, i < typed ? tk : k));
+const hdr = (g, name, n, max = 15) => { txt(g, 0, 0, 'NeoN+1', 'a'); const s = name + ' '; txt(g, W - s.length - max, 0, s, 'b'); txt(g, W - max, 0, '█'.repeat(n), 'r'); txt(g, W - max + n, 0, '░'.repeat(max - n), 'd'); };
+const g0dLine = (g, what, k = 'm', knows = 9) => { txt(g, 0, 29, 'G0D.exe', 'r'); txt(g, 8, 29, what, k); const s = 'knows ' + knows; txt(g, W - s.length, 29, s, 'm'); };
+const keysLine = (g, n, extra) => { txt(g, 0, 28, 'keys ', 'm'); txt(g, 5, 28, String(n), 'b'); txt(g, 7, 28, '/26', 'm'); if (extra) txt(g, W - extra.length, 28, extra, 'm'); };
+
+// ---------- words ----------
+const PLAIN = ['SYNC', 'PING', 'LOOP', 'DECK', 'SILO', 'LEAN', 'MEMO', 'PERK', 'TASK', 'GOAL', 'TEAM', 'HYPE', 'FLOW', 'RISK', 'CASH', 'ZOOM', 'BUZZ', 'KPI', 'ROI', 'OKR', 'VIBE', 'JOBS', 'EXIT', 'FYI', 'EOD', 'NICHE', 'SCOPE', 'PIVOT', 'ASSET', 'QUOTA', 'AUDIT', 'MERGE', 'YIELD'];
+const MIRROR = ['SYNERGY', 'LEVERAGE', 'PARADIGM', 'ROADMAP', 'BACKLOG', 'OFFSITE', 'UPSKILL', 'PIPELINE', 'DEEPDIVE', 'SCALABLE', 'WORKFLOW', 'KEYNOTE', 'ONBOARD', 'TAKEAWAY', 'MINDSET', 'HUDDLE', 'GROWTH'];
+// a row of bricks packed from x0 to x1 (inclusive): each brick its word plus a cell each side, stretched to fill
+function bricks(g, y, x0, x1, R, o = {}) {
+  const row = []; let x = x0;
+  while (x <= x1) {
+    const left = x1 - x + 1;
+    if (left < 5) { if (row.length) row[row.length - 1].w += left; else row.push({ w: left, word: '', kind: 'P' }); break; }
+    const r = R(), kind = r < (o.mirror ?? 0.14) ? 'M' : r < (o.mirror ?? 0.14) + (o.known ?? 0.1) ? 'K' : r < (o.mirror ?? 0.14) + (o.known ?? 0.1) + (o.hard ?? 0.06) ? 'H' : 'P';
+    const pool = (kind === 'M' ? MIRROR : PLAIN).filter(w => w.length + 2 <= left && (left - w.length - 2 === 0 || left - w.length - 2 >= 5));
+    const word = pool.length ? pool[Math.floor(R() * pool.length)] : '';
+    const w = word ? word.length + 2 : left;
+    row.push({ w, word, kind: word ? kind : 'P' }); x += w;
+  }
+  x = x0;
+  row.forEach((b, i) => {
+    const hole = o.holes && o.holes.some(([hx]) => hx >= x && hx < x + b.w);
+    const k = hole ? 'gh' : b.kind + (((i + y) % 2) ? '1' : '2');
+    for (let j = 0; j < b.w; j++) put(g, x + j, y, hole ? '░' : ' ', hole ? 'X' : k);
+    const tx = x + Math.floor((b.w - b.word.length) / 2);
+    if (b.kind === 'H' && !hole) { put(g, x, y, '▐', k); put(g, x + b.w - 1, y, '▌', k); }
+    txt(g, tx, y, b.word, k);
+    b.x = x; x += b.w;
+  });
+  return row;
+}
+// a row of bricks of one width, set off by `off` (a brick bond)
+function bond(g, y, bw, off, R, o = {}) {
+  for (let x = -off, i = 0; x < W; x += bw, i++) {
+    const r = R(), kind = r < (o.mirror ?? 0.12) ? 'M' : r < 0.22 ? 'K' : r < 0.27 ? 'H' : 'P';
+    let pool = (kind === 'M' ? MIRROR : PLAIN).filter(w => w.length <= bw - 2);
+    if (!pool.length) pool = PLAIN.filter(w => w.length <= bw - 2);   // (short mirrors: a gold short word)
+    const word = pool[Math.floor(R() * pool.length)], k = kind + ((i % 2) ? '1' : '2');
+    for (let j = 0; j < bw; j++) put(g, x + j, y, j === bw - 1 ? '▕' : ' ', k);
+    txt(g, x + Math.floor((bw - 1 - word.length) / 2), y, word, k);
+  }
+}
+// knock a crater out of a wall: cells near x, from y0 down d rows, become rubble
+function crater(g, x, y0, d, r = 1) { for (let y = y0; y < y0 + d; y++) for (let xx = x - r; xx <= x + r; xx++) put(g, xx, y, xx === x || (y - y0) % 2 ? '░' : '▒', 'X'); }
+
+// ---------- the screens ----------
+const MOCKS = [
+  // ===== heads =====
+  { group: 0, name: 'THE MITRE', tag: 'a bishop: the tall hat, the stern face, a collar with a cross',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 11);
+      // the mitre: a tall pointed hat with a cross on it
+      for (let i = 0; i < 6; i++) { put(g, 17 - i, 1 + i, '╱', 'g'); put(g, 18 + i, 1 + i, '╲', 'g'); for (let x = 18 - i; x < 18 + i; x++) put(g, x, 1 + i, ' ', 'sh'); }
+      for (let y = 2; y <= 6; y++) { put(g, 17, y, '║', 'g'); put(g, 18, y, '║', 'g'); }
+      txt(g, 15, 4, '══', 'g'); txt(g, 19, 4, '══', 'g');
+      txt(g, 11, 7, '╞' + '═'.repeat(12) + '╡', 'g');
+      // the face
+      box(g, 7, 8, 22, 9, 'p');
+      txt(g, 9, 9, '╲▁▁▁', 'p'); txt(g, 23, 9, '▁▁▁╱', 'p');
+      txt(g, 9, 10, '.───.', 'p'); txt(g, 22, 10, '.───.', 'p');
+      txt(g, 9, 11, '(', 'p'); txt(g, 10, 11, ' ◉ ', 'p'); txt(g, 13, 11, ')', 'p');
+      txt(g, 22, 11, '(', 'r'); txt(g, 23, 11, '◉◉◉', 'r'); txt(g, 26, 11, ')', 'r');
+      txt(g, 9, 12, '\'───\'', 'p'); txt(g, 22, 12, '\'───\'', 'p');
+      put(g, 17, 12, '╻', 'p'); put(g, 18, 12, '╻', 'p');
+      box(g, 11, 13, 14, 3, 'p'); txt(g, 12, 14, ' THY WILL BE ', 'm');
+      // the collar and the cross
+      txt(g, 3, 17, '═'.repeat(30), 'g'); put(g, 17, 17, '╬', 'b'); put(g, 18, 17, '╬', 'b');
+      txt(g, 1, 18, '╱', 'p'); txt(g, 34, 18, '╲', 'p');
+      // the left eye has fired into lane 0; the right is charging over lane 2
+      beam(g, 11, 18, 24);
+      aim(g, 24, 18, 22);
+      // the lanes: layers and the two words over each
+      const lane = (x0, layers, mir, pl, typed = 0) => {   // typed: letters of the mirror word typed
+        layers.forEach(([w, k], i) => { const y = 27 - i; fill(g, x0, y, 8, 1, k + '1'); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, k + '1'); });
+        const top = 27 - layers.length;
+        if (pl) plate(g, x0 + Math.floor((8 - pl.length) / 2), top, pl, 'N');
+        if (mir) plate(g, x0 + Math.floor((8 - mir.length) / 2), top - 1, mir, 'NM', typed);
+      };
+      lane(0, [['MEMO', 'P'], ['RISK', 'P']], 'KEYNOTE', 'SYNC');
+      lane(9, [['TEAM', 'P']], 'BACKLOG', 'FLOW');
+      lane(18, [['ZOOM', 'P']], 'PARADIGM', 'HYPE', 4);
+      lane(27, [], 'UPSKILL', 'GOAL');
+      keysLine(g, 23, 'the right eye: 1.2s');
+      g0dLine(g, 'watching');
+    },
+    kb: { burnt: 'QXJ', aim: 'U' },
+    how: ['<b>A bishop.</b> A tall mitre with a cross on it, a stern face, a collar across the screen with the cross at its middle.',
+      'The eyes are the guns. The left one has just fired into lane 1 (it hit the top layer); the right one is charging (red) over lane 3, and you\'re typing <b>PARADIGM</b> under it.',
+      'His mouth is a box that holds his sermon, a line at a time.'],
+    note: 'The face takes rows 1-17, so the field is short (rows 18-22). A blast that close leaves little time: the eyes would charge slowly.' },
+  { group: 0, name: 'THE HOOD', tag: 'a hooded priest: a dark hood, two red eyes, a swinging censer',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 8);
+      // the hood: a pointed arch, dark inside
+      const rows = [[15, 20], [13, 22], [11, 24], [9, 26], [8, 27], [7, 28], [6, 29], [6, 29], [5, 30], [5, 30], [5, 30], [4, 31], [4, 31], [3, 32]];
+      rows.forEach(([a, b], i) => { const y = 1 + i; fill(g, a + 1, y, b - a - 1, 1, 'sh'); put(g, a, y, i < 6 ? '╱' : '│', 'p'); put(g, b, y, i < 6 ? '╲' : '│', 'p'); });
+      txt(g, 16, 1, '▁▁▁▁', 'p');
+      // the face in shadow: only the eyes and the mouth show
+      const face = [[13, 22], [11, 24], [10, 25], [10, 25], [10, 25], [11, 24], [12, 23]];
+      face.forEach(([a, b], i) => fill(g, a, 4 + i, b - a + 1, 1, 'sh2'));
+      txt(g, 12, 6, '▀▄', 'sr'); txt(g, 22, 6, '▄▀', 'sr');
+      txt(g, 13, 7, '▀', 'sr'); txt(g, 22, 7, '▀', 'sr');
+      txt(g, 14, 9, 'per my last', 'sh2'); txt(g, 15, 10, 'prayer', 'sh2');
+      // the robe, the rosary
+      txt(g, 2, 15, '╱', 'p'); txt(g, 33, 15, '╲', 'p'); txt(g, 1, 16, '╱', 'p'); txt(g, 34, 16, '╲', 'p');
+      txt(g, 9, 15, '·o·o·o·o·o·o·o·o·', 'm'); put(g, 17, 16, '┼', 'g');
+      // the censer on its chain: it swings, and fires where it is
+      txt(g, 31, 14, '┊', 'g'); txt(g, 30, 15, '┊', 'g'); txt(g, 29, 16, '┊', 'g');
+      txt(g, 27, 17, '╭▼╮', 'g'); txt(g, 27, 18, '╰◉╯', 'r'); txt(g, 26, 17, '~', 'm'); txt(g, 30, 16, '~', 'm'); txt(g, 25, 18, '~', 'm');
+      txt(g, 24, 19, '◄ swings', 'd');
+      // an eye beam into lane 1; a wire bouncing back up from lane 3's mirror
+      beam(g, 13, 17, 23);
+      trail(g, P([22, 24], 'u3', 'l2', 'u4'), 'tr');
+      const lane = (x0, layers, mir, pl) => {
+        layers.forEach(([w, k], i) => { const y = 27 - i; fill(g, x0, y, 8, 1, k + '1'); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, k + '1'); });
+        const top = 27 - layers.length;
+        if (pl) plate(g, x0 + Math.floor((8 - pl.length) / 2), top, pl, 'N');
+        if (mir) plate(g, x0 + Math.floor((8 - mir.length) / 2), top - 1, mir, 'NM');
+      };
+      lane(0, [['SILO', 'P']], 'ROADMAP', 'TASK');
+      lane(9, [['CASH', 'P'], ['ROI', 'K']], 'ONBOARD', 'BUZZ');
+      lane(18, [['LEAN', 'P']], 'SYNERGY', 'VIBE');
+      lane(27, [['PIPELINE', 'M']], 'MINDSET', 'EXIT');
+      keysLine(g, 21, 'thrown back: 3');
+      g0dLine(g, 'ONBOARD', 'K');
+    },
+    kb: { burnt: 'QZXJK' },
+    how: ['<b>A hooded priest.</b> The hood is a pointed arch, dark inside. You never see his face, only two red eyes and his sermon, whispered in the dark.',
+      '<b>Two kinds of gun:</b> his eyes fire straight down where his head is, and a <b>censer</b> on a chain swings back and forth on its own, firing wherever it is when it\'s charged.',
+      'A mirror in lane 3 has just thrown a blast back (the purple wire).'],
+    note: 'The darkest and spookiest. The censer is the "different guns that move around" idea: a thing he holds, not a turret.' },
+  { group: 0, name: 'THE COUNCIL', tag: 'more priests: three of them in a row of pulpits',
+    draw(g) {
+      txt(g, 0, 0, 'NeoN+1', 'a'); txt(g, 22, 0, 'THE COUNCIL', 'b');
+      const priest = (x, w, name, n, eye) => {
+        const cx = x + Math.floor(w / 2);
+        put(g, cx - 1, 1, '╱', 'g'); put(g, cx, 1, '╲', 'g'); put(g, cx - 2, 2, '╱', 'g'); put(g, cx + 1, 2, '╲', 'g'); txt(g, cx - 1, 2, '┼┼', 'g');
+        box(g, cx - 4, 3, 8, 4, 'p');
+        txt(g, cx - 2, 4, eye === 'L' ? '◉' : '°', eye === 'L' ? 'r' : 'p'); txt(g, cx + 1, 4, eye === 'R' ? '◉' : '°', eye === 'R' ? 'r' : 'p');
+        txt(g, cx - 1, 5, '══', 'p');
+        box(g, x, 7, w, 3, 'g', 'double'); txt(g, x + Math.floor((w - name.length) / 2), 8, name, 'b');
+        txt(g, x + Math.floor((w - 5) / 2), 10, '█'.repeat(n) + '░'.repeat(5 - n), n ? 'r' : 'd');
+        put(g, cx, 11, '▼', eye ? 'r' : 'd');
+      };
+      priest(0, 11, 'C.F.O.', 3, 'L'); priest(12, 12, 'C.E.O.', 5, null); priest(25, 11, 'C.O.O.', 1, 'R');
+      txt(g, 1, 12, 'counts', 'd'); txt(g, 13, 12, 'blesses', 'd'); txt(g, 26, 12, 'cuts', 'd');
+      beam(g, 5, 12, 22); aim(g, 30, 13, 21);
+      txt(g, 12, 14, 'the C.E.O. waits', 'm'); txt(g, 11, 15, 'till the others fall', 'm');
+      trail(g, P([14, 25], 'u4', 'r3', 'u5', 'l1', 'u4'), 'tr');
+      const lane = (x0, layers, mir, pl) => {
+        layers.forEach(([w, k], i) => { const y = 27 - i; fill(g, x0, y, 8, 1, k + '1'); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, k + '1'); });
+        const top = 27 - layers.length;
+        if (pl) plate(g, x0 + Math.floor((8 - pl.length) / 2), top, pl, 'N');
+        if (mir) plate(g, x0 + Math.floor((8 - mir.length) / 2), top - 1, mir, 'NM');
+      };
+      lane(0, [['DECK', 'P'], ['JOBS', 'P']], 'GROWTH', 'PING');
+      lane(9, [['MEMO', 'P']], 'HUDDLE', 'LOOP');
+      lane(18, [], 'SCALABLE', 'YIELD');
+      lane(27, [['ASSET', 'P'], ['TAKEAWAY', 'M']], 'KEYNOTE', 'OKR');
+      keysLine(g, 24);
+      g0dLine(g, 'watching');
+    },
+    kb: { burnt: 'ZQ', aim: 'P' },
+    how: ['<b>More priests:</b> a council of three, each in his own pulpit with his own health. Corporate titles as church ranks (C.F.O., C.E.O., C.O.O.).',
+      'Each has his own gun and his own habit: the C.F.O. "counts" (fires on a steady beat), the C.O.O. "cuts" (fast, weak shots), and the C.E.O. waits till the other two fall, then comes for you himself.',
+      'A bounce goes back to whoever fired it. <b>Strategy: who you take down first.</b>'],
+    note: 'Three smaller heads leave a big field (rows 12-22). The three ranks are the Mason idea from QUESTS.md (apprentices, fellowcrafts, the leader) in corpo terms.' },
+  { group: 0, name: 'THE ICON', tag: 'a stained-glass window: his face, a halo of words',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 13);
+      // the window: a pointed arch, panes of colored glass in leading
+      const rows = [[16, 19], [14, 21], [12, 23], [10, 25], [9, 26], [8, 27], [7, 28], [6, 29], [6, 29], [6, 29], [6, 29], [6, 29], [6, 29], [6, 29], [6, 29]];
+      const pane = ['gl1', 'gl2', 'gl3', 'gl4'];
+      rows.forEach(([a, b], i) => {
+        const y = 1 + i;
+        for (let x = a + 1; x < b; x++) put(g, x, y, (x + y) % 7 === 0 ? '╲' : (x - y + 40) % 9 === 0 ? '╱' : ' ', pane[(Math.floor((x + 2) / 6) + Math.floor(y / 4)) % 4]);
+        put(g, a, y, i < 6 ? '╱' : '║', 'g'); put(g, b, y, i < 6 ? '╲' : '║', 'g');
+      });
+      txt(g, 6, 16, '╚' + '═'.repeat(22) + '╝', 'g');
+      // his face, haloed
+      box(g, 13, 6, 10, 6, 'b');
+      fill(g, 14, 7, 8, 4, 'sh2');
+      txt(g, 15, 8, '◉', 'r'); txt(g, 20, 8, '°', 'b'); txt(g, 16, 9, '  ', 'b'); txt(g, 16, 10, '────', 'b');
+      // the halo: mirror words in a ring
+      plate(g, 14, 3, 'SYNERGY', 'NM'); plate(g, 7, 5, 'ROI', 'NM'); plate(g, 26, 5, 'KPI', 'NM');
+      plate(g, 7, 9, 'OKR', 'NM'); plate(g, 26, 9, 'EOD', 'NM'); plate(g, 13, 13, 'MINDSET', 'NM', 3);
+      // a ray (his blast) out of the glass
+      beam(g, 15, 17, 24);
+      const lane = (x0, layers, pl) => {
+        layers.forEach(([w, k], i) => { const y = 27 - i; fill(g, x0, y, 8, 1, k + '1'); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, k + '1'); });
+        if (pl) plate(g, x0 + Math.floor((8 - pl.length) / 2), 27 - layers.length, pl, 'N');
+      };
+      lane(0, [['HYPE', 'P']], 'NICHE');
+      lane(9, [['RISK', 'P'], ['FLOW', 'P']], 'TEAM');
+      lane(18, [['GROWTH', 'M']], 'PERK');
+      lane(27, [], 'SCOPE');
+      txt(g, 1, 19, 'his halo is', 'm'); txt(g, 1, 20, 'your mirrors', 'm');
+      keysLine(g, 26);
+      g0dLine(g, 'watching');
+    },
+    kb: { aim: 'Y' },
+    how: ['<b>A saint in a church window:</b> his face in stained glass (the panes in the four ink colors), a pointed arch, a halo.',
+      '<b>The halo is made of mirror words</b> (gold). Type one and it drops out of his halo into the lane under it as a mirror. The halo thins as you take from it, and so does he. The lanes only offer plain words.',
+      'His blasts are rays out of the glass.'],
+    note: 'The prettiest; the glass could take the palette\'s colors. Taking mirrors out of his halo is a different place to get them: you have to look up at him to get one.' },
+  { group: 0, name: 'THE CHOIR', tag: 'the high priest over a choir: the singers are the guns',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 9);
+      // the high priest, big, behind the choir
+      for (let i = 0; i < 3; i++) { put(g, 17 - i, 1 + i, '╱', 'g'); put(g, 18 + i, 1 + i, '╲', 'g'); }
+      txt(g, 17, 2, '┼┼', 'g'); txt(g, 14, 4, '╞══════╡', 'g');
+      box(g, 11, 5, 14, 6, 'p');
+      txt(g, 13, 6, '╲▁', 'p'); txt(g, 21, 6, '▁╱', 'p'); txt(g, 13, 7, '(◉)', 'p'); txt(g, 20, 7, '(◉)', 'p');
+      txt(g, 14, 9, '╶──────╴', 'p');
+      txt(g, 2, 7, '♪', 'm'); txt(g, 31, 6, '♫', 'm'); txt(g, 5, 4, '♫', 'd'); txt(g, 29, 9, '♪', 'd');
+      // the choir: six hooded singers, a word each; open mouths are charging
+      const singers = [[2, 'o', 'SYNC'], [8, 'O', 'DECK'], [14, 'o', 'QUOTA'], [20, '◉', 'PIVOT'], [26, 'o', 'LEAN'], [31, 'O', 'MERGE']];
+      for (const [x, m, w] of singers) {
+        txt(g, x, 12, '╭─╮', 'p'); txt(g, x, 13, '│' + m + '│', m === '◉' ? 'r' : m === 'O' ? 'g' : 'p'); txt(g, x, 14, '╰┬╯', 'p');
+        plate(g, x + 1 - Math.floor(w.length / 2), 15, w, w === 'PIVOT' ? 'K' : 'N', w === 'DECK' ? 2 : 0);
+      }
+      txt(g, 0, 16, '▔'.repeat(36), 'g');
+      beam(g, 21, 17, 24, false); aim(g, 9, 17, 23); aim(g, 32, 17, 23);
+      txt(g, 1, 18, 'the hymn:', 'm'); txt(g, 1, 19, 'PER MY LAST', 'p'); txt(g, 1, 20, 'PRAY▒▒', 'd');
+      const lane = (x0, layers, mir, pl) => {
+        layers.forEach(([w, k], i) => { const y = 27 - i; fill(g, x0, y, 8, 1, k + '1'); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, k + '1'); });
+        const top = 27 - layers.length;
+        if (pl) plate(g, x0 + Math.floor((8 - pl.length) / 2), top, pl, 'N');
+        if (mir) plate(g, x0 + Math.floor((8 - mir.length) / 2), top - 1, mir, 'NM');
+      };
+      lane(0, [['GOAL', 'P']], 'OFFSITE', 'ZOOM');
+      lane(9, [['CASH', 'P']], 'WORKFLOW', 'TASK');
+      lane(18, [['RISK', 'P']], 'BACKLOG', 'HYPE');
+      lane(27, [['FLOW', 'P'], ['JOBS', 'P']], 'UPSKILL', 'YIELD');
+      keysLine(g, 22);
+      g0dLine(g, 'PIVOT', 'K');
+    },
+    kb: { burnt: 'QZXV', aim: 'A' },
+    how: ['<b>The high priest stands behind a choir</b> of six hooded singers. The singers are the guns: an open mouth (o, O, ◉) is a charge building.',
+      'Each singer has a word. <b>Type it and he shuts up</b> (that gun stops). Leave him and he fires.',
+      'The hymn fills in on the left a word at a time as they sing. When it\'s done, the high priest himself fires a blast big enough to clear a lane.',
+      'G0D.exe is shutting <b>PIVOT</b> (it knew the word).'],
+    note: 'Lots of small heads, one big one: "more priests" without a council. The singers\' words are a second thing to type, like v1\'s HIGH PRIEST eyes.' },
+  // ===== deep walls =====
+  { group: 1, name: 'THE WALL', tag: 'twelve rows of bricks, side to side; holes keep their ghost word',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 10);
+      txt(g, 15, 1, ' /^\\ ', 'g'); txt(g, 15, 2, '(ò_ó)', 'b'); put(g, 16, 2, 'ò', 'r'); put(g, 18, 2, 'ó', 'r'); txt(g, 15, 3, '/|_|\\', 'b');
+      txt(g, 0, 4, '─'.repeat(36), 'd');
+      [[5, 'r'], [14, 'g'], [26, 'g']].forEach(([x, k]) => { put(g, x, 4, '┬', 'm'); txt(g, x - 1, 5, '[▓]', k); put(g, x, 6, '▼', k === 'r' ? 'r' : 'd'); });
+      const R = rng(7);
+      for (let y = 15; y <= 26; y++) bricks(g, y, 0, 35, R, { holes: y === 15 ? [[3], [20]] : y === 16 ? [[20]] : [] });
+      beam(g, 5, 7, 15); crater(g, 5, 15, 2, 1);
+      aim(g, 14, 7, 14);
+      trail(g, P([27, 15], 'u3', 'l4', 'u3', 'l5', 'u3', 'r3', 'u2'), 'tr');
+      txt(g, 1, 10, 'he eats down', 'd'); txt(g, 1, 11, 'from the top', 'd');
+      txt(g, 0, 27, '▶ retype a ghost:', 'm'); plate(g, 18, 27, 'LEVERAGE', 'NM', 3);
+      keysLine(g, 25, 'rows 12');
+      g0dLine(g, 'watching');
+    },
+    kb: { aim: 'T' },
+    how: ['<b>The wall starts full:</b> twelve rows of word bricks, packed side to side, all the way down to the keys. Gold bricks are mirrors, red ones G0D.exe knows, steel ones (▐ ▌) take two hits.',
+      'A blast eats down its column through about 3 bricks. A brick it breaks leaves a <b>hole with its ghost word</b> (dim). Type a ghost word and the brick comes back.',
+      'A mirror throws back what\'s left of the blast when it reaches it, so a mirror deep in the wall only gets a weak bounce.'],
+    note: 'Instead of building up a stack, you keep a wall from being dug through. Where a hole is, the next blast goes deeper.' },
+  { group: 1, name: 'THE TOWERS', tag: 'four lanes, each a tower 9 bricks tall',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 12);
+      txt(g, 2, 1, ' /^\\ ', 'g'); txt(g, 2, 2, '(°_°)', 'b'); put(g, 3, 2, '°', 'r'); put(g, 5, 2, '°', 'r'); txt(g, 2, 3, '/|_|\\', 'b'); txt(g, 1, 4, '╘═════╛', 'g');
+      txt(g, 0, 5, '─'.repeat(36), 'd');
+      [[4, 'g'], [22, 'r']].forEach(([x, k]) => { put(g, x, 5, '┬', 'm'); txt(g, x - 1, 6, '[▓]', k); put(g, x, 7, '▼', k === 'r' ? 'r' : 'd'); });
+      const towers = [
+        [0, ['HYPE:P', 'SYNERGY:M', 'SILO:P', 'ROI:K', 'TEAM:P', 'MEMO:P', 'ROADMAP:M', 'CASH:P', 'GOAL:P']],
+        [9, ['DECK:P', 'ZOOM:P', 'OKR:K', 'BACKLOG:M', 'TASK:H']],
+        [18, ['FLOW:P', 'PERK:P', 'UPSKILL:M', 'LEAN:P', 'KPI:K', 'RISK:P', 'BUZZ:P']],
+        [27, ['VIBE:P', 'EXIT:P', 'JOBS:K', 'NICHE:P', 'MINDSET:M', 'PING:P', 'SCOPE:P', 'AUDIT:H', 'QUOTA:P']],
+      ];
+      for (const [x0, ws] of towers) {
+        ws.forEach((s, i) => { const [w, k] = s.split(':'), y = 27 - i, kk = k + (i % 2 ? '1' : '2'); fill(g, x0, y, 8, 1, kk); txt(g, x0 + Math.floor((8 - w.length) / 2), y, w, kk); if (k === 'H') { put(g, x0, y, '▐', kk); put(g, x0 + 7, y, '▌', kk); } });
+        const top = 27 - ws.length;
+        if (ws.length < 11) { plate(g, x0 + 2, top, ['SYNC', 'LOOP', 'YIELD', 'MERGE'][x0 / 9], 'N'); plate(g, x0, top - 1, ['GROWTH', 'HUDDLE', 'KEYNOTE', 'ONBOARD'][x0 / 9], 'NM'); }
+      }
+      beam(g, 22, 8, 19); crater(g, 22, 20, 1, 1);
+      aim(g, 4, 8, 16);
+      txt(g, 9, 9, 'tall: safe', 'd'); txt(g, 9, 10, 'short: no room', 'd'); txt(g, 9, 11, 'to stand a mirror', 'd');
+      keysLine(g, 26, 'max 11 tall');
+      g0dLine(g, 'watching');
+    },
+    kb: { aim: 'Q' },
+    how: ['<b>v1\'s lanes, but deep:</b> each lane is a tower up to 11 bricks tall. Words stack on top as you type them.',
+      'A mirror is buried in each tower. A blast only gets back to it once the bricks on top are gone, and by then its punch is mostly spent.',
+      'So a tall tower is safe but slow to hurt him. <b>A short tower with a fresh mirror on top is where you hurt him.</b>'],
+    note: 'Height as a resource you can see at a glance. Lane 3 is being dug (the beam is through 2 bricks).' },
+  { group: 1, name: 'THE BOND', tag: 'a brick bond: rows set off by half a brick',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 7);
+      // a bigger priest: the room's there, since the wall is tidy
+      for (let i = 0; i < 4; i++) { put(g, 17 - i, 1 + i, '╱', 'g'); put(g, 18 + i, 1 + i, '╲', 'g'); }
+      txt(g, 17, 2, '┼┼', 'g'); txt(g, 13, 5, '╞════════╡', 'g');
+      box(g, 11, 6, 14, 5, 'p'); txt(g, 13, 7, '◉', 'r'); txt(g, 22, 7, '◉', 'p'); txt(g, 15, 9, '══════', 'p');
+      txt(g, 0, 11, '═'.repeat(36), 'g'); put(g, 17, 11, '╬', 'b'); put(g, 18, 11, '╬', 'b');
+      const R = rng(21);
+      for (let y = 17; y <= 26; y++) bond(g, y, 6, (y % 2) * 3, R);
+      beam(g, 13, 12, 18); crater(g, 13, 17, 2, 2);
+      trail(g, P([25, 17], 'u2', 'l2', 'u2', 'l3'), 'tr');
+      txt(g, 0, 27, '▶', 'm'); plate(g, 2, 27, 'PERK', 'N', 2); txt(g, 7, 27, 'fills the hole under the cursor', 'd');
+      keysLine(g, 26);
+      g0dLine(g, 'watching');
+    },
+    kb: {},
+    how: ['<b>A real brick wall:</b> every brick the same width (a 4-letter word), each row set off by half a brick. Ten rows.',
+      'Because the rows overlap, a blast that knocks out one brick leaves the bricks either side half held. A blast next to an old hole digs deeper.',
+      'The tidiest, the most Breakout. With room for a big priest up top.'],
+    note: 'Fixed-width bricks mean short words only (3-4 letters), so mirrors would have to be short too. A mirror brick here is gold, the same size.' },
+  { group: 1, name: 'THE ROSE WINDOW', tag: 'the wall is a church window: an arch of bricks',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 10);
+      txt(g, 15, 1, ' /^\\ ', 'g'); txt(g, 15, 2, '(ò_ó)', 'b'); put(g, 16, 2, 'ò', 'r'); put(g, 18, 2, 'ó', 'r'); txt(g, 15, 3, '\\|_|/', 'b');
+      txt(g, 10, 4, '◄═══╡ pulpit ╞═══►', 'g');
+      [[11, 'r'], [24, 'g']].forEach(([x, k]) => { txt(g, x - 1, 5, '[▓]', k); put(g, x, 6, '▼', k === 'r' ? 'r' : 'd'); });
+      // the window: rows widen to the bottom, an arch
+      const R = rng(3);
+      const shape = [[13, 22], [10, 25], [8, 27], [6, 29], [5, 30], [4, 31], [3, 32], [2, 33], [2, 33], [1, 34], [1, 34], [0, 35]];
+      shape.forEach(([a, b], i) => { const y = 14 + i; bricks(g, y, a, b, R, { mirror: 0.2 }); put(g, a - 1, y, i < 7 ? '╱' : '║', 'g'); put(g, b + 1, y, i < 7 ? '╲' : '║', 'g'); });
+      put(g, 17, 13, '╱', 'g'); put(g, 18, 13, '╲', 'g'); txt(g, 14, 12, '✚', 'g');
+      beam(g, 11, 7, 16); crater(g, 11, 16, 2, 1);
+      aim(g, 24, 7, 15);
+      txt(g, 0, 8, 'the edges', 'd'); txt(g, 0, 9, 'are thin', 'd');
+      keysLine(g, 26, '');
+      g0dLine(g, 'watching');
+    },
+    kb: { aim: 'O' },
+    how: ['<b>The wall is shaped like a church window:</b> an arch of bricks, narrow at the top, wide at the bottom, framed in gold.',
+      'In the middle it\'s 12 bricks deep. At the edges, under the arch\'s shoulders, it\'s only a few, so his shots at the edges get through fast.',
+      'Where the wall is thin matters, and you can see it at a glance.'],
+    note: 'More shape than the plain wall. The top bricks are the hardest to reach for him and the easiest for you to watch.' },
+  { group: 1, name: 'THE FILL', tag: 'a wall with gaps; words drop in to fit, like Tetris',
+    draw(g) {
+      hdr(g, 'HIGH PRIEST', 11);
+      txt(g, 2, 1, ' /^\\ ', 'g'); txt(g, 2, 2, '(°_°)', 'b'); put(g, 3, 2, '°', 'r'); put(g, 5, 2, '°', 'r'); txt(g, 2, 3, '/|_|\\', 'b');
+      txt(g, 9, 2, 'he drills holes;', 'm'); txt(g, 9, 3, 'you plug them', 'm');
+      txt(g, 0, 4, '─'.repeat(36), 'd');
+      [[13, 'g'], [29, 'r']].forEach(([x, k]) => { put(g, x, 4, '┬', 'm'); txt(g, x - 1, 5, '[▓]', k); put(g, x, 6, '▼', k === 'r' ? 'r' : 'd'); });
+      const R = rng(11);
+      for (let y = 15; y <= 25; y++) bricks(g, y, 0, 35, R, { mirror: 0.12 });
+      // gaps: word-sized holes, ghost-free (anything that fits will do)
+      const gap = (x, y, w) => { for (let i = 0; i < w; i++) put(g, x + i, y, i === 0 ? '[' : i === w - 1 ? ']' : '░', 'X'); txt(g, x + Math.floor(w / 2) - 1, y, String(w - 2), 'gh'); };
+      gap(3, 15, 6); gap(24, 15, 10); gap(24, 16, 6); gap(12, 17, 5); gap(28, 17, 6);
+      beam(g, 29, 7, 18); crater(g, 29, 17, 2, 1);
+      // the hopper: the next words, and where the one you're on will drop
+      txt(g, 0, 26, '─'.repeat(36), 'd');
+      txt(g, 0, 27, 'next', 'm'); plate(g, 5, 27, 'LEVERAGE', 'NM', 4); plate(g, 15, 27, 'ROI', 'N'); plate(g, 20, 27, 'SYNC', 'K'); plate(g, 26, 27, 'MEMO', 'N');
+      txt(g, 26, 14, '▼ LEVERAGE', 'a');
+      keysLine(g, 23, 'gaps 5');
+      g0dLine(g, 'SYNC', 'K');
+    },
+    kb: { burnt: 'QXJ', aim: 'L' },
+    how: ['<b>Tetris rules:</b> the wall has gaps (marked with how many letters fit). Under it, a hopper of next words.',
+      'Type a word from the hopper and it drops into a gap it fits (the cyan ▼: <b>LEVERAGE</b>, 8 letters, into the 8-wide gap). A word that fits no gap waits.',
+      'His shots drill new gaps. A mirror is only useful in a gap he\'s about to shoot, so <b>which word into which hole</b> is the puzzle.'],
+    note: 'The most puzzle-like: it rewards looking before typing. Gaps the wrong size for every word in the hopper are the pressure.' },
+];
+const GROUPS = [
+  { name: 'BIG HEADS AND MORE PRIESTS', sub: 'more priest than man' },
+  { name: 'DEEP WALLS', sub: '8 rows or more, packed like Breakout' },
+];
+
+// ---------- the keyboard (engine/keyboard.js kbGeom's key size, three rows of letters) ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+const FS = 16, CW = FS * 0.6, CH = FS * 1.22, KB_ROWS = 8;
+function kbdHtml({ burnt = '', aim = '' } = {}) {
+  const gw = 36 * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CH * 2.2), pad = gap * 2;
+  const H0 = KB_ROWS * CH, top0 = H0 - (3 * kh + 3 * gap + pad * 2) + pad, keys = [];
+  const key = (x, y, w, label, cls) => keys.push('<div class="k ' + cls + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + kh.toFixed(1) + 'px;font-size:' + Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px">' + label + '</div>');
+  const cls = ch => (burnt.includes(ch) ? 'burnt' : 'c' + TIER[ch]) + (aim.includes(ch) ? ' aim' : '');
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => { const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2; Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), top0 + j * (kh + gap), kw, ch, cls(ch))); });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD');
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, cls(ch)));
+  return '<div class="kbd" style="height:' + H0.toFixed(1) + 'px;width:' + gw.toFixed(1) + 'px">' + keys.join('') + '</div>';
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const gridHtml = g => g.ch.map((row, y) => row.map((c, x) => '<i' + (g.k[y][x] ? ' class="' + g.k[y][x] + '"' : '') + '>' + esc(c) + '</i>').join('')).join('\n');
+const root = document.getElementById('mocks');
+let n = 0;
+GROUPS.forEach((G, gi) => {
+  const h = document.createElement('h2'); h.innerHTML = esc(G.name) + ' <span>· ' + esc(G.sub) + '</span>'; root.appendChild(h);
+  MOCKS.filter(m => m.group === gi).forEach(m => {
+    const g = grid(); m.draw(g);
+    const sec = document.createElement('section');
+    sec.innerHTML = '<h3>' + (++n) + '. ' + esc(m.name) + ' <span>· ' + esc(m.tag) + '</span></h3>' +
+      '<div class="mock"><div class="screen"><pre class="phone">' + gridHtml(g) + '</pre>' + kbdHtml(m.kb) + '</div>' +
+      '<div class="side"><h4>HOW IT COULD PLAY</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + m.note + '</div></div></div>';
+    root.appendChild(sec);
+  });
+});
+})();
+</script>
+</body>
+</html>
