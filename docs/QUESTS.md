@@ -1038,7 +1038,7 @@ from before (all ideas, none picked):
   - Your words' colors could be better, and not red (G0D.exe is red). On the page, a knob to compare: pink / purple
     (v5), green / purple, pink / blue, green / blue, white / purple. The shots take the attack's color, the bricks
     the defend's. Gold is out too (his letters). A typed letter now fills in its word's color (a knob: or the
-    accent's cyan, as before).
+    accent's cyan, as before). **Decided:** pink / blue (the knob's default now).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
