@@ -36,7 +36,7 @@ runs (batch 4).
   guesses to check: the wall's max 7, his longest word near the end 8. A bot that types 6 keys a second wins in about
   35s, so a person may want more health or quicker attacks. THE WALL is a placeholder name.
   Since then: G0D.exe learns every word you type (knob: all, defend, none), and a defend word fills the wall's
-  lowest part, holes first (knob: fill or the old push). It learns a word after you've typed it twice (knob). A bot
+  lowest part, holes first (knob: fill or the old push). It learns a word the first time you type it, and starts out knowing 10% of them (knobs). A bot
   at 2.5 keys a second wins 5 of 6 in 65-115s (after 1 time: 6 of 6 in 50-80s; no learning: 1 of 4).
   New: a loose key's letter is covered on 2 or 3 of its 4 cells (grey, or red by the knob). Pick your words' colors
   with the knob "your words' colors" (five pairs, none red), and the typed look (solid, or cyan as before).

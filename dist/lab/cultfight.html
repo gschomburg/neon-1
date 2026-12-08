@@ -58,7 +58,7 @@ body:not(.knobs) aside { display: none; }
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
     <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
-    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend puts a brick into the wall, in its lowest part, plugging holes. G0D.exe learns a word once you've typed it twice (a knob), and types it after that. Attack sends its letters at him (or at one of his attacks). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
+    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend puts a brick into the wall, in its lowest part, plugging holes. G0D.exe learns every word you type, and types it after that. Attack sends its letters at him (or at one of his attacks). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
     <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="stage2">[ stage 2 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -167,9 +167,9 @@ body:not(.knobs) aside { display: none; }
     { key: 's2Junk', label: 'the shredder\'s junk at the start (rows, at least)', def: 3, min: 0, max: 12, step: 1, note: 'across the whole width, up to 2 more in places' },
     { key: 's2LoseAt', label: 'you lose at this many keys loose', def: 12, min: 1, max: 26, step: 1, note: 'the count is hidden: the keys go red, and pulse past half' },
     { key: 's2Brick', label: 'a defend word goes in', def: 'fill', opts: [['fill', 'the lowest part, plugging holes'], ['push', 'from below, under the thinnest part']] },
-    { key: 's2Knows', label: 'G0D.exe knows at the start (% of the words)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 's2Knows', label: 'G0D.exe knows at the start (% of the words)', def: 10, min: 0, max: 100, step: 5 },
     { key: 's2Learn', label: 'G0D.exe learns the words you type', def: 'all', opts: [['all', 'all of them'], ['def', 'the defend words'], ['off', 'none']], note: 'it types a word it knows the next time it comes up' },
-    { key: 's2LearnAfter', label: 'G0D.exe learns a word after you type it (times)', def: 2, min: 1, max: 10, step: 1 },
+    { key: 's2LearnAfter', label: 'G0D.exe learns a word after you type it (times)', def: 1, min: 1, max: 10, step: 1 },
     { key: 's2G0dMs', label: 'G0D.exe, ms a letter', def: 110, min: 10, max: 2000, step: 10, note: 'it needs the keys too: a loose one stops it' },
     { key: 's2G0dTake', label: 'G0D.exe takes, when it knows both', def: 'def', opts: [['def', 'the defend word'], ['atk', 'the attack word']] },
     { key: 's2Colors', label: 'your words\' colors (attack / defend)', def: 'pb', opts: [['pp', 'pink / purple (v5)'], ['gp', 'green / purple'], ['pb', 'pink / blue'], ['gb', 'green / blue'], ['wp', 'white / purple']], note: 'not red: red is G0D.exe\'s. The shots take the attack\'s, the bricks the defend\'s' },
