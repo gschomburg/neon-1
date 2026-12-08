@@ -172,6 +172,9 @@ body:not(.knobs) aside { display: none; }
     { key: 's2LearnAfter', label: 'G0D.exe learns a word after you type it (times)', def: 2, min: 1, max: 10, step: 1 },
     { key: 's2G0dMs', label: 'G0D.exe, ms a letter', def: 110, min: 10, max: 2000, step: 10, note: 'it needs the keys too: a loose one stops it' },
     { key: 's2G0dTake', label: 'G0D.exe takes, when it knows both', def: 'def', opts: [['def', 'the defend word'], ['atk', 'the attack word']] },
+    { key: 's2Colors', label: 'your words\' colors (attack / defend)', def: 'pp', opts: [['pp', 'pink / purple (v5)'], ['gp', 'green / purple'], ['pb', 'pink / blue'], ['gb', 'green / blue'], ['wp', 'white / purple']], note: 'not red: red is G0D.exe\'s. The shots take the attack\'s, the bricks the defend\'s' },
+    { key: 's2Typed', label: 'a letter you typed', def: 'solid', opts: [['solid', 'fills in its word\'s color'], ['cyan', 'turns cyan (the accent)']] },
+    { key: 's2Rot', label: 'a loose key\'s letter is covered in', def: 'grey', opts: [['grey', 'grey noise (the loose keys\' color)'], ['red', 'red noise']] },
     { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
     { key: 's2Speed', label: 'game speed', def: 1, min: 0.1, max: 3, step: 0.1 },
   ];
@@ -1569,7 +1572,10 @@ body:not(.knobs) aside { display: none; }
   }
 
   // ---------- stage 2's frame ----------
-  const S2_HOT = '#ff5cd6';   // the attack's pink: fixed, not a palette role (as b0y's blue)
+  // your words' colors (K.s2Colors): fixed, not palette roles (as b0y's blue), but never red (G0D.exe's) or gold (his
+  // letters'). The attack's color is also your shots'; the defend's, the bricks' in the wall.
+  const S2_COLS = { pp: ['#ff5cd6', 'rep'], gp: ['#4dff88', 'rep'], pb: ['#ff5cd6', '#4da6ff'], gb: ['#4dff88', '#4da6ff'], wp: ['bright', 'rep'] };
+  const s2Col = kind => { const c = (S2_COLS[K.s2Colors] || S2_COLS.pp)[kind === 'atk' ? 0 : 1]; return c[0] === '#' ? c : C[c]; };
   // his face: v4's THE THIRD EYE, a stand-in (Greg isn't sold on a face yet); 16 wide, 6 rows
   const s2Face = (shut, open, hurt) => [
     '╭──────────────╮',
@@ -1613,13 +1619,13 @@ body:not(.knobs) aside { display: none; }
     // the wall: the max height's line, then the cells (in the intro the shredder's junk falls into place)
     const topY = S2_FB - K.s2MaxH + 1;
     for (let x = 0; x < W; x++) glyph(x, topY - 1, '·', 'd');
-    const WALL = { P1: [C.bright, rgba(C.rep, 0.45)], P2: [C.bright, rgba(C.rep, 0.33)], R1: [C.mid, rgba(C.dim, 0.75)], R2: [rgba(C.mid, 0.75), rgba(C.dim, 0.5)] };
+    const brick = s2Col('def'), WALL = { P1: [C.bright, rgba(brick, 0.45)], P2: [C.bright, rgba(brick, 0.33)], R1: [C.mid, rgba(C.dim, 0.75)], R2: [rgba(C.mid, 0.75), rgba(C.dim, 0.5)] };
     for (let y = S2_TOP; y <= S2_FB; y++) for (let x = 0; x < W; x++) {
       const c = S.wall[y][x]; if (!c) continue;
       let yy = y;
       if (intro < 1) { const k = Math.min(1, Math.max(0, (S.phaseT - c.drop * 900) / 500)); if (k <= 0) continue; yy = y - (1 - k * k) * (y + 2); }
       const [fg, bg] = WALL[c.k];
-      plate(x, yy, c.ch, fg, c.fresh ? rgba(C.rep, 0.75) : bg);
+      plate(x, yy, c.ch, fg, c.fresh ? rgba(brick, 0.75) : bg);
     }
     // his words forming: the cells marked out, letters filling in
     for (const a of S.his) for (const p of a.parts) {
@@ -1633,18 +1639,16 @@ body:not(.knobs) aside { display: none; }
       if (S.cur === kind && !w.g0d && S.phase === 'play') glyph(x0 - 1, y + 0.5, '>', 'a');
       [...w.s].forEach((ch, i) => {
         const typed = i < w.typed, loose = !typed && S.keyLoose(ch);
-        let [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? lk.NF : kind === 'atk' ? [S2_HOT, rgba(S2_HOT, 0.2)] : [C.rep, rgba(C.rep, 0.22)];
-        if (loose) bg = rgba(C.danger, 0.22);
+        const col = s2Col(kind);
+        let [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? (K.s2Typed === 'solid' ? [C.bg, col] : lk.NF) : [col, rgba(col, 0.2)];
         chip(x0 + 2 * i, y, ch, fg, bg);
-        // its key is loose: the corruption's noise from stage 1 (its corrupted tags), in thin bands at the chip's top
-        // and bottom edges, flickering
+        // its key is loose: stage 1's corruption noise (its corrupted tags' ▓▒░) in front of the letter, a whole cell
+        // each, on 2 or 3 of its 4 cells at a time, flickering (Greg, 2026-12-08), so the letter still shows through
         if (loose) {
-          const px = (x0 + 2 * i) * L.cw, py = y * L.chh, bw = 2 * L.cw, bh = L.chh * 0.22;
-          g.save(); g.beginPath(); g.rect(px, py, bw, bh); g.rect(px, py + 2 * L.chh - bh, bw, bh); g.clip();
-          g.font = '400 ' + L.fs + 'px ' + FONT; g.fillStyle = C.danger;
-          [0.5, 1.5].flatMap(cx => [[cx, 0.5], [cx, 1.5]]).forEach(([cx, cy], j) =>
-            g.fillText('▓▒░'[Math.floor(hh(Math.floor(S.t / 90), i * 4 + j) * 3)], (x0 + 2 * i + cx) * L.cw, (y + cy) * L.chh));
-          g.restore();
+          const tick = Math.floor(S.t / 110), n = hh(tick, i * 7 + 1) < 0.5 ? 2 : 3;
+          const [nf, nb] = K.s2Rot === 'red' ? [C.danger, rgba(C.danger, 0.3)] : [C.mid, C.dim];
+          [0, 1, 2, 3].map(j => [hh(tick, i * 4 + j), j]).sort((a, b) => a[0] - b[0]).slice(0, n).forEach(([r, j]) =>
+            plate(x0 + 2 * i + (j % 2), y + (j >> 1), '▓▒░'[Math.floor(hh(tick + 0.5, i * 4 + j) * 3)], nf, nb));
         }
       });
     }
@@ -1657,8 +1661,9 @@ body:not(.knobs) aside { display: none; }
     // your letters flying, in the attack chip's colors
     if (!out) for (const s of S.shots) {
       if (s.delay > 0) continue;
-      plate(s.x - 0.5, s.y - 0.5, s.ch, S2_HOT, rgba(S2_HOT, 0.3));
-      g.strokeStyle = S2_HOT; g.lineWidth = 1; g.strokeRect((s.x - 0.5) * L.cw + 0.5, (s.y - 0.5) * L.chh + 0.5, L.cw - 0.4, L.chh - 1);
+      const hot = s2Col('atk');
+      plate(s.x - 0.5, s.y - 0.5, s.ch, hot, rgba(hot, 0.3));
+      g.strokeStyle = hot; g.lineWidth = 1; g.strokeRect((s.x - 0.5) * L.cw + 0.5, (s.y - 0.5) * L.chh + 0.5, L.cw - 0.4, L.chh - 1);
     }
     drawGrid(O);
   }
@@ -1709,7 +1714,7 @@ body:not(.knobs) aside { display: none; }
     // his letters inside the keyboard, and the effects over everything
     for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) plate(p.col, p.y, p.ch, C.bg, C.money);
     for (const fx of S.fx) {
-      const col = fx.col === 'hot' ? S2_HOT : C[fx.col] || C.money;
+      const col = fx.col === 'hot' ? s2Col('atk') : C[fx.col] || C.money;
       if (fx.ring) { g.strokeStyle = col; g.globalAlpha = Math.max(0, fx.life / 300); g.lineWidth = 2; g.beginPath(); g.arc(fx.x * L.cw, fx.y * L.chh, fx.r * L.chh * (1.2 - fx.life / 600), 0, 7); g.stroke(); g.lineWidth = 1; }
       else { g.globalAlpha = Math.min(1, fx.life / 300); g.fillStyle = col; g.font = '700 ' + L.fs + 'px ' + FONT; g.fillText(fx.ch, fx.x * L.cw, fx.y * L.chh); }
       g.globalAlpha = 1;

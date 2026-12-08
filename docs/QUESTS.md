@@ -1031,7 +1031,14 @@ from before (all ideas, none picked):
   - **Decided:** it learns a word only after you've typed it twice, so it learns slower (a knob: 'G0D.exe learns a
     word after you type it', 1-10 times).
   - A bot at 2.5 keys a second with 6% misses: learning off, it loses 3 of 4. Learning all: after 1 time it wins 6 of
-    6 in 50-80s; after 2, 5 of 6 in 65-115s; after 3, 3 of 6.
+    6 in 50-80s; after 2, 5 of 6 in 65-115s; after 3, 3 of 6. **Decided:** twice is the balance.
+  - A loose key's letter: the corruption goes in front of the letter, on the grid, covering 2 or 3 of its 4 cells at
+    a time (not the thin bands at the chip's edges, which were clipped glyphs, off the grid). On the page: a whole
+    cell of ▓▒░ each, flickering, in grey (the loose keys' color) by default, or red (a knob).
+  - Your words' colors could be better, and not red (G0D.exe is red). On the page, a knob to compare: pink / purple
+    (v5), green / purple, pink / blue, green / blue, white / purple. The shots take the attack's color, the bricks
+    the defend's. Gold is out too (his letters). A typed letter now fills in its word's color (a knob: or the
+    accent's cyan, as before).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
