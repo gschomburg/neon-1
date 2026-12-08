@@ -1028,8 +1028,10 @@ from before (all ideas, none picked):
   - **Decided:** a defend word goes where the wall is lowest, and fills the most holes. On the page: the span with the
     most empty cells under the max line, each letter into its column's lowest empty cell; a full column takes
     nothing. The old rule (pushed up from below under the thinnest part, holes kept) is the knob's other choice.
-  - A bot at 2.5 keys a second with 6% misses: learning off, it loses 3 of 4; learning all, it wins every time in
-    50-80s. More health may be what keeps the end hard.
+  - **Decided:** it learns a word only after you've typed it twice, so it learns slower (a knob: 'G0D.exe learns a
+    word after you type it', 1-10 times).
+  - A bot at 2.5 keys a second with 6% misses: learning off, it loses 3 of 4. Learning all: after 1 time it wins 6 of
+    6 in 50-80s; after 2, 5 of 6 in 65-115s; after 3, 3 of 6.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
