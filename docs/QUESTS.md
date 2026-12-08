@@ -985,6 +985,22 @@ from before (all ideas, none picked):
     it) to use.
   - **Your attack's letters fly in the chips' colors**, not the keys'.
   - **Your attacks can hit his and cancel them**, but not always (or you'd never need to defend).
+- **Answers** (Greg, 2026-12-08), for the live page (docs/mockups/cultfight_stage2_v5.html):
+  - **Decided:** a page of its own for now, not the lab page: get it closer before it joins the stages.
+  - **The forehead letter:** one letter, and where it hits it makes a **round explosion** (the radius a knob), not a
+    drill. On the keyboard the same.
+  - **THE SERMON (carpet bombing):** his mouth fires a sermon line, several words, while his head moves left and
+    right. The head is locked to the grid; the letters slide down and lock to the grid when they land.
+  - A word can be split over more than one column.
+  - **Decided:** a word's letters each blow out one cell where they land (a 7-letter word eats up to 7 cells).
+  - **Your attack's target is chance:** odds split evenly between his head and each attack of his that's out (two
+    attacks out: a 1 in 3 for each). Claude's rule on the page: a letter of yours cancels a letter of his, one for one.
+  - **Decided:** a row pushed past the wall's max height pops off (no effect for now).
+  - **Decided:** his letters go **over your words** to the keys (they don't hit the words), or we'd never get to the
+    keyboard.
+  - **Decided:** the count of loose keys is hidden; the keyboard's look (red flashes) shows how close you are. Down
+    to one hit, a prompt shows somewhere. Greg thinks it'll be hard to lose, since tapping keys puts them back; with
+    the chaos it may be possible. Centered words leave room either side for something later.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
