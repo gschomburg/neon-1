@@ -232,6 +232,10 @@ unlocked by REP, and some quests unlock REP.
       (2026-12-07): stage 1 feels right now** (chaotic, not too hard, not too easy). **Next: talk over stage 2** (the
       leader himself; QUESTS.md "Stage 2: next to talk over" has the old ideas), in a fresh session. After that: the
       leader's animations, or the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
+      **Stage 2, THE WALL, is on the lab page now** (Greg, 2026-12-08: from the live mockup; QUESTS.md "After playing
+      the live page"). Greg plays it more and tunes: his health, how often he attacks, the wall's max height, how
+      many loose keys lose. Still open: his face (THE THIRD EYE is a stand-in), the stage's name, physics or cells
+      (cells for now), and the effects (more shakes, the red pulse) once it's in the game.
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
       once the fight is in the game, with its effects and animation.

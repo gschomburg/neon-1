@@ -30,10 +30,11 @@ runs (batch 4).
   THE SQUINT, THE SMILE, THE SHADES, THE THIRD EYE, THE SCREEN). His words come down vertically and drill a cell per
   letter. Your words are 2x2 chips over the keys (left or centered); a drill that gets through hits them or goes over
   them. Which face? Hit the words or go over?
-- [ ] **Play stage 2 live:** `docs/mockups/cultfight_stage2_v5.html` (from disk is fine). Your answers after v4, playable:
-  defend words push the wall up from below (cells, no physics), his words fall and blow out a cell a letter, the
-  forehead letter's round blast, the sermon raining down as his head sweeps, your letters flying up (chance picks the
-  target), loose keys (tap, or press twice). Knobs on the right are my guesses: his health 160, the wall's max 6.
+- [ ] **Play stage 2 on the lab page:** `dist/lab/cultfight.html`, `[ stage 2 ]` (or on from stage 1's done popup).
+  Your notes after the v5 page: your words a row lower, no icons, the corruption band on a loose key's letter, more
+  junk (3 deep at least, the whole width), 12 loose keys to lose, the keys pulse red past half, shakes on hits. My
+  guesses to check: the wall's max 7, his longest word near the end 8. A bot that types 6 keys a second wins in about
+  35s, so a person may want more health or quicker attacks. THE WALL is a placeholder name.
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:

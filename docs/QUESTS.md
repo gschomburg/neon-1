@@ -843,6 +843,10 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - The words and the channel move a fraction of a cell at a time (drawPiece takes a fractional cx already), with
     their own easing. In the game: engine/fx.js's easing.
   - The wrong key's shake is a copy of DENY (data/fx.js deny). In the game: `shakeNo`.
+  - Stage 2's hit shake (S.shake) and the keyboard's red pulse are the page's own. In the game: engine/fx.js.
+  - Stage 2's keyboard: knocked-loose keys are the page's (`kbCells`, the keys in cells). In the game: engine/keyboard.js
+    needs loose keys (an offset, a turn, grey) and the empty slot.
+  - Stage 2's pink (the attack) is a fixed color, not a palette role.
   - ENTER and DEL: kbDraw has both (`o.del`, `o.enter`); here they move the cursor, not delete or send.
   - The keys are easy to miss on a phone (Greg, 2026-12-07): small keys, no guessing at what you meant the way a
     phone's keyboard does, and the browser's address bar shrinks the page. Fix it on the game's keyboard once the
@@ -1001,6 +1005,21 @@ from before (all ideas, none picked):
   - **Decided:** the count of loose keys is hidden; the keyboard's look (red flashes) shows how close you are. Down
     to one hit, a prompt shows somewhere. Greg thinks it'll be hard to lose, since tapping keys puts them back; with
     the chaos it may be possible. Centered words leave room either side for something later.
+- **After playing the live page** (Greg, 2026-12-08): "pretty good... pretty close to just moving over to the other
+  stages." Extra effects will help once it's in the game. **Decided:** it moves onto the lab page with stages 0 and
+  1 (dist/lab/cultfight.html, stage 2: THE WALL, a placeholder name). With it:
+  - Your words move down a row, to give the wall more room (the field is rows 9-24 now, the prompt row 25, your words
+    26-29). Claude's numbers to try: the wall's max 7 (was 6) and his longest word near the end 8 (was 7), so a long
+    word can still get through a full wall.
+  - 8 loose keys to lose felt like an easy way to die. Claude's number: 12.
+  - All the keys pulse red as you get close, and more shakes when things happen. On the page: past half the keys
+    loose every key pulses red, faster the closer you are; a shake when a key is knocked loose (big), a forehead blast
+    (middling) and a wall cell blown out (small). The rest is effects, for the game.
+  - **Decided:** no ▲ / ■ icons on your words: the color says which (pink attack, purple defend).
+  - The mark on a loose key's letter looks like stage 1's corruption (its corrupted tags' ▓▒░ noise), small, since
+    the letters are 2x2. On the page: a thin band of flickering noise along the chip's top and bottom edges, on a
+    faint red chip.
+  - More junk at the start, across the whole width, at least 3 deep (the knob is the least; up to 2 more in places).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

@@ -9,7 +9,8 @@
 <style>
 /* The G0D.exe quest's cult fight, live (Greg, 2026-12-07): stage 0, THE PASSWORD (from the pick,
    docs/mockups/cultfight_stage0_v5.html, THE ALTAR, and v1's live sim), and stage 1, THE REAPING (from the pick,
-   docs/mockups/cultfight_stage1_v4.html, LONG STAIRS: TWIN). Each stage has an intro and an outro (placeholders). The design: docs/QUESTS.md "The fight's
+   docs/mockups/cultfight_stage1_v4.html, LONG STAIRS: TWIN), and stage 2, THE WALL (Greg, 2026-12-08: from the live
+   mockup, docs/mockups/cultfight_stage2_v5.html). Each stage has an intro and an outro (placeholders). The design: docs/QUESTS.md "The fight's
    stages"; what this page fakes that the game has: that section's "For the merge". The rules for lab pages:
    docs/LAB.md. Loads only ../data/palettes.js. Not the game. */
 :root { color-scheme: dark; --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef; --accent: #3cf0ff; }
@@ -57,7 +58,8 @@ body:not(.knobs) aside { display: none; }
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
     <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
-    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
+    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend pushes a brick up into the wall from below. Attack sends its letters at him (or at one of his attacks). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
+    <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="stage2">[ stage 2 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
     <p id="seedNow"></p>
@@ -99,12 +101,12 @@ body:not(.knobs) aside { display: none; }
   // ---------- the knobs ----------
   const KNOBS = [
     { head: 'BOTH STAGES' },
-    { key: 'startStage', label: '[ restart ] starts at', def: '0', opts: [['0', 'stage 0'], ['1', 'stage 1']] },
+    { key: 'startStage', label: '[ restart ] starts at', def: '0', opts: [['0', 'stage 0'], ['1', 'stage 1'], ['2', 'stage 2']] },
     { key: 'introOutro', label: 'intros and outros', def: true, note: 'placeholders: the real ones wait for the game\'s effects' },
     { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
     { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, in stage 0 the password loses its last letter' },
-    { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always (stage 1 too)']] },
+    { key: 'hint', label: 'hint ring on the next key', def: 'first', opts: [['off', 'off'], ['first', 'first password'], ['all', 'always (stages 1 and 2 too)']] },
     { head: 'STAGE 0: THE PASSWORD', stage: 0 },
     { key: 'slide', label: 'word slide in, average (cells/s)', def: 9, min: 1, max: 60, step: 1, note: 'it eases in: fast at first, slowing as it lands' },
     { key: 'fadeMs', label: 'a missed word breaks up (ms)', def: 600, min: 100, max: 3000, step: 50, note: 'its letters go one by one, in a random order, where it stands' },
@@ -147,6 +149,28 @@ body:not(.knobs) aside { display: none; }
     { key: 's1G0dMs', label: 'G0D.exe, ms a letter', def: 170, min: 10, max: 2000, step: 10 },
     { key: 's1G0dWait', label: 'G0D.exe, rest between tags (ms)', def: 420, min: 0, max: 5000, step: 20 },
     { key: 's1Trap', label: 'trapped color', def: 'rep', opts: [['rep', 'quest purple'], ['boy', 'b0y blue']] },
+    { head: 'STAGE 2: THE WALL', stage: 2 },
+    { key: 's2Hp', label: 'his health (a letter of yours: 1)', def: 160, min: 10, max: 2000, step: 10 },
+    { key: 's2IntStart', label: 'he attacks every, at the start (ms)', def: 3600, min: 300, max: 20000, step: 100 },
+    { key: 's2IntEnd', label: 'he attacks every, near the end (ms)', def: 1400, min: 300, max: 20000, step: 100, note: 'it goes from the start\'s to this as his health drops' },
+    { key: 's2LenStart', label: 'his longest word, at the start', def: 4, min: 3, max: 9, step: 1 },
+    { key: 's2LenEnd', label: 'his longest word, near the end', def: 8, min: 3, max: 9, step: 1, note: 'a letter blows out a cell: a word longer than the wall is tall can get through' },
+    { key: 's2FormMs', label: 'his word forms (ms a letter)', def: 260, min: 20, max: 2000, step: 10 },
+    { key: 's2Drop', label: 'his letters fall (rows/s)', def: 12, min: 1, max: 60, step: 1 },
+    { key: 's2Split', label: 'a word splits over 2 columns (%)', def: 25, min: 0, max: 100, step: 5, note: 'words of 5 letters or more' },
+    { key: 's2Eye', label: 'the forehead letter', def: true, note: 'his eyes close, a letter forms in his third eye, it drops' },
+    { key: 's2Radius', label: 'its blast radius (rows)', def: 1.6, min: 0.5, max: 6, step: 0.1, note: 'the same on the wall and on the keys' },
+    { key: 's2Sermon', label: 'the sermon', def: true, note: 'a line rains down as his head sweeps' },
+    { key: 's2SermonAt', label: 'the sermon starts below his health (%)', def: 75, min: 0, max: 100, step: 5 },
+    { key: 's2SermonStep', label: 'the sermon, ms a step', def: 130, min: 30, max: 1000, step: 10 },
+    { key: 's2MaxH', label: 'the wall\'s max height (rows)', def: 7, min: 2, max: 15, step: 1, note: 'a row pushed past it pops off' },
+    { key: 's2Junk', label: 'the shredder\'s junk at the start (rows, at least)', def: 3, min: 0, max: 12, step: 1, note: 'across the whole width, up to 2 more in places' },
+    { key: 's2LoseAt', label: 'you lose at this many keys loose', def: 12, min: 1, max: 26, step: 1, note: 'the count is hidden: the keys go red, and pulse past half' },
+    { key: 's2Knows', label: 'G0D.exe knows (% of the words)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 's2G0dMs', label: 'G0D.exe, ms a letter', def: 110, min: 10, max: 2000, step: 10, note: 'it needs the keys too: a loose one stops it' },
+    { key: 's2G0dTake', label: 'G0D.exe takes, when it knows both', def: 'def', opts: [['def', 'the defend word'], ['atk', 'the attack word']] },
+    { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
+    { key: 's2Speed', label: 'game speed', def: 1, min: 0.1, max: 3, step: 0.1 },
   ];
   const KNOB_STORE = 'knobs.v4';   // (v4: stage 1's defaults changed, 2026-12-07; old saves are left behind)
   const K = {};
@@ -708,7 +732,7 @@ body:not(.knobs) aside { display: none; }
       S.finished = S.result;
       S.popup = S.result === 'won'
         ? { lines: ['G0D.exe IS BOUND TO YOU', 'stage 1 done', '', 'tags you trapped: ' + st.typed, 'G0D.exe trapped: ' + st.g0d, 'pieces blown out: ' + st.blown,
-            'pieces they added: ' + st.filled, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
+            'pieces they added: ' + st.filled, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'on to stage 2', act: 'next' }, { label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
         : { lines: ['THEY BUILT G0D', 'all 27 pieces are in', '', 'you lose stage 1'], buttons: [{ label: 'again', act: 'again' }] };
     }
     // A key from you: in the fight it goes to the cursor's tag (a first letter can move the cursor, as stage 0:
@@ -818,6 +842,298 @@ body:not(.knobs) aside { display: none; }
         const c = S.cult.filter(g0dCan).sort((a, b) => rem(a) - rem(b))[0];
         if (c) S.g0d = { c, n: 0, t: 0 };
       }
+    };
+    return S;
+  }
+
+  // ======================= STAGE 2: THE WALL =======================
+  // The high priest up top, a wall between you (Greg, 2026-12-08; from the live mockup, docs/mockups/
+  // cultfight_stage2_v5.html; docs/QUESTS.md "Stage 2"). Two words sit over the keys: an attack and a defend. A defend
+  // word comes up under the wall's thinnest spot and pushes the cells above it up; past the max height they pop off. An
+  // attack's letters fly up at him, or at one of his attacks (chance), and cancel his letters one for one. His words
+  // form, then fall: a letter blows out a cell. The forehead letter blows out a round. The sermon rains down as his
+  // head sweeps. What gets through goes over your words and knocks keys loose: a tap puts one back, a real key takes 2.
+  // Rows: his bar 1, his head 2-7, the field 9-24 (the wall's bottom row 24), the prompt 25, your words 26-29 (2x2
+  // chips: Greg, 2026-12-08, a row lower than v5, for the wall), the keys under row 30.
+  const S2_TOP = 9, S2_FB = 24, S2_PROMPT = 25, S2_ATK = 26, S2_DEF = 28, S2_KB = 30, S2_FACE_Y = 2, S2_FACE_W = 16;
+  const S2_A = 0.6 / 1.22;   // a cell's width in rows (the font's 0.6; engine/core.js LINE_H), for round blasts and flight
+  const INTRO2_MS = 1800, OUTRO2_MS = 1800;
+  const S2_ATK_WORDS = ['ESCALATE', 'DISRUPT', 'LEVERAGE', 'PIVOT', 'PURGE', 'AUDIT', 'OVERRIDE', 'DOWNSIZE', 'LAYOFF', 'ACQUIRE', 'BLITZ', 'STRIKE', 'TAKEOVER', 'OUTSOURCE', 'SUNSET', 'CRUSH', 'MONETIZE'];
+  const S2_DEF_WORDS = ['HEDGE', 'FIREWALL', 'BUFFER', 'ESCROW', 'COMPLY', 'INSURE', 'BACKUP', 'SHELTER', 'POLICY', 'CLAUSE', 'LEGAL', 'WAIVER', 'BOND', 'RESERVE', 'TRUST', 'VAULT', 'PATCH', 'GUARD'];
+  // his words, by length
+  const S2_HIS = { 3: ['BOW', 'KPI', 'ROI', 'PAY'], 4: ['OBEY', 'KNEE', 'TOIL', 'GIVE', 'PRAY'], 5: ['KNEEL', 'TITHE', 'ATONE', 'YIELD'], 6: ['REPENT', 'SUBMIT', 'GROVEL', 'TITHES'],
+    7: ['CONFORM', 'TRIBUTE', 'DEVOTED', 'PENANCE'], 8: ['OFFERING', 'OBEDIENT', 'ANOINTED'], 9: ['SACRIFICE', 'SURRENDER'] };
+  // The keyboard in cells (x) and rows (y): the sizes of drawKeyboard below (engine/keyboard.js kbGeom). Stage 2 needs
+  // where each key is, to knock it loose. (drawKeyboard rounds its gap to whole pixels; this doesn't: a hair off.)
+  function kbCells() {
+    const gap = 0.35, gy = gap * S2_A, kw = (W - 9 * gap) / 10, kh = Math.min(kw * 1.3 * S2_A, 2.2), pad = 2 * gy, keys = [];
+    const top = ROWS - (3 * kh + 3 * gy + 2 * pad);
+    let y = top + pad;
+    ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((row, r) => {
+      const side = kw * 1.5, extra = r === 2 ? 2 * (side + gap) : 0;
+      let x = (W - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
+      if (r === 2) { keys.push({ label: 'DEL', x, y, w: side, h: kh }); x += side + gap; }
+      for (const ch of row) { keys.push({ label: ch, x, y, w: kw, h: kh }); x += kw + gap; }
+      if (r === 2) keys.push({ label: 'ENTER', x, y, w: side, h: kh });
+      y += kh + gy;
+    });
+    keys.forEach(k => Object.assign(k, { loose: false, dx: 0, dy: 0, rot: 0, presses: 0, flash: 0 }));
+    return { keys, top };
+  }
+  // the 2x2 chips' first cell, centered (Greg, 2026-12-08: no icons beside them, the color says which is which)
+  const s2ChipX = w => Math.floor((W - 2 * w.s.length) / 2);
+
+  function makeSim2(K, seed) {
+    const R = rng(seed), pick = a => a[Math.floor(R() * a.length)], rand = (a, b) => a + R() * (b - a);
+    const lerp = (a, b, f) => a + (b - a) * f;
+    const kb = kbCells();
+    const S = { stage: 2, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, seed, t: 0, keys: {}, deny: -1e9, shake: null, elapsed: 0,
+      hp: K.s2Hp, hpMax: K.s2Hp, hurt: 0, wall: [], head: { x: 10, tx: 10, stepAt: 0, moveAt: 2000, busy: null }, his: [], shots: [], fx: [],
+      words: {}, cur: 'atk', nextAtk: 0, known: new Set(), brickN: 0, g0dAt: 0, kb, kbFlash: 0,
+      stats: { atk: 0, def: 0, g0d: 0, cancel: 0, knocked: 0, wrong: 0 } };
+    // the shredder's junk: across the whole width, at least K.s2Junk deep, a little more in places (Greg, 2026-12-08)
+    S.wall = [...Array(S2_KB)].map(() => Array(W).fill(null));
+    const ph = R() * 6;
+    for (let x = 0; x < W; x++) {
+      const more = Math.max(0, Math.round((1 + Math.sin(x / 2.6 + ph)) * 0.75 + R() * 0.5 - 0.25));
+      const h = Math.min(K.s2MaxH, K.s2Junk + more), drop = R();
+      for (let i = 0; i < h; i++) S.wall[S2_FB - i][x] = { ch: '▒▓░▒▓░╬'[Math.floor(R() * 7)], k: R() < 0.5 ? 'R1' : 'R2', drop: drop * 0.7 + (h - i) * 0.04 };
+    }
+    for (const w of [...S2_ATK_WORDS, ...S2_DEF_WORDS]) if (R() * 100 < K.s2Knows) S.known.add(w);   // in the game: words it learned
+    function newWord(kind) {
+      const o = S.words[kind === 'atk' ? 'def' : 'atk'];
+      const pool = (kind === 'atk' ? S2_ATK_WORDS : S2_DEF_WORDS).filter(w => !o || w[0] !== o.s[0]);   // never the same first letter
+      return { s: pick(pool), typed: 0, g0d: false, kind };
+    }
+    S.words.atk = newWord('atk'); S.words.def = newWord('def');
+    S.looseN = () => kb.keys.filter(k => k.loose).length;
+    S.keyLoose = L => { const k = kb.keys.find(k => k.label === L); return !!(k && k.loose); };
+    const dmg = () => 1 - S.hp / S.hpMax;   // 0 at the start, 1 at the end
+    const shake = (amp, ms) => { if (!S.shake || S.t - S.shake.t0 > S.shake.ms * 0.5 || amp > S.shake.amp) S.shake = { t0: S.t, amp, ms }; };
+    function end(result) {
+      if (S.phase !== 'play') return;
+      S.result = result; S.phase = 'outro'; S.phaseT = 0; S.shots = [];
+      if (result === 'lost') {   // the board comes apart: every key flies loose
+        for (const k of kb.keys) { k.loose = true; k.dx = rand(-1, 1) * k.w; k.dy = rand(-0.6, 0.4) * k.h; k.rot = rand(-60, 60); k.flash = 300; }
+        shake(1.2, 700);
+      }
+    }
+    function endPopup() {
+      const st = S.stats;
+      S.finished = S.result;
+      S.popup = S.result === 'won'
+        ? { lines: ['HE FALLS SILENT', 'stage 2 done', '', 'attacks you typed: ' + st.atk, 'walls you raised: ' + st.def, 'G0D.exe typed: ' + st.g0d,
+            'his letters you shot down: ' + st.cancel, 'keys knocked loose: ' + st.knocked, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)],
+          buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
+        : { lines: ['THE KEYS FALL APART', 'you lose stage 2', '', 'his health left: ' + S.hp + ' of ' + S.hpMax, 'time: ' + mmss(S.elapsed)],
+          buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] };
+    }
+
+    // ---------- the wall ----------
+    const colTop = x => { for (let y = S2_TOP; y <= S2_FB; y++) if (S.wall[y][x]) return y; return S2_FB + 1; };
+    const colH = x => S2_FB + 1 - colTop(x);
+    function puff(x, y, hot) { for (let i = 0; i < (hot ? 3 : 1); i++) S.fx.push({ x: x + 0.5, y: y + 0.5, vx: rand(-4, 4), vy: rand(-2.7, 0.5), ch: pick(['·', '*', '\'', ',']), col: hot ? 'money' : 'mid', life: 500 }); }
+    // a defend word comes up from below: under the thinnest span its columns shift up a row; past the max, cells pop off
+    function pushBrick(word) {
+      const w = word.length + 2; let best = 0, bs = 1e9;
+      for (let x = 0; x + w <= W; x++) { let s = 0; for (let i = 0; i < w; i++) s += colH(x + i); s += R() * 0.5; if (s < bs) { bs = s; best = x; } }
+      const k = (S.brickN++ % 2) ? 'P1' : 'P2', topY = S2_FB - K.s2MaxH + 1;
+      for (let c = best; c < best + w; c++) {
+        for (let y = S2_TOP; y < S2_FB; y++) S.wall[y][c] = S.wall[y + 1][c];
+        const i = c - best - 1;
+        S.wall[S2_FB][c] = { ch: i >= 0 && i < word.length ? word[i] : ' ', k, fresh: 400 };
+        for (let y = S2_TOP; y < topY; y++) if (S.wall[y][c]) { S.wall[y][c] = null; puff(c, y); }
+      }
+    }
+    function blowCell(x, y) { if (x < 0 || x >= W || y < S2_TOP || y > S2_FB) return; if (S.wall[y][x]) { S.wall[y][x] = null; puff(x, y, true); } }
+
+    // ---------- his attacks: { type, parts, ... }; a part is a letter { ch, col, y, vy, alive, shown, r } ----------
+    function startWord() {
+      const max = Math.round(lerp(K.s2LenStart, K.s2LenEnd, dmg())), len = Math.max(3, max - (R() < 0.5 ? 1 : 0));
+      const s = pick(S2_HIS[Math.min(9, len)] || S2_HIS[5]);
+      const nc = s.length >= 5 && R() * 100 < K.s2Split ? 2 : 1;
+      const x = Math.floor(rand(1, W - 1 - nc)), y0 = S2_TOP + 1;
+      const parts = [...s].map((ch, i) => ({ ch, col: x + (i % nc), y: y0 + Math.floor(i / nc), vy: 0, alive: true, shown: false, r: 0 }));
+      S.his.push({ type: 'word', parts, nextAt: S.t + K.s2FormMs, phase: 'form' });
+    }
+    function startEye() {
+      S.head.busy = 'eye';
+      S.his.push({ type: 'eye', parts: [{ ch: pick([...'ABCDEFGHIJKLMNOPRSTUVWY']), col: S.head.x + 7, y: S2_FACE_Y + 1, vy: 0, alive: true, shown: false, r: K.s2Radius }], phase: 'shut', at: S.t + 450 });
+    }
+    function startSermon() {
+      S.head.busy = 'sermon';
+      S.his.push({ type: 'sermon', parts: [], line: pick(SAY.idle), i: 0, dir: S.head.x < (W - S2_FACE_W) / 2 ? 1 : -1, phase: 'go', at: S.t + 300 });
+    }
+    function hisTick() {
+      if (S.t >= S.nextAtk) {
+        const opts = ['word', 'word'];
+        if (K.s2Eye && !S.head.busy) opts.push('eye');
+        if (K.s2Sermon && !S.head.busy && S.hp / S.hpMax * 100 < K.s2SermonAt && !S.his.some(a => a.type === 'sermon')) opts.push('sermon');
+        const t = pick(opts);
+        if (t === 'word') startWord(); else if (t === 'eye') startEye(); else startSermon();
+        S.nextAtk = S.t + lerp(K.s2IntStart, K.s2IntEnd, dmg()) * rand(0.8, 1.2);
+      }
+      for (const a of S.his) {
+        if (a.type === 'word' && a.phase === 'form' && S.t >= a.nextAt) {
+          const p = a.parts.find(p => p.alive && !p.shown);
+          if (p) { p.shown = true; a.nextAt = S.t + K.s2FormMs; }
+          else { a.phase = 'fall'; a.parts.forEach(p => { p.vy = K.s2Drop; }); }
+        }
+        if (a.type === 'eye') {
+          const p = a.parts[0];
+          if (a.phase === 'shut' && S.t >= a.at) { a.phase = 'form'; a.at = S.t + 550; p.shown = true; }
+          else if (a.phase === 'form') { p.col = S.head.x + 7; if (S.t >= a.at) { a.phase = 'fall'; p.vy = 26; S.head.busy = null; } }
+        }
+        if (a.type === 'sermon' && a.phase === 'go' && S.t >= a.at) {
+          // the head steps a cell; the mouth drops the line's next letter (a space just steps)
+          const ch = a.line[a.i++];
+          if (ch && ch !== ' ') a.parts.push({ ch, col: S.head.x + 7 + (a.i % 2), y: S2_FACE_Y + 5, vy: 8, alive: true, shown: true, r: 0 });
+          const nx = S.head.x + a.dir;
+          if (nx < 0 || nx > W - S2_FACE_W) a.dir = -a.dir; else S.head.x = nx;
+          S.head.tx = S.head.x;
+          a.at = S.t + K.s2SermonStep;
+          if (a.i >= a.line.length) { a.phase = 'rain'; S.head.busy = null; }
+        }
+      }
+    }
+    // a letter of his falling: it blows out the wall cell it lands on (with a radius: a round), or goes on over your
+    // words to the keys
+    function partTick(p, dt) {
+      if (!p.alive || !p.vy) return;
+      p.y += p.vy * dt / 1000;
+      const r = Math.floor(p.y + 1);
+      if (r >= S2_TOP && r <= S2_FB && S.wall[r][p.col]) { blast(p, p.col, r); return; }
+      if (p.y >= S2_KB - 0.5) {
+        const px = p.col + 0.5, py = p.y + 0.5;
+        const k = kb.keys.find(k => !k.loose && px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h);
+        if (k) { p.alive = false; hitKeys(px, py, p.r); }
+        else if (py > ROWS) p.alive = false;
+      }
+    }
+    function blast(p, x, y) {
+      p.alive = false;
+      if (!p.r) { blowCell(x, y); shake(0.15, 160); return; }
+      for (let yy = y - 6; yy <= y + 6; yy++) for (let xx = x - 13; xx <= x + 13; xx++) if (Math.hypot((xx - x) * S2_A, yy - y) <= p.r) blowCell(xx, yy);
+      S.fx.push({ ring: true, x: x + 0.5, y: y + 0.5, r: p.r, life: 300, col: 'money' });
+      shake(0.45, 280);
+    }
+    // a hit on the keyboard (cells, rows): knocks the key loose; a round blast knocks every key in its radius
+    function hitKeys(px, py, r) {
+      for (const k of kb.keys) {
+        if (k.label.length > 1) continue;
+        const cx = k.x + k.w / 2 + k.dx, cy = k.y + k.h / 2 + k.dy;
+        const inside = r ? Math.hypot((cx - px) * S2_A, cy - py) <= r + k.w * S2_A / 2 : px >= k.x && px <= k.x + k.w && py >= k.y && py <= k.y + k.h;
+        if (!inside) continue;
+        if (!k.loose) { k.loose = true; k.presses = 0; k.dx = rand(-0.45, 0.45) * k.w; k.dy = rand(-0.35, 0.35) * k.h; k.rot = rand(-28, 28); S.stats.knocked++; }
+        else { k.dx += rand(-0.4, 0.4) * k.w; k.dy += rand(-0.3, 0.3) * k.h; k.rot += rand(-20, 20); }
+        k.dx = Math.max(-k.x, Math.min(W - k.x - k.w, k.dx)); k.dy = Math.max(kb.top - k.y, Math.min(ROWS - k.y - k.h, k.dy));
+        k.flash = 300;
+      }
+      S.kbFlash = 260; shake(0.8, 360);
+      S.fx.push({ ring: true, x: px, y: py, r: Math.max(r || 0, 0.7), life: 300, col: 'danger' });
+      if (S.looseN() >= K.s2LoseAt) end('lost');
+    }
+
+    // ---------- your side ----------
+    // A key from you. A loose key: a tap puts it back; a real keyboard takes 2 presses (the first nudges it home).
+    // Else it types the cursor's word, or moves the cursor to the other word by its first letter (K.autoSwitch).
+    S.type = (L, real) => {
+      if (S.phase !== 'play') return;
+      const k = kb.keys.find(k => k.label === L);
+      if (k && k.loose) {
+        k.presses++;
+        if (!real || k.presses >= 2) { k.loose = false; k.dx = k.dy = k.rot = 0; k.presses = 0; k.flash = 160; }
+        else { k.dx *= 0.4; k.dy *= 0.4; k.rot *= 0.4; }
+        return;
+      }
+      let w = S.words[S.cur];
+      if (w.g0d || w.s[w.typed] !== L) {
+        const o = S.words[S.cur === 'atk' ? 'def' : 'atk'];
+        if (K.autoSwitch && !o.g0d && o.typed === 0 && o.s[0] === L && (w.typed === 0 || w.g0d)) { S.cur = o.kind; w = o; }
+        else if (!o.g0d && o.typed > 0 && o.s[o.typed] === L && w.typed === 0) { S.cur = o.kind; w = o; }
+        else { S.keys[L] = { who: 'bad', t: 260 }; S.stats.wrong++; S.deny = S.t; return; }
+      }
+      S.keys[L] = { who: 'you', t: 160 };
+      if (++w.typed >= w.s.length) finish(w);
+    };
+    // ENTER and DEL: the other word
+    S.step = () => { if (S.phase !== 'play') return; const o = S.cur === 'atk' ? 'def' : 'atk'; if (!S.words[o].g0d) S.cur = o; };
+    S.hint = () => { if (K.hint !== 'all' || S.phase !== 'play') return null; const w = S.words[S.cur]; return w.g0d ? null : w.s[w.typed]; };
+    function finish(w) {
+      if (w.g0d) S.stats.g0d++; else S.stats[w.kind]++;
+      if (w.kind === 'def') pushBrick(w.s); else fire(w);
+      S.words[w.kind] = newWord(w.kind);
+      keepCursor();
+    }
+    function keepCursor() {
+      if (S.words[S.cur].g0d) S.cur = S.cur === 'atk' ? 'def' : 'atk';
+      if (S.words.atk.g0d && S.words.def.g0d) S.cur = 'atk';
+    }
+    // your attack: each letter flies up; where the word goes is chance, split evenly over his head and his attacks out
+    function fire(w) {
+      const tgt = pick(['head', ...S.his.filter(a => a.parts.some(p => p.alive && p.shown))]), x0 = s2ChipX(w);
+      [...w.s].forEach((ch, i) => S.shots.push({ ch, x: x0 + 2 * i + 1, y: S2_ATK + 1, tgt, delay: i * 70, vx: rand(-7, 7), vy: -18 }));
+    }
+    function shotTarget(s) {
+      if (s.tgt !== 'head') {
+        const ps = s.tgt.parts.filter(p => p.alive && p.shown);
+        if (S.his.includes(s.tgt) && ps.length) { const p = ps.reduce((a, b) => (b.y > a.y ? b : a)); return { x: p.col + 0.5, y: p.y + 0.5, p }; }
+        s.tgt = 'head';
+      }
+      return { x: S.head.x + S2_FACE_W / 2, y: S2_FACE_Y + 3 };
+    }
+    // a shot steers toward its target (a curve, not a line); its speed is in cells, so up and across match (S2_A)
+    function shotTick(s, dt) {
+      if (s.delay > 0) { s.delay -= dt; return true; }
+      const T = shotTarget(s), dx = T.x - s.x, dy = (T.y - s.y) / S2_A, d = Math.hypot(dx, dy), sp = K.s2ShotSpeed;
+      if (d < 0.9) {
+        if (T.p) { T.p.alive = false; S.stats.cancel++; S.fx.push({ ring: true, x: T.x, y: T.y, r: 0.5, life: 220, col: 'hot' }); if (s.tgt.type === 'eye') S.head.busy = null; }
+        else { S.hp = Math.max(0, S.hp - 1); S.hurt = 220; if (S.hp <= 0) end('won'); }
+        return false;
+      }
+      const q = Math.min(1, dt / 120);
+      s.vx += (dx / d * sp - s.vx) * q; s.vy += (dy / d * sp - s.vy) * q;
+      s.x += s.vx * dt / 1000; s.y += s.vy * S2_A * dt / 1000;
+      return true;
+    }
+    // G0D.exe: takes a word it knows that you haven't started, and types it (it needs the keys too)
+    function g0dTick() {
+      const take = K.s2G0dTake;
+      for (const kind of [take, take === 'atk' ? 'def' : 'atk']) {
+        const w = S.words[kind], o = S.words[kind === 'atk' ? 'def' : 'atk'];
+        if (!w.g0d && w.typed === 0 && S.known.has(w.s) && !o.g0d) { w.g0d = true; keepCursor(); break; }
+      }
+      if (S.t < S.g0dAt) return;
+      for (const kind of ['atk', 'def']) {
+        const w = S.words[kind];
+        if (!w.g0d || S.keyLoose(w.s[w.typed])) continue;
+        S.keys[w.s[w.typed]] = { who: 'g0d', t: 120 };
+        S.g0dAt = S.t + K.s2G0dMs;
+        if (++w.typed >= w.s.length) finish(w);
+        break;
+      }
+    }
+    function headTick() {
+      const h = S.head;
+      if (!h.busy && S.t >= h.moveAt) { h.tx = Math.floor(rand(0, W - S2_FACE_W + 1)); h.moveAt = S.t + rand(1500, 3200); }
+      if (!h.busy && h.x !== h.tx && S.t >= h.stepAt) { h.x += Math.sign(h.tx - h.x); h.stepAt = S.t + 150; }
+    }
+    S.update = dt0 => {
+      const dt = dt0 * K.s2Speed;
+      S.t += dt; S.phaseT += dt;
+      if (!S.finished) S.elapsed += dt;
+      for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
+      S.fx = S.fx.filter(f => { f.life -= dt; if (!f.ring) { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 9 * dt / 1000; } return f.life > 0; });
+      kb.keys.forEach(k => { if (k.flash) k.flash = Math.max(0, k.flash - dt); });
+      S.hurt = Math.max(0, S.hurt - dt); S.kbFlash = Math.max(0, S.kbFlash - dt);
+      if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO2_MS : 0)) { S.phase = 'play'; S.phaseT = 0; S.nextAtk = S.t + 2600; } return; }
+      if (S.phase === 'outro') { if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO2_MS : 0)) endPopup(); return; }
+      headTick(); hisTick(); g0dTick();
+      for (const a of S.his) a.parts.forEach(p => partTick(p, dt));
+      if (S.phase !== 'play') return;   // that hit ended it
+      S.his = S.his.filter(a => a.parts.some(p => p.alive) || (a.type === 'sermon' && a.phase === 'go') || (a.type === 'eye' && a.phase === 'shut'));
+      S.shots = S.shots.filter(s => shotTick(s, dt));
+      for (let y = S2_TOP; y <= S2_FB; y++) for (let x = 0; x < W; x++) { const c = S.wall[y][x]; if (c && c.fresh) c.fresh = Math.max(0, c.fresh - dt); }
     };
     return S;
   }
@@ -982,6 +1298,10 @@ body:not(.knobs) aside { display: none; }
     g.fillStyle = C.bg; g.fillRect(0, 0, W * L.cw, ROWS * L.chh);
     const sk = S.t - S.deny;
     if (sk < DENY.ms) g.translate(Math.sin(sk / 22) * DENY.cells * L.cw * (1 - sk / DENY.ms), 0);
+    // a hit's shake (stage 2): both ways, fading (S.shake: amp in cells)
+    const hs = S.shake && S.t - S.shake.t0;
+    if (S.shake && hs < S.shake.ms) { const a = S.shake.amp * (1 - hs / S.shake.ms); g.translate(Math.sin(hs / 17) * a * L.cw, Math.cos(hs / 23) * a * 0.5 * L.chh); }
+    if (S.stage === 2) { drawStage2(G, O); drawKeyboard2(); return; }
     if (S.stage === 1) drawStage1(G, O); else drawStage0(G, O);
     drawKeyboard();
   }
@@ -1225,11 +1545,158 @@ body:not(.knobs) aside { display: none; }
     drawGrid(O);
   }
 
+  // ---------- stage 2's frame ----------
+  const S2_HOT = '#ff5cd6';   // the attack's pink: fixed, not a palette role (as b0y's blue)
+  // his face: v4's THE THIRD EYE, a stand-in (Greg isn't sold on a face yet); 16 wide, 6 rows
+  const s2Face = (shut, open, hurt) => [
+    '╭──────────────╮',
+    '│              │',
+    shut ? '│   ‿‿    ‿‿   │' : '│   ◉      ◉   │',
+    '│              │',
+    open ? '│    ◢▄▄▄▄◣    │' : '│    ◢████◣    │',
+    hurt ? '╰─────╳──╳─────╯' : '╰──────────────╯'];
+  function drawStage2(G, O) {
+    const lk = LOOK(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
+    const intro = S.phase === 'intro' ? Math.min(1, S.phaseT / INTRO2_MS) : 1;
+    txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, W - 8, 0, 'THE WALL', 'b');
+    // one hit from losing: the prompt, flashing (Greg, 2026-12-08: the count itself is hidden)
+    const pr = 'ONE MORE HIT · PUT KEYS BACK';
+    if (S.phase === 'play' && K.s2LoseAt - S.looseN() <= 1 && f % 3) txt(O, Math.floor((W - pr.length) / 2), S2_PROMPT, pr, 'r');
+    drawGrid(G);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    // his bar (G0D's: engine/g0dfight.js g0dfBar): a row all the way across, his name in the middle
+    const n = Math.round(S.hp / S.hpMax * W), label = ' HIGH PRIEST ', at = Math.floor((W - label.length) / 2), dDim = C.dangerDim || rgba(C.danger, 0.35);
+    for (let i = 0; i < W; i++) {
+      const tch = i >= at && i < at + label.length && label[i - at] !== ' ' ? label[i - at] : null;
+      if (i < n) plate(i, 1, tch || '', C.bg, S.hurt ? C.bright : C.danger);
+      else plate(i, 1, tch || '─', tch ? C.danger : dDim, null);
+    }
+    // his head (it comes down in the intro; it comes apart when he's beaten)
+    const h = S.head, eyeAtk = S.his.find(a => a.type === 'eye'), sermon = S.his.find(a => a.type === 'sermon' && a.phase === 'go');
+    const hy = S2_FACE_Y - (1 - easeOut(intro)) * 9, q = out === 'won' ? S.phaseT / 1000 : 0;
+    g.font = '700 ' + L.fs + 'px ' + FONT;
+    s2Face(!!eyeAtk && eyeAtk.parts[0].alive && !eyeAtk.parts[0].vy, !!sermon, S.hurt > 0).forEach((l, j) => [...l].forEach((c, i) => {
+      if (c === ' ') return;
+      const r = hh(i, j), x = h.x + i + (r - 0.5) * 6 * q, y = hy + j + q * q * (3 + r * 12) - q * 2 * hh(j, i);
+      g.fillStyle = S.hurt || (out === 'won' && f % 2) ? C.bright : '◢◣█▄'.includes(c) ? C.danger : c === '‿' ? C.mid : C.rep;
+      g.fillText(c, pxX(x), pxY(y));
+    }));
+    if (eyeAtk && eyeAtk.phase !== 'fall' && eyeAtk.parts[0].alive && !out) {   // the third eye opens, a letter forms in it
+      const p = eyeAtk.parts[0];
+      glyph(h.x + 6, hy + 1, '◢', 'r'); glyph(h.x + 8, hy + 1, '◣', 'r');
+      if (eyeAtk.phase === 'form') plate(h.x + 7, hy + 1, p.ch, C.bg, C.money); else glyph(h.x + 7, hy + 1, '◉', 'r');
+    }
+    // the wall: the max height's line, then the cells (in the intro the shredder's junk falls into place)
+    const topY = S2_FB - K.s2MaxH + 1;
+    for (let x = 0; x < W; x++) glyph(x, topY - 1, '·', 'd');
+    const WALL = { P1: [C.bright, rgba(C.rep, 0.45)], P2: [C.bright, rgba(C.rep, 0.33)], R1: [C.mid, rgba(C.dim, 0.75)], R2: [rgba(C.mid, 0.75), rgba(C.dim, 0.5)] };
+    for (let y = S2_TOP; y <= S2_FB; y++) for (let x = 0; x < W; x++) {
+      const c = S.wall[y][x]; if (!c) continue;
+      let yy = y;
+      if (intro < 1) { const k = Math.min(1, Math.max(0, (S.phaseT - c.drop * 900) / 500)); if (k <= 0) continue; yy = y - (1 - k * k) * (y + 2); }
+      const [fg, bg] = WALL[c.k];
+      plate(x, yy, c.ch, fg, c.fresh ? rgba(C.rep, 0.75) : bg);
+    }
+    // his words forming: the cells marked out, letters filling in
+    for (const a of S.his) for (const p of a.parts) {
+      if (!p.alive || a.type !== 'word' || a.phase !== 'form') continue;
+      if (p.shown) plate(p.col, p.y, p.ch, C.bg, C.money);
+      else { g.strokeStyle = rgba(C.money, 0.55); g.lineWidth = 1; g.strokeRect(p.col * L.cw + 1.5, p.y * L.chh + 1.5, L.cw - 3, L.chh - 3); }
+    }
+    // your words: 2x2 chips, centered, attack over defend; the color says which (Greg, 2026-12-08: no icons)
+    for (const kind of ['atk', 'def']) {
+      const w = S.words[kind], x0 = s2ChipX(w), y = kind === 'atk' ? S2_ATK : S2_DEF;
+      if (S.cur === kind && !w.g0d && S.phase === 'play') glyph(x0 - 1, y + 0.5, '>', 'a');
+      [...w.s].forEach((ch, i) => {
+        const typed = i < w.typed, loose = !typed && S.keyLoose(ch);
+        let [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? lk.NF : kind === 'atk' ? [S2_HOT, rgba(S2_HOT, 0.2)] : [C.rep, rgba(C.rep, 0.22)];
+        if (loose) bg = rgba(C.danger, 0.22);
+        chip(x0 + 2 * i, y, ch, fg, bg);
+        // its key is loose: the corruption's noise from stage 1 (its corrupted tags), in thin bands at the chip's top
+        // and bottom edges, flickering
+        if (loose) {
+          const px = (x0 + 2 * i) * L.cw, py = y * L.chh, bw = 2 * L.cw, bh = L.chh * 0.22;
+          g.save(); g.beginPath(); g.rect(px, py, bw, bh); g.rect(px, py + 2 * L.chh - bh, bw, bh); g.clip();
+          g.font = '400 ' + L.fs + 'px ' + FONT; g.fillStyle = C.danger;
+          [0.5, 1.5].flatMap(cx => [[cx, 0.5], [cx, 1.5]]).forEach(([cx, cy], j) =>
+            g.fillText('▓▒░'[Math.floor(hh(Math.floor(S.t / 90), i * 4 + j) * 3)], (x0 + 2 * i + cx) * L.cw, (y + cy) * L.chh));
+          g.restore();
+        }
+      });
+    }
+    // his letters falling (over your words): the forehead letter has a red ring, the sermon's are a duller gold
+    for (const a of S.his) for (const p of a.parts) {
+      if (!p.alive || !p.vy || p.y >= S2_KB - 0.5) continue;
+      plate(p.col, p.y, p.ch, C.bg, a.type === 'sermon' ? rgba(C.money, 0.72) : C.money);
+      if (p.r) { g.strokeStyle = rgba(C.danger, 0.65); g.beginPath(); g.arc(pxX(p.col), pxY(p.y), L.chh * 0.8, 0, 7); g.stroke(); }
+    }
+    // your letters flying, in the attack chip's colors
+    if (!out) for (const s of S.shots) {
+      if (s.delay > 0) continue;
+      plate(s.x - 0.5, s.y - 0.5, s.ch, S2_HOT, rgba(S2_HOT, 0.3));
+      g.strokeStyle = S2_HOT; g.lineWidth = 1; g.strokeRect((s.x - 0.5) * L.cw + 0.5, (s.y - 0.5) * L.chh + 0.5, L.cw - 0.4, L.chh - 1);
+    }
+    drawGrid(O);
+  }
+  // Stage 2's keyboard: the lab's keys (drawKeyboard's looks), but each key can be knocked loose. A loose key is grey,
+  // off kilter, over its empty slot. The board goes redder the closer you are to losing, flashes on a hit, and past
+  // half, every key pulses red (Greg, 2026-12-08).
+  function drawKeyboard2() {
+    const kb = S.kb, gw = W * L.cw, top = kb.top * L.chh, H = ROWS * L.chh, fr = Math.min(1, S.looseN() / Math.max(1, K.s2LoseAt));
+    const pulse = fr > 0.5 && S.phase === 'play' ? 0.5 + 0.5 * Math.sin(S.t / (180 - 100 * fr)) : 0;
+    g.fillStyle = C.bg; g.fillRect(0, top, gw, H - top);
+    g.globalAlpha = 0.22; g.fillStyle = C.dim; g.fillRect(0, top, gw, H - top); g.globalAlpha = 1;
+    g.fillStyle = rgba(C.danger, Math.min(0.6, fr * 0.3 + (S.kbFlash ? 0.25 : 0) + pulse * 0.15)); g.fillRect(0, top, gw, H - top);
+    g.fillStyle = fr > 0.5 ? C.danger : C.accent; g.fillRect(0, top, gw, 1);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const hint = S.hint(), hitsLoose = [];
+    const box = (k, fg, bg, ox, oy, rot, ring) => {
+      const w = k.w * L.cw, h = k.h * L.chh;
+      g.save(); g.translate((k.x + k.w / 2 + ox) * L.cw, (k.y + k.h / 2 + oy) * L.chh); g.rotate(rot * Math.PI / 180);
+      g.fillStyle = bg; g.fillRect(-w / 2, -h / 2, w, h);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(-w / 2, h / 2 - 3, w, 3);
+      if (ring) { g.strokeStyle = ring; g.lineWidth = 3; g.strokeRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3); g.lineWidth = 1; }
+      g.fillStyle = fg; g.font = `700 ${Math.round(k.label.length > 1 ? h * 0.28 : h * 0.46)}px ${FONT}`; g.fillText(k.label, 0, -1);
+      g.restore();
+    };
+    for (const k of kb.keys) {
+      const px = k.x * L.cw, py = k.y * L.chh, w = k.w * L.cw, h = k.h * L.chh;
+      if (k.loose) {   // its empty slot
+        g.fillStyle = rgba(C.bg, 0.85); g.fillRect(px, py, w, h);
+        g.strokeStyle = C.dim; g.setLineDash([3, 3]); g.strokeRect(px + 0.5, py + 0.5, w - 1, h - 1); g.setLineDash([]);
+        continue;
+      }
+      const ch = k.label.length === 1 ? k.label : null, fl = ch && S.keys[ch];
+      let look = ch ? CHIPS[TIER_CHIP[TIER[ch]]] : k.label === 'ENTER' ? { fg: C.bg, bg: C.accent } : CHIPS.scrap;
+      if (!look) look = { fg: C.bg, bg: C.text };
+      if (fl) look = fl.who === 'you' ? { fg: C.bg, bg: C.accent } : { fg: C.bg, bg: C.danger };
+      if (k.flash) look = { fg: C.bg, bg: C.bright };
+      box(k, look.fg, look.bg, 0, 0, 0, hint && ch === hint ? C.money : null);
+      if (pulse && ch) { g.fillStyle = rgba(C.danger, 0.4 * pulse * fr); g.fillRect(px, py, w, h); }
+      hits.push({ x: px, y: py, w, h, key: k.label });
+    }
+    for (const k of kb.keys) if (k.loose) {   // the loose keys, on top: grey, with a shadow; one pressed once has a ring
+      g.save(); g.shadowColor = 'rgba(0,0,0,0.75)'; g.shadowBlur = 8; g.shadowOffsetY = 4;
+      box(k, k.flash ? C.bg : C.mid, k.flash ? C.mid : C.dim, k.dx, k.dy, k.rot, k.presses ? C.accent : null);
+      g.restore();
+      hitsLoose.push({ x: (k.x + k.dx) * L.cw, y: (k.y + k.dy) * L.chh, w: k.w * L.cw, h: k.h * L.chh, key: k.label });
+    }
+    hits.unshift(...hitsLoose);   // a tap finds a loose key before the slot under it
+    // his letters inside the keyboard, and the effects over everything
+    for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) plate(p.col, p.y, p.ch, C.bg, C.money);
+    for (const fx of S.fx) {
+      const col = fx.col === 'hot' ? S2_HOT : C[fx.col] || C.money;
+      if (fx.ring) { g.strokeStyle = col; g.globalAlpha = Math.max(0, fx.life / 300); g.lineWidth = 2; g.beginPath(); g.arc(fx.x * L.cw, fx.y * L.chh, fx.r * L.chh * (1.2 - fx.life / 600), 0, 7); g.stroke(); g.lineWidth = 1; }
+      else { g.globalAlpha = Math.min(1, fx.life / 300); g.fillStyle = col; g.font = '700 ' + L.fs + 'px ' + FONT; g.fillText(fx.ch, fx.x * L.cw, fx.y * L.chh); }
+      g.globalAlpha = 1;
+    }
+  }
+
   // ---------- the run ----------
   // A run is a stage at a time: [ restart ] starts at K.startStage, stage 0's done popup goes on to stage 1.
   function start(ix = +K.startStage) {
     const v = $('seed').value.trim(), seed = v ? (parseInt(v, 10) >>> 0) : Math.floor(Math.random() * 1e9);
-    S = ix === 1 ? makeSim1(K, (seed ^ 0x9e3779b9) >>> 0) : makeSim(K, seed);
+    S = ix === 2 ? makeSim2(K, (seed ^ 0x85ebca6b) >>> 0) : ix === 1 ? makeSim1(K, (seed ^ 0x9e3779b9) >>> 0) : makeSim(K, seed);
     showKnobGroups(ix);
     $('seedNow').textContent = "this run's seed: " + seed + ' (stage ' + ix + ')';
   }
@@ -1253,6 +1720,7 @@ body:not(.knobs) aside { display: none; }
   $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
   $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
   $('stage1').addEventListener('click', e => { start(1); e.currentTarget.blur(); });
+  $('stage2').addEventListener('click', e => { start(2); e.currentTarget.blur(); });
   $('swarmNow').addEventListener('click', e => { if (S.swarmNow) S.swarmNow(); e.currentTarget.blur(); });   // (dev: see one without waiting for half)
   $('resetKnobs').addEventListener('click', e => { defaults(); store.set(KNOB_STORE, JSON.stringify(K)); buildKnobs(); e.currentTarget.blur(); });
 
@@ -1264,10 +1732,11 @@ body:not(.knobs) aside { display: none; }
   $('hideKnobs').addEventListener('click', () => showKnobs(false));
 
   // ---------- input: the drawn keys, and a real keyboard ----------
-  function press(label) {
+  // real: from a real keyboard, not a drawn key (stage 2: a loose key takes 2 real presses, 1 tap)
+  function press(label, real = false) {
     if (label === 'ENTER') { if (S.popup && S.popup.buttons) act(S.popup.buttons[0].act); else S.step(1); }
     else if (label === 'DEL') S.step(-1);
-    else S.type(label);
+    else S.type(label, real);
   }
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -1281,11 +1750,11 @@ body:not(.knobs) aside { display: none; }
     if (e.key === 'Tab') { press(e.shiftKey ? 'DEL' : 'ENTER'); e.preventDefault(); return; }
     if (e.key === 'Enter') { press('ENTER'); e.preventDefault(); return; }
     if (e.key === 'Backspace') { press('DEL'); e.preventDefault(); return; }
-    if (/^[a-z]$/i.test(e.key)) { press(e.key.toUpperCase()); e.preventDefault(); }
+    if (/^[a-z]$/i.test(e.key)) { press(e.key.toUpperCase(), true); e.preventDefault(); }
   });
 
   // ---------- the loop ----------
-  window.CF = { get S() { return S; }, makeSim, makeSim1, K, start, act };   // for the console and a headless check
+  window.CF = { get S() { return S; }, makeSim, makeSim1, makeSim2, K, start, act };   // for the console and a headless check
   start();
   fit();
   window.addEventListener('resize', fit);
