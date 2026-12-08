@@ -965,6 +965,26 @@ from before (all ideas, none picked):
     page.
   - **Loose keys go fully grey** so it's clear they're off till you put them back. The jumbled keyboard and the
     shredder's junk look fine (Greg).
+- **After round 4** (Greg, 2026-12-08): "looking better"; next is an animated mockup or into the lab page with the
+  other stages, but it still needs work.
+  - **The face:** not sold on any. THE THIRD EYE is interesting because of a new attack: **his eyes close, a letter
+    forms on his forehead, and it shoots down.** He spawns single letters as well as words.
+  - **Decided:** his word forms, then its letters fly down and **explode into whatever they hit**, so a longer word
+    can go further in.
+  - **Decided:** your words are the big 2x2 letters, **centered** (v4's THE THIRD EYE).
+  - **Decided:** defend words **come up from the bottom and push every row above them up.** The wall has a max
+    height: a row pushed past it breaks apart.
+  - **Decided:** start with no physics (the wall in cells) and see how the fight fits together. Physics later if we
+    want more interesting graphics.
+  - The start had too much junk. **At the start he uses shorter words**, so his attacks are weaker; as his health
+    drops he attacks more, and quicker.
+  - **Decided:** his health bar comes down a row and looks like G0D's (engine/g0dfight.js `g0dfBar`: one row all the
+    way across, the name in the middle). No tally for the keyboard's health, and no "G0D.exe watching" line: you can
+    see how messed up the keyboard is. Maybe the keyboard turns red the closer you are to losing.
+  - **A disabled letter in your words gets a mark**, so you know that letter needs pressing twice (or whatever fixes
+    it) to use.
+  - **Your attack's letters fly in the chips' colors**, not the keys'.
+  - **Your attacks can hit his and cancel them**, but not always (or you'd never need to defend).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
