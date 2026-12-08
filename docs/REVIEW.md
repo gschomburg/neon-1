@@ -35,6 +35,9 @@ runs (batch 4).
   junk (3 deep at least, the whole width), 12 loose keys to lose, the keys pulse red past half, shakes on hits. My
   guesses to check: the wall's max 7, his longest word near the end 8. A bot that types 6 keys a second wins in about
   35s, so a person may want more health or quicker attacks. THE WALL is a placeholder name.
+  Since then: G0D.exe learns every word you type (knob: all, defend, none), and a defend word fills the wall's
+  lowest part, holes first (knob: fill or the old push). A bot at 2.5 keys a second now wins in 50-80s; it lost 3 of
+  4 without the learning. Try it, and raise his health if the end is too easy.
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:

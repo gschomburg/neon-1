@@ -1020,6 +1020,16 @@ from before (all ideas, none picked):
     the letters are 2x2. On the page: a thin band of flickering noise along the chip's top and bottom edges, on a
     faint red chip.
   - More junk at the start, across the whole width, at least 3 deep (the knob is the least; up to 2 more in places).
+- **After the lab page** (Greg, 2026-12-08): "pretty challenging... once it breaks through and starts messing with
+  your letters it's hard", and he's glad it isn't too easy at the start.
+  - **Decided:** G0D.exe learns every word you type here (at least the defend words: once those fall behind and he
+    gets through, you're done). By the end it types most of them, and your job is keeping the keys on the board.
+    On the page: the knob 'G0D.exe learns' (all, the defend words, none), and "G0D.exe learned X" on the prompt's row.
+  - **Decided:** a defend word goes where the wall is lowest, and fills the most holes. On the page: the span with the
+    most empty cells under the max line, each letter into its column's lowest empty cell; a full column takes
+    nothing. The old rule (pushed up from below under the thinnest part, holes kept) is the knob's other choice.
+  - A bot at 2.5 keys a second with 6% misses: learning off, it loses 3 of 4; learning all, it wins every time in
+    50-80s. More health may be what keeps the end hard.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

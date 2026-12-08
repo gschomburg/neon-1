@@ -58,7 +58,7 @@ body:not(.knobs) aside { display: none; }
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
     <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
-    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend pushes a brick up into the wall from below. Attack sends its letters at him (or at one of his attacks). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
+    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend puts a brick into the wall, in its lowest part, plugging holes. G0D.exe learns every word you type, and types it the next time. Attack sends its letters at him (or at one of his attacks). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
     <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="stage2">[ stage 2 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -163,10 +163,12 @@ body:not(.knobs) aside { display: none; }
     { key: 's2Sermon', label: 'the sermon', def: true, note: 'a line rains down as his head sweeps' },
     { key: 's2SermonAt', label: 'the sermon starts below his health (%)', def: 75, min: 0, max: 100, step: 5 },
     { key: 's2SermonStep', label: 'the sermon, ms a step', def: 130, min: 30, max: 1000, step: 10 },
-    { key: 's2MaxH', label: 'the wall\'s max height (rows)', def: 7, min: 2, max: 15, step: 1, note: 'a row pushed past it pops off' },
+    { key: 's2MaxH', label: 'the wall\'s max height (rows)', def: 7, min: 2, max: 15, step: 1, note: 'fill: a full column takes nothing; push: a cell pushed past it pops off' },
     { key: 's2Junk', label: 'the shredder\'s junk at the start (rows, at least)', def: 3, min: 0, max: 12, step: 1, note: 'across the whole width, up to 2 more in places' },
     { key: 's2LoseAt', label: 'you lose at this many keys loose', def: 12, min: 1, max: 26, step: 1, note: 'the count is hidden: the keys go red, and pulse past half' },
-    { key: 's2Knows', label: 'G0D.exe knows (% of the words)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 's2Brick', label: 'a defend word goes in', def: 'fill', opts: [['fill', 'the lowest part, plugging holes'], ['push', 'from below, under the thinnest part']] },
+    { key: 's2Knows', label: 'G0D.exe knows at the start (% of the words)', def: 35, min: 0, max: 100, step: 5 },
+    { key: 's2Learn', label: 'G0D.exe learns the words you type', def: 'all', opts: [['all', 'all of them'], ['def', 'the defend words'], ['off', 'none']], note: 'it types a word it knows the next time it comes up' },
     { key: 's2G0dMs', label: 'G0D.exe, ms a letter', def: 110, min: 10, max: 2000, step: 10, note: 'it needs the keys too: a loose one stops it' },
     { key: 's2G0dTake', label: 'G0D.exe takes, when it knows both', def: 'def', opts: [['def', 'the defend word'], ['atk', 'the attack word']] },
     { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
@@ -889,7 +891,7 @@ body:not(.knobs) aside { display: none; }
     const kb = kbCells();
     const S = { stage: 2, phase: 'intro', phaseT: 0, popup: null, finished: null, result: null, seed, t: 0, keys: {}, deny: -1e9, shake: null, elapsed: 0,
       hp: K.s2Hp, hpMax: K.s2Hp, hurt: 0, wall: [], head: { x: 10, tx: 10, stepAt: 0, moveAt: 2000, busy: null }, his: [], shots: [], fx: [],
-      words: {}, cur: 'atk', nextAtk: 0, known: new Set(), brickN: 0, g0dAt: 0, kb, kbFlash: 0,
+      words: {}, cur: 'atk', nextAtk: 0, known: new Set(), g0dMsg: '', g0dT: 0, brickN: 0, g0dAt: 0, kb, kbFlash: 0,
       stats: { atk: 0, def: 0, g0d: 0, cancel: 0, knocked: 0, wrong: 0 } };
     // the shredder's junk: across the whole width, at least K.s2Junk deep, a little more in places (Greg, 2026-12-08)
     S.wall = [...Array(S2_KB)].map(() => Array(W).fill(null));
@@ -933,11 +935,25 @@ body:not(.knobs) aside { display: none; }
     const colTop = x => { for (let y = S2_TOP; y <= S2_FB; y++) if (S.wall[y][x]) return y; return S2_FB + 1; };
     const colH = x => S2_FB + 1 - colTop(x);
     function puff(x, y, hot) { for (let i = 0; i < (hot ? 3 : 1); i++) S.fx.push({ x: x + 0.5, y: y + 0.5, vx: rand(-4, 4), vy: rand(-2.7, 0.5), ch: pick(['·', '*', '\'', ',']), col: hot ? 'money' : 'mid', life: 500 }); }
-    // a defend word comes up from below: under the thinnest span its columns shift up a row; past the max, cells pop off
+    // a defend word goes into the wall. 'fill' (Greg, 2026-12-08): the span with the most empty cells under the max line
+    // (the lowest, holiest part), each letter into its column's lowest empty cell, so it plugs holes first; a full
+    // column gets nothing. 'push': under the thinnest span (holes not counted) its columns shift up a row from below;
+    // past the max, cells pop off.
     function pushBrick(word) {
-      const w = word.length + 2; let best = 0, bs = 1e9;
-      for (let x = 0; x + w <= W; x++) { let s = 0; for (let i = 0; i < w; i++) s += colH(x + i); s += R() * 0.5; if (s < bs) { bs = s; best = x; } }
-      const k = (S.brickN++ % 2) ? 'P1' : 'P2', topY = S2_FB - K.s2MaxH + 1;
+      const w = word.length + 2, k = (S.brickN++ % 2) ? 'P1' : 'P2', topY = S2_FB - K.s2MaxH + 1;
+      const empties = c => { let n = 0; for (let y = topY; y <= S2_FB; y++) if (!S.wall[y][c]) n++; return n; };
+      let best = 0, bs = -1e9;
+      for (let x = 0; x + w <= W; x++) {
+        let s = 0; for (let i = 0; i < w; i++) s += K.s2Brick === 'fill' ? empties(x + i) : -colH(x + i);
+        s += R() * 0.5; if (s > bs) { bs = s; best = x; }
+      }
+      if (K.s2Brick === 'fill') {
+        for (let c = best; c < best + w; c++) {
+          const i = c - best - 1;
+          for (let y = S2_FB; y >= topY; y--) if (!S.wall[y][c]) { S.wall[y][c] = { ch: i >= 0 && i < word.length ? word[i] : ' ', k, fresh: 400 }; break; }
+        }
+        return;
+      }
       for (let c = best; c < best + w; c++) {
         for (let y = S2_TOP; y < S2_FB; y++) S.wall[y][c] = S.wall[y + 1][c];
         const i = c - best - 1;
@@ -1061,6 +1077,9 @@ body:not(.knobs) aside { display: none; }
     S.hint = () => { if (K.hint !== 'all' || S.phase !== 'play') return null; const w = S.words[S.cur]; return w.g0d ? null : w.s[w.typed]; };
     function finish(w) {
       if (w.g0d) S.stats.g0d++; else S.stats[w.kind]++;
+      // G0D.exe learns the words you type (Greg, 2026-12-08): by the end it types most of them, and your job is
+      // keeping the keys on the board
+      if (!w.g0d && !S.known.has(w.s) && (K.s2Learn === 'all' || (K.s2Learn === 'def' && w.kind === 'def'))) { S.known.add(w.s); S.g0dMsg = 'G0D.exe learned ' + w.s; S.g0dT = 1600; }
       if (w.kind === 'def') pushBrick(w.s); else fire(w);
       S.words[w.kind] = newWord(w.kind);
       keepCursor();
@@ -1126,6 +1145,7 @@ body:not(.knobs) aside { display: none; }
       S.fx = S.fx.filter(f => { f.life -= dt; if (!f.ring) { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 9 * dt / 1000; } return f.life > 0; });
       kb.keys.forEach(k => { if (k.flash) k.flash = Math.max(0, k.flash - dt); });
       S.hurt = Math.max(0, S.hurt - dt); S.kbFlash = Math.max(0, S.kbFlash - dt);
+      if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';
       if (S.phase === 'intro') { if (S.phaseT >= (K.introOutro ? INTRO2_MS : 0)) { S.phase = 'play'; S.phaseT = 0; S.nextAtk = S.t + 2600; } return; }
       if (S.phase === 'outro') { if (!S.finished && S.phaseT >= (K.introOutro ? OUTRO2_MS : 0)) endPopup(); return; }
       headTick(); hisTick(); g0dTick();
@@ -1561,7 +1581,8 @@ body:not(.knobs) aside { display: none; }
     txt(G, 0, 0, 'NeoN+1', 'a'); txt(G, W - 8, 0, 'THE WALL', 'b');
     // one hit from losing: the prompt, flashing (Greg, 2026-12-08: the count itself is hidden)
     const pr = 'ONE MORE HIT · PUT KEYS BACK';
-    if (S.phase === 'play' && K.s2LoseAt - S.looseN() <= 1 && f % 3) txt(O, Math.floor((W - pr.length) / 2), S2_PROMPT, pr, 'r');
+    if (S.phase === 'play' && K.s2LoseAt - S.looseN() <= 1) { if (f % 3) txt(O, Math.floor((W - pr.length) / 2), S2_PROMPT, pr, 'r'); }
+    else if (S.g0dMsg) txt(O, Math.floor((W - S.g0dMsg.length) / 2), S2_PROMPT, S.g0dMsg, 'b');   // the prompt's row, when it's free
     drawGrid(G);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     // his bar (G0D's: engine/g0dfight.js g0dfBar): a row all the way across, his name in the middle
