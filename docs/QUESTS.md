@@ -930,6 +930,28 @@ from before (all ideas, none picked):
   Breakout): a full wall whose holes keep their ghost words, four towers up to 11 tall, a brick bond, an arch-shaped
   window wall, and a Tetris wall whose gaps take words that fit. Greg isn't sold on DOUG as the name: the layouts say
   THE HIGH PRIEST for now.
+- **Attack or defend, round 3** (Greg, 2026-12-08, after a brainstorm of other final stages he wasn't sold on):
+  docs/mockups/cultfight_stage2_v3.html, still frames (the start and mid-fight) for 5 directions. Greg's direction:
+  - The priest up top with lasers, and a wall of words between you and him. v2's THE BOND head size is about right;
+    the guns in the towers are fine, but his attacks could be more magical (portals that open and fire beams), or
+    words of his own that mark out their cells, build out, then crash down, still like a beam.
+  - Two words up: one attacks, one defends (different first letters, or ENTER / DEL between them). G0D.exe types
+    either if it knows it. The words can read as attack or defend (Claude: corpo words, ESCALATE / HEDGE, not
+    ATTACK / BLOCK, so G0D.exe can't learn them all).
+  - A defend word adds a brick to your wall. An attack sends its letters flying up at him and his machine: one at a
+    time, swarming, or scrambled into a ball, off the grid.
+  - The fight starts with a wall already: what's left of the shredder falls between you.
+  - Placing bricks: some smart fill (into the weakest spot). Greg's two takes: words come in from the bottom and push
+    everything up (a short word pushes a narrow strip, so the wall gets jumbled), or words stay in cells. Maybe a 2D
+    physics pile that blasts knock around and break up.
+  - **The keyboard isn't destroyed: keys get knocked loose.** A loose key comes out of its slot and sits on top, off
+    kilter, and more blasts push it around. Tap it to put it back; on a real keyboard press it twice.
+  - Claude's adds (on the page, none decided): a loose key can't type and pressing it only puts it back (never a typo);
+    the wall covers the keys under it, so a blast through a thin spot knocks those keys loose; 8 loose at once and you
+    lose; the attack goes for the gun that's charging first, so attacking at the right moment stops a shot; your
+    attack can break one of his words while it builds (THE SERMON); catching his words as bricks (THE CATCH).
+  - Dropped: THE PROCESSION (you march words up to him), too close to stage 1. The mirror words that reflect are gone
+    in this round: the attack word does their job.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
