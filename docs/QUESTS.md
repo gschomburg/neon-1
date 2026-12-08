@@ -911,6 +911,18 @@ asxii_art/cultfight_reaping_v01.asxii.json. The lab page's board as it is now (t
 
 **Stage 2: next to talk over** (Greg, 2026-12-07: a fresh session for it). Nothing decided yet. What's on the table
 from before (all ideas, none picked):
+- **Mockups, round 1** (2026-12-07): docs/mockups/cultfight_stage2_v1.html, 10 live takes. Greg's asks: blasts are
+  strong (they eat through about 3 layers of shield words), guns that move and fire straight down after a charge
+  (the blast like SNEAKERNET's DRILL, bigger), only some words reflect, and the bounce is a wire trace (THE DECK's
+  slot trails) up to his head. Five hit your G0D (Claude's idea: the letters you bound are the health, the golem's
+  rubbed-out letter is the loss; Greg: they could just as well become the chip and go to your inventory), five hit
+  your keyboard (Greg's lean; THE PULPIT and THE SERMON from cultfight_v2, THE HIGH PRIEST from cultfight.html).
+  - The core choice in all ten: a plain word soaks 1 punch, a gold mirror word throws back what's left, and the
+    newest layer is on top, so when and where you type the mirror matters. Only mirrors hurt him.
+  - Greg asked how to make it more than typing fast. Each take adds one choice: mend or shield (THE MENDING),
+    volleys on a clock where you give up a piece (THE QUARTER), G0D.exe banks your typing to strike or guard (THE
+    CHARGE), read the head's drift (THE SERMON), shut an eye or let it fire into a mirror (THE HIGH PRIEST), he burns
+    your most-used keys and only G0D.exe can type words with them (THE BURN), gun kinds and crates (THE STRAFE).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a

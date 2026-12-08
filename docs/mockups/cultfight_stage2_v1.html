@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cult Fight Stage 2 (DOUG) Mockups, v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* The G0D.exe quest's boss fight, stage 2, v1 (Greg, 2026-12-07): ten live takes on DOUG's attack. Five where his
+   blasts hit your G0D (the letters you bound in stage 1), five where they hit your keyboard (cultfight_v2.html's
+   THE PULPIT and THE SERMON, cultfight.html's THE HIGH PRIEST). Each is the game's whole screen (36 x 38 cells,
+   docs/LAYOUT.md): rows 0-29 drawn on a canvas a cell at a time, the keyboard the bottom 8 rows (engine/keyboard.js
+   kbGeom's key size, no number row). The blast copies SNEAKERNET's DRILL (engine/fx.js drill, data/fx.js drill), the
+   bounce copies THE DECK's trails (engine/fx.js trails / trailChars). The plan: docs/QUESTS.md "Stage 2". */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--danger); }
+h2 { font-size: 20px; color: var(--rep); margin: 12px 0 0; letter-spacing: 2px; border-bottom: 1px solid var(--dim); padding-bottom: 6px; }
+h2 span { color: var(--mid); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p { margin: 0 0 8px; max-width: 92ch; }
+ul { margin: 0 0 8px; padding-left: 18px; }
+li { margin-bottom: 3px; }
+b { color: var(--bright); }
+.gold { color: var(--money); } .red { color: var(--danger); } .purple { color: var(--rep); } .cyan { color: var(--accent); }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { border: 1px solid var(--dim); width: max-content; background: var(--bg); cursor: text; }
+.screen.active { border-color: var(--accent); }
+.screen:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+canvas { display: block; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+.s { border-left: 3px solid var(--rep); padding: 6px 12px; }
+.s b { color: var(--rep); }
+button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--dim); padding: 2px 10px; cursor: pointer; }
+/* the keyboard: engine/keyboard.js kbDraw's key size, engine/bench.js letterChip's colors */
+.kbd { position: relative; background: #0d1514; border-top: 1px solid var(--accent); }
+.kbd .k { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; border-bottom: 3px solid rgba(0, 0, 0, 0.28); user-select: none; }
+.kbd .c1 { color: #0c3318; background: #6fdc84; } .kbd .c2 { color: #0b2a55; background: #7fb6ff; }
+.kbd .c3 { color: #2d0a4e; background: #c99bff; } .kbd .c4 { color: #4a1300; background: #ff8a4a; }
+.kbd .cD { color: #1d2326; background: #d4dad9; }
+.kbd .k.burnt { color: #5a2228; background: #140809; border: 1px dashed var(--danger); }
+.kbd .k.aim { box-shadow: 0 0 0 2px var(--danger) inset; animation: aim 0.3s steps(2, start) infinite; }
+@keyframes aim { to { box-shadow: 0 0 0 2px transparent inset; } }
+.kbd .k.zap { background: var(--bright); color: var(--bg); }
+.kbd .k.you { background: var(--accent); color: var(--bg); }
+.kbd .k.g0d { background: var(--danger); color: var(--bg); }
+.kbd .k.bad { background: #3a0a10; color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>STAGE 2 <b>DOUG</b> <span style="color:var(--mid);font-size:14px">v1, ten live takes</span></h1>
+    <p>DOUG fights you himself. Guns charge up and fire straight down, and a blast punches through <b>3 layers</b> of shield words. You stack shields by typing words over the lane it's aimed at. Live: <b>click a screen and type</b> (or tap its keys). DEL takes a letter back. Each take restarts on its own when the fight ends.</p>
+    <ul>
+      <li><b>Two words over every lane.</b> The short white one is a <b>plain shield</b>: it soaks 1 punch. The long <span class="gold">gold</span> one is a <b>mirror</b>: it throws back whatever punch is left.</li>
+      <li><b>The newest layer is on top</b>, so it's hit first. A mirror on top throws the whole blast back. A mirror under two plain layers throws back only 1. A lane holds 3 layers. Once it's full it shows no words, so you can't add a mirror on top.</li>
+      <li><b>A thrown-back blast</b> runs up as wire traces (THE DECK's trails), one wire for each point of punch, and each wire is 1 hit on him. Mirrors are the only way to hurt him.</li>
+      <li>His blasts punch harder as he gets hurt: 3, then 4 once he's down 40%, then 5 once he's down 70%. A dotted line shows where a gun is aiming while it charges.</li>
+      <li><span class="red">Red</span> words are ones G0D.exe knows (you've typed them before). It types them for you, as in stages 0 and 1.</li>
+    </ul>
+  </div>
+  <div class="s">
+    <p><b>STRATEGY</b> (Greg asked how to make it more than typing fast). Every take has the same core choice: <b>when and where to put the mirror</b>. Type it too early and a plain layer may end up on top of it; type it too late and the blast gets through. Each take then adds one more decision:</p>
+    <ul>
+      <li><b>2 THE MENDING:</b> mend a cracked piece or raise a shield (both cost typing).</li>
+      <li><b>4 THE QUARTER:</b> volleys on a clock, more guns than lanes: decide which piece to give up.</li>
+      <li><b>5 THE CHARGE:</b> G0D.exe banks your typing: spend it on a strike, or keep it as insurance.</li>
+      <li><b>7 THE SERMON:</b> read the tell: the head drifts while the eye charges, so the lane keeps changing.</li>
+      <li><b>8 THE HIGH PRIEST:</b> shut an eye before it fires (safe, but no damage), or let it fire into a mirror.</li>
+      <li><b>9 THE BURN:</b> he burns the keys you use most, and words with a burnt key are G0D.exe's only. So teaching it words early pays off.</li>
+      <li><b>10 THE STRAFE:</b> sort the guns by how hard they punch, and catch the crates that fix keys.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- the screen ----------
+const W = 36, H = 30, FS = 16, CW = FS * 0.6, CH = FS * 1.22, KB_ROWS = 8;
+const FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';
+const C = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff',
+  danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5', clay: '#c4915c', mold: '#9fc13a' };
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => '#' + hexRgb(a).map((v, i) => Math.round(v + (hexRgb(b)[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join('');
+const rgba = (h, a) => 'rgba(' + hexRgb(h).join(',') + ',' + a + ')';
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const newGrid = () => ({ ch: [...Array(H)].map(() => Array(W).fill(' ')), fg: [...Array(H)].map(() => Array(W).fill(C.text)), bg: [...Array(H)].map(() => Array(W).fill(null)) });
+function put(g, x, y, ch, fg, bg) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  g.ch[y][x] = ch; if (fg) g.fg[y][x] = fg; if (bg !== undefined) g.bg[y][x] = bg;
+}
+function text(g, x, y, s, fg, bg) { let i = 0; for (const c of s) { if (c !== ' ' || bg) put(g, x + i, y, c, fg, bg); i++; } }
+const cen = s => Math.floor((W - Array.from(s).length) / 2);
+// a path's box line in each cell, from where it comes in and goes out (engine/fx.js trailChars)
+function trailChars(path) {
+  return path.map(([x, y], j) => {
+    const nb = [path[j - 1], path[j + 1]].filter(Boolean).map(([a, b]) => [a - x, b - y]);
+    const h = nb.some(([a]) => a), v = nb.some(([, b]) => b);
+    if (!h || !v) return h ? '─' : '│';
+    const l = nb.some(([a]) => a < 0), u = nb.some(([, b]) => b < 0);
+    return u ? (l ? '╯' : '╰') : (l ? '╮' : '╭');
+  });
+}
+
+// ---------- words ----------
+const PLAIN = ['SYNC', 'PING', 'LOOP', 'DECK', 'SILO', 'LEAN', 'MEMO', 'PERK', 'TASK', 'GOAL', 'TEAM', 'HYPE', 'FLOW', 'RISK', 'CASH', 'ZOOM', 'BUZZ', 'KPI', 'ROI', 'OKR', 'NICHE', 'VIBE', 'JOBS', 'EXIT'];
+const MIRROR = ['SYNERGY', 'LEVERAGE', 'PARADIGM', 'ROADMAP', 'BACKLOG', 'OFFSITE', 'UPSKILL', 'PIPELINE', 'DEEPDIVE', 'SCALABLE', 'WORKFLOW', 'VERTICAL', 'KEYNOTE', 'ONBOARD', 'TAKEAWAY', 'BRANDING', 'MINDSET', 'INSIGHTS', 'GROWTH', 'HUDDLE'];
+const CRACK = ['ROI', 'KPI', 'OKR', 'EOD', 'FYI', 'CTO', 'CFO', 'SEO', 'PTO', 'MVP', 'CRM', 'ERP', 'SLA', 'QBR', 'WFH', 'IPO', 'NDA', 'CEO'];
+const SERMON = '  BLESSED ARE THE MARGINS · PER MY LAST PRAYER · THY WILL BE DELIVERABLE · THE QUARTER GIVETH ·';
+const TITLE = 'DIRECTOR OF UNIFIED GROWTH';   // his health, letter by letter; D O U G go last
+const TITLE_KEEP = [0, 9, 12, 20];
+const LEADER = { hat: ' /^\\ ', faces: { idle: '(°_°)', blink: '(-_-)', mad: '(ò_ó)', hurt: '(x_x)', glee: '(^_^)', down: '(╥_╥)' }, bodies: { idle: '/|_|\\', walk: '|\\_/|', glee: '\\|_|/' } };
+// guns: punch (layers it goes through), charge time, beam width
+const GUNS = { gun: { power: 3, charge: 2800, w: 1, body: '[▒]', grow: true }, pea: { power: 2, charge: 1700, w: 1, body: '[▒]' }, cannon: { power: 5, charge: 4600, w: 3, body: '[▒▒▒]' } };
+
+// ---------- the takes ----------
+// target: what his blasts hit (g0d: the three letters you bound; keys: your keyboard). look: how DOUG and his guns are drawn.
+const TAKES = [
+  { group: 0, name: 'THE AUDIT', tag: 'the plain one: his guns, your G0D, shields over each letter', target: 'g0d', look: 'pulpit', guns: ['gun', 'gun'],
+    how: ['DOUG walks his pulpit. Two guns ride the rail under it. Each one picks a piece of your G0D, slides over it, charges (the dotted line) and fires.',
+      'A blast eats shield layers from the top. Plain ones soak a punch each; a <b>mirror</b> throws back what\'s left as wire traces, each a hit on him (his title loses letters: D O U G go last).',
+      'What gets through knocks out up to 2 pieces, from the top of that column. <b>Lose a whole letter and your G0D falls</b> (the golem: rub out a letter and it\'s dead).',
+      'G0D.exe types red words (ones you\'ve typed before).'],
+    note: 'The base the other four build on. The G0D letters are the bench\'s 3x3 pieces from stage 1, so the stage starts from where stage 1 ended.' },
+  { group: 0, name: 'THE MENDING', tag: 'clay: a knocked piece cracks, and you can mend it', target: 'g0d', look: 'pulpit', guns: ['gun', 'gun'], clay: true, mend: true,
+    how: ['Your G0D is <b>fired clay</b> (THE KILN\'s look). A piece he knocks out cracks and shows a 3-letter word on it.',
+      'Type the crack\'s word within 6 seconds to mend the piece. Miss it and the piece crumbles for good.',
+      'So every hit asks: <b>mend now or raise a shield first?</b> Both take typing, and the next gun is already charging.'],
+    note: 'Healing makes losing slower and makes typing well pay off twice. A crumbled piece never comes back, so a long fight wears you down.' },
+  { group: 0, name: 'THE HUB', tag: 'stage 1\'s board: G0D in the hub, traces up the wires', target: 'g0d', look: 'machine', guns: ['gun', 'gun'], pw: 2,
+    how: ['Stage 1\'s machine is still up top. DOUG is in the left cab, his health in the right one. The guns come out of the shredder\'s mouth.',
+      'Your G0D sits in the hub, where you bound it. Two wires run up the sides, like stage 1\'s stairs.',
+      'A mirror\'s bounce doesn\'t fly straight: it <b>runs out to the nearer wire and up it into a cab</b>. Each wire that gets there is a hit.'],
+    note: 'It carries stage 1 straight on. The wires give the traces a route to follow, so they read as circuitry, not lasers. Narrower letters (pieces 2 wide) to fit the wires.' },
+  { group: 0, name: 'THE QUARTER', tag: 'volleys on a clock: every gun at once', target: 'g0d', look: 'pulpit', guns: ['gun', 'gun', 'gun'], volley: 7000,
+    how: ['The guns don\'t take turns. The <b>quarter closes</b> on a clock (top right), and every gun fires together at the end.',
+      'Between volleys you see where they all are aiming. Three guns, three lanes, and a fourth gun once he\'s hurt. You can\'t cover everything, so <b>pick which piece to give up</b>.',
+      'Calm, then a crunch: a rhythm, like Greg\'s idea of a beat in stage 1.'],
+    note: 'The most strategy, the least frantic. The clock could speed up each quarter. Two guns on one lane add their punch, so a full stack can still break.' },
+  { group: 0, name: 'THE CHARGE', tag: 'G0D.exe is yours: it banks what you type', target: 'g0d', look: 'pulpit', guns: ['gun', 'gun'], charge: true,
+    how: ['G0D.exe is bound to you now, so it <b>doesn\'t type for you here</b>. Every letter you type charges it (the bar on the bottom line).',
+      '<b>ENTER at half:</b> G0D.exe strikes. Three traces run up out of your letters into DOUG.',
+      '<b>Full:</b> it guards. The next blast that would get through is thrown back instead, and that spends it all.',
+      'So: <b>spend it now for damage, or bank it as insurance.</b>'],
+    note: 'A different G0D.exe: a weapon you aim, not a helper that types. Your letters glow brighter as it charges. ENTER is on the keyboard here.' },
+  { group: 1, name: 'THE PULPIT', tag: 'cultfight_v2\'s 4 lanes, live: he burns keys', target: 'keys', look: 'pulpit', guns: ['gun', 'gun'],
+    how: ['Four lanes over the keyboard. A gun picks a key (outlined red, blinking), slides over it and charges.',
+      'What gets through <b>burns the key out</b> (a punch of 3 or more burns a neighbor too). You can\'t type a burnt key, so words with that letter are harder (its letters show red).',
+      'Lose 10 keys and the keyboard\'s gone.'],
+    note: 'The keyboard as your health is easy to read: it\'s right there under your thumbs. The words try to avoid your burnt letters, so you don\'t get stuck.' },
+  { group: 1, name: 'THE SERMON', tag: 'cultfight_v2\'s big head: the eyes are the guns', target: 'keys', look: 'head',
+    how: ['His head fills the top and <b>drifts</b>. His eyes are the guns: one fills up (· o O ◉), then fires down from where it is.',
+      'The aim moves with the head, so the lane keeps changing while it charges. <b>Read the drift</b> and put the mirror where the eye will be.',
+      'His mouth preaches the whole time (corpo scripture, scrolling). Both eyes charge at once when he\'s low.'],
+    note: 'The biggest DOUG. The mouth could hint at the next mirror word, or say the word that slows him down.' },
+  { group: 1, name: 'THE HIGH PRIEST', tag: 'cultfight.html\'s weird one: five eyes, each with a word', target: 'keys', look: 'eyes',
+    how: ['His face is full of eyes. Each one is a gun with its own word under it.',
+      '<b>Type an eye\'s word to shut it</b>: no blast, but no damage to him either. It opens again 5 seconds later with a new word.',
+      'Or let it fire into a mirror: that\'s the only way he gets hurt.',
+      '<b>Defend or attack</b>, eye by eye. Two eyes charge at once when he\'s low.'],
+    note: 'The most choices on screen at once. Busy: 5 eye words plus 8 lane words. Maybe fewer lanes (3), or eyes with no shields at all.' },
+  { group: 1, name: 'THE BURN', tag: 'he aims at the keys you use most', target: 'keys', look: 'pulpit', guns: ['gun', 'gun'], heat: true,
+    how: ['His guns go for <b>your most-used keys</b> (row 28 counts them). Type E a lot and he burns your E.',
+      'A burnt letter shows red in a word, and you can\'t type it. <b>G0D.exe still can</b> if it knows the word: it doesn\'t need your keys.',
+      'So teach it words early: every word you type is one it can finish for you later.'],
+    note: 'It ties stage 0\'s and stage 1\'s lesson (G0D.exe learns what you type) to the boss. Here the words don\'t avoid burnt letters: that\'s the point.' },
+  { group: 1, name: 'THE STRAFE', tag: 'a moving rail, three kinds of gun, crates', target: 'keys', look: 'strafe',
+    how: ['DOUG rides a rail that sweeps back and forth, his guns with him: two quick <b>peas</b> (punch 2) and a slow <b>cannon</b> (punch 5, a wide beam).',
+      'A gun fires wherever it is when it\'s charged, so you have to <b>work out where the rail will be</b>.',
+      'Now and then a <b>crate</b> falls (gold, in brackets). Type its word to catch it: it fixes 2 burnt keys.',
+      'Triage: a cannon needs a mirror on top or a full stack; a pea only needs two plain layers.'],
+    note: 'Like THE STRAFE in cultfight_v2. The most arcade-like. The gun kinds could come in by stage, a new kind each time he\'s hurt.' },
+];
+const GROUPS = [
+  { name: 'HE BLASTS YOUR G0D', sub: 'the letters you bound in stage 1 are your health' },
+  { name: 'HE BLASTS YOUR KEYBOARD', sub: 'the keys are your health' },
+];
+
+// ---------- the sim (one per take) ----------
+// kb: the keyboard's key centers in cells (keys takes), from kbdEl.
+function makeSim(T, kb) {
+  const G0D = T.target === 'g0d', PW = T.pw || 3, PH = 2, LY = 22;   // the G0D letters: rows 22-27, pieces PW x 2
+  const LX = PW === 3 ? [1, 13, 25] : [6, 15, 24];
+  const BASE = G0D ? 20 : 27, MAXL = 3;   // a lane's bottom layer; layers go up from it
+  const lanes = G0D ? LX.map(x => ({ x0: x, w: PW * 3 })) : [0, 9, 18, 27].map(x => ({ x0: x, w: 9 }));
+  const S = { T, t: 0, buf: '', known: new Set(), msg: '', msgT: 0, keyFx: {}, fx: [], beams: [], traces: [], guns: [],
+    hp: 30, maxHp: 30, over: null, reset: false, g0d: null, g0dWait: 1200, charge: 0, burnt: new Set(), presses: {},
+    stats: { reflected: 0, hits: 0, through: 0 },
+    doug: { x: 15, to: 15, t: 0, stepT: 0, rest: 1000, mood: null, moodT: 0 }, stripT: {}, ORDER: null };
+  S.ORDER = Array.from(TITLE).map((c, i) => i).filter(i => TITLE[i] !== ' ' && !TITLE_KEEP.includes(i)).sort(() => Math.random() - 0.5);
+  const say = (m, ms = 1800) => { S.msg = m; S.msgT = ms; };
+  const anger = () => S.hp <= S.maxHp * 0.3 ? 2 : S.hp <= S.maxHp * 0.6 ? 1 : 0;
+  // the G0D letters: 'on', 'off', 'crack' (THE MENDING: a word on it, a clock), 'dead'
+  S.P = [0, 1, 2].map(() => Array.from({ length: 9 }, () => ({ s: 'on', fl: 0 })));
+  // ---------- items: every word on screen you can type ----------
+  function items() {
+    const its = [];
+    for (const L of lanes) if (L.layers.length < MAXL) its.push(...L.prompts);
+    if (T.mend) S.P.forEach(ps => ps.forEach(p => { if (p.s === 'crack') its.push(p.it); }));
+    if (S.eyes) for (const e of S.eyes) if (e.st !== 'shut' && e.it) its.push(e.it);
+    if (S.crates) its.push(...S.crates.map(c => c.it));
+    return its.filter(Boolean);
+  }
+  // a new word: not on screen, its first letter not taken by another word, and (most takes) no burnt letters
+  function newWord(pool, self) {
+    const on = items().filter(i => i !== self), words = new Set(on.map(i => i.word)), firsts = new Set(on.map(i => i.word[0]));
+    const okBurn = w => T.heat || !Array.from(w).some(c => S.burnt.has(c));
+    let c = pool.filter(w => !words.has(w) && !firsts.has(w[0]) && okBurn(w));
+    if (!c.length) c = pool.filter(w => !words.has(w) && !firsts.has(w[0]));
+    if (!c.length) c = pool.filter(w => !words.has(w));
+    return pick(c.length ? c : pool);
+  }
+  const item = (kind, pool, extra = {}) => { const it = Object.assign({ kind, pool, word: '' }, extra); it.word = newWord(pool, it); return it; };
+  lanes.forEach(L => { L.layers = []; L.prompts = []; });
+  lanes.forEach(L => { L.prompts.push(item('mirror', MIRROR, { L }), item('plain', PLAIN, { L })); });
+  const laneAt = x => lanes.find(L => x >= L.x0 && x < L.x0 + L.w) || lanes.reduce((a, b) => Math.abs(a.x0 + a.w / 2 - x) < Math.abs(b.x0 + b.w / 2 - x) ? a : b);
+  // ---------- effects ----------
+  // blocks breaking down (the DRILL's blow-out: █▓▒░) and bits flying off
+  function blow(cells, col, bits = 0.5) {
+    for (const [x, y] of cells) {
+      S.fx.push({ x, y, t0: S.t + rnd(0, 90), ms: 420, seq: '█▓▒░', col });
+      if (Math.random() < bits) S.fx.push({ x, y, t0: S.t, ms: rnd(380, 560), seq: '·', col, dx: (Math.random() < 0.5 ? -1 : 1) * rnd(1, 3.5), dy: rnd(-1.5, 1) });
+    }
+  }
+  function blob(x, y, col) { S.fx.push({ x, y, t0: S.t, ms: 700, seq: 'o#=*+=:.', col }); }
+  // a wire up to (tx, ty): runs up and across in straight pieces, like a circuit (THE DECK's trails)
+  function tracePath(sx, sy, tx, ty) {
+    const p = [[sx, sy]]; let x = sx, y = sy, guard = 0;
+    const step = (dx, dy) => { x += dx; y += dy; p.push([x, y]); };
+    while (y > ty + 2 && guard++ < 40) {
+      const up = Math.min(y - ty - 2, 2 + Math.floor(Math.random() * 4));
+      for (let i = 0; i < up; i++) step(0, -1);
+      if (y <= ty + 2) break;
+      let dir = Math.sign(tx - x), run = Math.min(Math.abs(tx - x), 2 + Math.floor(Math.random() * 6));
+      if (Math.random() < 0.3 || !run) { dir = Math.random() < 0.5 ? -1 : 1; run = 1 + Math.floor(Math.random() * 3); }
+      for (let i = 0; i < run; i++) if (x + dir >= 0 && x + dir < W) step(dir, 0);
+    }
+    while (x !== tx) step(Math.sign(tx - x), 0);
+    while (y > ty) step(0, -1);
+    return p;
+  }
+  // THE HUB: the two wires up the sides, bottom to top
+  if (T.look === 'machine') {
+    const track = (xs) => { const p = [[xs[0], 27]]; let y = 27, k = 0; const go = (x2, y2) => { let [x, yy] = p[p.length - 1]; while (x !== x2) { x += Math.sign(x2 - x); p.push([x, yy]); } while (yy !== y2) { yy += Math.sign(y2 - yy); p.push([x, yy]); } };
+      while (y > 7) { y = Math.max(7, y - 4); go(xs[k % 2], y); k++; go(xs[k % 2], y); } go(xs[k % 2], 6); return p; };
+    S.tracks = [track([1, 3]), track([34, 32])];
+  }
+  // where a bounce goes: DOUG's spot for this take (the eye that fired, his cab...)
+  function bounce(x, y, n, from) {
+    S.stats.reflected++;
+    for (let i = 0; i < n; i++) {
+      let path;
+      if (S.tracks) {   // up the nearer wire
+        const tr = S.tracks[x < 18 ? 0 : 1], j = tr.findIndex(([, yy]) => yy === y), [jx] = tr[j];
+        path = [[x, y]]; let xx = x; while (Math.abs(xx - jx) > 1) { xx += Math.sign(jx - xx); path.push([xx, y]); }
+        path = path.concat(tr.slice(j));
+      } else {
+        const [tx, ty] = from && from.eye ? [from.eye.x, from.eye.y + 2] : from && from.headEye != null ? [eyeX(from.headEye), 11] : [S.doug.x + 2, 5];
+        path = tracePath(x, y, tx, ty);
+      }
+      S.traces.push({ path, ch: trailChars(path), t0: S.t + i * 90, ms: 16, hit: false, eye: from && from.eye });
+    }
+  }
+  function hurtDoug(tr) {
+    S.hp = Math.max(0, S.hp - 1); S.stats.hits++;
+    S.doug.mood = 'hurt'; S.doug.moodT = 500;
+    const n = Math.round(S.ORDER.length * (1 - S.hp / S.maxHp));
+    for (let i = 0; i < n; i++) if (!S.stripT[S.ORDER[i]]) S.stripT[S.ORDER[i]] = S.t;
+    if (tr.eye) tr.eye.hurt = S.t;
+    if (S.hp <= 0 && !S.over) end(true);
+  }
+  function end(won) {
+    const st = S.stats;
+    S.over = { t: 4800, won, lines: won
+      ? ['DOUG IS DOWN', '', 'mirrors that bounced: ' + st.reflected, 'blasts that got through: ' + st.through, '(next: he comes down himself)']
+      : G0D ? ['YOUR G0D FALLS', 'he rubbed out a letter', '', 'hits on him: ' + st.hits + ' of ' + S.maxHp] : ['YOUR KEYBOARD IS GONE', '10 keys burnt', '', 'hits on him: ' + st.hits + ' of ' + S.maxHp] };
+    S.doug.mood = won ? 'down' : 'glee'; S.doug.moodT = 6000;
+    S.beams = []; S.buf = ''; S.g0d = null;
+  }
+  // ---------- typing ----------
+  function finish(it, who) {
+    if (who === 'you') { S.known.add(it.word); if (T.charge) S.charge = Math.min(24, S.charge + it.word.length); }
+    if (S.g0d && S.g0d.it === it) S.g0d = null;
+    const k = it.kind;
+    if (k === 'plain' || k === 'mirror') {
+      it.L.layers.push({ mirror: k === 'mirror', word: it.word, t: S.t });
+      it.word = newWord(it.pool, it);
+    } else if (k === 'crack') { const p = it.p; p.s = 'on'; p.fl = S.t; say('mended'); }
+    else if (k === 'eye') { const e = it.e; if (e.st === 'charge') say('you shut his eye'); e.st = 'shut'; e.t = 5000; e.q = 0; }
+    else if (k === 'crate') {
+      S.crates = S.crates.filter(c => c.it !== it);
+      const b = [...S.burnt].sort(() => Math.random() - 0.5).slice(0, 2);
+      b.forEach(ch => { S.burnt.delete(ch); S.keyFx[ch] = { k: 'zap', t: 400 }; });
+      say(b.length ? 'crate: fixed ' + b.join(' ') : 'crate: nothing to fix');
+    }
+    if (S.buf && !items().some(i => i.word.startsWith(S.buf))) S.buf = '';
+  }
+  S.type = ch => {
+    if (S.over) return;
+    if (!G0D && S.burnt.has(ch)) { S.keyFx[ch] = { k: 'bad', t: 220 }; say('the ' + ch + ' key is burnt'); return; }
+    S.presses[ch] = (S.presses[ch] || 0) + 1;
+    const cand = S.buf + ch, its = items().filter(i => !(S.g0d && S.g0d.it === i) && i.word.startsWith(cand));
+    if (!its.length) { S.keyFx[ch] = { k: 'bad', t: 220 }; return; }   // a wrong key keeps the word you're on (stage 0's rule)
+    S.keyFx[ch] = { k: 'you', t: 160 };
+    S.buf = cand;
+    const done = its.find(i => i.word === cand);
+    if (done) { S.buf = ''; finish(done, 'you'); }
+  };
+  S.items = items;   // (for scripted checks)
+  S.back = () => { S.buf = S.buf.slice(0, -1); };
+  S.enter = () => {
+    if (!T.charge || S.over) return;
+    if (S.charge < 12) { say('G0D.exe: not enough charge'); return; }
+    S.charge -= 12; say('G0D.exe strikes');
+    for (let i = 0; i < 3; i++) { const x = LX[i] + 4; const path = tracePath(x, LY - 1, S.doug.x + 2, 5); S.traces.push({ path, ch: trailChars(path), t0: S.t + i * 110, ms: 16, hit: false, col: C.danger }); }
+  };
+  // ---------- the guns ----------
+  const keyCell = k => clamp(Math.round(kb.x[k] - 0.5), 0, W - 1);
+  function nearestKey(x) {   // the unburnt key under a cell (any row), else the nearest
+    const ks = Object.keys(kb.x).filter(k => !S.burnt.has(k));
+    if (!ks.length) return null;
+    const d = k => Math.abs(kb.x[k] - (x + 0.5));
+    const best = Math.min(...ks.map(d));
+    return pick(ks.filter(k => d(k) <= best + 0.8));
+  }
+  function aim(gun) {
+    if (G0D) {
+      const c = []; S.P.forEach((ps, li) => ps.forEach((p, i) => { if (p.s === 'on') c.push([li, i % 3]); }));
+      if (!c.length) return false;
+      let [li, pc] = pick(c), tries = 0;
+      while (S.guns.some(o => o !== gun && o.tli === li && o.tpc === pc) && tries++ < 4) [li, pc] = pick(c);
+      gun.tli = li; gun.tpc = pc; gun.tx = LX[li] + pc * PW + (PW >> 1);
+    } else {
+      const ks = Object.keys(kb.x).filter(k => !S.burnt.has(k) && !S.guns.some(o => o !== gun && o.tKey === k));
+      if (!ks.length) return false;
+      let k;
+      if (T.heat) { const wts = ks.map(k2 => 1 + 4 * (S.presses[k2] || 0)), sum = wts.reduce((a, b) => a + b, 0); let r = Math.random() * sum; k = ks.find((k2, i) => (r -= wts[i]) < 0) || ks[0]; }
+      else k = pick(ks);
+      gun.tKey = k; gun.tx = keyCell(k);
+    }
+    return true;
+  }
+  const gunPower = g => GUNS[g.kind].power + (GUNS[g.kind].grow ? anger() : 0);
+  function fire(gun, x) {
+    const spec = GUNS[gun.kind];
+    const b = { x, w: spec.w, power: gunPower(gun), head: S.gunY + 2, y0: S.gunY + 2, st: 'down', t: 0, L: laneAt(x), from: gun };
+    if (G0D) { b.tli = gun.tli != null ? gun.tli : LX.findIndex(lx => x >= lx && x < lx + 3 * PW); b.tpc = gun.tpc != null ? gun.tpc : Math.floor((x - LX[Math.max(0, b.tli)]) / PW); }
+    else b.tKey = gun.tKey && !S.burnt.has(gun.tKey) ? gun.tKey : nearestKey(x);
+    S.beams.push(b);
+  }
+  S.gunY = T.look === 'head' || T.look === 'eyes' ? 10 : 7;   // (a beam starts two rows under it)
+  if (T.look === 'pulpit' || T.look === 'machine') S.guns = T.guns.map((kind, i) => ({ kind, x: T.look === 'machine' ? 17 : 8 + i * 12, tx: null, st: 'aim', t: 400 + i * 900 }));
+  if (T.look === 'strafe') { S.rx = 17; S.rdir = 1; S.rT = 0; S.guns = [['pea', -9], ['cannon', 0], ['pea', 9]].map(([kind, off], i) => ({ kind, off, x: 17 + off, st: 'cool', t: 800 + i * 700, q: 0 })); S.crates = []; S.crateT = 6000; }
+  if (T.look === 'head') { S.hx = 4; S.htx = 4; S.hT = 0; S.hRest = 1500; S.guns = [0, 1].map(i => ({ kind: 'gun', headEye: i, st: 'cool', t: 1200 + i * 2600, q: 0 })); }
+  if (T.look === 'eyes') {
+    S.eyes = [[7, 3], [17, 3], [27, 3], [11, 7], [23, 7]].map(([x, y]) => ({ x, y, st: 'open', t: 0, q: 0, cool: rnd(500, 3000), hurt: -1e9 }));
+    S.eyes.forEach(e => { e.it = item('eye', PLAIN, { e }); });
+    S.eyeT = 800;
+  }
+  if (T.volley) { S.volT = T.volley; S.pend = []; }
+  const eyeX = i => S.hx + (i ? 20 : 6);
+  // ---------- one step ----------
+  S.update = dt => {
+    S.t += dt;
+    for (const k in S.keyFx) if ((S.keyFx[k].t -= dt) <= 0) delete S.keyFx[k];
+    if (S.msgT > 0 && (S.msgT -= dt) <= 0) S.msg = '';
+    const D = S.doug;
+    if (D.moodT > 0 && (D.moodT -= dt) <= 0) D.mood = null;
+    S.fx = S.fx.filter(f => S.t < f.t0 + f.ms);
+    if (S.over) { if ((S.over.t -= dt) <= 0) S.reset = true; return; }
+    // DOUG walks his pulpit (or rides the rail)
+    if (T.look === 'pulpit' || T.look === 'machine') {
+      const lo = T.look === 'machine' ? 1 : 1, hi = T.look === 'machine' ? 7 : 30;
+      if (D.x === D.to) { if ((D.rest -= dt) <= 0) { D.to = lo + Math.floor(Math.random() * (hi - lo + 1)); D.rest = rnd(900, 2600); } }
+      else if ((D.stepT += dt) >= 240) { D.stepT = 0; D.x += Math.sign(D.to - D.x); }
+    }
+    if (T.look === 'strafe') {
+      if ((S.rT += dt) >= 300) { S.rT = 0; S.rx += S.rdir; if (S.rx >= 26 || S.rx <= 9) S.rdir *= -1; }
+      D.x = S.rx - 2;
+      for (const gn of S.guns) gn.x = S.rx + gn.off;
+    }
+    if (T.look === 'head') {
+      if (S.hx === S.htx) { if ((S.hRest -= dt) <= 0) { S.htx = 1 + Math.floor(Math.random() * 8); S.hRest = rnd(1000, 2400); } }
+      else if ((S.hT += dt) >= 260) { S.hT = 0; S.hx += Math.sign(S.htx - S.hx); }
+      for (const gn of S.guns) gn.x = eyeX(gn.headEye);
+    }
+    // the guns
+    if (T.volley) {
+      S.volT -= dt;
+      S.pend = S.pend.filter(p => { if (S.t < p.at) return true; fire(p.gun, p.gun.x); return false; });
+      const want = T.guns.length + (anger() ? 1 : 0);
+      while (S.guns.length < want) S.guns.push({ kind: 'gun', x: 17, st: 'aim', t: 0 });
+      for (const gn of S.guns) {
+        if (gn.st === 'aim') { if (aim(gn)) gn.st = 'move'; }
+        else if (gn.st === 'move') { if ((gn.t += dt) >= 60) { gn.t = 0; if (gn.x !== gn.tx) gn.x += Math.sign(gn.tx - gn.x); } }
+        gn.q = 1 - S.volT / T.volley;
+      }
+      if (S.volT <= 0) {
+        S.guns.forEach((gn, i) => S.pend.push({ at: S.t + i * 140, gun: Object.assign({}, gn) }));   // (a beat apart)
+        S.guns.forEach(gn => { gn.st = 'aim'; gn.tx = null; gn.tli = null; gn.tKey = null; });
+        S.volT = T.volley;
+      }
+    } else if (T.look === 'pulpit' || T.look === 'machine') {
+      for (const gn of S.guns) {
+        if (gn.st === 'aim') { if ((gn.t -= dt) <= 0 && aim(gn)) { gn.st = 'move'; gn.t = 0; } }
+        else if (gn.st === 'move') {
+          if (gn.x === gn.tx) { gn.st = 'charge'; gn.t = 0; }
+          else if ((gn.t += dt) >= 70) { gn.t = 0; gn.x += Math.sign(gn.tx - gn.x); }
+        } else if (gn.st === 'charge') {
+          gn.t += dt; gn.q = gn.t / GUNS[gn.kind].charge;
+          // a target that's gone already (knocked out by the other gun): aim again
+          if (G0D && !S.P[gn.tli].some((p, i) => i % 3 === gn.tpc && p.s === 'on')) { gn.st = 'aim'; gn.t = 300; gn.q = 0; continue; }
+          if (!G0D && S.burnt.has(gn.tKey)) { gn.st = 'aim'; gn.t = 300; gn.q = 0; continue; }
+          if (gn.q >= 1) { fire(gn, gn.x); gn.st = 'aim'; gn.t = rnd(1200, 2400); gn.q = 0; gn.tKey = null; gn.tli = null; }
+        }
+      }
+    } else if (T.look === 'strafe' || T.look === 'head') {
+      const both = anger() >= 1;
+      for (const gn of S.guns) {
+        if (gn.st === 'cool') {
+          if ((gn.t -= dt) <= 0) {
+            if (T.look === 'head' && !both && S.guns.some(o => o !== gn && o.st === 'charge')) { gn.t = 400; continue; }
+            gn.st = 'charge'; gn.t = 0;
+          }
+        } else if (gn.st === 'charge') {
+          gn.t += dt; gn.q = gn.t / GUNS[gn.kind].charge;
+          if (gn.q >= 1) { gn.tKey = null; fire(gn, gn.x); gn.st = 'cool'; gn.t = T.look === 'head' ? rnd(900, 1800) : rnd(900, 1800); gn.q = 0; }
+        }
+      }
+    } else if (T.look === 'eyes') {
+      const maxC = anger() >= 1 ? 2 : 1;
+      for (const e of S.eyes) {
+        if (e.st === 'shut') { if ((e.t -= dt) <= 0) { e.st = 'open'; e.it.word = newWord(PLAIN, e.it); e.cool = rnd(800, 2000); } }
+        else if (e.st === 'open') e.cool -= dt;
+        else if (e.st === 'charge') {
+          e.t += dt; e.q = e.t / 3600;
+          if (e.q >= 1) { fire({ kind: 'gun', eye: e }, e.x); e.st = 'open'; e.q = 0; e.cool = rnd(2500, 4000); }
+        }
+      }
+      if ((S.eyeT -= dt) <= 0) {
+        S.eyeT = 700;
+        const ready = S.eyes.filter(e => e.st === 'open' && e.cool <= 0);
+        if (S.eyes.filter(e => e.st === 'charge').length < maxC && ready.length) { const e = pick(ready); e.st = 'charge'; e.t = 0; e.q = 0; }
+      }
+    }
+    // the beams: down to the top layer, eat layers, then on to what's under
+    for (const b of S.beams) {
+      b.t += dt;
+      const L = b.L, top = L.layers.length ? BASE - (L.layers.length - 1) : null;
+      let tgt;
+      if (G0D) {
+        const col = b.tli >= 0 ? S.P[b.tli].map((p, i) => [p, i]).filter(([p, i]) => i % 3 === b.tpc && p.s === 'on') : [];
+        tgt = col.length ? LY + Math.floor(col[0][1] / 3) * PH : LY + 3 * PH - 1;
+      } else tgt = H - 1;
+      if (b.st === 'down') {
+        b.head += dt / 14;
+        const stop = top != null ? top : tgt;
+        if (b.head >= stop) { b.head = stop; if (top != null) { b.st = 'eat'; b.t = 0; } else b.st = 'hit'; }
+      } else if (b.st === 'eat') {
+        if (top == null) { b.st = 'down'; continue; }
+        b.head = top;
+        if (b.t >= 170) {
+          b.t = 0;
+          const ly = L.layers.pop(), y = BASE - L.layers.length;
+          blow(Array.from({ length: L.w - (G0D ? 0 : 1) }, (_, i) => [L.x0 + i, y]), ly.mirror ? C.money : C.rep, 0.4);
+          if (ly.mirror) { bounce(b.x, y, b.power, b.from); say('thrown back: ' + b.power + (b.power > 1 ? ' hits' : ' hit')); b.st = 'end'; b.t = 0; }
+          else if (--b.power <= 0) { b.st = 'end'; b.t = 0; blow([[b.x, y - 1]], C.money, 1); }
+          else if (!L.layers.length) b.st = 'down';
+        }
+      } else if (b.st === 'hit') {
+        b.st = 'end'; b.t = 0;
+        if (T.charge && S.charge >= 24) { S.charge = 0; say('G0D.exe throws it back'); bounce(b.x, Math.floor(b.head), b.power, b.from); continue; }
+        S.stats.through++;
+        if (G0D) {
+          if (b.tli < 0) continue;
+          const col = S.P[b.tli].map((p, i) => [p, i]).filter(([p, i]) => i % 3 === b.tpc && p.s === 'on').slice(0, Math.min(2, b.power));
+          for (const [p, i] of col) {
+            const px = LX[b.tli] + (i % 3) * PW, py = LY + Math.floor(i / 3) * PH, cells = [];
+            for (let dy = 0; dy < PH; dy++) for (let dx = 0; dx < PW; dx++) cells.push([px + dx, py + dy]);
+            blow(cells, T.clay ? C.clay : C.rep, 0.8);
+            if (T.mend) { p.s = 'crack'; p.t = 6500; p.it = item('crack', CRACK, { p }); } else p.s = 'off';
+          }
+          say(col.length ? 'he knocked out ' + col.length + ' of your ' + 'G0D'[b.tli] : 'a miss');
+          if (S.P.some(ps => !ps.some(p => p.s === 'on'))) end(false);
+        } else {
+          const hit = [];
+          let k = b.tKey && !S.burnt.has(b.tKey) ? b.tKey : nearestKey(b.x);
+          if (k) hit.push(k);
+          if (k && b.power >= 3) { const others = Object.keys(kb.x).filter(o => o !== k && !S.burnt.has(o)).sort((a, c) => Math.abs(kb.x[a] - kb.x[k]) + Math.abs(kb.row[a] - kb.row[k]) * 0.8 - Math.abs(kb.x[c] - kb.x[k]) - Math.abs(kb.row[c] - kb.row[k]) * 0.8); if (others[0]) hit.push(others[0]); }
+          hit.forEach(h => { S.burnt.add(h); S.keyFx[h] = { k: 'zap', t: 300 }; });
+          blow([[b.x - 1, H - 1], [b.x, H - 1], [b.x + 1, H - 1], [b.x, H - 2]], C.danger, 1);
+          if (hit.length) say('he burnt your ' + hit.join(' and '));
+          if (S.burnt.size >= 10) end(false);
+        }
+      }
+    }
+    S.beams = S.beams.filter(b => !(b.st === 'end' && b.t > 260));
+    // the bounces: each wire that gets to him is a hit
+    for (const tr of S.traces) {
+      const hd = Math.floor((S.t - tr.t0) / tr.ms);
+      if (!tr.hit && hd >= tr.path.length - 1) { tr.hit = true; const [ex, ey] = tr.path[tr.path.length - 1]; blob(ex, ey, C.bright); if (!S.over) hurtDoug(tr); }
+    }
+    S.traces = S.traces.filter(tr => S.t < tr.t0 + tr.ms * tr.path.length + 700);
+    // THE MENDING: a crack waits 6.5s, then crumbles
+    if (T.mend) S.P.forEach((ps, li) => ps.forEach((p, i) => {
+      if (p.s === 'crack' && (p.t -= dt) <= 0) { p.s = 'dead'; if (S.g0d && S.g0d.it === p.it) S.g0d = null; if (S.buf && p.it.word.startsWith(S.buf)) S.buf = ''; say('a piece of your ' + 'G0D'[li] + ' crumbled'); }
+    }));
+    // THE STRAFE: crates fall
+    if (S.crates) {
+      if ((S.crateT -= dt) <= 0) { S.crateT = rnd(9000, 13000); S.crates.push({ x: 4 + Math.floor(Math.random() * 24), y: 10, t: 0, it: item('crate', PLAIN) }); }
+      for (const c of S.crates) if ((c.t += dt) >= 650) { c.t = 0; c.y++; }
+      S.crates = S.crates.filter(c => { if (c.y <= 21) return true; if (S.g0d && S.g0d.it === c.it) S.g0d = null; return false; });
+    }
+    // G0D.exe types the words it knows (not in THE CHARGE: there it's yours to aim)
+    if (!T.charge) {
+      if (S.g0d) {
+        const g = S.g0d;
+        if (!items().includes(g.it) || g.it.word !== g.word) S.g0d = null;
+        else if ((g.t += dt) >= 150) { g.t = 0; S.keyFx[g.word[g.n]] = { k: 'g0d', t: 130 }; if (++g.n >= g.word.length) { finish(g.it, 'g0d'); S.g0d = null; S.g0dWait = 900; } }
+      } else if ((S.g0dWait -= dt) <= 0) {
+        const c = items().filter(i => i.kind !== 'eye' && S.known.has(i.word) && !(S.buf && i.word.startsWith(S.buf)));   // (THE HIGH PRIEST: shutting an eye is your call)
+        if (c.length) { const it = pick(c); S.g0d = { it, word: it.word, n: 0, t: 0 }; } else S.g0dWait = 400;
+      }
+    }
+  };
+  // ---------- drawing ----------
+  function plate(g, x, y, it) {
+    const w = it.word, you = S.buf && w.startsWith(S.buf) ? S.buf.length : 0, gn = S.g0d && S.g0d.it === it ? S.g0d.n : 0;
+    const known = !T.charge && S.known.has(w), mir = it.kind === 'mirror', crate = it.kind === 'crate';
+    Array.from(w).forEach((c, i) => {
+      let fg, bg;
+      if (i < gn) { fg = C.bg; bg = C.danger; }
+      else if (i < you) { fg = C.bg; bg = C.accent; }
+      else {
+        fg = known ? C.danger : mir || crate ? C.money : C.bright;
+        bg = mir || crate ? rgba(C.money, 0.18) : known ? rgba(C.danger, 0.16) : rgba(C.bright, 0.12);
+        if (!G0D && S.burnt.has(c)) { fg = known ? C.danger : '#ff8a95'; bg = rgba(C.danger, 0.34); }
+      }
+      put(g, x + i, y, c, fg, bg);
+    });
+  }
+  S.draw = () => {
+    const g = newGrid(), f = Math.floor(S.t / 120), D = S.doug;
+    text(g, 0, 0, 'NeoN+1', C.accent);
+    const bars = (n, max) => '█'.repeat(n) + '░'.repeat(max - n);
+    // ---------- DOUG ----------
+    const fk = D.mood || (S.t % 3400 < 160 ? 'blink' : anger() >= 2 ? 'mad' : 'idle');
+    const face = LEADER.faces[fk] || LEADER.faces.idle;
+    const titleRow = y => {
+      Array.from(TITLE).forEach((c, i) => {
+        const st = S.stripT[i]; if (c === ' ') return;
+        if (st != null) { if (S.t - st < 450) put(g, 5 + i, y, pick('▓▒░#%'), C.danger); return; }
+        put(g, 5 + i, y, c, TITLE_KEEP.includes(i) ? C.bright : C.mid);
+      });
+    };
+    if (T.look === 'pulpit' || T.look === 'strafe') {
+      titleRow(1);
+      const x = D.x, walk = D.x !== D.to && !D.mood;
+      text(g, x, 2, LEADER.hat, C.money);
+      Array.from(face).forEach((c, i) => put(g, x + i, 3, c, i === 1 || i === 3 ? C.danger : D.mood === 'hurt' && f % 2 ? C.danger : C.bright));
+      text(g, x, 4, walk && f % 4 < 2 ? LEADER.bodies.walk : D.mood === 'glee' ? LEADER.bodies.glee : LEADER.bodies.idle, C.bright);
+      text(g, x - 1, 5, '╘═════╛', C.money);
+      for (let xx = 0; xx < W; xx++) put(g, xx, 6, '─', C.dim);
+      if (T.volley) {
+        const q = 1 - S.volT / T.volley, n = Math.round(q * 8);
+        text(g, 15, 0, 'Q4 CLOSES', C.mid);
+        text(g, 25, 0, '█'.repeat(n) + '░'.repeat(8 - n), q > 0.8 && f % 2 ? C.danger : C.money);
+        text(g, 34, 0, String(Math.ceil(S.volT / 1000)).padStart(2), C.bright);
+      }
+      if (T.look === 'strafe') text(g, 30, 0, S.rdir > 0 ? '»»»' : '«««', C.mid);
+    }
+    if (T.look === 'machine') {
+      const fr = C.mid;
+      text(g, 0, 1, '╔' + '═'.repeat(12) + '╦' + '═'.repeat(7) + '╦' + '═'.repeat(12) + '╗', fr);
+      for (const y of [2, 3, 4]) for (const x of [0, 13, 21, 34]) put(g, x, y, '║', fr);
+      text(g, 0, 5, '╚' + '═'.repeat(12) + '╩══╛ ╘══╩' + '═'.repeat(12) + '╝', fr);
+      text(g, D.x + 1, 1, '/^\\', C.money);
+      Array.from(face).forEach((c, i) => put(g, D.x + i, 2, c, i === 1 || i === 3 ? C.danger : D.mood === 'hurt' && f % 2 ? C.danger : C.bright));
+      text(g, D.x, 3, D.x !== D.to && f % 4 < 2 ? LEADER.bodies.walk : LEADER.bodies.idle, C.bright);
+      text(g, D.x, 4, '_/ \\_', C.bright);
+      for (const y of [2, 3, 4]) for (let i = 0; i < 7; i++) put(g, 14 + i, y, (i + f + y) % 2 ? '╲' : '╱', C.dim);
+      text(g, 23, 2, 'DOUG', C.bright); text(g, 28, 2, 'hp', C.mid);
+      text(g, 23, 3, bars(Math.ceil(S.hp * 10 / S.maxHp), 10), C.danger);
+      text(g, 23, 4, ['', 'angry', 'furious'][anger()], C.danger);
+      for (let xx = 5; xx <= 30; xx++) put(g, xx, 6, '─', C.dim);
+      S.tracks.forEach(tr => { const ch = trailChars(tr); tr.forEach(([x, y], i) => put(g, x, y, ch[i], C.dim)); });
+    }
+    if (T.look === 'head') {
+      text(g, 14, 0, 'DOUG', C.bright); text(g, 19, 0, bars(Math.ceil(S.hp * 15 / S.maxHp), 15), C.danger);
+      const hx = S.hx, R = (y, s) => text(g, hx, y, s, C.rep);
+      R(1, ' .───────────────────────.');
+      R(2, '/                         \\');
+      R(3, '│   .───.         .───.   │');
+      R(4, '│   (   )         (   )   │');
+      R(5, '│   \'───\'         \'───\'   │');
+      R(6, '│                         │');
+      R(7, '│       .─────────.       │');
+      R(8, '│       │         │       │');
+      R(9, '│       \'─────────\'       │');
+      R(10, '\\_________________________/');
+      const tick = Math.floor(S.t / 170) % SERMON.length, ser = (SERMON + SERMON).slice(tick, tick + 9);
+      text(g, hx + 9, 8, ser, C.mid);
+      for (const gn of S.guns) {
+        const x = eyeX(gn.headEye), q = gn.st === 'charge' ? gn.q : 0;
+        const ch = q > 0.9 ? '◉◉◉' : q > 0.7 ? ' O ' : q > 0.45 ? ' o ' : q > 0.2 ? ' · ' : '   ';
+        text(g, x - 1, 4, ch, q > 0.9 && f % 2 ? C.bright : C.danger);
+        if (D.mood === 'hurt' && f % 2) text(g, x - 1, 4, 'xxx', C.danger);
+      }
+    }
+    if (T.look === 'eyes') {
+      text(g, 14, 0, 'DOUG', C.bright); text(g, 19, 0, bars(Math.ceil(S.hp * 15 / S.maxHp), 15), C.danger);
+      text(g, 2, 1, '╭' + '─'.repeat(30) + '╮', C.rep);
+      for (let y = 2; y <= 10; y++) { put(g, 2, y, '│', C.rep); put(g, 33, y, '│', C.rep); }
+      text(g, 2, 11, '╰' + '─'.repeat(30) + '╯', C.rep);
+      const tick = Math.floor(S.t / 170) % SERMON.length;
+      text(g, 10, 10, '╶' + (SERMON + SERMON).slice(tick, tick + 14) + '╴', C.mid);
+      for (const e of S.eyes) {
+        const hurt = S.t - e.hurt < 600 && f % 2;
+        const q = e.q, inner = e.st === 'shut' ? '─' : e.st === 'charge' ? (q > 0.9 ? '◉' : q > 0.65 ? 'O' : q > 0.35 ? 'o' : '·') : '·';
+        const col = hurt ? C.bright : e.st === 'charge' ? (q > 0.9 && f % 2 ? C.bright : C.danger) : e.st === 'shut' ? C.dim : C.mid;
+        text(g, e.x - 1, e.y, '(' + inner + ')', col);
+        if (e.st !== 'shut') plate(g, e.x - (e.it.word.length >> 1), e.y + 1, e.it);
+        else text(g, e.x - 1, e.y + 1, Math.ceil(e.t / 1000) + 's', C.dim);
+      }
+    }
+    // the guns on the rail
+    if (T.look === 'pulpit' || T.look === 'machine' || T.look === 'strafe') {
+      for (const gn of S.guns) {
+        const sp = GUNS[gn.kind], q = gn.q || 0, bw = sp.body.length, x0 = gn.x - (bw >> 1);
+        const fill = ' ░▒▓█'[Math.min(4, Math.floor(q * 5))];
+        put(g, gn.x, 6, '┬', C.mid);
+        const hot = q > 0.75;
+        text(g, x0, 7, sp.body.replace(/▒/g, fill === ' ' ? '·' : fill), hot && f % 2 ? C.bright : hot ? C.danger : C.money);
+        for (let i = 0; i < sp.w; i++) put(g, gn.x - (sp.w >> 1) + i, 8, '▼', q > 0.3 ? C.danger : C.dim);
+      }
+    }
+    // the aim: a dotted line down from a charging gun to what it'll hit
+    const aimers = T.look === 'eyes' ? S.eyes.filter(e => e.st === 'charge').map(e => ({ x: e.x, q: e.q, y0: 12 }))
+      : S.guns.filter(gn => (gn.st === 'charge' || (T.volley && gn.st !== 'aim')) && gn.x != null).map(gn => ({ x: gn.x, q: gn.q || 0, y0: S.gunY + 2 }));
+    for (const a of aimers) {
+      const L = laneAt(a.x), stop = L.layers.length ? BASE - L.layers.length : (G0D ? LY - 1 : H - 1);
+      const col = a.q > 0.6 ? (f % 2 ? C.danger : mix(C.danger, C.bg, 0.5)) : mix(C.dim, C.danger, a.q);
+      for (let y = a.y0; y <= stop; y++) if ((y + Math.floor(S.t / 90)) % 2 === 0) put(g, a.x, y, '┊', col);
+    }
+    // ---------- the lanes: layers, and the two words over each ----------
+    for (const L of lanes) {
+      const ww = L.w - (G0D ? 0 : 1);
+      L.layers.forEach((ly, i) => {
+        const y = BASE - i, bg = ly.mirror ? '#7d6a2f' : '#45366f', fg = ly.mirror ? '#fff0bd' : '#ddd2ff';
+        for (let x = 0; x < ww; x++) put(g, L.x0 + x, y, ' ', fg, bg);
+        text(g, L.x0 + Math.floor((ww - ly.word.length) / 2), y, ly.word, fg, bg);
+        if (ly.mirror) { const s = Math.floor(S.t / 70) % (ww + 8); if (s < ww) put(g, L.x0 + s, y, g.ch[y][L.x0 + s], C.bg, C.money); }
+        if (S.t - ly.t < 250) for (let x = 0; x < ww; x++) put(g, L.x0 + x, y, g.ch[y][L.x0 + x], C.bg, C.bright);
+      });
+      if (L.layers.length < MAXL) {
+        const yp = BASE - L.layers.length;
+        L.prompts.forEach((p, j) => plate(g, L.x0 + Math.floor((ww - p.word.length) / 2), yp - (p.kind === 'mirror' ? 1 : 0), p));
+      } else text(g, L.x0 + Math.floor((ww - 4) / 2), BASE - MAXL, 'FULL', C.dim);
+    }
+    // ---------- the beams (the DRILL's beam, bigger) ----------
+    for (const b of S.beams) {
+      const end = b.st === 'end', y1 = Math.floor(b.head);
+      for (let y = b.y0; y <= y1; y++) {
+        const flick = (y + f) % 3 === 0;
+        if (end) { if (b.t < 260 && y % 2) put(g, b.x, y, '╎', C.dim); continue; }
+        put(g, b.x, y, '┃', y === y1 ? C.bright : flick ? mix(C.money, C.bright, 0.5) : C.money);
+        if (b.w > 1) { put(g, b.x - 1, y, '│', flick ? C.money : mix(C.money, C.bg, 0.4)); put(g, b.x + 1, y, '│', flick ? mix(C.money, C.bg, 0.4) : C.money); }
+        else if (b.power >= 4 && flick) { put(g, b.x - 1, y, '·', C.money); put(g, b.x + 1, y, '·', C.money); }
+      }
+      if (b.st === 'eat') {
+        put(g, b.x, y1, f % 2 ? '✶' : '█', C.bright, b.L.layers.length && b.L.layers[b.L.layers.length - 1].mirror ? C.money : C.rep);
+        for (let i = 0; i < 3; i++) put(g, b.x + Math.round(rnd(-3, 3)), y1 + Math.round(rnd(-2, 0)), pick(['*', '·', '\'']), C.money);
+      }
+    }
+    // ---------- your G0D ----------
+    if (G0D) for (let li = 0; li < 3; li++) S.P[li].forEach((p, i) => {
+      if (p.s === 'crack') {
+        const px = LX[li] + (i % 3) * PW, py = LY + Math.floor(i / 3) * PH;
+        plate(g, px + Math.floor((PW - 3) / 2), py, p.it);
+        const n = Math.ceil(p.t / 1000); put(g, px + 1, py + 1, String(n), p.t < 2000 && f % 2 ? C.danger : C.mid);
+      }
+      if (p.s === 'dead') { const px = LX[li] + (i % 3) * PW, py = LY + Math.floor(i / 3) * PH; put(g, px + 1, py + 1, '·', C.dim); }
+    });
+    // ---------- the bounces: wire traces up to him ----------
+    for (const tr of S.traces) {
+      const hd = (S.t - tr.t0) / tr.ms, base = tr.col || C.rep;
+      if (hd < 0) continue;
+      tr.path.forEach(([x, y], i) => {
+        const age = hd - i;
+        if (age < 0) return;
+        if (age < 1) put(g, x, y, tr.ch[i], C.bright);
+        else if (age < 7) put(g, x, y, tr.ch[i], mix(mix(base, C.bright, 0.5), base, age / 7));
+        else { const tq = (age - 7) * tr.ms / 600; if (tq < 1) put(g, x, y, tr.ch[i], mix(base, C.dim, tq)); }
+      });
+    }
+    // ---------- crates ----------
+    if (S.crates) for (const c of S.crates) { put(g, c.x - 1, c.y, '[', C.money); plate(g, c.x, c.y, c.it); put(g, c.x + c.it.word.length, c.y, ']', C.money); }
+    // ---------- bits and blocks ----------
+    for (const fx of S.fx) {
+      const q = (S.t - fx.t0) / fx.ms; if (q < 0) continue;
+      const ch = fx.seq[Math.min(fx.seq.length - 1, Math.floor(q * fx.seq.length))];
+      put(g, Math.round(fx.x + (fx.dx || 0) * q), Math.round(fx.y + (fx.dy || 0) * q), ch, q < 0.35 ? C.bright : fx.col);
+    }
+    // ---------- the bottom lines ----------
+    if (!G0D) {
+      const left = 26 - S.burnt.size;
+      text(g, 0, 28, 'keys ', C.mid); text(g, 5, 28, String(left), left <= 18 ? C.danger : C.bright); text(g, 7, 28, '/26', C.mid);
+      if (T.heat) {
+        const top = Object.entries(S.presses).filter(([k]) => !S.burnt.has(k)).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        if (top.length) { text(g, 12, 28, 'most used', C.mid); top.forEach(([k, n], i) => text(g, 22 + i * 5, 28, k + ' ' + n, i ? C.text : C.danger)); }
+      }
+    }
+    if (T.charge) {
+      text(g, 0, 29, 'G0D.exe', C.danger);
+      const n = Math.round(S.charge / 24 * 14);
+      for (let i = 0; i < 14; i++) put(g, 8 + i, 29, i < n ? '█' : i === 7 ? '┆' : '░', i < n ? (S.charge >= 24 && f % 2 ? C.bright : C.danger) : C.dim);
+      const lab = S.msg ? S.msg.slice(0, 13) : S.charge >= 24 ? 'GUARDING' : S.charge >= 12 ? 'ENTER: strike' : 'type to charge';
+      text(g, W - lab.length, 29, lab, S.msg ? C.bright : S.charge >= 12 ? C.bright : C.mid);
+    } else {
+      text(g, 0, 29, 'G0D.exe', C.danger);
+      if (S.g0d) Array.from(S.g0d.word).forEach((c, i) => put(g, 8 + i, 29, c, i < S.g0d.n ? C.bg : C.danger, i < S.g0d.n ? C.danger : rgba(C.danger, 0.16)));
+      else text(g, 8, 29, (S.msg || 'watching').slice(0, 20), S.msg ? C.bright : C.mid);
+      const kn = 'knows ' + S.known.size; text(g, W - kn.length, 29, kn, C.mid);
+    }
+    // ---------- the end of a fight ----------
+    if (S.over) {
+      const w = 32, y0 = 12, ls = S.over.lines, col = S.over.won ? C.rep : C.danger;
+      text(g, 2, y0, '╔' + '═'.repeat(w - 2) + '╗', col, C.bg);
+      ls.forEach((l, i) => { text(g, 2, y0 + 1 + i, '║' + ' '.repeat(w - 2) + '║', col, C.bg); text(g, 2 + Math.floor((w - l.length) / 2), y0 + 1 + i, l, i ? C.text : C.bright, C.bg); });
+      text(g, 2, y0 + 1 + ls.length, '╚' + '═'.repeat(w - 2) + '╝', col, C.bg);
+    }
+    return g;
+  };
+  // the G0D letters, drawn the bench's way (dist/lab/cultfight.html bigLetter): one big glyph, clipped a piece at a time
+  S.drawBig = ctx => {
+    if (!G0D) return;
+    const glow = T.charge ? S.charge / 24 : 0, lit = T.clay ? C.clay : mix(C.rep, C.bright, glow * 0.45), ink = T.clay ? '#2a1606' : '#1a0d33';
+    for (let li = 0; li < 3; li++) {
+      const bw = 3 * PW * CW, bh = 3 * PH * CH, fs = Math.min(bh * 1.02, bw / 0.62);
+      ctx.font = '800 ' + fs + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      S.P[li].forEach((p, i) => {
+        const px = (LX[li] + (i % 3) * PW) * CW, py = (LY + Math.floor(i / 3) * PH) * CH, w = PW * CW, h = PH * CH;
+        const on = p.s === 'on', fl = on && S.t - p.fl < 300, aimed = on && S.guns.some(gn => gn.tli === li && gn.tpc === i % 3 && gn.st === 'charge') && Math.floor(S.t / 150) % 2;
+        ctx.save(); ctx.beginPath(); ctx.rect(px, py, w + 0.6, h + 0.6); ctx.clip();
+        ctx.fillStyle = C.bg; ctx.fillRect(px, py, w + 0.6, h + 0.6);
+        if (p.s !== 'dead') {
+          ctx.fillStyle = fl ? C.bright : on ? (aimed ? mix(lit, C.danger, 0.5) : lit) : rgba(C.dim, p.s === 'crack' ? 0.5 : 0.3);
+          ctx.fillRect(px + 0.5, py + 0.5, w - 0.8, h - 0.8);
+          ctx.fillStyle = on ? ink : rgba(C.mid, 0.35);
+          ctx.fillText('G0D'[li], (LX[li] + 1.5 * PW) * CW, (LY + 1.5 * PH) * CH + fs * 0.04);
+        }
+        ctx.restore();
+      });
+    }
+  };
+  // the keyboard's look: burnt, aimed at, flashing
+  S.keyClass = k => {
+    const fx = S.keyFx[k];
+    if (fx && fx.k === 'zap') return 'zap';
+    if (S.burnt.has(k)) return fx && fx.k === 'bad' ? 'burnt bad' : 'burnt';
+    const aimed = S.guns.some(gn => gn.tKey === k && (gn.st === 'charge' || gn.st === 'move')) || S.beams.some(b => b.tKey === k && b.st !== 'end');
+    return (fx ? fx.k : '') + (aimed ? ' aim' : '');
+  };
+  return S;
+}
+
+// ---------- the page ----------
+const TIER = { E: 2, R: 1, T: 1, Y: 3, U: 3, I: 4, O: 2, P: 1, W: 2, Q: 4, A: 2, S: 1, D: 3, F: 1, G: 2, H: 2, J: 4, K: 3, L: 1, Z: 4, X: 2, C: 2, V: 3, B: 2, N: 2, M: 2 };
+// the keyboard: kbGeom's key size (engine/keyboard.js), three rows of letters; tappable. Key centers come back in cells.
+function kbdEl(onKey, enter) {
+  const gw = W * CW, gap = Math.max(3, Math.round(CW * 0.35)), kw = (gw - 9 * gap) / 10, kh = Math.min(kw * 1.3, CH * 2.2), pad = gap * 2;
+  const kh0 = KB_ROWS * CH, top0 = kh0 - (3 * kh + 3 * gap + pad * 2) + pad;
+  const el = document.createElement('div'); el.className = 'kbd';
+  el.style.height = kh0.toFixed(1) + 'px'; el.style.width = gw.toFixed(1) + 'px';
+  const keys = {}, geo = { x: {}, row: {} };
+  const key = (x, y, w, label, cls, row) => {
+    const k = document.createElement('div'); k.className = 'k ' + cls; k.textContent = label;
+    Object.assign(k.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: kh.toFixed(1) + 'px', fontSize: Math.round(kh * (label.length > 1 ? 0.28 : 0.46)) + 'px' });
+    k.dataset.base = 'k ' + cls;
+    k.addEventListener('pointerdown', e => { e.preventDefault(); onKey(label); });
+    el.appendChild(k); keys[label] = k;
+    if (label.length === 1) { geo.x[label] = (x + w / 2) / CW; geo.row[label] = row; }
+  };
+  ['QWERTYUIOP', 'ASDFGHJKL'].forEach((r, j) => {
+    const n = r.length, x0 = (gw - (n * kw + (n - 1) * gap)) / 2, y = top0 + j * (kh + gap);
+    Array.from(r).forEach((ch, i) => key(x0 + i * (kw + gap), y, kw, ch, 'c' + TIER[ch], j));
+  });
+  const y = top0 + 2 * (kh + gap), ww = 1.5 * kw + 0.5 * gap;
+  key(0, y, ww, 'DEL', 'cD', 2);
+  Array.from('ZXCVBNM').forEach((ch, i) => key(ww + gap + i * (kw + gap), y, kw, ch, 'c' + TIER[ch], 2));
+  if (enter) key(gw - ww, y, ww, 'ENTER', 'cD', 2);
+  return { el, keys, geo };
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+function paint(cv, S) {
+  const ctx = cv.getContext('2d'), g = S.draw();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W * CW, H * CH);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g.bg[y][x]) { ctx.fillStyle = g.bg[y][x]; ctx.fillRect(x * CW, y * CH, CW + 0.5, CH + 0.5); }
+  S.drawBig(ctx);
+  ctx.font = '700 ' + FS + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = g.ch[y][x]; if (c === ' ') continue;
+    ctx.fillStyle = g.fg[y][x]; ctx.fillText(c, (x + 0.5) * CW, (y + 0.55) * CH);
+  }
+}
+const root = document.getElementById('mocks');
+const live = [];
+let active = null;
+const setActive = v => { active = v; live.forEach(o => o.screen.classList.toggle('active', o === v)); };
+let n = 0;
+GROUPS.forEach((G, gi) => {
+  const h = document.createElement('h2'); h.innerHTML = esc(G.name) + ' <span>· ' + esc(G.sub) + '</span>'; root.appendChild(h);
+  TAKES.filter(t => t.group === gi).forEach(T => {
+    const sec = document.createElement('section');
+    sec.innerHTML = '<h3>' + (++n) + '. ' + esc(T.name) + ' <span>· ' + esc(T.tag) + '</span></h3>';
+    const row = document.createElement('div'); row.className = 'mock';
+    const screen = document.createElement('div'); screen.className = 'screen'; screen.tabIndex = 0;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * CW * dpr); cv.height = Math.round(H * CH * dpr);
+    cv.style.width = (W * CW) + 'px'; cv.style.height = (H * CH) + 'px';
+    const o = { T, screen, cv, visible: false };
+    o.kb = kbdEl(label => { setActive(o); if (label === 'DEL') o.S.back(); else if (label === 'ENTER') o.S.enter(); else o.S.type(label); }, !!T.charge);
+    o.S = makeSim(T, o.kb.geo);
+    screen.append(cv, o.kb.el);
+    screen.addEventListener('pointerdown', () => setActive(o));
+    screen.addEventListener('focus', () => setActive(o));
+    const side = document.createElement('div'); side.className = 'side';
+    side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + T.how.map(x => '<li>' + x + '</li>').join('') + '</ul><div class="q"><b>NOTE</b> ' + T.note + '</div>' +
+      '<div><button type="button">restart</button></div>';
+    side.querySelector('button').addEventListener('click', () => { o.S = makeSim(T, o.kb.geo); setActive(o); });
+    row.append(screen, side); sec.appendChild(row); root.appendChild(sec);
+    live.push(o);
+  });
+});
+setActive(live[0]);
+// only the takes on screen run (ten at once is a lot)
+const io = new IntersectionObserver(es => es.forEach(e => { const o = live.find(v => v.screen === e.target); if (o) o.visible = e.isIntersecting; }));
+live.forEach(o => io.observe(o.screen));
+document.addEventListener('keydown', e => {
+  if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace') { active.S.back(); e.preventDefault(); return; }
+  if (e.key === 'Enter') { active.S.enter(); e.preventDefault(); return; }
+  if (/^[a-z]$/i.test(e.key)) { active.S.type(e.key.toUpperCase()); e.preventDefault(); }
+});
+let lastT = performance.now();
+function frame() {
+  const now = performance.now(), dt = Math.min(100, now - lastT); lastT = now;
+  for (const o of live) {
+    if (!o.visible && o !== active) continue;
+    o.S.update(dt);
+    if (o.S.reset) o.S = makeSim(o.T, o.kb.geo);
+    paint(o.cv, o.S);
+    for (const [label, el] of Object.entries(o.kb.keys)) {
+      const cls = label.length === 1 ? o.S.keyClass(label) : '';
+      const want = el.dataset.base + (cls ? ' ' + cls : '');
+      if (el.className !== want) el.className = want;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.CF2 = live;   // for scripted checks
+})();
+</script>
+</body>
+</html>
