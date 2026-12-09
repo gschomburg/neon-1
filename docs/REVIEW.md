@@ -40,6 +40,8 @@ runs (batch 4).
   at 2.5 keys a second wins 5 of 6 in 65-115s (after 1 time: 6 of 6 in 50-80s; no learning: 1 of 4).
   New: a loose key's letter is covered on 2 or 3 of its 4 cells (grey, or red by the knob). Pick your words' colors
   with the knob "your words' colors" (five pairs, none red), and the typed look (solid, or cyan as before).
+  New: defend words push up from below under the lowest part; attack words swirl into a spinning star, then fly
+  (knobs: spin time, break-up distance, or the old straight flight).
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:

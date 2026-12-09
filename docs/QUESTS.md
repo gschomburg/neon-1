@@ -1044,6 +1044,14 @@ from before (all ideas, none picked):
     of 5 at 1.6 keys a second, where playing straight loses 5 of 5). **Decided (Greg, 2026-12-08):** keep it;
     players may not find it right away. Maybe later: an attack or two that comes with time, not damage (a mouth
     attack, say), so stalling isn't free.
+  - **Decided (Greg, 2026-12-08):** a defend word pushes up from the bottom, not into the lowest hole (that looked
+    like words appearing in the middle of the wall). It goes under the lowest part (holes count toward "lowest"),
+    and the cells above it shift up a row. The knob keeps the hole-filling ('fill') and the first rule ('thin').
+  - **Decided (Greg, 2026-12-08):** an attack word's letters fly up a little and swirl into a ring, each letter
+    turned with its top out (a rough star, a little chaotic), spin a beat in one spot, then the star flies at its
+    target. At one of his attacks it breaks up as it gets close and each letter homes on its own (as before); at his
+    head it bursts when it hits (all its letters' damage at once). Knobs: the spin's time (900 ms), how near it
+    breaks up (5 cells), and the old straight flight. A few stars can be up at once, each a little off the middle.
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
