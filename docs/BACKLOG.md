@@ -44,14 +44,11 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batch 1, the glitch FX, is built: CHANGELOG v16.76. Their use in the cult fight comes with batch 7.)
-- [ ] **2. Chimeras:** check which corps break as one layer of a mix (rules leaning on another layer, the map,
-  timers; the list goes in QUESTS.md), then a corp per layer in the engine, named with FX.mash; draw them with batch
-  1's FX.splice / mixName / iconMix as the dev screen does (engine/dev.js openChimeraFx: the colors, chimeraInk) on
-  the corp intro, the rewards, the map; a dev button for a chimera in a normal run. Each layer in its tell corp's
-  palette (Greg: or maybe any palette; QUESTS.md "Greg's answers, round 2").
-- [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, a chimera and an UPLINK ending each sector, every corp
-  unknown to G0D.exe); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
+(Batches 1 and 2, the glitch FX and the chimeras, are built: CHANGELOG v16.76, v16.77. The look in the cult fight
+comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The chimeras, how they work".)
+- [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, its corps chimeras (engine/chimera.js chimNode), a
+  chimera and an UPLINK ending each sector, every corp unknown to G0D.exe: today it reads a chimera's layer corp as
+  known, engine/g0dexe.js g0dxKnows(st.corp.def.key)); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
   comps you can't craft with yet.
 - [ ] **4. G0D'S EYE:** the BOSS chip (power 1 for now), earned on the 10th G0D win (save.g0dWins); it draws THE
   ROADMAP (a sigil event at each sector's start, the trail flashing back every few seconds); no letters drop without it.
@@ -282,12 +279,8 @@ unlocked by REP, and some quests unlock REP.
       costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
     - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each
       LIMBO sector's start showing the route as simplified ASCII.
-    - **LIMBO's corps look** (Greg, 2026-12-09): mixed names, logos that are animated glitchy amalgams, map icons with
-      letters swapping and glitch over them; each layer a different corp's tells. First: new glitch FX in
-      engine/fx.js and data/fx.js, shared with the cult fight.
-    - **LIMBO's chimeras** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"): each layer a random corp, low
-      levels more common, repeats of 2-3 allowed. **Check first which corps break in the mix.** Sector events only
-      if they leave the map and THE ROADMAP alone. Each sector ends in a chimera with an UPLINK; rewards can be
+    - **LIMBO's chimeras** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"; the chimeras themselves are built,
+      engine/chimera.js): LIMBO's sectors made of them. Sector events only if they leave the map and THE ROADMAP alone. Each sector ends in a chimera with an UPLINK; rewards can be
       anything. G0D'S EYE: THE ROADMAP flashes in at the sector's start as a trail, then comes back every few seconds.
     - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. The
       cutscene player has no choices yet (engine/scene.js); see also the meat note about choices in SYSTEM FAILURE's.

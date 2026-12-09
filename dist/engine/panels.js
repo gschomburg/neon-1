@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.76']);
+NEON_FILES.push(['engine/panels.js', 'v16.77']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -664,10 +664,11 @@ function openReward(node, skipped = false) {
   if (!sp && !skipped) options.push(...deckLootTable(run));   // LOOT TABLE (a chip): HEAL and CASH, two more picks
   // the skip: +20cr; HAZARD PAY (a chip) doubles it, STITCH (a chip) heals 1 INT in its place (Greg, 2026-12-06)
   const stitch = chipOn('ST0', run), skipCr = earnInt(ECON.skip.boss) * (chipOn('HZ1', run) ? 2 : 1);
-  const loot = skipped ? [] : bossLoot(node);   // loot for the bag (ECON.loot.boss; the user: bosses drop it)
+  const loot = skipped ? [] : bossLoot(node);
+  const cname = node.chim ? chimName(node) : def.name;   // (a chimera: its own name, engine/chimera.js)   // loot for the bag (ECON.loot.boss; the user: bosses drop it)
   // FIRST BREACH (the user, 2026-10-29): the first time you ever beat this corp, its logo and its tell come before the
   // rewards (only as the screen builds in after the boss; corpStat counted this breach already)
-  const first = st.breachReveal && !run.tutorial && node.type === 'corp' && corpStat(def.key).breached === 1 && CORP_TELL[def.key]
+  const first = st.breachReveal && !run.tutorial && node.type === 'corp' && !node.chim && corpStat(def.key).breached === 1 && CORP_TELL[def.key]
     ? { key: def.key, art: CORP_ART[def.key] || [], tell: CORP_TELL[def.key] } : null;
   openChoice({
     first,
@@ -675,7 +676,7 @@ function openReward(node, skipped = false) {
     rival: st.breachReveal && !skipped ? st.breachRival : null,   // a rival here: their logo comes in first, DEFEATED, then yours
     escaped: st.breachEscaped,   // (they took the last node: ESCAPED instead, and a line says so)
     title: 'CORP BREACHED', col: C.accent,
-    head: skipped ? [[def.name, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[def.name, C.text]].concat(escapedLine(), sp ? [[['', '', '', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot),
+    head: skipped ? [[cname, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[cname, C.text]].concat(escapedLine(), sp ? [[['', '', '', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot),
     by: skipped ? null : profile(),
     options, locked: skipped || !!sp, alts: skipped || sp ? [] : deckRewardAlts(node),   // (HEIRLOOM, SALVAGE, AUCTION: chips, engine/deck.js)
     skipLabel: skipped || sp ? '[ CONTINUE ]' : stitch ? '[ SKIP  +1 INT ]' : `[ SKIP  +${skipCr}cr ]`,

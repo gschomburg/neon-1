@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.76']);
+NEON_FILES.push(['engine/run.js', 'v16.77']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -201,7 +201,7 @@ async function startCorp(node, startIdx = 0, restore = null) {
     const pool = ((st.run.beat || {})[node.sector || 0] || []).filter(k => CORPS[k]);
     if (pool.length) def = omniCopy(pickR(pool, rngFor(st.run.seed, 'omnicopy', node.sector || 0)), pool);
   }
-  const t = node.tier, { counts, sector, tell, mark, tellStr } = corpPlan(node, def, st.run);
+  const t = node.tier, { counts, sector, tell, mark, tellStr } = corpPlan(node, node.chim ? CHIM_BASE : def, st.run);   // (a chimera: each layer's own corp, chimStart below)
   st.corp = {
     def, node, tier: t, idx: Math.min(startIdx, counts.length - 1), counts,
     hasBoss: node.type !== 'start',
@@ -211,6 +211,7 @@ async function startCorp(node, startIdx = 0, restore = null) {
     sector, tellStr,
     prevSafe: null,
   };
+  if (node.chim) chimStart(st.corp);   // a chimera (engine/chimera.js): each layer plays as another corp
   // FAILSAFE legendary recharges each corp you go into (not on a resume: that would refill it for free)
   if (!restore && st.corp.hasBoss && has('failsafe') && modTier('failsafe') >= 1 && !has('zombie')) st.run.failsafeUsed = false;
   if (restore) {   // a resumed save: what this corp had used up so far
@@ -237,7 +238,7 @@ async function startCorp(node, startIdx = 0, restore = null) {
     if (!restore && def.onEnter) def.onEnter(st.corp);
   }
   // Corps use their own colors; the public net uses the player's.
-  scenePalette(node.type === 'start' ? null : def.key);
+  scenePalette(node.type === 'start' ? null : st.corp.def.key);   // (a chimera: its first layer's corp)
   // A short boot-up screen first (skipped for dev boss jumps).
   if (st.corp.hasBoss) markSeen('corp_' + def.key);   // codex: corp found
   if (st.corp.hasBoss && startIdx === 0) await corpIntro();
@@ -282,35 +283,38 @@ function buildBossIntro(ctx, now) {
 
 // Corp intro: art, name, quote, a few boot lines. Tap or any key skips.
 async function corpIntro() {
-  const c = st.corp, def = c.def;
-  const art = CORP_ART[def.key] || [];
+  const c = st.corp, def = c.def, chim = c.node.chim ? c.node : null;   // (a chimera: its own logo and name, engine/chimera.js)
+  const name = chim ? chimName(chim) : def.name;
+  const art = chim ? [] : CORP_ART[def.key] || [];
   const artW = Math.max(0, ...art.map(l => l.length));
   const rules = corpRules(def, c.tier);
   const boot = [
-    [`> connecting to ${def.name.toLowerCase().replace(/[^a-z/]+/g, '.')}`, C.mid],
+    [`> connecting to ${name.toLowerCase().replace(/[^a-z/]+/g, '.')}`, C.mid],
     ['> handshake ............... ok', C.mid],
     [def.mapLine || `> mapping ${c.counts.length - 1} layers + boss .... ok`, C.mid],   // (mapLine: a corp with no real count, G0D MAZE)
     ['> ICE detected ............ yes', C.danger],
   ];
-  const spoil = has('spoiler') && st.run && c.hasBoss && !(st.run.spoiled || {})[def.key] && CORP_TELL[def.key];
+  const spoil = !chim && has('spoiler') && st.run && c.hasBoss && !(st.run.spoiled || {})[def.key] && CORP_TELL[def.key];
   if (spoil) { st.run.spoiled = Object.assign({}, st.run.spoiled, { [def.key]: true }); modFired('spoiler'); }
   const spoilLines = spoil ? wrapText('spoiler: ' + CORP_TELL[def.key], 31) : [];
   st.intro = { skip: false };
-  openPanel(def.name, (T, B, X) => {
+  openPanel(name, (T, B, X) => {
+    if (chim) X(chimLogoLine(chim));
     for (const l of art) T(l.padEnd(artW), C.accent);
     T('');
-    X({ text: def.name, col: C.bright, bold: true });
+    if (chim) X(chimNameLine(chim)); else X({ text: def.name, col: C.bright, bold: true });
     if (c.stageBoss) T('// SECTOR BOSS //', C.danger);
-    T(c.tier ? `TIER ${c.tier}${def.level ? '   LV ' + def.level : ''}` : '', C.mid);
-    wrapText(def.intel || '', 31).forEach(l => T(l, C.text));   // (a long one wraps: G0D MAZE's ran off a phone's screen)
-    (wrapText(rules, 31).length ? wrapText(rules, 31) : ['']).forEach(l => T(l, C.mid));   // (MONTY's and SIMON's ran off a phone's screen)
+    T(c.tier ? `TIER ${c.tier}${def.level && !chim ? '   LV ' + def.level : ''}` : '', C.mid);
+    if (chim) { T('a chimera: orphaned code.', C.text); T('each layer plays as another corp.', C.mid); }   // (LIMBO's corps: docs/QUESTS.md)
+    else wrapText(def.intel || '', 31).forEach(l => T(l, C.text));   // (a long one wraps: G0D MAZE's ran off a phone's screen)
+    if (!chim) (wrapText(rules, 31).length ? wrapText(rules, 31) : ['']).forEach(l => T(l, C.mid));   // (MONTY's and SIMON's ran off a phone's screen)
     if (c.mod) wrapText(`+ ${ANOMALIES[c.mod].name}: ${ANOMALIES[c.mod].desc}`, 31).forEach(l => T(l, C.money));   // (BLACK ICE's ran off the edges: Greg's meat notes, 2026-11-30)
     spoilLines.slice(0, 3).forEach((l, j) => T(j === 2 && spoilLines.length > 3 ? l.slice(0, 28) + '...' : l, C.money));
     T('');
     boot.forEach(([text, col], i) => X({ text: text.padEnd(31), col, reveal: i, revealId: 'boot' + i }));
     T('');
     T(Math.floor(performance.now() / 500) % 2 ? 'tap to skip' : '', C.dim);
-  }, `> breaching ${def.name.toLowerCase()}...`);
+  }, `> breaching ${name.toLowerCase()}...`);
   st.busy = true;
   const t0 = performance.now();
   const hold = CONFIG.introHold + (st.wipe ? st.wipe.dur : 0);
@@ -321,6 +325,7 @@ async function corpIntro() {
 
 async function enterLayer() {
   const c = st.corp, run = st.run;
+  if (c.node.chim) chimLayer(c);   // a chimera: this layer's corp, before layerSpec reads its def (engine/chimera.js)
   const spec = layerSpec(c, run, c.idx, c.prevSafe), n = spec.n, boss = spec.boss;
   const lv = genLayer(spec);
   deckLayer(lv, c);   // RED EYE (a chip: engine/deck.js)

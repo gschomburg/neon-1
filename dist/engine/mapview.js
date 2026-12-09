@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.76']);
+NEON_FILES.push(['engine/mapview.js', 'v16.77']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -158,7 +158,8 @@ function buildMap(ctx) {
     // corps in their own colors (not once you've been there)
     const cc = !visited ? corpIconCols(n) : null;
     const label = nodeLabel(n);
-    if (cc && label[0] !== '[') {
+    if (n.chim && !visited && !blinded(n)) chimIcon(ctx, n, p.x - 1, y, now, !available);   // a chimera: its code from its parts, on garbled chips (engine/chimera.js)
+    else if (cc && label[0] !== '[') {
       ctx.bg(p.x - 1, y, 3, cc.bg, available ? 1 : 0.55);
       // Nodes you can go to: a glint sweeps across the code now and then (that cell's colors
       // swap), each node at its own time. Selected: the code is drawn inverted.
@@ -259,6 +260,13 @@ function nodeInfo(n) {
       return { lines, action: 'B R E A C H' };
     }
     if (n.type === 'final' && n.corp !== 'omni') T('SECTOR BOSS', C.danger);
+    if (n.chim) {   // a chimera (engine/chimera.js): its name, no intel (each layer plays as another corp)
+      T(`${chimName(n)} // TIER ${n.tier}`, n.type === 'final' ? C.danger : C.accent);
+      T('a chimera: orphaned code.', C.text);
+      T('each layer plays as another corp.', C.mid);
+      if (n.mod && ANOMALIES[n.mod]) T(`+ ${ANOMALIES[n.mod].name}: ${ANOMALIES[n.mod].desc}`, C.money, true);
+      return { lines, action: 'B R E A C H' };
+    }
     T(n.tier ? `${d.name} // TIER ${n.tier}${d.level ? ' LV' + d.level : ''}` : d.name, n.type === 'final' ? C.danger : C.accent);
     T(d.intel, C.text);
     const rules = corpRules(d, n.tier);

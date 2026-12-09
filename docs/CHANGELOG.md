@@ -5,6 +5,14 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.77** (2026-12-09): **HELLO WORLD batch 2: chimeras** (Greg). A chimera is a corp whose layers each play as
+  another corp (engine/chimera.js; LIMBO's corps). 2 or 3 parts by level, each layer one of them; each layer swaps in
+  its corp's rules, clock, pay, tell, node count and palette; the boss layer's corp gets the breach and rewards. Its
+  look: the spliced logo and flickering name on the corp intro, its name on the HUD, the map card and the rewards, its
+  code on garbled chips on the map. An audit of all 81 corps: none break as one layer (the swap's fixes: GENCORP after
+  SPECTRA crashed; MIRRORLINE after a mover); CHUCK E CACHE, SAFEHARBOR, HALFLIFE and MONTY are left out for now
+  (QUESTS.md "The chimeras, how they work"). The dev menu's `[ make it a chimera ]` turns the selected map corp into one.
+  A check: tools/checks/tests/chimera.js.
 - **v16.76** (2026-12-09): **HELLO WORLD batch 1: the chimeras' glitch FX** (Greg: glitch FX first, shared by LIMBO
   and the cult fight). Three new effects in the library (engine/fx.js; looks in data/fx.js, cards on the editor's FX
   tab): SPLICE (a logo cut from 2-3 corps' logos in bands, a band swapping, a seam slipping, a row tearing, the seams

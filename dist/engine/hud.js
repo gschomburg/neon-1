@@ -4,7 +4,7 @@
 // multiplier, 3 characters each, taking turns. Row 3: where you are, and CR.
 // Decided (Greg, 2026-11-12): the plan is in docs/BACKLOG.md ("The INT row").
 'use strict';
-NEON_FILES.push(['engine/hud.js', 'v16.76']);
+NEON_FILES.push(['engine/hud.js', 'v16.77']);
 
 // ---------- FIREWALL ----------
 // FW counts in hex and stops at F (Greg, 2026-11-12), like the belt's counts (engine/panels.js beltLabel).
@@ -161,7 +161,7 @@ function buildHudRows(ctx, run, now) {
   if (st.mode === 'play' && st.corp) {
     const c = st.corp;
     const prog = c.def.progLabel ? c.def.progLabel(c) : c.hasBoss ? (st.lv && st.lv.boss ? 'BOSS' : `${c.idx + 1}/${c.counts.length - 1}`) : '';
-    where = `${c.def.name} ${prog}`;
+    where = `${c.node.chim ? chimName(c.node) : c.def.name} ${prog}`;   // (a chimera: its own name, not the layer's corp: engine/chimera.js)
   } else if (st.mode === 'panel') where = st.panelTitle || '';
   else if (st.mode === 'fish') where = 'THE PIER';
   else if (st.mode === 'g0dfake') where = 'G0D // BREACHED';

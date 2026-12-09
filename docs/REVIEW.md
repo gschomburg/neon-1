@@ -14,6 +14,14 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 2: chimeras)
+- [ ] **Play a chimera:** on the map, select a corp, open the dev menu, `[ make it a chimera ]` (again: another).
+  Each layer plays as one of its 2-3 corps, in that corp's colors, rules and clock; the HUD shows the chimera's name,
+  not the layer's corp. Things to judge: the colors jumping every layer (Greg: the tell corp's palette, or maybe any),
+  the music changing with each layer's corp, and the intro's two lines ("a chimera: orphaned code. each layer plays as
+  another corp."). Left out for now: CHUCK E CACHE, SAFEHARBOR, HALFLIFE, MONTY (QUESTS.md "The chimeras, how they
+  work").
+
 ## New (2026-12-09, HELLO WORLD batch 1: the chimeras' glitch FX)
 - [ ] **The chimeras' look:** the dev menu's `[ chimeras ]` (or the editor's FX tab, SPLICE / MIXNAME / ICONMIX,
   show). Random chimeras: a logo spliced from 2-3 corps' logos in bands (now and then a band shows another part, a

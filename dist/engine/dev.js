@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.76']);
+NEON_FILES.push(['engine/dev.js', 'v16.77']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -246,6 +246,8 @@ function devMenuLines() {
   const selCorp = sel && (sel.type === 'corp' || sel.type === 'final') ? sel : null;
   const bossLabel = inCorp ? '[ jump to this boss ]' : selCorp ? `[ jump to ${corpCode(corpDef(selCorp.corp))} boss ]` : '[ jump to boss ]';
   B(bossLabel, 'boss', cheat(() => jumpToBoss(selCorp)), !idle || !(inCorp || selCorp));
+  // a chimera (engine/chimera.js; LIMBO's corps, HELLO WORLD batch 2): the selected corp becomes one, for trying them in a normal run
+  B(selCorp && selCorp.chim ? '[ a chimera: another ]' : '[ make it a chimera ]', 'chimhere', cheat(() => { selCorp.chim = null; run.chimDev = (run.chimDev || 0) + 1; chimNode(selCorp, Object.assign({}, run, { seed: run.seed + ':' + run.chimDev })); saveRun(); }), !idle || !selCorp || selCorp.corp === 'omni');
   if (!inCorp && !selCorp) T('(select a corp on the map first)', C.dim);
   B('[ chimeras ]', 'chim', () => { if (st.dev) toggleDev(); endRun(); swapTo(openChimeraFx); });   // HELLO WORLD's chimera effects (openChimeraFx, below)
   B('[ go fishing ]', 'fish', cheat(() => { if (st.dev) toggleDev(); swapTo(() => openPier({ id: 'dev-pier', sector: run.sector, type: 'pier' })); }), !idle || st.mode !== 'map');   // the PIER (engine/fishing.js)
@@ -304,23 +306,12 @@ function devMenuLines() {
 // ---------------- CHIMERAS: the chimeras' effects, on random ones (HELLO WORLD batch 1; docs/BACKLOG.md) ----------------
 // A dev screen (the dev menu's [ chimeras ], the FX tab's show: engine/editor.js fxchimera): a chimera's logo
 // (FX.splice), its name (FX.mash, FX.mixName) and its parts, then a row of chimeras' map codes (FX.iconMix). Each part
-// in its corp's colors (data/palettes.js c_<corp>), as the map draws a corp's code (engine/mapview.js corpIconCols).
-// Not the real chimeras yet: batch 2 makes those, and they should draw the same way.
+// in its corp's colors (data/palettes.js c_<corp>: engine/chimera.js chimInk, chimBgs, which the real chimeras use).
 const CHIMERA_DEV = { seed: 1, parts: 3 };
 function chimeraDevPick(seed, n) {   // n corps with logos, none twice, from the seed
   const pool = Object.keys(CORPS).filter(k => CORP_ART[k] && CORP_ART[k].length && PALETTES['c_' + k]), out = [];
   for (let i = 0; out.length < n && i < 50; i++) { const k = pool[Math.floor(FX.hash(seed, i, 501) * pool.length)]; if (!out.includes(k)) out.push(k); }
   return out;
-}
-// every corp's chip color (its bg, or its dim when that's too close to the map's: engine/mapview.js corpIconCols does the same)
-const CHIMERA_BGS = () => Object.keys(PALETTES).filter(k => k.startsWith('c_')).map(k => { const p = PALETTES[k]; return Math.abs(hexLum(p.bg) - hexLum(C.bg)) < 0.08 ? p.dim : p.bg; });
-// a part's color: its corp's accent, or its text when the accent is too dark to read on the background (its bg: as is)
-function chimeraInk(parts, k, key = 'accent') {
-  if (k < 0) return FX.col(FX_LOOKS.splice.col);
-  const p = PALETTES['c_' + parts[k]];
-  if (k == null || !p) return C.bright;
-  if (key !== 'accent') return p[key] || C.text;
-  return Math.abs(hexLum(p.accent) - hexLum(C.bg)) < 0.3 ? p.text || p.bright || C.text : p.accent;
 }
 function openChimeraFx() {
   const D = CHIMERA_DEV;
@@ -329,13 +320,13 @@ function openChimeraFx() {
     const H = Math.max(...arts.map(a => a.length)), W = Math.max(...arts.map(a => Math.max(0, ...a.map(l => l.length))));
     X({ h: H, draw: (ctx, y) => {
       const x0 = Math.floor((L.wc - W) / 2);
-      FX.splice(arts, FX_LOOKS.splice, ctx.now, D.seed, (x, yy, ch, k) => ctx.put(x0 + x, y + yy, ch, chimeraInk(parts, k), 'board'));
+      FX.splice(arts, FX_LOOKS.splice, ctx.now, D.seed, (x, yy, ch, k) => ctx.put(x0 + x, y + yy, ch, chimInk(parts, k), 'board'));
     } });
     T('');
     const base = FX.mash(parts.map(k => CORPS[k].name), D.seed), names = parts.map(k => CORPS[k].name);
     X({ h: 1, draw: (ctx, y) => {
       const x0 = Math.floor((L.wc - base.length) / 2);
-      FX.mixName(base, names, FX_LOOKS.mixname, ctx.now, D.seed).forEach(([ch, k], i) => ctx.put(x0 + i, y, ch, chimeraInk(parts, k), 'board', true));
+      FX.mixName(base, names, FX_LOOKS.mixname, ctx.now, D.seed).forEach(([ch, k], i) => ctx.put(x0 + i, y, ch, chimInk(parts, k), 'board', true));
     } });
     T(parts.map(k => corpCode(CORPS[k])).join(' + '), C.mid);
     T('');
@@ -344,9 +335,9 @@ function openChimeraFx() {
       const x0 = Math.floor((L.wc - 6 * 5 + 2) / 2);
       for (let j = 0; j < 6; j++) {
         const s = D.seed * 7 + j + 1, ps = chimeraDevPick(s, 2 + (j % 2)), x = x0 + j * 5;
-        FX.iconMix(ps.map(k => corpCode(CORPS[k])), FX_LOOKS.iconmix, ctx.now, s, CHIMERA_BGS().length).forEach(([ch, k, b], i) => {
-          ctx.bg(x + i, y, 1, CHIMERA_BGS()[b], 1);   // (the chip: any corp's color, garbled: Greg, 2026-12-09)
-          ctx.put(x + i, y, ch, chimeraInk(ps, k), 'board', true);
+        FX.iconMix(ps.map(k => corpCode(CORPS[k])), FX_LOOKS.iconmix, ctx.now, s, chimBgs().length).forEach(([ch, k, b], i) => {
+          ctx.bg(x + i, y, 1, chimBgs()[b], 1);   // (the chip: any corp's color, garbled: Greg, 2026-12-09)
+          ctx.put(x + i, y, ch, chimInk(ps, k), 'board', true);
         });
       }
     } });

@@ -862,6 +862,20 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
     palette. (Batch 2 tries the tell corp's first.)
   - **The map code's chip:** its background colors garbled too, any colors back there. Its letters step through all
     the parts' codes over time, with digits thrown in (not the map's own marks). (FX.iconMix.)
+- **The chimeras, how they work** (Claude, 2026-12-09; engine/chimera.js):
+  - A chimera is a corp node with `node.chim`: the corp each layer plays as. 2 or 3 corps (its parts), picked by level
+    like the map's picks; each layer one of them at random (2 or 3 of one in a row happens), every part on at least one.
+    The boss layer's corp is the node's corp, so the rewards, the breach (and OMNI's pool) and the codex go to it.
+  - Each layer swaps in its corp, with that corp's clock, pay, tell, SIGIL mark, node count (+/-) and palette. The
+    music and the layer's rules follow it. The HUD, the map card, the intro and the rewards show the chimera's name.
+  - **Checked (Claude's audit, 2026-12-09): no corp breaks as one layer.** The fixes it needed are in the swap: a
+    clock and pay per layer (CHRONOS, CHANNEL 9, FOSSIL, RYDR...), the carry not crossing corps (GENCORP after SPECTRA
+    crashed), MIRRORLINE reading where the last real node ended up (after a mover), BLACKOUT's palette.
+  - **Left out of chimeras for now** (what they do spans the whole corp): CHUCK E CACHE (its tickets cash out at its own
+    end), SAFEHARBOR (its premium is charged as you go in), HALFLIFE (its radiation settles at its own end), MONTY (its
+    prize wants its own boss). Each could come back with a fix.
+  - Odd but kept: LEXICON, KERNING, PARCELNET and COLDBREW go by the layer's number in the corp, so as a later layer
+    they start further along. The codex marks only the boss corp as found.
 - **The NPU's tuning:** start with the old settings (does it fish, cash out after sector 1, go after corps it doesn't
   know). **It's locked in:** it can't be unslotted. It decays as its clicks go, and when they're gone it looks
   unslotted or greyed out; a run to THE KILN charges it back up.
