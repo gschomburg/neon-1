@@ -37,6 +37,9 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 - Painted cells with `fillRect`. Big letters like engine/bench.js `drawPiece` (a piece a cell, clipped).
 - What moves can break the grid: draw it at a fraction of a cell, with easing (Greg, 2026-12-07, the cult fight's
   words). What stands still stays on the grid.
+- No stroked shapes (circles, outlines) for effects: they aren't ASCII. A burst is ASCII sparks (`* + · ' , ``),
+  a flying letter is a chip (its colors, no outline). Keep them for a specific effect that calls for them (Greg,
+  2026-12-09).
 - Effects: the game's library (engine/fx.js, engine/effects.js) leans on the game's globals, so a small trial copies
   the few it needs (with a "copy of" comment) and keeps them minimal. Loading the real ones waits for the lab on the
   real core.

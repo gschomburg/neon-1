@@ -41,7 +41,8 @@ runs (batch 4).
   New: a loose key's letter is covered on 2 or 3 of its 4 cells (grey, or red by the knob). Pick your words' colors
   with the knob "your words' colors" (five pairs, none red), and the typed look (solid, or cyan as before).
   New: defend words push up from below under the lowest part; attack words swirl into a spinning star, then fly
-  (knobs: spin time, break-up distance, or the old straight flight).
+  (knobs: spin time, how fast it leaves and speeds up, or the old straight flight). The ball is the letters' quarters
+  (chip colors, no outlines); it zips and bursts. The rings are sparks now.
 - [ ] **Stage 1, THE REAPING:** Greg says it feels right (2026-12-07). Still open: the other two routes (THE V,
   ZIGZAG: no hub, so the big binding panel), and the popups as plain dev panels (LAB.md): fine?
 - [ ] **Play THE PASSWORD:** open `dist/lab/cultfight.html` (from disk is fine). The knobs on the right are my guesses:

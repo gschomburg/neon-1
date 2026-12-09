@@ -58,7 +58,7 @@ body:not(.knobs) aside { display: none; }
     <p>Type the white words (the keys, or a keyboard). The > marks the word your keys go to: ENTER (or Tab) moves it down a word, DEL (or Backspace) up. A word you typed once comes back red, and G0D.exe types it.</p>
     <p><b>Stage 0, THE PASSWORD:</b> each word's gold letter locks into the password. A wrong key unlocks your last letter. Too slow: the word breaks up, no penalty. Three passwords.</p>
     <p><b>Stage 1, THE REAPING:</b> corps climb to the shredder. Type a tag and the corp is trapped. The cult is building G0D (the big letters, top right): a clean corp fills a piece, a trapped one blows one out. Fill them all and they win. Empty them and you bind G0D.exe: type the binding words.</p>
-    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend pushes a brick up from below, under the wall's lowest part. G0D.exe learns every word you type, and types it after that. Attack swirls its letters into a spinning star that flies at him (it bursts on his head) or at one of his attacks (it breaks up near it, each letter on its own). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
+    <p><b>Stage 2, THE WALL:</b> the high priest is up top, behind a wall. Two words sit over the keys: attack (pink) and defend (purple); the first letter picks one, ENTER and DEL switch. Defend pushes a brick up from below, under the wall's lowest part. G0D.exe learns every word you type, and types it after that. Attack swirls its letters into a spinning ball that zips at him or at one of his attacks, speeding up till it hits, then bursts (at his attack, the pieces left home on its other letters). What gets through knocks keys loose: tap one to put it back, or press it twice on a real keyboard.</p>
     <button id="hideKnobs">[ back to the fight ]</button><button id="restart">[ restart ]</button><button id="stage1">[ stage 1 ]</button><button id="stage2">[ stage 2 ]</button><button id="swarmNow">[ swarm now ]</button><button id="resetKnobs">[ reset knobs ]</button>
     <h2>THE RUN</h2>
     <div class="knob"><span>seed (blank: random)</span><input id="seed" inputmode="numeric"></div>
@@ -177,7 +177,8 @@ body:not(.knobs) aside { display: none; }
     { key: 's2Rot', label: 'a loose key\'s letter is covered in', def: 'grey', opts: [['grey', 'grey noise (the loose keys\' color)'], ['red', 'red noise']] },
     { key: 's2Volley', label: 'an attack word', def: 'spin', opts: [['spin', 'swirls into a spinning star, then flies'], ['straight', 'its letters fly one by one (v5)']] },
     { key: 's2SpinMs', label: 'the star spins in place (ms)', def: 900, min: 0, max: 4000, step: 50 },
-    { key: 's2Break', label: 'the star breaks up this near his attack (cells)', def: 5, min: 1, max: 20, step: 0.5, note: 'then each letter homes on its own; at his head it bursts on the hit' },
+    { key: 's2Zip', label: 'the star leaves at (cells/s)', def: 12, min: 1, max: 100, step: 1 },
+    { key: 's2Accel', label: 'then speeds up by (cells/s, each second)', def: 140, min: 0, max: 1000, step: 10, note: 'it keeps speeding up till it hits, then bursts' },
     { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
     { key: 's2Speed', label: 'game speed', def: 1, min: 0.1, max: 3, step: 0.1 },
   ];
@@ -934,13 +935,21 @@ body:not(.knobs) aside { display: none; }
         ? { lines: ['HE FALLS SILENT', 'stage 2 done', '', 'attacks you typed: ' + st.atk, 'walls you raised: ' + st.def, 'G0D.exe typed: ' + st.g0d,
             'his letters you shot down: ' + st.cancel, 'keys knocked loose: ' + st.knocked, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)],
           buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
-        : { lines: ['THE KEYS FALL APART', 'you lose stage 2', '', 'his health left: ' + S.hp + ' of ' + S.hpMax, 'time: ' + mmss(S.elapsed)],
+        : { lines: ['THE KEYS FALL APART', 'you lose stage 2', '', 'his health left: ' + Math.ceil(S.hp) + ' of ' + S.hpMax, 'time: ' + mmss(S.elapsed)],
           buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] };
     }
 
     // ---------- the wall ----------
     const colTop = x => { for (let y = S2_TOP; y <= S2_FB; y++) if (S.wall[y][x]) return y; return S2_FB + 1; };
     const colH = x => S2_FB + 1 - colTop(x);
+    // a burst of ASCII sparks (x, y in cells and rows; sp in cells a second), in place of rings (Greg, 2026-12-09:
+    // no stroked circles, they aren't ASCII)
+    function sparks(x, y, col, n, sp = 9, life = 420) {
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, 6.283), v = sp * rand(0.4, 1);
+        S.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * S2_A - 1.5, ch: pick(['*', '+', '·', '\'', ',', '`', '.']), col, life: life * rand(0.6, 1) });
+      }
+    }
     function puff(x, y, hot) { for (let i = 0; i < (hot ? 3 : 1); i++) S.fx.push({ x: x + 0.5, y: y + 0.5, vx: rand(-4, 4), vy: rand(-2.7, 0.5), ch: pick(['·', '*', '\'', ',']), col: hot ? 'money' : 'mid', life: 500 }); }
     // a defend word goes into the wall. 'push' (Greg, 2026-12-08): under the lowest part (the span with the most empty
     // cells under the max line, holes counted) it comes up from the bottom, its columns shifting up a row; past the max,
@@ -1037,7 +1046,7 @@ body:not(.knobs) aside { display: none; }
       p.alive = false;
       if (!p.r) { blowCell(x, y); shake(0.15, 160); return; }
       for (let yy = y - 6; yy <= y + 6; yy++) for (let xx = x - 13; xx <= x + 13; xx++) if (Math.hypot((xx - x) * S2_A, yy - y) <= p.r) blowCell(xx, yy);
-      S.fx.push({ ring: true, x: x + 0.5, y: y + 0.5, r: p.r, life: 300, col: 'money' });
+      sparks(x + 0.5, y + 0.5, 'money', Math.round(6 + p.r * 6), 6 + p.r * 5, 500);
       shake(0.45, 280);
     }
     // a hit on the keyboard (cells, rows): knocks the key loose; a round blast knocks every key in its radius
@@ -1053,7 +1062,7 @@ body:not(.knobs) aside { display: none; }
         k.flash = 300;
       }
       S.kbFlash = 260; shake(0.8, 360);
-      S.fx.push({ ring: true, x: px, y: py, r: Math.max(r || 0, 0.7), life: 300, col: 'danger' });
+      sparks(px, py, 'danger', r ? 14 : 7, r ? 12 : 8);
       if (S.looseN() >= K.s2LoseAt) end('lost');
     }
 
@@ -1104,46 +1113,57 @@ body:not(.knobs) aside { display: none; }
         [...w.s].forEach((ch, i) => S.shots.push({ ch, x: x0 + 2 * i + 1, y: S2_ATK + 1, tgt, delay: i * 70, vx: rand(-7, 7), vy: -18 }));
         return;
       }
-      // the spin (Greg, 2026-12-08): the letters fly up a little and swirl into a ring, each turned with its top out
-      // (a rough star, a little chaotic), spin a beat in one spot, then the ring flies at the target. At one of his
-      // attacks it breaks up near it and each letter homes on its own (shotTick); at his head it bursts when it hits.
-      const n = w.s.length, dir = R() < 0.5 ? -1 : 1;
+      // the spin (Greg, 2026-12-08): the letters fly up a little and swirl into a ball, spin a beat in one spot, then
+      // the ball zips at the target, speeding up till it hits, and bursts (volleyTick). At one of his attacks the
+      // pieces left home on its other letters (shotTick). Each 2x2 letter comes apart into its 4 cells, the quarters of
+      // the letter as you typed it (Greg, 2026-12-09): more pieces, the same damage (a piece is a quarter of a letter).
+      // A piece is turned with its top out of the ball, a rough star, a little chaotic.
+      const n = w.s.length, dir = R() < 0.5 ? -1 : 1, N = 4 * n;
+      const rMax = Math.max(1.8, Math.sqrt(0.4 * N));   // a disk about the pieces' area (a cell is ~2 cell-widths tall)
       // a few can be up at once (a fast typist): each spins a little off the middle, so they don't pile up
-      S.volleys.push({ tgt, cx: W / 2 + rand(-7, 7), cy: S2_ATK - rand(3, 5), vx: 0, vy: -6, t: 0, rot: rand(0, 6.3), dir, r: Math.max(1.5, n * 1.4 / 6.28),
-        letters: [...w.s].map((ch, i) => ({ ch, sx: x0 + 2 * i + 1, sy: S2_ATK + 1, x: x0 + 2 * i + 1, y: S2_ATK + 1,
-          a: i / n * 6.283 + rand(-0.3, 0.3), rj: rand(-0.25, 0.45), ph: rand(0, 6.3), turn: 0 })) });
+      S.volleys.push({ tgt, cx: W / 2 + rand(-6, 6), cy: S2_ATK - rand(3.5, 5.5), vx: 0, vy: -6, t: 0, rot: rand(0, 6.3), dir, n,
+        pieces: [...w.s].flatMap((ch, i) => [0, 1, 2, 3].map(q => {
+          const sx = x0 + 2 * i + (q % 2) + 0.5, sy = S2_ATK + (q >> 1) + 0.5;
+          return { ch, q, sx, sy, x: sx, y: sy, a: rand(0, 6.283), rr: rMax * Math.sqrt(rand(0.12, 1)), ph: rand(0, 6.3), turn: 0, lag: rand(0, 120) };
+        })) });
     }
-    const VOLLEY_RISE = 320;
+    const VOLLEY_RISE = 380;
     function volleyTick(v, dt) {
       v.t += dt;
-      const spin = 0.0095 * (v.t < VOLLEY_RISE ? 0.4 : 1);
-      v.rot += v.dir * spin * dt;
-      let T = null;
-      if (v.t >= VOLLEY_RISE + K.s2SpinMs) {   // it goes: the ring steers at its target, as a shot does
-        T = shotTarget(v);
-        const dx = T.x - v.cx, dy = (T.y - v.cy) / S2_A, d = Math.hypot(dx, dy), sp = K.s2ShotSpeed * 0.8, q = Math.min(1, dt / 160);
-        if (T.p ? d < K.s2Break : d < 1.2) {
-          if (T.p) {   // near one of his attacks: it breaks up, each letter on its own, flung along the spin
-            for (const l of v.letters) S.shots.push({ ch: l.ch, x: l.x, y: l.y, tgt: v.tgt, delay: 0,
-              vx: v.vx - Math.sin(l.ang) * v.dir * 14, vy: (v.vy + Math.cos(l.ang) * v.dir * 14) });
-          } else {     // his head: it bursts, every letter a hit at once
-            S.hp = Math.max(0, S.hp - v.letters.length); S.hurt = 260; shake(0.35, 260);
-            S.fx.push({ ring: true, x: v.cx, y: v.cy, r: 1.6, life: 360, col: 'hot' });
-            for (const l of v.letters) S.fx.push({ x: v.cx, y: v.cy, vx: Math.cos(l.ang) * rand(8, 16), vy: Math.sin(l.ang) * rand(4, 8) - 2, ch: l.ch, col: 'hot', life: 520 });
+      v.rot += v.dir * 0.0085 * (v.t < VOLLEY_RISE ? 0.4 : 1) * dt;
+      if (v.t >= VOLLEY_RISE + K.s2SpinMs) {
+        // the spin was the charge; now it zips (Greg, 2026-12-09): it leaves at K.s2Zip and keeps speeding up till it
+        // hits, then bursts. It steers hard at its target, so it barely curves.
+        const T = shotTarget(v);
+        v.sp = (v.sp || K.s2Zip) + K.s2Accel * dt / 1000;
+        const dx = T.x - v.cx, dy = (T.y - v.cy) / S2_A, d = Math.hypot(dx, dy), q = Math.min(1, dt / 50);
+        if (d < Math.max(1.2, v.sp * dt / 1000 * 1.5)) {
+          if (T.p) {   // one of his attacks: the letter it hits goes (a letter's worth), and the rest of the pieces burst
+                       // out, then home on his attack's other letters one by one (shotTick), or on his head after
+            T.p.alive = false; S.stats.cancel++; if (v.tgt.type === 'eye') S.head.busy = null;
+            sparks(T.x, T.y, 'hot', 10, 12); shake(0.15, 140);
+            const rest = v.pieces.slice(4);   // a letter's 4 pieces were spent on it
+            for (const l of rest) { const a = rand(0, 6.283), o = rand(10, 20);
+              S.shots.push({ ch: l.ch, q: l.q, x: T.x, y: T.y, tgt: v.tgt, delay: 0, dmg: 0.25, turn: l.turn, spin: v.dir * rand(4, 9),
+                vx: Math.cos(a) * o, vy: Math.sin(a) * o }); }
+          } else {     // his head: it bursts, a hit a letter, all at once; the pieces spray out
+            S.hp = Math.max(0, S.hp - v.n); S.hurt = 260; shake(0.35, 260);
+            for (const l of v.pieces) S.fx.push({ x: l.x, y: l.y, vx: Math.cos(l.ang) * rand(6, 16), vy: Math.sin(l.ang) * rand(3, 8) - 2, piece: l, col: 'hot', life: 560 });
+            sparks(v.cx, v.cy, 'hot', 12, 12);
             if (S.hp <= 0) end('won');
           }
           return false;
         }
-        v.vx += (dx / d * sp - v.vx) * q; v.vy += (dy / d * sp - v.vy) * q;
+        v.vx += (dx / d * v.sp - v.vx) * q; v.vy += (dy / d * v.sp - v.vy) * q;
         v.cx += v.vx * dt / 1000; v.cy += v.vy * S2_A * dt / 1000;
       }
-      const k = Math.min(1, v.t / VOLLEY_RISE), e = 1 - (1 - k) * (1 - k);
-      for (const l of v.letters) {
-        l.ang = v.rot + l.a;
-        const rr = v.r + l.rj + 0.25 * Math.sin(v.t * 0.008 + l.ph);
+      for (const l of v.pieces) {
+        const k = Math.min(1, Math.max(0, v.t - l.lag) / VOLLEY_RISE), e = 1 - (1 - k) * (1 - k);
+        l.ang = v.rot * (1.25 - 0.4 * l.rr / 4) + l.a;   // the middle turns a touch faster: it churns
+        const rr = l.rr + 0.3 * Math.sin(v.t * 0.008 + l.ph);
         const rx = v.cx + Math.cos(l.ang) * rr, ry = v.cy + Math.sin(l.ang) * rr * S2_A;
         l.x = l.sx + (rx - l.sx) * e; l.y = l.sy + (ry - l.sy) * e;
-        l.turn = (l.ang + Math.PI / 2) * e;   // its top points out of the ring
+        l.turn = (l.ang + Math.PI / 2) * e;   // its top points out of the ball
       }
       return true;
     }
@@ -1160,13 +1180,18 @@ body:not(.knobs) aside { display: none; }
       if (s.delay > 0) { s.delay -= dt; return true; }
       const T = shotTarget(s), dx = T.x - s.x, dy = (T.y - s.y) / S2_A, d = Math.hypot(dx, dy), sp = K.s2ShotSpeed;
       if (d < 0.9) {
-        if (T.p) { T.p.alive = false; S.stats.cancel++; S.fx.push({ ring: true, x: T.x, y: T.y, r: 0.5, life: 220, col: 'hot' }); if (s.tgt.type === 'eye') S.head.busy = null; }
-        else { S.hp = Math.max(0, S.hp - 1); S.hurt = 220; if (S.hp <= 0) end('won'); }
+        const dmg = s.dmg || 1;
+        if (T.p) {
+          T.p.hit = (T.p.hit || 0) + dmg;
+          if (T.p.hit >= 1 - 1e-9) { T.p.alive = false; S.stats.cancel++; sparks(T.x, T.y, 'hot', 7, 8); if (s.tgt.type === 'eye') S.head.busy = null; }
+          else sparks(T.x, T.y, 'hot', 2, 6, 260);
+        } else { S.hp = Math.max(0, S.hp - dmg); S.hurt = 220; sparks(s.x, s.y, 'hot', 2, 6, 260); if (S.hp <= 0) end('won'); }
         return false;
       }
       const q = Math.min(1, dt / 120);
       s.vx += (dx / d * sp - s.vx) * q; s.vy += (dy / d * sp - s.vy) * q;
       s.x += s.vx * dt / 1000; s.y += s.vy * S2_A * dt / 1000;
+      if (s.spin) s.turn += s.spin * dt / 1000;
       return true;
     }
     // G0D.exe: takes a word it knows that you haven't started, and types it (it needs the keys too)
@@ -1196,7 +1221,7 @@ body:not(.knobs) aside { display: none; }
       S.t += dt; S.phaseT += dt;
       if (!S.finished) S.elapsed += dt;
       for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
-      S.fx = S.fx.filter(f => { f.life -= dt; if (!f.ring) { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 9 * dt / 1000; } return f.life > 0; });
+      S.fx = S.fx.filter(f => { f.life -= dt; { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 9 * dt / 1000; } return f.life > 0; });
       kb.keys.forEach(k => { if (k.flash) k.flash = Math.max(0, k.flash - dt); });
       S.hurt = Math.max(0, S.hurt - dt); S.kbFlash = Math.max(0, S.kbFlash - dt);
       if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';
@@ -1633,6 +1658,18 @@ body:not(.knobs) aside { display: none; }
     '│              │',
     open ? '│    ◢▄▄▄▄◣    │' : '│    ◢████◣    │',
     hurt ? '╰─────╳──╳─────╯' : '╰──────────────╯'];
+  // a letter you typed, in its word's colors (K.s2Typed); a piece of one: cell q (0 top left, 1 top right, 2 bottom
+  // left, 3 bottom right) of its 2x2 chip (chip(), n 2), centered on x, y (cells, rows), turned by rot
+  const s2Typed = kind => K.s2Typed === 'solid' ? [C.bg, s2Col(kind)] : LOOK().NF;
+  function s2Piece(x, y, ch, q, rot, a = 1) {
+    const [fg, bg] = s2Typed('atk'), px = q % 2, py = q >> 1, w = L.cw, h = L.chh;
+    g.save(); g.globalAlpha = a; g.translate(x * w, y * h); g.rotate(rot || 0);
+    g.beginPath(); g.rect(-w / 2, -h / 2, w + 0.6, h + 0.6); g.clip();
+    g.fillStyle = bg; g.fillRect(-w / 2, -h / 2, w + 0.6, h + 0.6);
+    g.fillStyle = fg; g.font = '700 ' + (L.fs * 2.7 * 2 / 3) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ch, (0.5 - px) * w, (0.55 - py) * h);
+    g.restore();
+  }
   function drawStage2(G, O) {
     const lk = LOOK(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
     const intro = S.phase === 'intro' ? Math.min(1, S.phaseT / INTRO2_MS) : 1;
@@ -1701,28 +1738,24 @@ body:not(.knobs) aside { display: none; }
         }
       });
     }
-    // his letters falling (over your words): the forehead letter has a red ring, the sermon's are a duller gold
+    // his letters falling (over your words): the forehead letter trails red sparks (Greg, 2026-12-09: no ring), the
+    // sermon's are a duller gold
     for (const a of S.his) for (const p of a.parts) {
       if (!p.alive || !p.vy || p.y >= S2_KB - 0.5) continue;
       plate(p.col, p.y, p.ch, C.bg, a.type === 'sermon' ? rgba(C.money, 0.72) : C.money);
-      if (p.r) { g.strokeStyle = rgba(C.danger, 0.65); g.beginPath(); g.arc(pxX(p.col), pxY(p.y), L.chh * 0.8, 0, 7); g.stroke(); }
+      if (p.r) for (let j = 0; j < 4; j++) {
+        const r1 = hh(Math.floor(S.t / 70), j + p.col);
+        glyph(p.col + (r1 - 0.5) * 2.4, p.y - 0.8 - j * 0.55 - r1 * 0.4, '*+·\''[(j + Math.floor(S.t / 90)) % 4], j < 2 ? 'r' : 'd');
+      }
     }
-    // your letters flying, in the attack chip's colors
-    if (!out) for (const s of S.shots) {
-      if (s.delay > 0) continue;
-      const hot = s2Col('atk');
-      plate(s.x - 0.5, s.y - 0.5, s.ch, hot, rgba(hot, 0.3));
-      g.strokeStyle = hot; g.lineWidth = 1; g.strokeRect((s.x - 0.5) * L.cw + 0.5, (s.y - 0.5) * L.chh + 0.5, L.cw - 0.4, L.chh - 1);
-    }
-    // the stars: each letter turned, its top out of the ring
-    if (!out) for (const v of S.volleys) for (const l of v.letters) {
-      const hot = s2Col('atk');
-      g.save(); g.translate(l.x * L.cw, l.y * L.chh); g.rotate(l.turn);
-      g.fillStyle = C.bg; g.fillRect(-L.cw / 2, -L.chh / 2, L.cw, L.chh);
-      g.fillStyle = rgba(hot, 0.3); g.fillRect(-L.cw / 2, -L.chh / 2, L.cw, L.chh);
-      g.strokeStyle = hot; g.lineWidth = 1; g.strokeRect(-L.cw / 2 + 0.5, -L.chh / 2 + 0.5, L.cw - 1, L.chh - 1);
-      g.fillStyle = hot; g.font = '700 ' + L.fs + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.ch, 0, 0);
-      g.restore();
+    // your letters flying: a chip's look, no outline (Greg, 2026-12-09); a piece is a quarter of its 2x2 letter, turned
+    if (!out) {
+      for (const s of S.shots) {
+        if (s.delay > 0) continue;
+        if (s.q !== undefined) s2Piece(s.x, s.y, s.ch, s.q, s.turn);
+        else { const [fg, bg] = s2Typed('atk'); plate(s.x - 0.5, s.y - 0.5, s.ch, fg, bg); }
+      }
+      for (const v of S.volleys) for (const l of v.pieces) s2Piece(l.x, l.y, l.ch, l.q, l.turn);
     }
     drawGrid(O);
   }
@@ -1774,7 +1807,7 @@ body:not(.knobs) aside { display: none; }
     for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) plate(p.col, p.y, p.ch, C.bg, C.money);
     for (const fx of S.fx) {
       const col = fx.col === 'hot' ? s2Col('atk') : C[fx.col] || C.money;
-      if (fx.ring) { g.strokeStyle = col; g.globalAlpha = Math.max(0, fx.life / 300); g.lineWidth = 2; g.beginPath(); g.arc(fx.x * L.cw, fx.y * L.chh, fx.r * L.chh * (1.2 - fx.life / 600), 0, 7); g.stroke(); g.lineWidth = 1; }
+      if (fx.piece) { s2Piece(fx.x, fx.y, fx.piece.ch, fx.piece.q, fx.piece.turn + (560 - fx.life) * 0.012, Math.min(1, fx.life / 300)); continue; }
       else { g.globalAlpha = Math.min(1, fx.life / 300); g.fillStyle = col; g.font = '700 ' + L.fs + 'px ' + FONT; g.fillText(fx.ch, fx.x * L.cw, fx.y * L.chh); }
       g.globalAlpha = 1;
     }

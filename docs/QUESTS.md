@@ -1052,6 +1052,15 @@ from before (all ideas, none picked):
     target. At one of his attacks it breaks up as it gets close and each letter homes on its own (as before); at his
     head it bursts when it hits (all its letters' damage at once). Knobs: the spin's time (900 ms), how near it
     breaks up (5 cells), and the old straight flight. A few stars can be up at once, each a little off the middle.
+  - **Decided (Greg, 2026-12-09):** the flying letters look like chips (their colors, no outline). Each 2x2 letter
+    comes apart into its 4 cells (the letter's quarters, as typed), so the ball is more pieces, and no more damage:
+    a piece is a quarter of a letter (a hit on his head is a letter a 4 pieces; one of his letters needs 4 pieces).
+  - **Decided (Greg, 2026-12-09):** the spin is a charge-up, then it zips: it leaves fast and keeps speeding up till
+    it hits, then bursts. At his head the pieces spray out (all its damage at once). At one of his attacks it takes the
+    letter it hits, and the pieces left burst out and home on its other letters one by one (then his head). Knobs: it
+    leaves at 12 cells/s, speeding up 140 a second (about 0.6 s to his head). Replaces "breaks up 5 cells out".
+  - **Decided (Greg, 2026-12-09):** no stroked circles: the blast rings, the hit rings and the forehead letter's ring
+    are ASCII sparks now (the forehead letter trails red sparks).
 - **THE PRIEST** (docs/mockups/cultfight_v2.html, its STAGE 2): he blasts your keyboard; type a shield's word and it
   throws his shot back. The same as Greg's "the priest attacks" (2026-11-22, under the old notes below): once the
   cultists are gone he breaks out and shoots at your keyboard; shields come up in front of it, each with a word, and a
