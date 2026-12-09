@@ -7,19 +7,31 @@
 // The seed's entry: engine/seeds.js SEED_DEFS.limbo. engine/map.js addSector calls limboSector for its sectors.
 // Needs engine/seeds.js, engine/map.js and engine/chimera.js first.
 'use strict';
-NEON_FILES.push(['engine/limbo.js', 'v16.78']);
+NEON_FILES.push(['engine/limbo.js', 'v16.79']);
 
 const LIMBO = {
   side: 0.35,   // THE ROADMAP: the chance it takes a sideways step in a row, as well as going up
   pick: 0.35,   // a corp on THE ROADMAP: the chance its rewards screen offers a DIVINE letter as one of the picks too
   red: CHIPS.divine.bg,   // DIVINE red (engine/core.js CHIPS.divine; the trail, the lines)
-  dim: '#7a1c1c',   // THE ROADMAP's links you haven't walked, while the eye is on (batch 4: the eye's own effect)
+  dim: '#7a1c1c',   // the eye's trail fading out, and the sigil's other nodes
+  every: 5000,   // the eye's trail: it traces THE ROADMAP every this many ms (the first right as the sector opens)...
+  trace: 1400,   // ...taking this long, start to boss...
+  tail: 9,   // ...this many dots long
 };
 const DIVINE_LETTERS = ['G', '0', 'D'];   // (a chip costs 9 of each: docs/QUESTS.md)
 const limboRun = (run = st.run) => !!(run && run.quest === 'limbo');
-// G0D'S EYE slotted: no letters and no ROADMAP without it (Greg, 2026-12-09). The chip is batch 4; till then only the
-// dev menu's [ G0D'S EYE ] turns it on, for the run.
-const limboEye = (run = st.run) => !!(run && run.devEye);
+// G0D'S EYE slotted (a BOSS chip, data/chips.js EYE): no letters and no ROADMAP without it (Greg, 2026-12-09). The dev
+// menu's [ G0D'S EYE ] turns it on for the run, without the chip.
+const limboEye = (run = st.run) => !!(run && (run.devEye || chipOn('EYE', run)));
+// The chip: on the 10th G0D win, or the next one if you have 10 already, once HELLO WORLD sends you for it (its 'eye'
+// step: batch 9 wires the quest; till then the SHELL's give.chip EYE). engine/heaven.js g0dEndCall calls it.
+const G0D_EYE_WINS = 10;
+function g0dEyeEarn() {
+  const q = save.quests && save.quests.hello;   // (not questOf: that would start the quest)
+  if (!q || q.step !== 'eye' || (save.g0dWins || 0) < G0D_EYE_WINS || deckHave('EYE')) return false;
+  deckQuestChip('EYE', `G0D, down ${save.g0dWins} times. what he saw with, you keep.`);
+  return true;
+}
 
 // ---------- the map ----------
 // A LIMBO sector (engine/map.js addSector hands it over): rows 1-4 of three lanes, two chimeras and a stop each (rest
@@ -71,11 +83,76 @@ function limboRoad(a, b, run = st.run) {
   for (let s = 0; s <= (run.sector || 0); s++) { const rt = limboRoute(s, run), i = rt.indexOf(a), j = rt.indexOf(b); if (i >= 0 && j >= 0 && Math.abs(i - j) === 1) return true; }
   return false;
 }
-// The color of the map's link a-b (engine/mapview.js): DIVINE red where you walked THE ROADMAP, dim red where it goes and
-// you haven't; null: the link's usual color. Only with the eye on.
+// The color of the map's link a-b (engine/mapview.js): DIVINE red where you walked THE ROADMAP; null: the link's usual
+// color (the eye's trail shows where it goes: limboTrail). Only with the eye on.
 function limboLinkCol(a, b, walked, run = st.run) {
-  if (!limboRun(run) || !limboEye(run) || !limboRoad(a, b, run)) return null;
-  return walked ? LIMBO.red : LIMBO.dim;
+  if (!limboRun(run) || !limboEye(run) || !walked || !limboRoad(a, b, run)) return null;
+  return LIMBO.red;
+}
+// The eye's trail (Greg, 2026-12-09: "a trail tracing up and through the sector"): every LIMBO.every ms a bright head
+// runs up this sector's ROADMAP, start to boss, a red tail behind it. The first goes as the sector opens (once the
+// climb's settled and its ROADMAP card is closed). Built once a frame (engine/mapview.js buildMap); null between runs
+// of it. Its dots are the map's own (linkDots), so it lights the links where they are.
+function limboTrail(run, now, settled) {
+  if (!limboRun(run) || !limboEye(run)) return null;
+  const s = run.sector || 0, rt = limboRoute(s, run);
+  if (!settled || st.evCard || rt.length < 2) { st.limboTrail = null; return null; }
+  let t = st.limboTrail;
+  if (!t || t.seed !== run.seed || t.sector !== s) t = st.limboTrail = { seed: run.seed, sector: s, t0: now };
+  const e = (now - t.t0) % LIMBO.every;
+  if (e > LIMBO.trace) return null;
+  const pos = id => ({ x: mapX(run.map[id]), row: mapRowOf(run.map[id]) }), segs = new Map();
+  let total = 0;
+  for (let i = 1; i < rt.length; i++) { const n = linkDots(pos(rt[i - 1]), pos(rt[i])).length; segs.set(rt[i - 1] + '>' + rt[i], { at: total, n }); total += n; }
+  return { segs, head: e / LIMBO.trace * (total + LIMBO.tail) };
+}
+// A dot of link a-b (the k-th of linkDots(a, b)) in the trail: its color, or null.
+function limboTrailCol(tr, a, b, k) {
+  if (!tr) return null;
+  let sg = tr.segs.get(a + '>' + b), i;
+  if (sg) i = sg.at + k;
+  else if ((sg = tr.segs.get(b + '>' + a))) i = sg.at + sg.n - 1 - k;
+  else return null;
+  const d = tr.head - i;
+  return d < 0 || d > LIMBO.tail ? null : d < 1.5 ? C.bright : d < LIMBO.tail * 0.6 ? LIMBO.red : LIMBO.dim;
+}
+
+// ---------- the ROADMAP card ----------
+// Each LIMBO sector opens with it, with the eye on (Greg, 2026-12-09: "a sector event at each sector's start showing
+// the route as simplified ASCII"): the sector's ROADMAP as a sigil, in the SECTOR EVENT card (engine/events.js
+// showEventCard: its ev is 'roadmap'; engine/run.js toMap opens it).
+function limboSigil(s, run = st.run) {
+  const rt = limboRoute(s, run), base = SECTOR_STEPS * s, on = new Set(rt);
+  const X = lane => lane * 4, W = 9, rows = [];
+  const line = () => Array(W).fill(' ');
+  const nodeRow = ids => { const l = line(); for (const id of ids) { const lane = +id.split(':')[1]; l[X(lane)] = on.has(id) ? 'o' : '.'; } return l; };
+  const step = (a, b) => rt.some((id, i) => i && ((rt[i - 1] === a && id === b) || (rt[i - 1] === b && id === a)));
+  const top = line(); top[X(1)] = '#'; rows.push(top);   // the boss
+  for (let ls = 4; ls >= 0; ls--) {
+    const ids = ls ? [0, 1, 2].map(l => `${base + ls}:${l}`) : [`${base}:1`], up = ls === 4 ? [bossIdOf(s)] : [0, 1, 2].map(l => `${base + ls + 1}:${l}`);
+    const link = line();
+    for (const a of ids) for (const b of up) if (step(a, b)) { const la = +a.split(':')[1], lb = b === bossIdOf(s) ? 1 : +b.split(':')[1]; link[X(Math.min(la, lb)) + (la === lb ? 0 : 2)] = la === lb ? '|' : lb > la ? '/' : '\\'; }
+    rows.push(link);
+    const nr = nodeRow(ids);
+    for (let l = 0; l < 2; l++) if (step(`${base + ls}:${l}`, `${base + ls}:${l + 1}`)) for (let x = X(l) + 1; x < X(l + 1); x++) nr[x] = '-';   // a sideways step
+    if (!ls) nr[X(1)] = '@';   // where you are
+    rows.push(nr);
+  }
+  return rows.map(l => l.join(''));
+}
+function limboCardRows(s) {
+  const rows = [], R = (t, col = C.text, o = {}) => rows.push(Object.assign({ t, col }, o));
+  R(`SECTOR ${s + 1} // G0D'S EYE`, LIMBO.red);
+  R('');
+  for (const a of limboSigil(s)) R(a, LIMBO.red, { x: 'c', bold: true });
+  R('');
+  R('T H E   R O A D M A P', C.bright, { x: 'c', bold: true });
+  R('');
+  R('the cult walked this way.', C.text);
+  R('step where they stepped.', C.text);
+  R('');
+  R('[ CONTINUE ]', C.accent, { x: 'c', btn: true, bold: true });
+  return rows;
 }
 
 // ---------- the letters ----------

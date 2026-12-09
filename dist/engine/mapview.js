@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.78']);
+NEON_FILES.push(['engine/mapview.js', 'v16.79']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -108,6 +108,7 @@ function buildMap(ctx) {
   const shown = row => row - mv.row >= -0.01 && row - mv.row <= SECTOR_ROWS - 0.99;
   const pos = n => ({ x: mapX(n), row: mapRowOf(n) });
   const settled = mv.row === mv.target;
+  const trail = limboTrail(run, now, settled && mv.sector === run.sector);   // LIMBO: G0D'S EYE's trail up THE ROADMAP (engine/limbo.js)
 
   for (const n of nodes) {
     for (const id of n.next) {
@@ -115,8 +116,8 @@ function buildMap(ctx) {
       const vi = run.visited.indexOf(n.id), mi = run.visited.indexOf(m.id);
       const onPath = (vi >= 0 && run.visited[vi + 1] === m.id) || (mi >= 0 && run.visited[mi + 1] === n.id);
       const live = run.at === n.id && avail.has(m.id);
-      const col = limboLinkCol(n.id, m.id, onPath, run) || (onPath ? C.accent : live ? C.mid : deckWasPath(run, n.id, m.id) ? C.rep : C.dim);   // (FORGET-ME-NOT, a chip: last time's path) (LIMBO: THE ROADMAP in red, engine/limbo.js)
-      for (const d of linkDots(pos(n), pos(m))) if (shown(d.row)) put(d.x, yOf(d.row), d.ch || '·', col, 'map');
+      const col = limboLinkCol(n.id, m.id, onPath, run) || (onPath ? C.accent : live ? C.mid : deckWasPath(run, n.id, m.id) ? C.rep : C.dim);   // (FORGET-ME-NOT, a chip: last time's path) (LIMBO: THE ROADMAP you walked in red, engine/limbo.js)
+      linkDots(pos(n), pos(m)).forEach((d, k) => { if (shown(d.row)) put(d.x, yOf(d.row), d.ch || '·', limboTrailCol(trail, n.id, m.id, k) || col, 'map'); });
     }
   }
   // MESH (the user, 2026-10-31: its links didn't show): every node to every node in the next row, all sector (so they

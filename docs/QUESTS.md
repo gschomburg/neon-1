@@ -916,6 +916,14 @@ and you get the eye (a BOSS chip: docs/DECK.md).
   one says they only work at THE KILN. No sector events. The run is practice.
 - **You know you're on it:** your trail on the map goes DIVINE red instead of its usual color, maybe with a sound on a
   route node.
+- **How G0D'S EYE shows it** (batch 4, engine/limbo.js): each LIMBO sector opens with THE ROADMAP's card, in the
+  SECTOR EVENT card's frame in DIVINE red: the sector's route as a sigil (the boss `#` on top, the route's nodes `o`,
+  the others `.`, its steps `|` `/` `\` `-`, you `@` at the bottom), then "the cult walked this way. step where they
+  stepped." Once it's closed, the eye's trail runs up THE ROADMAP on the map, start to boss, a bright head with a red
+  tail (1.4 seconds), and again every 5 seconds. The links you walk stay red; the rest keep their usual color.
+- **The chip** (batch 4): G0D'S EYE is a BOSS chip, DIVINE, power 1 (data/chips.js EYE). A G0D win gives it once
+  you've won 10 times, while HELLO WORLD is on its `eye` step (so once more, if you had 10 already). Till batch 9
+  wires the quest, nothing reaches that step: THE SHELL's `give.chip EYE` or the dev menu's `[G0D'S EYE]` stand in.
 - **Decided (Greg, 2026-12-09): a chip costs 9 of each letter** (9 G, 9 0, 9 D: 27 in all, the same as the cult's
   bench in stage 1, three 3x3 letters). So the drops are generous while you're on the route.
 - **Decided (Greg, 2026-12-09): G0D'S EYE shows the route,** as an effect that draws the symbol, and each sector

@@ -44,7 +44,38 @@ module.exports = { name: 'limbo', body: `
 
   // with it: a letter each step on the roadmap, the one you have fewest of
   run.devEye = true;
-  check(limboLinkCol(rt[0], rt[1], true, run) === LIMBO.red && limboLinkCol(rt[0], rt[1], false, run) === LIMBO.dim, 'the eye: walked red, ahead dim red');
+  check(limboLinkCol(rt[0], rt[1], true, run) === LIMBO.red && limboLinkCol(rt[0], rt[1], false, run) === null, 'the eye: walked red, ahead its usual color');
+
+  // G0D'S EYE (batch 4): the trail runs up the roadmap now and then; the card's sigil draws it
+  st.limboTrail = null; st.evCard = null;
+  const t0 = 1e6, tr0 = limboTrail(run, t0, true);
+  check(tr0 && limboTrailCol(tr0, rt[0], rt[1], 0) === C.bright, 'the trail starts at once, at the start');
+  const trMid = limboTrail(run, t0 + LIMBO.trace / 2, true);
+  check(trMid && limboTrailCol(trMid, rt[0], rt[1], 0) === null && limboTrailCol(trMid, '9:0', '9:1', 0) === null, 'halfway: gone from the start; nothing off the roadmap');
+  check(!limboTrail(run, t0 + LIMBO.trace + 200, true) && limboTrail(run, t0 + LIMBO.every + 10, true), 'then a gap, then again');
+  check(!limboTrail(run, t0, false) && !st.limboTrail, 'not while the map climbs');
+  const sig = limboSigil(0, run);
+  check(sig.length === 11 && sig.every(l => l.length === 9) && sig[0].trim() === '#' && sig[10].trim() === '@', 'the sigil: 11 rows, the boss on top, you at the bottom:\\n' + sig.join('\\n'));
+  check(sig.join('').split('o').length - 1 === rt.length - 2, 'a node mark for each roadmap node between');
+  run.evSeen = []; B.toMap(); await settle('card');
+  check(st.evCard && st.evCard.ev === 'roadmap', 'the eye: the ROADMAP card opens the sector');
+  check(eventCardRows('roadmap', 0).length + 2 <= 23, 'it fits a phone');
+  closeEventCard();
+  check((run.evSeen || []).includes(0), 'once a sector');
+
+  // the chip: slotted, it's the eye; earned on the 10th G0D win once HELLO WORLD asks for it
+  run.devEye = false; run.chips = (run.chips || []).concat('EYE');
+  check(limboEye(run), "G0D'S EYE slotted: the eye");
+  run.chips = run.chips.filter(k => k !== 'EYE'); run.devEye = true;
+  const sq = save.quests, sw = save.g0dWins, sc = save.deck && JSON.stringify(save.deck);
+  save.quests = Object.assign({}, sq); save.g0dWins = 10; FEAT_QUEUE.length = 0; if (!save.deck) save.deck = { chips: {} };
+  check(!g0dEyeEarn(), 'not before the quest asks');
+  save.quests.hello = { step: 'eye' }; save.g0dWins = 9;
+  check(!g0dEyeEarn(), 'not at 9 wins');
+  save.g0dWins = 10;
+  check(g0dEyeEarn() && deckHave('EYE') && FEAT_QUEUE.length === 1, 'the 10th win: the chip');
+  check(!g0dEyeEarn(), 'once');
+  save.quests = sq; save.g0dWins = sw; save.deck = sc ? JSON.parse(sc) : undefined; FEAT_QUEUE.length = 0;
   divineSave().G = 2; divineSave()['0'] = 1;
   check(divineLeast() === 'D', 'the letter you have fewest of');
   const first = map[rt[1]];

@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.78']);
+NEON_FILES.push(['engine/run.js', 'v16.79']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -84,6 +84,7 @@ function toMap(fromSector) {
   // A new sector's event: its card, once (after the map's climb settles); otherwise maybe an ad
   const ev = sectorEvent();
   if (ev && !(st.run.evSeen || []).includes(st.run.sector)) showEventCard(st.run.sector);
+  else if (limboRun() && limboEye() && !(st.run.evSeen || []).includes(st.run.sector)) st.evCard = { ev: 'roadmap', sector: st.run.sector, t0: null };   // LIMBO: THE ROADMAP's card (engine/limbo.js)
   else if (!deckAlmanac(st.run)) adBreak('map');   // (ALMANAC, a chip: the next sector's card, when this one has none)   // maybe an ad, over the map
 }
 

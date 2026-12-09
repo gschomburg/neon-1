@@ -751,7 +751,7 @@ dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.ju
   - **PHISHER** (when it exists): one ICE node a layer is a fake that pays.
   - **GHOST** (when it exists): on a seed you've played, the node you tapped last time is marked.
 - **Greg (2026-11-16):** these wait on bosses that don't exist yet. One for now: **G0D'S EYE**, so the divine components show up in
-  a run. You get it by beating G0D about 10 times. **Greg (2026-11-22):** it may be the first step of the G0D.exe quest
+  a run. (It's a chip now, EYE: DIVINE, power 1, from HELLO WORLD; what it does: docs/QUESTS.md "How G0D'S EYE shows it".) You get it by beating G0D about 10 times. **Greg (2026-11-22):** it may be the first step of the G0D.exe quest
   (docs/QUESTS.md "The G0D.exe quest: the cult"): beat G0D 10 times in the heaven sim (or once more, if you have).
 - **GHOST** (Greg, meat notes 2026-11-22): more ideas in BACKLOG section 1 (a ghost of your last run on a seed).
 

@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.78']);
+NEON_FILES.push(['data/chips.js', 'v16.79']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -95,6 +95,7 @@ const DECK_CHIPS = {
   CM3: ['chmod', 'sudo', 'epic', 2, 'THE SHELL learns chmod: one of your mods goes up a rarity till the sector ends. (` opens THE SHELL.)', ['+x ', 'CHM'], 'chmod: a mod up a rarity.', { tags: ['you'], charges: 3 }],
   // BOSS (mk IV): big chips from the big bosses
   OMNI: ["OMNI'S EYE", 'boss', 'exotic', 3, "every corp's card on the map shows its tell.", ['<(@)>', 'OMNI '], 'every corp shows its tell.', { tags: ['you'] }],
+  EYE: ["G0D'S EYE", 'boss', 'divine', 1, "you see THE ROADMAP: the cult's route through LIMBO. step along it and DIVINE letters drop.", ['<(0)>', '-EYE-'], 'see THE ROADMAP in LIMBO.', { tags: ['rules'], noDrop: 1 }],   // (engine/limbo.js limboEye; earned on the 10th G0D win: g0dEyeEarn. Power 1 for now: Greg, 2026-12-09)
   // HEAT (mk IV): harder runs, more REP
   HC1: ['HARDCORE', 'heat', 'epic', 0, 'no CRASH chip works. +50% REP.', ['HRD', 'x_x'], 'no CRASH chip, +50% REP.', { tags: ['rules', 'you'], rep: 0.5 }],
   TX2: ['TAXED', 'heat', 'rare', 0, 'a cut of every payout: -20% credits. +25% REP.', ['TAX', '-$%'], '-20% credits, +25% REP.', { tags: ['rules'], rep: 0.25 }],

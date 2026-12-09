@@ -14,9 +14,16 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 4: G0D'S EYE)
+- [ ] **The eye's look** (can wait with LIMBO): in LIMBO with the eye on, each sector opens with THE ROADMAP's card
+  (the route as a little sigil), then a trail runs up the route on the map every 5 seconds (1.4 seconds a run). Things
+  to judge: the card's two lines ("the cult walked this way. step where they stepped."), the trail's speed and gap
+  (LIMBO.trace, LIMBO.every), and whether it's too faint: it only recolors the link dots. The chip: DIVINE, power 1,
+  face `<(0)>` / `-EYE-`; try it with `give.chip EYE` in THE SHELL and slot it.
+
 ## New (2026-12-09, HELLO WORLD batch 3: LIMBO)
 - [ ] **Walk LIMBO** (you said you'd wait till it's all in, so this can sit): `?dev=1`, the dev menu's `[limbo]`, then
-  `[G0D'S EYE: on]` (it stands in for the chip till batch 4). THE ROADMAP's links show dim red, and walked ones go red.
+  `[G0D'S EYE: on]` (or slot the chip, batch 4). THE ROADMAP's links you walk go red; the eye's trail shows the rest.
   Every step on it gives a letter; a third of its corps offer one more as a pick. Things to judge: the mesh (every node
   links to the three above and both beside: a lot of lines on the map), how often THE ROADMAP steps sideways (35%), the
   pick chance (35%), and the reward line's wording. At a letter every step, 27 takes about 4 sectors.

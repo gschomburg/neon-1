@@ -6,7 +6,7 @@
 //   3+. (next) the fight as the boss, the fake win, the final stand, the collapse.
 // The heaven corps aren't in CORPS (so they never come up in a normal run): corpDef looks here too (engine/corps.js).
 'use strict';
-NEON_FILES.push(['engine/heaven.js', 'v16.78']);
+NEON_FILES.push(['engine/heaven.js', 'v16.79']);
 
 const HEAVEN = {};
 
@@ -1308,6 +1308,7 @@ function g0dEndCall(f) {
     if (!save.beatG0D) { save.beatG0D = true; persist(); }
     deckGift();   // b0y's 1UP chip, for your deck (engine/deck.js)
     save.g0dWins = (save.g0dWins || 0) + 1; persist();
+    g0dEyeEarn();   // HELLO WORLD: G0D'S EYE on the 10th win (engine/limbo.js)
     stat('g0d_win', { quest: run.quest, seed: run.seed, shoe: !!f.shoe });
     if (questOf('pops').step === 'g0d') questStep('pops', 'done');   // the main quest: done
     return playScene('h3av3n', () => heavenRewards(f, () => { showBoard('g0dend'); st.wipe = null; g0dEndCall(f); }));

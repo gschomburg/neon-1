@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.78']);
+NEON_FILES.push(['engine/dev.js', 'v16.79']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -250,10 +250,11 @@ function devMenuLines() {
   B(selCorp && selCorp.chim ? '[ a chimera: another ]' : '[ make it a chimera ]', 'chimhere', cheat(() => { selCorp.chim = null; run.chimDev = (run.chimDev || 0) + 1; chimNode(selCorp, Object.assign({}, run, { seed: run.seed + ':' + run.chimDev })); saveRun(); }), !idle || !selCorp || selCorp.corp === 'omni');
   if (!inCorp && !selCorp) T('(select a corp on the map first)', C.dim);
   B('[ chimeras ]', 'chim', () => { if (st.dev) toggleDev(); endRun(); swapTo(openChimeraFx); });   // HELLO WORLD's chimera effects (openChimeraFx, below)
-  // LIMBO (engine/limbo.js; HELLO WORLD batch 3): the seed, G0D'S EYE for this run (its chip is batch 4), your letters
+  // LIMBO (engine/limbo.js; HELLO WORLD batch 3): the seed, G0D'S EYE for this run without the chip (slotted, it's on
+  // anyway: "chip"), your letters
   lines.push({ row: [
     { text: '[limbo]', id: 'limbo', onTap: () => devTestRun('LIMBO'), disabled: !idle },
-    { text: `[G0D'S EYE: ${run && run.devEye ? 'on' : 'off'}]`, id: 'limboeye', onTap: cheat(() => { run.devEye = !run.devEye; saveRun(); }), disabled: !run },
+    { text: `[G0D'S EYE: ${chipOn('EYE', run) ? 'chip' : run && run.devEye ? 'on' : 'off'}]`, id: 'limboeye', onTap: cheat(() => { run.devEye = !run.devEye; saveRun(); }), disabled: !run || chipOn('EYE', run) },
   ] });
   lines.push({ row: [
     { text: '[+3 G0D]', id: 'divine3', onTap: () => { for (const k of DIVINE_LETTERS) divineSave()[k] = divineHave(k) + 3; persist(); Sound.buy(); } },

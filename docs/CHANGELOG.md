@@ -5,6 +5,16 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.79** (2026-12-09): **HELLO WORLD batch 4: G0D'S EYE** (Greg). A BOSS chip, EYE: DIVINE (the first DIVINE
+  chip), power 1, face `<(0)>` / `-EYE-`, never drops (data/chips.js). Slotted, it's the eye in LIMBO (engine/limbo.js
+  limboEye; the dev menu's toggle still stands in, and reads "chip" when it's slotted). A G0D win gives it once you've
+  won 10 times, while HELLO WORLD is on its `eye` step (g0dEyeEarn, from engine/heaven.js g0dEndCall; nothing reaches
+  that step till batch 9: `give.chip EYE` for now). With the eye, each LIMBO sector opens with THE ROADMAP's card (the
+  SECTOR EVENT card in DIVINE red: the route as a sigil, then "the cult walked this way. step where they stepped.";
+  engine/events.js, run.js toMap). Then the eye's trail runs up THE ROADMAP on the map, a bright head with a red tail,
+  1.4 seconds start to boss, every 5 seconds (limboTrail, mapview.js buildMap). The steady dim red on the links ahead
+  is gone; the ones you walk stay red. Checks: tests/limbo.js (+11: the trail, the sigil, the card, the chip and its
+  earning); tests/chips.js takes the divine rarity. Golden re-accepted (DECK_CHIPS, DECK_NO_DROP, ITEMS: the new chip).
 - **v16.78** (2026-12-09): **HELLO WORLD batch 3: LIMBO and THE ROADMAP** (Greg). LIMBO, a quest seed
   (engine/limbo.js; dev only till batch 9: `questSeed` skips it without ?dev=1). Endless and practice, with no sector events.
   Its map is a mesh: every node links to the three above it and the two beside it, never down (Greg: going down waits).

@@ -1,7 +1,7 @@
 // NeoN+1 engine/events.js: the SECTOR EVENT card (what a new sector rolled) and THE FENCE (THIEF's stolen mods,
 // sold back). The events themselves: data/events.js; the roll: engine/map.js addSector.
 'use strict';
-NEON_FILES.push(['engine/events.js', 'v16.78']);
+NEON_FILES.push(['engine/events.js', 'v16.79']);
 
 // ---------------- The SECTOR EVENT card ----------------
 // It comes up over a new sector's map once the climb settles (toMap), and again from the map's sector label.
@@ -37,6 +37,7 @@ function eventTagLine(ev, boss = true) {
 }
 // The card as rows: { t, col, bold, x ('c' = centered), btn }.
 function eventCardRows(ev, sector, ev2 = null, almanac = false) {   // (almanac: the next sector's, early: ALMANAC, a chip)
+  if (ev === 'roadmap') return limboCardRows(sector);   // LIMBO's, with G0D'S EYE (engine/limbo.js)
   const E = SECTOR_EVENTS[ev], rows = [];
   const R = (t, col = C.text, o = {}) => rows.push(Object.assign({ t, col }, o));
   R(`SECTOR ${sector + 1} // ${almanac ? 'NEXT UP · ALMANAC' : 'EVENT'}`, almanac ? C.rep : C.mid);
@@ -76,16 +77,17 @@ function evKey(k) {
 // Drawn over everything (engine/scene.js), on the map once its climb has settled.
 function buildEventCard(ctx, now) {
   const { put, bg, cells, addHit } = ctx, c = st.evCard;
-  if (!SECTOR_EVENTS[c.ev]) { st.evCard = null; return; }
+  const eye = c.ev === 'roadmap';   // (LIMBO's ROADMAP card: engine/limbo.js limboCardRows)
+  if (!SECTOR_EVENTS[c.ev] && !eye) { st.evCard = null; return; }
   const mv = st.mapView;
   if (st.mode !== 'map' || (mv && mv.row !== mv.target) || st.wipe || st.transitioning) return;
-  if (c.t0 == null) { c.t0 = now; Sound.shield(); markSeen('ev_' + c.ev); if (c.ev2) markSeen('ev_' + c.ev2); }   // its own alert sound; the codex logs it
+  if (c.t0 == null) { c.t0 = now; Sound.shield(); if (!eye) markSeen('ev_' + c.ev); if (c.ev2) markSeen('ev_' + c.ev2); }   // its own alert sound; the codex logs it
   const rows = eventCardRows(c.ev, c.sector, c.ev2, c.almanac);
   const w = EV_W + 2, h = rows.length + 2, x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
   clearRect(cells, x0, y0, w, h);
   popupBg(bg, 'event', x0, y0, w, h);   // (its look: POPUP_LOOK, engine/render.js)
   addHit(x0, y0, w, h, { kind: 'evbox' });
-  const frame = [c.ev, c.ev2].some(k => k && SECTOR_EVENTS[k].kind === 'anomaly') ? C.accent : C.mid;
+  const frame = eye ? LIMBO.red : [c.ev, c.ev2].some(k => k && SECTOR_EVENTS[k].kind === 'anomaly') ? C.accent : C.mid;
   put(x0, y0, '#' + '='.repeat(w - 2) + '#', frame, 'hud', true);
   put(x0, y0 + h - 1, '#' + '='.repeat(w - 2) + '#', frame, 'hud', true);
   for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', frame, 'hud'); put(x0 + w - 1, y0 + r, '|', frame, 'hud'); }

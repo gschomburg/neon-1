@@ -44,12 +44,8 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batches 1 to 3, the glitch FX, the chimeras and LIMBO, are built: CHANGELOG v16.76 to v16.78. The look in the cult
-fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The chimeras, how they work".)
-- [ ] **4. G0D'S EYE:** the BOSS chip (power 1 for now), earned on the 10th G0D win (save.g0dWins); it draws THE
-  ROADMAP (a sigil event at each sector's start, the trail flashing back every few seconds); no letters drop without it.
-  Till it's built the dev menu's `[G0D'S EYE: on]` stands in: the chip goes in engine/limbo.js limboEye, and its
-  effect replaces the steady dim red of the ROADMAP's links (limboLinkCol).
+(Batches 1 to 4, the glitch FX, the chimeras, LIMBO and G0D'S EYE, are built: CHANGELOG v16.76 to v16.79. The look in
+the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The chimeras, how they work".)
 - [ ] **5. Cutscene choices** (engine/scene.js): player dialog options, for flavor or to ask more (also the SYSTEM
   FAILURE meat note).
 - [ ] **6. TH3 W4LL and THE KILN, plain:** one sector, two big art nodes; THE KILN is three 3x3 letters you fill with
@@ -62,7 +58,9 @@ fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md
   run charges it; later NPUs come out bound; the tuning popup (g0dxCfg's settings); crafting G0D.exe gear from
   letters; the solo KILN seed; G0D.exe stops making a run practice.
 - [ ] **9. Wiring HELLO WORLD** (engine/quests.js): b0y's call after G0D + SYSOP, the five cutscenes (placeholder art,
-  first words), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat.
+  first words), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat. The quest's id is `hello`
+  and its step `eye` is the one that sends you for G0D'S EYE: engine/limbo.js g0dEyeEarn gives the chip on a G0D win
+  only then (built in batch 4).
 - [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.
 
 ## THE SHELL and the deck: left over
@@ -275,12 +273,9 @@ unlocked by REP, and some quests unlock REP.
       power 1 for now (to sort later); later modules come out bound; named (2026-12-09): the NPU, THE ROADMAP, ASHLAR, HIRAM (GRAND
       WARDEN OF THE ROADMAP; the lab page still says THE HIGH PRIEST), THE WALL (the seed); stage 2's name; a chip
       costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
-    - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each
-      LIMBO sector's start showing the route as simplified ASCII.
     - **LIMBO, what's left** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"; LIMBO itself is built,
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
-      rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's). G0D'S EYE: THE
-      ROADMAP flashes in at the sector's start as a trail, then comes back every few seconds (batch 4).
+      rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. The
       cutscene player has no choices yet (engine/scene.js); see also the meat note about choices in SYSTEM FAILURE's.
     - **The NPU is locked in once slotted** (Greg, 2026-12-09): it decays with its clicks, greys out when empty, and
