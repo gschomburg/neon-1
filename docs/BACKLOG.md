@@ -294,6 +294,11 @@ unlocked by REP, and some quests unlock REP.
       maybe a mini training the first time you open your deck after the quest.
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
       2026-12-09).
+    - **Shift the DIVINE red a wee bit** toward orange or purple (Greg, 2026-12-09; which way not picked: show him
+      both). It's CHIPS.divine in engine/core.js (LIMBO's red and the DIVINE chips read it: engine/limbo.js LIMBO.red),
+      plus G0D.exe's style in data/hackers.js. The original G0D fight keeps its own red (G0DF_RED, engine/g0dfight.js):
+      fine that it doesn't shift. While there: `C.divine` (G0D.exe's messages, the dev menu) isn't a palette color, so
+      those lines show in plain text color; point them at the new red.
     - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for
       later").
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
