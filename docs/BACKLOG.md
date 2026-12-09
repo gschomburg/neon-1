@@ -48,8 +48,10 @@ real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
 comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The chimeras, how they work".)
 - [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, its corps chimeras (engine/chimera.js chimNode), a
   chimera and an UPLINK ending each sector, every corp unknown to G0D.exe: today it reads a chimera's layer corp as
-  known, engine/g0dexe.js g0dxKnows(st.corp.def.key)); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
-  comps you can't craft with yet.
+  known, engine/g0dexe.js g0dxKnows(st.corp.def.key)); each sector's route; on it the trail goes red and DIVINE letters
+  drop (every route step, plus a chance as a rewards-screen pick; the one you have fewest of; only with G0D'S EYE, so
+  batch 3 checks for it and batch 4 makes it); letters kept as comps you can't craft with yet. Moves: up and sideways,
+  no going down (Greg, 2026-12-09).
 - [ ] **4. G0D'S EYE:** the BOSS chip (power 1 for now), earned on the 10th G0D win (save.g0dWins); it draws THE
   ROADMAP (a sigil event at each sector's start, the trail flashing back every few seconds); no letters drop without it.
 - [ ] **5. Cutscene choices** (engine/scene.js): player dialog options, for flavor or to ask more (also the SYSTEM
@@ -378,6 +380,8 @@ unlocked by REP, and some quests unlock REP.
   Another shop that sells only corp mods and gear, maybe dearer (meat notes 2026-11-15).
 - More varied layouts: missing nodes, skip-lane links, sideways links, dead ends, other shapes per sector.
 - Moving backwards / the frontier (pick any node linked to one you've visited), or allow clearing the whole map.
+  Greg (2026-12-09): it would make THE ROADMAP more interesting; if it comes, maybe to every sector, not only LIMBO.
+  Solve getting stuck first. LIMBO starts without it (docs/QUESTS.md "LIMBO, the seed").
 - More final bosses, each its own mechanic. (Today: OMNI, a strong LV4-5 corp in a third of later sectors, MYCONET and
   CERBERUS on HAD3S, G0D in H3AV3N.) (Node counts past 16: dropped, section 7's denser grid.) First one: CERBERUS
   (without the mold) as a boss in the regular game once you've beaten HAD3S (docs/ENDGAME.md).

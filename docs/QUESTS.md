@@ -898,9 +898,15 @@ and you get the eye (a BOSS chip: docs/DECK.md).
 **LIMBO, the seed where you find the DIVINE letters.**
 - **Decided:** a quest seed, **LIMBO**. Every node on its map links to the ones beside it, diagonally and up and down
   (a mesh, not the usual map), so you can go almost anywhere.
+- **Decided (Greg, 2026-12-09, batch 3): no going down, for now.** You move up (straight or diagonal) or sideways, never
+  back to a node you've cleared. Going down, or travelling to any node you've unlocked, waits (BACKLOG); if it comes,
+  it should maybe come to every sector, not just LIMBO. Going backwards can get you stuck: that needs solving first.
 - **The ritual route:** each sector has a route through its nodes, its own as you go deeper. **Decided:** while the
-  node you came from and the node you're on are both on the route, a DIVINE letter can drop: about 20%, in loot nodes
-  and boss rewards, maybe markets. Off the route, none. You need **G0D'S EYE** slotted too.
+  node you came from and the node you're on are both on the route, a DIVINE letter drops. Off the route, none. You
+  need **G0D'S EYE** slotted too (Greg, 2026-12-09: no drops without it, even while it's being built).
+- **Decided (Greg, 2026-12-09, batch 3): the drops are generous.** Every step on the route gives a letter (100%, not the
+  20% this said before), and a letter can also turn up as one of the picks on the rewards screen. Each letter is the
+  one you have fewest of (G, 0 or D), so you never wait on the last few D's.
 - **You know you're on it:** your trail on the map goes DIVINE red instead of its usual color, maybe with a sound on a
   route node.
 - **Decided (Greg, 2026-12-09): a chip costs 9 of each letter** (9 G, 9 0, 9 D: 27 in all, the same as the cult's
