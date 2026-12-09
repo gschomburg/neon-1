@@ -54,6 +54,9 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later); the story's beats are told once a fight, so every visit tells them again (batch 9:
   remember what you've seen in the save).
+- [ ] **8b. The G0D.exe gear is spelled G0D** (Greg, 2026-12-09): at the WORKBENCH you put a DIVINE G, 0 and D in the
+  slots and build, like ROOT's word (engine/bench.js BENCH_WORDS), not a tap on a DIVINE key (today's benchDivineTap).
+  THE KILN's button can stay. Do it with batch 9.
 - [ ] **9. Wiring HELLO WORLD** (engine/quests.js): b0y's call after G0D + SYSOP, the five cutscenes (placeholder art,
   first words), the win's extras (maybe a G0D.exe gear in your LOCKER; CUTSCENE 5 gives TH3 K1LN, the solo KILN seed,
   dev-only till then: engine/seeds.js; the NPU itself is built, v16.84), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat. The quest's id is `hello`

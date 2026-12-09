@@ -15,12 +15,12 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-09, HELLO WORLD batch 8: the NPU)
-- [ ] **Claude's picks to check:** the G0D.exe gear costs one G, one 0 and one D (engine/npu.js NPU.gear); a firing
+- [x] **Claude's picks to check** (Greg, 2026-12-09: good; the gear must be spelled G0D, BACKLOG 8b): the G0D.exe gear costs one G, one 0 and one D (engine/npu.js NPU.gear); a firing
   adds 500 clicks with no cap; the solo seed's name, TH3 K1LN (like TH3 W4LL); the NPU binds when you beat HIRAM
   (stage 2), not at stage 1's "G0D.exe IS BOUND TO YOU" card, so quitting after stage 1 gives nothing.
 - [ ] **The socket and its popup** (dev menu `[NPU: bound + in]`, then your deck's foot): the fade toward grey, the
   six settings and their words. The tuning popup has no training yet (Greg's "maybe a mini training the first time").
-- [ ] **Building the gear at the WORKBENCH** is a tap on any DIVINE key (no spelling G0D in the slots). Is that enough,
+- [x] **Building the gear at the WORKBENCH** (Greg: spell G0D; BACKLOG 8b) is a tap on any DIVINE key (no spelling G0D in the slots). Is that enough,
   or should it be a word like ROOT's?
 
 ## New (2026-12-09, HELLO WORLD batch 7b: stage 2, HIRAM, and the story in the game)
