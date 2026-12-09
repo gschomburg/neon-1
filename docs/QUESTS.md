@@ -1164,6 +1164,10 @@ words a data file (so they land in QUEST_DIALOG.md).
 - **Decided (Greg, 2026-12-09): it's b0y's quest, HELLO WORLD.** b0y calls you and gives you most of it, but he
   doesn't come with you: he's on the call, off fishing with POPS, too busy to get online. POPS can chime in on a
   cutscene.
+- **Decided (Greg, 2026-12-09): the DIVINE letters are G0D's pieces.** At the end of H3AV3N (the scene G0D IS DOWN)
+  his code "breaks into a million pieces and scatters across the net". Those pieces are the letters, still out there.
+  That's the hook for b0y's call, and it doesn't need to say more than that. (b0y's "here's my number" line is
+  from the d0g scene and leads to H3AV3N, not here.)
 - **Decided (Greg, 2026-12-09): LAZARUS and GOLEM are the cult's business plans** (their project names), not the
   quest's or the seed's.
 - **The vacuum pulls the corps along the route** (Greg, 2026-12-09): the corps' paths up the stairs in stage 1 are
