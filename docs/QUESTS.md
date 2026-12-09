@@ -731,7 +731,7 @@ SYSOP, b0y calls. The call only starts the quest; it goes into a cutscene that s
 
 **2. G0D'S EYE.** Beat G0D 10 times in the heaven sim (once more if you already have 10). You get the eye.
 - **CUTSCENE 2: the eye** (a call or a cutscene). b0y and/or POPS look the eye over and work out what it is:
-  - Slot it in your deck, and make sure it has power. It lets you see and track the DIVINE pieces.
+  - Slot it in your deck (it's self-powered: "The holes, settled"). It lets you see and track the DIVINE pieces.
   - LIMBO: where the corrupted corps are. Old code shed from corps, a soup of corp data: not deleted, just abandoned.
   - Its corps aren't like normal corps: they're fractured amalgams, and each layer can behave very differently.
   - Follow the route (or whatever they call it) to find the letters. Then they send you in.
@@ -742,7 +742,7 @@ SYSOP, b0y calls. The call only starts the quest; it goes into a cutscene that s
 
 **3. LIMBO.** A quest seed, a mesh map (every node links to the ones beside it). Each sector has a route: on it with
 the eye slotted, DIVINE letters drop, generously; your trail goes red while you're on it. G0D.exe can come, but every
-corp counts as unknown. Maybe endless (no final boss).
+corp counts as unknown. Endless (no final boss). Its corps are chimeras, in a sea of orphaned code.
 - **At the start, b0y calls** with a short briefing on the route: follow it to find the letters. You can stray, but
   you won't find any letters off it. Find 27 letters to make the chip (or "module": a name, below).
 - **The corps:** each layer has a different corp's tells. Their logos are corrupted amalgams of other corps' logos,
@@ -799,30 +799,30 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
 - Stage 2's end: his head comes apart (won), every key flies loose (lost); placeholders on the page.
 - The background livens up near each stage's end (later).
 
-**Holes** (Claude, 2026-12-09, after Greg's notes; open):
-- **The module's name.** It isn't a chip the way the others are. Ideas: KERNEL (G0D's kernel), WAFER (what a kiln
-  fires), CORE, SHARD, DAEMON. Claude's pick: KERNEL.
-- **A word for "corrupted"** (Greg is OK with it). For the code: ORPHANED (abandoned, not deleted: the real term),
-  DERELICT, BITROT. For the corps: CHIMERAS (made of other corps), HUSKS. Claude's pick: CHIMERA corps, in a sea of
-  orphaned code.
-- **The route's name:** "ritual route" is ours. If the eye draws a symbol, the route could be the SIGIL: you walk
-  the sigil, and the sector event shows it.
-- **The hardline into LIMBO vs the vacuum:** "The quest's story" decided stage 1's corps come from the cult's vacuum
-  code, not from LIMBO. Now the cult harvests LIMBO through a hardline. Simplest: the vacuum pulls through the
-  hardline, so stage 1's corps are LIMBO's (with LIMBO's glitch look, as Greg said). Then the stairs are the route
-  you walked there.
-- **When CUTSCENE 3 plays:** LIMBO may be endless. When you have your 27th letter, does b0y call right then (and you
-  finish the run), or does it wait for the run's end? Are letters kept as you pick them up, or lost if you derez?
-- **The eye's power:** "make sure it has power". Will a player at SYSOP have the FUSE power spare for a BOSS chip?
-  (Your meat note on boosting fuse power may be the answer.)
-- **Why 10 G0D kills:** CUTSCENE 1 sends you to find out what the tech is. Does each kill give a piece of the eye, or
-  is it just on the 10th?
-- **More modules later:** the first one needed the binding. Does every module from THE KILN come out bound (the
-  cult's G0D is gone), or does each one need the fight?
-- **THE KILN's game:** what the timing game or puzzle is.
-- **Greg's meat notes** (not filed yet): the priest falls into the shredder at the end (or in a cutscene); maybe the
-  word-unlocking stage comes first, untimed, so you learn the fight before it can hurt you.
-- Still open from before: the cult's and the priest's names (a brainstorm, later).
+**The holes, settled** (Greg, 2026-12-09, answering Claude's list):
+- **Decided: ORPHANED and CHIMERA.** LIMBO is orphaned code (shed by corps, abandoned, not deleted); its corps are
+  chimeras (made of other corps). These replace "corrupted" for LIMBO.
+- **Decided: the cult's hardline into LIMBO has a vacuum on it,** sucking the chimeras out of LIMBO. So stage 1's corps
+  are LIMBO's chimeras, with their glitch look, and the stairs are the route you walked there. (This replaces "not
+  from LIMBO" in "The quest's story".)
+- **Decided: LIMBO is endless.** Some sector events may happen there; not sure which yet.
+- **Decided: you keep the letters** as you get them. They're comps: they show on the WORKBENCH's keyboard, but you
+  can't craft with them till the quest is done, or at THE KILN.
+- **Decided: b0y calls as soon as you have the goal** (9 of each), on that corp's rewards screen, since that's where
+  the letters are given. That's CUTSCENE 3.
+- **Decided: G0D'S EYE is self-powered** (power 0, or 1 at most). It's already hard to earn; no FUSE worry.
+- **Decided: the 10 G0D kills need no reason in the game.** "Beat G0D a bunch and work out the tech" is the insight.
+  Maybe you get pieces of it in the lore, but nothing to track or show. (It's a sim anyway.) There's no 10-win feat
+  now: G0D SLAYER is 1 win (data/feats.js).
+- **Decided: later modules come out of THE KILN bound.** Only the first needs the fight.
+- **THE KILN's game: mockups first.** Till then, the plain version: three 3x3 letters, and you fill them all in with
+  your G, 0 and D.
+- Dropped (Greg, 2026-12-09): the priest falling into the shredder, and the untimed first stage, because stage 0
+  already is that.
+
+**Still open:** the names (next: the module, the route, the cult, the priest, the cult's seed).
+- The module: KERNEL, SIGIL and CORE are taken (KERNEL and SIGIL are corps, HCF'S CORE a chip).
+- The route: SIGIL is taken. Greg wants a corpo term (a biz plan word).
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
@@ -1262,8 +1262,8 @@ words a data file (so they land in QUEST_DIALOG.md).
   that stops yours. Stage 1 is stopping theirs; its binding is yours taking. So there's one craft, then the binding.
 - **Decided: the corps in stage 1 come from the cult's vacuum code** (some device or code that summons corps out of
   the net into the reaping), not from LIMBO the way you go. Someone fills you in on it before THE KILN the first
-  time: a cutscene (b0y, POPS chiming in, on the pier). (Changed, Greg 2026-12-09: the cult harvests LIMBO through a
-  hardline, explained after THE KILN; how that fits the vacuum is a hole in "HELLO WORLD, the outline".)
+  time: a cutscene (b0y, POPS chiming in, on the pier). (Changed, Greg 2026-12-09: the vacuum is on the cult's
+  hardline into LIMBO, so the corps come out of LIMBO; explained after THE KILN: "HELLO WORLD, the outline".)
 - **Decided: losing stage 1 or 2 starts that stage again, and G0D.exe forgets the words it learned in it.** The
   lost screen is CONNECTION TERMINATED with b0y's tip (above).
 - **Decided: G0D.exe in a run knows the corps you've beaten**, as it does now. Dropped: the tags it learns in stage 1

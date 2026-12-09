@@ -245,16 +245,17 @@ unlocked by REP, and some quests unlock REP.
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
     - **The cult quest's story** (QUESTS.md "HELLO WORLD, the outline", Greg's notes 2026-12-09): five cutscenes
       (the setup on the pier, the eye, the next step over the phone, the module going in, the end with POPS's DIVINE
-      fish), b0y's route briefing at LIMBO's start; the holes listed there (the module's name, a word for corrupted,
-      the route's name, the hardline vs the vacuum, when the 27th letter ends LIMBO, the eye's power, more modules
-      bound or not); the cult fight's seed's name; the cult's and the priest's names (a brainstorm, later); a chip
+      fish), b0y's route briefing at LIMBO's start, his call on the rewards screen when you reach 9 of each; letters
+      kept as comps (on the WORKBENCH's keyboard, not craftable till the quest's done or at THE KILN); G0D'S EYE
+      self-powered; later modules come out bound; the names (the module, the route); the cult fight's seed's name; the cult's and the priest's names (a brainstorm, later); a chip
       costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
     - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each
       LIMBO sector's start showing the route as simplified ASCII.
     - **LIMBO's corps look** (Greg, 2026-12-09): mixed names, logos that are animated glitchy amalgams, map icons with
       letters swapping and glitch over them; each layer a different corp's tells. First: new glitch FX in
       engine/fx.js and data/fx.js, shared with the cult fight.
-    - **THE KILN** (Greg, 2026-12-09): like the WORKBENCH but more interactive (a timing game or puzzle on the
+    - **THE KILN** (Greg, 2026-12-09): mockups first; the plain version till then is three 3x3 letters you fill
+      with your G, 0 and D. Like the WORKBENCH but more interactive (a timing game or puzzle on the
       keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
       module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
     - **The module's tuning** (Greg, 2026-12-09): a popup like the CPU's with a few settings, nothing to unlock;
