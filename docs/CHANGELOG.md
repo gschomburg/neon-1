@@ -5,6 +5,21 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.83** (2026-12-09): **HELLO WORLD batch 7b: the cult fight's stage 2, HIRAM, and its story, in the game**
+  (Greg). Stage 2 moved from the lab page with Greg's picks only (engine/cultfight.js `cfSim2`: a defend word pushes up
+  from below, an attack word spins into a ring of whole letters and zips, G0D.exe learns a word after one typing and
+  starts knowing 10%; its numbers and words in data/cultfight.js, its pink / blue fixed). Its keyboard is the game's:
+  engine/keyboard.js has loose keys now (kbDraw's `loose`, `flash` and `tint` options: grey, off kilter over a
+  dashed slot, on top, taking the taps; the board reddening and pulsing), and `kbKeys` gives where each key is, which
+  the fight turns into cells so his letters land on the real keys (`cfKbCells`). A tap puts a loose key back, a real
+  key takes two. Losing it is CONNECTION TERMINATED with b0y's tip (stage 2's own), GO AGAIN starts it over with
+  G0D.exe back to what it knew. Winning stage 1 now shows its box, then goes on to stage 2; beating HIRAM is the
+  ASHLAR panel with JACK OUT. **The story beats** (the lab's drafts, now data/cultfight.js `CULT_STORY`) are the
+  game's callouts in each speaker's colors and face (b0y blue, HIRAM purple, POPS yellow): cards hold the fight till
+  ENTER or a tap, a speaker's two lines at a time; flashes go on their own (the callout's timer); asides sit at the top
+  while the fight goes on. Stage 2's sounds from the game's voices; its hits shake the screen. Dev menu: `[cult fight]`
+  `[stage 1]` `[stage 2]`. The lab page is retired (`_trash/`; delete `lab/cultfight.html` from the live site).
+  tests/cultfight covers stage 2 (won by a bot, lost, loose keys) and the story.
 - **v16.82** (2026-12-09): **HELLO WORLD batch 7a: the cult fight, stages 0 and 1, in the game** (Greg). Moved
   from the lab page (dist/lab/cultfight.html, which stays for stage 2) nearly as it was: the rules are
   engine/cultfight.js (`cfSim0`, `cfSim1`), the screen engine/cultfight_view.js (`cfOpen`, st.mode 'cultf'), the numbers

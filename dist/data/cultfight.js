@@ -1,8 +1,9 @@
 // NeoN+1 data/cultfight.js: the cult fight's numbers and words (HELLO WORLD's fight at ASHLAR's node; docs/QUESTS.md
 // "The fight's stages"). Its rules are engine/cultfight.js, its screen engine/cultfight_view.js. The numbers are the lab
-// page's knob defaults (dist/lab/cultfight.html, where they were tuned; Greg, 2026-12-09: "defaults are fine").
+// page's knob defaults (dist/lab/cultfight.html, where they were tuned, retired with batch 7b: _trash/; Greg, 2026-12-09:
+// "defaults are fine"). A number to tune now: change it here.
 'use strict';
-NEON_FILES.push(['data/cultfight.js', 'v16.82']);
+NEON_FILES.push(['data/cultfight.js', 'v16.83']);
 
 const CULT = {
   // The fight's palette, fixed (Greg, 2026-12-09: "lock in a palette for the fight for now like basic"): its colors
@@ -49,6 +50,33 @@ const CULT = {
   s1BindLoss: true,            // a corp getting through while you bind costs a binding word
   s1G0dMs: 170,                // G0D.exe, ms a letter
   s1G0dWait: 420,              // G0D.exe, rest between tags, ms
+  // ---- stage 2, HIRAM (the lab page's picks, 2026-12-08/09: a defend word pushes up from below, an attack word
+  // spins into a ring of whole letters and zips, G0D.exe learns every word after you type it once) ----
+  s2Hp: 160,                   // his health (a letter of yours: 1)
+  s2IntStart: 3600,            // he attacks every, ms, at the start...
+  s2IntEnd: 1400,              // ...going to this as his health drops
+  s2LenStart: 4, s2LenEnd: 8,  // his longest word, at the start and near the end
+  s2FormMs: 260,               // his word forms, ms a letter
+  s2Drop: 12,                  // his letters fall, rows/s
+  s2Split: 25,                 // a word of 5 or more splits over 2 columns, %
+  s2Eye: true,                 // the forehead letter: his eyes close, a letter forms in his third eye, it drops
+  s2Radius: 1.6,               // its blast radius, rows (the same on the wall and the keys)
+  s2Sermon: true,              // a line rains down as his head sweeps...
+  s2SermonAt: 75,              // ...once his health is under this, %
+  s2SermonStep: 130,           // ms a step
+  s2MaxH: 7,                   // the wall's max height, rows (a cell pushed past it pops off)
+  s2Junk: 3,                   // the shredder's junk at the start, rows at least (up to 2 more in places)
+  s2LoseAt: 12,                // you lose at this many keys loose (hidden: the keys go red, and pulse past half)
+  s2Knows: 10,                 // G0D.exe knows this % of the words at the start
+  s2LearnAfter: 1,             // G0D.exe learns a word after you type it this many times
+  s2G0dMs: 110,                // G0D.exe, ms a letter (it needs the keys too: a loose one stops it)
+  s2SpinMs: 900,               // an attack's ring spins in place, ms (its charge)...
+  s2Zip: 18, s2Accel: 210,     // ...then it leaves at this, cells/s, speeding up this much a second till it hits
+  s2ShotSpeed: 48,             // the letters left after it hits one of his attacks fly at this, cells/s
+  // your words' colors (Greg, 2026-12-08: pink / blue): fixed, never red (G0D.exe's) or gold (his letters). The attack's
+  // is also your shots', the defend's the bricks'.
+  s2Atk: '#ff5cd6', s2Def: '#4da6ff',
+  story: true,                 // the story beats (b0y's cards, HIRAM's lines: CULT_STORY). Off: the checks' bots
 };
 
 // ---------- stage 0's words ----------
@@ -108,4 +136,87 @@ const CULT_TIPS = {
     "corrupted tags are yours. the chip can't read them, so don't leave them for it.",
     'the swarm knocks your trapped ones loose. right after a burst, trap fast.',
     'a red tag is the chip\'s. ENTER moves your > off it to the next white one.'],
+  2: ['blue builds your wall. a thin wall is how he gets to your keys.',
+    'tap a loose key to put it back. on a keyboard, press it twice.',
+    "pink goes at him, or at what he's throwing. you don't pick which.",
+    'he gets meaner as he gets hurt. build the wall up early.',
+    'G0D.exe learns every word you type. the more you type, the more it types for you.'],
+};
+
+// ---------- stage 2, HIRAM ----------
+// Your words: an attack (pink) and a defend (blue), never starting alike
+const CULT_S2_ATK = ['ESCALATE', 'DISRUPT', 'LEVERAGE', 'PIVOT', 'PURGE', 'AUDIT', 'OVERRIDE', 'DOWNSIZE', 'LAYOFF', 'ACQUIRE', 'BLITZ', 'STRIKE', 'TAKEOVER', 'OUTSOURCE', 'SUNSET', 'CRUSH', 'MONETIZE'];
+const CULT_S2_DEF = ['HEDGE', 'FIREWALL', 'BUFFER', 'ESCROW', 'COMPLY', 'INSURE', 'BACKUP', 'SHELTER', 'POLICY', 'CLAUSE', 'LEGAL', 'WAIVER', 'BOND', 'RESERVE', 'TRUST', 'VAULT', 'PATCH', 'GUARD'];
+// his words, by length (his sermon's lines are the bust's: CULT_SAY.idle)
+const CULT_S2_HIS = { 3: ['BOW', 'KPI', 'ROI', 'PAY'], 4: ['OBEY', 'KNEE', 'TOIL', 'GIVE', 'PRAY'], 5: ['KNEEL', 'TITHE', 'ATONE', 'YIELD'], 6: ['REPENT', 'SUBMIT', 'GROVEL', 'TITHES'],
+  7: ['CONFORM', 'TRIBUTE', 'DEVOTED', 'PENANCE'], 8: ['OFFERING', 'OBEDIENT', 'ANOINTED'], 9: ['SACRIFICE', 'SURRENDER'] };
+// his face: THE THIRD EYE, a stand-in (Greg may change it); 16 wide, 6 rows. shut: his eyes closed (the forehead
+// letter); open: his mouth open (the sermon); hurt: cracked.
+const cultFace = (shut, open, hurt) => [
+  '╭──────────────╮',
+  '│              │',
+  shut ? '│   ‿‿    ‿‿   │' : '│   ◉      ◉   │',
+  '│              │',
+  open ? '│    ◢▄▄▄▄◣    │' : '│    ◢████◣    │',
+  hurt ? '╰─────╳──╳─────╯' : '╰──────────────╯'];
+
+// ---------- the story beats (Greg, 2026-12-09; docs/QUESTS.md "The story beats") ----------
+// Who talks: b0y explains, on the call (he's out fishing with POPS); HIRAM talks in caps, corpo scripture; POPS chimes
+// in once. Each is a game callout (engine/callouts.js) in their colors, with a face (5 x 3, a callout's size).
+const CULT_WHO = {
+  B0Y: { name: 'b0y', face: 'b0y', col: { tag: '#4aa8ff', ink: '#06162e', hint: '#1d4f8a', shadow: 'rgba(0,0,0,0.55)' } },   // (engine/heaven.js BOY_HINT_COL)
+  POPS: { name: 'POPS', face: 'pops' },   // (the callouts' own yellow)
+  PRIEST: { name: 'HIRAM', face: [' /^\\ ', '(◉▲◉)', '/|✝|\\'], col: { tag: '#a27ef5', ink: '#140a26', hint: '#4a3478', shadow: 'rgba(0,0,0,0.55)' } },   // (quest purple, the fight's rep)
+};
+// A beat: { kind, lines: [[who, text]...] }, told once a fight (a GO AGAIN doesn't tell it again).
+//   card:  the fight waits for a tap or ENTER (TAP >), a speaker's lines at a time
+//   flash: the fight waits ms, then goes on (ENTER skips)
+//   aside: a line over the top of the screen while the fight goes on
+// What each one waits for: engine/cultfight_view.js cfWatch.
+const CULT_STORY = {
+  s0_call: { kind: 'card', lines: [
+    ['B0Y', "it's me. can't come in with you: pops dragged me out to the pier. i'm on the line."],
+    ['B0Y', "that's the chip, out of the kiln. it's not G0D.exe yet. it's just the chip. it won't take."],
+    ['B0Y', "because somebody's already binding one. the cult's building their own G0D right now, and the net won't hold two."],
+    ['B0Y', "they're through that door. stop theirs and yours takes."]] },
+  s0_open: { kind: 'card', lines: [
+    ['B0Y', "the door's locked with a password. nobody gave us it. the blanks down the middle, that's it."],
+    ['B0Y', 'words come across it. type a word and the letter it crosses locks in.'],
+    ['B0Y', 'fumble a key and your last letter falls out. too slow and the word walks off. no harm in that.'],
+    ['B0Y', "three passwords. then you're in."],
+    ['B0Y', "and keep your letters in your pocket. you're not crafting in there, you're typing. every key's free."]] },
+  s0_cursor: { kind: 'aside', lines: [['B0Y', 'two words up. the > is where your keys go. ENTER moves it.']] },
+  s0_g0d: { kind: 'aside', lines: [['B0Y', "the red one? the chip's learning. it picked that word up off you. let it type."]] },
+  s0_done: { kind: 'flash', ms: 3200, lines: [['PRIEST', 'THE PASSWORD. HOW... ENTERPRISING.'], ['PRIEST', 'COME IN, THEN. WE HAVE BEEN EXPECTING A VOLUNTEER.']] },
+  s1_open: { kind: 'card', lines: [
+    ['B0Y', "see the doors at the bottom? vacuum code. it's sucking corps straight out of the net and up those stairs."],
+    ['B0Y', "those stairs are the route. same one you walked in limbo. you went through the corps on it. they're dragging the corps through it."],
+    ['B0Y', "up top's a shredder. every corp that goes in, they carve a piece of G0D out of what's left. top right. that's theirs."],
+    ['B0Y', "each corp's got a tag on it. type the tag and the corp's trapped: it goes in and blows a piece back out."],
+    ['B0Y', 'empty their G0D and yours can take.']] },
+  s1_hello: { kind: 'flash', ms: 2400, lines: [['PRIEST', 'WELCOME TO THE REAPING. PLEASE HOLD. YOUR SOUL IS IMPORTANT TO US.']] },
+  s1_swarm: { kind: 'aside', lines: [['B0Y', 'the box in the middle. when it boils, a swarm comes out. it knocks your trapped ones loose.']] },
+  s1_corrupt: { kind: 'aside', lines: [['B0Y', "a corrupted tag. the chip can't read those. that one's on you."]] },
+  s1_bind: { kind: 'card', lines: [
+    ['PRIEST', 'NO. NO NO NO. ESCALATE. ESCALATE!'],
+    ['B0Y', 'theirs is empty. now. type the words and bind yours. it takes the tags while you do.']] },
+  s1_won: { kind: 'card', lines: [
+    ['PRIEST', 'YOU BROKE MY SHREDDER.'],
+    ['PRIEST', 'NO MATTER. I NEVER NEEDED THE SHREDDER. I NEVER NEEDED G0D. G0D WAS A STRETCH GOAL.'],
+    ['PRIEST', 'BUT YOU, CHILD. YOU WILL NOT BE LEAVING THIS ROOM.']] },
+  s1_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'IT IS FINISHED. HE IS OURS.'], ['PRIEST', 'YOUR ROLE HAS BEEN ELIMINATED.']] },
+  s2_open: { kind: 'card', lines: [
+    ['B0Y', "he's coming at you himself. what's left of his shredder is all that's between you."],
+    ['B0Y', 'two words over your keys. pink hits him. blue builds the wall up from the bottom.'],
+    ['B0Y', 'what gets through knocks keys loose. tap one to put it back.'],
+    ['B0Y', "and it's G0D.exe now. yours. every word you type, it learns."]] },
+  s2_eye: { kind: 'aside', lines: [['PRIEST', 'BEHOLD THE THIRD EYE. IT SEES ALL DELIVERABLES.']] },
+  s2_hurt1: { kind: 'aside', lines: [['PRIEST', "LET'S TAKE THIS OFFLINE."]] },
+  s2_hurt2: { kind: 'aside', lines: [['PRIEST', 'I HAVE BURIED BETTER THAN YOU IN COMMITTEE.']] },
+  s2_keys: { kind: 'aside', lines: [['B0Y', "your board's coming apart. put the keys back."]] },
+  s2_won: { kind: 'card', lines: [
+    ['PRIEST', 'THIS... WAS NOT... IN THE ROADMAP...'],
+    ['B0Y', "that's it. it's bound. it's yours."],
+    ['POPS', 'tell the kid to come eat. the fish are biting.']] },
+  s2_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'YOUR POSITION HAS BEEN ELIMINATED.'], ['PRIEST', 'SECURITY WILL SEE YOU OUT.']] },
 };

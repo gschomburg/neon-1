@@ -9,7 +9,7 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.82']);
+NEON_FILES.push(['engine/wall.js', 'v16.83']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)
@@ -225,5 +225,5 @@ function openAshlar(node) {
     setMsg('> the door wants the NPU. back to THE KILN.', C.danger);
     return openKiln(run.map[WALL.kiln]);
   }
-  cfOpen(0, { node });   // stage 0, THE PASSWORD, then stage 1; winning stage 1 ends on JACK OUT till stage 2 (batch 7b)
+  cfOpen(0, { node });   // stage 0, THE PASSWORD, then stage 1, THE REAPING, then stage 2, HIRAM; beating him ends on JACK OUT
 }

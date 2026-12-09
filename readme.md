@@ -155,7 +155,7 @@ neon-1/
 │   │   ├── loadout.js      THE LOADOUT: the start of a run (a kit, or CUSTOM)
 │   │   ├── sound.js        its sounds, on the game's voices (what changed in the run)
 │   │   └── data/           its tools, passives and kits, trees, feats (SNK.ITEMS, SNK.CHIPS, SNK.TREES, SNK.FEATS)
-│   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html, cultfight.html (the cult fight's stages 0 and 1) (docs/LAB.md)
+│   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html (docs/LAB.md)
 ├── tools/                  dev scripts and editors (not deployed)
 │   ├── bump.js             change the build number everywhere
 │   ├── test.js             every automatic check in one go (exit 1 on a failure)

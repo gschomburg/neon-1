@@ -14,6 +14,18 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 7b: stage 2, HIRAM, and the story in the game)
+- [ ] **Play stage 2 in the game** (dev menu `[stage 2]`, or through stages 0 and 1). Claude saw it in Chrome, desktop
+  size: the wall, the two words, G0D.exe learning and typing, the rings flying, loose keys. Not seen: a phone.
+- [ ] **The story popups:** b0y's cards and HIRAM's lines are the game's callouts (like POPS's in the trainings), in
+  b0y's blue, HIRAM's quest purple and POPS's yellow. A card shows two of a speaker's lines at a time. The asides
+  (lines while the fight goes on) sit at the top, over HIRAM's head in stage 2. HIRAM's callout face is a stand-in
+  (` /^\ ` / `(◉▲◉)` / `/|✝|\`).
+- [ ] **Stage 2's sounds** are Claude's picks (a brick, the ring's charge and zip, a hit, his letter shot down, a wall
+  cell, the round, a key knocked loose, a key put back, his eye, his word forming, the sermon).
+- [ ] **The lab page is gone** (`_trash/cultfight.20261209.html`): its knobs are `CULT` in data/cultfight.js now.
+  Delete `lab/cultfight.html` from the live site on the next upload.
+
 ## New (2026-12-09, HELLO WORLD batch 7a: the cult fight's stages 0 and 1 in the game)
 - [ ] **Play it in the game** (dev menu `[cult fight]`, `[cult fight: stage 1]`; or `[th3 w4ll]` through THE KILN to
   ASHLAR's node). Claude saw both stages draw and typed in stage 0 in Chrome, desktop size. Not seen: a phone, and the
@@ -22,8 +34,7 @@ runs (batch 4).
   from the lab page's.
 - [ ] **The sounds** are Claude's picks from the game's voices (a key, a wrong key, a lock, a miss, a password, G0D.exe
   typing, a trap, the shredder, a piece filled or blown, the swarm, the binding). Say which ones are wrong.
-- [ ] **The stand-ins:** stage 0's done box (ENTER goes on), and winning stage 1 is a plain ASHLAR panel with JACK OUT
-  till stage 2.
+- [ ] **The stand-ins:** the done boxes between stages (ENTER goes on), till the real intros and outros.
 
 ## New (2026-12-09, HELLO WORLD batch 6: TH3 W4LL and THE KILN, plain)
 - [ ] **TH3 W4LL's map and THE KILN** (dev menu `[th3 w4ll]`; `[+3 G0D]` three times for 27 letters; `[no NPU]` to

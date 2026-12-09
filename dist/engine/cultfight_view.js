@@ -1,14 +1,15 @@
-// NeoN+1 engine/cultfight_view.js: the cult fight's screen (HELLO WORLD batch 7a): ASHLAR's node opens it (engine/
-// wall.js openAshlar), the dev menu too. Stage 0, THE PASSWORD, hands over to stage 1, THE REAPING; losing stage 1 is
-// CONNECTION TERMINATED (the G0D fight's, engine/g0dfight.js g0dfFlatline) with b0y's tip, and the stage starts over
-// (G0D.exe forgets what it learned in it); winning it shows what you did and JACK OUT (stage 2 comes in batch 7b).
+// NeoN+1 engine/cultfight_view.js: the cult fight's screen (HELLO WORLD batches 7a and 7b): ASHLAR's node opens it
+// (engine/wall.js openAshlar), the dev menu too. Stage 0, THE PASSWORD, hands over to stage 1, THE REAPING, then to
+// stage 2, HIRAM; losing stage 1 or 2 is CONNECTION TERMINATED (the G0D fight's, engine/g0dfight.js g0dfFlatline) with
+// b0y's tip, and the stage starts over (G0D.exe forgets what it learned in it); beating HIRAM shows what you did and
+// JACK OUT. The story beats (b0y's cards, HIRAM's lines) are the game's callouts (engine/callouts.js).
 // Like SNEAKERNET it paints its own screen in the game's frame (engine/render.js cfPaint, where a screen draws), so the
 // game's menu and overlays land on top. It paints in its own palette (CULT.pal), not the player's. Its keys and taps
 // are a layer in the game's input router ('cultfight'). Its rules: engine/cultfight.js; numbers and words:
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.82']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.83']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, like BASIC) ----------
 let CF_PALC = null;
@@ -23,11 +24,14 @@ const cfRgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(
 const cfHash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
 
 // ---------- open, a stage, close ----------
-// st.cf: { S (the stage's sim), node (ASHLAR's, in a run), dev, seed, tries, known1 (what G0D.exe knew going into
-// stage 1: a loss puts it back), box (the done box over stage 0) }
+// st.cf: { S (the stage's sim), node (ASHLAR's, in a run), dev, seed, tries, known1 / known2 (what G0D.exe knew going
+// into stage 1 / 2: a loss puts it back), box (the done box between stages), the story: beats (cards and flashes
+// waiting, the first one up), told (the beats told this fight), co / aside (their callouts: engine/callouts.js) }
 function cfOpen(stage = 0, opts = {}) {
   const run = st.run;
-  st.cf = { node: opts.node || null, dev: !!opts.dev, seed: run ? hashStr(run.seed + ':ashlar') : (Math.random() * 4294967296) >>> 0, tries: 0, known1: null, S: null, box: null };
+  st.cf = { node: opts.node || null, dev: !!opts.dev, seed: run ? hashStr(run.seed + ':ashlar') : (Math.random() * 4294967296) >>> 0, tries: 0, known1: null, known2: null, S: null, box: null,
+    beats: [], told: new Set(), co: { pop: null, leaving: null, nudge: 0 }, aside: { pop: null, leaving: null } };
+  if (stage === 0) cfTell('s0_call');
   cfStage(stage);
   showBoard('cultf');
   st.wipe = null;   // (each stage's intro brings it on)
@@ -38,8 +42,21 @@ function cfStage(ix, known = null) {
   c.tries++; c.box = null;
   const seed = (c.seed + c.tries * 0x9e3779b9) >>> 0;
   if (ix === 1 && !c.known1) c.known1 = [...new Set([...cfKnownTags(), ...(known || [])])];   // (G0D.exe knows the corps you've beaten, and what it learned in stage 0)
-  c.S = ix === 1 ? cfSim1(seed, c.known1) : cfSim0(seed);
+  if (ix === 2 && !c.known2) {   // (stage 2's words are its own: it knows a few going in, CULT.s2Knows %)
+    const R = mulberry32(c.seed ^ 0x85ebca6b);
+    c.known2 = [...CULT_S2_ATK, ...CULT_S2_DEF].filter(() => R() * 100 < CULT.s2Knows);
+  }
+  c.S = ix === 2 ? cfSim2(seed, c.known2, cfKbCells) : ix === 1 ? cfSim1(seed, c.known1) : cfSim0(seed);
   c.S.on = cfOn;
+  cfTell('s' + ix + '_open');
+  if (ix === 1) cfTell('s1_hello');
+}
+// The game keyboard's keys in the fight's cells and rows (stage 2's letters land on them: engine/cultfight.js cfSim2).
+const CF_KB = { top: 0, numbers: false, del: true, enter: { label: 'ENTER' } };   // (the keyboard cfPaint draws)
+function cfKbCells() {
+  const G = kbGeom(false, false);
+  const keys = kbKeys(Object.assign({}, CF_KB, { top: G.top })).map(k => ({ label: k.label, x: (k.x - L.ox) / L.cw, y: (k.y - L.oy) / L.chh, w: k.w / L.cw, h: k.h / L.chh }));
+  return { keys, top: (G.top - L.oy) / L.chh, bot: (H - L.oy) / L.chh };
 }
 function cfStop() { st.cf = null; }
 // leave without finishing (the dev's: Esc with no run under it)
@@ -68,8 +85,24 @@ function cfOn(kind, a) {
     case 'bindword': Sound.chipIn(); break;
     case 'slip': Sound.chipDead(); break;
     case 'lost': Sound.powerDown(); break;
-    case 'won': if (S && S.stage === 0) cfDone0(); else Sound.bossWin(); break;
-    case 'end': if (a === 'lost') cfLost(); else cfWon(); break;
+    case 'won': if (S && S.stage === 0) cfTell('s0_done', cfDone0); else Sound.bossWin(); break;
+    case 'end': cfTell('s' + S.stage + '_' + a, a === 'lost' ? cfLost : cfWon); break;
+    // stage 2
+    case 'shake': if (!reduced()) shake(a[0] * L.cw * 16 / L.fs, a[1] / 1000); break;   // (cells, ms: as SNEAKERNET's, engine/snk_host.js)
+    case 'brick': Sound.thunk(); break;
+    case 'fire': Sound.charge(0.5); break;
+    case 'zip': Sound.whoosh(); break;
+    case 'hit': Sound.burst(); break;
+    case 'cancel': Sound.crunch(); break;
+    case 'cell': Sound.plop(); break;
+    case 'round': Sound.shatter(); break;
+    case 'knock': Sound.hkFall(); break;
+    case 'keyback': Sound.slotIn(); break;
+    case 'nudge': Sound.slotOut(); break;
+    case 'eye': Sound.charge(0.8); break;
+    case 'drop': Sound.form(); break;
+    case 'form': Sound.typeTick(); break;
+    case 'preach': Sound.blip(); break;
   }
 }
 // Stage 0 done: what you did, then on to stage 1 (stage 0 is training: no losing it).
@@ -78,29 +111,37 @@ function cfDone0() {
   c.box = { lines: ['THE LOCK OPENS', 'stage 0 done', '', 'words you typed: ' + s.typed, 'G0D.exe typed: ' + s.g0d, 'words missed: ' + s.missed,
     'wrong keys: ' + s.wrong, 'time: ' + cfMmss(c.S.elapsed)], btn: 'O N   T O   S T A G E   1', go: () => { Sound.ui(); cfStage(1, [...c.S.known]); } };
 }
-// Stage 1 lost: they built G0D. CONNECTION TERMINATED, b0y's tip, and the stage again (the G0D fight's way of losing:
-// Greg, 2026-12-09). G0D.exe forgets what it learned in it: the stage starts from what it knew going in (c.known1).
+// Stage 1 or 2 lost: CONNECTION TERMINATED, b0y's tip, and the stage again (the G0D fight's way of losing: Greg,
+// 2026-12-09). G0D.exe forgets what it learned in it: the stage starts from what it knew going in (c.known1 / known2).
 function cfLost() {
-  const c = st.cf, tips = CULT_TIPS[c.S.stage] || [];
+  const c = st.cf; if (!c) return;
+  const ix = c.S.stage, tips = CULT_TIPS[ix] || [];
   const tip = tips.length ? lootWrap('b0y: ' + pickR(tips, Math.random), 34) : [];
-  g0dfFlatline(c, 'THEY BUILT G0D', tip, 'stage 1 starts over.', () => { if (st.cf) cfStage(1); }, () => cfCells());
+  g0dfFlatline(c, ix === 2 ? 'YOUR KEYS FELL APART' : 'THEY BUILT G0D', tip, 'stage ' + ix + ' starts over.', () => { if (st.cf) cfStage(ix); }, () => cfCells());
 }
-// Stage 1 won: G0D.exe is bound to you. Till stage 2 (batch 7b), a panel with what you did and JACK OUT.
+// Stage 1 won: G0D.exe is bound to you, what you did, then HIRAM himself (stage 2). Stage 2 won: the end (cfEnd).
 function cfWon() {
+  const c = st.cf; if (!c) return;
+  const s = c.S.stats;
+  if (c.S.stage === 2) { cfEnd(); return; }
+  c.box = { lines: ['G0D.exe IS BOUND TO YOU', 'stage 1 done', '', 'tags you trapped: ' + s.typed, 'G0D.exe trapped: ' + s.g0d, 'pieces blown out: ' + s.blown,
+    'pieces they added: ' + s.filled, 'wrong keys: ' + s.wrong, 'time: ' + cfMmss(c.S.elapsed)], btn: 'O N   T O   S T A G E   2', go: () => { Sound.ui(); cfStage(2); } };
+}
+// HIRAM beaten: what you did, and JACK OUT. (What a win gives, the NPU, the feat: batches 8 and 9.)
+function cfEnd() {
   const c = st.cf, s = c.S.stats, dev = c.dev, t = cfMmss(c.S.elapsed);
   cfStop();
   openPanel('ASHLAR', (T, B) => {
-    T('G0D.exe IS BOUND TO YOU', C.rep);
-    T('stage 1 done', C.text);
+    T('HIRAM FALLS SILENT', C.rep);
+    T('G0D.exe is yours', C.text);
     T('');
-    T('tags you trapped: ' + s.typed, C.mid);
-    T('G0D.exe trapped: ' + s.g0d, C.mid);
-    T('pieces blown out: ' + s.blown, C.mid);
-    T('pieces they added: ' + s.filled, C.mid);
+    T('attacks you typed: ' + s.atk, C.mid);
+    T('walls you raised: ' + s.def, C.mid);
+    T('G0D.exe typed: ' + s.g0d, C.mid);
+    T('his letters you shot down: ' + s.cancel, C.mid);
+    T('keys knocked loose: ' + s.knocked, C.mid);
     T('wrong keys: ' + s.wrong, C.mid);
     T('time: ' + t, C.mid);
-    T('');
-    T('(HIRAM himself, stage 2, goes in here: batch 7b)', C.dim);
     T('');
     if (dev && !st.run) B('[ BACK ]', 'ashout', () => showTitle());
     else if (dev) B('[ BACK ]', 'ashout', () => toMap());
@@ -108,22 +149,110 @@ function cfWon() {
   });
 }
 
+// ---------- the story beats (data/cultfight.js CULT_STORY) ----------
+// The game's callouts (engine/callouts.js: POPS's training tags, b0y's hint) in each speaker's colors and face. A card
+// or a flash holds the fight (cfTick) and comes a speaker's lines at a time, two lines at most a callout; an aside sits
+// at the top while the fight goes on. Each is told once a fight. then: what happens after it (a stage's end).
+function cfTell(id, then = null) {
+  const c = st.cf, b = CULT_STORY[id];
+  if (!c || !CULT.story || !b || c.told.has(id)) { if (c && then) then(); return; }
+  c.told.add(id);
+  if (b.kind === 'aside') { cfAside(b.lines); if (then) then(); return; }
+  const pops = [];
+  for (const [who, text] of b.lines) {
+    const p = pops[pops.length - 1];
+    if (p && p.who === who && p.lines.length < 2) p.lines.push(text); else pops.push({ who, lines: [text] });
+  }
+  pops.forEach((p, i) => c.beats.push({ kind: b.kind, ms: (b.ms || 0) * p.lines.length / b.lines.length, who: p.who, text: p.lines.join('\n\n'), then: i === pops.length - 1 ? then : null }));
+}
+const cfHolding = () => !!(st.cf && st.cf.beats.length);
+// a speaker's callout: their name, face and colors (CULT_WHO)
+function cfPop(who, text, more) {
+  const w = CULT_WHO[who] || {};
+  return Object.assign({ name: w.name || who, face: w.face, col: w.col, text, t0: performance.now() }, more);
+}
+function cfAside(lines) {
+  const A = st.cf.aside;
+  if (A.pop) tutClose(A);
+  A.pop = cfPop(lines[0][0], lines.map(l => l[1]).join('\n'), { passive: true, ok: false, life: 4200, aside: true });
+  Sound.talk();
+}
+// the next beat up, its time running (a flash goes on its own), the aside's time running (none over a stage's end)
+function cfStoryTick(dt) {
+  const c = st.cf, b = c.beats[0], now = performance.now();
+  if (b && !b.pop) { b.pop = c.co.pop = cfPop(b.who, b.text, { ok: b.kind === 'card', timer: b.kind === 'flash' ? b.ms : 0 }); b.t = 0; Sound.talk(); }
+  if (b && b.kind === 'flash' && (b.t += dt * 1000) >= b.ms + (b.pop.lay ? tutTimes(b.pop).done : 0)) cfBeatNext();
+  const A = c.aside;
+  if (A.pop && ((A.pop.life -= dt * 1000) <= 0 || c.S.finished || c.box)) tutClose(A);
+  if (A.leaving && now - A.leaving.t0 > tutExitMs(A.leaving.pop)) A.leaving = null;
+  if (c.co.leaving && now - c.co.leaving.t0 > tutExitMs(c.co.leaving.pop)) c.co.leaving = null;
+}
+function cfBeatNext() {
+  const c = st.cf, b = c.beats.shift();
+  if (c.co.pop) tutClose(c.co);
+  if (b && b.then) b.then();
+}
+// ENTER or a tap while a beat is up: a card's whole text first (it's still coming in), then on. A flash: skip it.
+function cfBeatTap() {
+  const c = st.cf, b = c.beats[0], p = b && b.pop;
+  if (!p || !p.lay) return;
+  const now = performance.now();
+  if (tutSkip(p, now)) return;
+  if (b.kind === 'card' && now - Math.max(p.t0 + tutTimes(p).done, p.shownAt || 0) < CALLOUT.okDelay) return;
+  Sound.tick();
+  cfBeatNext();
+}
+// drawn over everything (cfPaint): laid out each frame; an aside sits under the header and stage 2's bar
+function cfDrawStory(now) {
+  const c = st.cf;
+  for (const H of [c.aside, c.co]) {
+    if (H.leaving) drawTutPop(H, H.leaving.pop, now, now - H.leaving.t0);
+    const p = H.pop;
+    if (!p) continue;
+    p.lay = tutLayout(p, null);
+    if (p.aside) p.lay.y = L.oy + 2.6 * L.chh;   // (under his bar, its face clear of the header)
+    drawTutPop(H, p, now, -1);
+  }
+}
+
 // ---------- the clock (engine/render.js frameBody) ----------
-// The fight waits under the game's menu, an overlay, CONNECTION TERMINATED and another tab having the game.
+// The fight waits under the game's menu, an overlay, CONNECTION TERMINATED and another tab having the game, and while
+// a story card or flash is up.
 function cfTick(now, dt) {
   if (!cfUp() || st.pause || st.dev || st.flatline || TABS.away || overlayTop()) return;
   const c = st.cf;
-  if (c.box) return;
+  cfStoryTick(dt);
+  if (c.box || cfHolding()) return;
   c.S.update(Math.min(100, dt * 1000));
+  if (st.cf === c) cfWatch(c.S);
+}
+// What the beats wait for, read off the stage's sim (the sims don't know about the story). A stage's end tells its own
+// (cfOn 'won' and 'end').
+function cfWatch(S) {
+  if (S.stage === 0) {
+    if (S.phase === 'play' && S.whites().length >= 2) cfTell('s0_cursor');
+    if (S.words.some(w => w.g0d && w.state === 'wait')) cfTell('s0_g0d');
+  } else if (S.stage === 1) {
+    if (S.swarm) cfTell('s1_swarm');
+    if (S.phase === 'play' && S.cult.some(c => c.corrupt)) cfTell('s1_corrupt');
+    if (S.phase === 'bind') cfTell('s1_bind');
+  } else if (S.stage === 2 && S.phase === 'play') {
+    if (S.his.some(a => a.type === 'eye')) cfTell('s2_eye');
+    if (S.hp <= S.hpMax * 0.66) cfTell('s2_hurt1');
+    if (S.hp <= S.hpMax * 0.33) cfTell('s2_hurt2');
+    if (S.looseN() >= 6) cfTell('s2_keys');
+  }
 }
 
 // ---------- input: the drawn keys, and a real keyboard ----------
-function cfPress(label) {
+// real: a real keyboard's key, not a drawn one (stage 2: a loose key takes 2 real presses, 1 tap)
+function cfPress(label, real = false) {
   const c = st.cf; if (!c) return;
+  if (cfHolding()) { if (label === 'ENTER') cfBeatTap(); return; }   // a story beat: ENTER goes on, the rest waits
   if (c.box) { if (label === 'ENTER') c.box.go(); return; }
   if (label === 'ENTER') c.S.step(1);
   else if (label === 'DEL') c.S.step(-1);
-  else c.S.type(label);
+  else c.S.type(label, real);
 }
 // its NeoN+1 (top left) and Esc: the game's menu in a run; the dev's fight with no run: leave
 function cfMenu() { if (st.run) togglePause(); else cfLeave(); }
@@ -131,6 +260,7 @@ inputLayer({ name: 'cultfight', z: 40, on: () => cfUp() && !st.dev && !menuCover
   down: e => {
     const [px, py] = ptXY(e);
     if (py < L.oy + 2 * L.chh && px < L.ox + 8 * L.cw) { cfMenu(); return; }   // NeoN+1 (and a thumb's room around it)
+    if (cfHolding()) { cfBeatTap(); return; }   // a tap anywhere goes on
     const h = hitAt(px, py);
     if (!h) return;
     if (h.kind === 'benchkey') cfPress(h.key);
@@ -141,9 +271,9 @@ inputLayer({ name: 'cultfight', z: 40, on: () => cfUp() && !st.dev && !menuCover
     if (e.ctrlKey || e.metaKey || e.altKey || k === '`') return 'pass';   // (THE SHELL's key)
     if (k === 'escape') { cfMenu(); return; }
     if (k === 'tab') { cfPress(e.shiftKey ? 'DEL' : 'ENTER'); e.preventDefault(); return; }
-    if (k === 'enter') { cfPress('ENTER'); e.preventDefault(); return; }
+    if (k === 'enter' || (k === ' ' && cfHolding())) { cfPress('ENTER'); e.preventDefault(); return; }
     if (k === 'backspace') { cfPress('DEL'); e.preventDefault(); return; }
-    if (/^[a-z]$/.test(k)) { cfPress(k.toUpperCase()); e.preventDefault(); }
+    if (/^[a-z]$/.test(k)) { cfPress(k.toUpperCase(), true); e.preventDefault(); }
   } });
 
 // ---------- the frame: the game's cells, drawn the lab's way ----------
@@ -266,18 +396,32 @@ function cfPaint(now) {
   g.save();
   g.fillStyle = P.bg; g.fillRect(-W, -H, 3 * W, 3 * H);   // (its own background, the whole canvas)
   g.translate(L.ox, L.oy);
-  if (S.stage === 1) cfDraw1(S, G, O); else cfDraw0(S, G, O);
+  cfExtra = [];
+  if (S.stage === 2) cfDraw2(S, G, O); else if (S.stage === 1) cfDraw1(S, G, O); else cfDraw0(S, G, O);
   const box = c.box ? { lines: c.box.lines, btn: c.box.btn } : S.box ? { lines: S.box.lines } : null;
   if (box) { cfBox(O, box.lines, box.btn, live); cfDrawGrid(O); }
   g.restore();
   cfLastGrid = [G, O];
-  // the keyboard: the game's (engine/keyboard.js), 3 rows, no counts, its keys flashing as you and G0D.exe type
-  const K = kbGeom(false, false), hint = !box ? S.hint() : null;
-  kbDraw({ top: K.top, live: live && !box, numbers: false, counts: false, pal: P, hint,
+  // the keyboard: the game's (engine/keyboard.js), 3 rows, no counts, its keys flashing as you and G0D.exe type. Stage
+  // 2's keys get knocked loose (grey, off kilter, over their slots), the board goes redder the closer you are to losing,
+  // flashes on a hit, and past half every key pulses red (Greg, 2026-12-08).
+  const K = kbGeom(false, false), hint = !box && !cfHolding() ? S.hint() : null;
+  const o = Object.assign({}, CF_KB, { top: K.top, live: live && !box && !cfHolding(), counts: false, pal: P, hint,
     look: ch => { const f = S.keys[ch]; return f ? (f.who === 'you' ? { fg: P.bg, bg: P.accent } : { fg: P.bg, bg: P.danger }) : null; },
     del: () => cfPress('DEL'), enter: { label: 'ENTER', onTap: () => cfPress('ENTER') } });
+  if (S.stage === 2) {
+    const fr = Math.min(1, S.looseN() / Math.max(1, CULT.s2LoseAt)), pulse = fr > 0.5 && S.phase === 'play' ? 0.5 + 0.5 * Math.sin(S.t / (180 - 100 * fr)) : 0;
+    o.loose = ch => { const s = S.kst[ch]; return s && s.loose ? { dx: s.dx, dy: s.dy, rot: s.rot, ring: s.presses > 0, flash: s.flash } : null; };
+    o.flash = ch => !!(S.kst[ch] && S.kst[ch].flash);
+    o.tint = { a: fr * 0.3 + (S.kbFlash ? 0.25 : 0) + pulse * 0.15, pulse: pulse * fr };
+  }
+  kbDraw(o);
+  if (S.stage === 2) { g.save(); g.translate(L.ox, L.oy); cfDraw2Over(S); g.restore(); }
+  cfDrawStory(now);
 }
-// the screen's characters as the game's cells (pixels), for the fall-out when you lose (engine/effects.js fallOut)
+// the screen's characters as the game's cells (pixels), for the fall-out when you lose (engine/effects.js fallOut):
+// the grids, and what a stage drew off them that should fall too (cfExtra: stage 2's wall and his face)
+let cfExtra = [];
 function cfCells() {
   const out = [], P = cfPal();
   if (!cfLastGrid) return out;
@@ -285,6 +429,7 @@ function cfCells() {
     const ch = G.ch[y][x]; if (ch === ' ') continue;
     out.push({ ch, x: L.ox + cfPx(x), y: L.oy + cfPy(y), col: P[(CF_KIND[G.k[y][x]] || CF_KIND.t)[0]] });
   }
+  for (const e of cfExtra) out.push({ ch: e.ch, x: L.ox + cfPx(e.x), y: L.oy + cfPy(e.y), col: e.col });
   return out;
 }
 
@@ -501,4 +646,116 @@ function cfDraw1(S, G, O) {
     }
   }
   cfDrawGrid(O);
+}
+
+// ---------- stage 2: HIRAM up top, the wall, your two words ----------
+// your words' colors (data/cultfight.js s2Atk / s2Def): the attack's is also the shots', the defend's the bricks'
+const cfS2Col = kind => kind === 'atk' ? CULT.s2Atk : CULT.s2Def;
+// a letter you typed, flying: a chip's look (its word's colors, no outline; Greg, 2026-12-09), one cell, turned by rot
+function cfS2Piece(x, y, ch, rot, a = 1) {
+  const P = cfPal(), w = L.cw, h = L.chh;
+  g.save(); g.globalAlpha = a; g.translate(x * w, y * h); g.rotate(rot || 0);
+  g.fillStyle = cfS2Col('atk'); g.fillRect(-w / 2, -h / 2, w + 0.6, h + 0.6);
+  g.fillStyle = P.bg; g.font = cfFont(1); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(ch, 0, 0);
+  g.restore();
+}
+function cfDraw2(S, G, O) {
+  const lk = cfLook(), P = cfPal(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
+  const intro = S.phase === 'intro' ? Math.min(1, S.phaseT / CF_INTRO2_MS) : 1;
+  cfTxt(G, 0, 0, 'NeoN+1', 'a'); cfTxt(G, CF_W - 5, 0, 'HIRAM', 'b');
+  // one hit from losing: the prompt, flashing (Greg, 2026-12-08: the count itself is hidden); else what G0D.exe learned
+  const pr = 'ONE MORE HIT · PUT KEYS BACK';
+  if (S.phase === 'play' && CULT.s2LoseAt - S.looseN() <= 1) { if (f % 3) cfTxt(O, Math.floor((CF_W - pr.length) / 2), S2_PROMPT, pr, 'r'); }
+  else if (S.g0dMsg) cfTxt(O, Math.floor((CF_W - S.g0dMsg.length) / 2), S2_PROMPT, S.g0dMsg, 'b');
+  cfDrawGrid(G);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  // his bar (as G0D's: engine/g0dfight.js g0dfBar): a row all the way across, his title in the middle
+  const n = Math.round(S.hp / S.hpMax * CF_W), label = ' GRAND WARDEN OF THE ROADMAP ', at = Math.floor((CF_W - label.length) / 2), dDim = P.dangerDim || cfRgba(P.danger, 0.35);
+  for (let i = 0; i < CF_W; i++) {
+    const tch = i >= at && i < at + label.length && label[i - at] !== ' ' ? label[i - at] : null;
+    if (i < n) cfPlate(i, 1, tch || '', P.bg, S.hurt ? P.bright : P.danger);
+    else cfPlate(i, 1, tch || '─', tch ? P.danger : dDim, null);
+  }
+  // his head (it comes down in the intro; it comes apart when he's beaten)
+  const h = S.head, eyeAtk = S.his.find(a => a.type === 'eye'), sermon = S.his.find(a => a.type === 'sermon' && a.phase === 'go');
+  const hy = S2_FACE_Y - (1 - cfEaseOut(intro)) * 9, q = out === 'won' ? S.phaseT / 1000 : 0;
+  g.font = cfFont(1);
+  cultFace(!!eyeAtk && eyeAtk.parts[0].alive && !eyeAtk.parts[0].vy, !!sermon, S.hurt > 0).forEach((l, j) => [...l].forEach((c, i) => {
+    if (c === ' ') return;
+    const r = cfHash(i, j), x = h.x + i + (r - 0.5) * 6 * q, y = hy + j + q * q * (3 + r * 12) - q * 2 * cfHash(j, i);
+    const col = S.hurt || (out === 'won' && f % 2) ? P.bright : '◢◣█▄'.includes(c) ? P.danger : c === '‿' ? P.mid : P.rep;
+    g.fillStyle = col; g.fillText(c, cfPx(x), cfPy(y));
+    cfExtra.push({ ch: c, x, y, col });
+  }));
+  if (eyeAtk && eyeAtk.phase !== 'fall' && eyeAtk.parts[0].alive && !out) {   // the third eye opens, a letter forms in it
+    const p = eyeAtk.parts[0];
+    cfGlyph(h.x + 6, hy + 1, '◢', 'r'); cfGlyph(h.x + 8, hy + 1, '◣', 'r');
+    if (eyeAtk.phase === 'form') cfPlate(h.x + 7, hy + 1, p.ch, P.bg, P.money); else cfGlyph(h.x + 7, hy + 1, '◉', 'r');
+  }
+  // the wall: the max height's line, then the cells (in the intro the shredder's junk falls into place)
+  const topY = S2_FB - CULT.s2MaxH + 1;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let x = 0; x < CF_W; x++) cfGlyph(x, topY - 1, '·', 'd');
+  const brick = cfS2Col('def'), WALL = { P1: [P.bright, cfRgba(brick, 0.45)], P2: [P.bright, cfRgba(brick, 0.33)], R1: [P.mid, cfRgba(P.dim, 0.75)], R2: [cfRgba(P.mid, 0.75), cfRgba(P.dim, 0.5)] };
+  for (let y = S2_TOP; y <= S2_FB; y++) for (let x = 0; x < CF_W; x++) {
+    const c = S.wall[y][x]; if (!c) continue;
+    let yy = y;
+    if (intro < 1) { const k = Math.min(1, Math.max(0, (S.phaseT - c.drop * 900) / 500)); if (k <= 0) continue; yy = y - (1 - k * k) * (y + 2); }
+    const [fg, bg] = WALL[c.k];
+    cfPlate(x, yy, c.ch, fg, c.fresh ? cfRgba(brick, 0.75) : bg);
+    if (c.ch !== ' ') cfExtra.push({ ch: c.ch, x, y: yy, col: c.k[0] === 'P' ? brick : P.mid });
+  }
+  // his words forming: the cells marked out, letters filling in
+  for (const a of S.his) for (const p of a.parts) {
+    if (!p.alive || a.type !== 'word' || a.phase !== 'form') continue;
+    if (p.shown) cfPlate(p.col, p.y, p.ch, P.bg, P.money);
+    else { g.strokeStyle = cfRgba(P.money, 0.55); g.lineWidth = 1; g.strokeRect(p.col * L.cw + 1.5, p.y * L.chh + 1.5, L.cw - 3, L.chh - 3); }
+  }
+  // your words: 2x2 chips, centered, attack over defend; the color says which (Greg, 2026-12-08: no icons)
+  for (const kind of ['atk', 'def']) {
+    const w = S.words[kind], x0 = cfS2ChipX(w), y = kind === 'atk' ? S2_ATK : S2_DEF, col = cfS2Col(kind);
+    if (S.cur === kind && !w.g0d && S.phase === 'play') cfGlyph(x0 - 1, y + 0.5, '>', 'a');
+    [...w.s].forEach((ch, i) => {
+      const typed = i < w.typed, loose = !typed && S.keyLoose(ch);
+      const [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? [P.bg, col] : [col, cfRgba(col, 0.2)];
+      cfChip(x0 + 2 * i, y, ch, fg, bg);
+      // its key is loose: stage 1's corruption noise (▓▒░) in front of the letter, a whole cell each, on 2 or 3 of its 4
+      // cells at a time, flickering, grey (the loose keys' color), so the letter still shows through (Greg, 2026-12-08)
+      if (loose) {
+        const tick = Math.floor(S.t / 110), m = cfHash(tick, i * 7 + 1) < 0.5 ? 2 : 3;
+        [0, 1, 2, 3].map(j => [cfHash(tick, i * 4 + j), j]).sort((a, b) => a[0] - b[0]).slice(0, m).forEach(([, j]) =>
+          cfPlate(x0 + 2 * i + (j % 2), y + (j >> 1), '▓▒░'[Math.floor(cfHash(tick + 0.5, i * 4 + j) * 3)], P.mid, P.dim));
+      }
+    });
+  }
+  // his letters falling (over your words): the forehead letter trails red sparks (Greg, 2026-12-09: no ring), the
+  // sermon's are a duller gold
+  for (const a of S.his) for (const p of a.parts) {
+    if (!p.alive || !p.vy || p.y >= S2_KB - 0.5) continue;
+    cfPlate(p.col, p.y, p.ch, P.bg, a.type === 'sermon' ? cfRgba(P.money, 0.72) : P.money);
+    if (p.r) for (let j = 0; j < 4; j++) {
+      const r1 = cfHash(Math.floor(S.t / 70), j + p.col);
+      cfGlyph(p.col + (r1 - 0.5) * 2.4, p.y - 0.8 - j * 0.55 - r1 * 0.4, '*+·\''[(j + Math.floor(S.t / 90)) % 4], j < 2 ? 'r' : 'd');
+    }
+  }
+  // your letters flying: the ring, and what's left of one after it hits his attack
+  if (!out) {
+    for (const s of S.shots) cfS2Piece(s.x, s.y, s.ch, s.turn);
+    for (const v of S.volleys) for (const l of v.pieces) cfS2Piece(l.x, l.y, l.ch, l.turn);
+  }
+  cfDrawGrid(O);
+}
+// over the keyboard: his letters getting into it, and the sparks over everything
+function cfDraw2Over(S) {
+  const P = cfPal();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) cfPlate(p.col, p.y, p.ch, P.bg, P.money);
+  for (const fx of S.fx) {
+    const a = Math.min(1, fx.life / 300);
+    if (fx.piece) { cfS2Piece(fx.x, fx.y, fx.piece.ch, fx.piece.turn + (560 - fx.life) * 0.012, a); continue; }
+    g.globalAlpha = a; g.fillStyle = fx.col === 'hot' ? cfS2Col('atk') : P[fx.col] || P.money; g.font = cfFont(1);
+    g.fillText(fx.ch, fx.x * L.cw, fx.y * L.chh);
+    g.globalAlpha = 1;
+  }
 }

@@ -6,7 +6,7 @@
 // openChimeraFx).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.82']);
+NEON_FILES.push(['engine/fx.js', 'v16.83']);
 
 const FX = (() => {
   // ---------- building blocks ----------

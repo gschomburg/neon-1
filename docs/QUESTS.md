@@ -1043,8 +1043,11 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - **Decided (Greg, 2026-12-09):** losing a stage goes the way the G0D fight's losses do: CONNECTION TERMINATED, b0y's
     tip, GO AGAIN starts the stage over (G0D.exe forgets what it learned in it).
   - The tags are the corps' names, first letter then consonants (AEGIS: AGS); G0D.exe knows the ones you've beaten.
-- **For the merge** (what the lab page fakes that the game has; stages 0 and 1 have moved, so these are left for stage 2
-  and the story):
+- **For the merge** (what the lab page faked that the game has. All three stages and the story are in the game now,
+  batches 7a and 7b, and the lab page is retired; kept as the record of how each fake was swapped. **Decided (Claude,
+  2026-12-09, batch 7b):** the story's cards, flashes and asides are all the game's callouts (engine/callouts.js), not
+  NEON popups or the cutscene player: a card holds the fight and shows a speaker's two lines at a time; stage 2's loose
+  keys are engine/keyboard.js's; stage 2 kept only the options Greg picked on the lab page):
   - The keyboard: drawn by the page, 3 rows. engine/keyboard.js `kbGeom` / `kbDraw` always have the number row: they
     need an option for 3. Its keys' colors are a fixed table (the mockups'), not `letterChip` (the bench's recipes).
   - Keys and taps: the page's own listeners. In the game: an `inputLayer`.
