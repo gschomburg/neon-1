@@ -824,7 +824,12 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   this doc says "the chip" for G0D.exe's, read the NPU. (KERNEL, SIGIL and CORE were taken.)
 - **Decided (Greg, 2026-12-09): the route is THE ROADMAP** (the cult's plan, drawn through LIMBO; the eye shows it).
 
-**Still open:** the names of the cult, the priest (DOUG, maybe CHIEF EVANGELIST) and the cult's seed.
+- **Decided (Greg, 2026-12-09): the cult is ASHLAR** (the Masons' dressed stone). It frames them as Masons, easy to
+  make fun of and weird, and stage 2 builds a wall. **Greg's picture:** they sit by a wall that separates LIMBO from
+  the rest of the net, and that's where their hardline sucks the chimeras out. (The Mason ideas: "Names and
+  references".)
+
+**Still open:** the names of the priest (DOUG, maybe a Mason riff) and the cult's seed.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
