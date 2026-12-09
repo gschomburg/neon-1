@@ -835,7 +835,10 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   themes. (Grand Warden is a real Grand Lodge title.) Where the docs and the lab page say THE HIGH PRIEST, read HIRAM;
   the lab page's popups change when the words get done. Dropped: DOUG.
 
-**Still open:** the cult's seed's name.
+- **Decided (Greg, 2026-12-09): the cult's seed is THE WALL** (the wall between LIMBO and the rest of the net).
+  CUTSCENE 3, where you get the seed, mentions it: ASHLAR has set up a node right on the wall, and they have a KILN.
+  Dropped: L4Z4RUS for the seed (LAZARUS stays their business plan). Stage 2's placeholder name, THE WALL, needs
+  another now.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
