@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.77']);
+NEON_FILES.push(['engine/dev.js', 'v16.78']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -250,6 +250,16 @@ function devMenuLines() {
   B(selCorp && selCorp.chim ? '[ a chimera: another ]' : '[ make it a chimera ]', 'chimhere', cheat(() => { selCorp.chim = null; run.chimDev = (run.chimDev || 0) + 1; chimNode(selCorp, Object.assign({}, run, { seed: run.seed + ':' + run.chimDev })); saveRun(); }), !idle || !selCorp || selCorp.corp === 'omni');
   if (!inCorp && !selCorp) T('(select a corp on the map first)', C.dim);
   B('[ chimeras ]', 'chim', () => { if (st.dev) toggleDev(); endRun(); swapTo(openChimeraFx); });   // HELLO WORLD's chimera effects (openChimeraFx, below)
+  // LIMBO (engine/limbo.js; HELLO WORLD batch 3): the seed, G0D'S EYE for this run (its chip is batch 4), your letters
+  lines.push({ row: [
+    { text: '[limbo]', id: 'limbo', onTap: () => devTestRun('LIMBO'), disabled: !idle },
+    { text: `[G0D'S EYE: ${run && run.devEye ? 'on' : 'off'}]`, id: 'limboeye', onTap: cheat(() => { run.devEye = !run.devEye; saveRun(); }), disabled: !run },
+  ] });
+  lines.push({ row: [
+    { text: '[+3 G0D]', id: 'divine3', onTap: () => { for (const k of DIVINE_LETTERS) divineSave()[k] = divineHave(k) + 3; persist(); Sound.buy(); } },
+    { text: '[0 G0D]', id: 'divine0', onTap: () => { save.divine = null; persist(); Sound.tick(); } },
+  ] });
+  T(`DIVINE letters: ${divineCount()}` + (run && limboRun(run) ? `  (roadmap ${limboRoute(run.sector, run).length} nodes)` : ''), C.dim);
   B('[ go fishing ]', 'fish', cheat(() => { if (st.dev) toggleDev(); swapTo(() => openPier({ id: 'dev-pier', sector: run.sector, type: 'pier' })); }), !idle || st.mode !== 'map');   // the PIER (engine/fishing.js)
   { const snk = seed => () => { if (st.dev) toggleDev(); snkOpen(seed); };   // SNEAKERNET (engine/snk_host.js): a new run, or its set ones
     lines.push({ row: [

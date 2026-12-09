@@ -18,7 +18,7 @@
 // st.g0dxD: the driver's moment to moment state (its cursor off the board, the flight, what it's waiting on)
 // save.g0dx: the dev settings (g0dxCfg)
 'use strict';
-NEON_FILES.push(['engine/g0dexe.js', 'v16.77']);
+NEON_FILES.push(['engine/g0dexe.js', 'v16.78']);
 
 // ---------- settings ----------
 const G0DX_CLICKS = [100, 250, 500, 1000, 9999];
@@ -41,7 +41,8 @@ const g0dxState = () => (st.run && st.run.g0dx) || null;
 const g0dxOn = () => { const g = g0dxState(); return !!(g && g.on && holds('g0dexe')); };
 const g0dxCanToggle = () => !!(st.run && !st.run.ended && holds('g0dexe'));   // (no state yet, or a spent one: the tap sets it up)
 const g0dxWhy = () => { const g = g0dxState(); return !g ? 'not set up: give it from the dev menu.' : g.left <= 0 ? 'out of clicks.' : 'wait a moment.'; };
-const g0dxKnows = key => corpStat(key).breached >= (g0dxCfg().beaten || 1) || ((save.codexBits || {})[key] || 0) >= 3;   // (or CODEX decoded it all: engine/deck.js tellKnown)
+// node: the map node, when there is one: a chimera (LIMBO's corps, engine/chimera.js) is never known, whatever its parts
+const g0dxKnows = (key, node = null) => !(node && node.chim) && (corpStat(key).breached >= (g0dxCfg().beaten || 1) || ((save.codexBits || {})[key] || 0) >= 3);   // (or CODEX decoded it all: engine/deck.js tellKnown)
 const g0dxNote = () => { const g = g0dxState(); return g && g.on ? `+G0D.exe ${g.left}` : 'G0D.exe ||'; };
 
 // Its state on the run: a fresh count of clicks (a run with it is practice).
@@ -301,7 +302,7 @@ function g0dxPlayPlan() {
 function g0dxNodeValue(n, c) {
   const t = n.type;
   let v = 0;
-  if (t === 'corp' || t === 'final') v = g0dxKnows(n.corp) ? (c.need > 0 ? 3 : 1) : -(c.low ? 6 : 2.5);
+  if (t === 'corp' || t === 'final') v = g0dxKnows(n.corp, n) ? (c.need > 0 ? 3 : 1) : -(c.low ? 6 : 2.5);
   else if (t === 'shop') v = c.loot || c.hurt ? 2 : 0.3;
   else if (t === 'cache') v = 2;
   else if (t === 'repair') v = c.low ? 5 : c.hurt ? 2.5 : 0.2;
@@ -323,7 +324,7 @@ function g0dxRoute(id, c, seen, depth = 0) {
   return here + (best === -Infinity ? 0 : best);
 }
 const g0dxNodeName = n => n.type === 'shop' ? 'market' : n.type === 'cache' ? 'data cache' : n.type === 'repair' ? 'safehouse' : n.type === 'pier' ? 'the pier'
-  : n.type === 'fence' ? 'the fence' : (corpDef(n.corp) ? corpDef(n.corp).name.toLowerCase() : 'a corp') + (n.type === 'final' ? ' (the boss)' : '') + (g0dxKnows(n.corp) ? '' : ', a guess');
+  : n.type === 'fence' ? 'the fence' : (corpDef(n.corp) ? corpDef(n.corp).name.toLowerCase() : 'a corp') + (n.type === 'final' ? ' (the boss)' : '') + (g0dxKnows(n.corp, n) ? '' : ', a guess');
 function g0dxMapPlan() {
   const run = st.run;
   if (st.busy || (st.mapView && st.mapView.row !== st.mapView.target)) return 'wait';
@@ -336,7 +337,7 @@ function g0dxMapPlan() {
   const score = id => g0dxRoute(id, c0, new Set([id])) + run.map[id].step * 0.01;   // (a tie: the deeper one)
   const now0 = availableNodes(), bestNow = Math.max(-Infinity, ...now0.map(score));
   // the hand-off (a setting): low, nothing to heal with, and every way on is a corp it doesn't know
-  if (g0dxCfg().handoff && low && g0dxSlot('patch') < 0 && now0.length && now0.every(id => ['corp', 'final'].includes(run.map[id].type) && !g0dxKnows(run.map[id].corp)))
+  if (g0dxCfg().handoff && low && g0dxSlot('patch') < 0 && now0.length && now0.every(id => ['corp', 'final'].includes(run.map[id].type) && !g0dxKnows(run.map[id].corp, run.map[id])))
     return { stop: `you're at ${run.integrity} INT with nothing to heal, and every way on is a corp it doesn't know.` };
   // MESH / TUNNEL: when they'd open a better way than the ones there are
   for (const k of G0DX_GEAR.ways) {
@@ -349,7 +350,7 @@ function g0dxMapPlan() {
   // jumping ahead: only when the money's there and you're not hurt
   if (need <= 0 && !hurt) for (const k of G0DX_GEAR.map) {
     const i = g0dxSlot(k);
-    if (i < 0 || !canUse(run.items[i]) || (k === 'route' && !availableNodes().every(id => ['corp', 'final'].includes(run.map[id].type) && !g0dxKnows(run.map[id].corp)))) continue;
+    if (i < 0 || !canUse(run.items[i]) || (k === 'route' && !availableNodes().every(id => ['corp', 'final'].includes(run.map[id].type) && !g0dxKnows(run.map[id].corp, run.map[id])))) continue;
     return g0dxUseGear(k, k === 'route' ? 'every way on is a guess. rerouting.' : `the money is there. ${ITEMS[k].name.toLowerCase()} ahead.`);
   }
   const ids = availableNodes();
@@ -509,14 +510,14 @@ function g0dxEnsure(lv) {
   const h = { id: 'g0dexe', side: 'good', hp: 1, max: 1, lv2: false, out: false, stole: 0, took: 0, row: 0 };
   (c.hk = c.hk || []).push(h);
   markSeen('hk_g0dexe');
-  g0dxLog(`${c.def.key}: ${g0dxKnows(c.def.key) ? 'known' : 'a guess'}`);
+  g0dxLog(`${c.def.key}: ${g0dxKnows(c.def.key, c.node) ? 'known' : 'a guess'}`);
 }
 // What to tap. A corp it knows: the real node (or its auto hook). One it doesn't: a node it's been shown (0DAY, PING,
 // b0y), else a guess among the ones not ruled out.
 function g0dxChoose(lv) {
   const def = st.corp.def, now = performance.now();
   const cands = lv.tiles.filter(t => t.state === 'closed' && !t.loaded && !(t.denied && t.denied > now));
-  const real = cands.find(isReal) || null, known = g0dxKnows(def.key);
+  const real = cands.find(isReal) || null, known = g0dxKnows(def.key, st.corp.node);
   if (def.auto) { const r = def.auto(lv, { known, cands, real }); if (r !== undefined) return r; }
   // ICE EATER flips it (engine/damage.js): eat the ICE, never the real node. Known corp: any ICE ($ nodes too); else
   // the ICE it's sure of, then a guess off what's shown real. (Greg, 2026-12-02: it tapped the real one)
@@ -538,7 +539,7 @@ function g0dxChoose(lv) {
 // Gear in a layer: a PATCH when you're low (any corp); in a corp it doesn't know, one helper a layer (0DAY, SPLIT...),
 // and on its boss a CALL.
 function g0dxLayerGear(lv, s) {
-  const run = st.run, known = g0dxKnows(st.corp.def.key);
+  const run = st.run, known = g0dxKnows(st.corp.def.key, st.corp.node);
   const use = k => { const i = g0dxSlot(k); return i >= 0 && canUse(run.items[i]) ? k : null; };
   if (g0dxLow()) { const k = use('patch') || use('stim') || use('wall'); if (k) return k; }
   if (lv.tiles.some(t => t.loaded && t.state === 'closed') && use('magnet')) return 'magnet';   // a $ node: its loot, free

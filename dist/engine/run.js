@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.77']);
+NEON_FILES.push(['engine/run.js', 'v16.78']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -157,12 +157,15 @@ async function enterNode(node, warp = false, phish = false, sneak = null) {   //
     lineWipeGo();
     return;
   }
-  if (node.type === 'shop') return openShop(node);
-  if (node.type === 'cache') return openCache(node);
-  if (node.type === 'pier') return openPier(node);   // fishing (engine/fishing.js)
-  if (node.type === 'repair') return openRepair(node);
-  if (node.type === 'fence') return openFence(node);
-  startCorp(node);
+  if (node.type === 'corp' || node.type === 'final' || node.type === 'start') return startCorp(node);
+  const div = limboStep(node);   // LIMBO: a stop on THE ROADMAP gives its DIVINE letter as you get there (a corp's: finishCorp)
+  if (node.type === 'shop') openShop(node);
+  else if (node.type === 'cache') openCache(node);
+  else if (node.type === 'pier') openPier(node);   // fishing (engine/fishing.js)
+  else if (node.type === 'repair') openRepair(node);
+  else if (node.type === 'fence') openFence(node);
+  else return startCorp(node);
+  limboSay(div);   // (after its screen's own line)
 }
 
 // ---------- Layer plans (shared: the game, the editor's loot viewer, tools/checks/check.js) ----------
@@ -872,6 +875,7 @@ function finishCorp() {
   }
   if (c.node.type === 'start') { run.pending = { kind: 'start', id: c.node.id }; saveRun(); return openStartReward(c.node); }
   run.corps++;
+  if (!c.bossSkipped) limboStep(c.node);   // LIMBO: beaten on THE ROADMAP, its DIVINE letter (the rewards screen says so: limboLines)
   if (c.node.type === 'corp') { run.beat = run.beat || {}; (run.beat[c.sector] = run.beat[c.sector] || []).push(c.def.key); }
   if (!g0dxNoCount(c)) corpStat(c.def.key).breached++;   // codex record (G0D.exe's wins: a setting, engine/g0dexe.js)
   persist();

@@ -14,6 +14,13 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 3: LIMBO)
+- [ ] **Walk LIMBO** (you said you'd wait till it's all in, so this can sit): `?dev=1`, the dev menu's `[limbo]`, then
+  `[G0D'S EYE: on]` (it stands in for the chip till batch 4). THE ROADMAP's links show dim red, and walked ones go red.
+  Every step on it gives a letter; a third of its corps offer one more as a pick. Things to judge: the mesh (every node
+  links to the three above and both beside: a lot of lines on the map), how often THE ROADMAP steps sideways (35%), the
+  pick chance (35%), and the reward line's wording. At a letter every step, 27 takes about 4 sectors.
+
 ## New (2026-12-09, HELLO WORLD batch 2: chimeras)
 - [x] **Play a chimera:** (Greg, 2026-12-09: "the chimeras are cool, I looked") on the map, select a corp, open the dev menu, `[ make it a chimera ]` (again: another).
   Each layer plays as one of its 2-3 corps, in that corp's colors, rules and clock; the HUD shows the chimera's name,

@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.77']);
+NEON_FILES.push(['engine/runend.js', 'v16.78']);
 
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
@@ -146,7 +146,8 @@ async function sectorClear(skipped) {
   const run = st.run;
   run.sectorsCleared = (run.sectorsCleared || 0) + 1;
   const c = st.corp, foe = c && (c.hk || []).find(h => h.side === 'bad');   // a rival on the boss: SECTOR CLEARED says how that went
-  run.pending = { kind: 'sector', skipped, boss: c ? c.def.name : null, foe: foe && !skipped ? { id: foe.id, escaped: !!foe.stoleLast } : null };
+  // (a chimera boss: its own name, engine/chimera.js)
+  run.pending = { kind: 'sector', skipped, boss: c ? (c.node && c.node.chim ? chimName(c.node) : c.def.name) : null, foe: foe && !skipped ? { id: foe.id, escaped: !!foe.stoleLast } : null };
   tallySector(run);   // THE RECORD
   questSector();   // PROVE IT: POPS calls, THE DISC starts (engine/quests.js)
   if (has('failsafe') && !has('zombie')) run.failsafeUsed = false;   // FAILSAFE recharges each stage
@@ -345,9 +346,9 @@ function openOmniReward(from) {
   const exotic = exoticOffer(run.seed, 'sector', from, 1);   // the sector boss always has one (if any are left)
   const loot = bossLoot(boss, true);   // and loot for the bag (ECON.loot.sector)
   openChoice({
-    title: cerb ? 'CERBERUS BREACHED' : 'OMNI//CORE BREACHED', col: C.accent,
-    head: [[`sector ${from + 1} spoils. take one.`, C.text]], extra: lootLine(loot),
-    options: shuffle(corpPick.concat(gen, third), r).concat(exotic),
+    title: cerb ? 'CERBERUS BREACHED' : boss && boss.chim ? `${chimName(boss)} BREACHED` : 'OMNI//CORE BREACHED', col: C.accent,   // (LIMBO's chimera boss: its name, engine/chimera.js)
+    head: [[`sector ${from + 1} spoils. take one.`, C.text]], extra: lootLine(loot).concat(limboLines(boss)),   // (LIMBO: THE ROADMAP's letter, engine/limbo.js)
+    options: shuffle(corpPick.concat(gen, third), r).concat(exotic, limboPick(boss)),
     skipLabel: `[ SKIP  +${earnInt(ECON.skip.sector)}cr ]`,
     onSkip: () => { const cr = earnInt(ECON.skip.sector); earn(cr, run); Sound.loot(); },
     msg: '> the core is open.',

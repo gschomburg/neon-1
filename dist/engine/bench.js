@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.77']);
+NEON_FILES.push(['engine/bench.js', 'v16.78']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -47,7 +47,12 @@ const BENCH_KB = KB_ROWS;   // (the keys: engine/keyboard.js)
 // A BLANK (Greg, 2026-11-21): an empty chip. It goes in the extra slot (the small 2x2 after the letters; inside, slot 4), and then
 // the three slots spell a chip's code (digits too: CD2, LW1). One BLANK, one chip. From shredding chips, now and then.
 const BENCH_BLANK = '#', isBlank = ch => ch === BENCH_BLANK, BENCH_BLANK_X = 23;   // (its x on the BUILD screen: benchBuildLines)
-const BENCH_SPECIAL = ['*', BENCH_BLANK];   // the special row over the keyboard (the DIVINE letters go here later)
+const BENCH_SPECIAL = ['*', BENCH_BLANK];   // the special row over the keyboard (the DIVINE letters after them: benchDivineKeys)
+// The DIVINE letters you hold (LIMBO's: engine/limbo.js), on the SPECIAL row in a dark red: you keep them, but you can't
+// craft with them till HELLO WORLD is done, or at THE KILN (docs/QUESTS.md "The holes, settled"; HELLO WORLD batch 8).
+const BENCH_DIVINE_LOOK = { bg: '#3a1015', fg: '#c0484f' };
+const benchDivineKeys = () => DIVINE_LETTERS.filter(ch => divineHave(ch) > 0).map(ch => ({ ch, n: divineHave(ch), look: BENCH_DIVINE_LOOK,
+  onTap: () => { Sound.deny(); setMsg('> DIVINE letters. they only work at THE KILN.', LIMBO.red); } }));
 const isMult = ch => /^[2-9]$/.test(ch);   // a multiplier digit (0 is a letter: 0DAY)
 const isDigit = ch => /^[1-9]$/.test(ch);
 
@@ -1168,7 +1173,8 @@ function benchKeys(now) {
   const press = b.press, pch = press && press.moved && press.px != null ? (press.kind === 'benchkey' ? press.key : b.slots[press.slot]) : null;
   kbDraw({
     top: G.top + off, live: b.kb.up && k >= 1 && !benchBusy(),
-    special: BENCH_SPECIAL.concat(...BENCH_WORDS.map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0),   // (the special words' letters: ROOT's)
+    special: BENCH_SPECIAL.concat(...BENCH_WORDS.map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0)   // (the special words' letters: ROOT's)
+      .concat(benchDivineKeys()),
     count: benchHave,
     del: () => { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); },
     enter: { label: 'ENTER', onTap: () => { Sound.benchKey(); benchBuild(); } },

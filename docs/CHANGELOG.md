@@ -5,6 +5,17 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.78** (2026-12-09): **HELLO WORLD batch 3: LIMBO and THE ROADMAP** (Greg). LIMBO, a quest seed
+  (engine/limbo.js; dev only till batch 9: `questSeed` skips it without ?dev=1). Endless and practice, with no sector events.
+  Its map is a mesh: every node links to the three above it and the two beside it, never down (Greg: going down waits).
+  Every corp is a chimera, and so is each sector's boss (its reward screen takes its name), with an UPLINK after it.
+  Each sector has THE ROADMAP, from its start to its boss. With G0D'S EYE on (the dev menu's `[G0D'S EYE: on]` till
+  batch 4), a step from a ROADMAP node onto the next gives a DIVINE letter, the one you have fewest of. A stop gives it
+  on arrival, a corp when it's beaten (a line on its rewards screen). A third of those corps also offer a DIVINE LETTER pick.
+  The ROADMAP's links show dim red, and the ones you walk go red. Letters are kept in the save and show on the
+  WORKBENCH's SPECIAL row, not yet for crafting (engine/keyboard.js takes a key of its own there). G0D.exe never knows
+  a chimera (g0dxKnows takes the node). Dev menu: `[limbo]`, the eye, `[+3 G0D]`, `[0 G0D]`. Check:
+  tools/checks/tests/limbo.js.
 - **v16.77** (2026-12-09): **HELLO WORLD batch 2: chimeras** (Greg). A chimera is a corp whose layers each play as
   another corp (engine/chimera.js; LIMBO's corps). 2 or 3 parts by level, each layer one of them; each layer swaps in
   its corp's rules, clock, pay, tell, node count and palette; the boss layer's corp gets the breach and rewards. Its

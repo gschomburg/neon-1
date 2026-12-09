@@ -2,7 +2,7 @@
 // (engine/bench.js benchKeys); the cult fight's later (docs/QUESTS.md: the same keys without the SPECIAL row, and its
 // own key where ENTER is). It draws and adds its hits; what a key does is the caller's. Loads before engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/keyboard.js', 'v16.77']);
+NEON_FILES.push(['engine/keyboard.js', 'v16.78']);
 
 const KB_ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];   // the key rows; the last gets DEL and ENTER
 // Its size, at the bottom of the screen: special: with the SPECIAL row over the 4 key rows (5 rows of keys), else 4.
@@ -16,7 +16,8 @@ function kbGeom(special = true) {
 // Draw it. o:
 //   top        its top edge (pixels: the caller slides it in and out)
 //   live       taps go to it (hits are added)
-//   special    the SPECIAL row's keys (an array, up to specialSlots; empty spots dashed), or null: no SPECIAL row
+//   special    the SPECIAL row's keys (an array, up to specialSlots; empty spots dashed), or null: no SPECIAL row.
+//              A key is a character, or { ch, n, look, onTap }: its own count, colors and tap (a button 'bk_<ch>')
 //   count(ch)  how many of a key you hold: its color and the number in its corner; 0: dark (no hit unless dark: true)
 //   dark       a key you hold none of still takes taps (the cult fight: it costs INT)
 //   del        DEL's tap (null: no DEL)       enter: { label, look: { bg, fg }, onTap } (null: no ENTER)
@@ -54,7 +55,8 @@ function kbDraw(o) {
     let x = G.x0 + G.kw * 1.6 + G.gap;
     for (let i = 0; i < (o.specialSlots || 6); i++) {
       const ch = o.special[i];
-      if (ch) key(x, y, G.kw, ch, count(ch));
+      if (ch && typeof ch === 'object') key(x, y, G.kw, ch.ch, ch.n, ch.onTap, null, ch.look);   // a key of its own: { ch, n, look, onTap } (the DIVINE letters: engine/bench.js)
+      else if (ch) key(x, y, G.kw, ch, count(ch));
       else { g.setLineDash([3, 3]); g.strokeStyle = C.dim; g.strokeRect(x + 0.5, y + 0.5, G.kw - 1, G.kh - 1); g.setLineDash([]); }
       x += G.kw + G.gap;
     }

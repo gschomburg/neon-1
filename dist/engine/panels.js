@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.77']);
+NEON_FILES.push(['engine/panels.js', 'v16.78']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -417,7 +417,8 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
     if (!picked && !locked && options.length) { picked = true; statPick(title, options, o); }   // play stats
     if (o && !locked && onTake) onTake(o);   // (a cache: its pick's taken, no going back in for another)
     if (o && o.kind === 'spoil') {   // LOOT TABLE (a chip: engine/deck.js DECK_LOOT_TABLE): a heal or cash
-      if (o.key === 'heal') { heal(o.int); Sound.buy(); setMsg(`> loot table: +${o.int} INT.`, C.accent); }
+      if (o.key === 'divine') { const l = divineGive(); Sound.loot(); setMsg(`> DIVINE ${l}. have: ${divineCount()}`, LIMBO.red); }   // LIMBO's pick (engine/limbo.js): the letter you have fewest of
+      else if (o.key === 'heal') { heal(o.int); Sound.buy(); setMsg(`> loot table: +${o.int} INT.`, C.accent); }
       else { earn(o.cr); Sound.loot(); setMsg(`> loot table: +${o.cr}cr.`, C.money); }
       return leave();
     }
@@ -481,11 +482,11 @@ function openChoice({ title, col, head = [], extra = [], onTake = null, options,
     if (options.length) T(locked ? 'what you could have had:' : options.length > 1 ? (options.some(o => o.kind === 'gear' || o.kind === 'spoil') ? 'choose one:' : 'choose one mod:') : options[0].kind !== 'gear' ? 'mod found:' : ITEMS[options[0].key] && ITEMS[options[0].key].chip ? 'chip found:' : 'gear found:', C.mid);   // (one gear or chip said mod found: 2026-11-29)
     // each offer shows what you'd end up with (a mod you have = an upgrade, "+")
     const viewOf = o => o.kind === 'spoil' ? {} : o.kind === 'gear' ? itemView(o.key, o.tier) : modView(o.key, upgradeTo(o.key, o.tier));
-    const spoilName = o => o.key === 'heal' ? `HEAL +${o.int} INT` : `CASH +${o.cr}cr`;
+    const spoilName = o => o.key === 'divine' ? 'DIVINE LETTER' : o.key === 'heal' ? `HEAL +${o.int} INT` : `CASH +${o.cr}cr`;
     options.forEach((o, i) => {
       const v = viewOf(o), up = o.kind !== 'gear' && o.kind !== 'spoil' && has(o.key), mc = locked ? C.dim : C.bright;
       if (o.kind === 'spoil') {   // LOOT TABLE (a chip): HEAL and CASH
-        X({ list: true, id: 'opt' + i, onTap: () => { sel = i; Sound.tick(); }, sel: i === sel, name: spoilName(o), col: mc, faded: locked, right: 'loot', rightCol: o.key === 'heal' ? C.accent : C.money, reveal: i, revealId: 'opt' + i, rarity: 'epic' });
+        X({ list: true, id: 'opt' + i, onTap: () => { sel = i; Sound.tick(); }, sel: i === sel, name: spoilName(o), col: mc, faded: locked, right: o.key === 'divine' ? 'letter' : 'loot', rightCol: o.key === 'divine' ? LIMBO.red : o.key === 'heal' ? C.accent : C.money, reveal: i, revealId: 'opt' + i, rarity: o.key === 'divine' ? 'divine' : 'epic' });
         return;
       }
       if (o.mystery) {   // GAMBLE (a chip): what it is stays hidden till you take it
@@ -662,6 +663,7 @@ function openReward(node, skipped = false) {
   const options = sp ? [] : chipOn('GE1') ? deckGearRewards(node) : rewardOptions(node);   // (GEAR: a chip)
   if (!sp && !skipped) { const g = deckGambleOption(node, options); if (g) options.push(g); }   // GAMBLE (a chip): a mystery pick
   if (!sp && !skipped) options.push(...deckLootTable(run));   // LOOT TABLE (a chip): HEAL and CASH, two more picks
+  if (!sp && !skipped) options.push(...limboPick(node));   // LIMBO: on THE ROADMAP, now and then a DIVINE letter too (engine/limbo.js)
   // the skip: +20cr; HAZARD PAY (a chip) doubles it, STITCH (a chip) heals 1 INT in its place (Greg, 2026-12-06)
   const stitch = chipOn('ST0', run), skipCr = earnInt(ECON.skip.boss) * (chipOn('HZ1', run) ? 2 : 1);
   const loot = skipped ? [] : bossLoot(node);
@@ -676,7 +678,7 @@ function openReward(node, skipped = false) {
     rival: st.breachReveal && !skipped ? st.breachRival : null,   // a rival here: their logo comes in first, DEFEATED, then yours
     escaped: st.breachEscaped,   // (they took the last node: ESCAPED instead, and a line says so)
     title: 'CORP BREACHED', col: C.accent,
-    head: skipped ? [[cname, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[cname, C.text]].concat(escapedLine(), sp ? [[['', '', '', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot),
+    head: skipped ? [[cname, C.text], ['boss skipped: no rewards.', C.dangerDim]] : [[cname, C.text]].concat(escapedLine(), sp ? [[['', '', '', 'OFFERING: +6 REP, no rewards.', 'PROTECTION: 2 FWALLs, no rewards.'][sp], C.money]] : []), extra: lootLine(loot).concat(limboLines(node)),
     by: skipped ? null : profile(),
     options, locked: skipped || !!sp, alts: skipped || sp ? [] : deckRewardAlts(node),   // (HEIRLOOM, SALVAGE, AUCTION: chips, engine/deck.js)
     skipLabel: skipped || sp ? '[ CONTINUE ]' : stitch ? '[ SKIP  +1 INT ]' : `[ SKIP  +${skipCr}cr ]`,

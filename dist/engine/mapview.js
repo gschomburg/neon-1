@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.77']);
+NEON_FILES.push(['engine/mapview.js', 'v16.78']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -115,7 +115,7 @@ function buildMap(ctx) {
       const vi = run.visited.indexOf(n.id), mi = run.visited.indexOf(m.id);
       const onPath = (vi >= 0 && run.visited[vi + 1] === m.id) || (mi >= 0 && run.visited[mi + 1] === n.id);
       const live = run.at === n.id && avail.has(m.id);
-      const col = onPath ? C.accent : live ? C.mid : deckWasPath(run, n.id, m.id) ? C.rep : C.dim;   // (FORGET-ME-NOT, a chip: last time's path)
+      const col = limboLinkCol(n.id, m.id, onPath, run) || (onPath ? C.accent : live ? C.mid : deckWasPath(run, n.id, m.id) ? C.rep : C.dim);   // (FORGET-ME-NOT, a chip: last time's path) (LIMBO: THE ROADMAP in red, engine/limbo.js)
       for (const d of linkDots(pos(n), pos(m))) if (shown(d.row)) put(d.x, yOf(d.row), d.ch || '·', col, 'map');
     }
   }

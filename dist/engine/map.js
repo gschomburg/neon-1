@@ -1,6 +1,6 @@
 // NeoN+1 engine/map.js: The overworld map, corp picking by level, corp modifiers.
 'use strict';
-NEON_FILES.push(['engine/map.js', 'v16.77']);
+NEON_FILES.push(['engine/map.js', 'v16.78']);
 
 // ---------------- Overworld map ----------------
 // The map is made of sectors stacked upward. Each sector has 6 steps: its start (the
@@ -157,6 +157,7 @@ function genMap(seed, ev0 = null, fav = null) {
 // Add sector s on top of the map (its start node must already be there).
 // force: the sector event to use (the editor's TESTING tab); otherwise it's rolled from the seed (none on test seeds).
 function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap)
+  if (questSeed(seed) === 'limbo') return limboSector(nodes, seed, s);   // LIMBO: a mesh of chimeras, no events (engine/limbo.js)
   const r = s === 0 ? rngFor(seed, 'map') : rngFor(seed, 'map', s);
   const side = rngFor(seed, 'side', s);
   const base = SECTOR_STEPS * s;

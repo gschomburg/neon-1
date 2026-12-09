@@ -907,6 +907,13 @@ and you get the eye (a BOSS chip: docs/DECK.md).
 - **Decided (Greg, 2026-12-09, batch 3): the drops are generous.** Every step on the route gives a letter (100%, not the
   20% this said before), and a letter can also turn up as one of the picks on the rewards screen. Each letter is the
   one you have fewest of (G, 0 or D), so you never wait on the last few D's.
+- **How it's built** (batch 3, engine/limbo.js): each sector is four rows of three (two chimeras and a stop a row, the
+  usual rest stops) and a chimera boss, every node linked to the three above it and the two beside it. THE ROADMAP
+  starts at the sector's start, goes up a row at a time (straight or diagonal), and now and then (35%) takes a sideways
+  step in a row; it ends at the boss. A stop on it gives its letter as you get there; a corp, when you beat it (its
+  rewards screen says so: "+ DIVINE D   have: G 3  0 2  D 3"). A third of those corps also offer a DIVINE LETTER
+  pick. Your letters live in the save (save.divine) and show on the WORKBENCH's SPECIAL row in a dark red; tapping
+  one says they only work at THE KILN. No sector events. The run is practice.
 - **You know you're on it:** your trail on the map goes DIVINE red instead of its usual color, maybe with a sound on a
   route node.
 - **Decided (Greg, 2026-12-09): a chip costs 9 of each letter** (9 G, 9 0, 9 D: 27 in all, the same as the cult's
