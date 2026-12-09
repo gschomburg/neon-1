@@ -44,8 +44,9 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN, and
-7a and 7b, the cult fight's three stages and its story in the game, are built: CHANGELOG v16.76 to v16.83. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+(Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN,
+7a and 7b, the cult fight's three stages and its story in the game, and 8, the NPU for real, are built: CHANGELOG
+v16.76 to v16.84. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
 - [ ] **The cult fight, what's left after 7b** (engine/cultfight*.js, data/cultfight.js): the real intros and outros
   (design open: the vault door, the altar into the shredder, the shredder breaking into the wall's junk; QUESTS.md
@@ -53,11 +54,9 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later); the story's beats are told once a fight, so every visit tells them again (batch 9:
   remember what you've seen in the save).
-- [ ] **8. The NPU for real:** the socket unlocks; locked in once slotted; ~500 clicks, fades, greys out empty; a KILN
-  run charges it; later NPUs come out bound; the tuning popup (g0dxCfg's settings); crafting G0D.exe gear from
-  letters; the solo KILN seed; G0D.exe stops making a run practice.
 - [ ] **9. Wiring HELLO WORLD** (engine/quests.js): b0y's call after G0D + SYSOP, the five cutscenes (placeholder art,
-  first words), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat. The quest's id is `hello`
+  first words), the win's extras (maybe a G0D.exe gear in your LOCKER; CUTSCENE 5 gives TH3 K1LN, the solo KILN seed,
+  dev-only till then: engine/seeds.js; the NPU itself is built, v16.84), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat. The quest's id is `hello`
   and its step `eye` is the one that sends you for G0D'S EYE: engine/limbo.js g0dEyeEarn gives the chip on a G0D win
   only then (built in batch 4).
 - [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.

@@ -1,6 +1,6 @@
 // NeoN+1 data/mods.js: Rarity tiers, items and mods: names, icons, tips, descriptions, prices. (Their effects are in engine/.)
 'use strict';
-NEON_FILES.push(['data/mods.js', 'v16.83']);
+NEON_FILES.push(['data/mods.js', 'v16.84']);
 
 // The ladder (the user, 2026-10-25): scrap (white) > common (green) > rare (blue) > epic (purple) > legendary (orange)
 // > exotic (gold). Legendary is as high as an upgrade goes; corp (boss) mods are legendary and never upgrade. Exotics
@@ -270,11 +270,12 @@ const ITEMS = {
   shovel: { key: 'shovel', name: 'SHOVEL', price: 60, rarity: 'legendary', corp: 'fossil',
     desc: "in a layer: dig a trench. the row or column with the most ICE (never the real node's) is ruled out.", tip: 'rule out a row or column.',
     codex: "in a layer: dig a trench across the board. the row or column with the most ICE in it is ruled out. it never digs through the real node's row or column." },
-  // G0D.exe (docs/BACKLOG.md, Greg 2026-11-08): it plays for you. Dev only for now (only: never drops, never in a market);
-  // the dev menu gives it. A switch like ENCORE: never spent. Its play: engine/g0dexe.js.
+  // G0D.exe (docs/BACKLOG.md, Greg 2026-11-08): it plays for you. only: never drops, never in a market, not a WORKBENCH
+  // recipe. Built from a DIVINE G, 0 and D with the NPU in your deck (engine/npu.js), or the dev menu gives it. A switch
+  // like ENCORE: never spent; its clicks are the NPU's. Its play: engine/g0dexe.js.
   g0dexe: { key: 'g0dexe', name: 'G0D.exe', price: 0, rarity: 'divine', only: 'dev', nosell: true,
     desc: 'tap it on: G0D.exe plays for you, a click at a time. tap it again (or tap anything yourself) and it pauses.', tip: 'it plays for you.',
-    codex: "G0D, rebuilt as yours. switched on, it taps for you: the real node in every corp you've beaten, a guess in the rest. it has so many clicks, then it's spent. ICE still hurts you." },
+    codex: "G0D, rebuilt as yours. switched on, it taps for you: the real node in every corp you've beaten, a guess in the rest. every tap is a click off the NPU in your deck. ICE still hurts you." },
 };
 const ITEM_WHERE = 'market, $ nodes, caches.';
 

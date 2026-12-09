@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v08, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.83']);
+NEON_FILES.push(['engine/deck.js', 'v16.84']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -63,9 +63,10 @@ const DECK_PARTS = [['cpu', 3, 4, 14, 7], ['rom', 3, 11, 14, 1], ['stick', 22, 9
   ['byte', 25, 22, 10, 4], ['hdr3', 6, 28, 14, 4], ['fuse', 0, 40, 6, 7], ['ports', 33, 28, 3, 3],
   ['crew', 0, 32, 5, 6], ['hdr4', 10, 41, 23, 2], ['uplink', 0, 48, 5, 5], ['snk', 22, 27, 7, 5],
   ['god', 15, 54, 13, 7]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
-// the G0D socket: G0D.exe's (Greg, 2026-12-06). Its art (the GODexe layer) shows once it's unlocked; how is open
-// (docs/BACKLOG.md). Till then this empty socket, the same size, sits in its spot (deck_screen.js draws both).
-const deckGodOpen = () => !DECK.real;
+// the G0D socket: G0D.exe's (Greg, 2026-12-06). Its art (the GODexe layer) shows once the NPU is in it (engine/npu.js:
+// bound by beating HIRAM, then slotted from the socket's card, for good). Till then this empty socket, the same size,
+// sits in its spot (deck_screen.js draws both). The dev deck shows it open.
+const deckGodOpen = () => !DECK.real || npuSlotted();
 const DECK_GOD_EMPTY = [
   "   .-----.   ",
   "  /       \\  ",

@@ -14,7 +14,7 @@
 //   uplink(run) the UPLINK's stand-in, or null for the usual one (H3AV3N's broken one in sector 1)
 //   sector(run) makes the next sector's map itself: true if it did (H3AV3N: sector 2 is heaven)
 'use strict';
-NEON_FILES.push(['engine/seeds.js', 'v16.83']);
+NEON_FILES.push(['engine/seeds.js', 'v16.84']);
 
 const SEED_DEFS = {
   // DOG DAYS (POPS's quest, step 5: engine/quests.js, engine/had3s.js): two sectors of THE HUNT, only the dog
@@ -31,6 +31,9 @@ const SEED_DEFS = {
   // HELLO WORLD batch 6 (engine/wall.js): TH3 W4LL, ASHLAR's seed. One sector: THE KILN, then their node (the fight:
   // batch 7). Typed TH3W4LL (a seed is letters and digits). dev: as LIMBO.
   wall: { seed: 'TH3W4LL', practice: true, dev: true, sectors: 1 },
+  // HELLO WORLD batch 8 (engine/wall.js kilnSector): TH3 K1LN, the solo KILN seed CUTSCENE 5 gives you. Just THE KILN:
+  // charge the NPU, build G0D.exe gear. dev: as LIMBO.
+  kiln: { seed: 'TH3K1LN', practice: true, dev: true, sectors: 1 },
 };
 // (a dev seed is a plain seed without ?dev=1: LIMBO and TH3 W4LL till HELLO WORLD is wired, docs/BACKLOG.md batch 9)
 const questSeed = seed => Object.keys(SEED_DEFS).find(id => SEED_DEFS[id].seed === seed && (!SEED_DEFS[id].dev || st.devAccess)) || null;

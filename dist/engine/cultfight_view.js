@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.83']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.84']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, like BASIC) ----------
 let CF_PALC = null;
@@ -127,13 +127,16 @@ function cfWon() {
   c.box = { lines: ['G0D.exe IS BOUND TO YOU', 'stage 1 done', '', 'tags you trapped: ' + s.typed, 'G0D.exe trapped: ' + s.g0d, 'pieces blown out: ' + s.blown,
     'pieces they added: ' + s.filled, 'wrong keys: ' + s.wrong, 'time: ' + cfMmss(c.S.elapsed)], btn: 'O N   T O   S T A G E   2', go: () => { Sound.ui(); cfStage(2); } };
 }
-// HIRAM beaten: what you did, and JACK OUT. (What a win gives, the NPU, the feat: batches 8 and 9.)
+// HIRAM beaten: the NPU is bound (engine/npu.js; at ASHLAR's node, not the dev menu's fight), what you did, and JACK
+// OUT. (The rest of what a win gives, the feat, the seed: batch 9.)
 function cfEnd() {
   const c = st.cf, s = c.S.stats, dev = c.dev, t = cfMmss(c.S.elapsed);
+  const bound = !!c.node && npuBind();
   cfStop();
   openPanel('ASHLAR', (T, B) => {
     T('HIRAM FALLS SILENT', C.rep);
     T('G0D.exe is yours', C.text);
+    if (bound) { T(`the NPU is bound: ${NPU.clicks} clicks.`, LIMBO.red); T('it goes in your deck: the G0D socket.', C.mid); }
     T('');
     T('attacks you typed: ' + s.atk, C.mid);
     T('walls you raised: ' + s.def, C.mid);

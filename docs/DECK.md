@@ -771,7 +771,10 @@ dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.ju
 ### The G0D socket
 **Decided (Greg, 2026-12-06):** G0D.exe and its things go in the G0D socket at the board's foot, not the UPLINK. Its
 art (the `GODexe` layer) is hidden till you unlock it; till then the game draws an empty socket labeled DIV (DIVINE)
-there (engine/deck.js DECK_GOD_EMPTY, deckGodOpen; the dev deck shows it open). The label becomes G0D once G0D.exe works.
+there (engine/deck.js DECK_GOD_EMPTY, deckGodOpen; the dev deck shows it open). It opens once the NPU is slotted
+(engine/npu.js; HELLO WORLD batch 8): the GODexe art in DIVINE red, fading toward grey with its clicks, grey at 0. A
+bound NPU waiting to go in makes the empty socket breathe red. Its second tap opens G0D.exe's tuning popup
+(engine/deck_screen.js deckGodTune).
 - **Greg's idea (2026-12-06):** once it's open, G0D at x3 size fills the socket's middle, a 3 x 3 block a letter:
   ```
      .-----.

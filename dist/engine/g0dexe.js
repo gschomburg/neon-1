@@ -14,11 +14,14 @@
 // When it can't go on (no clicks, can't pay the UPLINK, nowhere to go, a screen it doesn't know) it stops with a
 // card saying why, how many clicks it used and how far it got.
 //
-// st.run.g0dx: { on, left (clicks), used, card (its card still to show), corps (breached with it on), stuck, log }
+// Its clicks (HELLO WORLD batch 8): the NPU's, in your deck's G0D socket (engine/npu.js), spent across runs, and the run
+// counts as usual. Given by the dev menu (or with no NPU in), it has its own (save.g0dx.clicks) and the run is practice.
+// st.run.g0dx: { on, left (clicks), used, card (its card still to show), corps (breached with it on), stuck, log,
+//   npu (its clicks are the NPU's) }
 // st.g0dxD: the driver's moment to moment state (its cursor off the board, the flight, what it's waiting on)
 // save.g0dx: the dev settings (g0dxCfg)
 'use strict';
-NEON_FILES.push(['engine/g0dexe.js', 'v16.83']);
+NEON_FILES.push(['engine/g0dexe.js', 'v16.84']);
 
 // ---------- settings ----------
 const G0DX_CLICKS = [100, 250, 500, 1000, 9999];
@@ -30,8 +33,10 @@ const G0DX_MS = { think: 1000, screen: 500, out: 220, back: 260, gap: 300 };
 // build: at a workbench it builds gear it uses, from your components (off: it only shreds what it doesn't use).
 // phish: "phish it all away" (Greg, for laughs): it heads for every pier and casts till it's out of clicks or credits
 // (off: it skips the pier). handoff: low, nothing to heal, and every way on is a corp it doesn't know: it stops.
+// cashout: at the first UPLINK it cashes out (batch 8, Greg's "cash out after sector 1"). The player sets speed, popups,
+// phish, handoff, cashout and build in the NPU's popup (engine/deck_screen.js deckGodTune); the rest are the dev menu's.
 function g0dxCfg() {
-  save.g0dx = Object.assign({ clicks: 500, speed: 1, beaten: 1, popups: true, countWins: true, build: false, phish: false, handoff: false }, save.g0dx || {});
+  save.g0dx = Object.assign({ clicks: 500, speed: 1, beaten: 1, popups: true, countWins: true, build: false, phish: false, handoff: false, cashout: false }, save.g0dx || {});
   return save.g0dx;
 }
 const g0dxMs = k => G0DX_MS[k] / (g0dxCfg().speed || 1);
@@ -39,18 +44,21 @@ const g0dxMs = k => G0DX_MS[k] / (g0dxCfg().speed || 1);
 // ---------- the switch ----------
 const g0dxState = () => (st.run && st.run.g0dx) || null;
 const g0dxOn = () => { const g = g0dxState(); return !!(g && g.on && holds('g0dexe')); };
-const g0dxCanToggle = () => !!(st.run && !st.run.ended && holds('g0dexe'));   // (no state yet, or a spent one: the tap sets it up)
-const g0dxWhy = () => { const g = g0dxState(); return !g ? 'not set up: give it from the dev menu.' : g.left <= 0 ? 'out of clicks.' : 'wait a moment.'; };
+// on the NPU's clicks: this run's G0D.exe is (or, not set up yet, would be)
+const g0dxNpu = () => { const g = g0dxState(); return g ? !!g.npu : npuSlotted(); };
+const g0dxCanToggle = () => !!(st.run && !st.run.ended && holds('g0dexe') && (!g0dxNpu() || npuLeft() > 0));   // (no state yet, or a spent one: the tap sets it up)
+const g0dxWhy = () => { const g = g0dxState(); return g0dxNpu() && npuLeft() <= 0 ? 'the NPU is empty. THE KILN charges it.' : !g ? 'not set up: give it from the dev menu.' : g.left <= 0 ? 'out of clicks.' : 'wait a moment.'; };
 // node: the map node, when there is one: a chimera (LIMBO's corps, engine/chimera.js) is never known, whatever its parts
 const g0dxKnows = (key, node = null) => !(node && node.chim) && (corpStat(key).breached >= (g0dxCfg().beaten || 1) || ((save.codexBits || {})[key] || 0) >= 3);   // (or CODEX decoded it all: engine/deck.js tellKnown)
 const g0dxNote = () => { const g = g0dxState(); return g && g.on ? `+G0D.exe ${g.left}` : 'G0D.exe ||'; };
 
-// Its state on the run: a fresh count of clicks (a run with it is practice).
-function g0dxSetup() {
-  const run = st.run;
-  run.g0dx = { on: false, left: g0dxCfg().clicks, used: 0, card: true, corps: 0 };
+// Its state on the run. With the NPU in your deck: its clicks, and the run counts (Greg: "G0D.exe stops making a run
+// practice"). dev (the dev menu's [give G0D.exe]), or no NPU in: a fresh count of its own, and the run is practice.
+function g0dxSetup(dev = false) {
+  const run = st.run, npu = !dev && npuSlotted();
+  run.g0dx = { on: false, left: npu ? npuLeft() : g0dxCfg().clicks, used: 0, card: true, corps: 0, npu };
   st.g0dxStop = null; st.g0dxD = null;
-  run.practice = true;
+  if (!npu) run.practice = true;
   return run.g0dx;
 }
 // The dev menu's [give G0D.exe]: onto your belt, set up. (Put on the belt some other way, the editor or [fill gear],
@@ -59,13 +67,15 @@ function g0dxGive() {
   const run = st.run;
   if (!run) return false;
   if (!holds('g0dexe') && !addItem('g0dexe', 0)) { setMsg('> no room on the belt for G0D.exe.', C.danger); return false; }
-  g0dxSetup();
+  g0dxSetup(true);
   setMsg(`> G0D.exe on your belt. ${run.g0dx.left} clicks. tap it on.`, C.divine);
   return true;
 }
 function g0dxToggle() {
-  const g0 = g0dxState(), g = g0 && (g0.on || g0.left > 0) ? g0 : g0dxSetup();   // (a new one after one was spent: fresh clicks)
+  const g0 = g0dxState(), g = g0 && (g0.on || g0.left > 0 || g0.npu) ? g0 : g0dxSetup();   // (a new one after one was spent: fresh clicks)
   st.hoverItem = -1; st.selItem = -1;
+  if (g.npu) g.left = npuLeft();
+  if (!g.on && g.npu && g.left <= 0) { Sound.deny(); return setMsg('> G0D.exe: the NPU is empty. THE KILN charges it.', C.divine); }
   if (g.on) return g0dxPause('paused. tap it to go on.');
   g.on = true; g.stuck = null;
   Sound.shield();
@@ -105,17 +115,18 @@ function g0dxLog(text) {
 }
 // What it's doing, on the terminal in its red (Greg: "g0d: market. uplink needs 140cr, have 60.")
 function g0dxSay(text) { setMsg('> g0d.exe: ' + text, C.divine); g0dxLog(text); }
-// A click spent (every tap it makes, anywhere). False: none left (it stops).
+// A click spent (every tap it makes, anywhere): the NPU's, or its own. False: none left (it stops).
 function g0dxSpend() {
   const g = g0dxState();
-  if (!g || g.left <= 0) { g0dxOut(); return false; }
-  g.left--; g.used++;
+  if (g && g.npu) g.left = npuLeft();
+  if (!g || g.left <= 0 || (g.npu && !npuSpend())) { g0dxOut(); return false; }
+  g.left = g.npu ? npuLeft() : g.left - 1; g.used++;
   return true;
 }
 const g0dxSpent = () => {
   const g = g0dxState();
   if (!g || !g.on) return;
-  if (g.left === 1 && g0dxCount() >= 2) g.chain = true;   // its last click goes on the next G0D.exe (g0dxChain)
+  if (g.left === 1 && g0dxCount() >= 2 && !g.npu) g.chain = true;   // (on the NPU, one gear is all it takes: no hand-off)   // its last click goes on the next G0D.exe (g0dxChain)
   else if (g.left <= 0) g0dxOut();
 };
 const g0dxCount = () => st.run.items.filter(s => s.key === 'g0dexe').reduce((a, s) => a + s.n, 0);
@@ -139,6 +150,10 @@ function g0dxChain() {
 function g0dxOut() {
   const g = g0dxState();
   if (!g) return;
+  if (g.npu) {   // the NPU is empty: the gear stays (it's a switch), the socket greys out (engine/deck_screen.js)
+    const h = hkUp('g0dexe'); if (h) hkOut(h, hkLine(h, 'out'));
+    return g0dxStop('the NPU is empty. THE KILN charges it: 27 letters, another firing.');
+  }
   takeItem('g0dexe');
   const h = hkUp('g0dexe'); if (h) hkOut(h, hkLine(h, 'out'));
   const more = holds('g0dexe');
@@ -405,6 +420,10 @@ function g0dxChoicePlan() {
 // The UPLINK: keep the money mods, sell the rest (one click), then push on. Can't pay: it stops (cashing out is yours).
 function g0dxUplinkPlan(D) {
   const run = st.run, u = st.uplink;
+  if (g0dxCfg().cashout) {   // set to cash out after sector 1 (the NPU's popup): the first UPLINK is the end
+    const b = g0dxBtn('cash');
+    return b ? { at: g0dxAt(b), act: b.onTap, say: 'cashing out, as you set me.' } : 'wait';
+  }
   if (D.upSet !== u) {
     return { at: g0dxAt(g0dxBtn('up0')), act: () => {
       D.upSet = u;

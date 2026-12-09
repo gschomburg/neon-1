@@ -5,6 +5,17 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.84** (2026-12-09): **HELLO WORLD batch 8: the NPU for real** (engine/npu.js, new). THE KILN's first firing
+  makes the NPU, unbound; beating HIRAM at ASHLAR's node binds it (500 clicks; the win's panel says so). Its card in
+  your deck's G0D socket offers SLOT THE NPU, and once in it never comes out; the socket's G0D art lights in DIVINE red
+  and fades toward grey as the clicks go, grey at 0 (a bound NPU waiting to go in breathes red). A second tap, or
+  TUNE G0D.exe, opens its popup: SPEED, POPUPS, NEW CORPS (hand back / go on), SECTOR 1 (cash out / push on: new,
+  g0dxCfg `cashout`), WORKBENCH, PIERS. G0D.exe now spends the NPU's clicks, across runs, and the run is no longer
+  practice (the dev menu's [give G0D.exe] keeps its own clicks and practice); empty, it stops ("THE KILN charges it")
+  and the gear stays. Firing 27 more letters with a bound NPU adds 500 clicks. With the NPU in, a G, a 0 and a D
+  build the G0D.exe gear: tap a DIVINE key at the WORKBENCH, or THE KILN's [ BUILD G0D.exe ]. TH3 K1LN (dev for now):
+  the solo KILN seed, just THE KILN at the sector's top; leaving it jacks out. Dev menu: [NPU: bound + in], [clicks 0],
+  [th3 k1ln]. Checks: tests/npu.js (26). Seen in Chrome: the socket's three states and the popup.
 - **v16.83** (2026-12-09): **HELLO WORLD batch 7b: the cult fight's stage 2, HIRAM, and its story, in the game**
   (Greg). Stage 2 moved from the lab page with Greg's picks only (engine/cultfight.js `cfSim2`: a defend word pushes up
   from below, an attack word spins into a ring of whole letters and zips, G0D.exe learns a word after one typing and

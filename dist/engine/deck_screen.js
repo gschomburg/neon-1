@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.83']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.84']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -333,7 +333,7 @@ function deckLines(T, B, X) {
   st.scroll = null;
   deckPersist();
   X({ h: 5, draw: (ctx, y) => deckHeader(ctx, y) });
-  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : d.pick.id === 'BOX' ? deckBoxPicker : deckPicker)(ctx, y, sa); else if (d.cpu) deckCpu(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else if (d.view === 'on') deckActiveList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
+  X({ h: sa, draw: (ctx, y) => { if (d.pick) (d.pick.id === 'CREW' ? deckCrewPicker : d.pick.id === 'BOX' ? deckBoxPicker : deckPicker)(ctx, y, sa); else if (d.cpu) (d.cpu.god ? deckGodTune : deckCpu)(ctx, y, sa); else if (d.view === 'chips') deckChipList(ctx, y, sa); else if (d.view === 'on') deckActiveList(ctx, y, sa); else deckBoard(ctx, y, sa); } });
   X({ h: DECK_CARD_H, draw: (ctx, y) => deckCard(ctx, y) });
 }
 
@@ -592,12 +592,14 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     const p = DECK_PARTS.find(q => q.id === 'snk'), on = !!save.snkOpen, col = on ? C.accent : C.dim, a = SCENE_ART.deck.layers['snk socket V2'];
     a.rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ') bput(a.x + i, a.y + j, c, col, on && j === 2); }));
     bclr(p.x + 1, p.y + 3, 5, 1); bput(p.x + 1, p.y + 3, on ? (snkOwned() + '/' + snkNodeCount()).padStart(5).slice(-5) : '-----', on ? C.text : col); }
-  { // the G0D socket (Greg, 2026-12-06): G0D.exe's place, at the board's foot. The art's GODexe layer shows once it's
-    // unlocked (deckGodOpen: nothing unlocks it in a real game yet; the dev deck shows it). Till then an empty socket,
-    // labeled DIV (DIVINE: G0D once G0D.exe works).
+  { // the G0D socket (Greg, 2026-12-06): G0D.exe's place, at the board's foot. The art's GODexe layer shows once the NPU
+    // is in (deckGodOpen; engine/npu.js), fading toward grey as its clicks go, grey when they're gone (Greg, 2026-12-09).
+    // Till then an empty socket, labeled DIV (DIVINE), dim; with a bound NPU waiting to go in, it breathes red.
     const p = DECK_PARTS.find(q => q.id === 'god'), open = deckGodOpen(), a = SCENE_ART.deck.layers.GODexe;
     const rows = open ? a.rows.map(r => r.slice(p.x - a.x)) : DECK_GOD_EMPTY;
-    rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ') bput(p.x + i, p.y + j, c, open ? C.danger : C.dim, open && /[G0D]/.test(c)); })); }
+    const f = !d.real ? 1 : npuFrac(), wait = d.real && !open && npuBound();
+    const col = open ? (f > 0 ? mixHex(C.dim, C.danger, 0.35 + 0.65 * f) : C.dim) : wait ? mixHex(C.dim, LIMBO.red, 0.5 + 0.5 * Math.sin(now / 400)) : C.dim;
+    rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== ' ') bput(p.x + i, p.y + j, c, col, open && f > 0 && /[G0D]/.test(c)); })); }
   if (d.sel.kind === 'part') { const p = DECK_PARTS.find(q => q.id === d.sel.id); if (p) bbg(p.x, p.y, p.w, p.h, C.accent, 0.18); }
   if (pw.crewOff && pw.crewOff.length) { const p = DECK_PARTS.find(q => q.id === 'crew'); bbg(p.x, p.y, p.w, p.h, C.danger, 0.15 + 0.2 * (Math.sin(now / 300) + 1) / 2); }   // a CREW JACK with no power: red, glowing
   // the CREW JACKS' power, between its two ====] lines, as the sockets show theirs under them (Greg, 2026-12-06: "X](1)").
@@ -630,9 +632,56 @@ function deckTapPart(id) {
   if (id === 'cpu' && d.sel.kind === 'part' && d.sel.id === 'cpu') return deckCpuOpen();
   if (id === 'crew' && d.sel.kind === 'part' && d.sel.id === 'crew' && deckOpen(3)) return deckCrewOpen();   // (the second tap: its window)
   if (id === 'snk' && d.sel.kind === 'part' && d.sel.id === 'snk' && save.snkOpen) return snkTree();   // (SNEAKERNET's: its SKILL TREE, engine/snk_host.js)
+  if (id === 'god' && d.sel.kind === 'part' && d.sel.id === 'god' && deckGodOpen()) return deckGodTuneOpen();   // (the NPU's popup: G0D.exe's settings)
   deckSelect(id === 'stick' ? { kind: 'socket', id: 'CRS' } : { kind: 'part', id }); Sound.tick();
 }
 function deckCpuOpen() { DECK.pick = null; DECK.cpu = { t0: performance.now() }; deckSelect({ kind: 'part', id: 'cpu' }); Sound.ui(); }
+// The NPU into the G0D socket, for good (engine/npu.js npuSlot): a burst, and the socket lights.
+function deckGodSlot() {
+  if (!npuSlot()) return Sound.deny();
+  Sound.buy(); shake(3, 0.3); flash(LIMBO.red, 0.12, 0.4);
+  deckSay('the NPU is in, for good.', LIMBO.red);
+  deckSelect({ kind: 'part', id: 'god' });
+}
+// G0D.exe's settings (the NPU's popup, like the CPU's; Greg, 2026-12-09: a few settings, nothing to unlock). They're
+// engine/g0dexe.js g0dxCfg's, kept in the save.
+function deckGodTuneOpen() { DECK.pick = null; DECK.cpu = { t0: performance.now(), god: true }; deckSelect({ kind: 'part', id: 'god' }); Sound.ui(); }
+const DECK_GOD_TUNE = [   // [setting, name, its words for each value, what it means]
+  ['speed', 'SPEED', v => v + 'x', 'how fast it plays. its clicks cost the same.'],
+  ['popups', 'POPUPS', v => v ? 'it clicks' : 'it waits', 'clicks through popups and skips scenes, or waits for you.'],
+  ['handoff', 'NEW CORPS', v => v ? 'hand back' : 'go on', "low, and every way on is a corp it doesn't know: it stops and hands you the run, or goes on."],
+  ['cashout', 'SECTOR 1', v => v ? 'cash out' : 'push on', 'at the first UPLINK it cashes out, or keeps going deeper.'],
+  ['build', 'WORKBENCH', v => v ? 'shred + build' : 'shred', "at a WORKBENCH it builds gear it uses from your components, or only shreds what it doesn't use."],
+  ['phish', 'PIERS', v => v ? 'PHISH IT ALL' : 'skip', 'every pier, cast till the clicks or the credits run out. or skip them.'],
+];
+function deckGodTune(ctx, y0, sa) {
+  const d = DECK, g = deckGrid(ctx), W = Math.min(L.wc, DECK_ART_W), X0 = Math.floor((L.wc - W) / 2), cfg = g0dxCfg();
+  const x = X0 + 2, w = W - 4, close = () => { d.cpu = null; }, red = LIMBO.red;
+  deckBox(ctx, g, y0, sa, X0, W, sa, red, 'G0D.exe · THE NPU', close);
+  const gput = g.put; g.put = (px, py, t, col, bold) => gput(px, py, t.slice(0, Math.max(0, x + w - px)), col, bold);   // (clipped to the box)
+  let y = y0 + 1;
+  const left = d.real ? npuLeft() : cfg.clicks, max = d.real ? npuMax() : cfg.clicks;
+  g.put(x, y, 'clicks', C.mid); g.put(x + 7, y, `${left}/${max}`, left > 0 ? red : C.dim, true);
+  const bw = Math.max(0, w - 8 - String(left).length - String(max).length), fill = max ? Math.round(bw * left / max) : 0;
+  if (bw > 2) g.put(x + w - bw, y, '='.repeat(fill) + '.'.repeat(bw - fill), left > 0 ? red : C.dim);
+  y += 2;
+  g.put(X0 + 1, y++, rule(W - 2), C.dim);
+  g.put(x, y++, 'HOW IT PLAYS', C.mid);
+  DECK_GOD_TUNE.forEach(([k, name, word, desc], i) => {
+    if (y + 1 >= y0 + sa - 1) return;
+    const v = cfg[k], tt = '[' + word(v) + ']';
+    g.put(x, y, name, C.bright);
+    deckBtn(ctx, g, x + w - tt.length, y, tt, C.accent, 'dkgt' + k, () => {   // (g0dxCfg again: each call makes save.g0dx afresh)
+      const c = g0dxCfg(); c[k] = k === 'speed' ? G0DX_SPEEDS[(G0DX_SPEEDS.indexOf(c[k]) + 1) % G0DX_SPEEDS.length] : !c[k];
+      persist(); Sound.tick(); });
+    g.put(x, y + 1, FX.ticker(desc, w, d.cpu.t0 + i * 900, ctx.now, 6), C.text);
+    y += 2;
+  });
+  const ly = y0 + sa - 2;
+  if (ly > y) g.put(x, ly, 'NPU · bound at ASHLAR', C.dim);
+  g.put = gput;
+  g.flush();
+}
 
 // A sub-tab's first pick, so the info box under it is about that tab (Greg, 2026-12-06: it kept the last tab's socket).
 // SLOTS: the CPU; CHIPS: the first chip in the list (deckChipList's order: by group); ON: the first chip running.
@@ -1136,10 +1185,21 @@ function deckPartCard(ctx, g, y, id, pw, tick, btns) {
   } else if (id === 'uplink') {
     // (Greg, 2026-12-06: cryptic, like PORTS. G0D.exe went to the G0D socket. What goes here: docs/DECK.md UPLINK)
     head('UPLINK', FX.swapLines(['no carrier...', 'redialing...', 'line busy.'], L.wc - 2, d.selT, ctx.now, 1800).text, C.mid);
-  } else if (id === 'god') {
-    const open = deckGodOpen();
-    head(open ? 'G0D' : 'DIV · LOCKED', open ? 'G0D.exe' : 'an empty socket. it hums.', open ? C.danger : C.mid);
-    tick(1, open ? 'G0D.exe plugs in here: it plays for you, with its click limit.' : 'something divine goes in here. nothing you have fits.');
+  } else if (id === 'god') {   // the NPU (engine/npu.js): locked, waiting to go in, or in (its clicks, its settings)
+    const open = deckGodOpen(), left = d.real ? npuLeft() : g0dxCfg().clicks;
+    if (open) {
+      head('G0D · THE NPU', left > 0 ? `${left}/${d.real ? npuMax() : left} clicks` : 'spent: 0 clicks', left > 0 ? C.danger : C.mid);
+      tick(1, left > 0 ? "G0D.exe plays for you on its clicks, every run, till they're gone. a G, a 0 and a D build the gear at a WORKBENCH or THE KILN."
+        : 'out of clicks: the socket went grey. fire 27 DIVINE letters at THE KILN (TH3 K1LN) to charge it.');
+      btns([['[ TUNE G0D.exe ]', C.accent, 'dkgodt', deckGodTuneOpen]]);
+    } else if (d.real && npuBound()) {
+      head('DIV · THE NPU', 'bound to you. it fits.', LIMBO.red);
+      tick(1, "slot it and it's in for good: it never comes out. then G0D.exe plays on its clicks.");
+      btns([['[ SLOT THE NPU ]', LIMBO.red, 'dkgods', deckGodSlot]]);
+    } else {
+      head('DIV · LOCKED', 'an empty socket. it hums.', C.mid);
+      tick(1, d.real && npuMade() ? "the NPU fits here, but it won't take. it isn't bound to you yet." : 'something divine goes in here. nothing you have fits.');
+    }
   } else if (id === 'hdr3' || id === 'hdr4') {
     const m = id === 'hdr3' ? 3 : 4;
     head(`EXPANSION · mk ${deckMk(m)}`, deckOpen(m) ? 'plugged in' : 'empty', deckOpen(m) ? C.money : C.mid);

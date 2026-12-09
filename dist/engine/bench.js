@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.83']);
+NEON_FILES.push(['engine/bench.js', 'v16.84']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -49,10 +49,19 @@ const BENCH_KB = KB_ROWS;   // (the keys: engine/keyboard.js)
 const BENCH_BLANK = '#', isBlank = ch => ch === BENCH_BLANK, BENCH_BLANK_X = 23;   // (its x on the BUILD screen: benchBuildLines)
 const BENCH_SPECIAL = ['*', BENCH_BLANK];   // the special row over the keyboard (the DIVINE letters after them: benchDivineKeys)
 // The DIVINE letters you hold (LIMBO's: engine/limbo.js), on the SPECIAL row in a dark red: you keep them, but you can't
-// craft with them till HELLO WORLD is done, or at THE KILN (docs/QUESTS.md "The holes, settled"; HELLO WORLD batch 8).
+// craft with them till HELLO WORLD is done, or at THE KILN (docs/QUESTS.md "The holes, settled"). Once the NPU is in
+// your deck (engine/npu.js; HELLO WORLD batch 8), a tap on one builds the G0D.exe gear from a G, a 0 and a D.
 const BENCH_DIVINE_LOOK = { bg: '#3a1015', fg: '#c0484f' };
-const benchDivineKeys = () => DIVINE_LETTERS.filter(ch => divineHave(ch) > 0).map(ch => ({ ch, n: divineHave(ch), look: BENCH_DIVINE_LOOK,
-  onTap: () => { Sound.deny(); setMsg('> DIVINE letters. they only work at THE KILN.', LIMBO.red); } }));
+const benchDivineKeys = () => DIVINE_LETTERS.filter(ch => divineHave(ch) > 0).map(ch => ({ ch, n: divineHave(ch), look: BENCH_DIVINE_LOOK, onTap: benchDivineTap }));
+function benchDivineTap() {
+  if (!npuSlotted()) { Sound.deny(); return setMsg('> DIVINE letters. they only work at THE KILN.', LIMBO.red); }
+  if (benchBusy()) return Sound.deny();
+  const r = npuBuildGear();
+  if (r.why) { Sound.deny(); return benchSay('> build G0D.exe: ' + r.why); }
+  Sound.buy();
+  benchSay(`> build G0D.exe: ${DIVINE_LETTERS.join(' ')} -> ${r.where === 'locker' ? 'the locker' : 'your ' + r.where}.`);
+  if (st.bench) st.bench.flash = { to: 'locker', t0: performance.now() };
+}
 const isMult = ch => /^[2-9]$/.test(ch);   // a multiplier digit (0 is a letter: 0DAY)
 const isDigit = ch => /^[1-9]$/.test(ch);
 

@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.83']);
+NEON_FILES.push(['engine/dev.js', 'v16.84']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -228,7 +228,7 @@ function devMenuLines() {
     { text: `[phish: ${gx.phish ? 'ALL OF IT' : 'skip'}]`, id: 'g0dxfish', onTap: () => { gx.phish = !gx.phish; persist(); Sound.tick(); } },
     { text: `[risky: ${gx.handoff ? 'hand back' : 'go on'}]`, id: 'g0dxrisk', onTap: () => { gx.handoff = !gx.handoff; persist(); Sound.tick(); } },
   ] });
-  if (run && run.g0dx) T(`${run.g0dx.on ? 'on' : 'paused'}: ${run.g0dx.left} clicks left, ${run.g0dx.used} used`, C.dim);
+  if (run && run.g0dx) T(`${run.g0dx.on ? 'on' : 'paused'}: ${run.g0dx.left} clicks left, ${run.g0dx.used} used` + (run.g0dx.npu ? ' (the NPU)' : ''), C.dim);
   T('');
   lines.push({ row: [
     { text: '[+100cr]', id: 'cr', onTap: cheat(() => { run.credits += 100; }), disabled: !run },
@@ -268,7 +268,13 @@ function devMenuLines() {
     { text: '[0 G0D]', id: 'divine0', onTap: () => { save.divine = null; persist(); Sound.tick(); } },
     { text: '[no NPU]', id: 'npu0', onTap: () => { save.npu = null; save.kiln = null; persist(); Sound.tick(); } },   // (engine/wall.js)
   ] });
-  T(`DIVINE letters: ${divineCount()}` + (npuMade() ? '  NPU: made' : save.kiln ? '  (in THE KILN)' : '') + (run && limboRun(run) ? `  (roadmap ${limboRoute(run.sector, run).length} nodes)` : ''), C.dim);
+  // the NPU (engine/npu.js; batch 8): bound and in the socket as HIRAM's win and the socket would leave it; its clicks
+  lines.push({ row: [
+    { text: '[NPU: bound + in]', id: 'npuin', onTap: () => { npuBind(); npuSlot(); Sound.buy(); } },
+    { text: '[clicks 0]', id: 'npuc0', onTap: () => { if (save.npu) { save.npu.left = 0; persist(); } Sound.tick(); }, disabled: !npuSlotted() },
+    { text: '[th3 k1ln]', id: 'kiln', onTap: () => devTestRun('TH3K1LN'), disabled: !idle },   // the solo KILN seed (engine/wall.js)
+  ] });
+  T(`DIVINE letters: ${divineCount()}` + (npuSlotted() ? `  NPU: ${npuLeft()}/${npuMax()}` : npuBound() ? '  NPU: bound' : npuMade() ? '  NPU: made' : save.kiln ? '  (in THE KILN)' : '') + (run && limboRun(run) ? `  (roadmap ${limboRoute(run.sector, run).length} nodes)` : ''), C.dim);
   B('[ go fishing ]', 'fish', cheat(() => { if (st.dev) toggleDev(); swapTo(() => openPier({ id: 'dev-pier', sector: run.sector, type: 'pier' })); }), !idle || st.mode !== 'map');   // the PIER (engine/fishing.js)
   { const snk = seed => () => { if (st.dev) toggleDev(); snkOpen(seed); };   // SNEAKERNET (engine/snk_host.js): a new run, or its set ones
     lines.push({ row: [

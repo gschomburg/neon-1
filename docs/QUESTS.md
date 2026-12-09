@@ -884,6 +884,14 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   (step 2), ASHLAR's node (the sector's top), the two drawn as art on the map. THE KILN's plain screen: three 3x3
   letters, G 0 D, each of their 9 pieces filled with one of your DIVINE letters, bottom up; at 27, FIRE IT, and they
   become N P U. No leaving till then. ASHLAR's node is a placeholder till the fight (batch 7).
+- **How the NPU works** (batch 8, engine/npu.js; Claude's picks marked): save.npu is { at, bound, slotted, left, max }.
+  THE KILN's first firing makes it unbound. Beating HIRAM (stage 2, at ASHLAR's node) binds it with 500 clicks
+  (Claude's pick: the end of the fight, not stage 1's card). Its card in the G0D socket slots it, for good. G0D.exe
+  spends its clicks across runs and the run counts; empty, it stops and the gear stays. Each later firing adds 500
+  (no cap). The gear: one G, one 0, one D (Claude's pick), a tap on a DIVINE key at the WORKBENCH or THE KILN's
+  button. The solo seed is **TH3 K1LN** (Claude's pick): THE KILN at the sector's top, leaving it jacks out. The
+  tuning popup's settings: speed, popups, new corps (hand back / go on), sector 1 (cash out / push on), workbench,
+  piers.
 - **The cutscenes:** who's in them as Claude guessed (1 and 2: b0y and POPS on the pier; 3: b0y on the phone; 4: b0y
   on the call; 5: everyone on the pier). **Work in player dialog options:** for flavor, or to get more about things.
   When b0y tells you about ASHLAR, maybe art of HIRAM at a pulpit, followers below him.
