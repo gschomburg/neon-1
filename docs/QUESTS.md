@@ -1054,7 +1054,7 @@ from before (all ideas, none picked):
     breaks up (5 cells), and the old straight flight. A few stars can be up at once, each a little off the middle.
   - **Decided (Greg, 2026-12-09):** the flying letters look like chips (their colors, no outline). Each 2x2 letter
     comes apart into its 4 cells (the letter's quarters, as typed), so the ball is more pieces, and no more damage:
-    a piece is a quarter of a letter (a hit on his head is a letter a 4 pieces; one of his letters needs 4 pieces).
+    a piece is a quarter of a letter (4 pieces do what one letter did, on his head or on one of his letters).
   - **Decided (Greg, 2026-12-09):** the spin is a charge-up, then it zips: it leaves fast and keeps speeding up till
     it hits, then bursts. At his head the pieces spray out (all its damage at once). At one of his attacks it takes the
     letter it hits, and the pieces left burst out and home on its other letters one by one (then his head). Knobs: it
