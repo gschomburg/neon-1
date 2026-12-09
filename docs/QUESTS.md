@@ -715,6 +715,61 @@ How you get G0D.exe (BACKLOG section 3) for real. "The plan" is where it's headi
 all pretty solid, we should move them out of the maybe and towards the real quest"). The notes under it are the
 2026-11-22 ones, as he wrote them: where the plan differs, the plan wins.
 
+### HELLO WORLD, the outline (Claude, 2026-12-09, from the sections above; Greg is adding notes)
+What happens in each part, what you come away with, and the cutscenes talked about. The decisions are in "The plan"
+and "The quest's story"; this is the quest end to end, to note on.
+
+**0. The hook (already in the game).** The end of H3AV3N (G0D IS DOWN): G0D's code breaks into a million pieces and
+scatters across the net. Those pieces are the DIVINE letters, still out there. Nothing more needs saying.
+
+**1. The call.** Once you've beaten G0D and reached SYSOP, b0y calls. He's off fishing with POPS: on the call the
+whole quest, never in the run.
+- You come away with: the quest.
+
+**2. G0D'S EYE.** Beat G0D 10 times in the heaven sim (once more if you already have 10).
+- You come away with: G0D'S EYE (a BOSS chip). Slotted, DIVINE letters can drop.
+- Open: does it show the ritual route too (Claude's pick), or does a gear with a corp name (a BUSINESS PLAN...)?
+
+**3. LIMBO.** A quest seed, a mesh map (every node links to the ones beside it). Every corp is a corrupted mashup of
+others. Each sector has a ritual route: on it with the eye slotted, DIVINE letters drop, generously; your trail goes
+red while you're on it. G0D.exe can come, but every corp counts as unknown. Maybe endless (no final boss).
+- You come away with: 9 G, 9 0 and 9 D (27: a chip).
+
+**4. Cutscene: the vacuum code** (before THE KILN the first time; b0y, POPS chiming in, on the pier). The cult has
+code that pulls corps out of the net and drags them along the route into their reaping. That's why the route matters.
+
+**5. The cult's seed** (no name yet; L4Z4RUS, after their business plan, is an idea). One sector, two nodes.
+- **THE KILN:** you craft the chip from the 27 letters. It's just the chip, not G0D.exe: it won't take, because the
+  cult is building a G0D of their own right now. (THE KILN says so.)
+- **The fight** (b0y on the call, the priest talking):
+  - Stage 0, THE PASSWORD: break their door. Training: you can't lose. The raw chip learns words.
+  - Stage 1, THE REAPING: the corps come up the route; trap their tags till the cult's G0D is empty, then bind yours.
+  - Stage 2, THE WALL (a placeholder name): the priest himself.
+  - Lose stage 1 or 2: CONNECTION TERMINATED with b0y's tip; that stage starts again, and G0D.exe forgets the words
+    it learned in it.
+  - The fights don't spend your letters (b0y says so).
+- You come away with: the real chip, as G0D.exe, with about 500 clicks; crafting G0D.exe gear from DIVINE letters
+  (they keep in your LOCKER; also a very rare market or fishing drop); maybe a G0D.exe gear in your LOCKER; a FEAT;
+  the KILN seed (just THE KILN, for more chips). The cult's seed stays, to craft there and fight again.
+
+**6. After.** The normal sectors get routes: on one with the eye slotted, DIVINE letters can drop.
+
+**Cutscenes and story moments talked about:**
+- b0y's call that starts it: nothing written.
+- The vacuum code, before THE KILN: nothing written.
+- THE KILN saying the chip isn't G0D.exe yet: a scene or a line.
+- The fight's story beats: drafted on the lab page ("The story beats", above): b0y's cards before each stage,
+  asides the first time a thing happens, the priest's lines between and in the stages, b0y's "it's bound. it's
+  yours." and POPS's "the fish are biting."
+- Stage 0 into 1, the vault door (Greg's idea, not built): the three passwords slide back on and cross like a vault's
+  bars, lock, and G0D.exe types them into the door; the altar parts, or rebuilds itself into the shredder.
+- Stage 1 into 2: the shredder breaks into the wall's junk after the priest's lines.
+- Stage 2's end: his head comes apart (won), every key flies loose (lost); placeholders on the page.
+- The background livens up near each stage's end (later).
+
+**Gaps:** nothing between the eye and LIMBO (who tells you about LIMBO and the route?); no scene for crafting at
+THE KILN; no ending after the win beyond b0y's line; the cult's and the priest's names (a brainstorm, later).
+
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
 **Decided (Greg, 2026-12-09): the quest is HELLO WORLD** (the first thing a new program says: G0D.exe's birth).
