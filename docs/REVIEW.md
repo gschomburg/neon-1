@@ -20,8 +20,8 @@ runs (batch 4).
   seam slips, a row tears, the seams glitch), a mashed name whose letters flicker to its parts' letters, and six map
   codes with letters from each part, in its colors. `[ another ]` rolls new ones; `[ parts: 3 ]` switches to 2. All
   numbers are guesses (data/fx.js splice, mixname, iconmix; tune them on the FX tab). Batch 2 puts them on the real
-  chimeras. Open: the name mash (the front of one, the middle of the next, the back of the last) reads oddly at times
-  (SEEKYTEDATOR, CHAEAEHARBOR): fine, or something tidier?
+  chimeras. (The weird names stay: Greg, 2026-12-09.) The map codes now step through all their parts, with digits,
+  on chips of any corp's color.
 
 ## New (2026-12-09, the cult fight's story)
 - [ ] **The story beats on the lab page** (dist/lab/cultfight.html; the knob 'story popups'): b0y on the call

@@ -856,6 +856,12 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   a trail tracing up and through the sector.
 - **Each LIMBO sector ends in a chimera** (maybe a boss, maybe just a normal chimera), with an UPLINK after.
   **Chimeras' rewards are all over the place:** they can be anything.
+- **The chimeras' look** (Greg, 2026-12-09, after the first try of batch 1's effects):
+  - **Decided: keep the weird mashed names** (SEEKYTEDATOR, CHAEAEHARBOR): "that's the idea".
+  - **A layer's palette:** it could change to that layer's corp's palette (the corp whose tell it has), or maybe any
+    palette. (Batch 2 tries the tell corp's first.)
+  - **The map code's chip:** its background colors garbled too, any colors back there. Its letters step through all
+    the parts' codes over time, with digits thrown in (not the map's own marks). (FX.iconMix.)
 - **The NPU's tuning:** start with the old settings (does it fish, cash out after sector 1, go after corps it doesn't
   know). **It's locked in:** it can't be unslotted. It decays as its clicks go, and when they're gone it looks
   unslotted or greyed out; a run to THE KILN charges it back up.

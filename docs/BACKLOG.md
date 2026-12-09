@@ -48,7 +48,8 @@ real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
 - [ ] **2. Chimeras:** check which corps break as one layer of a mix (rules leaning on another layer, the map,
   timers; the list goes in QUESTS.md), then a corp per layer in the engine, named with FX.mash; draw them with batch
   1's FX.splice / mixName / iconMix as the dev screen does (engine/dev.js openChimeraFx: the colors, chimeraInk) on
-  the corp intro, the rewards, the map; a dev button for a chimera in a normal run.
+  the corp intro, the rewards, the map; a dev button for a chimera in a normal run. Each layer in its tell corp's
+  palette (Greg: or maybe any palette; QUESTS.md "Greg's answers, round 2").
 - [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, a chimera and an UPLINK ending each sector, every corp
   unknown to G0D.exe); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
   comps you can't craft with yet.

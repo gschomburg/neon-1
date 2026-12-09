@@ -279,8 +279,9 @@ const FX_LOOKS = {
   // `ms`, `swap` of the windows) turns into the letter at that spot in one of their names, in that corp's colors;
   // `glitch` of the letters are glitch marks (new every glitchMs), in col.
   mixname: { every: 1800, ms: 220, swap: 0.3, glitch: 0.04, glitchMs: 110, set: FX_GLITCH, col: 'danger' },
-  // CHIMERA: ICONMIX: a chimera's code on the map: each letter from one of its parts, in that corp's colors, and now
-  // and then (once an `every`, for `ms`, `swap` of the windows) from another; `glitch` of them are glitch marks (new
-  // every glitchMs), in col.
-  iconmix: { every: 1500, ms: 240, swap: 0.4, glitch: 0.06, glitchMs: 100, set: FX_GLITCH, col: 'danger' },
+  // CHIMERA: ICONMIX: a chimera's code on the map: each letter steps through its parts' codes (a part every `cycle`,
+  // each letter on its own clock), in that corp's colors, and now and then (once an `every`, for `ms`, `swap` of the
+  // windows) jumps to another; `glitch` of them are marks from `set` (digits: the map's own marks mean other things),
+  // new every glitchMs, in col. The chip behind each letter is any corp's color, a new one every bgMs.
+  iconmix: { cycle: 1100, every: 1500, ms: 240, swap: 0.4, glitch: 0.1, glitchMs: 100, set: '0123456789', col: 'danger', bgMs: 650 },
 };

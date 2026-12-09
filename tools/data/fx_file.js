@@ -269,8 +269,8 @@
       note: 'a chimera\'s name, mashed from its parts\' names: each letter now and then (once an `every`, for `ms`, `swap` of the windows) turns into the letter at that spot in one of their names, in that corp\'s colors; `glitch` of the letters are glitch marks (new every glitchMs), in col.',
       fields: [f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters swap'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'set', 'characters', { set: 'FX_GLITCH' }), f('col', 'col', 'glitch color')] },
     { key: 'iconmix', title: 'CHIMERA: ICONMIX', show: [CHIMERAS],
-      note: 'a chimera\'s code on the map: each letter from one of its parts, in that corp\'s colors, and now and then (once an `every`, for `ms`, `swap` of the windows) from another; `glitch` of them are glitch marks (new every glitchMs), in col.',
-      fields: [f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters swap'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'set', 'characters', { set: 'FX_GLITCH' }), f('col', 'col', 'glitch color')] },
+      note: 'a chimera\'s code on the map: each letter steps through its parts\' codes (a part every `cycle`, each letter on its own clock), in that corp\'s colors, and now and then (once an `every`, for `ms`, `swap` of the windows) jumps to another; `glitch` of them are marks from `set` (digits: the map\'s own marks mean other things), new every glitchMs, in col. The chip behind each letter is any corp\'s color, a new one every bgMs.',
+      fields: [f('cycle', 'ms', 'next part every'), f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters jump'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'chars', 'glitch marks'), f('col', 'col', 'glitch color'), f('bgMs', 'ms', 'new chip color every')] },
   ];
   const HEAD = [
     '// NeoN+1 data/fx.js: the named effects\' settings (the global look). engine/fx.js draws them; docs/EFFECTS.md is the plan.',

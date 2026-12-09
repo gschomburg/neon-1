@@ -312,6 +312,8 @@ function chimeraDevPick(seed, n) {   // n corps with logos, none twice, from the
   for (let i = 0; out.length < n && i < 50; i++) { const k = pool[Math.floor(FX.hash(seed, i, 501) * pool.length)]; if (!out.includes(k)) out.push(k); }
   return out;
 }
+// every corp's chip color (its bg, or its dim when that's too close to the map's: engine/mapview.js corpIconCols does the same)
+const CHIMERA_BGS = () => Object.keys(PALETTES).filter(k => k.startsWith('c_')).map(k => { const p = PALETTES[k]; return Math.abs(hexLum(p.bg) - hexLum(C.bg)) < 0.08 ? p.dim : p.bg; });
 // a part's color: its corp's accent, or its text when the accent is too dark to read on the background (its bg: as is)
 function chimeraInk(parts, k, key = 'accent') {
   if (k < 0) return FX.col(FX_LOOKS.splice.col);
@@ -342,8 +344,8 @@ function openChimeraFx() {
       const x0 = Math.floor((L.wc - 6 * 5 + 2) / 2);
       for (let j = 0; j < 6; j++) {
         const s = D.seed * 7 + j + 1, ps = chimeraDevPick(s, 2 + (j % 2)), x = x0 + j * 5;
-        FX.iconMix(ps.map(k => corpCode(CORPS[k])), FX_LOOKS.iconmix, ctx.now, s).forEach(([ch, k], i) => {
-          ctx.bg(x + i, y, 1, chimeraInk(ps, Math.max(0, k), 'bg'), 1);
+        FX.iconMix(ps.map(k => corpCode(CORPS[k])), FX_LOOKS.iconmix, ctx.now, s, CHIMERA_BGS().length).forEach(([ch, k, b], i) => {
+          ctx.bg(x + i, y, 1, CHIMERA_BGS()[b], 1);   // (the chip: any corp's color, garbled: Greg, 2026-12-09)
           ctx.put(x + i, y, ch, chimeraInk(ps, k), 'board', true);
         });
       }

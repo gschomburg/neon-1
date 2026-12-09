@@ -332,16 +332,20 @@ const FX = (() => {
     }
     return out;
   }
-  // ICONMIX: a chimera's map code (3 letters): letter i from part i (around the parts), and now and then (I.every,
-  // I.ms, `swap`) from another part's code; `glitch` of them are glitch marks (a new one every glitchMs). Says [[ch, k]]
-  // a letter, for the map to color each in its part's colors.
-  function iconMix(codes, I, now, seed) {
+  // ICONMIX: a chimera's map code (3 letters): each letter steps through its parts' codes, a part every `cycle` ms
+  // (each letter on its own clock, so the code is never one corp's for long), and now and then (I.every, I.ms, `swap`)
+  // jumps to another; `glitch` of them are marks from I.set (digits: the map's own marks, [ ] $ ? ! ~ & >, mean other
+  // things), a new one every glitchMs. The chip behind each letter is garbled too: any of `pool` colors, a new one
+  // every bgMs. Says [[ch, k, b]] a letter: k its part (for its colors; -1 a glitch mark), b its background (0 to
+  // pool - 1, for the caller's list of colors).
+  function iconMix(codes, I, now, seed, pool = 1) {
     const n = codes.length, g = step(now, I.glitchMs), out = [];
     for (let i = 0; i < 3; i++) {
-      let k = i % n;
+      let k = (i + step(now + hash(seed, i, 419) * I.cycle, I.cycle)) % n;
       if (n > 1 && winOn(I.every, I.ms, I.swap, now, seed, 80 + i)) k = (k + 1 + Math.floor(hash(seed, i, step(now, I.every) + 416) * (n - 1))) % n;
-      if (hash(i, seed, g + 417) < I.glitch) out.push([pick(I.set, hash(i, seed, g + 418)), -1]);
-      else out.push([(codes[k] || '???')[i] || '?', k]);
+      const b = Math.floor(hash(seed, i, step(now + hash(seed, i, 420) * I.bgMs, I.bgMs) + 421) * pool);
+      if (hash(i, seed, g + 417) < I.glitch) out.push([pick(I.set, hash(i, seed, g + 418)), -1, b]);
+      else out.push([(codes[k] || '???')[i] || '?', k, b]);
     }
     return out;
   }

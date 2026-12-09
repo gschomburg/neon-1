@@ -127,8 +127,8 @@ hands back which part (k) each mark came from, so the caller colors it in that c
   the back of the last. 15 letters at most.
 - **MIXNAME** (`FX.mixName(base, names, M, now, seed)`): the name's letters flicker now and then to the letter at that
   spot in a part's name; a few glitch. Settings: `mixname`.
-- **ICONMIX** (`FX.iconMix(codes, I, now, seed)`): the map code, a letter from each part (from another now and then;
-  a few glitch). Settings: `iconmix`.
+- **ICONMIX** (`FX.iconMix(codes, I, now, seed, pool)`): the map code, each letter stepping through the parts' codes (jumping now and then; digits, not the map's own marks, as glitches; its chip a color from `pool`, garbled;
+  Greg, 2026-12-09). Settings: `iconmix`.
 - The dev screen `[ chimeras ]` (engine/dev.js `openChimeraFx`) shows them on random chimeras; it's each card's show on
   the FX tab (engine/editor.js `fxchimera`). A part's color is its corp's accent, or its text when the accent is too
   dark (`chimeraInk`).
