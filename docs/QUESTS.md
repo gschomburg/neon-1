@@ -1055,7 +1055,10 @@ from before (all ideas, none picked):
   - **Decided (Greg, 2026-12-09):** the flying letters look like chips (their colors, no outline). Each 2x2 letter
     comes apart into its 4 cells (the letter's quarters, as typed), so the ball is more pieces, and no more damage:
     a piece is a quarter of a letter (4 pieces do what one letter did, on his head or on one of his letters). Then 32 pieces felt clumsy: the ball takes
-    at most 12 (a knob), picked a letter at a time, and each carries its share of the word's damage.
+    at most 12 (a knob), picked a letter at a time, and each carries its share of the word's damage. **Then (Greg,
+    2026-12-09):** the quarters didn't read as letters: back to the whole letters (a cell each, chip colors, no
+    outline, tops out of the ring), and the spin and the zip 50% faster (it leaves at 18 cells/s, speeding up 210 a
+    second). The quarters stay as a knob ('the ball is')..
   - **Decided (Greg, 2026-12-09):** the spin is a charge-up, then it zips: it leaves fast and keeps speeding up till
     it hits, then bursts. At his head the pieces spray out (all its damage at once). At one of his attacks it takes the
     letter it hits, and the pieces left burst out and home on its other letters one by one (then his head). Knobs: it

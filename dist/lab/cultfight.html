@@ -177,9 +177,10 @@ body:not(.knobs) aside { display: none; }
     { key: 's2Rot', label: 'a loose key\'s letter is covered in', def: 'grey', opts: [['grey', 'grey noise (the loose keys\' color)'], ['red', 'red noise']] },
     { key: 's2Volley', label: 'an attack word', def: 'spin', opts: [['spin', 'swirls into a spinning star, then flies'], ['straight', 'its letters fly one by one (v5)']] },
     { key: 's2SpinMs', label: 'the star spins in place (ms)', def: 900, min: 0, max: 4000, step: 50 },
+    { key: 's2Ball', label: 'the ball is', def: 'letters', opts: [['letters', 'the whole letters, in a ring'], ['pieces', 'the letters\' quarters']] },
     { key: 's2Pieces', label: 'the ball has at most (pieces)', def: 12, min: 2, max: 36, step: 1, note: 'a piece is a quarter of a 2x2 letter; the damage is the word\'s however many' },
-    { key: 's2Zip', label: 'the star leaves at (cells/s)', def: 12, min: 1, max: 100, step: 1 },
-    { key: 's2Accel', label: 'then speeds up by (cells/s, each second)', def: 140, min: 0, max: 1000, step: 10, note: 'it keeps speeding up till it hits, then bursts' },
+    { key: 's2Zip', label: 'the star leaves at (cells/s)', def: 18, min: 1, max: 100, step: 1 },
+    { key: 's2Accel', label: 'then speeds up by (cells/s, each second)', def: 210, min: 0, max: 1000, step: 10, note: 'it keeps speeding up till it hits, then bursts' },
     { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
     { key: 's2Speed', label: 'game speed', def: 1, min: 0.1, max: 3, step: 0.1 },
   ];
@@ -1119,9 +1120,18 @@ body:not(.knobs) aside { display: none; }
       // pieces left home on its other letters (shotTick). Each 2x2 letter comes apart into its 4 cells, the quarters of
       // the letter as you typed it (Greg, 2026-12-09): more pieces, the same damage (a piece is a quarter of a letter).
       // A piece is turned with its top out of the ball, a rough star, a little chaotic.
-      // Not every quarter goes in (Greg, 2026-12-09: 32 pieces felt clumsy): at most K.s2Pieces, picked spread over the
-      // letters; the damage is the word's all the same (each piece carries n / N of a letter).
-      const n = w.s.length, dir = R() < 0.5 ? -1 : 1, N = Math.min(4 * n, K.s2Pieces);
+      // K.s2Ball 'letters' (Greg, 2026-12-09: the quarters didn't read as letters): the whole letters, in a ring.
+      // 'pieces': not every quarter goes in (32 felt clumsy): at most K.s2Pieces, picked spread over the letters; the
+      // damage is the word's all the same (each piece carries n / N of a letter).
+      const n = w.s.length, dir = R() < 0.5 ? -1 : 1;
+      if (K.s2Ball === 'letters') {
+        const r0 = Math.max(1.5, n * 1.4 / 6.283);
+        S.volleys.push({ tgt, cx: W / 2 + rand(-6, 6), cy: S2_ATK - rand(3.5, 5.5), vx: 0, vy: -6, t: 0, rot: rand(0, 6.3), dir, n, per: 1,
+          pieces: [...w.s].map((ch, i) => ({ ch, q: -1, sx: x0 + 2 * i + 1, sy: S2_ATK + 1, x: x0 + 2 * i + 1, y: S2_ATK + 1,
+            a: i / n * 6.283 + rand(-0.3, 0.3), rr: r0 + rand(-0.25, 0.45), ph: rand(0, 6.3), turn: 0, lag: i * 25 })) });
+        return;
+      }
+      const N = Math.min(4 * n, K.s2Pieces);
       const all = [...w.s].flatMap((ch, i) => [0, 1, 2, 3].map(q => ({ ch, i, q, k: R() }))).sort((a, b) => a.k - b.k);
       const picked = []; for (let pass = 0; picked.length < N; pass++) for (let i = 0; i < n && picked.length < N; i++) {
         const c = all.filter(p => p.i === i)[pass]; if (c) picked.push(c);   // a piece a letter, round and round
@@ -1137,7 +1147,7 @@ body:not(.knobs) aside { display: none; }
     const VOLLEY_RISE = 380;
     function volleyTick(v, dt) {
       v.t += dt;
-      v.rot += v.dir * 0.0085 * (v.t < VOLLEY_RISE ? 0.4 : 1) * dt;
+      v.rot += v.dir * 0.0128 * (v.t < VOLLEY_RISE ? 0.4 : 1) * dt;
       if (v.t >= VOLLEY_RISE + K.s2SpinMs) {
         // the spin was the charge; now it zips (Greg, 2026-12-09): it leaves at K.s2Zip and keeps speeding up till it
         // hits, then bursts. It steers hard at its target, so it barely curves.
@@ -1666,15 +1676,15 @@ body:not(.knobs) aside { display: none; }
     open ? '│    ◢▄▄▄▄◣    │' : '│    ◢████◣    │',
     hurt ? '╰─────╳──╳─────╯' : '╰──────────────╯'];
   // a letter you typed, in its word's colors (K.s2Typed); a piece of one: cell q (0 top left, 1 top right, 2 bottom
-  // left, 3 bottom right) of its 2x2 chip (chip(), n 2), centered on x, y (cells, rows), turned by rot
+  // left, 3 bottom right; -1 the whole letter, a cell's size) of its 2x2 chip (chip(), n 2), centered on x, y (cells, rows), turned by rot
   const s2Typed = kind => K.s2Typed === 'solid' ? [C.bg, s2Col(kind)] : LOOK().NF;
   function s2Piece(x, y, ch, q, rot, a = 1) {
-    const [fg, bg] = s2Typed('atk'), px = q % 2, py = q >> 1, w = L.cw, h = L.chh;
+    const [fg, bg] = s2Typed('atk'), px = q % 2, py = q >> 1, w = L.cw, h = L.chh, whole = q < 0;
     g.save(); g.globalAlpha = a; g.translate(x * w, y * h); g.rotate(rot || 0);
     g.beginPath(); g.rect(-w / 2, -h / 2, w + 0.6, h + 0.6); g.clip();
     g.fillStyle = bg; g.fillRect(-w / 2, -h / 2, w + 0.6, h + 0.6);
-    g.fillStyle = fg; g.font = '700 ' + (L.fs * 2.7 * 2 / 3) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(ch, (0.5 - px) * w, (0.55 - py) * h);
+    g.fillStyle = fg; g.font = '700 ' + (whole ? L.fs : L.fs * 2.7 * 2 / 3) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (whole) g.fillText(ch, 0, 0); else g.fillText(ch, (0.5 - px) * w, (0.55 - py) * h);
     g.restore();
   }
   function drawStage2(G, O) {
