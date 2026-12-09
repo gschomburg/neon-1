@@ -40,6 +40,35 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 
 (The stale items found 2026-11-29 are out, here and in the other docs: the archive has them.)
 
+## HELLO WORLD batches (Claude, 2026-12-09; Greg: "those all look good")
+Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
+order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
+real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
+- [ ] **1. Glitch FX** (engine/fx.js, data/fx.js): a logo made of 2-3 corps' logos, a name swapping letters with
+  another's, glitch over map icons. LIMBO and the cult fight share them.
+- [ ] **2. Chimeras:** check which corps break as one layer of a mix (rules leaning on another layer, the map,
+  timers; the list goes in QUESTS.md), then a corp per layer in the engine, mixed names, the batch 1 logos; a dev
+  button for a chimera in a normal run.
+- [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, a chimera and an UPLINK ending each sector, every corp
+  unknown to G0D.exe); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
+  comps you can't craft with yet.
+- [ ] **4. G0D'S EYE:** the BOSS chip (power 1 for now), earned on the 10th G0D win (save.g0dWins); it draws THE
+  ROADMAP (a sigil event at each sector's start, the trail flashing back every few seconds); no letters drop without it.
+- [ ] **5. Cutscene choices** (engine/scene.js): player dialog options, for flavor or to ask more (also the SYSTEM
+  FAILURE meat note).
+- [ ] **6. TH3 W4LL and THE KILN, plain:** one sector, two big art nodes; THE KILN is three 3x3 letters you fill with
+  G, 0 and D, one recipe, no leaving till the NPU's crafted. The real KILN game waits for mockups.
+- [ ] **7a. The fight into the game, stages 0 and 1** (from dist/lab/cultfight.html): the input router, the game's
+  keyboard, FX and sounds.
+- [ ] **7b. Stage 2 (HIRAM) and the rest:** the moves between stages, CONNECTION TERMINATED with b0y's tip and the
+  stage restart (G0D.exe forgets that stage's words), the story beats as the game's callouts.
+- [ ] **8. The NPU for real:** the socket unlocks; locked in once slotted; ~500 clicks, fades, greys out empty; a KILN
+  run charges it; later NPUs come out bound; the tuning popup (g0dxCfg's settings); crafting G0D.exe gear from
+  letters; the solo KILN seed; G0D.exe stops making a run practice.
+- [ ] **9. Wiring HELLO WORLD** (engine/quests.js): b0y's call after G0D + SYSOP, the five cutscenes (placeholder art,
+  first words), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat.
+- [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.
+
 ## THE SHELL and the deck: left over
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md. (give.chip, the SUDO commands, ripped chips, HCF'S CORE,
 chips at the workbench and SELF DESTRUCT are built.)
@@ -247,7 +276,7 @@ unlocked by REP, and some quests unlock REP.
       (the setup on the pier, the eye, the next step over the phone, the module going in, the end with POPS's DIVINE
       fish), b0y's route briefing at LIMBO's start, his call on the rewards screen when you reach 9 of each; letters
       kept as comps (on the WORKBENCH's keyboard, not craftable till the quest's done or at THE KILN); G0D'S EYE
-      self-powered; later modules come out bound; named (2026-12-09): the NPU, THE ROADMAP, ASHLAR, HIRAM (GRAND
+      power 1 for now (to sort later); later modules come out bound; named (2026-12-09): the NPU, THE ROADMAP, ASHLAR, HIRAM (GRAND
       WARDEN OF THE ROADMAP; the lab page still says THE HIGH PRIEST), THE WALL (the seed); stage 2's name; a chip
       costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
     - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each

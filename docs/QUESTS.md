@@ -731,7 +731,7 @@ SYSOP, b0y calls. The call only starts the quest; it goes into a cutscene that s
 
 **2. G0D'S EYE.** Beat G0D 10 times in the heaven sim (once more if you already have 10). You get the eye.
 - **CUTSCENE 2: the eye** (a call or a cutscene). b0y and/or POPS look the eye over and work out what it is:
-  - Slot it in your deck (it's self-powered: "The holes, settled"). It lets you see and track the DIVINE pieces.
+  - Slot it in your deck (power 1 for now: "The holes, settled"). It lets you see and track the DIVINE pieces.
   - LIMBO: where the corrupted corps are. Old code shed from corps, a soup of corp data: not deleted, just abandoned.
   - Its corps aren't like normal corps: they're fractured amalgams, and each layer can behave very differently.
   - Follow the route (or whatever they call it) to find the letters. Then they send you in.
@@ -810,7 +810,8 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   can't craft with them till the quest is done, or at THE KILN.
 - **Decided: b0y calls as soon as you have the goal** (9 of each), on that corp's rewards screen, since that's where
   the letters are given. That's CUTSCENE 3.
-- **Decided: G0D'S EYE is self-powered** (power 0, or 1 at most). It's already hard to earn; no FUSE worry.
+- **Decided (Greg, 2026-12-09, changed the same day): G0D'S EYE takes power 1 for now.** He first said none; it
+  probably should take some. What it should really take is sorted later.
 - **Decided: the 10 G0D kills need no reason in the game.** "Beat G0D a bunch and work out the tech" is the insight.
   Maybe you get pieces of it in the lore, but nothing to track or show. (It's a sim anyway.) There's no 10-win feat
   now: G0D SLAYER is 1 win (data/feats.js).
