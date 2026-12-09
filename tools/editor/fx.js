@@ -89,6 +89,7 @@
     if (s.scene) toGame({ type: 'test', act: 'fxscene', key: s.scene, frame: s.frame });
     else if (s.codex) toGame({ type: 'test', act: 'fxcodex' });
     else if (s.snk) toGame({ type: 'test', act: 'fxsnk', key: s.snk });   // (SNEAKERNET's effects: engine/editor.js fxsnk)
+    else if (s.chimera) toGame({ type: 'test', act: 'fxchimera' });   // (the chimeras' effects: engine/editor.js fxchimera)
     else if (s.deck) toGame({ type: 'test', act: 'fxdeck', end: s.end || null });   // (THE DECK's slot burst: engine/editor.js fxdeck)
     else if (s.moldwipe) toGame({ type: 'test', act: 'moldwipe' });
     else if (s.eyewipe) toGame({ type: 'test', act: 'eyewipe' });

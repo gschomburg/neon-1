@@ -30,6 +30,8 @@
   // THE DECK's slot burst (engine/editor.js fxdeck): the dev deck, a chip going in; end: which trail end it leaves
   const DECK_SLOT = { label: 'THE DECK: a chip going in', deck: 'slot' }, DECK_SLOT_TECH = { label: 'THE DECK: a chip going in (tech ends)', deck: 'slot', end: 'tech' };
   const DECK_SLOT_CRUMBLE = { label: 'THE DECK: a chip going in (crumble ends)', deck: 'slot', end: 'crumble' }, DECK_SLOT_MOLD = { label: 'THE DECK: a chip going in (mold ends)', deck: 'slot', end: 'mold' };
+  // The chimeras' effects (engine/editor.js fxchimera): the dev screen of random chimeras (engine/dev.js openChimeraFx)
+  const CHIMERAS = { label: 'chimeras (a dev screen)', chimera: true };
   const f = (k, kind, label, extra) => Object.assign({ k, kind, label }, extra || {});
   const LOOKS = [
     { key: 'reveal', title: 'DRAWING IN', show: [DISC_CITY, PROD_ROOM],
@@ -260,6 +262,15 @@
     { key: 'garble', title: 'GARBLE', show: [],
       note: 'a line of text that won\'t hold still (corrupted loot names): it switches versions every `swapMs`, and `share` of its letters are glitch characters, re-rolled every ms.',
       fields: [f('ms', 'ms', 're-roll every'), f('swapMs', 'ms', 'version every'), f('share', 'share', 'glitched'), f('set', 'set', 'characters', { set: 'FX_GLITCH' })] },
+    { key: 'splice', title: 'CHIMERA: SPLICE', show: [CHIMERAS],
+      note: 'a chimera\'s logo (LIMBO\'s corps, the cult fight), cut from its parts\' logos in bands, a band a part, each in its corp\'s colors. Now and then (once an `every`, each its own time, for `ms`): a band shows another part (`swap` of the windows), a seam slips a row (`slip`), a row tears a cell sideways (`tear`). The rows by a seam glitch `rate` of the time, a new mark every glitchMs, in col.',
+      fields: [f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'band swaps'), f('slip', 'share', 'seam slips'), f('tear', 'share', 'row tears'), f('rate', 'share', 'seams glitch'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'set', 'characters', { set: 'FX_GLITCH' }), f('col', 'col', 'glitch color')] },
+    { key: 'mixname', title: 'CHIMERA: MIXNAME', show: [CHIMERAS],
+      note: 'a chimera\'s name, mashed from its parts\' names: each letter now and then (once an `every`, for `ms`, `swap` of the windows) turns into the letter at that spot in one of their names, in that corp\'s colors; `glitch` of the letters are glitch marks (new every glitchMs), in col.',
+      fields: [f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters swap'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'set', 'characters', { set: 'FX_GLITCH' }), f('col', 'col', 'glitch color')] },
+    { key: 'iconmix', title: 'CHIMERA: ICONMIX', show: [CHIMERAS],
+      note: 'a chimera\'s code on the map: each letter from one of its parts, in that corp\'s colors, and now and then (once an `every`, for `ms`, `swap` of the windows) from another; `glitch` of them are glitch marks (new every glitchMs), in col.',
+      fields: [f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters swap'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'set', 'characters', { set: 'FX_GLITCH' }), f('col', 'col', 'glitch color')] },
   ];
   const HEAD = [
     '// NeoN+1 data/fx.js: the named effects\' settings (the global look). engine/fx.js draws them; docs/EFFECTS.md is the plan.',

@@ -1,11 +1,12 @@
 // NeoN+1 engine/fx.js: the effects library (docs/EFFECTS.md). The shared building blocks (one hash, beats, picking,
 // easing, colors) and the named effects built on them. Their settings are data/fx.js (FX_LOOKS).
 // Needs engine/core.js (mixHex, C) and data/fx.js first. Used by the cutscene strips (engine/quests.js buildStrip),
-// corrupted loot names (data/mods.js glitchName), G0D's mold glitch (engine/g0d.js), and G0D's eyes (the title:
-// engine/scene.js; the eyes transition: engine/effects.js).
+// corrupted loot names (data/mods.js glitchName), G0D's mold glitch (engine/g0d.js), G0D's eyes (the title:
+// engine/scene.js; the eyes transition: engine/effects.js), and the chimeras' looks (the dev screen: engine/dev.js
+// openChimeraFx).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.75']);
+NEON_FILES.push(['engine/fx.js', 'v16.76']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -258,6 +259,92 @@ const FX = (() => {
   }
   // A steady number for a string (a codex key): decrypt's seed.
   const seedOf = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003; return h; };
+
+  // ---------- chimeras (LIMBO's corps and the cult fight: docs/QUESTS.md "HELLO WORLD"; data/fx.js splice, mixname, iconmix) ----------
+  // Each is made of 2 or 3 corps (its parts), and draws from the time and its seed alone, so a chimera looks the same
+  // wherever it shows. A part's index (k) comes back with each mark, for the caller to color it in that corp's colors;
+  // k = -1 is a glitch mark (the effect's col).
+  // A window that's open now: once an `every` (each j at its own time), for `ms`, `share` of the windows.
+  const winOn = (every, ms, share, now, seed, j) => {
+    const t = now + hash(seed, j, 409) * every;
+    return t % every < ms && hash(seed, j, step(t, every) + 410) < share;
+  };
+  // SPLICE: a logo cut from its parts' logos (arts: their rows): H rows (the tallest of them), in bands top to bottom,
+  // a band a part, each part's logo stretched to H rows and centered in the widest. Now and then (S.every, S.ms) a
+  // band shows another part (`swap`), a seam slips a row (`slip`), a row tears a cell sideways (`tear`); the rows by a
+  // seam glitch `rate` of the time (a new mark every glitchMs). Calls put(x, y, ch, k) for each mark. Says { w, h }.
+  function splice(arts, S, now, seed, put) {
+    const n = arts.length;
+    if (!n) return { w: 0, h: 0 };
+    const H = Math.max(...arts.map(a => a.length)), W = Math.max(...arts.map(a => Math.max(0, ...a.map(l => l.length))));
+    const cuts = [0];
+    for (let b = 1; b < n; b++) {
+      let c = Math.round(H * b / n + hash(seed, b, 401) - 0.5);
+      if (winOn(S.every, S.ms, S.slip, now, seed, 20 + b)) c += hash(seed, b, step(now, S.every) + 402) < 0.5 ? -1 : 1;
+      cuts.push(Math.max(cuts[b - 1] + 1, Math.min(H - (n - b), c)));
+    }
+    cuts.push(H);
+    const g = step(now, S.glitchMs);
+    for (let b = 0; b < n; b++) {
+      const k0 = winOn(S.every, S.ms, S.swap, now, seed, b) ? (b + 1 + Math.floor(hash(seed, b, step(now, S.every) + 403) * (n - 1))) % n : b;
+      for (let y = cuts[b]; y < cuts[b + 1]; y++) {
+        const art = arts[k0], row = art[Math.min(art.length - 1, Math.floor(y * art.length / H))] || '';
+        const x0 = Math.floor((W - Math.max(0, ...art.map(l => l.length))) / 2);
+        const tr = winOn(S.every, S.ms, S.tear, now, seed, 40 + y) ? (hash(seed, y, step(now, S.every) + 404) < 0.5 ? -1 : 1) : 0;
+        const seam = (b > 0 && y === cuts[b]) || (b < n - 1 && y === cuts[b + 1] - 1);
+        for (let i = 0; i < row.length; i++) {
+          if (row[i] === ' ') continue;
+          const gl = seam && hash(i, y, g + seed) < S.rate;
+          put(x0 + i + tr, y, gl ? pick(S.set, hash(i, y, g + seed + 1)) : row[i], gl ? -1 : k0);
+        }
+      }
+    }
+    return { w: W, h: H };
+  }
+  // MASH: a chimera's name from its parts' names (each name's first word): the front of the first, the middle of any
+  // between, the back of the last, cut at seeded spots; 15 letters at most (CLAUDE.md: the longest name that fits).
+  function mash(names, seed) {
+    const ws = names.map(s => String(s).split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, '').toUpperCase()).filter(Boolean);
+    if (ws.length < 2) return (ws[0] || '').slice(0, 15);
+    let out = '';
+    ws.forEach((w, i) => {
+      const a = i === 0 ? 0 : Math.min(w.length - 1, Math.floor(w.length * (0.25 + 0.3 * hash(seed, i, 411))));
+      const b = i === ws.length - 1 ? w.length : Math.max(a + 2, Math.ceil(w.length * (0.35 + 0.3 * hash(seed, i, 412))));
+      out += w.slice(a, b);
+    });
+    return out.slice(0, 15);
+  }
+  // MIXNAME: a mashed name that won't hold still: each letter, now and then (M.every, M.ms, `swap` of the windows),
+  // turns into the letter at that spot in one of its parts' names; `glitch` of them are glitch marks (a new one every
+  // glitchMs). Says [[ch, k]] a letter (k: the part it came from, -1 a glitch mark, null as it is).
+  function mixName(base, names, M, now, seed) {
+    const ws = names.map(s => String(s).toUpperCase()), g = step(now, M.glitchMs), out = [];
+    for (let i = 0; i < base.length; i++) {
+      const ch = base[i];
+      if (ch === ' ') { out.push([ch, null]); continue; }
+      if (hash(i, seed, g + 413) < M.glitch) { out.push([pick(M.set, hash(i, seed, g + 414)), -1]); continue; }
+      if (ws.length && winOn(M.every, M.ms, M.swap, now, seed, 60 + i)) {
+        const k = Math.floor(hash(seed, i, step(now, M.every) + 415) * ws.length), w = ws[k];
+        const c = w[Math.floor(i * w.length / Math.max(1, base.length))];
+        if (c && c !== ' ') { out.push([c, k]); continue; }
+      }
+      out.push([ch, null]);
+    }
+    return out;
+  }
+  // ICONMIX: a chimera's map code (3 letters): letter i from part i (around the parts), and now and then (I.every,
+  // I.ms, `swap`) from another part's code; `glitch` of them are glitch marks (a new one every glitchMs). Says [[ch, k]]
+  // a letter, for the map to color each in its part's colors.
+  function iconMix(codes, I, now, seed) {
+    const n = codes.length, g = step(now, I.glitchMs), out = [];
+    for (let i = 0; i < 3; i++) {
+      let k = i % n;
+      if (n > 1 && winOn(I.every, I.ms, I.swap, now, seed, 80 + i)) k = (k + 1 + Math.floor(hash(seed, i, step(now, I.every) + 416) * (n - 1))) % n;
+      if (hash(i, seed, g + 417) < I.glitch) out.push([pick(I.set, hash(i, seed, g + 418)), -1]);
+      else out.push([(codes[k] || '???')[i] || '?', k]);
+    }
+    return out;
+  }
 
   // ---------- G0D's eyes (data/fx.js eyes, eyewipe) ----------
   // The eyes, small to big: open and shut rows, and the pupil (its row, its middle column, how far it can look, its mark).
@@ -848,7 +935,7 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

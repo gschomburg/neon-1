@@ -44,11 +44,11 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-- [ ] **1. Glitch FX** (engine/fx.js, data/fx.js): a logo made of 2-3 corps' logos, a name swapping letters with
-  another's, glitch over map icons. LIMBO and the cult fight share them.
+(Batch 1, the glitch FX, is built: CHANGELOG v16.76. Their use in the cult fight comes with batch 7.)
 - [ ] **2. Chimeras:** check which corps break as one layer of a mix (rules leaning on another layer, the map,
-  timers; the list goes in QUESTS.md), then a corp per layer in the engine, mixed names, the batch 1 logos; a dev
-  button for a chimera in a normal run.
+  timers; the list goes in QUESTS.md), then a corp per layer in the engine, named with FX.mash; draw them with batch
+  1's FX.splice / mixName / iconMix as the dev screen does (engine/dev.js openChimeraFx: the colors, chimeraInk) on
+  the corp intro, the rewards, the map; a dev button for a chimera in a normal run.
 - [ ] **3. LIMBO and THE ROADMAP:** the seed (mesh map, endless, a chimera and an UPLINK ending each sector, every corp
   unknown to G0D.exe); each sector's route; on it the trail goes red and DIVINE letters drop (~20%); letters kept as
   comps you can't craft with yet.

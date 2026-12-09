@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.75']);
+NEON_FILES.push(['engine/editor.js', 'v16.76']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -425,6 +425,9 @@ if (EDITOR) {
       const go = () => { if (!up()) return; DECK.scroll = 0; deckFx('in', sid, DECK.slots[sid]); fxShowOff.t = setTimeout(go, 2600); };
       go();
     },
+    // The chimeras' effects (the FX tab's SPLICE, MIXNAME, ICONMIX: tools/data/fx_file.js CHIMERAS): the dev screen of
+    // random ones (engine/dev.js openChimeraFx). Edits to the looks show live.
+    fxchimera: () => { fxShowOff(); endRun(); openChimeraFx(); },
     // the mold slider (the G0D tab): how much mold the transitions and the mold glitch carry; null = off
     moldlvl: m => { st.moldDev = m.m == null ? null : clamp(+m.m, 0, 1); },
     // the eyes slider (the G0D tab): how much of G0D the transitions carry (data/fx.js eyewipe); null = off

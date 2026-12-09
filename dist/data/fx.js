@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.75']);
+NEON_FILES.push(['data/fx.js', 'v16.76']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -270,4 +270,17 @@ const FX_LOOKS = {
   // GARBLE: a line of text that won't hold still (corrupted loot names): it switches versions every `swapMs`, and
   // `share` of its letters are glitch characters, re-rolled every ms.
   garble: { ms: 120, swapMs: 1700, share: 0.12, set: FX_GLITCH },
+  // CHIMERA: SPLICE: a chimera's logo (LIMBO's corps, the cult fight), cut from its parts' logos in bands, a band a
+  // part, each in its corp's colors. Now and then (once an `every`, each its own time, for `ms`): a band shows another
+  // part (`swap` of the windows), a seam slips a row (`slip`), a row tears a cell sideways (`tear`). The rows by a
+  // seam glitch `rate` of the time, a new mark every glitchMs, in col.
+  splice: { every: 2200, ms: 260, swap: 0.35, slip: 0.3, tear: 0.12, rate: 0.1, glitchMs: 90, set: FX_GLITCH, col: 'danger' },
+  // CHIMERA: MIXNAME: a chimera's name, mashed from its parts' names: each letter now and then (once an `every`, for
+  // `ms`, `swap` of the windows) turns into the letter at that spot in one of their names, in that corp's colors;
+  // `glitch` of the letters are glitch marks (new every glitchMs), in col.
+  mixname: { every: 1800, ms: 220, swap: 0.3, glitch: 0.04, glitchMs: 110, set: FX_GLITCH, col: 'danger' },
+  // CHIMERA: ICONMIX: a chimera's code on the map: each letter from one of its parts, in that corp's colors, and now
+  // and then (once an `every`, for `ms`, `swap` of the windows) from another; `glitch` of them are glitch marks (new
+  // every glitchMs), in col.
+  iconmix: { every: 1500, ms: 240, swap: 0.4, glitch: 0.06, glitchMs: 100, set: FX_GLITCH, col: 'danger' },
 };

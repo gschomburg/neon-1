@@ -14,6 +14,15 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 1: the chimeras' glitch FX)
+- [ ] **The chimeras' look:** the dev menu's `[ chimeras ]` (or the editor's FX tab, SPLICE / MIXNAME / ICONMIX,
+  show). Random chimeras: a logo spliced from 2-3 corps' logos in bands (now and then a band shows another part, a
+  seam slips, a row tears, the seams glitch), a mashed name whose letters flicker to its parts' letters, and six map
+  codes with letters from each part, in its colors. `[ another ]` rolls new ones; `[ parts: 3 ]` switches to 2. All
+  numbers are guesses (data/fx.js splice, mixname, iconmix; tune them on the FX tab). Batch 2 puts them on the real
+  chimeras. Open: the name mash (the front of one, the middle of the next, the back of the last) reads oddly at times
+  (SEEKYTEDATOR, CHAEAEHARBOR): fine, or something tidier?
+
 ## New (2026-12-09, the cult fight's story)
 - [ ] **The story beats on the lab page** (dist/lab/cultfight.html; the knob 'story popups'): b0y on the call
   explains each stage on a card before it (and why the chip won't take yet), short asides the first time a thing

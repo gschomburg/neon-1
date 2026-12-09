@@ -114,6 +114,25 @@ These are cutscene layer options, in engine/scene_floor.js and engine/quests.js 
 - The shake isn't in the library (it's pixels: engine/effects.js). DENY uses the game's `shake()` through `host.shake`, with a new `'no'` style (side to side).
 - Each card on the FX tab has a show button that opens SNEAKERNET with it (engine/editor.js `fxsnk`).
 
+## Chimeras (HELLO WORLD batch 1, 2026-12-09)
+
+LIMBO's corps are chimeras, made of 2 or 3 corps (docs/QUESTS.md "HELLO WORLD, the outline"). Greg asked for new
+glitch effects first, shared by LIMBO and the cult fight. Each draws from the time and the chimera's seed alone, and
+hands back which part (k) each mark came from, so the caller colors it in that corp's colors (k = -1: a glitch mark).
+
+- **SPLICE** (`FX.splice(arts, S, now, seed, put)`): the logo, cut from the parts' logos in bands top to bottom (each
+  stretched to the tallest, centered in the widest). Now and then a band shows another part, a seam slips a row, a row
+  tears a cell; the rows by a seam glitch. Settings: data/fx.js `splice`.
+- **MASH** (`FX.mash(names, seed)`): a name from the parts' names: the front of the first, the middle of any between,
+  the back of the last. 15 letters at most.
+- **MIXNAME** (`FX.mixName(base, names, M, now, seed)`): the name's letters flicker now and then to the letter at that
+  spot in a part's name; a few glitch. Settings: `mixname`.
+- **ICONMIX** (`FX.iconMix(codes, I, now, seed)`): the map code, a letter from each part (from another now and then;
+  a few glitch). Settings: `iconmix`.
+- The dev screen `[ chimeras ]` (engine/dev.js `openChimeraFx`) shows them on random chimeras; it's each card's show on
+  the FX tab (engine/editor.js `fxchimera`). A part's color is its corp's accent, or its text when the accent is too
+  dark (`chimeraInk`).
+
 ## Trails and their ends (Greg, 2026-12-06)
 
 **Decided (Greg, 2026-12-06):** THE DECK's slot burst is two library effects, so SNEAKERNET can use it later, and the
