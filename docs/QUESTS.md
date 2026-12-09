@@ -889,7 +889,9 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   (Claude's pick: the end of the fight, not stage 1's card). Its card in the G0D socket slots it, for good. G0D.exe
   spends its clicks across runs and the run counts; empty, it stops and the gear stays. Each later firing adds 500
   (no cap). The gear: one G, one 0, one D, at the WORKBENCH or THE KILN's button. **Decided (Greg, 2026-12-09):**
-  at the WORKBENCH you spell G0D with the DIVINE letters in the slots (BACKLOG 8b; built today as a tap on a key).
+  at the WORKBENCH you spell G0D with the DIVINE letters in the slots (batch 8b, v16.85: engine/bench.js's 'g0d'
+  word; the DIVINE keys put their letter in the slots once the NPU is in your deck, and G 0 D typed while you're
+  spelling it are the DIVINE ones; no *; a wrong order spends nothing).
   Greg OK'd the other picks: 500 a firing, no cap; TH3 K1LN; binding when HIRAM's beaten. The solo seed is **TH3 K1LN** (Claude's pick): THE KILN at the sector's top, leaving it jacks out. The
   tuning popup's settings: speed, popups, new corps (hand back / go on), sector 1 (cash out / push on), workbench,
   piers.
@@ -897,6 +899,17 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   on the call; 5: everyone on the pier). **Work in player dialog options:** for flavor, or to get more about things.
   When b0y tells you about ASHLAR, maybe art of HIRAM at a pulpit, followers below him.
 - **CUTSCENE 5 ends it.** It hints at DIVINE rarity, nothing more. Maybe a DIVINE mod later.
+
+- **How it's wired** (batch 9, v16.85: engine/quests.js helloStart...; data/quests.js QUEST_INFO.hello, hello1 to
+  hello5). The steps: THE PIER (b0y's call once you've beaten G0D and THE BOARD is at SYSOP; CUTSCENE 1), G0D'S EYE
+  (H3AV3N; G0D wins to 10, or one more than you had when the quest started: THE BOARD counts them), WHAT HE SAW WITH
+  (b0y calls once that run's over; CUTSCENE 2), LIMBO (his briefing at the run's start, or, with no eye slotted, how to
+  see; your letters show on THE BOARD), TWENTY-SEVEN (his call on the rewards screen of the 27th; CUTSCENE 3), TH3 W4LL
+  (THE KILN; CUTSCENE 4 plays as the NPU comes out), ASHLAR (beat HIRAM: bound; b0y calls), BOUND (CUTSCENE 5), done.
+  The rewards at the end: a G0D.exe gear in your LOCKER, the feat HELLO WORLD (title G0DFATHER, Claude's pick), and
+  TH3 K1LN opens. LIMBO opens at its step, TH3 W4LL at THE KILN's, TH3 K1LN when it's done (?dev=1 opens them all).
+  The cult fight's cards and asides are told once ever (save.cfTold); HIRAM's flashes every fight. The cutscenes are
+  plain frames with placeholder ASCII and Claude's first words, with choices: a menu in 1, 2 and 5, a one-shot in 3.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.

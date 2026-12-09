@@ -13,8 +13,9 @@
 //   start(run) anything else when the run starts (H3AV3N: heaven, the mold)
 //   uplink(run) the UPLINK's stand-in, or null for the usual one (H3AV3N's broken one in sector 1)
 //   sector(run) makes the next sector's map itself: true if it did (H3AV3N: sector 2 is heaven)
+//   open()    the seed works only once this is true (a quest's: HELLO WORLD's); dev: only with ?dev=1
 'use strict';
-NEON_FILES.push(['engine/seeds.js', 'v16.84']);
+NEON_FILES.push(['engine/seeds.js', 'v16.85']);
 
 const SEED_DEFS = {
   // DOG DAYS (POPS's quest, step 5: engine/quests.js, engine/had3s.js): two sectors of THE HUNT, only the dog
@@ -26,17 +27,18 @@ const SEED_DEFS = {
     uplink: run => run.sector === 0 ? openBrokenUplink : null,
     sector: run => { if (run.sector !== 1) return false; addHeavenSector(run.map, run.seed, 1); return true; } },
   // HELLO WORLD (b0y's quest, batch 3: engine/limbo.js): LIMBO, endless, a mesh of chimeras, THE ROADMAP's letters.
-  // Its map is made in engine/map.js addSector (limboSector). dev: only with ?dev=1 till batch 9 wires the quest.
-  limbo: { seed: 'LIMBO', practice: true, dev: true },
+  // Its map is made in engine/map.js addSector (limboSector). open: once the quest sends you there (engine/quests.js).
+  limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo') },
   // HELLO WORLD batch 6 (engine/wall.js): TH3 W4LL, ASHLAR's seed. One sector: THE KILN, then their node (the fight:
-  // batch 7). Typed TH3W4LL (a seed is letters and digits). dev: as LIMBO.
-  wall: { seed: 'TH3W4LL', practice: true, dev: true, sectors: 1 },
+  // batch 7). Typed TH3W4LL (a seed is letters and digits). open: from HELLO WORLD's KILN step.
+  wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('kiln'), sectors: 1 },
   // HELLO WORLD batch 8 (engine/wall.js kilnSector): TH3 K1LN, the solo KILN seed CUTSCENE 5 gives you. Just THE KILN:
-  // charge the NPU, build G0D.exe gear. dev: as LIMBO.
-  kiln: { seed: 'TH3K1LN', practice: true, dev: true, sectors: 1 },
+  // charge the NPU, build G0D.exe gear. open: once HELLO WORLD's done.
+  kiln: { seed: 'TH3K1LN', practice: true, open: () => helloAt('done'), sectors: 1 },
 };
-// (a dev seed is a plain seed without ?dev=1: LIMBO and TH3 W4LL till HELLO WORLD is wired, docs/BACKLOG.md batch 9)
-const questSeed = seed => Object.keys(SEED_DEFS).find(id => SEED_DEFS[id].seed === seed && (!SEED_DEFS[id].dev || st.devAccess)) || null;
+// A seed that isn't open yet is a plain seed: dev (only with ?dev=1), or open() false (HELLO WORLD's seeds till the
+// quest gets there; ?dev=1 opens them all).
+const questSeed = seed => Object.keys(SEED_DEFS).find(id => { const d = SEED_DEFS[id]; return d.seed === seed && (st.devAccess || (!d.dev && (!d.open || d.open()))); }) || null;
 const seedDef = (run = st.run) => (run && run.quest && SEED_DEFS[run.quest]) || null;
 // the run's last sector on a seed with a count (HAD3S: the bottom; no UPLINK, you cash out)
 const seedBottom = (run = st.run) => { const d = seedDef(run); return !!(d && d.sectors && run.sector >= d.sectors - 1); };

@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.84']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.85']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, like BASIC) ----------
 let CF_PALC = null;
@@ -128,10 +128,11 @@ function cfWon() {
     'pieces they added: ' + s.filled, 'wrong keys: ' + s.wrong, 'time: ' + cfMmss(c.S.elapsed)], btn: 'O N   T O   S T A G E   2', go: () => { Sound.ui(); cfStage(2); } };
 }
 // HIRAM beaten: the NPU is bound (engine/npu.js; at ASHLAR's node, not the dev menu's fight), what you did, and JACK
-// OUT. (The rest of what a win gives, the feat, the seed: batch 9.)
+// OUT. HELLO WORLD's next step (b0y's call, CUTSCENE 5, the feat, TH3 K1LN): engine/quests.js helloBound.
 function cfEnd() {
   const c = st.cf, s = c.S.stats, dev = c.dev, t = cfMmss(c.S.elapsed);
   const bound = !!c.node && npuBind();
+  if (c.node && !dev) helloBound();   // HELLO WORLD: b0y calls, CUTSCENE 5 (engine/quests.js)
   cfStop();
   openPanel('ASHLAR', (T, B) => {
     T('HIRAM FALLS SILENT', C.rep);
@@ -155,11 +156,15 @@ function cfEnd() {
 // ---------- the story beats (data/cultfight.js CULT_STORY) ----------
 // The game's callouts (engine/callouts.js: POPS's training tags, b0y's hint) in each speaker's colors and face. A card
 // or a flash holds the fight (cfTick) and comes a speaker's lines at a time, two lines at most a callout; an aside sits
-// at the top while the fight goes on. Each is told once a fight. then: what happens after it (a stage's end).
+// at the top while the fight goes on. Each is told once a fight, and a card or aside once ever. then: what happens
+// after it (a stage's end).
 function cfTell(id, then = null) {
   const c = st.cf, b = CULT_STORY[id];
-  if (!c || !CULT.story || !b || c.told.has(id)) { if (c && then) then(); return; }
+  // Cards and asides are told once ever (save.cfTold; batch 9), flashes (his taunts) every fight. A dev fight tells all.
+  const ever = c && c.node && !c.dev && b && b.kind !== 'flash';
+  if (!c || !CULT.story || !b || c.told.has(id) || (ever && (save.cfTold || []).includes(id))) { if (c && then) then(); return; }
   c.told.add(id);
+  if (ever) { (save.cfTold = save.cfTold || []).push(id); persist(); }
   if (b.kind === 'aside') { cfAside(b.lines); if (then) then(); return; }
   const pops = [];
   for (const [who, text] of b.lines) {

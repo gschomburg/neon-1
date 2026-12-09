@@ -10,7 +10,7 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.84']);
+NEON_FILES.push(['engine/wall.js', 'v16.85']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)
@@ -155,6 +155,7 @@ function kilnCraft() {
   Sound.buy(); benchConfetti(Math.floor(L.wc / 2), 9, 18);
   kilnSay(k.made === 'charged' ? `> the NPU drinks it in. ${save.npu.left} clicks.` : '> the NPU.');
   if (st.run) saveRun();
+  helloKiln(k.made);   // HELLO WORLD: CUTSCENE 4 (engine/quests.js)
 }
 function kilnLeave() {
   if (!kilnCanLeave() || st.transitioning) return Sound.deny();

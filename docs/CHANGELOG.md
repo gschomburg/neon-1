@@ -5,6 +5,19 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.85** (2026-12-09): **HELLO WORLD batches 8b and 9: G0D at the WORKBENCH, and the quest wired** (b0y's).
+  The quest (engine/quests.js helloStart...; data/quests.js QUEST_INFO.hello): once you've beaten G0D and THE BOARD is
+  at SYSOP, b0y calls from the pier (CUTSCENE 1); G0D'S EYE on the 10th G0D win (or one more than you had), counted on
+  THE BOARD; b0y's call after that run (CUTSCENE 2); LIMBO with his briefing (or, with no eye slotted, how to see) and
+  your letters on THE BOARD; his call at 9 of each (CUTSCENE 3); TH3 W4LL's KILN makes the NPU and CUTSCENE 4 plays;
+  beating HIRAM binds it and b0y calls (CUTSCENE 5); done: a G0D.exe gear in your LOCKER, the feat HELLO WORLD (title
+  G0DFATHER), TH3 K1LN. LIMBO, TH3 W4LL and TH3 K1LN open as the quest gets to them (engine/seeds.js open; ?dev=1 opens
+  them all). The cutscenes are plain frames with placeholder ASCII and first words, with choices (menus in 1, 2 and 5,
+  a one-shot in 3). The cult fight's cards and asides are told once ever (save.cfTold), HIRAM's taunts every fight.
+  8b (Greg): the G0D.exe gear is spelled G0D at the WORKBENCH: with the NPU in your deck a DIVINE key puts its letter
+  in the slots (tokens, so a plain G stays plain), typed G 0 D go there while you spell it, three slots, no *, and the
+  build plays like any other (engine/bench.js's 'g0d' word). Checks: tests/hello.js (52); golden re-accepted (FEATS,
+  QUEST_INFO, QUEST_LINES: the new quest).
 - **v16.84** (2026-12-09): **HELLO WORLD batch 8: the NPU for real** (engine/npu.js, new). THE KILN's first firing
   makes the NPU, unbound; beating HIRAM at ASHLAR's node binds it (500 clicks; the win's panel says so). Its card in
   your deck's G0D socket offers SLOT THE NPU, and once in it never comes out; the socket's G0D art lights in DIVINE red

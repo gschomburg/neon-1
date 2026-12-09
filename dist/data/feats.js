@@ -20,14 +20,14 @@
 //   built builtGear builtMods builtChips builtExotic luckyBuild (a RUN ANYWAY that came out as something)  shreds
 //   chipsSlotted  fullDeck (every open socket filled)  underpowered (a run started with a chip that had no power)
 //   chipsSmuggled (chips cashed out home)  chipKinds (different chips owned)  deckMk4  boardLevel (THE BOARD's level)
-//   movedIn (ROOT's quest done)  sudoRuns (SUDO commands run in THE SHELL)
+//   movedIn (ROOT's quest done)  sudoRuns (SUDO commands run in THE SHELL)  helloWorld (HELLO WORLD done)
 // Some count outside runs too (the deck, THE BOARD: engine/feats.js, tally's home).
 //   best*: the best a single run got:  bestDepth  bestStreak (perfects in a row)  bestSectors  bestHeld (credits at
 //   once)  bestSpent (credits spent in one run)
 //   once-offs (counted when they happen):  diedFirst (died in your first corp)  nakedSector (cleared a sector with no
 //   mods)  bossAt1 (beat a boss layer at 1 INT)  easyCome (earned 1000cr in a run and ended it with under 10)
 'use strict';
-NEON_FILES.push(['data/feats.js', 'v16.84']);
+NEON_FILES.push(['data/feats.js', 'v16.85']);
 
 const FEATS = [
   // ---- the basics: runs
@@ -164,6 +164,8 @@ const FEATS = [
     say: "not a scratch. G0D didn't lay a finger on you. show off." },
   { id: 'g0dshoe', name: 'WITH A SHOE', group: 'heaven', text: 'finish G0D off with a shoe.', stat: 'g0dShoe', n: 1, title: 'INFIDEL',
     say: 'a shoe. you killed G0D with a shoe. i love you kid.' },
+  { id: 'helloworld', name: 'HELLO WORLD', group: 'heaven', hacker: 'b0y', text: "finish b0y's quest, HELLO WORLD: bind G0D.exe.", stat: 'helloWorld', n: 1, title: 'G0DFATHER',
+    say: "G0D.exe. you made a god and put it on a leash. don't let it get ideas." },
   { id: 'mazelost', name: 'LOST', group: 'heaven', text: 'get lost in the G0D MAZE.', stat: 'mazeLost', n: 1,
     say: "the maze ate you. happens. follow the codex, kid." },
 ];

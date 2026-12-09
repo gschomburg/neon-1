@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.84']);
+NEON_FILES.push(['engine/feats.js', 'v16.85']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -75,6 +75,7 @@ function featSweep() {
   if (legacyLv('fuse') > 0) best('deckMk4', 1, true);
   if (save.deck && save.deck.chips) best('chipKinds', Object.keys(save.deck.chips).filter(k => save.deck.chips[k] > 0).length, true);
   if (typeof rootOn === 'function' && rootOn()) best('movedIn', 1, true);
+  if (typeof helloAt === 'function' && helloAt('done')) best('helloWorld', 1, true);   // HELLO WORLD done (engine/quests.js)
 }
 
 // ---------------- Feats ----------------

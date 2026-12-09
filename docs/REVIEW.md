@@ -14,6 +14,21 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batches 8b and 9: the quest wired)
+- [ ] **Play HELLO WORLD through.** It starts with b0y's call once you've beaten G0D and THE BOARD is at SYSOP (a save
+  already there gets it next time you open THE BOARD or end a run). THE BOARD > QUESTS shows each step, its seed's
+  button, the G0D wins and your letters.
+- [ ] **The five cutscenes' words** (data/quests.js hello1 to hello5): Claude's first draft, plain frames with
+  placeholder ASCII (the pier twice, the eye, the NPU), choices in four of them (a menu in 1, 2 and 5, a one-shot in
+  3). POPS's last fish is the only DIVINE hint. Art is yours when you like (BACKLOG).
+- [ ] **Claude's picks:** the feat HELLO WORLD gives the title G0DFATHER; b0y's calls' words (data/quests.js helloCall,
+  helloEye, helloLimbo, helloBlind, helloLetters, helloBound); without G0D'S EYE slotted, b0y tells you every LIMBO run
+  till you slot it; CUTSCENE 4 plays right at THE KILN (no call first); the fight's cards and b0y's asides are told
+  once ever, HIRAM's taunts every fight.
+- [ ] **G0D at the WORKBENCH** (8b): with the NPU in your deck, tap a DIVINE key and it goes in a slot; type G 0 D while
+  you're spelling it and those are the DIVINE ones too. Three slots, no *, G0D's name where the x slot was. A plain G
+  stays a plain G. The build plays like any build. Not seen in Chrome yet.
+
 ## New (2026-12-09, HELLO WORLD batch 8: the NPU)
 - [x] **Claude's picks to check** (Greg, 2026-12-09: good; the gear must be spelled G0D, BACKLOG 8b): the G0D.exe gear costs one G, one 0 and one D (engine/npu.js NPU.gear); a firing
   adds 500 clicks with no cap; the solo seed's name, TH3 K1LN (like TH3 W4LL); the NPU binds when you beat HIRAM

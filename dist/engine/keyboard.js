@@ -4,7 +4,7 @@
 // the fight's own palette; stage 2 knocks keys loose). Both color a letter by its rarity (engine/bench.js letterTier). It draws and adds its hits;
 // what a key does is the caller's. Loads before engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/keyboard.js', 'v16.84']);
+NEON_FILES.push(['engine/keyboard.js', 'v16.85']);
 
 const KB_ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];   // the key rows; the last gets DEL and ENTER
 // Its size, at the bottom of the screen: special: with the SPECIAL row over the key rows; numbers: with the number row
@@ -39,7 +39,7 @@ function kbKeys(o) {
 //   count(ch)  how many of a key you hold: its color and the number in its corner; 0: dark (no hit unless dark: true)
 //   dark       a key you hold none of still takes taps (the cult fight: it costs INT)
 //   del        DEL's tap (null: no DEL)       enter: { label, look: { bg, fg }, onTap } (null: no ENTER)
-//   press      { ch, px, py }: a key riding the finger (drawn over it)
+//   press      { ch, px, py, look }: a key riding the finger (drawn over it; look: its colors, else its letter's)
 //   gate(id)   a button's tap, or a stand-in (the training's: engine/tutorial.js tutAllows)
 //   numbers    false: no number row (the cult fight)
 //   counts     false: no counts: every key lit, no number in its corner (the cult fight: every key's free)
@@ -126,7 +126,7 @@ function kbDraw(o) {
   }
   const p = o.press;   // a key (or a slot's letter) riding your finger
   if (p && p.ch && p.px != null) {
-    const c = letterChip(p.ch), w = G.kw * 1.2, h = G.kh * 1.2;
+    const c = p.look || letterChip(p.ch), w = G.kw * 1.2, h = G.kh * 1.2;
     g.globalAlpha = 0.9; g.fillStyle = c.bg; g.fillRect(p.px - w / 2, p.py - h * 0.8, w, h);
     g.fillStyle = c.fg; g.font = font(DRAW_FONT.bold, Math.round(h * 0.5)); g.fillText(p.ch, p.px, p.py - h * 0.3); g.globalAlpha = 1;
   }

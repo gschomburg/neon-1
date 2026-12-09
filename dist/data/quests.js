@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.84']);
+NEON_FILES.push(['data/quests.js', 'v16.85']);
 
 const QUEST_INFO = {
   pops: {
@@ -74,6 +74,28 @@ const QUEST_INFO = {
       { key: 'register', name: 'REGISTER', replay: 'registered', goal: "next run, THE BBS (▼) is next to a corp in sector 1. tap it and SNEAK. take the credstick (40cr, with DIALUP's patch on it) to the REGISTRATIONS tray on SYSOP's desk, F2. then get out. if SYSOP sees you, you're banned." },
       { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
+  },
+  // b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; engine/quests.js helloStart...): how you get
+  // G0D.exe. It starts once you've beaten G0D and THE BOARD's at SYSOP: b0y calls from the pier. divine: the step shows
+  // your DIVINE letters (G n/9  0 n/9  D n/9). The counter's need is the quest's own (q.need: 10 G0D wins, or one more).
+  hello: {
+    name: 'HELLO WORLD', from: 'b0y',
+    steps: [
+      { key: 'call', name: 'THE PIER', scene: 'hello1', goTo: 'GO TO THE PIER', goal: "b0y called. he's out on the pier with POPS. something about G0D. go see." },
+      { key: 'eye', name: "G0D'S EYE", seed: 'H3AV3N', counter: { key: 'wins', label: 'G0D wins', needKey: 'need' },
+        goal: "beat G0D in the heaven sim, H3AV3N, till you've worked out his tech. then his eye is yours: a BOSS chip." },
+      { key: 'eyecall', name: 'WHAT HE SAW WITH', scene: 'hello2', goTo: 'GO TO THE PIER', goal: "you have G0D'S EYE. b0y and POPS want a look at it. go to the pier." },
+      { key: 'limbo', name: 'LIMBO', seed: 'LIMBO', divine: true,
+        goal: "slot G0D'S EYE in your deck's BOSS socket and start a run with the seed LIMBO. follow THE ROADMAP: every step on it gives a DIVINE letter. 9 G, 9 0 and 9 D." },
+      { key: 'kilncall', name: 'TWENTY-SEVEN', scene: 'hello3', goTo: 'TALK TO b0y', goal: "you have 27 DIVINE letters. b0y has a plan for them." },
+      { key: 'kiln', name: 'TH3 W4LL', seed: 'TH3W4LL', divine: true, goal: "start a run with the seed TH3W4LL. ASHLAR has a KILN on the wall. fire your 27 letters into a chip." },
+      { key: 'npu', name: 'THE NPU', scene: 'hello4', goTo: 'HEAR b0y OUT', goal: "the NPU is out of THE KILN, but it won't bind. b0y has an idea why." },
+      { key: 'hiram', name: 'ASHLAR', seed: 'TH3W4LL', goal: "start TH3W4LL again if you're out. ASHLAR's node is past THE KILN: break their door, stop the reaping, beat HIRAM. the fights don't spend your letters." },
+      { key: 'end', name: 'BOUND', scene: 'hello5', goTo: 'GO TO THE PIER', goal: "HIRAM's down and the NPU is bound. b0y and POPS are at the pier." },
+      { key: 'done', name: 'HELLO WORLD', seed: 'TH3K1LN',
+        goal: "G0D.exe is yours: slot the NPU in your deck's G0D socket (tap it again to tune it). 500 clicks a charge. TH3K1LN charges it: 27 more letters. spell G 0 D at a WORKBENCH for G0D.exe gear." },
+    ],
+    onDone: () => helloDone(),   // (the rewards: engine/quests.js)
   },
 };
 
@@ -162,6 +184,18 @@ const QUEST_LINES = {
   dialupDone: ["it took. eighteen years, and my door's open again. every copy.", "you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.",
     "your DECK has a SNEAKERNET jack now. go look. skills, bought with REP, and on in every sneak.",
     "own a few and you can build your own kit when you go in: CUSTOM. no more LITE. go earn some REP.", "and me? i'm faster. connects in 4s. don't tell anyone."],
+  // ---- b0y: HELLO WORLD (engine/quests.js helloStart...; docs/QUESTS.md "HELLO WORLD, the outline") ----
+  // the quest starts: G0D beaten, THE BOARD at SYSOP ([ GO TO THE PIER ]: CUTSCENE 1)
+  helloCall: ["it's b0y. you busy?", "i'm out on the pier with POPS. he's teaching me to fish. it's going about how you'd think.", "something's come up. about G0D. come down when you can."],
+  // the eye earned (at the end of that H3AV3N run: CUTSCENE 2)
+  helloEye: ["that's enough of him. you've got his eye now: it's in your deck's chips.", "bring it down to the pier. we want a look."],
+  // LIMBO, a run's start: the briefing (with the eye slotted / without)
+  helloLimbo: ["you're in. this is LIMBO.", "THE ROADMAP shows when the sector opens. follow it: every step on it gives a letter. off it, nothing.", "nine of each. then get out. it goes down forever. you don't."],
+  helloBlind: ["you're in LIMBO, but you're blind.", "slot G0D'S EYE in your deck's BOSS socket. without it there's no road, and no letters."],
+  // 9 of each (on the rewards screen that gave the last one: CUTSCENE 3)
+  helloLetters: ["that's nine of each. twenty-seven.", "get somewhere quiet. we need to talk."],
+  // HIRAM beaten, the NPU bound (CUTSCENE 5)
+  helloBound: ["you did it. HIRAM's down, and the NPU took.", "come down to the pier when you're out."],
 };
 // PH1SH's spam ads (ROOT's quest: engine/ads.js phishShow), in turn: the first one you see is the stowaway. Lines fit 30.
 // from: the sender; head: the shouting line; lines: the pitch (the letter shows under it); bait: the button's words.
@@ -184,6 +218,12 @@ const SCENE_MUSIC = {
   dialtone: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
   registered: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
   registeredSeen: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  // HELLO WORLD's (the pier: the lighter track; the NPU: the heavier one)
+  hello1: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  hello2: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  hello3: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
+  hello4: { song: 'pantheon', step: 6000, mood: { levels: [1], stages: 'A' } },
+  hello5: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },
 };
 const QUEST_SCENES = {
   // THE ENDING (docs/ENDGAME.md, the user 2026-11-05): G0D is gone for good (its code broken up across the net: the
@@ -506,5 +546,116 @@ const QUEST_SCENES = {
     { who: 'sysop', mood: { levels: [1], stages: 'A' }, text: 'paid in full. still banned.' },
     { pic: { art: 'forty', rows: [74, 76], layers: [{ n: 'port', col: 'dim' }, { n: 'stickin', col: 'money' }, { n: 'light', col: 'danger', flicker: true }] }, mood: { levels: [0], stages: 'A' }, text: "behind him, the credstick's still plugged in. its light blinks." },
     { who: 'dialup', text: '...fair.' },
+  ],
+  // ---- HELLO WORLD (b0y's quest; docs/QUESTS.md "HELLO WORLD, the outline"). First words and placeholder art
+  // (Claude's, 2026-12-09: plain frames, art: a few lines over the text); Greg draws the real art in asXii when he
+  // likes. Who's in them: 1, 2 and 5 b0y and POPS on the pier; 3 b0y on the phone; 4 b0y on the call. ----
+  // CUTSCENE 1: the setup. The cult is picking up G0D's pieces with heaven's tech; you go back into heaven for the eye.
+  hello1: [
+    { title: ['HELLO WORLD', 'THE PIER'], mood: { levels: [0], stages: 'A' } },
+    { art: [
+      '     o            o     ',
+      '    /|\\__,       /|\\    ',
+      ' ~~~/ \\~~~~\\~~~~~/ \\~~~ ',
+      ' =|=====|=====|=====|=  ',
+      '  ~   ~    ~    ~   ~   '],
+      text: "the pier, out at the edge of the net where nothing runs. POPS has a line in the water. b0y is sitting on a cooler." },
+    { who: 'pops', text: "kid. pull up a bucket. they're not biting." },
+    { who: 'b0y', text: 'remember G0D coming apart? a million pieces, all over the net. too small to think.' },
+    { who: 'b0y', text: "somebody's picking them up." },
+    { ask: 'who', menu: true, opts: [
+      { say: "who'd want pieces of G0D?", then: [{ who: 'b0y', text: 'a cult. ASHLAR. they think he was a god. the real kind.' }, { who: 'pops', text: "they're masons, kid. they wear aprons. to a server farm." }] },
+      { say: 'what pieces?', then: [{ who: 'b0y', text: "letters. G, 0, D. DIVINE ones: they're red, if you can see them." }, { who: 'b0y', text: "you can't. not yet." }] },
+      { say: 'how do you know all this?', then: [{ who: 'b0y', text: "some of him is still in me. when it's quiet i can hear the pieces calling to each other." }, { who: 'pops', text: 'he reads their forums.' }] },
+      { say: 'so what do we do?', end: true },
+    ] },
+    { who: 'b0y', text: "they're using tech they pulled out of heaven. a vacuum, and an eye. G0D's own eye.", mood: { levels: [0, 1], stages: 'A' } },
+    { who: 'b0y', text: "the heaven seed is still a sim of him. go back up. beat him till you've got the hang of his tech, then take the eye off him." },
+    { who: 'pops', text: "a few more times ought to do it. he never was one for learning." },
+    { text: "a bobber goes under. POPS doesn't notice." },
+  ],
+  // CUTSCENE 2: the eye. What it sees (the DIVINE pieces, THE ROADMAP), LIMBO and its chimeras; then they send you in.
+  hello2: [
+    { title: ['HELLO WORLD', "G0D'S EYE"], mood: { levels: [0], stages: 'A' } },
+    { art: [
+      '    .-""""""""-.    ',
+      '   /  .----.    \\   ',
+      '  | ( (@@) ) EYE |  ',
+      '   \\  \'----\'    /   ',
+      "    '-........-'    "],
+      text: 'the eye sits on the cooler lid between them. a BOSS chip, still warm. it looks at whoever is closest.' },
+    { who: 'b0y', text: "it doesn't see corps. it sees what they leave behind. code they shed and never deleted." },
+    { who: 'b0y', text: "slot it in your deck, BOSS socket. then you'll see the letters too." },
+    { who: 'pops', text: "and it's tracing something. a path." },
+    { ask: 'eye', menu: true, opts: [
+      { say: 'where are the letters?', then: [{ who: 'b0y', text: "LIMBO. where orphaned code goes. not deleted, just left. a soup of old corps." }, { who: 'b0y', text: "the seed's LIMBO. the eye gets you a road through it." }] },
+      { say: "what's in LIMBO?", then: [{ who: 'b0y', text: 'chimeras. corps stitched together out of old corps. every layer plays like a different one.' }, { who: 'pops', text: "don't trust anything in there to stay what it is." }] },
+      { say: "what's the path?", then: [{ who: 'b0y', text: 'the cult\'s. THE ROADMAP. they walked LIMBO picking up letters, the same way every time.' }, { who: 'b0y', text: 'step where they stepped and the letters come up. stray and you get nothing.' }] },
+      { say: 'how many do i need?', end: true },
+    ] },
+    { who: 'b0y', text: "nine of each. G, 0, D. twenty-seven. that's what a chip takes.", mood: { levels: [0, 1], stages: 'A' } },
+    { who: 'pops', text: "you can't use them yet. they'll sit on your WORKBENCH looking pretty." },
+    { who: 'b0y', text: "LIMBO goes down forever. you don't. get the letters, then get out." },
+  ],
+  // CUTSCENE 3: the next step, over the phone. Fire them at a KILN: ASHLAR has one, on the wall (TH3 W4LL), and a
+  // hardline into LIMBO he can't make out. You can hear the pier.
+  hello3: [
+    { title: ['HELLO WORLD', 'TWENTY-SEVEN'], mood: { levels: [0], stages: 'A' } },
+    { text: 'your line rings. surf in the background, and a reel clicking.' },
+    { who: 'b0y', text: "twenty-seven. that's a chip's worth." },
+    { who: 'b0y', text: "you can't just stack them up. they have to be fired, in a KILN." },
+    { who: 'b0y', text: "ASHLAR has one. they set up a node right on the wall between LIMBO and the rest of the net. the seed's TH3 W4LL." },
+    { ask: 'wall', opts: [
+      { say: 'a wall?', then: [{ who: 'b0y', text: "nobody built it on purpose. it's where the dead code piles up against the live." }] },
+      { say: 'can i just walk in?', then: [{ who: 'b0y', text: "the KILN isn't locked. they don't think anybody else can use it." }] },
+      { say: 'is POPS there?', then: [{ who: 'b0y', text: "he's... busy." }, { text: 'a reel screams somewhere behind him. POPS swears.' }] },
+    ] },
+    { who: 'b0y', text: "they're doing something else in there. they've got a hardline straight into LIMBO, and i can't make out what's on it.", mood: { levels: [0, 1], stages: 'A' } },
+    { who: 'b0y', text: 'fire the chip first. then go and look.' },
+    { text: 'behind him, someone says "net." the line goes dead.' },
+  ],
+  // CUTSCENE 4: the NPU goes in (b0y's call, at THE KILN). It won't bind: something is interfering; the cult's vacuum is
+  // pulling the chimeras out of LIMBO. Stop them.
+  hello4: [
+    { title: ['HELLO WORLD', 'THE NPU'], mood: { levels: [0], stages: 'A' } },
+    { art: [
+      '   .-------------.   ',
+      '  =|   N  P  U   |=  ',
+      '  =|  .:::::::.  |=  ',
+      '  =|  :::::::::  |=  ',
+      "   '-------------'   "],
+      text: "THE KILN cools. what's left in the clay is a chip. a neural processing unit: the thing an AI runs on." },
+    { who: 'b0y', text: "that's it. an NPU. G0D's letters, fired." },
+    { who: 'b0y', text: "it won't bind, though. it works, a little. it watches what you type, and it learns.", mood: { levels: [1], stages: 'A' } },
+    { who: 'b0y', text: "something in there is binding one already. it's crowding yours out." },
+    { you: 'the cult?' },
+    { who: 'b0y', text: "that hardline into LIMBO. there's a vacuum on it. they're sucking the chimeras straight out.", mood: { levels: [1, 2], stages: 'AB' } },
+    { who: 'b0y', text: "harvesting corps, and feeding them to their own G0D. that can't be good." },
+    { who: 'b0y', text: "their node's past THE KILN. stop them and yours binds. the fights won't cost your letters." },
+  ],
+  // CUTSCENE 5: the end, on the pier. G0D.exe explained (the clicks, the tuning, the gear, TH3 K1LN). POPS catches a
+  // DIVINE fish: the hint at DIVINE rarity, nothing more.
+  hello5: [
+    { title: ['HELLO WORLD', 'BOUND'], mood: { levels: [0], stages: 'A' } },
+    { art: [
+      '     o            o     ',
+      '    /|\\__,       /|\\    ',
+      ' ~~~/ \\~~~~\\~~~~~/ \\~~~ ',
+      ' =|=====|=====|=====|=  ',
+      '  ~   ~    ~    ~   ~   '],
+      text: 'the pier again. evening now. POPS has three fish in the bucket. b0y has none.' },
+    { who: 'b0y', text: "HIRAM's quiet. their vacuum's off. and your NPU took." },
+    { who: 'b0y', text: "it's G0D.exe now. it plays for you: it watches what you do, and it does it faster." },
+    { who: 'pops', text: "on a short leash. five hundred clicks, then it's a paperweight." },
+    { who: 'b0y', text: "THE KILN charges it. twenty-seven more letters. here, the seed: TH3 K1LN. just the kiln, no cult.", mood: { levels: [0, 1], stages: 'A' } },
+    { ask: 'end', menu: true, opts: [
+      { say: 'can i tune it?', then: [{ who: 'b0y', text: "tap the G0D socket on your deck. how fast it goes, whether it fishes, whether it takes on corps it doesn't know." }] },
+      { say: 'can i make more?', then: [{ who: 'b0y', text: "a G, a 0 and a D at a WORKBENCH. spell it. one G0D.exe each." }, { who: 'b0y', text: "there's one in your LOCKER already. on the house." }] },
+      { say: 'what about ASHLAR?', then: [{ who: 'pops', text: "they'll be back. cults always are." }, { who: 'b0y', text: "their node's still on the wall, if you want another go at HIRAM." }] },
+      { say: "that's it?", end: true },
+    ] },
+    { text: "POPS's line goes tight. he reels in something that glows a deep, wrong red.", mood: { levels: [1], stages: 'A' } },
+    { who: 'pops', text: '...huh.' },
+    { who: 'b0y', text: "doc. that's not a fish." },
   ],
 };

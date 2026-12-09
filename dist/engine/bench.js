@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.84']);
+NEON_FILES.push(['engine/bench.js', 'v16.85']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -39,10 +39,22 @@ const BENCH_WORDS = [
       sign: 'sign it', btn: '[ SIGN ]', built: '> build root: ...the paperwork went through.' },
     spend: () => { questOf('root').signing = true; },   // (if the game closes before the scene ends, rootStart finishes it: engine/quests.js)
     sign: () => rootSigned(), fine: '.,:;§#abcdefghijklmnopqrstuvwxyz' },
+  // G0D (HELLO WORLD batch 8b, Greg 2026-12-09: "spelled G0D in the bench slots like ROOT's word"): the DIVINE G, 0 and D
+  // (save.divine, engine/limbo.js), once the NPU is in your deck. Three letters, no *; it builds the G0D.exe gear like a
+  // build (gear: engine/npu.js npuBuildGear), not a sign. In the slots they're tokens (DIVINE_TOK), so a plain G stays a
+  // plain G; benchFace shows them as their letter.
+  { id: 'g0d', divine: true, word: '', isCh: ch => !!DIVINE_FACE[ch], col: () => LIMBO.red, label: 'G0D', mark: 'G0D', noWild: true,
+    lines: { hint: 'G 0 D: the DIVINE letters.', ok: 'G0D.exe, spelled.', bad: w => `${w}: spell G0D.`, wild: '', sign: 'G0D.exe', btn: '[ BUILD ]' },
+    gear: () => npuBuildGear() },
 ];
+// The DIVINE letters' slot tokens (private-use characters: nothing types them) and their faces. Bench-only: the save
+// keeps plain G / 0 / D in save.divine.
+const DIVINE_TOK = { G: '', '0': '', D: '' }, DIVINE_FACE = { '': 'G', '': '0', '': 'D' };
+BENCH_WORDS.find(w => w.id === 'g0d').word = DIVINE_LETTERS.map(ch => DIVINE_TOK[ch]).join('');
+const benchFace = ch => DIVINE_FACE[ch] || ch;
 const benchWordOf = ch => (ch && BENCH_WORDS.find(w => w.isCh(ch))) || null;
 const isWordCh = ch => !!benchWordOf(ch);
-const letterChip = ch => { const w = benchWordOf(ch); return w ? { fg: C.bg, bg: w.col() } : chipOf(letterTier(ch)); };
+const letterChip = ch => DIVINE_FACE[ch] ? BENCH_DIVINE_LOOK : (w => w ? { fg: C.bg, bg: w.col() } : chipOf(letterTier(ch)))(benchWordOf(ch));
 const BENCH_KB = KB_ROWS;   // (the keys: engine/keyboard.js)
 // A BLANK (Greg, 2026-11-21): an empty chip. It goes in the extra slot (the small 2x2 after the letters; inside, slot 4), and then
 // the three slots spell a chip's code (digits too: CD2, LW1). One BLANK, one chip. From shredding chips, now and then.
@@ -50,17 +62,13 @@ const BENCH_BLANK = '#', isBlank = ch => ch === BENCH_BLANK, BENCH_BLANK_X = 23;
 const BENCH_SPECIAL = ['*', BENCH_BLANK];   // the special row over the keyboard (the DIVINE letters after them: benchDivineKeys)
 // The DIVINE letters you hold (LIMBO's: engine/limbo.js), on the SPECIAL row in a dark red: you keep them, but you can't
 // craft with them till HELLO WORLD is done, or at THE KILN (docs/QUESTS.md "The holes, settled"). Once the NPU is in
-// your deck (engine/npu.js; HELLO WORLD batch 8), a tap on one builds the G0D.exe gear from a G, a 0 and a D.
+// your deck (engine/npu.js; HELLO WORLD batch 8), a tap puts one in the slots: spell G0D and build the G0D.exe gear
+// (the 'g0d' word, above; batch 8b).
 const BENCH_DIVINE_LOOK = { bg: '#3a1015', fg: '#c0484f' };
-const benchDivineKeys = () => DIVINE_LETTERS.filter(ch => divineHave(ch) > 0).map(ch => ({ ch, n: divineHave(ch), look: BENCH_DIVINE_LOOK, onTap: benchDivineTap }));
-function benchDivineTap() {
+const benchDivineKeys = () => DIVINE_LETTERS.map(ch => DIVINE_TOK[ch]).filter(t => benchHave(t) > 0).map(t => ({ ch: DIVINE_FACE[t], tok: t, n: benchHave(t), look: BENCH_DIVINE_LOOK, onTap: () => benchDivineTap(t) }));
+function benchDivineTap(t) {
   if (!npuSlotted()) { Sound.deny(); return setMsg('> DIVINE letters. they only work at THE KILN.', LIMBO.red); }
-  if (benchBusy()) return Sound.deny();
-  const r = npuBuildGear();
-  if (r.why) { Sound.deny(); return benchSay('> build G0D.exe: ' + r.why); }
-  Sound.buy();
-  benchSay(`> build G0D.exe: ${DIVINE_LETTERS.join(' ')} -> ${r.where === 'locker' ? 'the locker' : 'your ' + r.where}.`);
-  if (st.bench) st.bench.flash = { to: 'locker', t0: performance.now() };
+  Sound.benchKey(); benchPlace(t);
 }
 const isMult = ch => /^[2-9]$/.test(ch);   // a multiplier digit (0 is a letter: 0DAY)
 const isDigit = ch => /^[1-9]$/.test(ch);
@@ -155,7 +163,7 @@ function benchArrive() { const got = []; for (let i = 0; i < BENCH.arrive; i++) 
 
 // ---- the components: the bank (save) minus what's sitting in the slots (slots 0-2: letters, 3: the x digit)
 const benchUsed = ch => st.bench ? st.bench.slots.filter(s => s === ch).length : 0;
-const benchHave = ch => (benchSave().letters[ch] || 0) - benchUsed(ch);
+const benchHave = ch => (DIVINE_FACE[ch] ? divineHave(DIVINE_FACE[ch]) : benchSave().letters[ch] || 0) - benchUsed(ch);   // (a DIVINE token: save.divine)
 const benchCount = () => Object.values(benchSave().letters).reduce((a, n) => a + n, 0);
 // The letters a code still needs (counting what's in the slots as yours).
 function benchMissing(code) {
@@ -176,9 +184,9 @@ const benchPool = () => { const chip = benchChipMode(); return Object.values(ben
 function benchJudge() {
   const wm = benchWordMode();
   if (wm) {
-    const s4 = st.bench.slots.slice(0, 4);
+    const s4 = st.bench.slots.slice(0, wm.word.length);
     if (s4.some(x => !x)) return { kind: 'wpartial', w: wm };
-    return s4.every((x, i) => x === wm.word[i] || x === '*') ? { kind: 'word', w: wm } : { kind: 'wbad', w: wm, typed: s4.join('') };
+    return s4.every((x, i) => x === wm.word[i] || x === '*') ? { kind: 'word', w: wm } : { kind: 'wbad', w: wm, typed: s4.map(benchFace).join('') };
   }
   const s = st.bench.slots.slice(0, 3);
   if (s.some(x => !x)) return { kind: 'partial' };
@@ -293,10 +301,12 @@ function benchPlace(ch, i) {
   if (benchHave(ch) <= 0) return Sound.deny();
   const wm = benchWordMode(), wc = benchWordOf(ch);
   if (wm && wc && wc !== wm) return Sound.deny();   // (two words' letters don't mix)
-  if (wc || wm) {   // a special word's letters: four letter slots, no digits, no BLANK
-    if (isMult(ch) || ch === '1' || isBlank(ch) || b.slots[4]) return Sound.deny();
-    if (b.slots[3] && isMult(b.slots[3])) benchUnplace(3, true);
-    if (i == null || i > 3 || b.slots[i]) i = b.slots.slice(0, 4).findIndex(s => !s);
+  if (wc || wm) {   // a special word's letters: as many letter slots as it has letters (ROOT's 4: the x slot too), no digits, no BLANK
+    const W = wc || wm, n = W.word.length;
+    if (isMult(ch) || ch === '1' || isBlank(ch) || b.slots[4] || (ch === '*' && W.noWild)) return Sound.deny();
+    if (n > 3 && b.slots[3] && isMult(b.slots[3])) benchUnplace(3, true);
+    if (n <= 3 && b.slots[3]) benchUnplace(3, true);   // (G0D: three letters, so no x digit beside them)
+    if (i == null || i >= n || b.slots[i]) i = b.slots.slice(0, n).findIndex(s => !s);
     if (i < 0) return Sound.deny();
     b.slots[i] = ch; b.slotT[i] = performance.now();
     return Sound.slotIn();
@@ -359,6 +369,15 @@ function benchBuild(code = null, force = false) {
   const b = st.bench;
   if (!b || benchBusy()) return;
   const j = benchJudge();
+  if (j.kind === 'word' && j.w.gear) {   // G0D: its gear() spends the DIVINE letters (engine/npu.js), then the build plays like any other
+    const r = j.w.gear();
+    if (r.why) { benchSay('> build G0D.exe: ' + r.why); return Sound.deny(); }
+    const rc = { kind: 'gear', key: 'g0dexe', code: 'G0D' };
+    b.anim = { t0: performance.now(), word: 'G0D', slots: b.slots.slice(0, 3), x: b.slotX.slice(), y: b.slotY, rc, view: itemView('g0dexe', 0), n: 1, where: r.where };
+    b.slots = [null, null, null, null, null];
+    persist();
+    return Sound.charge(BENCH.build.charge / 1000);
+  }
   if (j.kind === 'word') {   // a special word: the letters (and a *) are spent, the build charges, then its sign() (ROOT: rootSigned)
     const letters = benchSave().letters;
     for (const ch of b.slots.filter(Boolean)) { letters[ch]--; if (letters[ch] <= 0) delete letters[ch]; }   // (slot 5 is empty in a word: it wrote letters.null = NaN)
@@ -605,7 +624,8 @@ function benchKey(k) {
   if (tk && !tutAllows('key', tk)) { tutNo(); return true; }
   if (k.length === 1 && /[a-z0-9*#]/.test(k)) {   // a letter types uppercase; ROOT's lowercase ones when you're spelling it, or have no uppercase one
     const up = k.toUpperCase(), lo = /[a-z]/.test(k) && isWordCh(k) && benchHave(k) > 0 && (benchWordMode() || benchHave(up) <= 0);
-    Sound.benchKey(); benchPlace(lo ? k : up); return true;
+    const wm = benchWordMode(), dv = wm && wm.divine && DIVINE_TOK[up];   // (spelling G0D: G 0 D type the DIVINE ones)
+    Sound.benchKey(); benchPlace(dv || (lo ? k : up)); return true;
   }
   if (k === 'backspace') { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); return true; }
   if (k === 'enter') { Sound.benchKey(); benchBuild(); return true; }
@@ -630,7 +650,8 @@ function benchBlock(ctx, x, y, ch, { t0 = 0, miss = false, ox = 0, oy = 0, a = 1
     if (age < 260 && hh(p + 11, Math.floor(age / 40)) < 0.12) inv = true;   // a cell's colors glitch
     if (!on) continue;
     const pa = (miss ? 0.5 : 1) * a;
-    ctx.cells.push({ ch, cx: x + px + ox, cy: y + py + oy, col: inv ? chip.bg : chip.fg, own: 'board', bold: true, piece: { ch, px, py, n: size, bg: inv ? chip.fg : chip.bg, a: pa } });
+    const f = benchFace(ch);   // (a DIVINE token shows its letter)
+    ctx.cells.push({ ch: f, cx: x + px + ox, cy: y + py + oy, col: inv ? chip.bg : chip.fg, own: 'board', bold: true, piece: { ch: f, px, py, n: size, bg: inv ? chip.fg : chip.bg, a: pa } });
   }
 }
 // A letter taken out: it blinks off (a quick flicker, no falling).
@@ -641,7 +662,7 @@ function benchFx(ctx) {
     if (age > 240) return false;
     if (Math.floor(age / 45) % 2) return true;
     const chip = letterChip(f.ch);
-    for (let p = 0; p < 9; p++) if (hh(p, Math.floor(age / 45)) > age / 260) ctx.cells.push({ ch: f.ch, cx: f.x + p % 3, cy: f.y + Math.floor(p / 3), col: chip.fg, own: 'fx', bold: true, piece: { ch: f.ch, px: p % 3, py: Math.floor(p / 3), bg: chip.bg, a: 0.8 } });
+    for (let p = 0; p < 9; p++) if (hh(p, Math.floor(age / 45)) > age / 260) ctx.cells.push({ ch: benchFace(f.ch), cx: f.x + p % 3, cy: f.y + Math.floor(p / 3), col: chip.fg, own: 'fx', bold: true, piece: { ch: benchFace(f.ch), px: p % 3, py: Math.floor(p / 3), bg: chip.bg, a: 0.8 } });
     return true;
   });
 }
@@ -762,7 +783,8 @@ function benchBuildLines(T, B, X) {
     });
     // the extra slot: a digit 2-9 (x: a chance of that many) or a BLANK. With a word's letters in, it's their 4th letter.
     const d = b.slots[3];
-    if (wm) {
+    if (wm && wm.word.length <= 3) put(BENCH_BLANK_X, sy + 3, wm.label, wm.col(), 'board', true);   // (G0D: three letters, no 4th slot; its name where the x slot was)
+    else if (wm) {
       // a special word: its 4th letter goes in the extra slot (Greg, 2026-11-21: "just make it work for the t")
       const bx = BENCH_BLANK_X, wcol = wm.col();
       if (d) benchBlock(ctx, bx, sy + 1, d, { t0: b.slotT[3], seed: 3, size: 2 });
@@ -890,7 +912,7 @@ function benchBuildAnim(ctx, a) {
         if (t < e2) { const k = ease3((t - e1) / T.split); x += Math.cos(ang) * dist * k; y += Math.sin(ang) * dist * k * 0.6; }
         else if (a.rc) { const k = ease3((t - e2) / T.form); const ex = sx + Math.cos(ang) * dist, ey = sy0 + Math.sin(ang) * dist * 0.6; x = ex + (cx - ex) * k; y = ey + (cy - ey) * k; al = 1 - k * 0.9; }
         else { const k = (t - e2) / 600; if (k > 1) continue; x += Math.cos(ang) * dist; y += Math.sin(ang) * dist * 0.6 + k * k * 9; al = 1 - k; }
-        ctx.cells.push({ ch, cx: x, cy: y, col: chip.fg, own: 'fx', bold: true, piece: { ch, px, py, bg: chip.bg, a: al } });
+        ctx.cells.push({ ch: benchFace(ch), cx: x, cy: y, col: chip.fg, own: 'fx', bold: true, piece: { ch: benchFace(ch), px, py, bg: chip.bg, a: al } });
       }
     });
     if (!a.rc && t > e2 + 650) benchBuildDone(a);
@@ -1182,12 +1204,12 @@ function benchKeys(now) {
   const press = b.press, pch = press && press.moved && press.px != null ? (press.kind === 'benchkey' ? press.key : b.slots[press.slot]) : null;
   kbDraw({
     top: G.top + off, live: b.kb.up && k >= 1 && !benchBusy(),
-    special: BENCH_SPECIAL.concat(...BENCH_WORDS.map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0)   // (the special words' letters: ROOT's)
+    special: BENCH_SPECIAL.concat(...BENCH_WORDS.filter(w => !w.divine).map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0)   // (the special words' letters: ROOT's; the DIVINE ones are keys of their own)
       .concat(benchDivineKeys()),
     count: benchHave,
     del: () => { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); },
     enter: { label: 'ENTER', onTap: () => { Sound.benchKey(); benchBuild(); } },
-    press: pch ? { ch: pch, px: press.px, py: press.py } : null,
+    press: pch ? { ch: benchFace(pch), look: DIVINE_FACE[pch] ? BENCH_DIVINE_LOOK : null, px: press.px, py: press.py } : null,
     gate: (bid, fn) => st.tut && !tutAllows('btn', bid) ? tutNo : fn,   // (the training gates them: engine/tutorial.js)
   });
 }

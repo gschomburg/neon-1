@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.84']);
+NEON_FILES.push(['engine/quests.js', 'v16.85']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -36,7 +36,9 @@ function questNext(id, { card = true } = {}) {
   const s = questStepInfo(id), n = questStepAfter(id);
   if (!n) return;
   if (s.crew) { save.legacy = save.legacy || {}; save.legacy['crew_' + s.crew] = 1; }   // (no REP, no LVL: the user, 2026-11-04)
-  questStep(id, n.key); if (card) questCard(id);
+  questStep(id, n.key);
+  if (n.key === 'done' && QUEST_INFO[id].onDone) QUEST_INFO[id].onDone();   // (a quest's rewards at its end: HELLO WORLD's helloDone)
+  if (card) questCard(id);
 }
 // T A K E   I T   T O   P O P S (a box's spaced-out words)
 const spacedOut = t => t.split(' ').map(w => [...w].join(' ')).join('   ');
@@ -105,6 +107,7 @@ function questGot(key) {
 // The run ends: died with it, and it can drop again (more often for a while).
 function questRunEnd(run, win) {
   if (run) fortyRunEnd(run);   // NEW USER: a run with DIALUP on your crew (engine/forty.js)
+  if (run) { helloRunEnd(); helloStart(); }   // HELLO WORLD: b0y's calls between runs
   if (!run || win) return;
   for (const id of questsOn()) { const s = questStepInfo(id); if (s.carry && (run.loot || []).some(x => x.key === s.carry)) { questOf(id).lost = true; persist(); } }
 }
@@ -128,7 +131,7 @@ function questCashOut(run) {
 // screen show, or null
 function questCounterLine(id) {
   const s = questStepInfo(id), c = s.counter; if (!c) return null;
-  const need = c.need || s.wins || 1;
+  const need = (c.needKey && questOf(id)[c.needKey]) || c.need || s.wins || 1;   // (needKey: the quest's own: HELLO WORLD's G0D wins)
   return `${c.label}: ${Math.min(questOf(id)[c.key] || 0, need)} / ${need}`;
 }
 // ---------------- DOG DAYS (docs/QUESTS.md step 5) ----------------
@@ -171,6 +174,7 @@ function questOmniBoy(c, lv) {
 }
 // A run starts on the OMNI RAID: b0y's number comes with you, and he calls (once).
 function questRunStart(run) {
+  helloRunStart(run);   // HELLO WORLD: b0y's LIMBO briefing (LIMBO is practice: not behind questRun)
   if (run.quest === 'had3s' && questRun()) {   // HAD3S, the first time: POPS tells you about the LEASH you start with (the user, 2026-11-06)
     const q = questOf('pops'); if (!q.leashTold) { q.leashTold = true; persist(); setTimeout(() => queueCall('pops', QUEST_LINES.leash), 2500); }
   }
@@ -249,6 +253,77 @@ function rootRecover() {
   if (!q || q.step !== 'spell' || st.qScene) return;
   if (q.signing) rootJoins(false); else rootCheck();
 }
+
+// ---------------- b0y: HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; docs/BACKLOG.md batch 9) ----------------
+// How you get G0D.exe. It starts once you've beaten G0D and THE BOARD is at SYSOP: b0y calls from the pier (helloStart),
+// then CUTSCENE 1. Beat G0D in H3AV3N to q.need wins (10, or one more than you had) and the eye is yours (engine/limbo.js
+// g0dEyeEarn: helloEyeGot), and after that run b0y calls: CUTSCENE 2. LIMBO (b0y's briefing: helloRunStart) for 9 of
+// each DIVINE letter: the last one, b0y calls (helloLetters): CUTSCENE 3. TH3 W4LL: THE KILN makes the NPU (engine/
+// wall.js kilnCraft: helloKiln), CUTSCENE 4 right then; ASHLAR's fight binds it (engine/cultfight_view.js cfEnd:
+// helloBound), b0y calls: CUTSCENE 5, and the quest's done (helloDone: a G0D.exe gear, the feat; TH3 K1LN opens).
+// LIMBO, TH3 W4LL and TH3 K1LN open as the quest gets to them (engine/seeds.js SEED_DEFS open: helloAt).
+// save.quests.hello: { step, news, need, wins (G0D wins, for the counter), limboTold, eyeCalled }
+const HELLO_NEED = 9;   // of each DIVINE letter (a chip: docs/QUESTS.md; engine/wall.js THE KILN takes 9 of each too)
+const helloStep = () => save.quests && save.quests.hello ? save.quests.hello.step : null;
+// on or past a step
+function helloAt(key) {
+  const ks = QUEST_INFO.hello.steps.map(x => x.key), s = helloStep();
+  return !!s && ks.indexOf(s) >= ks.indexOf(key);
+}
+// (LIMBO and TH3 W4LL are practice runs, so these don't ask questRun: any run but the training and multiplayer)
+const helloRun = () => !!(st.run && !st.run.tutorial && !st.mp);
+function helloStart() {
+  if (helloStep() || !save.beatG0D || boardLevel() < BOARD_LEVELS.length || st.mp || (EDITOR && !st.run)) return;
+  const q = questOf('hello');
+  q.need = Math.max(G0D_EYE_WINS, (save.g0dWins || 0) + 1); q.wins = save.g0dWins || 0; q.news = true; persist();
+  queueCall('b0y', QUEST_LINES.helloCall, { text: '[ GO TO THE PIER ]', onTap: () => playScene('hello1') });
+}
+// G0D'S EYE given (engine/limbo.js g0dEyeEarn): b0y calls once the run's over (helloRunEnd: H3AV3N's ending comes first)
+function helloEyeGot() { if (helloStep() === 'eye') questStep('hello', 'eyecall'); }
+function helloRunEnd() {
+  const q = save.quests && save.quests.hello;
+  if (!q || q.step !== 'eyecall' || q.eyeCalled) return;
+  q.eyeCalled = true; persist();
+  queueCall('b0y', QUEST_LINES.helloEye, { text: '[ GO TO THE PIER ]', onTap: () => playScene('hello2') });
+}
+// LIMBO's start: b0y's briefing (once), or, with no eye slotted, how to see (every run till you slot it)
+function helloRunStart(run) {
+  if (run.quest !== 'limbo' || helloStep() !== 'limbo' || !helloRun()) return;
+  const q = questOf('hello'), eye = limboEye(run);
+  if (eye && q.limboTold) return;
+  if (eye) { q.limboTold = true; persist(); }
+  setTimeout(() => queueCall('b0y', eye ? QUEST_LINES.helloLimbo : QUEST_LINES.helloBlind), 2500);
+}
+// A DIVINE letter given (engine/limbo.js divineGive): at 9 of each, b0y calls (on that rewards screen): CUTSCENE 3.
+function helloLetters() {
+  if (helloStep() !== 'limbo' || !DIVINE_LETTERS.every(ch => divineHave(ch) >= HELLO_NEED)) return;
+  questStep('hello', 'kilncall');
+  queueCall('b0y', QUEST_LINES.helloLetters, { text: '[ TALK ]', onTap: () => playScene('hello3') });
+}
+// THE KILN made the NPU (engine/wall.js kilnCraft): CUTSCENE 4, right there.
+function helloKiln(made) {
+  if (made !== 'new' || helloStep() !== 'kiln') return;
+  questStep('hello', 'npu');
+  setTimeout(() => { if (st.kiln && !st.qScene) playScene('hello4'); }, 1400);
+}
+// HIRAM beaten at ASHLAR's node (engine/cultfight_view.js cfEnd): b0y calls, CUTSCENE 5. (From 'npu' too: CUTSCENE 4
+// cut off by a reload, and the fight won before it played.)
+function helloBound() {
+  const s = helloStep();
+  if (s !== 'hiram' && s !== 'npu') return;
+  questStep('hello', 'end');
+  queueCall('b0y', QUEST_LINES.helloBound, { text: '[ GO TO THE PIER ]', onTap: () => playScene('hello5') });
+}
+// Done (QUEST_INFO.hello.onDone, after CUTSCENE 5): a G0D.exe gear in your LOCKER (b0y: "on the house"; a full locker
+// and belt: none), the feat (engine/feats.js featSweep). TH3 K1LN opens with the step (engine/seeds.js).
+function helloDone() {
+  benchGive({ kind: 'gear', key: 'g0dexe', code: 'G0D' });
+  markSeen('g0dexe');
+  persist();
+  featSweep();
+}
+// THE BOARD > QUESTS: the letters a step wants (in your stock, and in THE KILN's clay)
+const helloLetterLine = () => DIVINE_LETTERS.map(ch => `${ch} ${Math.min(HELLO_NEED, divineHave(ch) + ((save.kiln || {})[ch] || 0))}/${HELLO_NEED}`).join('   ');
 
 // The words (QUEST_INFO, QUEST_LINES, QUEST_SCENES) live in data/quests.js.
 
@@ -888,6 +963,7 @@ function questBoardLines(T, X) {
   X({ text: over ? `COMPLETE: ${v.name}` : `STEP ${at + 1}: ${v.name}`, col: over ? C.accent : C.bright, bold: true });
   for (const l of wrapText(v.goal, 32)) T(l, C.text);
   { const cl = questCounterLine(id); if (cl) { T(''); X({ text: cl, col: C.bright, bold: true }); } }   // (a step's counter: DOG DAYS' d0g wins)
+  if (step.divine) { T(''); X({ text: helloLetterLine(), col: LIMBO.red, bold: true }); }   // (HELLO WORLD: your DIVINE letters)
   if (step.letters) { T(''); X({ h: 1, draw: (ctx, y) => rootLettersRow(ctx, Math.floor((L.wc - 32) / 2), y) }); }   // (PAPERWORK: r o o t, the ones you have)
   if (step.seed) {   // the seed POPS gave you, and (off the title, no run waiting) a link that starts it (the user, 2026-11-06)
     // (a big button, the seed on it: Greg, 2026-12-01; was seed: X [ PLAY IT ]. Greyed while a run's going)

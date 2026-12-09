@@ -114,6 +114,38 @@ From POPS.
 
 > **B0Y:** that's me, down there. in a corp, tap [b] and i'm in. once a corp.  
 
+**helloCall**
+
+> **POPS:** it's b0y. you busy?  
+> **POPS:** i'm out on the pier with POPS. he's teaching me to fish. it's going about how you'd think.  
+> **POPS:** something's come up. about G0D. come down when you can.  
+
+**helloEye**
+
+> **POPS:** that's enough of him. you've got his eye now: it's in your deck's chips.  
+> **POPS:** bring it down to the pier. we want a look.  
+
+**helloLimbo**
+
+> **POPS:** you're in. this is LIMBO.  
+> **POPS:** THE ROADMAP shows when the sector opens. follow it: every step on it gives a letter. off it, nothing.  
+> **POPS:** nine of each. then get out. it goes down forever. you don't.  
+
+**helloBlind**
+
+> **POPS:** you're in LIMBO, but you're blind.  
+> **POPS:** slot G0D'S EYE in your deck's BOSS socket. without it there's no road, and no letters.  
+
+**helloLetters**
+
+> **POPS:** that's nine of each. twenty-seven.  
+> **POPS:** get somewhere quiet. we need to talk.  
+
+**helloBound**
+
+> **POPS:** you did it. HIRAM's down, and the NPU took.  
+> **POPS:** come down to the pier when you're out.  
+
 ### Scenes
 
 #### G0D IS DOWN: H3AV3N (`h3av3n`)
@@ -562,3 +594,190 @@ Your spy, a choice:
 *behind him, the credstick's still plugged in. its light blinks.*
 
 **DIALUP:** ...fair.
+
+## HELLO WORLD
+
+From b0y.
+
+### Steps
+
+1. **THE PIER**: b0y called. he's out on the pier with POPS. something about G0D. go see.
+2. **G0D'S EYE**: beat G0D in the heaven sim, H3AV3N, till you've worked out his tech. then his eye is yours: a BOSS chip.
+3. **WHAT HE SAW WITH**: you have G0D'S EYE. b0y and POPS want a look at it. go to the pier.
+4. **LIMBO**: slot G0D'S EYE in your deck's BOSS socket and start a run with the seed LIMBO. follow THE ROADMAP: every step on it gives a DIVINE letter. 9 G, 9 0 and 9 D.
+5. **TWENTY-SEVEN**: you have 27 DIVINE letters. b0y has a plan for them.
+6. **TH3 W4LL**: start a run with the seed TH3W4LL. ASHLAR has a KILN on the wall. fire your 27 letters into a chip.
+7. **THE NPU**: the NPU is out of THE KILN, but it won't bind. b0y has an idea why.
+8. **ASHLAR**: start TH3W4LL again if you're out. ASHLAR's node is past THE KILN: break their door, stop the reaping, beat HIRAM. the fights don't spend your letters.
+9. **BOUND**: HIRAM's down and the NPU is bound. b0y and POPS are at the pier.
+10. **HELLO WORLD**: G0D.exe is yours: slot the NPU in your deck's G0D socket (tap it again to tune it). 500 clicks a charge. TH3K1LN charges it: 27 more letters. spell G 0 D at a WORKBENCH for G0D.exe gear.
+
+### Calls
+
+### Scenes
+
+#### HELLO WORLD: THE PIER (`hello1`)
+
+```
+     o            o     
+    /|\__,       /|\    
+ ~~~/ \~~~~\~~~~~/ \~~~ 
+ =|=====|=====|=====|=  
+  ~   ~    ~    ~   ~   
+```
+
+*the pier, out at the edge of the net where nothing runs. POPS has a line in the water. b0y is sitting on a cooler.*
+
+**POPS:** kid. pull up a bucket. they're not biting.
+
+**B0Y:** remember G0D coming apart? a million pieces, all over the net. too small to think.
+
+**B0Y:** somebody's picking them up.
+
+Your who, a menu you come back to (ask any; the one marked "ends it" goes on):
+
+1. **YOU:** who'd want pieces of G0D?
+   - **B0Y:** a cult. ASHLAR. they think he was a god. the real kind.
+   - **POPS:** they're masons, kid. they wear aprons. to a server farm.
+2. **YOU:** what pieces?
+   - **B0Y:** letters. G, 0, D. DIVINE ones: they're red, if you can see them.
+   - **B0Y:** you can't. not yet.
+3. **YOU:** how do you know all this?
+   - **B0Y:** some of him is still in me. when it's quiet i can hear the pieces calling to each other.
+   - **POPS:** he reads their forums.
+4. **YOU:** so what do we do? (ends it)
+
+**B0Y:** they're using tech they pulled out of heaven. a vacuum, and an eye. G0D's own eye.
+
+**B0Y:** the heaven seed is still a sim of him. go back up. beat him till you've got the hang of his tech, then take the eye off him.
+
+**POPS:** a few more times ought to do it. he never was one for learning.
+
+*a bobber goes under. POPS doesn't notice.*
+
+#### HELLO WORLD: G0D'S EYE (`hello2`)
+
+```
+    .-""""""""-.    
+   /  .----.    \   
+  | ( (@@) ) EYE |  
+   \  '----'    /   
+    '-........-'    
+```
+
+*the eye sits on the cooler lid between them. a BOSS chip, still warm. it looks at whoever is closest.*
+
+**B0Y:** it doesn't see corps. it sees what they leave behind. code they shed and never deleted.
+
+**B0Y:** slot it in your deck, BOSS socket. then you'll see the letters too.
+
+**POPS:** and it's tracing something. a path.
+
+Your eye, a menu you come back to (ask any; the one marked "ends it" goes on):
+
+1. **YOU:** where are the letters?
+   - **B0Y:** LIMBO. where orphaned code goes. not deleted, just left. a soup of old corps.
+   - **B0Y:** the seed's LIMBO. the eye gets you a road through it.
+2. **YOU:** what's in LIMBO?
+   - **B0Y:** chimeras. corps stitched together out of old corps. every layer plays like a different one.
+   - **POPS:** don't trust anything in there to stay what it is.
+3. **YOU:** what's the path?
+   - **B0Y:** the cult's. THE ROADMAP. they walked LIMBO picking up letters, the same way every time.
+   - **B0Y:** step where they stepped and the letters come up. stray and you get nothing.
+4. **YOU:** how many do i need? (ends it)
+
+**B0Y:** nine of each. G, 0, D. twenty-seven. that's what a chip takes.
+
+**POPS:** you can't use them yet. they'll sit on your WORKBENCH looking pretty.
+
+**B0Y:** LIMBO goes down forever. you don't. get the letters, then get out.
+
+#### HELLO WORLD: TWENTY-SEVEN (`hello3`)
+
+*your line rings. surf in the background, and a reel clicking.*
+
+**B0Y:** twenty-seven. that's a chip's worth.
+
+**B0Y:** you can't just stack them up. they have to be fired, in a KILN.
+
+**B0Y:** ASHLAR has one. they set up a node right on the wall between LIMBO and the rest of the net. the seed's TH3 W4LL.
+
+Your wall, a choice:
+
+1. **YOU:** a wall?
+   - **B0Y:** nobody built it on purpose. it's where the dead code piles up against the live.
+2. **YOU:** can i just walk in?
+   - **B0Y:** the KILN isn't locked. they don't think anybody else can use it.
+3. **YOU:** is POPS there?
+   - **B0Y:** he's... busy.
+   - *a reel screams somewhere behind him. POPS swears.*
+
+**B0Y:** they're doing something else in there. they've got a hardline straight into LIMBO, and i can't make out what's on it.
+
+**B0Y:** fire the chip first. then go and look.
+
+*behind him, someone says "net." the line goes dead.*
+
+#### HELLO WORLD: THE NPU (`hello4`)
+
+```
+   .-------------.   
+  =|   N  P  U   |=  
+  =|  .:::::::.  |=  
+  =|  :::::::::  |=  
+   '-------------'   
+```
+
+*THE KILN cools. what's left in the clay is a chip. a neural processing unit: the thing an AI runs on.*
+
+**B0Y:** that's it. an NPU. G0D's letters, fired.
+
+**B0Y:** it won't bind, though. it works, a little. it watches what you type, and it learns.
+
+**B0Y:** something in there is binding one already. it's crowding yours out.
+
+**YOU:** the cult?
+
+**B0Y:** that hardline into LIMBO. there's a vacuum on it. they're sucking the chimeras straight out.
+
+**B0Y:** harvesting corps, and feeding them to their own G0D. that can't be good.
+
+**B0Y:** their node's past THE KILN. stop them and yours binds. the fights won't cost your letters.
+
+#### HELLO WORLD: BOUND (`hello5`)
+
+```
+     o            o     
+    /|\__,       /|\    
+ ~~~/ \~~~~\~~~~~/ \~~~ 
+ =|=====|=====|=====|=  
+  ~   ~    ~    ~   ~   
+```
+
+*the pier again. evening now. POPS has three fish in the bucket. b0y has none.*
+
+**B0Y:** HIRAM's quiet. their vacuum's off. and your NPU took.
+
+**B0Y:** it's G0D.exe now. it plays for you: it watches what you do, and it does it faster.
+
+**POPS:** on a short leash. five hundred clicks, then it's a paperweight.
+
+**B0Y:** THE KILN charges it. twenty-seven more letters. here, the seed: TH3 K1LN. just the kiln, no cult.
+
+Your end, a menu you come back to (ask any; the one marked "ends it" goes on):
+
+1. **YOU:** can i tune it?
+   - **B0Y:** tap the G0D socket on your deck. how fast it goes, whether it fishes, whether it takes on corps it doesn't know.
+2. **YOU:** can i make more?
+   - **B0Y:** a G, a 0 and a D at a WORKBENCH. spell it. one G0D.exe each.
+   - **B0Y:** there's one in your LOCKER already. on the house.
+3. **YOU:** what about ASHLAR?
+   - **POPS:** they'll be back. cults always are.
+   - **B0Y:** their node's still on the wall, if you want another go at HIRAM.
+4. **YOU:** that's it? (ends it)
+
+*POPS's line goes tight. he reels in something that glows a deep, wrong red.*
+
+**POPS:** ...huh.
+
+**B0Y:** doc. that's not a fish.

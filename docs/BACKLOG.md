@@ -45,23 +45,18 @@ Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items 
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
 (Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN,
-7a and 7b, the cult fight's three stages and its story in the game, and 8, the NPU for real, are built: CHANGELOG
-v16.76 to v16.84. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+7a and 7b, the cult fight's three stages and its story in the game, 8, the NPU for real, 8b, G0D spelled at the
+WORKBENCH, and 9, the quest wired, are built: CHANGELOG v16.76 to v16.85. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
 - [ ] **The cult fight, what's left after 7b** (engine/cultfight*.js, data/cultfight.js): the real intros and outros
   (design open: the vault door, the altar into the shredder, the shredder breaking into the wall's junk; QUESTS.md
   "Stage 2: next to talk over"), in place of the placeholders and the done boxes between stages; HIRAM's face (THE
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
-  size on a phone (Greg: later); the story's beats are told once a fight, so every visit tells them again (batch 9:
-  remember what you've seen in the save).
-- [ ] **8b. The G0D.exe gear is spelled G0D** (Greg, 2026-12-09): at the WORKBENCH you put a DIVINE G, 0 and D in the
-  slots and build, like ROOT's word (engine/bench.js BENCH_WORDS), not a tap on a DIVINE key (today's benchDivineTap).
-  THE KILN's button can stay. Do it with batch 9.
-- [ ] **9. Wiring HELLO WORLD** (engine/quests.js): b0y's call after G0D + SYSOP, the five cutscenes (placeholder art,
-  first words), the win's extras (maybe a G0D.exe gear in your LOCKER; CUTSCENE 5 gives TH3 K1LN, the solo KILN seed,
-  dev-only till then: engine/seeds.js; the NPU itself is built, v16.84), b0y's LIMBO briefing, his call on the rewards screen at 9 of each, the feat. The quest's id is `hello`
-  and its step `eye` is the one that sends you for G0D'S EYE: engine/limbo.js g0dEyeEarn gives the chip on a G0D win
-  only then (built in batch 4).
+  size on a phone (Greg: later).
+- [ ] **HELLO WORLD's cutscenes, for real** (data/quests.js hello1 to hello5): they're plain frames with placeholder
+  ASCII (the pier, the eye, the NPU) and Claude's first words. Greg draws the art in asXii (strip scenes, like
+  SAFEHOUSE's) and does a words pass. b0y's stage 0 card in the fight (data/cultfight.js CULT_STORY s0_call) says
+  what CUTSCENE 4 says now: cut it down then.
 - [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.
 
 ## THE SHELL and the deck: left over
@@ -267,27 +262,18 @@ unlocked by REP, and some quests unlock REP.
       once the fight is in the game, with its effects and animation.
     - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (QUESTS.md "The
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
-    - **The cult quest's story** (QUESTS.md "HELLO WORLD, the outline", Greg's notes 2026-12-09): five cutscenes
-      (the setup on the pier, the eye, the next step over the phone, the module going in, the end with POPS's DIVINE
-      fish), b0y's route briefing at LIMBO's start, his call on the rewards screen when you reach 9 of each; letters
-      kept as comps (on the WORKBENCH's keyboard, not craftable till the quest's done or at THE KILN); G0D'S EYE
-      power 1 for now (to sort later); later modules come out bound; named (2026-12-09): the NPU, THE ROADMAP, ASHLAR, HIRAM (GRAND
-      WARDEN OF THE ROADMAP; the lab page still says THE HIGH PRIEST), THE WALL (the seed); stage 2's name; a chip
-      costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
+    - **The cult quest, what's left** (QUESTS.md "HELLO WORLD, the outline"): what G0D'S EYE's power should really
+      be (1 for now); stage 2's name.
     - **LIMBO, what's left** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"; LIMBO itself is built,
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
-    - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. Write
-      them with the cutscenes (batch 9): the player has one-shot choices and menus you come back to (v16.80).
-    - **The NPU is locked in once slotted** (Greg, 2026-12-09): it decays with its clicks, greys out when empty, and
-      a KILN run charges it.
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN** (Greg, 2026-12-09): mockups first; the plain version till then is three 3x3 letters you fill
       with your G, 0 and D. Like the WORKBENCH but more interactive (a timing game or puzzle on the
       keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
       module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
-    - **The module's tuning** (Greg, 2026-12-09): a popup like the CPU's with a few settings, nothing to unlock;
-      maybe a mini training the first time you open your deck after the quest.
+    - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the
+      quest (Greg, 2026-12-09).
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
       2026-12-09).
     - **Shift the DIVINE red a wee bit** toward orange or purple (Greg, 2026-12-09; which way not picked: show him

@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.84']);
+NEON_FILES.push(['engine/menus.js', 'v16.85']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -361,6 +361,7 @@ function drawColorPick(ctx, y0, prof, done, go) {
 }
 function openBoard(tab) {
   featSweep();   // SYSOP, MK IV, COLLECTOR, MOVED IN: saves from before those feats get them here (engine/feats.js)
+  helloStart();   // HELLO WORLD: a save already at SYSOP with G0D beaten gets b0y's call here (engine/quests.js)
   if (!tab) tab = Object.keys(save.unseen || {}).length ? 'feats' : 'rep';
   const featS = { top: 0 }, statS = { top: 0 }, repS = { top: 0 }, crewS = { top: 0 };
   // REP starts on the first new post (or the first post)

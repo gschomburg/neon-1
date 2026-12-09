@@ -4,10 +4,10 @@
 // ends in a chimera boss with an UPLINK after. Each sector has THE ROADMAP, the cult's route through it: a step from a
 // route node onto another, with G0D'S EYE slotted, gives a DIVINE letter (the one you have fewest of), and its rewards
 // screen can offer another as a pick. Your trail on it goes DIVINE red.
-// The seed's entry: engine/seeds.js SEED_DEFS.limbo. engine/map.js addSector calls limboSector for its sectors.
+// The seed's entry: engine/seeds.js SEED_DEFS.limbo (open once HELLO WORLD gets there: engine/quests.js helloAt). engine/map.js addSector calls limboSector for its sectors.
 // Needs engine/seeds.js, engine/map.js and engine/chimera.js first.
 'use strict';
-NEON_FILES.push(['engine/limbo.js', 'v16.84']);
+NEON_FILES.push(['engine/limbo.js', 'v16.85']);
 
 const LIMBO = {
   side: 0.35,   // THE ROADMAP: the chance it takes a sideways step in a row, as well as going up
@@ -23,13 +23,16 @@ const limboRun = (run = st.run) => !!(run && run.quest === 'limbo');
 // G0D'S EYE slotted (a BOSS chip, data/chips.js EYE): no letters and no ROADMAP without it (Greg, 2026-12-09). The dev
 // menu's [ G0D'S EYE ] turns it on for the run, without the chip.
 const limboEye = (run = st.run) => !!(run && (run.devEye || chipOn('EYE', run)));
-// The chip: on the 10th G0D win, or the next one if you have 10 already, once HELLO WORLD sends you for it (its 'eye'
-// step: batch 9 wires the quest; till then the SHELL's give.chip EYE). engine/heaven.js g0dEndCall calls it.
+// The chip: on the 10th G0D win, or the next one if you had 10 already when HELLO WORLD started (q.need: engine/
+// quests.js helloStart), while the quest is on its 'eye' step. engine/heaven.js g0dEndCall calls it on each win.
 const G0D_EYE_WINS = 10;
 function g0dEyeEarn() {
   const q = save.quests && save.quests.hello;   // (not questOf: that would start the quest)
-  if (!q || q.step !== 'eye' || (save.g0dWins || 0) < G0D_EYE_WINS || deckHave('EYE')) return false;
-  deckQuestChip('EYE', `G0D, down ${save.g0dWins} times. what he saw with, you keep.`);
+  if (!q || q.step !== 'eye') return false;
+  q.wins = save.g0dWins || 0; q.news = true; persist();   // (THE BOARD's counter)
+  if (q.wins < (q.need || G0D_EYE_WINS)) return false;
+  if (!deckHave('EYE')) deckQuestChip('EYE', `G0D, down ${save.g0dWins} times. what he saw with, you keep.`);   // (one from THE SHELL already: just the step)
+  helloEyeGot();
   return true;
 }
 
@@ -159,7 +162,7 @@ function limboCardRows(s) {
 const divineSave = () => save.divine || (save.divine = { G: 0, '0': 0, D: 0 });
 const divineHave = ch => DIVINE_LETTERS.includes(ch) ? divineSave()[ch] || 0 : 0;
 const divineLeast = () => DIVINE_LETTERS.reduce((a, k) => divineHave(k) < divineHave(a) ? k : a);   // (a tie: G, then 0, then D)
-function divineGive(letter = divineLeast()) { divineSave()[letter] = divineHave(letter) + 1; persist(); return letter; }
+function divineGive(letter = divineLeast()) { divineSave()[letter] = divineHave(letter) + 1; persist(); helloLetters(); return letter; }   // (HELLO WORLD: 9 of each, b0y calls: engine/quests.js)
 const divineCount = () => DIVINE_LETTERS.map(k => k + ' ' + divineHave(k)).join('  ');
 // You've stepped onto node: from a ROADMAP node onto the next, with the eye on, its letter (once a node). Kept in
 // run.limboLetters, so the rewards screen can say so (and say it again on a resume). Null: no letter here.
