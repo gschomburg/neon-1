@@ -834,6 +834,7 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - The chips: a copy of engine/bench.js `drawPiece`, and benchBlock's bulbs when a letter locks.
   - The popups (between passwords, the done screen, stage 1's fizzle and ends): plain dev panels over the frame
     (docs/LAB.md). In the game: new NEON popups, a banner, or none.
+  - The story beats (cards, flashes, asides: "The story beats", below) are dev panels too, their words in the page.
   - No sounds (a key, a lock, a letter lost, a word missed, G0D.exe typing, the candles going out).
   - The palette: picked on the page. In the game: the player's.
   - G0D.exe's learned words live only in the run. In the game they carry to stage 1 (it types the tags it knows).
@@ -1084,6 +1085,82 @@ from before (all ideas, none picked):
     thing you need it for.
 - **The background, for later** (Greg, 2026-12-07): it gets more active near the end of a stage or at a big moment:
   lights up, fills in, or scrolls up faster and faster as the cult is about to finish.
+
+### The story beats (Greg, 2026-12-09; first drafts on the lab page)
+Greg: unlike G0D's fight, more like the trainings and cutscenes: popups between the fights that explain each stage,
+and the priest gets lines of his own as popups (not in a terminal like G0D's). Some wait for a continue; some are
+there and gone, between stages. On the lab page as a storyboard (dev panels, `STORY` in the page; the knob 'story
+popups': all, no POPS, off). Three kinds:
+- **card:** the fight waits for `[ continue ]` (ENTER, or a tap on the frame).
+- **flash:** the fight waits a few seconds, then it goes on its own (ENTER skips).
+- **aside:** a line over the field while the fight goes on (in the game: a callout).
+
+Who talks: **POPS** explains (he sent you; lowercase, "kid", short, as his calls in data/quests.js). **THE HIGH
+PRIEST** talks in caps, corpo scripture (the bust speaks for him in stage 0; his name is open, DOUG maybe).
+G0D.exe has no lines yet.
+
+The beats as drafted (each once a run of the stage):
+- **Stage 0, before the intro (card, POPS):** this is the cult's door, locked with a password nobody gave us; the
+  blanks down the middle are it; type a word and the letter it crosses locks in; a fumbled key knocks your last
+  letter out, a slow word walks off, no harm; three passwords and we're in.
+- Two white words up for the first time (aside, POPS): the `>` is where your keys go, ENTER moves it.
+- The first red word (aside, POPS): that one's G0D.exe's, it learned it off you, let it type.
+- The lock opens (flash, PRIEST): "THE PASSWORD. HOW... ENTERPRISING. COME IN, THEN. WE HAVE BEEN EXPECTING A
+  VOLUNTEER."
+- **Stage 1, before the intro (card, POPS):** that's a shredder, they're feeding it corps, the corrupt ones rotting in
+  the net; every corp that goes in, they carve a piece of G0D out of what's left (top right: they're building him);
+  type a corp's tag and it's trapped, it goes in and blows a piece back out; empty their G0D and he's nobody's, then
+  he's yours. Then (flash, PRIEST): "WELCOME TO THE REAPING. PLEASE HOLD. YOUR SOUL IS IMPORTANT TO US."
+- The first swarm (aside, POPS): the box in the middle boils, a swarm comes out and knocks your trapped ones loose.
+- The first corrupted tag (aside, POPS): G0D.exe can't read those, that one's on you.
+- The binding starts (card): PRIEST "NO. NO NO NO. ESCALATE. ESCALATE!", then POPS: it's empty, type the words and
+  bind it to you, G0D.exe takes the tags while you do.
+- **Stage 1 won, before the next stage (card, PRIEST):** "YOU BROKE MY SHREDDER. / NO MATTER. I NEVER NEEDED THE
+  SHREDDER. I NEVER NEEDED G0D. G0D WAS A STRETCH GOAL. / BUT YOU, CHILD. YOU WILL NOT BE LEAVING THIS ROOM."
+  Stage 1 lost (flash): "IT IS FINISHED. HE IS OURS. / YOUR ROLE HAS BEEN ELIMINATED."
+- **Stage 2, before the intro (card, POPS):** he's coming at you himself, what's left of his shredder is all that's
+  between you; pink hits him, blue builds the wall up from the bottom; what gets through knocks keys loose, tap one
+  to put it back; G0D.exe's yours now, every word you type it learns.
+- In the fight (asides, PRIEST): his first third-eye shot "BEHOLD THE THIRD EYE. IT SEES ALL DELIVERABLES."; at
+  2/3 health "LET'S TAKE THIS OFFLINE."; at 1/3 "I HAVE BURIED BETTER THAN YOU IN COMMITTEE."; and POPS at 6 loose
+  keys: your board's coming apart, put the keys back.
+- Stage 2 won (card): PRIEST "THIS... WAS NOT... IN THE ROADMAP...", POPS "it's done. it's yours, kid. come home."
+  Lost (flash): "YOUR POSITION HAS BEEN ELIMINATED. / SECURITY WILL SEE YOU OUT."
+
+For the merge: the cards and flashes are NEON popups (or the cutscene player for the priest's, with his face), the
+asides the game's callouts (as DIALUP's training lines), the words a data file (so they land in QUEST_DIALOG.md).
+
+### Holes and ideas (Claude, 2026-12-09, for Greg: none decided)
+Greg asked: does the new fight change the quest, what can we lock in, what's missing. Claude's read:
+
+- **The biggest hole: you craft G0D.exe twice.** "The plan" crafts the chip at THE KILN, then the fight; but the
+  fight's stage 1 ends with "G0D.exe IS BOUND TO YOU", stage 0 has G0D.exe watching and knowing 0 words, and stage 2
+  says it's yours from stage 1 on. Claude's pick, the golem (it keeps the order Greg decided): **THE KILN fires the
+  clay, the fight writes the name.** At THE KILN your DIVINE letters make a raw G0D.exe: it can learn and type, but
+  it knows nothing and it isn't yours yet. The cult was waiting for it (the KILN is in their seed). Stage 0 is it
+  learning (knows 0), stage 1's binding is your name on it before theirs, and only after the binding is the chip yours,
+  with its clicks. The other way round also works: the fight is how you get to THE KILN, and the binding is the
+  craft itself (your letters go in as their G0D empties). Either way, one craft, not two.
+- **What it learns in the fight, it keeps.** G0D.exe in a run only knows corps you've beaten. Stage 1's tags are
+  corps' tags (80). Let the tags it learned in the fight be corps it knows when the chip comes out: the fight trains
+  it, and the old note "the quest trains it" (2026-11-22) comes true. Replays teach it more. (Stage 0's words and
+  stage 2's could just be flavor.)
+- **The cult explains LIMBO.** The corps climbing the stairs in stage 1 are LIMBO's: the corrupt, stacked ones. The
+  cult farms them; that's why LIMBO's corps are rotten, and the ritual route is their harvest route. That answers
+  "how the cult shows up in LIMBO" without a new feature, and POPS's stage 1 line can say so.
+- **Losing.** Nothing says what losing costs yet. The fight has no INT and no 1UP. Claude's lean: a lost stage
+  starts that stage again (stage 0 can't be lost), nothing lost but time. Or the cult keeps one DIVINE letter each
+  loss (it stings, sends you back to LIMBO). The whole fight runs maybe 6-8 minutes, so a full restart would hurt.
+- **What a win gives,** written down in one place: the chip (bound, its clicks), the KILN seed, a FEAT, and on a
+  replay something (clicks, or a few more corps learned).
+- **Who explains.** The drafts use POPS. b0y is the other choice: G0D's son has every reason to have a view on
+  someone building a new G0D, and he's been your guide in H3AV3N.
+- **Still open, from before:** the cult's name and the priest's (DOUG); his face (THE THIRD EYE is a stand-in);
+  stage 2's name; the intros and outros (the vault door, the altar into the shredder); stage 1 into stage 2's move
+  (the shredder breaking into the wall's junk would follow the priest's lines well); sounds and music; the phone's
+  keys.
+- **Smaller:** G0D'S EYE does nothing in the fight (it could show which tags G0D.exe will learn fastest, or nothing);
+  the last binding word could be the golem's nod (a word of truth, never explained).
 
 ### The notes (Greg, 2026-11-22)
 - **The story:** a corp cult is trying to resurrect G0D and bind it under their control. You have to beat them to it.

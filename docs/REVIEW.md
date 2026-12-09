@@ -14,6 +14,15 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, the cult fight's story)
+- [ ] **The story beats on the lab page** (dist/lab/cultfight.html; the knob 'story popups'): POPS explains each
+  stage on a card before it, short asides the first time a thing happens (the cursor, a red word, a swarm, a corrupt
+  tag, his third eye, loose keys), and the priest's lines (the lock opening, the binding, the shredder broken, his
+  health at 2/3 and 1/3, the ends). All first drafts: the list is in docs/QUESTS.md "The story beats".
+- [ ] **The quest's holes** (docs/QUESTS.md "Holes and ideas"): the big one is G0D.exe crafted at THE KILN and then
+  bound again in the fight. Claude's pick: THE KILN makes a raw G0D.exe, the fight's binding makes it yours, and the
+  tags it learns in stage 1 are corps it knows after.
+
 ## New (2026-12-07, the cult fight's lab page)
 - [ ] **Stage 2 mockups:** `docs/mockups/cultfight_stage2_v1.html` (10 live takes: 5 where DOUG's blasts hit your
   G0D, 5 where they hit your keyboard). Shield words stack 3 deep; gold words are mirrors that bounce the blast back

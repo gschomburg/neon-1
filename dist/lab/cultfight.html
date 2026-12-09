@@ -10,7 +10,7 @@
 /* The G0D.exe quest's cult fight, live (Greg, 2026-12-07): stage 0, THE PASSWORD (from the pick,
    docs/mockups/cultfight_stage0_v5.html, THE ALTAR, and v1's live sim), and stage 1, THE REAPING (from the pick,
    docs/mockups/cultfight_stage1_v4.html, LONG STAIRS: TWIN), and stage 2, THE WALL (Greg, 2026-12-08: from the live
-   mockup, docs/mockups/cultfight_stage2_v5.html). Each stage has an intro and an outro (placeholders). The design: docs/QUESTS.md "The fight's
+   mockup, docs/mockups/cultfight_stage2_v5.html). Each stage has an intro and an outro (placeholders), and story beats (POPS explains, the priest talks: the STORY table). The design: docs/QUESTS.md "The fight's
    stages"; what this page fakes that the game has: that section's "For the merge". The rules for lab pages:
    docs/LAB.md. Loads only ../data/palettes.js. Not the game. */
 :root { color-scheme: dark; --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef; --accent: #3cf0ff; }
@@ -38,6 +38,16 @@ aside h3 { margin: 16px 0 6px; font-size: 12px; color: var(--accent); letter-spa
   background: var(--bg); border: 1px solid var(--mid); padding: 12px 16px 6px; font: 13px/1.5 "JetBrains Mono", Consolas, monospace; }
 #popup .pop-title { color: var(--bright); font-weight: 700; letter-spacing: 1px; }
 #popup .pop-btns { margin-top: 10px; }
+/* The story (Greg, 2026-12-09: popups between the fights, a storyboard): a card waits for [ continue ], a flash is
+   there and gone (the fight waits under both), an aside is a line over the top while the fight goes on. Dev panels
+   like the popup; in the game: NEON boxes, callouts, the cutscene player (QUESTS.md "The story beats"). */
+#story { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(420px, 92%); z-index: 1;
+  background: var(--bg); border: 1px solid var(--mid); padding: 12px 16px 6px; font: 13px/1.5 "JetBrains Mono", Consolas, monospace; }
+#story .who, #aside .who { font-weight: 700; letter-spacing: 1px; }
+#story p { margin: 0 0 6px; }
+#story .pop-btns { margin-top: 8px; }
+#aside { position: absolute; left: 50%; top: 46%; transform: translateX(-50%); width: min(380px, 88%); z-index: 1; pointer-events: none;
+  background: var(--bg); border: 1px solid var(--dim); padding: 6px 10px; font: 12px/1.45 "JetBrains Mono", Consolas, monospace; transition: opacity .3s; }
 /* The knobs: NeoN+1 (top left of the frame) shows and hides them. Beside the frame on a wide screen (shown at first);
    on a phone, over the frame's right side (hidden at first; the fight waits while they're up). */
 body:not(.knobs) aside { display: none; }
@@ -51,7 +61,7 @@ body:not(.knobs) aside { display: none; }
 </head>
 <body>
 <main>
-  <div id="stage"><canvas id="frame"></canvas><div id="popup" hidden></div></div>
+  <div id="stage"><canvas id="frame"></canvas><div id="popup" hidden></div><div id="story" hidden></div><div id="aside" hidden></div></div>
   <aside>
     <h1>THE CULT FIGHT · lab</h1>
     <p>NeoN+1 (top left) shows and hides these knobs.</p>
@@ -103,6 +113,7 @@ body:not(.knobs) aside { display: none; }
     { head: 'BOTH STAGES' },
     { key: 'startStage', label: '[ restart ] starts at', def: '0', opts: [['0', 'stage 0'], ['1', 'stage 1'], ['2', 'stage 2']] },
     { key: 'introOutro', label: 'intros and outros', def: true, note: 'placeholders: the real ones wait for the game\'s effects' },
+    { key: 'story', label: 'story popups', def: 'all', opts: [['all', 'all'], ['lines', 'no POPS (only the priest\'s lines)'], ['off', 'off']], note: 'the storyboard: POPS explains each stage, the priest talks. ENTER or a tap goes on' },
     { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
     { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, in stage 0 the password loses its last letter' },
@@ -1836,12 +1847,13 @@ body:not(.knobs) aside { display: none; }
     const v = $('seed').value.trim(), seed = v ? (parseInt(v, 10) >>> 0) : Math.floor(Math.random() * 1e9);
     S = ix === 2 ? makeSim2(K, (seed ^ 0x85ebca6b) >>> 0) : ix === 1 ? makeSim1(K, (seed ^ 0x9e3779b9) >>> 0) : makeSim(K, seed);
     showKnobGroups(ix);
+    storyStart(ix);
     $('seedNow').textContent = "this run's seed: " + seed + ' (stage ' + ix + ')';
   }
   // ---------- popups: plain dev panels over the frame (docs/LAB.md) ----------
   let shown = null;
   function showPopup() {
-    const P = S.popup, el = $('popup');
+    const P = holding() ? null : S.popup, el = $('popup');   // a story beat goes first
     if (P === shown) return;
     shown = P; el.innerHTML = '';
     if (!P) { el.hidden = true; return; }
@@ -1854,6 +1866,114 @@ body:not(.knobs) aside { display: none; }
     el.hidden = false;
   }
   function act(a) { if (a === 'again') start(S.stage); else if (a === 'next') start(S.stage + 1); else if (a === 'stage0') start(0); }
+
+  // ---------- the story: a storyboard of the fight's beats (Greg, 2026-12-09) ----------
+  // A beat is { kind, lines: [[who, text]...] }. 'card': the fight waits for [ continue ] (ENTER, a tap). 'flash': the
+  // fight waits ms, then it goes on its own (ENTER skips). 'aside': a line over the top while the fight goes on.
+  // Who: POPS (the quest's voice: he sent you), PRIEST (the cult's leader: the bust in stage 0, the man after; his
+  // name is open, DOUG maybe), G0D.exe. The words are first drafts for Greg; in the game they go in a data file.
+  const WHO = { POPS: ['POPS', 'accent'], PRIEST: ['THE HIGH PRIEST', 'money'], G0D: ['G0D.exe', 'danger'] };
+  const STORY = {
+    // stage 0: before the intro. What the password is.
+    s0_open: { kind: 'card', lines: [
+      ['POPS', "this is their door, kid. the cult's. it's locked with a password nobody gave us."],
+      ['POPS', "see the blanks down the middle? that's it. words come across it. type a word and the letter it crosses locks in."],
+      ['POPS', "fumble a key and your last letter falls out. too slow and the word walks off. no harm in that."],
+      ['POPS', "three passwords. then we're in."]] },
+    s0_cursor: { kind: 'aside', lines: [['POPS', "two words up. the > is where your keys go. ENTER moves it."]] },
+    s0_g0d: { kind: 'aside', lines: [['POPS', "the red one's G0D.exe's. it learned that word off you. let it type."]] },
+    s0_done: { kind: 'flash', ms: 3200, lines: [['PRIEST', 'THE PASSWORD. HOW... ENTERPRISING.'], ['PRIEST', 'COME IN, THEN. WE HAVE BEEN EXPECTING A VOLUNTEER.']] },
+    // stage 1: what the reaping is
+    s1_open: { kind: 'card', lines: [
+      ['POPS', "that's a shredder. they're feeding it corps: the corrupt ones, the ones rotting out in the net."],
+      ['POPS', "every corp that goes in, they carve a piece of G0D out of what's left. top right. they're building him."],
+      ['POPS', "each corp's got a tag on it. type the tag and the corp's trapped: it goes in and blows a piece back out."],
+      ['POPS', "empty their G0D and he's nobody's. then he's yours."]] },
+    s1_hello: { kind: 'flash', ms: 2400, lines: [['PRIEST', 'WELCOME TO THE REAPING. PLEASE HOLD. YOUR SOUL IS IMPORTANT TO US.']] },
+    s1_swarm: { kind: 'aside', lines: [['POPS', "the box in the middle. when it boils, a swarm comes out. it knocks your trapped ones loose."]] },
+    s1_corrupt: { kind: 'aside', lines: [['POPS', "a corrupted tag. G0D.exe can't read those. that one's on you."]] },
+    s1_bind: { kind: 'card', lines: [
+      ['PRIEST', 'NO. NO NO NO. ESCALATE. ESCALATE!'],
+      ['POPS', "it's empty. it's nobody's. type the words and bind it to you. G0D.exe takes the tags while you do."]] },
+    s1_won: { kind: 'card', lines: [
+      ['PRIEST', 'YOU BROKE MY SHREDDER.'],
+      ['PRIEST', 'NO MATTER. I NEVER NEEDED THE SHREDDER. I NEVER NEEDED G0D. G0D WAS A STRETCH GOAL.'],
+      ['PRIEST', 'BUT YOU, CHILD. YOU WILL NOT BE LEAVING THIS ROOM.']] },
+    s1_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'IT IS FINISHED. HE IS OURS.'], ['PRIEST', 'YOUR ROLE HAS BEEN ELIMINATED.']] },
+    // stage 2: the priest himself
+    s2_open: { kind: 'card', lines: [
+      ['POPS', "he's coming at you himself. what's left of his shredder is all that's between you."],
+      ['POPS', "two words over your keys. pink hits him. blue builds the wall up from the bottom."],
+      ['POPS', "what gets through knocks keys loose. tap one to put it back."],
+      ['POPS', "and G0D.exe's yours now. every word you type, it learns."]] },
+    s2_eye: { kind: 'aside', lines: [['PRIEST', 'BEHOLD THE THIRD EYE. IT SEES ALL DELIVERABLES.']] },
+    s2_hurt1: { kind: 'aside', lines: [['PRIEST', "LET'S TAKE THIS OFFLINE."]] },
+    s2_hurt2: { kind: 'aside', lines: [['PRIEST', 'I HAVE BURIED BETTER THAN YOU IN COMMITTEE.']] },
+    s2_keys: { kind: 'aside', lines: [['POPS', "your board's coming apart, kid. put the keys back."]] },
+    s2_won: { kind: 'card', lines: [
+      ['PRIEST', 'THIS... WAS NOT... IN THE ROADMAP...'],
+      ['POPS', "it's done. it's yours, kid. come home."]] },
+    s2_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'YOUR POSITION HAS BEEN ELIMINATED.'], ['PRIEST', 'SECURITY WILL SEE YOU OUT.']] },
+  };
+  let beats = [], beatT = 0, aside = null, asideT = 0, told = new Set(), storyShown = null, asideShown = null;
+  // tell a beat once a run of the stage (K.story 'lines': only the ones with the priest in them)
+  function tell(id) {
+    if (told.has(id)) return; told.add(id);
+    const b = STORY[id];
+    if (!b || K.story === 'off' || (K.story === 'lines' && !b.lines.some(l => l[0] !== 'POPS'))) return;
+    const lines = K.story === 'lines' ? b.lines.filter(l => l[0] !== 'POPS') : b.lines;
+    if (b.kind === 'aside') { aside = lines; asideT = 4200; } else beats.push({ kind: b.kind, ms: b.ms || 0, lines });
+  }
+  const holding = () => beats.length > 0;   // a card or a flash is up: the fight waits
+  function nextBeat() { beats.shift(); beatT = 0; }
+  function storyStart(ix) { beats = []; aside = null; told = new Set(); tell('s' + ix + '_open'); if (ix === 1) tell('s1_hello'); }
+  // What the beats wait for, read off the stage's sim each frame (the sims don't know about the story).
+  function watch() {
+    if (S.stage === 0) {
+      if (S.phase === 'play' && S.whites().length >= 2) tell('s0_cursor');
+      if (S.words.some(w => w.g0d && w.state === 'wait')) tell('s0_g0d');
+      if (S.finished) tell('s0_done');
+    } else if (S.stage === 1) {
+      if (S.swarm) tell('s1_swarm');
+      if (S.phase === 'play' && S.cult.some(c => c.corrupt)) tell('s1_corrupt');
+      if (S.phase === 'bind') tell('s1_bind');
+      if (S.finished) tell(S.finished === 'won' ? 's1_won' : 's1_lost');
+    } else if (S.stage === 2) {
+      if (S.his.some(a => a.type === 'eye')) tell('s2_eye');
+      if (S.phase === 'play' && S.hp <= S.hpMax * 0.66) tell('s2_hurt1');
+      if (S.phase === 'play' && S.hp <= S.hpMax * 0.33) tell('s2_hurt2');
+      if (S.phase === 'play' && S.looseN() >= 6) tell('s2_keys');
+      if (S.finished) tell(S.finished === 'won' ? 's2_won' : 's2_lost');
+    }
+  }
+  function storyTick(dt) {
+    if (aside && (asideT -= dt) <= 0) aside = null;
+    const b = beats[0];
+    if (b && b.kind === 'flash' && (beatT += dt) >= b.ms) nextBeat();
+  }
+  const lineEl = ([who, text]) => {
+    const p = document.createElement('p'), n = document.createElement('span'), [name, col] = WHO[who] || [who, 'text'];
+    n.className = 'who'; n.textContent = name + ': '; n.style.color = C[col] || C.text;
+    p.appendChild(n); p.appendChild(document.createTextNode(text)); return p;
+  };
+  function showStory() {
+    const b = beats[0] || null, el = $('story');
+    if (b !== storyShown) {
+      storyShown = b; el.innerHTML = '';
+      if (b) {
+        b.lines.forEach(l => el.appendChild(lineEl(l)));
+        if (b.kind === 'card') {
+          const row = document.createElement('div'), bt = document.createElement('button');
+          row.className = 'pop-btns'; bt.textContent = '[ continue ] ⏎'; bt.addEventListener('click', nextBeat);
+          row.appendChild(bt); el.appendChild(row);
+        }
+      }
+      el.hidden = !b;
+    }
+    const a = $('aside');
+    if (aside !== asideShown) { asideShown = aside; a.innerHTML = ''; if (aside) aside.forEach(l => a.appendChild(lineEl(l))); a.hidden = !aside; }
+    if (aside) a.style.opacity = asideT < 400 ? asideT / 400 : 1;
+  }
   $('seed').value = store.get('seed') || '';
   $('seed').addEventListener('change', () => store.set('seed', $('seed').value.trim()));
   $('restart').addEventListener('click', e => { start(); e.currentTarget.blur(); });
@@ -1872,6 +1992,7 @@ body:not(.knobs) aside { display: none; }
   // ---------- input: the drawn keys, and a real keyboard ----------
   // real: from a real keyboard, not a drawn key (stage 2: a loose key takes 2 real presses, 1 tap)
   function press(label, real = false) {
+    if (holding()) { if (label === 'ENTER') nextBeat(); return; }   // a story beat is up: ENTER goes on, the rest waits
     if (label === 'ENTER') { if (S.popup && S.popup.buttons) act(S.popup.buttons[0].act); else S.step(1); }
     else if (label === 'DEL') S.step(-1);
     else S.type(label, real);
@@ -1880,6 +2001,7 @@ body:not(.knobs) aside { display: none; }
     e.preventDefault();
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (y < 2 * L.chh && x < 8 * L.cw) { showKnobs(!knobsUp()); return; }   // NeoN+1 (and a thumb's room around it)
+    if (holding()) { if (beats[0].kind === 'card') nextBeat(); return; }   // a tap on the frame goes on too
     const h = hits.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h);
     if (h) press(h.key);
   });
@@ -1892,7 +2014,7 @@ body:not(.knobs) aside { display: none; }
   });
 
   // ---------- the loop ----------
-  window.CF = { get S() { return S; }, makeSim, makeSim1, makeSim2, K, start, act };   // for the console and a headless check
+  window.CF = { get S() { return S; }, makeSim, makeSim1, makeSim2, K, start, act, get beats() { return beats; }, nextBeat, STORY };   // for the console and a headless check
   start();
   fit();
   window.addEventListener('resize', fit);
@@ -1900,8 +2022,13 @@ body:not(.knobs) aside { display: none; }
   let last = performance.now();
   (function frame(now) {
     const dt = Math.min(100, now - last); last = now;
-    if (!(narrow() && knobsUp())) S.update(dt);   // on a phone the knobs cover the fight: it waits
+    if (!(narrow() && knobsUp())) {   // on a phone the knobs cover the fight: it waits
+      storyTick(dt);
+      if (!holding()) S.update(dt);   // and while a story card or flash is up
+      watch();
+    }
     draw();
+    showStory();
     showPopup();
     requestAnimationFrame(frame);
   })(last);
