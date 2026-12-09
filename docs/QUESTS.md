@@ -1060,6 +1060,10 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   - **Decided (Greg, 2026-12-09):** the knobs' defaults are the numbers.
   - **Decided (Greg, 2026-12-09):** the fight has its own palette, fixed, BASIC for now (`CULT.pal`), not the
     player's: if we change the palette, we adjust the colors to work.
+  - **Decided (Greg, 2026-12-09):** the fight's palette is its own, ASHLAR (data/palettes.js, `fight: true`), a copy of
+    BASIC to tune on the editor's PALETTE tab. It's never offered to the player, even with CHROMATOPHORE
+    (engine/core.js `playerPalettes`). The fight's own colors (b0y's blue, stage 2's pink and blue) are still in
+    `CULT` (`boy`, `s2Atk`, `s2Def`).
   - **Decided (Greg, 2026-12-09):** one keyboard: the workbench's and the fight's are the same (engine/keyboard.js),
     the fight's with no number row and no counts. Its letters take the bench's rarity colors, not the mockups' table.
   - **Decided (Greg, 2026-12-09):** losing a stage goes the way the G0D fight's losses do: CONNECTION TERMINATED, b0y's

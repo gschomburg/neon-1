@@ -7,8 +7,9 @@ NEON_FILES.push(['data/cultfight.js', 'v16.85']);
 
 const CULT = {
   // The fight's palette, fixed (Greg, 2026-12-09: "lock in a palette for the fight for now like basic"): its colors
-  // mean things (quest purple locks, cyan typed, red G0D.exe's), so it looks the same whatever yours is.
-  pal: 'c_basic',
+  // mean things (quest purple locks, cyan typed, red G0D.exe's), so it looks the same whatever yours is. ASHLAR, its own
+  // (data/palettes.js; a copy of BASIC to tune on the editor's PALETTE tab, never offered to the player: Greg, 2026-12-09).
+  pal: 'ashlar',
   boy: '#4aa8ff',              // b0y's blue (engine/g0dfight.js G0DF_BLUE)
   // ---- both stages ----
   introOutro: true,            // each stage's intro and outro (placeholders: the vault door, the altar opening wait)

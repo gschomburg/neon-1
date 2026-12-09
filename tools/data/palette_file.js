@@ -27,6 +27,7 @@
 //   text       normal text              money      credits, rewards, gold glows
 //   bright     headings, emphasis       rep        REP, feats, unlocks (THE BOARD)
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
+// fight: a screen's own palette (ASHLAR: the cult fight), never offered to the player, even with CHROMATOPHORE.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
 `;
@@ -34,6 +35,7 @@
   function paletteLine(key, p) {
     const parts = [`name: ${q(p.name)}`];
     if (p.hidden) parts.push('hidden: true');
+    if (p.fight) parts.push('fight: true');
     for (const [s] of BASE) parts.push(`${s}: ${q(p[s])}`);
     if (p.font && (p.font.weight || p.font.bold)) parts.push(`font: { ${Object.entries(p.font).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}: ${typeof v === 'string' ? q(v) : v}`).join(', ')} }`);
     if (p.note) parts.push(`note: ${q(p.note)}`);

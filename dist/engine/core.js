@@ -87,7 +87,7 @@ setChipKeys();
 // (save.palsFound: hidden ones you've found on your own: MONO, THE BYTE's 00000001, engine/deck_screen.js byteMono)
 const playerPalettes = () => { const all = typeof legacyLv === 'function' && typeof save !== 'undefined' && legacyLv('chroma') > 0;
   const found = (typeof save !== 'undefined' && save && save.palsFound) || [];
-  return Object.keys(PALETTES).filter(k => all || !PALETTES[k].hidden || found.includes(k)); };
+  return Object.keys(PALETTES).filter(k => !PALETTES[k].fight && (all || !PALETTES[k].hidden || found.includes(k))); };   // (fight: a screen's own, ASHLAR's)
 // The default palette: the first starter in palettes.js (BASIC). Old saves named the player
 // palettes that were folded into corps (2026-10-21): map them to their corps.
 const DEFAULT_PALETTE = playerPalettes()[0] || Object.keys(PALETTES)[0];

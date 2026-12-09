@@ -97,7 +97,9 @@ module.exports = { name: 'repposts', body: `
   let i = 0, seen = new Set(); for (let k = 0; k < 40; k++) { i = stepStyle(i, 1); seen.add(i); }
   check(locked.every(j => !seen.has(j)), 'stepping skips the locked colors');
   save.legacy.chroma = 1;
-  check(playerPalettes().length === Object.keys(PALETTES).length && playerPalettes().length > few, 'CHROMATOPHORE: every palette: ' + few + ' -> ' + playerPalettes().length);
+  const fights = Object.keys(PALETTES).filter(k => PALETTES[k].fight);
+  check(playerPalettes().length === Object.keys(PALETTES).length - fights.length && playerPalettes().length > few, 'CHROMATOPHORE: every palette: ' + few + ' -> ' + playerPalettes().length);
+  check(fights.includes('ashlar') && !playerPalettes().includes('ashlar'), "ASHLAR (the cult fight's) is never the player's");
   seen = new Set(); for (let k = 0; k < 40; k++) { i = stepStyle(i, 1); seen.add(i); }
   check(locked.every(j => seen.has(j)), 'and every card color');
   save.legacy.chroma = 0;

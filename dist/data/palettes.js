@@ -8,6 +8,7 @@
 //   text       normal text              money      credits, rewards, gold glows
 //   bright     headings, emphasis       rep        REP, feats, unlocks (THE BOARD)
 // hidden: locked (not offered in SETTINGS till THE BOARD's CHROMATOPHORE; corps may unlock theirs when beaten). font: { weight, bold } (OMNI only). note: a description.
+// fight: a screen's own palette (ASHLAR: the cult fight), never offered to the player, even with CHROMATOPHORE.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
 (window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.85']);   // the build it's from (see index.html)
@@ -105,6 +106,7 @@ window.NEON_PALETTES = {
     c_blackout:     { name: 'BLACKOUT', hidden: true, bg: '#000000', dim: '#2a2a2a', mid: '#7a7a7a', text: '#d8d8d8', bright: '#ffffff', accent: '#ffe600', danger: '#ff2a2a', dangerDim: '#5a1010', money: '#ffb000', rep: '#9e7af4', note: 'pitch black + emergency yellow' },
     c_omni:         { name: 'OMNI', hidden: true, bg: '#080203', dim: '#3a0f14', mid: '#7a2a33', text: '#d79a9f', bright: '#ffe1e3', accent: '#ffb3c0', danger: '#ff1f3a', dangerDim: '#5e1018', money: '#ffc36e', rep: '#a07bf4', font: { weight: 700, bold: 800 }, note: 'red on black, heavy' },
     c_mono:         { name: 'MONO', hidden: true, bg: '#080808', dim: '#2c2c2c', mid: '#6c6c6c', text: '#b8b8b8', bright: '#f2f2f2', accent: '#ffffff', danger: '#9a9a9a', dangerDim: '#3a3a3a', money: '#d6d6d6', rep: '#8c8c8c', note: 'greyscale: THE BYTE\'s code 00000001 (engine/deck_screen.js byteMono)' },
+    ashlar:         { name: 'ASHLAR', hidden: true, fight: true, bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', dangerDim: '#7a2630', money: '#e8c66a', rep: '#a27ef5', note: 'the cult fight\'s own (data/cultfight.js CULT.pal), a copy of BASIC to tune: accent your typed letters, danger G0D.exe\'s, money the letter a word locks, rep a locked letter' },
   },
   // Player color styles: the colors of your name and logo (PROFILE > COLOR, multiplayer). Saved
   // profiles store a style by its position here, so add new ones at the end. locked: CHROMATOPHORE opens it.

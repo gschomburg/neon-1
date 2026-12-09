@@ -11,7 +11,7 @@
 'use strict';
 NEON_FILES.push(['engine/cultfight_view.js', 'v16.85']);
 
-// ---------- the fight's palette (Greg, 2026-12-09: fixed, like BASIC) ----------
+// ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;
 function cfPal() {
   if (CF_PALC) return CF_PALC;
