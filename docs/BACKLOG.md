@@ -243,12 +243,22 @@ unlocked by REP, and some quests unlock REP.
       once the fight is in the game, with its effects and animation.
     - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (QUESTS.md "The
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
-    - **The cult quest's story** (QUESTS.md "The quest's story"): THE KILN saying its chip isn't G0D.exe yet; the
-      cutscene before THE KILN the first time (the cult's vacuum code); b0y giving the quest, HELLO WORLD, in place of
-      POPS (decided 2026-12-09); a chip costs 9 of each letter; how the route shows (G0D'S EYE or a gear); the cult
-      fight's seed's name; the cult's and the priest's names (a brainstorm, later); what a win gives (QUESTS.md: the chip with ~500 clicks, crafting G0D.exe, DIVINE letters in
-      the LOCKER and as a very rare market or fishing drop, a FEAT, the KILN seed); a line saying why the fights
-      don't spend your letters.
+    - **The cult quest's story** (QUESTS.md "HELLO WORLD, the outline", Greg's notes 2026-12-09): five cutscenes
+      (the setup on the pier, the eye, the next step over the phone, the module going in, the end with POPS's DIVINE
+      fish), b0y's route briefing at LIMBO's start; the holes listed there (the module's name, a word for corrupted,
+      the route's name, the hardline vs the vacuum, when the 27th letter ends LIMBO, the eye's power, more modules
+      bound or not); the cult fight's seed's name; the cult's and the priest's names (a brainstorm, later); a chip
+      costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
+    - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each
+      LIMBO sector's start showing the route as simplified ASCII.
+    - **LIMBO's corps look** (Greg, 2026-12-09): mixed names, logos that are animated glitchy amalgams, map icons with
+      letters swapping and glitch over them; each layer a different corp's tells. First: new glitch FX in
+      engine/fx.js and data/fx.js, shared with the cult fight.
+    - **THE KILN** (Greg, 2026-12-09): like the WORKBENCH but more interactive (a timing game or puzzle on the
+      keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
+      module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
+    - **The module's tuning** (Greg, 2026-12-09): a popup like the CPU's with a few settings, nothing to unlock;
+      maybe a mini training the first time you open your deck after the quest.
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
       2026-12-09).
     - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for

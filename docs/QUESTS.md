@@ -715,66 +715,120 @@ How you get G0D.exe (BACKLOG section 3) for real. "The plan" is where it's headi
 all pretty solid, we should move them out of the maybe and towards the real quest"). The notes under it are the
 2026-11-22 ones, as he wrote them: where the plan differs, the plan wins.
 
-### HELLO WORLD, the outline (Claude, 2026-12-09, from the sections above; Greg is adding notes)
-What happens in each part, what you come away with, and the cutscenes talked about. The decisions are in "The plan"
-and "The quest's story"; this is the quest end to end, to note on.
+### HELLO WORLD, the outline (Claude, 2026-12-09; Greg's notes on it, 2026-12-09)
+The quest end to end, with the cutscenes. **Greg's notes on the first outline are decided** (Greg, 2026-12-09) unless
+they say maybe. Where this differs from "The plan" or "The quest's story" below, this wins.
 
 **0. The hook (already in the game).** The end of H3AV3N (G0D IS DOWN): G0D's code breaks into a million pieces and
 scatters across the net. Those pieces are the DIVINE letters, still out there. Nothing more needs saying.
 
-**1. The call.** Once you've beaten G0D and reached SYSOP, b0y calls. He's off fishing with POPS: on the call the
-whole quest, never in the run.
+**1. The call, then CUTSCENE 1: the setup** (on the pier: b0y is out with POPS). Once you've beaten G0D and reached
+SYSOP, b0y calls. The call only starts the quest; it goes into a cutscene that sets it up:
+- The cult has started finding the DIVINE letters around the net and putting them together, or something nefarious.
+- They're using tech from the heaven seed (the vacuum, and G0D'S EYE).
+- You go back into heaven (the sim) to find out what that tech is.
 - You come away with: the quest.
 
-**2. G0D'S EYE.** Beat G0D 10 times in the heaven sim (once more if you already have 10).
+**2. G0D'S EYE.** Beat G0D 10 times in the heaven sim (once more if you already have 10). You get the eye.
+- **CUTSCENE 2: the eye** (a call or a cutscene). b0y and/or POPS look the eye over and work out what it is:
+  - Slot it in your deck, and make sure it has power. It lets you see and track the DIVINE pieces.
+  - LIMBO: where the corrupted corps are. Old code shed from corps, a soup of corp data: not deleted, just abandoned.
+  - Its corps aren't like normal corps: they're fractured amalgams, and each layer can behave very differently.
+  - Follow the route (or whatever they call it) to find the letters. Then they send you in.
 - You come away with: G0D'S EYE (a BOSS chip). Slotted, DIVINE letters can drop.
-- Open: does it show the ritual route too (Claude's pick), or does a gear with a corp name (a BUSINESS PLAN...)?
+- **Decided: the eye shows the route.** Not just lines on the sector: an effect or animation that makes the symbol.
+  And each sector opens with a sector event that shows its route, a sigil, as simplified ASCII.
+- Maybe another word than "corrupted" for LIMBO's corps (Greg is OK with corrupted; ideas in "Holes", below).
 
-**3. LIMBO.** A quest seed, a mesh map (every node links to the ones beside it). Every corp is a corrupted mashup of
-others. Each sector has a ritual route: on it with the eye slotted, DIVINE letters drop, generously; your trail goes
-red while you're on it. G0D.exe can come, but every corp counts as unknown. Maybe endless (no final boss).
-- You come away with: 9 G, 9 0 and 9 D (27: a chip).
+**3. LIMBO.** A quest seed, a mesh map (every node links to the ones beside it). Each sector has a route: on it with
+the eye slotted, DIVINE letters drop, generously; your trail goes red while you're on it. G0D.exe can come, but every
+corp counts as unknown. Maybe endless (no final boss).
+- **At the start, b0y calls** with a short briefing on the route: follow it to find the letters. You can stray, but
+  you won't find any letters off it. Find 27 letters to make the chip (or "module": a name, below).
+- **The corps:** each layer has a different corp's tells. Their logos are corrupted amalgams of other corps' logos,
+  animated and glitchy, and their names are weird mixes. Their icons on the map get the same effects: letters
+  swapping and changing, glitch over the top.
+- **The glitch effects:** make some new glitch FX first (engine/fx.js, data/fx.js), before worrying much about the
+  look. For now: LIMBO's corps all get the same or similar effects, and so does the cult fight, where they belong.
+- You come away with: 9 G, 9 0 and 9 D (27: the chip).
 
-**4. Cutscene: the vacuum code** (before THE KILN the first time; b0y, POPS chiming in, on the pier). The cult has
-code that pulls corps out of the net and drags them along the route into their reaping. That's why the route matters.
+**4. CUTSCENE 3: the next step** (over the phone; b0y and POPS still on the pier). b0y says what's next: craft the
+module at a KILN. The cult already has one you can hack into. They're still doing something in there that he can't
+quite make out; they seem to have a hardline into LIMBO, for some reason. Once you've crafted the module, you should
+see what they're doing. He doesn't say they're fishing, just that they're doing something important, but you can
+hear the pier over the line.
+- This takes the place of the vacuum code cutscene ("The quest's story"): the vacuum is explained after THE KILN.
 
-**5. The cult's seed** (no name yet; L4Z4RUS, after their business plan, is an idea). One sector, two nodes.
-- **THE KILN:** you craft the chip from the 27 letters. It's just the chip, not G0D.exe: it won't take, because the
-  cult is building a G0D of their own right now. (THE KILN says so.)
-- **The fight** (b0y on the call, the priest talking):
+**5. The cult's seed** (no name yet; L4Z4RUS, after their business plan, is an idea). One sector, two nodes: THE KILN,
+then the cult. Since there are only one or two nodes, they can be bigger and special looking: more art than letters.
+- **THE KILN:** like the WORKBENCH, but more interactive. Maybe you have the keyboard, but it's more than "type G and
+  a G appears": a timing game or a puzzle. No shredder, maybe no LOCKER. Maybe a book of its own, with one recipe.
+  During the quest you can't leave it until you've crafted the module.
+- **CUTSCENE 4: the module goes in** (a call from b0y once you've crafted; maybe the scene shows the module slotting
+  into your deck). He explains:
+  - You still have to bind it, and something is interfering. It still works, a little, and it learns what you do.
+  - The cult looks to be harvesting corps and code straight out of LIMBO. That can't be good: stop them. It's likely
+    what's stopping the binding.
+- **The fight:** you leave THE KILN's node for the cult's, and stage 0 starts ("The story beats" has the dialog).
   - Stage 0, THE PASSWORD: break their door. Training: you can't lose. The raw chip learns words.
   - Stage 1, THE REAPING: the corps come up the route; trap their tags till the cult's G0D is empty, then bind yours.
   - Stage 2, THE WALL (a placeholder name): the priest himself.
   - Lose stage 1 or 2: CONNECTION TERMINATED with b0y's tip; that stage starts again, and G0D.exe forgets the words
     it learned in it.
   - The fights don't spend your letters (b0y says so).
+- **CUTSCENE 5: the end.** Your module is bound now. They explain G0D.exe, and wrap up anything else:
+  - Maybe you're back at the pier, and it ends with POPS catching a DIVINE fish.
+  - With G0D'S EYE, maybe DIVINE things show up in the normal game now.
+  - The module can be tuned (what that means is to be decided; the cutscene doesn't try it). If it's complex, maybe
+    a mini training the first time you go to your deck after. Greg thinks it's a popup like the CPU's, where you
+    choose a few settings. They don't need unlocking.
+  - Now that it's bound, it's limited: 500 clicks. Then you craft another at THE KILN, and they give you the KILN
+    seed (solo).
 - You come away with: the real chip, as G0D.exe, with about 500 clicks; crafting G0D.exe gear from DIVINE letters
   (they keep in your LOCKER; also a very rare market or fishing drop); maybe a G0D.exe gear in your LOCKER; a FEAT;
-  the KILN seed (just THE KILN, for more chips). The cult's seed stays, to craft there and fight again.
+  the KILN seed. The cult's seed stays, to craft there and fight again.
 
 **6. After.** The normal sectors get routes: on one with the eye slotted, DIVINE letters can drop.
 
-**Cutscenes and story moments talked about:**
-- b0y's call that starts it: nothing written.
-- The vacuum code, before THE KILN: nothing written.
-- THE KILN saying the chip isn't G0D.exe yet: a scene or a line.
-- The fight's story beats: drafted on the lab page ("The story beats", above): b0y's cards before each stage,
-  asides the first time a thing happens, the priest's lines between and in the stages, b0y's "it's bound. it's
-  yours." and POPS's "the fish are biting."
+**The fight's own moments** (besides the cutscenes above):
+- The story beats: drafted on the lab page ("The story beats", below). b0y's stage 0 card says what CUTSCENE 4 now
+  says (the chip won't take yet; someone's binding one): cut it down when the words get done.
 - Stage 0 into 1, the vault door (Greg's idea, not built): the three passwords slide back on and cross like a vault's
   bars, lock, and G0D.exe types them into the door; the altar parts, or rebuilds itself into the shredder.
 - Stage 1 into 2: the shredder breaks into the wall's junk after the priest's lines.
 - Stage 2's end: his head comes apart (won), every key flies loose (lost); placeholders on the page.
 - The background livens up near each stage's end (later).
 
-**Gaps:** nothing between the eye and LIMBO (who tells you about LIMBO and the route?); no scene for crafting at
-THE KILN; no ending after the win beyond b0y's line; the cult's and the priest's names (a brainstorm, later).
+**Holes** (Claude, 2026-12-09, after Greg's notes; open):
+- **The module's name.** It isn't a chip the way the others are. Ideas: KERNEL (G0D's kernel), WAFER (what a kiln
+  fires), CORE, SHARD, DAEMON. Claude's pick: KERNEL.
+- **A word for "corrupted"** (Greg is OK with it). For the code: ORPHANED (abandoned, not deleted: the real term),
+  DERELICT, BITROT. For the corps: CHIMERAS (made of other corps), HUSKS. Claude's pick: CHIMERA corps, in a sea of
+  orphaned code.
+- **The route's name:** "ritual route" is ours. If the eye draws a symbol, the route could be the SIGIL: you walk
+  the sigil, and the sector event shows it.
+- **The hardline into LIMBO vs the vacuum:** "The quest's story" decided stage 1's corps come from the cult's vacuum
+  code, not from LIMBO. Now the cult harvests LIMBO through a hardline. Simplest: the vacuum pulls through the
+  hardline, so stage 1's corps are LIMBO's (with LIMBO's glitch look, as Greg said). Then the stairs are the route
+  you walked there.
+- **When CUTSCENE 3 plays:** LIMBO may be endless. When you have your 27th letter, does b0y call right then (and you
+  finish the run), or does it wait for the run's end? Are letters kept as you pick them up, or lost if you derez?
+- **The eye's power:** "make sure it has power". Will a player at SYSOP have the FUSE power spare for a BOSS chip?
+  (Your meat note on boosting fuse power may be the answer.)
+- **Why 10 G0D kills:** CUTSCENE 1 sends you to find out what the tech is. Does each kill give a piece of the eye, or
+  is it just on the 10th?
+- **More modules later:** the first one needed the binding. Does every module from THE KILN come out bound (the
+  cult's G0D is gone), or does each one need the fight?
+- **THE KILN's game:** what the timing game or puzzle is.
+- **Greg's meat notes** (not filed yet): the priest falls into the shredder at the end (or in a cutscene); maybe the
+  word-unlocking stage comes first, untimed, so you learn the fight before it can hurt you.
+- Still open from before: the cult's and the priest's names (a brainstorm, later).
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
 **Decided (Greg, 2026-12-09): the quest is HELLO WORLD** (the first thing a new program says: G0D.exe's birth).
-**Decided (Greg, 2026-12-09):** it's b0y's quest. He calls, not POPS, and gives you most of it, on the call (off
-fishing with POPS). POPS can chime in on a cutscene: "The quest's story", below.
+**Decided (Greg, 2026-12-09):** it's b0y's quest. He calls, not POPS (off fishing with POPS). His call starts it and
+goes into a cutscene that sets it up; more calls and cutscenes along the way ("HELLO WORLD, the outline", above).
 
 **First: G0D'S EYE.** **Decided:** it's the first thing POPS sends you for, once you're ready for the quest. You need
 it to see the DIVINE letters. Beat G0D 10 times in the heaven sim (once more, if you've beaten him 10 times already),
@@ -790,12 +844,9 @@ and you get the eye (a BOSS chip: docs/DECK.md).
   route node.
 - **Decided (Greg, 2026-12-09): a chip costs 9 of each letter** (9 G, 9 0, 9 D: 27 in all, the same as the cult's
   bench in stage 1, three 3x3 letters). So the drops are generous while you're on the route.
-- **Seeing the route: G0D'S EYE shows it?** (Greg, 2026-12-09: unless we decided it was a gear; if it's a gear, it
-  needs a corp name, a BUSINESS PLAN or such.) Claude's pick: the eye. You need it slotted for the letters anyway,
-  and one thing is simpler than two. Not decided. Below is the older lean, kept for now.
-- **Seeing the route** (leaning, before): you don't know sector 1's. After its UPLINK, the route comes as a reward, or as a gear
-  you activate to show it on the map. It drops nowhere else; maybe you can craft it. How it shows is open: a sector
-  event's card when you arrive, then it fades; or always there, pulsing now and then.
+- **Decided (Greg, 2026-12-09): G0D'S EYE shows the route,** as an effect that draws the symbol, and each sector
+  opens with a sector event showing the route as simplified ASCII ("HELLO WORLD, the outline", above).
+- Dropped: the route as a gear or an UPLINK reward, because the eye shows it (Greg, 2026-12-09).
 - **Maybe endless:** no final boss in LIMBO. You go as deep as you can.
 - **Its corps are stacked** (Decided): every corp in LIMBO is a corrupted amalgam of others, each layer a different
   corp's rules (maybe its palette too). Their logos are glitched mashups of other corps' logos.
@@ -830,8 +881,8 @@ and you get the eye (a BOSS chip: docs/DECK.md).
 **Still open:**
 - The cult's name: a brainstorm (the ideas so far are in "Names and references").
 - How the cult shows up in LIMBO, if it does.
-- How the route shows (G0D'S EYE, or a gear with a corp name: above). (Settled 2026-12-09: 9 of each letter for a
-  chip; DIVINE letters are a very rare market or fishing drop.)
+- (Settled 2026-12-09: 9 of each letter for a chip; DIVINE letters are a very rare market or fishing drop; the eye
+  shows the route.)
 - Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
   from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
 
@@ -1211,7 +1262,8 @@ words a data file (so they land in QUEST_DIALOG.md).
   that stops yours. Stage 1 is stopping theirs; its binding is yours taking. So there's one craft, then the binding.
 - **Decided: the corps in stage 1 come from the cult's vacuum code** (some device or code that summons corps out of
   the net into the reaping), not from LIMBO the way you go. Someone fills you in on it before THE KILN the first
-  time: a cutscene (b0y, POPS chiming in, on the pier).
+  time: a cutscene (b0y, POPS chiming in, on the pier). (Changed, Greg 2026-12-09: the cult harvests LIMBO through a
+  hardline, explained after THE KILN; how that fits the vacuum is a hole in "HELLO WORLD, the outline".)
 - **Decided: losing stage 1 or 2 starts that stage again, and G0D.exe forgets the words it learned in it.** The
   lost screen is CONNECTION TERMINATED with b0y's tip (above).
 - **Decided: G0D.exe in a run knows the corps you've beaten**, as it does now. Dropped: the tags it learns in stage 1
