@@ -67,17 +67,19 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   what CUTSCENE 4 says now: cut it down then.
 - [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.
 
-## Effects and audio pass (Greg, 2026-12-09: plan it; nothing picked yet)
-The plan and the ideas: docs/FX_AUDIO.md. Greg picks from it; these are its steps, in Claude's order.
+## Effects and audio pass (Greg, 2026-12-09: all of it, in this order)
+The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
 - [ ] **Pull the cult fight's effects into the library:** LIGHT-UP (three copies: the fight, the bench, THE KILN),
   WAVE, BREAK-UP, RING and ZIP, SPARKS into BOOM, TUMBLE, GATHER, COVER, DANGER PULSE; swap `cfHash` / `cfEaseOut`
   back to the library's. Nothing should look different.
 - [ ] **A SOUND tab in the neon editor:** every named sound with a play button, and the cult fight's event table.
 - [ ] **Sounds:** DIVINE's (its pop on the rewards screen: `popFx` has no level for it, so it pops like scrap), THE
   KILN's, the cult fight's own, a voice for each speaker.
-- [ ] **Music:** the cult fight (stage 0 a calm track of its own; stages 1 and 2 one staged track; CATHEDRAL.EXE as a
-  stand-in), THE KILN (a short ambient track), LIMBO's and TH3 W4LL's map songs.
-- [ ] **New effects Greg picks** (docs/FX_AUDIO.md "New ideas"), HELLO WORLD's first.
+- [ ] **Music:** the cult fight's own tracks (stage 0 a calm one; stages 1 and 2 one staged track; CATHEDRAL.EXE
+  stands in for all three now), THE KILN (a short ambient track), TH3 W4LL's map song (stage 0's track, low), LIMBO's
+  own (WHISPER NET stands in).
+- [ ] **New effects** (docs/FX_AUDIO.md "New ideas", Greg picked them all): HELLO WORLD's first (DIVINE DROP, THE
+  KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST.
 
 ## THE SHELL and the deck: left over
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md. (give.chip, the SUDO commands, ripped chips, HCF'S CORE,

@@ -171,6 +171,13 @@ play: `MUSIC_FOR.maze`, `.g0d`, `.g0dstand` (first picks LABYRINTH, GOD MODE, LA
 | CODEX | maze | | 5/4 at 108, D dorian, a pluck ostinato, an electric piano later |
 | WHISPER NET | maze | | 96 E phrygian, a two-note chant, a picked heartbeat, "vox" breaths |
 
+**HELLO WORLD (2026-12-09).** The cult fight plays `MUSIC_FOR.cultfight` (engine/cultfight_view.js `cfMusic`), a
+staged track. Stage 0 is section A, a level up for each password solved. Stage 1 is A, louder past half a bench; the
+binding is B at full. Stage 2 is B, then C for HIRAM's last third. A story card, the box between stages and a stage's
+intro drop it low. A loss is the G0D fight's flatline. CATHEDRAL.EXE stands in for all three stages till the fight's
+own tracks are written (**Decided (Greg, 2026-12-09):** stage 0 gets a calm track of its own; stages 1 and 2 share
+one staged track). LIMBO's map plays WHISPER NET (its seed's `mapSong`, engine/seeds.js), a stand-in too.
+
 To listen: the neon editor's MUSIC mode (search the list, or the corps view's maze / g0d / g0dstand rows to assign one);
 the **stage** buttons (1 / 2 / 3) play a staged track's section; urgency pushes the final stand's. Or play H3AV3N.
 

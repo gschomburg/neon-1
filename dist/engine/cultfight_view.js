@@ -59,6 +59,23 @@ function cfKbCells() {
   return { keys, top: (G.top - L.oy) / L.chh, bot: (H - L.oy) / L.chh };
 }
 function cfStop() { st.cf = null; }
+// The fight's music (engine/boot.js gameMusicState asks): MUSIC_FOR.cultfight, a staged track. Stage 0 is calm and
+// climbs a level a password; stage 1 is section A, rising as the cult fills their G0D; stage 2 is B, then C for
+// HIRAM's last third. A story card or the box between stages drops it low. A loss: the G0D fight's flatline.
+function cfMusic() {
+  const c = st.cf; if (!c || !c.S || st.mode !== 'cultf') return null;
+  if (st.flatline) return g0dMusic();
+  const S = c.S, o = x => Object.assign({ song: trackFor('cultfight'), level: 2, urgency: 0, low: false, tempo: 1, pitch: 1, section: 'A' }, x);
+  const card = c.beats[0] && c.beats[0].kind === 'card';
+  if (c.box || card || S.phase === 'intro') return o({ level: S.stage === 0 ? 0 : 1, section: S.stage === 2 ? 'B' : 'A' });
+  if (S.stage === 0) return o({ level: Math.min(3, 1 + (S.pw || 0)) });
+  if (S.stage === 1) {
+    const full = S.bench ? S.bench.flat().filter(Boolean).length / 27 : 0;   // (27: a full bench, they built G0D: cfSim1)
+    return o({ level: S.phase === 'bind' ? 4 : full > 0.5 ? 3 : 2, urgency: full * 0.6, section: S.phase === 'bind' ? 'B' : 'A' });
+  }
+  const hurt = 1 - S.hp / S.hpMax, last = hurt >= 2 / 3;
+  return o({ level: last ? 4 : 3, section: last ? 'C' : 'B', urgency: hurt * 0.5, tempo: 1 + (last ? 0.04 : 0) });
+}
 // leave without finishing (the dev's: Esc with no run under it)
 function cfLeave() { cfStop(); Sound.ui(); if (st.run) toMap(); else showTitle(); }
 const cfUp = () => !!(st.cf && st.mode === 'cultf');

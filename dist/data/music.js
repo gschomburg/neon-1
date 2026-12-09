@@ -29,6 +29,7 @@ const MUSIC_FOR = {
   maze: 'labyrinth', godfight: 'pursuit', g0dstand: 'lastbreath',   // (godfight: the G0D fight; the user: not just g0d)
   sneakernet: 'lookbehind',   // SNEAKERNET (engine/boot.js: its level rises with a chase and the ALARM). A first pick; Greg picks the real one
   snktraining: 'nightdrive',   // SNEAKERNET's training (DIALUP's demo): mellower (Greg, 2026-12-02: not a fan of LOOK BEHIND YOU there)
+  cultfight: 'cathedral',   // HELLO WORLD's cult fight, all three stages (engine/cultfight_view.js cfMusic). A stand-in till its own tracks (Greg, 2026-12-09)
 };
 
 // GRAVE ROBBER (BONEYARD's mod): while you hold it, this plays instead of the map track (engine/boot.js).

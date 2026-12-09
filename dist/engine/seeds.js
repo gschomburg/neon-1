@@ -28,7 +28,7 @@ const SEED_DEFS = {
     sector: run => { if (run.sector !== 1) return false; addHeavenSector(run.map, run.seed, 1); return true; } },
   // HELLO WORLD (b0y's quest, batch 3: engine/limbo.js): LIMBO, endless, a mesh of chimeras, THE ROADMAP's letters.
   // Its map is made in engine/map.js addSector (limboSector). open: once the quest sends you there (engine/quests.js).
-  limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo') },
+  limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo'), mapSong: 'whispernet' },   // (WHISPER NET: a stand-in, Greg 2026-12-09)
   // HELLO WORLD batch 6 (engine/wall.js): TH3 W4LL, ASHLAR's seed. One sector: THE KILN, then their node (the fight:
   // batch 7). Typed TH3W4LL (a seed is letters and digits). open: from HELLO WORLD's KILN step.
   wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('kiln'), sectors: 1 },

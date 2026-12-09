@@ -32,6 +32,7 @@ function gameMusicState() {
   // SNEAKERNET (engine/snk_host.js): its own track, by its mood (SNK.mood): sneaking 1, a chase 2, the ALARM 3, the result 0
   if (st.snk && SNK.mood && SNK.mood()) { const m = SNK.mood();
     return { song: trackFor(m.training ? 'snktraining' : 'sneakernet'), level: m.over ? 0 : m.alarm ? 3 : m.chase ? 2 : 1, urgency: m.over ? 0 : m.heat * 0.3, low: false, tempo: 1, pitch: 1 }; }
+  const cfm = cfMusic(); if (cfm) return cfm;   // HELLO WORLD's cult fight (engine/cultfight_view.js); before the menu's check: the dev menu's fight has no run
   if (st.mp && st.mp.state && st.mode === 'play' && st.lv && st.lv.spec) {
     const sp = st.lv.spec;
     return { song: trackFor(sp.corp), level: sp.boss ? 3 : clamp(sp.pos, 0, 2), urgency: 0, low: mpPlaying() && st.mp.state.hp[st.mp.me] <= 1, tempo: sp.boss ? 1.05 : 1 };

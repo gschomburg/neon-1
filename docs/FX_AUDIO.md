@@ -6,6 +6,11 @@ music. Everything here is **Claude's proposal for Greg to pick from**, unless it
 goes in BACKLOG ("Effects and audio pass"). Once a piece is built, its design moves to its home: effects to
 docs/EFFECTS.md, music to docs/MUSIC.md.
 
+**Decided (Greg, 2026-12-09):** go in Claude's order (the pull-outs first). The cult fight's stages 1 and 2 share
+one staged track, and stage 0 gets a calm one of its own. Drop in both stand-ins now: CATHEDRAL.EXE for the fight,
+WHISPER NET for LIMBO's map. New effects: all of them (the HELLO WORLD four, ROLL, VHOLD, SCREEN TEAR, ROADMAP
+HEAT, THE SIGIL'S PULSE, GHOST).
+
 How the parts work today:
 - **Effects:** the library is engine/fx.js (`FX`), its looks are data/fx.js (`FX_LOOKS`), and each has a card on the
   neon editor's FX tab. docs/EFFECTS.md.
