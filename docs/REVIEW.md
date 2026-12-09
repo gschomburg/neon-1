@@ -15,7 +15,7 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-09, HELLO WORLD batch 2: chimeras)
-- [ ] **Play a chimera:** on the map, select a corp, open the dev menu, `[ make it a chimera ]` (again: another).
+- [x] **Play a chimera:** (Greg, 2026-12-09: "the chimeras are cool, I looked") on the map, select a corp, open the dev menu, `[ make it a chimera ]` (again: another).
   Each layer plays as one of its 2-3 corps, in that corp's colors, rules and clock; the HUD shows the chimera's name,
   not the layer's corp. Things to judge: the colors jumping every layer (Greg: the tell corp's palette, or maybe any),
   the music changing with each layer's corp, and the intro's two lines ("a chimera: orphaned code. each layer plays as
@@ -23,7 +23,7 @@ runs (batch 4).
   work").
 
 ## New (2026-12-09, HELLO WORLD batch 1: the chimeras' glitch FX)
-- [ ] **The chimeras' look:** the dev menu's `[ chimeras ]` (or the editor's FX tab, SPLICE / MIXNAME / ICONMIX,
+- [x] **The chimeras' look:** the dev menu's `[ chimeras ]` (or the editor's FX tab, SPLICE / MIXNAME / ICONMIX,
   show). Random chimeras: a logo spliced from 2-3 corps' logos in bands (now and then a band shows another part, a
   seam slips, a row tears, the seams glitch), a mashed name whose letters flicker to its parts' letters, and six map
   codes with letters from each part, in its colors. `[ another ]` rolls new ones; `[ parts: 3 ]` switches to 2. All
