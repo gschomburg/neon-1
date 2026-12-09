@@ -177,6 +177,7 @@ body:not(.knobs) aside { display: none; }
     { key: 's2Rot', label: 'a loose key\'s letter is covered in', def: 'grey', opts: [['grey', 'grey noise (the loose keys\' color)'], ['red', 'red noise']] },
     { key: 's2Volley', label: 'an attack word', def: 'spin', opts: [['spin', 'swirls into a spinning star, then flies'], ['straight', 'its letters fly one by one (v5)']] },
     { key: 's2SpinMs', label: 'the star spins in place (ms)', def: 900, min: 0, max: 4000, step: 50 },
+    { key: 's2Pieces', label: 'the ball has at most (pieces)', def: 12, min: 2, max: 36, step: 1, note: 'a piece is a quarter of a 2x2 letter; the damage is the word\'s however many' },
     { key: 's2Zip', label: 'the star leaves at (cells/s)', def: 12, min: 1, max: 100, step: 1 },
     { key: 's2Accel', label: 'then speeds up by (cells/s, each second)', def: 140, min: 0, max: 1000, step: 10, note: 'it keeps speeding up till it hits, then bursts' },
     { key: 's2ShotSpeed', label: 'your letters fly (cells/s)', def: 48, min: 5, max: 200, step: 1 },
@@ -1118,14 +1119,20 @@ body:not(.knobs) aside { display: none; }
       // pieces left home on its other letters (shotTick). Each 2x2 letter comes apart into its 4 cells, the quarters of
       // the letter as you typed it (Greg, 2026-12-09): more pieces, the same damage (a piece is a quarter of a letter).
       // A piece is turned with its top out of the ball, a rough star, a little chaotic.
-      const n = w.s.length, dir = R() < 0.5 ? -1 : 1, N = 4 * n;
-      const rMax = Math.max(1.8, Math.sqrt(0.4 * N));   // a disk about the pieces' area (a cell is ~2 cell-widths tall)
+      // Not every quarter goes in (Greg, 2026-12-09: 32 pieces felt clumsy): at most K.s2Pieces, picked spread over the
+      // letters; the damage is the word's all the same (each piece carries n / N of a letter).
+      const n = w.s.length, dir = R() < 0.5 ? -1 : 1, N = Math.min(4 * n, K.s2Pieces);
+      const all = [...w.s].flatMap((ch, i) => [0, 1, 2, 3].map(q => ({ ch, i, q, k: R() }))).sort((a, b) => a.k - b.k);
+      const picked = []; for (let pass = 0; picked.length < N; pass++) for (let i = 0; i < n && picked.length < N; i++) {
+        const c = all.filter(p => p.i === i)[pass]; if (c) picked.push(c);   // a piece a letter, round and round
+      }
+      const rMax = Math.max(1.5, Math.sqrt(0.4 * N));   // a disk about the pieces' area (a cell is ~2 cell-widths tall)
       // a few can be up at once (a fast typist): each spins a little off the middle, so they don't pile up
-      S.volleys.push({ tgt, cx: W / 2 + rand(-6, 6), cy: S2_ATK - rand(3.5, 5.5), vx: 0, vy: -6, t: 0, rot: rand(0, 6.3), dir, n,
-        pieces: [...w.s].flatMap((ch, i) => [0, 1, 2, 3].map(q => {
+      S.volleys.push({ tgt, cx: W / 2 + rand(-6, 6), cy: S2_ATK - rand(3.5, 5.5), vx: 0, vy: -6, t: 0, rot: rand(0, 6.3), dir, n, per: n / N,
+        pieces: picked.map(({ ch, i, q }) => {
           const sx = x0 + 2 * i + (q % 2) + 0.5, sy = S2_ATK + (q >> 1) + 0.5;
           return { ch, q, sx, sy, x: sx, y: sy, a: rand(0, 6.283), rr: rMax * Math.sqrt(rand(0.12, 1)), ph: rand(0, 6.3), turn: 0, lag: rand(0, 120) };
-        })) });
+        }) });
     }
     const VOLLEY_RISE = 380;
     function volleyTick(v, dt) {
@@ -1142,9 +1149,9 @@ body:not(.knobs) aside { display: none; }
                        // out, then home on his attack's other letters one by one (shotTick), or on his head after
             T.p.alive = false; S.stats.cancel++; if (v.tgt.type === 'eye') S.head.busy = null;
             sparks(T.x, T.y, 'hot', 10, 12); shake(0.15, 140);
-            const rest = v.pieces.slice(4);   // a letter's 4 pieces were spent on it
+            const rest = v.pieces.slice(Math.round(1 / v.per));   // a letter's worth of pieces was spent on it
             for (const l of rest) { const a = rand(0, 6.283), o = rand(10, 20);
-              S.shots.push({ ch: l.ch, q: l.q, x: T.x, y: T.y, tgt: v.tgt, delay: 0, dmg: 0.25, turn: l.turn, spin: v.dir * rand(4, 9),
+              S.shots.push({ ch: l.ch, q: l.q, x: T.x, y: T.y, tgt: v.tgt, delay: 0, dmg: v.per, turn: l.turn, spin: v.dir * rand(4, 9),
                 vx: Math.cos(a) * o, vy: Math.sin(a) * o }); }
           } else {     // his head: it bursts, a hit a letter, all at once; the pieces spray out
             S.hp = Math.max(0, S.hp - v.n); S.hurt = 260; shake(0.35, 260);
