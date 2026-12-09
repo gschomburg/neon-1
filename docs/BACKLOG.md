@@ -53,6 +53,16 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   "Stage 2: next to talk over"), in place of the placeholders and the done boxes between stages; HIRAM's face (THE
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
+- [ ] **The cult fight's merge, tidied** (found 2026-12-09; docs/LAB.md "What the cult fight's merge taught"):
+  - A CULT tab in the neon editor: the lab's knobs back (data/cultfight.js `CULT`, about 70 numbers and toggles), with
+    a seed, a show per stage, and the lab's `[ swarm now ]`. Today tuning means editing the file.
+  - Stage 2's sparks, puffs and flying pieces (engine/cultfight.js `sparks`, `puff`, 15 `S.fx` pushes) roll on the
+    sim's seeded random, so an effect tweak changes the fight. Move them to the view (cultfight_view.js), off
+    `S.on` events, with their own hash.
+  - Copies of game helpers: `cfHash` (34 uses), `cfEaseOut` / `cfEaseInOut`, `cfRgba`; `cfChip`'s light-up is
+    a third copy of the bench's (engine/bench.js `benchBlock`) and THE KILN's. With the effects pull-out (below).
+  - `cfBox` draws its own NEON box (the architecture pass: the NEON box into core).
+  - Comments still point at `dist/lab/cultfight.html` (engine/cultfight.js, cultfight_view.js): it's in `_trash/`.
 - [ ] **HELLO WORLD's cutscenes, for real** (data/quests.js hello1 to hello5): they're plain frames with placeholder
   ASCII (the pier, the eye, the NPU) and Claude's first words. Greg draws the art in asXii (strip scenes, like
   SAFEHOUSE's) and does a words pass. b0y's stage 0 card in the fight (data/cultfight.js CULT_STORY s0_call) says

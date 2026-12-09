@@ -100,6 +100,13 @@ you're on show, with the ones for every stage (Greg, 2026-12-07).
   the player's). Give every color the page made up (stage 2's pink) a name in the data file.
 - **Move it in slices:** a thin one first (7a: stages 0 and 1), then the rest (7b), each a version with its checks.
 - **Check it on a phone before the merge.** The fight's page never was, and its keys' size is still open.
+- **The knobs come too.** On the page, Greg tuned with knobs; in the game, the numbers sat in data/cultfight.js with
+  nothing to turn them. Plan a tab in the neon editor for them (a `tools/data/<name>_file.js` writer, live edits
+  through engine/editor.js, a seed, a show button per stage), as the ECONOMY and FX tabs do, in the same version as the
+  merge.
+- **Effects don't use the fight's random.** Stage 2's sparks and puffs roll on the sim's seeded random, so changing
+  how many sparks a hit throws changes the words and attacks that follow. The sim says where a hit landed
+  (`S.on`); the screen draws the sparks with its own hash.
 
 ## Its docs
 
