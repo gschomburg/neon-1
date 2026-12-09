@@ -880,6 +880,10 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   know). **It's locked in:** it can't be unslotted. It decays as its clicks go, and when they're gone it looks
   unslotted or greyed out; a run to THE KILN charges it back up.
 - **THE KILN:** the same screen in TH3 W4LL and in the solo KILN seed, for now.
+- **How TH3 W4LL is built** (batch 6, engine/wall.js): one sector in a line up the middle: the public net, THE KILN
+  (step 2), ASHLAR's node (the sector's top), the two drawn as art on the map. THE KILN's plain screen: three 3x3
+  letters, G 0 D, each of their 9 pieces filled with one of your DIVINE letters, bottom up; at 27, FIRE IT, and they
+  become N P U. No leaving till then. ASHLAR's node is a placeholder till the fight (batch 7).
 - **The cutscenes:** who's in them as Claude guessed (1 and 2: b0y and POPS on the pier; 3: b0y on the phone; 4: b0y
   on the call; 5: everyone on the pier). **Work in player dialog options:** for flavor, or to get more about things.
   When b0y tells you about ASHLAR, maybe art of HIRAM at a pulpit, followers below him.

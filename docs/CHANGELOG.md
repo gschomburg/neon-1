@@ -5,6 +5,15 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.81** (2026-12-09): **HELLO WORLD batch 6: TH3 W4LL and THE KILN, plain** (Greg). A dev-only quest seed,
+  TH3 W4LL (typed TH3W4LL: a seed is letters and digits; dev menu `[th3 w4ll]`), engine/wall.js. One sector: the
+  public net, THE KILN, then ASHLAR's node, up the middle, the two drawn as big art nodes on the map (placeholder art,
+  their whole art the tap; links don't draw under them). THE KILN is a full screen: three 3x3 letters, G 0 D, each
+  piece filled with one of your DIVINE letters (tap a letter, type G / 0 / D, or FILL for all you can), from the bottom
+  up; at 27, FIRE IT and they become N P U. It says it's just the chip, not G0D.exe yet. No [LEAVE] till the NPU's
+  made (or you already have one). What's in the kiln is kept in the save (save.kiln); the NPU is save.npu (batch 8
+  makes it real). ASHLAR's node is a placeholder with JACK OUT till batch 7; without an NPU (a reload mid-kiln) it
+  sends you back to THE KILN. Dev: `[no NPU]`. tests/wall new.
 - **v16.80** (2026-12-09): **HELLO WORLD batch 5: cutscene choices** (Greg). The scene player already had one-shot
   choices (NEW USER's); now it has a menu you come back to, for asking more: `{ ask, menu: true, opts: [..., { say,
   end: true }] }` (engine/quests.js scenePick). After each answer the options come back, the asked ones dim, the keys

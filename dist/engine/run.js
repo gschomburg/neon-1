@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.80']);
+NEON_FILES.push(['engine/run.js', 'v16.81']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
@@ -165,6 +165,8 @@ async function enterNode(node, warp = false, phish = false, sneak = null) {   //
   else if (node.type === 'pier') openPier(node);   // fishing (engine/fishing.js)
   else if (node.type === 'repair') openRepair(node);
   else if (node.type === 'fence') openFence(node);
+  else if (node.type === 'kiln') openKiln(node);   // TH3 W4LL (engine/wall.js)
+  else if (node.type === 'ashlar') openAshlar(node);
   else return startCorp(node);
   limboSay(div);   // (after its screen's own line)
 }

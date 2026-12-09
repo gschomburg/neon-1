@@ -14,6 +14,13 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 6: TH3 W4LL and THE KILN, plain)
+- [ ] **TH3 W4LL's map and THE KILN** (dev menu `[th3 w4ll]`; `[+3 G0D]` three times for 27 letters; `[no NPU]` to
+  do it again). Claude couldn't see it in Chrome (another tab had the game). The art nodes are placeholders Claude
+  drew (a kiln, ASHLAR's wall with a square and compass): redraw in asXii if you like. The KILN's words ("9 of each,
+  into the clay.", "out of THE KILN, it's just the chip. it isn't G0D.exe yet: it won't bind. something here is
+  binding one already.") are Claude's.
+
 ## New (2026-12-09, HELLO WORLD batch 5: cutscene choices)
 - [ ] **The new lines** (your meat note: choices in a couple of SYSTEM FAILURE's scenes): SAFEHOUSE's reply to POPS
   about his son, and HEAVEN'S GATE's menu (ask b0y about it, about what's left of it in him, about POPS; "so where is

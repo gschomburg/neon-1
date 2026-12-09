@@ -1,6 +1,6 @@
 // NeoN+1 engine/map.js: The overworld map, corp picking by level, corp modifiers.
 'use strict';
-NEON_FILES.push(['engine/map.js', 'v16.80']);
+NEON_FILES.push(['engine/map.js', 'v16.81']);
 
 // ---------------- Overworld map ----------------
 // The map is made of sectors stacked upward. Each sector has 6 steps: its start (the
@@ -158,6 +158,7 @@ function genMap(seed, ev0 = null, fav = null) {
 // force: the sector event to use (the editor's TESTING tab); otherwise it's rolled from the seed (none on test seeds).
 function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap)
   if (questSeed(seed) === 'limbo') return limboSector(nodes, seed, s);   // LIMBO: a mesh of chimeras, no events (engine/limbo.js)
+  if (questSeed(seed) === 'wall') return wallSector(nodes, seed, s);   // TH3 W4LL: THE KILN and ASHLAR's node (engine/wall.js)
   const r = s === 0 ? rngFor(seed, 'map') : rngFor(seed, 'map', s);
   const side = rngFor(seed, 'side', s);
   const base = SECTOR_STEPS * s;
@@ -274,5 +275,5 @@ const mapTop = map => Math.max(...Object.values(map).map(n => n.step));
 // What a node shows on the map, 3 cells: [$] [?] [+] for stops, a corp's code (SK1) for corps.
 // BLINDERS: the corp is hidden (its level shows) until you've been in.
 const blinded = n => n.mod === 'blinders' && !(st.run && (st.run.visited.includes(n.id) || st.run.scanned === (n.sector || 0)));   // (scanned: THE SHELL's scan)
-const nodeLabel = n => n.type === 'shop' ? '[$]' : n.type === 'cache' ? '[?]' : n.type === 'repair' ? '[+]' : n.type === 'pier' ? '[~]' : n.type === 'fence' ? '[&]'
+const nodeLabel = n => n.type === 'shop' ? '[$]' : n.type === 'cache' ? '[?]' : n.type === 'repair' ? '[+]' : n.type === 'pier' ? '[~]' : n.type === 'fence' ? '[&]' : wallArtOf(n) ? wallLabel(n)   // (TH3 W4LL's art nodes: engine/wall.js)
   : blinded(n) ? (n.type === 'final' ? '???' : '??' + (corpDef(n.corp).level || 1)) : corpCode(corpDef(n.corp));

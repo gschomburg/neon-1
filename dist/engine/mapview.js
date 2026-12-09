@@ -1,7 +1,7 @@
 // NeoN+1 engine/mapview.js: the run's map (buildMap), the results screen's map (drawMapView), and a node's info.
 // Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/mapview.js', 'v16.80']);
+NEON_FILES.push(['engine/mapview.js', 'v16.81']);
 
 // Map: final node at the top, start at the bottom. Edges are dotted lines.
 // x for a node; start / final nodes sit in the middle lane.
@@ -117,7 +117,7 @@ function buildMap(ctx) {
       const onPath = (vi >= 0 && run.visited[vi + 1] === m.id) || (mi >= 0 && run.visited[mi + 1] === n.id);
       const live = run.at === n.id && avail.has(m.id);
       const col = limboLinkCol(n.id, m.id, onPath, run) || (onPath ? C.accent : live ? C.mid : deckWasPath(run, n.id, m.id) ? C.rep : C.dim);   // (FORGET-ME-NOT, a chip: last time's path) (LIMBO: THE ROADMAP you walked in red, engine/limbo.js)
-      linkDots(pos(n), pos(m)).forEach((d, k) => { if (shown(d.row)) put(d.x, yOf(d.row), d.ch || '·', limboTrailCol(trail, n.id, m.id, k) || col, 'map'); });
+      linkDots(pos(n), pos(m)).forEach((d, k) => { if (shown(d.row) && !wallArtCovers(run, d.x, d.row)) put(d.x, yOf(d.row), d.ch || '·', limboTrailCol(trail, n.id, m.id, k) || col, 'map'); });
     }
   }
   // MESH (the user, 2026-10-31: its links didn't show): every node to every node in the next row, all sector (so they
@@ -158,6 +158,7 @@ function buildMap(ctx) {
     if (available) col = sel ? C.accent : (Math.floor(now / 500) % 2 ? C.bright : C.text);
     // corps in their own colors (not once you've been there)
     const cc = !visited ? corpIconCols(n) : null;
+    if (wallMapNode(ctx, n, now, { yOf, shown, available, visited, sel, settled })) { if (st.tut) st.tut.spots[n.id] = [p.x - 1, y]; continue; }   // TH3 W4LL's art nodes (engine/wall.js)
     const label = nodeLabel(n);
     if (n.chim && !visited && !blinded(n)) chimIcon(ctx, n, p.x - 1, y, now, !available);   // a chimera: its code from its parts, on garbled chips (engine/chimera.js)
     else if (cc && label[0] !== '[') {
@@ -287,6 +288,7 @@ function nodeInfo(n) {
   if (n.type === 'cache') { T('DATA CACHE', C.money); T(legacyLv('dealer') && !st.run.tutorial && deckDrops() ? 'loot, a mod, then the CHIP DEALER.' : 'loot, then pick a mod.'); }   // (the CHIP DEALER: Greg, 2026-11-22; engine/panels.js cache node)
   if (n.type === 'pier') { T('THE PIER', C.accent); T(`phish the data stream. ${fishCost()}cr a cast.`); T('who knows what bites.', C.dim); }
   if (n.type === 'repair') { T('SAFEHOUSE', C.accent); T(benchOpen() && !st.mp ? `heal ${CONFIG.repairAmount}, a mod, the WORKBENCH.` : `heal ${CONFIG.repairAmount}, then pick a mod.`); }   // (the WORKBENCH: Greg, 2026-11-29; engine/panels.js repair node)
+  if (wallArtOf(n)) wallInfo(n, T);   // TH3 W4LL (engine/wall.js)
   if (n.type === 'fence') { const k = (st.run.fence || []).length; T('THE FENCE', C.money); T(k ? `${k} stolen mod${k > 1 ? 's' : ''} for sale. yours.` : 'stolen mods end up here.'); T('then on to the sector boss.', C.dim); }
   return { lines, action: 'E N T E R' };
 }

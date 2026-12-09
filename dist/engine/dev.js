@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.80']);
+NEON_FILES.push(['engine/dev.js', 'v16.81']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -254,13 +254,15 @@ function devMenuLines() {
   // anyway: "chip"), your letters
   lines.push({ row: [
     { text: '[limbo]', id: 'limbo', onTap: () => devTestRun('LIMBO'), disabled: !idle },
+    { text: '[th3 w4ll]', id: 'wall', onTap: () => devTestRun('TH3W4LL'), disabled: !idle },   // THE KILN (engine/wall.js; batch 6)
     { text: `[G0D'S EYE: ${chipOn('EYE', run) ? 'chip' : run && run.devEye ? 'on' : 'off'}]`, id: 'limboeye', onTap: cheat(() => { run.devEye = !run.devEye; saveRun(); }), disabled: !run || chipOn('EYE', run) },
   ] });
   lines.push({ row: [
     { text: '[+3 G0D]', id: 'divine3', onTap: () => { for (const k of DIVINE_LETTERS) divineSave()[k] = divineHave(k) + 3; persist(); Sound.buy(); } },
     { text: '[0 G0D]', id: 'divine0', onTap: () => { save.divine = null; persist(); Sound.tick(); } },
+    { text: '[no NPU]', id: 'npu0', onTap: () => { save.npu = null; save.kiln = null; persist(); Sound.tick(); } },   // (engine/wall.js)
   ] });
-  T(`DIVINE letters: ${divineCount()}` + (run && limboRun(run) ? `  (roadmap ${limboRoute(run.sector, run).length} nodes)` : ''), C.dim);
+  T(`DIVINE letters: ${divineCount()}` + (npuMade() ? '  NPU: made' : save.kiln ? '  (in THE KILN)' : '') + (run && limboRun(run) ? `  (roadmap ${limboRoute(run.sector, run).length} nodes)` : ''), C.dim);
   B('[ go fishing ]', 'fish', cheat(() => { if (st.dev) toggleDev(); swapTo(() => openPier({ id: 'dev-pier', sector: run.sector, type: 'pier' })); }), !idle || st.mode !== 'map');   // the PIER (engine/fishing.js)
   { const snk = seed => () => { if (st.dev) toggleDev(); snkOpen(seed); };   // SNEAKERNET (engine/snk_host.js): a new run, or its set ones
     lines.push({ row: [

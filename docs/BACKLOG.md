@@ -44,11 +44,9 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batches 1 to 5, the glitch FX, the chimeras, LIMBO, G0D'S EYE and cutscene choices, are built: CHANGELOG v16.76 to
-v16.80. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+(Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN, are
+built: CHANGELOG v16.76 to v16.81. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
-- [ ] **6. TH3 W4LL and THE KILN, plain:** one sector, two big art nodes; THE KILN is three 3x3 letters you fill with
-  G, 0 and D, one recipe, no leaving till the NPU's crafted. The real KILN game waits for mockups.
 - [ ] **7a. The fight into the game, stages 0 and 1** (from dist/lab/cultfight.html): the input router, the game's
   keyboard, FX and sounds.
 - [ ] **7b. Stage 2 (HIRAM) and the rest:** the moves between stages, CONNECTION TERMINATED with b0y's tip and the
