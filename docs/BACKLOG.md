@@ -247,7 +247,8 @@ unlocked by REP, and some quests unlock REP.
       (the setup on the pier, the eye, the next step over the phone, the module going in, the end with POPS's DIVINE
       fish), b0y's route briefing at LIMBO's start, his call on the rewards screen when you reach 9 of each; letters
       kept as comps (on the WORKBENCH's keyboard, not craftable till the quest's done or at THE KILN); G0D'S EYE
-      self-powered; later modules come out bound; the names (the module, the route); the cult fight's seed's name; the cult's and the priest's names (a brainstorm, later); a chip
+      self-powered; later modules come out bound; named (2026-12-09): the NPU, THE ROADMAP, ASHLAR, HIRAM (GRAND
+      WARDEN OF THE ROADMAP; the lab page still says THE HIGH PRIEST); the cult fight's seed's name; the cult's and the priest's names (a brainstorm, later); a chip
       costs 9 of each letter; what a win gives; a line saying why the fights don't spend your letters.
     - **G0D'S EYE draws the route** (Greg, 2026-12-09): an effect that makes the symbol, and a sector event at each
       LIMBO sector's start showing the route as simplified ASCII.

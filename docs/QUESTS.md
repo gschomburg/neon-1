@@ -829,7 +829,13 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   the rest of the net, and that's where their hardline sucks the chimeras out. (The Mason ideas: "Names and
   references".)
 
-**Still open:** the names of the priest (DOUG, maybe a Mason riff) and the cult's seed.
+- **Decided (Greg, 2026-12-09): the priest is HIRAM, GRAND WARDEN OF THE ROADMAP (GWR).** Hiram Abiff is the
+  Masons' murdered master builder of Solomon's Temple: killed for the master's word, which was lost with him, and
+  every Master Mason is "raised" acting out his death. A builder, a lost word, raised from the dead: the quest's
+  themes. (Grand Warden is a real Grand Lodge title.) Where the docs and the lab page say THE HIGH PRIEST, read HIRAM;
+  the lab page's popups change when the words get done. Dropped: DOUG.
+
+**Still open:** the cult's seed's name.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
