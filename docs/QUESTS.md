@@ -749,6 +749,8 @@ and you get the eye (a BOSS chip: docs/DECK.md).
   "The G0D socket").
 - **Decided (Greg, 2026-12-09):** out of THE KILN it's just the chip, not G0D.exe yet: the fight's binding makes it
   G0D.exe ("The quest's story", below).
+- **Decided (Greg, 2026-12-09): what winning the fight gives** ("The quest's story", below, has it all): the real chip,
+  with about 500 clicks, and you can craft G0D.exe from then on.
 - **The gear:** crafting the chip may also put a G0D.exe gear in your LOCKER. With the chip in, you can craft more
   G0D.exe gear from G, 0 and D at a WORKBENCH or THE KILN.
 - **Clicks:** a new chip holds about 500 clicks. Every G0D.exe gear you use spends them, across runs. When they're gone,
@@ -1107,7 +1109,8 @@ The beats as drafted (each once a run of the stage):
   line; that's the chip out of THE KILN, it's not G0D.exe yet, it won't take; somebody's already binding one, the cult's
   building their own G0D right now and the net won't hold two; they're through that door, stop theirs and yours takes.
   Then the password: the blanks down the middle are it; type a word and the letter it crosses locks in; a fumbled key
-  knocks your last letter out, a slow word walks off, no harm; three passwords and you're in.
+  knocks your last letter out, a slow word walks off, no harm; three passwords and you're in. And keep your letters in your
+  pocket: you're not crafting in there, you're typing, every key's free.
 - Two white words up for the first time (aside): the `>` is where your keys go, ENTER moves it.
 - The first red word (aside): the chip's learning, it picked that word up off you, let it type.
 - The lock opens (flash, PRIEST): "THE PASSWORD. HOW... ENTERPRISING. COME IN, THEN. WE HAVE BEEN EXPECTING A
@@ -1152,8 +1155,23 @@ words a data file (so they land in QUEST_DIALOG.md).
   becoming corps it knows, because knowing the ones you beat is simpler and you choose them.
 - **Leaning (Greg): it's b0y's quest.** b0y calls you and gives the whole quest, but he doesn't come with you: he's on
   the call, off fishing with POPS, too busy to get online. ("The plan" still says POPS calls; this would change it.)
-- **Still open:** what a win gives, in one place (the chip as G0D.exe and its clicks, the KILN seed, a FEAT, and
-  something for a replay); the cult's name and the priest's (DOUG); his face (THE THIRD EYE is a stand-in); stage 2's
+- **Decided (Greg, 2026-12-09): what a win gives.**
+  - **The real chip**, as G0D.exe, with about 500 clicks.
+  - **You can craft G0D.exe** (the gear) from then on. Maybe they put one in your LOCKER as well.
+  - Crafting it still takes the DIVINE G, 0 and D. You can keep them in your LOCKER and craft as long as the chip has
+    clicks.
+  - **DIVINE letters** can also be a really rare drop in markets or fishing (DIVINE rarity, so rare).
+  - **A FEAT** for winning.
+  - **The KILN seed:** just THE KILN, for more chips (and maybe other things) when you need them. Probably the same
+    as the KILN area in the cult fight's seed. You can still go back to the cult's seed, craft at its KILN and do the
+    fight again.
+- **DIVINE gets an animated look** (Greg, 2026-12-09), like the RIPPED chips' glow in your deck (engine/deck.js
+  deckRipGlow): something more than its red, so a DIVINE letter or gear reads as special.
+- **Decided (Greg, 2026-12-09): the fights don't spend your letters,** and the dialog should say why, somewhere. Greg
+  first thought spending them would be fun, but tracking your letters and making sure you bring enough is tedious.
+  (Dropped: the 2026-11-22 draft's keys showing your count of each letter, and a key you're out of costing 1 INT.)
+  On the lab page, b0y says it in his password card (a draft).
+- **Still open:** the cult's name and the priest's (DOUG); his face (THE THIRD EYE is a stand-in); stage 2's
   name; the intros and outros (the vault door, the altar into the shredder; the shredder breaking into the wall's
   junk after his lines); sounds and music; the phone's keys; whether G0D'S EYE does anything in the fight; the last
   binding word as the golem's nod (a word of truth, never explained).

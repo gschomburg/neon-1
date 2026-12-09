@@ -245,7 +245,11 @@ unlocked by REP, and some quests unlock REP.
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
     - **The cult quest's story** (QUESTS.md "The quest's story"): THE KILN saying its chip isn't G0D.exe yet; the
       cutscene before THE KILN the first time (the cult's vacuum code); b0y giving the quest in place of POPS, if Greg
-      settles on it; what a win gives (still open).
+      settles on it; what a win gives (QUESTS.md: the chip with ~500 clicks, crafting G0D.exe, DIVINE letters in
+      the LOCKER and as a very rare market or fishing drop, a FEAT, the KILN seed); a line saying why the fights
+      don't spend your letters.
+    - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
+      2026-12-09).
     - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for
       later").
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,

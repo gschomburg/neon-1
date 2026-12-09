@@ -20,8 +20,6 @@ runs (batch 4).
   happens (the cursor, a red word, a swarm, a corrupt tag, his third eye, loose keys), the priest's lines (the lock
   opening, the binding, the shredder broken, his health at 2/3 and 1/3, the ends), and b0y's tip on CONNECTION
   TERMINATED. Drafts: the list is in docs/QUESTS.md "The story beats".
-- [ ] **What a win gives** (docs/QUESTS.md "The quest's story", still open): the chip as G0D.exe and its clicks, the
-  KILN seed, a FEAT, something for a replay?
 
 ## New (2026-12-07, the cult fight's lab page)
 - [ ] **Stage 2 mockups:** `docs/mockups/cultfight_stage2_v1.html` (10 live takes: 5 where DOUG's blasts hit your
