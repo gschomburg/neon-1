@@ -54,8 +54,6 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
 - [ ] **The cult fight's merge, tidied** (found 2026-12-09; docs/LAB.md "What the cult fight's merge taught"):
-  - A CULT tab in the neon editor: the lab's knobs back (data/cultfight.js `CULT`, about 70 numbers and toggles), with
-    a seed, a show per stage, and the lab's `[ swarm now ]`. Today tuning means editing the file.
   - Stage 2's sparks, puffs and flying pieces (engine/cultfight.js `sparks`, `puff`, 15 `S.fx` pushes) roll on the
     sim's seeded random, so an effect tweak changes the fight. Move them to the view (cultfight_view.js), off
     `S.on` events, with their own hash.
