@@ -14,6 +14,13 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 5: cutscene choices)
+- [ ] **The new lines** (your meat note: choices in a couple of SYSTEM FAILURE's scenes): SAFEHOUSE's reply to POPS
+  about his son, and HEAVEN'S GATE's menu (ask b0y about it, about what's left of it in him, about POPS; "so where is
+  heaven?" goes on). All the copy: docs/G0D_QUEST_COPY.md steps 3 and 6. Right voice? Too much? Claude wrote them.
+- [ ] **The menu by eye** (not checked in a browser: your tab had the game): THE BOARD's quest replays, or in the
+  console `playScene('gate')`. The asked ones should go dim, and the arrow should land on the next one you haven't asked.
+
 ## New (2026-12-09, HELLO WORLD batch 4: G0D'S EYE)
 - [ ] **The eye's look** (can wait with LIMBO): in LIMBO with the eye on, each sector opens with THE ROADMAP's card
   (the route as a little sigil), then a trail runs up the route on the map every 5 seconds (1.4 seconds a run). Things
