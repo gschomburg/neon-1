@@ -113,7 +113,7 @@ body:not(.knobs) aside { display: none; }
     { head: 'BOTH STAGES' },
     { key: 'startStage', label: '[ restart ] starts at', def: '0', opts: [['0', 'stage 0'], ['1', 'stage 1'], ['2', 'stage 2']] },
     { key: 'introOutro', label: 'intros and outros', def: true, note: 'placeholders: the real ones wait for the game\'s effects' },
-    { key: 'story', label: 'story popups', def: 'all', opts: [['all', 'all'], ['lines', 'no POPS (only the priest\'s lines)'], ['off', 'off']], note: 'the storyboard: POPS explains each stage, the priest talks. ENTER or a tap goes on' },
+    { key: 'story', label: 'story popups', def: 'all', opts: [['all', 'all'], ['lines', 'no b0y (only the priest\'s lines)'], ['off', 'off']], note: 'the storyboard: b0y explains each stage on the call, the priest talks, b0y has a tip when you lose. ENTER or a tap goes on' },
     { key: 'autoSwitch', label: 'a word\'s first letter moves the cursor to it', def: true, note: 'off: only ENTER and DEL move it' },
     { key: 'leaveClears', label: 'moving the cursor off a word clears it', def: true },
     { key: 'wrongClears', label: 'a wrong key clears the word', def: false, note: 'either way, in stage 0 the password loses its last letter' },
@@ -756,7 +756,7 @@ body:not(.knobs) aside { display: none; }
       S.popup = S.result === 'won'
         ? { lines: ['G0D.exe IS BOUND TO YOU', 'stage 1 done', '', 'tags you trapped: ' + st.typed, 'G0D.exe trapped: ' + st.g0d, 'pieces blown out: ' + st.blown,
             'pieces they added: ' + st.filled, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)], buttons: [{ label: 'on to stage 2', act: 'next' }, { label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
-        : { lines: ['THEY BUILT G0D', 'all 27 pieces are in', '', 'you lose stage 1'], buttons: [{ label: 'again', act: 'again' }] };
+        : { lines: ['CONNECTION TERMINATED', 'they built G0D: all 27 pieces are in', '', 'again: stage 1 over, and G0D.exe forgets the words it learned in it'], buttons: [{ label: 'again', act: 'again' }] };
     }
     // A key from you: in the fight it goes to the cursor's tag (a first letter can move the cursor, as stage 0:
     // K.autoSwitch); while you bind, to the binding's word.
@@ -948,7 +948,7 @@ body:not(.knobs) aside { display: none; }
         ? { lines: ['HE FALLS SILENT', 'stage 2 done', '', 'attacks you typed: ' + st.atk, 'walls you raised: ' + st.def, 'G0D.exe typed: ' + st.g0d,
             'his letters you shot down: ' + st.cancel, 'keys knocked loose: ' + st.knocked, 'wrong keys: ' + st.wrong, 'time: ' + mmss(S.elapsed)],
           buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] }
-        : { lines: ['THE KEYS FALL APART', 'you lose stage 2', '', 'his health left: ' + Math.ceil(S.hp) + ' of ' + S.hpMax, 'time: ' + mmss(S.elapsed)],
+        : { lines: ['CONNECTION TERMINATED', 'the keys fall apart', '', 'his health left: ' + Math.ceil(S.hp) + ' of ' + S.hpMax, 'time: ' + mmss(S.elapsed), 'again: stage 2 over, and G0D.exe forgets the words it learned in it'],
           buttons: [{ label: 'again', act: 'again' }, { label: 'back to stage 0', act: 'stage0' }] };
     }
 
@@ -1858,6 +1858,10 @@ body:not(.knobs) aside { display: none; }
     shown = P; el.innerHTML = '';
     if (!P) { el.hidden = true; return; }
     P.lines.forEach((l, i) => { const d = document.createElement('div'); d.textContent = l || '\u00a0'; if (i === 0) d.className = 'pop-title'; el.appendChild(d); });
+    if (S.finished === 'lost' && TIPS[S.stage] && K.story === 'all') {   // b0y's tip (Greg, 2026-12-09)
+      if (!P.tip) P.tip = TIPS[S.stage][Math.floor(Math.random() * TIPS[S.stage].length)];
+      const t = lineEl(['B0Y', P.tip]); t.style.marginTop = '8px'; el.appendChild(t);
+    }
     if (P.buttons) {
       const row = document.createElement('div'); row.className = 'pop-btns';
       P.buttons.forEach((b, i) => { const bt = document.createElement('button'); bt.textContent = '[ ' + b.label + ' ]' + (i === 0 ? ' ⏎' : ''); bt.addEventListener('click', () => act(b.act)); row.appendChild(bt); });
@@ -1870,31 +1874,38 @@ body:not(.knobs) aside { display: none; }
   // ---------- the story: a storyboard of the fight's beats (Greg, 2026-12-09) ----------
   // A beat is { kind, lines: [[who, text]...] }. 'card': the fight waits for [ continue ] (ENTER, a tap). 'flash': the
   // fight waits ms, then it goes on its own (ENTER skips). 'aside': a line over the top while the fight goes on.
-  // Who: POPS (the quest's voice: he sent you), PRIEST (the cult's leader: the bust in stage 0, the man after; his
-  // name is open, DOUG maybe), G0D.exe. The words are first drafts for Greg; in the game they go in a data file.
-  const WHO = { POPS: ['POPS', 'accent'], PRIEST: ['THE HIGH PRIEST', 'money'], G0D: ['G0D.exe', 'danger'] };
+  // Who: B0Y (the quest's voice, on the call: he's out fishing with POPS; Greg, 2026-12-09), PRIEST (the cult's
+  // leader: the bust in stage 0, the man after; his name is open, DOUG maybe), G0D.exe. The words are drafts for
+  // Greg; in the game they go in a data file.
+  const WHO = { B0Y: ['B0Y', 'boy'], POPS: ['POPS', 'accent'], PRIEST: ['THE HIGH PRIEST', 'money'], G0D: ['G0D.exe', 'danger'] };
   const STORY = {
-    // stage 0: before the intro. What the password is.
+    // stage 0: the call as you leave THE KILN (Greg, 2026-12-09: the chip isn't G0D.exe yet; the cult building their
+    // own is what stops the binding), then what the password is
+    s0_call: { kind: 'card', lines: [
+      ['B0Y', "it's me. can't come in with you: pops dragged me out to the pier. i'm on the line."],
+      ['B0Y', "that's the chip, out of the kiln. it's not G0D.exe yet. it's just the chip. it won't take."],
+      ['B0Y', "because somebody's already binding one. the cult's building their own G0D right now, and the net won't hold two."],
+      ['B0Y', "they're through that door. stop theirs and yours takes."]] },
     s0_open: { kind: 'card', lines: [
-      ['POPS', "this is their door, kid. the cult's. it's locked with a password nobody gave us."],
-      ['POPS', "see the blanks down the middle? that's it. words come across it. type a word and the letter it crosses locks in."],
-      ['POPS', "fumble a key and your last letter falls out. too slow and the word walks off. no harm in that."],
-      ['POPS', "three passwords. then we're in."]] },
-    s0_cursor: { kind: 'aside', lines: [['POPS', "two words up. the > is where your keys go. ENTER moves it."]] },
-    s0_g0d: { kind: 'aside', lines: [['POPS', "the red one's G0D.exe's. it learned that word off you. let it type."]] },
+      ['B0Y', "the door's locked with a password. nobody gave us it. the blanks down the middle, that's it."],
+      ['B0Y', "words come across it. type a word and the letter it crosses locks in."],
+      ['B0Y', "fumble a key and your last letter falls out. too slow and the word walks off. no harm in that."],
+      ['B0Y', "three passwords. then you're in."]] },
+    s0_cursor: { kind: 'aside', lines: [['B0Y', "two words up. the > is where your keys go. ENTER moves it."]] },
+    s0_g0d: { kind: 'aside', lines: [['B0Y', "the red one? the chip's learning. it picked that word up off you. let it type."]] },
     s0_done: { kind: 'flash', ms: 3200, lines: [['PRIEST', 'THE PASSWORD. HOW... ENTERPRISING.'], ['PRIEST', 'COME IN, THEN. WE HAVE BEEN EXPECTING A VOLUNTEER.']] },
-    // stage 1: what the reaping is
+    // stage 1: what the reaping is (Greg, 2026-12-09: their vacuum code pulls the corps in from the net)
     s1_open: { kind: 'card', lines: [
-      ['POPS', "that's a shredder. they're feeding it corps: the corrupt ones, the ones rotting out in the net."],
-      ['POPS', "every corp that goes in, they carve a piece of G0D out of what's left. top right. they're building him."],
-      ['POPS', "each corp's got a tag on it. type the tag and the corp's trapped: it goes in and blows a piece back out."],
-      ['POPS', "empty their G0D and he's nobody's. then he's yours."]] },
+      ['B0Y', "see the doors at the bottom? vacuum code. it's sucking corps straight out of the net and up those stairs."],
+      ['B0Y', "up top's a shredder. every corp that goes in, they carve a piece of G0D out of what's left. top right. that's theirs."],
+      ['B0Y', "each corp's got a tag on it. type the tag and the corp's trapped: it goes in and blows a piece back out."],
+      ['B0Y', "empty their G0D and yours can take."]] },
     s1_hello: { kind: 'flash', ms: 2400, lines: [['PRIEST', 'WELCOME TO THE REAPING. PLEASE HOLD. YOUR SOUL IS IMPORTANT TO US.']] },
-    s1_swarm: { kind: 'aside', lines: [['POPS', "the box in the middle. when it boils, a swarm comes out. it knocks your trapped ones loose."]] },
-    s1_corrupt: { kind: 'aside', lines: [['POPS', "a corrupted tag. G0D.exe can't read those. that one's on you."]] },
+    s1_swarm: { kind: 'aside', lines: [['B0Y', "the box in the middle. when it boils, a swarm comes out. it knocks your trapped ones loose."]] },
+    s1_corrupt: { kind: 'aside', lines: [['B0Y', "a corrupted tag. the chip can't read those. that one's on you."]] },
     s1_bind: { kind: 'card', lines: [
       ['PRIEST', 'NO. NO NO NO. ESCALATE. ESCALATE!'],
-      ['POPS', "it's empty. it's nobody's. type the words and bind it to you. G0D.exe takes the tags while you do."]] },
+      ['B0Y', "theirs is empty. now. type the words and bind yours. it takes the tags while you do."]] },
     s1_won: { kind: 'card', lines: [
       ['PRIEST', 'YOU BROKE MY SHREDDER.'],
       ['PRIEST', 'NO MATTER. I NEVER NEEDED THE SHREDDER. I NEVER NEEDED G0D. G0D WAS A STRETCH GOAL.'],
@@ -1902,31 +1913,46 @@ body:not(.knobs) aside { display: none; }
     s1_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'IT IS FINISHED. HE IS OURS.'], ['PRIEST', 'YOUR ROLE HAS BEEN ELIMINATED.']] },
     // stage 2: the priest himself
     s2_open: { kind: 'card', lines: [
-      ['POPS', "he's coming at you himself. what's left of his shredder is all that's between you."],
-      ['POPS', "two words over your keys. pink hits him. blue builds the wall up from the bottom."],
-      ['POPS', "what gets through knocks keys loose. tap one to put it back."],
-      ['POPS', "and G0D.exe's yours now. every word you type, it learns."]] },
+      ['B0Y', "he's coming at you himself. what's left of his shredder is all that's between you."],
+      ['B0Y', "two words over your keys. pink hits him. blue builds the wall up from the bottom."],
+      ['B0Y', "what gets through knocks keys loose. tap one to put it back."],
+      ['B0Y', "and it's G0D.exe now. yours. every word you type, it learns."]] },
     s2_eye: { kind: 'aside', lines: [['PRIEST', 'BEHOLD THE THIRD EYE. IT SEES ALL DELIVERABLES.']] },
     s2_hurt1: { kind: 'aside', lines: [['PRIEST', "LET'S TAKE THIS OFFLINE."]] },
     s2_hurt2: { kind: 'aside', lines: [['PRIEST', 'I HAVE BURIED BETTER THAN YOU IN COMMITTEE.']] },
-    s2_keys: { kind: 'aside', lines: [['POPS', "your board's coming apart, kid. put the keys back."]] },
+    s2_keys: { kind: 'aside', lines: [['B0Y', "your board's coming apart. put the keys back."]] },
     s2_won: { kind: 'card', lines: [
       ['PRIEST', 'THIS... WAS NOT... IN THE ROADMAP...'],
-      ['POPS', "it's done. it's yours, kid. come home."]] },
+      ['B0Y', "that's it. it's bound. it's yours."],
+      ['POPS', "tell the kid to come eat. the fish are biting."]] },
     s2_lost: { kind: 'flash', ms: 3000, lines: [['PRIEST', 'YOUR POSITION HAS BEEN ELIMINATED.'], ['PRIEST', 'SECURITY WILL SEE YOU OUT.']] },
+  };
+  // b0y's tips on a lost stage's screen (Greg, 2026-12-09: on CONNECTION TERMINATED, not a popup of its own). One a
+  // loss, picked at random. Losing starts the same stage again, and G0D.exe forgets the words it learned in it.
+  const TIPS = {
+    1: ["every tag you let by builds them a piece. trap the ones nearest the top first.",
+      "corrupted tags are yours. the chip can't read them, so don't leave them for it.",
+      "the swarm knocks your trapped ones loose. right after a burst, trap fast.",
+      "a red tag is the chip's. ENTER moves your > off it to the next white one."],
+    2: ["blue builds your wall. a thin wall is how he gets to your keys.",
+      "tap a loose key to put it back. on a keyboard, press it twice.",
+      "pink goes at him, or at what he's throwing. you don't pick which.",
+      "he gets meaner as he gets hurt. build the wall up early.",
+      "G0D.exe learns every word you type. the more you type, the more it types for you."],
   };
   let beats = [], beatT = 0, aside = null, asideT = 0, told = new Set(), storyShown = null, asideShown = null;
   // tell a beat once a run of the stage (K.story 'lines': only the ones with the priest in them)
   function tell(id) {
     if (told.has(id)) return; told.add(id);
     const b = STORY[id];
-    if (!b || K.story === 'off' || (K.story === 'lines' && !b.lines.some(l => l[0] !== 'POPS'))) return;
-    const lines = K.story === 'lines' ? b.lines.filter(l => l[0] !== 'POPS') : b.lines;
+    const talk = l => l[0] === 'PRIEST';
+    if (!b || K.story === 'off' || (K.story === 'lines' && !b.lines.some(talk))) return;
+    const lines = K.story === 'lines' ? b.lines.filter(talk) : b.lines;
     if (b.kind === 'aside') { aside = lines; asideT = 4200; } else beats.push({ kind: b.kind, ms: b.ms || 0, lines });
   }
   const holding = () => beats.length > 0;   // a card or a flash is up: the fight waits
   function nextBeat() { beats.shift(); beatT = 0; }
-  function storyStart(ix) { beats = []; aside = null; told = new Set(); tell('s' + ix + '_open'); if (ix === 1) tell('s1_hello'); }
+  function storyStart(ix) { beats = []; aside = null; told = new Set(); if (ix === 0) tell('s0_call'); tell('s' + ix + '_open'); if (ix === 1) tell('s1_hello'); }
   // What the beats wait for, read off the stage's sim each frame (the sims don't know about the story).
   function watch() {
     if (S.stage === 0) {
@@ -1947,7 +1973,7 @@ body:not(.knobs) aside { display: none; }
     }
   }
   function storyTick(dt) {
-    if (aside && (asideT -= dt) <= 0) aside = null;
+    if (aside && ((asideT -= dt) <= 0 || S.finished)) aside = null;   // (none over a stage's end screen)
     const b = beats[0];
     if (b && b.kind === 'flash' && (beatT += dt) >= b.ms) nextBeat();
   }

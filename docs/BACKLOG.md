@@ -241,10 +241,11 @@ unlocked by REP, and some quests unlock REP.
     - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
       once the fight is in the game, with its effects and animation.
-    - **The cult fight's story beats** (Greg, 2026-12-09): first drafts on the lab page (QUESTS.md "The story
-      beats"). Greg reads and plays them; then the words, and which beats wait or pass. Then the quest's holes Claude
-      listed (QUESTS.md "Holes and ideas"): G0D.exe crafted at THE KILN and bound in the fight (one craft, not two),
-      what it keeps from the fight, what losing costs, what a win gives, POPS or b0y explaining.
+    - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (QUESTS.md "The
+      story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
+    - **The cult quest's story** (QUESTS.md "The quest's story"): THE KILN saying its chip isn't G0D.exe yet; the
+      cutscene before THE KILN the first time (the cult's vacuum code); b0y giving the quest in place of POPS, if Greg
+      settles on it; what a win gives (still open).
     - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for
       later").
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
