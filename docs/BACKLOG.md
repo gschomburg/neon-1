@@ -59,6 +59,18 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   what CUTSCENE 4 says now: cut it down then.
 - [ ] **10. After:** routes in normal sectors, rare DIVINE drops at markets and fishing, DIVINE rarity's animated glow.
 
+## Effects and audio pass (Greg, 2026-12-09: plan it; nothing picked yet)
+The plan and the ideas: docs/FX_AUDIO.md. Greg picks from it; these are its steps, in Claude's order.
+- [ ] **Pull the cult fight's effects into the library:** LIGHT-UP (three copies: the fight, the bench, THE KILN),
+  WAVE, BREAK-UP, RING and ZIP, SPARKS into BOOM, TUMBLE, GATHER, COVER, DANGER PULSE; swap `cfHash` / `cfEaseOut`
+  back to the library's. Nothing should look different.
+- [ ] **A SOUND tab in the neon editor:** every named sound with a play button, and the cult fight's event table.
+- [ ] **Sounds:** DIVINE's (its pop on the rewards screen: `popFx` has no level for it, so it pops like scrap), THE
+  KILN's, the cult fight's own, a voice for each speaker.
+- [ ] **Music:** the cult fight (stage 0 a calm track of its own; stages 1 and 2 one staged track; CATHEDRAL.EXE as a
+  stand-in), THE KILN (a short ambient track), LIMBO's and TH3 W4LL's map songs.
+- [ ] **New effects Greg picks** (docs/FX_AUDIO.md "New ideas"), HELLO WORLD's first.
+
 ## THE SHELL and the deck: left over
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md. (give.chip, the SUDO commands, ripped chips, HCF'S CORE,
 chips at the workbench and SELF DESTRUCT are built.)

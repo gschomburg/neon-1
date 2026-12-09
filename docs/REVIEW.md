@@ -14,6 +14,12 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, the effects and audio plan)
+- [ ] **Pick from docs/FX_AUDIO.md:** which effects to pull out of the cult fight, which new effects and sounds to
+  build, and the music: stage 0's own calm track, one staged track for stages 1 and 2 (or two), THE KILN's ambient
+  track, LIMBO's and TH3 W4LL's map songs. And the order (Claude's is at its end).
+- [ ] **docs/LAB.md** has a new section, "What the cult fight's merge taught". Check it says what you'd want.
+
 ## New (2026-12-09, HELLO WORLD batches 8b and 9: the quest wired)
 - [ ] **Play HELLO WORLD through.** It starts with b0y's call once you've beaten G0D and THE BOARD is at SYSOP (a save
   already there gets it next time you open THE BOARD or end a run). THE BOARD > QUESTS shows each step, its seed's

@@ -77,6 +77,29 @@ you're on show, with the ones for every stage (Greg, 2026-12-07).
 - Keep a **"For the merge"** list in the page's topic doc from day one: each time the page fakes something the game
   has (a key, the keyboard's layout, a sound, a popup, the save, the menu, a callout), add a line. Most of SNEAKERNET's
   merge surprises would have been on such a list.
+- The sim says what happened through one hook, `S.on(kind, arg)`: a key, a lock, a miss, a hit, the end. In the game,
+  one switch turns those into sounds, shakes and story beats (engine/cultfight_view.js `cfOn`). The cult fight's
+  sounds went in fast this way. Keep the list of kinds in the topic doc.
+- Name the knobs the way the data file will (the cult fight's knobs became data/cultfight.js `CULT` as they were).
+  Saved knobs in the browser win over new defaults: after you change a default, tell Greg to press `[ reset knobs ]`.
+
+## What the cult fight's merge taught (2026-12-09)
+
+- **A thing the game already has merges into the game's one,** with options, not a second copy. The fight's keyboard
+  became options on engine/keyboard.js `kbDraw` (3 rows, no counts, loose keys). Note on the merge list which options
+  the game's one will need.
+- **Popups find their home at the merge.** The merge list guessed NEON popups; the story beats became the game's
+  callouts (engine/callouts.js). Decide it then, not on the page.
+- **Effects the page makes up:** put each on the merge list as "library or stays". The fight's light-up, letter wave,
+  break-up, ring and zip, sparks and tumble came over as its own code (docs/FX_AUDIO.md lists them to pull out).
+  Copies of game helpers (a hash, easing) go back to the originals at the merge.
+- **Sound and music go on the merge list too:** which events get a sound, and what music plays (its own track, a
+  mood the music can read). The fight went in on borrowed sounds and the map's track.
+- **Story popups need an off switch** for checks and bots (`CULT.story = false`).
+- **A fixed palette:** if the game will pin the page's colors, say so early (the fight kept BASIC, `CULT.pal`, not
+  the player's). Give every color the page made up (stage 2's pink) a name in the data file.
+- **Move it in slices:** a thin one first (7a: stages 0 and 1), then the rest (7b), each a version with its checks.
+- **Check it on a phone before the merge.** The fight's page never was, and its keys' size is still open.
 
 ## Its docs
 

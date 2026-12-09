@@ -41,6 +41,7 @@ mode. The readme has the longer tour.
 - [SECTOR_EVENTS.md](SECTOR_EVENTS.md): sector events. [ADS.md](ADS.md): the fake ads.
 - [MUSIC.md](MUSIC.md): the music. [MUSIC_VIEW.md](MUSIC_VIEW.md): the Music View tool.
 - [EFFECTS.md](EFFECTS.md): the effects library (engine/fx.js, data/fx.js).
+- [FX_AUDIO.md](FX_AUDIO.md): the effects and audio plan (ideas for Greg to pick from).
 - [LAYOUT.md](LAYOUT.md): screen space, the grid, popups (and their looks), text limits, a new screen's checklist.
 - [LAB.md](LAB.md): lab pages (`dist/lab/`): how to build one, draw it the game's way, and keep it ready for the merge.
 
