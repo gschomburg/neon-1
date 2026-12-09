@@ -820,9 +820,11 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
 - Dropped (Greg, 2026-12-09): the priest falling into the shredder, and the untimed first stage, because stage 0
   already is that.
 
-**Still open:** the names (next: the module, the route, the cult, the priest, the cult's seed).
-- The module: KERNEL, SIGIL and CORE are taken (KERNEL and SIGIL are corps, HCF'S CORE a chip).
-- The route: SIGIL is taken. Greg wants a corpo term (a biz plan word).
+- **Decided (Greg, 2026-12-09): the module is the NPU** (a neural processing unit: the real part that runs AI). Where
+  this doc says "the chip" for G0D.exe's, read the NPU. (KERNEL, SIGIL and CORE were taken.)
+- **Decided (Greg, 2026-12-09): the route is THE ROADMAP** (the cult's plan, drawn through LIMBO; the eye shows it).
+
+**Still open:** the names of the cult, the priest (DOUG, maybe CHIEF EVANGELIST) and the cult's seed.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
