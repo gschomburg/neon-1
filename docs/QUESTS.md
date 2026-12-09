@@ -710,15 +710,16 @@ The ending, the rewards for beating the game and the rest of the end game: **doc
   that matters (the UPLINK). The hints get plainer the longer a step sits.
 - Quest seeds live on THE BOARD (a "play the d0g seed" button), so nobody has to remember them.
 
-## The G0D.exe quest: the cult (Greg, meat notes 2026-11-22; the plan 2026-12-06)
+## The G0D.exe quest: the cult, HELLO WORLD (Greg, meat notes 2026-11-22; the plan 2026-12-06)
 How you get G0D.exe (BACKLOG section 3) for real. "The plan" is where it's heading (Greg, 2026-12-06: "these ideas are
 all pretty solid, we should move them out of the maybe and towards the real quest"). The notes under it are the
 2026-11-22 ones, as he wrote them: where the plan differs, the plan wins.
 
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
-**Leaning (Greg, 2026-12-09):** b0y calls, not POPS, and the whole quest is his (on the call, off fishing with
-POPS): "The quest's story", below.
+**Decided (Greg, 2026-12-09): the quest is HELLO WORLD** (the first thing a new program says: G0D.exe's birth).
+**Decided (Greg, 2026-12-09):** it's b0y's quest. He calls, not POPS, and gives you most of it, on the call (off
+fishing with POPS). POPS can chime in on a cutscene: "The quest's story", below.
 
 **First: G0D'S EYE.** **Decided:** it's the first thing POPS sends you for, once you're ready for the quest. You need
 it to see the DIVINE letters. Beat G0D 10 times in the heaven sim (once more, if you've beaten him 10 times already),
@@ -732,7 +733,12 @@ and you get the eye (a BOSS chip: docs/DECK.md).
   and boss rewards, maybe markets. Off the route, none. You need **G0D'S EYE** slotted too.
 - **You know you're on it:** your trail on the map goes DIVINE red instead of its usual color, maybe with a sound on a
   route node.
-- **Seeing the route** (leaning): you don't know sector 1's. After its UPLINK, the route comes as a reward, or as a gear
+- **Decided (Greg, 2026-12-09): a chip costs 9 of each letter** (9 G, 9 0, 9 D: 27 in all, the same as the cult's
+  bench in stage 1, three 3x3 letters). So the drops are generous while you're on the route.
+- **Seeing the route: G0D'S EYE shows it?** (Greg, 2026-12-09: unless we decided it was a gear; if it's a gear, it
+  needs a corp name, a BUSINESS PLAN or such.) Claude's pick: the eye. You need it slotted for the letters anyway,
+  and one thing is simpler than two. Not decided. Below is the older lean, kept for now.
+- **Seeing the route** (leaning, before): you don't know sector 1's. After its UPLINK, the route comes as a reward, or as a gear
   you activate to show it on the map. It drops nowhere else; maybe you can craft it. How it shows is open: a sector
   event's card when you arrive, then it fades; or always there, pulsing now and then.
 - **Maybe endless:** no final boss in LIMBO. You go as deep as you can.
@@ -769,7 +775,8 @@ and you get the eye (a BOSS chip: docs/DECK.md).
 **Still open:**
 - The cult's name: a brainstorm (the ideas so far are in "Names and references").
 - How the cult shows up in LIMBO, if it does.
-- How many letters a chip takes; how the route shows; the route gear's name; markets dropping letters or not.
+- How the route shows (G0D'S EYE, or a gear with a corp name: above). (Settled 2026-12-09: 9 of each letter for a
+  chip; DIVINE letters are a very rare market or fishing drop.)
 - Dropped: G, 0 and D hidden outside the game (the URL, the console, offline), because LIMBO is where the letters come
   from now (Greg, 2026-12-06). Hiding things outside the game is kept for something else (BACKLOG section 4).
 
@@ -1116,7 +1123,8 @@ The beats as drafted (each once a run of the stage):
 - The lock opens (flash, PRIEST): "THE PASSWORD. HOW... ENTERPRISING. COME IN, THEN. WE HAVE BEEN EXPECTING A
   VOLUNTEER."
 - **Stage 1, before the intro (card, b0y):** the doors at the bottom are vacuum code, sucking corps straight out of
-  the net and up the stairs; up top's a shredder, every corp that goes in they carve a piece of G0D out of (top right,
+  the net and up the stairs, and the stairs are the route you walked in LIMBO (they drag the corps through it);
+  up top's a shredder, every corp that goes in they carve a piece of G0D out of (top right,
   theirs); type a corp's tag and it's trapped, it goes in and blows a piece back out; empty their G0D and yours can
   take. Then (flash, PRIEST): "WELCOME TO THE REAPING. PLEASE HOLD. YOUR SOUL IS IMPORTANT TO US."
 - The first swarm (aside): the box in the middle boils, a swarm comes out and knocks your trapped ones loose.
@@ -1148,13 +1156,26 @@ words a data file (so they land in QUEST_DIALOG.md).
   that stops yours. Stage 1 is stopping theirs; its binding is yours taking. So there's one craft, then the binding.
 - **Decided: the corps in stage 1 come from the cult's vacuum code** (some device or code that summons corps out of
   the net into the reaping), not from LIMBO the way you go. Someone fills you in on it before THE KILN the first
-  time: a cutscene (Greg: POPS; with b0y on the quest, maybe both, on the pier).
+  time: a cutscene (b0y, POPS chiming in, on the pier).
 - **Decided: losing stage 1 or 2 starts that stage again, and G0D.exe forgets the words it learned in it.** The
   lost screen is CONNECTION TERMINATED with b0y's tip (above).
 - **Decided: G0D.exe in a run knows the corps you've beaten**, as it does now. Dropped: the tags it learns in stage 1
   becoming corps it knows, because knowing the ones you beat is simpler and you choose them.
-- **Leaning (Greg): it's b0y's quest.** b0y calls you and gives the whole quest, but he doesn't come with you: he's on
-  the call, off fishing with POPS, too busy to get online. ("The plan" still says POPS calls; this would change it.)
+- **Decided (Greg, 2026-12-09): it's b0y's quest, HELLO WORLD.** b0y calls you and gives you most of it, but he
+  doesn't come with you: he's on the call, off fishing with POPS, too busy to get online. POPS can chime in on a
+  cutscene.
+- **Decided (Greg, 2026-12-09): LAZARUS and GOLEM are the cult's business plans** (their project names), not the
+  quest's or the seed's.
+- **The vacuum pulls the corps along the route** (Greg, 2026-12-09): the corps' paths up the stairs in stage 1 are
+  the ritual route. Instead of you walking through the corps, they make the corps move through the route. Worth
+  saying in the stage 1 fight: on the lab page, b0y's stage 1 card says it (a draft).
+- **G0D'S EYE doesn't matter in the fight** (Greg, 2026-12-09): you can have it unslotted there.
+- **The cult fight's seed has no name yet** (and nothing in the code). The plan's placeholder is CULT. Claude's
+  thought: name it for their business plan, in the quest seeds' style (H3AV3N, HAD3S): L4Z4RUS, say, so you break
+  into the project itself. Wait for the cult's name.
+- **Later:** the cult's and the priest's names (a brainstorm, once the rest is locked in; Greg thinks they'll be clear
+  then); the cutscenes; the chip's tuning menu (after the quest is sorted); the keys on a phone (better to tap, if we
+  can).
 - **Decided (Greg, 2026-12-09): what a win gives.**
   - **The real chip**, as G0D.exe, with about 500 clicks.
   - **You can craft G0D.exe** (the gear) from then on. Maybe they put one in your LOCKER as well.
@@ -1171,7 +1192,7 @@ words a data file (so they land in QUEST_DIALOG.md).
   first thought spending them would be fun, but tracking your letters and making sure you bring enough is tedious.
   (Dropped: the 2026-11-22 draft's keys showing your count of each letter, and a key you're out of costing 1 INT.)
   On the lab page, b0y says it in his password card (a draft).
-- **Still open:** the cult's name and the priest's (DOUG); his face (THE THIRD EYE is a stand-in); stage 2's
+- **Still open:** his face (THE THIRD EYE is a stand-in); stage 2's
   name; the intros and outros (the vault door, the altar into the shredder; the shredder breaking into the wall's
   junk after his lines); sounds and music; the phone's keys; whether G0D'S EYE does anything in the fight; the last
   binding word as the golem's nod (a word of truth, never explained).

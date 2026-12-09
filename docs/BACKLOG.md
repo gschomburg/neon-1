@@ -244,8 +244,9 @@ unlocked by REP, and some quests unlock REP.
     - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (QUESTS.md "The
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
     - **The cult quest's story** (QUESTS.md "The quest's story"): THE KILN saying its chip isn't G0D.exe yet; the
-      cutscene before THE KILN the first time (the cult's vacuum code); b0y giving the quest in place of POPS, if Greg
-      settles on it; what a win gives (QUESTS.md: the chip with ~500 clicks, crafting G0D.exe, DIVINE letters in
+      cutscene before THE KILN the first time (the cult's vacuum code); b0y giving the quest, HELLO WORLD, in place of
+      POPS (decided 2026-12-09); a chip costs 9 of each letter; how the route shows (G0D'S EYE or a gear); the cult
+      fight's seed's name; the cult's and the priest's names (a brainstorm, later); what a win gives (QUESTS.md: the chip with ~500 clicks, crafting G0D.exe, DIVINE letters in
       the LOCKER and as a very rare market or fishing drop, a FEAT, the KILN seed); a line saying why the fights
       don't spend your letters.
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
