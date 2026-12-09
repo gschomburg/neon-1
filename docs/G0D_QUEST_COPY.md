@@ -96,6 +96,11 @@ Terminal: `> QUEST: SYSTEM FAILURE`
 
 *he doesn't look at you while he says it. he's looking at the label.*
 
+*You say something (a choice; flavor only):*
+- **[ what was he like? ]** **POPS:** fast. never listened. smarter than me, and he knew it. / **POPS:** he called me doc. nobody else ever did.
+- **[ i'm sorry. ]** **POPS:** don't be sorry. be useful. *(and at the end of the scene, after "make him pay for it":)* **POPS:** that's useful.
+- **[ why didn't you go in after him? ]** **POPS:** i did. till i couldn't. the net doesn't give back what it takes. / **POPS:** ...till now, maybe.
+
 **POPS:** it's encrypted. but there's a trail on it: an old terminal, somewhere deep.
 
 **POPS:** and one name all over the logs. d0g.
@@ -277,6 +282,12 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 **B0Y:** it was here. for years. the corps were just its body.
 
 **B0Y:** it moved. somewhere the corps can't touch. it calls it heaven.
+
+*You ask him things (a menu you come back to: ask any, the asked ones go dim; the last one goes on):*
+- **[ what is it, really? ]** **B0Y:** i was inside it for years and i still don't know. / **B0Y:** it never talked to me. it just wanted things, and i did them.
+- **[ is any of it still in you? ]** **B0Y:** ...some. when it gets quiet i can hear it, like a fridge in another room. / **B0Y:** that's how i'll find it. *(if you asked, at the end of the scene:)* **B0Y:** and if it calls me up there, don't let me answer.
+- **[ how's POPS? ]** **B0Y:** he made me eat soup. he watches me sleep. he thinks i don't notice. / **B0Y:** he's good. we're good.
+- **[ so where is heaven? ]** on to the gate.
 
 *on the screen: a gate, up past the clouds. mold all over it.*
 

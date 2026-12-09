@@ -5,6 +5,15 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.80** (2026-12-09): **HELLO WORLD batch 5: cutscene choices** (Greg). The scene player already had one-shot
+  choices (NEW USER's); now it has a menu you come back to, for asking more: `{ ask, menu: true, opts: [..., { say,
+  end: true }] }` (engine/quests.js scenePick). After each answer the options come back, the asked ones dim, the keys
+  start on the first one not asked yet; the `end` option goes on. A menu's picks are all you asked, so a later
+  `if: { name: n }` line means "you asked that one". Greg's meat note (choices in a couple of SYSTEM FAILURE's scenes):
+  SAFEHOUSE asks you to say something to POPS about his son (three replies; "i'm sorry." gets a line back at the end),
+  and HEAVEN'S GATE lets you ask b0y about it, about what's left of it in him, and about POPS, before "so where is
+  heaven?" (asking about what's in him gets a line at the end). docs/G0D_QUEST_COPY.md and QUEST_DIALOG.md (its
+  writer shows menus) have the copy. tests/scenemenu new.
 - **v16.79** (2026-12-09): **HELLO WORLD batch 4: G0D'S EYE** (Greg). A BOSS chip, EYE: DIVINE (the first DIVINE
   chip), power 1, face `<(0)>` / `-EYE-`, never drops (data/chips.js). Slotted, it's the eye in LIMBO (engine/limbo.js
   limboEye; the dev menu's toggle still stands in, and reads "chip" when it's slotted). A G0D win gives it once you've

@@ -81,9 +81,9 @@ for (const [id, q] of Object.entries(QUEST_INFO)) {
       const said = (who, text) => who ? `**${NAMES[who] || who.toUpperCase()}:** ${text}` : `*${text}*`;
       const pre = f.if ? `(after ${Object.entries(f.if).map(([k, v]) => k + ' ' + [].concat(v).map(n => n + 1).join(' or ')).join(', ')}) ` : '';
       if (f.ask) {
-        P(`Your ${f.ask}, a choice:`);
+        P(f.menu ? `Your ${f.ask}, a menu you come back to (ask any; the one marked "ends it" goes on):` : `Your ${f.ask}, a choice:`);
         P('');
-        f.opts.forEach((o, n) => { P(`${n + 1}. **YOU:** ${o.say}`); for (const t of o.then || []) P(`   - ${said(t.you != null ? 'YOU' : t.who, t.you != null ? t.you : t.text)}`); });
+        f.opts.forEach((o, n) => { P(`${n + 1}. **YOU:** ${o.say}${o.end ? ' (ends it)' : ''}`); for (const t of o.then || []) P(`   - ${said(t.you != null ? 'YOU' : t.who, t.you != null ? t.you : t.text)}`); });
       } else P(pre + (f.you != null ? said('YOU', f.you) : said(f.who, f.text)));
       P('');
     }

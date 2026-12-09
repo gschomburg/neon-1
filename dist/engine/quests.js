@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.79']);
+NEON_FILES.push(['engine/quests.js', 'v16.80']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -338,18 +338,27 @@ function playScene(id, onEnd = null) {   // (onEnd: what comes after it: the H3A
 //   { you: 'text' }: a line from you: your handle on your card's colors (THE BOARD > YOU), then the line.
 //   { ask: 'name', opts: [{ say, then: [frames] }] }: a choice. Your pick becomes your line, its then plays after it.
 //   { if: { name: n or [n...] }, ...a frame }: only after that pick.
+//   { ask: 'name', menu: true, opts: [..., { say, end: true }] }: a menu you come back to (HELLO WORLD batch 5, Greg
+//   2026-12-09: "to get more about things"). After each answer it comes back, the ones you've asked dim; an `end`
+//   option closes it. Its picks are every one you made, so `if: { name: 1 }` means "you asked that one".
+//   (SNEAKERNET's training has its own menu like it: sneakernet.js tutEnd.)
 // A play's frames are its own (sc.frames): a pick splices in. Skipping the scene skips the choice too: picks only
 // matter inside the scene.
 const sceneFrameIn = fr => fr.you != null ? Object.assign({}, fr, { who: 'you', text: fr.you }) : fr.ask ? Object.assign({ text: '' }, fr) : fr;
 const sceneFrames = sc => sc.frames || QUEST_SCENES[sc.id];
-const sceneIfOk = (fr, picks) => !fr.if || Object.keys(fr.if).every(k => [].concat(fr.if[k]).includes(picks[k]));
+const sceneIfOk = (fr, picks) => !fr.if || Object.keys(fr.if).every(k => [].concat(fr.if[k]).some(v => [].concat(picks[k]).includes(v)));
+// a menu's first pick for the keys: the first one not asked yet (else its end)
+const sceneAskStart = fr => { if (!fr.menu) return 0; const asked = fr.asked || [], n = fr.opts.findIndex((o, k) => !o.end && !asked.includes(k)); return n >= 0 ? n : Math.max(0, fr.opts.findIndex(o => o.end)); };
 function scenePick(n) {
   const sc = st.qScene, frames = sc && sceneFrames(sc), fr = frames && frames[sc.i];
   if (!fr || !fr.ask || !fr.opts[n] || sc.out) return;
-  const o = fr.opts[n];
-  sc.picks[fr.ask] = n;
-  sc.frames = [...frames.slice(0, sc.i), sceneFrameIn({ you: o.say }), ...(o.then || []).map(sceneFrameIn), ...frames.slice(sc.i + 1).filter(f => sceneIfOk(f, sc.picks))];
-  sc.lay = null; sc.askSel = 0; sc.t0 = performance.now();
+  const o = fr.opts[n], back = fr.menu && !o.end;
+  sc.picks[fr.ask] = fr.menu ? [].concat(sc.picks[fr.ask] == null ? [] : sc.picks[fr.ask], n) : n;
+  // (a menu that comes back: the rest waits unfiltered, since a later pick can still let a line in)
+  const again = back ? [Object.assign({}, fr, { asked: [...new Set([...(fr.asked || []), n])] })] : [];
+  const rest = frames.slice(sc.i + 1);
+  sc.frames = [...frames.slice(0, sc.i), sceneFrameIn({ you: o.say }), ...(o.then || []).map(sceneFrameIn), ...again, ...(back ? rest : rest.filter(f => sceneIfOk(f, sc.picks)))];
+  sc.lay = null; sc.askSel = again.length ? sceneAskStart(again[0]) : 0; sc.t0 = performance.now();
   st.hoverBtn = null; Sound.tick();
 }
 // who's talking: a hacker, or you (your handle, your card's colors)
@@ -367,14 +376,14 @@ function sceneWhoPut(ctx, x, y, who, old) {
 // a choice's options as rows (the strip's width): a blank row between options; n: which option (-1: the gap)
 const sceneAskRows = fr => fr.opts.flatMap((o, n) => [...(n ? [{ t: '', n: -1 }] : []), ...wrapText(o.say, STRIP.w - 2).map((l, k) => ({ t: '  ' + l, n, first: !k }))]);
 // a choice's options, drawn at rows y0.. (yOf: a layout row to the screen; inView: on screen): the keys' pick (sc.askSel)
-// or the pointer's lit, a > on it; each option a button
+// or the pointer's lit, a > on it; each option a button. A menu's asked ones are dim (still there to ask again).
 function sceneAskDraw(ctx, sc, fr, x, rowY, inView) {
-  const sel = sc.askSel || 0;
+  const sel = sc.askSel || 0, asked = fr.asked || [];
   sceneAskRows(fr).forEach((r, k) => {
     const y = rowY(k);
     if (r.n < 0 || !inView(y)) return;
     const on = st.hoverBtn ? st.hoverBtn === 'qopt' + r.n : r.n === sel;
-    ctx.put(x, y, (r.first ? (on ? '> ' : '- ') : '  ') + r.t.slice(2), on ? C.bright : C.text, 'hud', on);
+    ctx.put(x, y, (r.first ? (on ? '> ' : '- ') : '  ') + r.t.slice(2), on ? C.bright : asked.includes(r.n) ? C.dim : C.text, 'hud', on);
     ctx.addHit(x, y, STRIP.w, 1, { kind: 'btn', id: 'qopt' + r.n, onTap: () => scenePick(r.n) });
   });
 }

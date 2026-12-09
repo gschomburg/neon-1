@@ -11,7 +11,7 @@
 //     Out with the envelope still on you: the corp, as it is. THE BBS comes back next run till it's done.
 // Loads after engine/quests.js and engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/forty.js', 'v16.79']);
+NEON_FILES.push(['engine/forty.js', 'v16.80']);
 
 const FORTY = { runs: 3, adOdds: 0.5, adPopMs: 900 };   // runs with DIALUP on your crew before he calls; the ad's odds at a map chance point; ms before DIALUP pops in over it
 const fortyStep = () => save.quests && save.quests.dialup ? save.quests.dialup.step : null;

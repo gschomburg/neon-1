@@ -44,10 +44,9 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batches 1 to 4, the glitch FX, the chimeras, LIMBO and G0D'S EYE, are built: CHANGELOG v16.76 to v16.79. The look in
-the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The chimeras, how they work".)
-- [ ] **5. Cutscene choices** (engine/scene.js): player dialog options, for flavor or to ask more (also the SYSTEM
-  FAILURE meat note).
+(Batches 1 to 5, the glitch FX, the chimeras, LIMBO, G0D'S EYE and cutscene choices, are built: CHANGELOG v16.76 to
+v16.80. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
 - [ ] **6. TH3 W4LL and THE KILN, plain:** one sector, two big art nodes; THE KILN is three 3x3 letters you fill with
   G, 0 and D, one recipe, no leaving till the NPU's crafted. The real KILN game waits for mockups.
 - [ ] **7a. The fight into the game, stages 0 and 1** (from dist/lab/cultfight.html): the input router, the game's
@@ -276,8 +275,8 @@ unlocked by REP, and some quests unlock REP.
     - **LIMBO, what's left** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"; LIMBO itself is built,
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
-    - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. The
-      cutscene player has no choices yet (engine/scene.js); see also the meat note about choices in SYSTEM FAILURE's.
+    - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. Write
+      them with the cutscenes (batch 9): the player has one-shot choices and menus you come back to (v16.80).
     - **The NPU is locked in once slotted** (Greg, 2026-12-09): it decays with its clicks, greys out when empty, and
       a KILN run charges it.
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).

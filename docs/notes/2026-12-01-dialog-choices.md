@@ -41,3 +41,9 @@ Three new kinds of line, in a scene's frames (data/quests.js QUEST_SCENES) and i
 - **Your name:** your profile handle (the deck's CPU shows it; POTATO_SAUCE if you never set one). OK, or "YOU"?
 - **Your color:** your card's colors, or one fixed "you" color so it reads the same in every palette?
 - **Esc in a scene:** take the last option, as above, or make Esc wait at a choice?
+
+## Later: a menu you come back to (2026-12-09, v16.80)
+HELLO WORLD batch 5. In a cutscene, `{ ask: 'name', menu: true, opts: [..., { say, end: true }] }` comes back after
+each answer, like DIALUP's questions at the end of EPISODE 1. The ones you've asked go dim, but you can ask them again.
+The `end` option goes on. The menu's picks are every one you made, so `if: { name: 1 }` means "you asked the 2nd".
+First used in HEAVEN'S GATE (b0y).

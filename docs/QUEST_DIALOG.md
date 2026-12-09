@@ -164,6 +164,17 @@ From POPS.
 
 *he doesn't look at you while he says it. he's looking at the label.*
 
+Your son, a choice:
+
+1. **YOU:** what was he like?
+   - **POPS:** fast. never listened. smarter than me, and he knew it.
+   - **POPS:** he called me doc. nobody else ever did.
+2. **YOU:** i'm sorry.
+   - **POPS:** don't be sorry. be useful.
+3. **YOU:** why didn't you go in after him?
+   - **POPS:** i did. till i couldn't. the net doesn't give back what it takes.
+   - **POPS:** ...till now, maybe.
+
 **POPS:** it's encrypted. but there's a trail on it: an old terminal, somewhere deep.
 
 **POPS:** and one name all over the logs. d0g.
@@ -177,6 +188,8 @@ From POPS.
 **POPS:** here. that's a seed: HAD3S. start a run with it and go hunting.
 
 **POPS:** go find him. make him pay for it.
+
+(after son 2) **POPS:** that's useful.
 
 #### SYSTEM FAILURE: step 5: TRACE ROUTE (`prodigal`)
 
@@ -250,11 +263,26 @@ From POPS.
 
 **B0Y:** it moved. somewhere the corps can't touch. it calls it heaven.
 
+Your gate, a menu you come back to (ask any; the one marked "ends it" goes on):
+
+1. **YOU:** what is it, really?
+   - **B0Y:** i was inside it for years and i still don't know.
+   - **B0Y:** it never talked to me. it just wanted things, and i did them.
+2. **YOU:** is any of it still in you?
+   - **B0Y:** ...some. when it gets quiet i can hear it, like a fridge in another room.
+   - **B0Y:** that's how i'll find it.
+3. **YOU:** how's POPS?
+   - **B0Y:** he made me eat soup. he watches me sleep. he thinks i don't notice.
+   - **B0Y:** he's good. we're good.
+4. **YOU:** so where is heaven? (ends it)
+
 *on the screen: a gate, up past the clouds. mold all over it.*
 
 **B0Y:** the way in is a seed. H3AV3N.
 
 **B0Y:** i'll be with you the whole way. i know its tricks. i built some of them.
+
+(after gate 2) **B0Y:** and if it calls me up there, don't let me answer.
 
 ## PAPERWORK
 

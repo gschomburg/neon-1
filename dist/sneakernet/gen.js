@@ -5,7 +5,7 @@
 // reads (buildingPick, ringPick) are set with setBuilding / setRingPick.
 // Loads after sneakernet/data/, before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gen.js', 'v16.79']);
+NEON_FILES.push(['sneakernet/gen.js', 'v16.80']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGen = (host = {}) => {

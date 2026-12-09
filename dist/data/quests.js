@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.79']);
+NEON_FILES.push(['data/quests.js', 'v16.80']);
 
 const QUEST_INFO = {
   pops: {
@@ -303,6 +303,12 @@ const QUEST_SCENES = {
       who: 'pops', text: "...this was my boy's. he carried it everywhere.", mood: { levels: [0, 1], stages: 'A' } },
     { who: 'pops', text: 'he went into the net years back. never came out.' },
     { text: "he doesn't look at you while he says it. he's looking at the label." },
+    // you say something (Greg's meat note, 2026-12-09: choices in a couple of SYSTEM FAILURE's scenes; flavor only)
+    { ask: 'son', opts: [
+      { say: 'what was he like?', then: [{ who: 'pops', text: 'fast. never listened. smarter than me, and he knew it.' }, { who: 'pops', text: 'he called me doc. nobody else ever did.' }] },
+      { say: "i'm sorry.", then: [{ who: 'pops', text: "don't be sorry. be useful." }] },
+      { say: "why didn't you go in after him?", then: [{ who: 'pops', text: "i did. till i couldn't. the net doesn't give back what it takes." }, { who: 'pops', text: '...till now, maybe.' }] },
+    ] },
     { who: 'pops', text: "it's encrypted. but there's a trail on it: an old terminal, somewhere deep.", mood: { levels: [1, 2], stages: 'B' } },
     // d0g's logo glitches: his d flips to a b now and then, flashes in b0y's blue (he's POPS's boy: docs/QUESTS.md)
     { pic: { logo: 'd0g' }, who: 'pops', text: 'and one name all over the logs. d0g.', mood: { levels: [2, 3], stages: 'B' } },
@@ -312,6 +318,7 @@ const QUEST_SCENES = {
     { who: 'pops', text: 'his trail runs down deep. somewhere the logs call HAD3S.' },
     { who: 'pops', text: "here. that's a seed: HAD3S. start a run with it and go hunting." },
     { who: 'pops', text: 'go find him. make him pay for it.' },
+    { if: { son: 1 }, who: 'pops', text: "that's useful." },
   ],
   // PRODIGAL (docs/QUESTS.md steps 6-7; rewritten with the user, 2026-11-06): beating d0g is how POPS finds him. MEDIX's
   // basement: b0y, empty, wired into the wall. The DISC is his backup: you upload it (the upload frame: a tap starts it,
@@ -390,6 +397,13 @@ const QUEST_SCENES = {
       text: "OMNI's core comes apart. b0y is already in it, faster than you've ever seen anybody move.", mood: { levels: [2], stages: 'B' } },
     { who: 'b0y', text: 'it was here. for years. the corps were just its body.' },
     { who: 'b0y', text: "it moved. somewhere the corps can't touch. it calls it heaven." },
+    // you ask him things, as many as you like (a menu: engine/quests.js scenePick; Greg's meat note, 2026-12-09)
+    { ask: 'gate', menu: true, opts: [
+      { say: 'what is it, really?', then: [{ who: 'b0y', text: "i was inside it for years and i still don't know." }, { who: 'b0y', text: 'it never talked to me. it just wanted things, and i did them.' }] },
+      { say: 'is any of it still in you?', then: [{ who: 'b0y', text: '...some. when it gets quiet i can hear it, like a fridge in another room.' }, { who: 'b0y', text: "that's how i'll find it." }] },
+      { say: "how's POPS?", then: [{ who: 'b0y', text: "he made me eat soup. he watches me sleep. he thinks i don't notice." }, { who: 'b0y', text: "he's good. we're good." }] },
+      { say: 'so where is heaven?', end: true },
+    ] },
     { pic: { art: 'gate', rows: [10, 17], hold: 500, layers: [
       { n: 'clouds', col: 'mid', par: 0.3, from: 'bottom', flicker: true },
       { n: 'gate', col: 'bright', at: 700 },
@@ -397,6 +411,7 @@ const QUEST_SCENES = {
       text: 'on the screen: a gate, up past the clouds. mold all over it.', mood: { levels: [2, 3], stages: 'BC' } },
     { who: 'b0y', text: 'the way in is a seed. H3AV3N.' },
     { who: 'b0y', text: "i'll be with you the whole way. i know its tricks. i built some of them.", mood: { levels: [3], stages: 'C' } },
+    { if: { gate: 1 }, who: 'b0y', text: "and if it calls me up there, don't let me answer." },
   ],
   // PAPERWORK (docs/CREW_QUESTS.md): you spell r o o t at the bench and the build gets hijacked. Placeholder: ROOT's logo
   // for the picture (no art yet; redraw in asXii later).
