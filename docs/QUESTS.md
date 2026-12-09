@@ -1297,8 +1297,7 @@ words a data file (so they land in QUEST_DIALOG.md).
 - **The cult fight's seed has no name yet** (and nothing in the code). The plan's placeholder is CULT. Claude's
   thought: name it for their business plan, in the quest seeds' style (H3AV3N, HAD3S): L4Z4RUS, say, so you break
   into the project itself. Wait for the cult's name.
-- **Later:** the cult's and the priest's names (a brainstorm, once the rest is locked in; Greg thinks they'll be clear
-  then); the cutscenes; the chip's tuning menu (after the quest is sorted); the keys on a phone (better to tap, if we
+- **Later:** the cutscenes (the cult and the priest are named now: ASHLAR, HIRAM); the chip's tuning menu (after the quest is sorted); the keys on a phone (better to tap, if we
   can).
 - **Decided (Greg, 2026-12-09): what a win gives.**
   - **The real chip**, as G0D.exe, with about 500 clicks.
