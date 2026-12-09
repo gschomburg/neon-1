@@ -5,6 +5,21 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.82** (2026-12-09): **HELLO WORLD batch 7a: the cult fight, stages 0 and 1, in the game** (Greg). Moved
+  from the lab page (dist/lab/cultfight.html, which stays for stage 2) nearly as it was: the rules are
+  engine/cultfight.js (`cfSim0`, `cfSim1`), the screen engine/cultfight_view.js (`cfOpen`, st.mode 'cultf'), the numbers
+  and words data/cultfight.js (`CULT`: the lab's knob defaults, Greg: "defaults are fine"). ASHLAR's node opens it
+  (engine/wall.js openAshlar); the dev menu has `[cult fight]` and `[cult fight: stage 1]` (Esc leaves with no run).
+  It paints its own screen in the game's frame, like SNEAKERNET (render.js cfPaint), in a fixed palette (`CULT.pal`,
+  BASIC: Greg). Its keys and taps are an input layer ('cultfight'); NeoN+1 and Esc open the game's menu. **One
+  keyboard:** engine/keyboard.js now draws the fight's too (no number row, no counts, keys flashing as you and G0D.exe
+  type, the hint ring, its own palette); both color a letter by its bench rarity (the lab's own color table is gone).
+  Stage 0 ends on a box with what you did, then stage 1. Losing stage 1 is the G0D fight's way: CONNECTION
+  TERMINATED, a tip from b0y, GO AGAIN starts the stage over with G0D.exe back to what it knew going in
+  (g0dfight.js g0dfFlatline takes the fight's own cells to fall out). Winning it: an ASHLAR panel with what you did
+  and JACK OUT, till stage 2 (7b). G0D.exe knows the tags of the corps you've beaten (g0dxKnows); a tag is a corp's
+  name, first letter then consonants (AEGIS: AGS). Sounds from the game's voices. Story beats are 7b.
+  tests/cultfight new; tests/wall's ASHLAR check now finds the fight.
 - **v16.81** (2026-12-09): **HELLO WORLD batch 6: TH3 W4LL and THE KILN, plain** (Greg). A dev-only quest seed,
   TH3 W4LL (typed TH3W4LL: a seed is letters and digits; dev menu `[th3 w4ll]`), engine/wall.js. One sector: the
   public net, THE KILN, then ASHLAR's node, up the middle, the two drawn as big art nodes on the map (placeholder art,

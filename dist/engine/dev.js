@@ -1,6 +1,6 @@
 // NeoN+1 engine/dev.js: The dev menu.
 'use strict';
-NEON_FILES.push(['engine/dev.js', 'v16.81']);
+NEON_FILES.push(['engine/dev.js', 'v16.82']);
 
 // ---------------- Dev menu ----------------
 // Open with ~ (Shift + `) or Ctrl + `, once dev mode is on (dev.start in THE SHELL, ?dev=1, the editor), or the [DEV]
@@ -256,6 +256,11 @@ function devMenuLines() {
     { text: '[limbo]', id: 'limbo', onTap: () => devTestRun('LIMBO'), disabled: !idle },
     { text: '[th3 w4ll]', id: 'wall', onTap: () => devTestRun('TH3W4LL'), disabled: !idle },   // THE KILN (engine/wall.js; batch 6)
     { text: `[G0D'S EYE: ${chipOn('EYE', run) ? 'chip' : run && run.devEye ? 'on' : 'off'}]`, id: 'limboeye', onTap: cheat(() => { run.devEye = !run.devEye; saveRun(); }), disabled: !run || chipOn('EYE', run) },
+  ] });
+  // the cult fight (engine/cultfight_view.js; batch 7): stage 0 or stage 1, over whatever's up (Esc leaves it with no run)
+  lines.push({ row: [
+    { text: '[cult fight]', id: 'cf0', onTap: () => { if (st.dev) toggleDev(); cfOpen(0, { dev: true }); }, disabled: !idle },
+    { text: '[cult fight: stage 1]', id: 'cf1', onTap: () => { if (st.dev) toggleDev(); cfOpen(1, { dev: true }); }, disabled: !idle },
   ] });
   lines.push({ row: [
     { text: '[+3 G0D]', id: 'divine3', onTap: () => { for (const k of DIVINE_LETTERS) divineSave()[k] = divineHave(k) + 3; persist(); Sound.buy(); } },

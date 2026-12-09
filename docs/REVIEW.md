@@ -14,6 +14,17 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, HELLO WORLD batch 7a: the cult fight's stages 0 and 1 in the game)
+- [ ] **Play it in the game** (dev menu `[cult fight]`, `[cult fight: stage 1]`; or `[th3 w4ll]` through THE KILN to
+  ASHLAR's node). Claude saw both stages draw and typed in stage 0 in Chrome, desktop size. Not seen: a phone, and the
+  CONNECTION TERMINATED screen by eye (the check covers it).
+- [ ] **The keyboard's colors:** the keys now take the bench's rarity colors (one keyboard for both), so they differ
+  from the lab page's.
+- [ ] **The sounds** are Claude's picks from the game's voices (a key, a wrong key, a lock, a miss, a password, G0D.exe
+  typing, a trap, the shredder, a piece filled or blown, the swarm, the binding). Say which ones are wrong.
+- [ ] **The stand-ins:** stage 0's done box (ENTER goes on), and winning stage 1 is a plain ASHLAR panel with JACK OUT
+  till stage 2.
+
 ## New (2026-12-09, HELLO WORLD batch 6: TH3 W4LL and THE KILN, plain)
 - [ ] **TH3 W4LL's map and THE KILN** (dev menu `[th3 w4ll]`; `[+3 G0D]` three times for 27 letters; `[no NPU]` to
   do it again). Claude couldn't see it in Chrome (another tab had the game). The art nodes are placeholders Claude

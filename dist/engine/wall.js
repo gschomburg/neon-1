@@ -9,7 +9,7 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.81']);
+NEON_FILES.push(['engine/wall.js', 'v16.82']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)
@@ -216,7 +216,7 @@ function kilnLines(T, B, X) {
   else X({ box: true, text: 'F I L L', sub: '- every letter you have -', id: 'kilnfill', minW: 22, onTap: kilnFillAll });
 }
 
-// ---------- ASHLAR's node (batch 7 puts the fight here) ----------
+// ---------- ASHLAR's node: the cult fight (engine/cultfight_view.js; batch 7) ----------
 function openAshlar(node) {
   if (!npuMade()) {   // (back from a reload before the NPU: the kiln first, and you're on its node again)
     const run = st.run;
@@ -225,16 +225,5 @@ function openAshlar(node) {
     setMsg('> the door wants the NPU. back to THE KILN.', C.danger);
     return openKiln(run.map[WALL.kiln]);
   }
-  openPanel('ASHLAR', (T, B) => {
-    T("ASHLAR // HIRAM'S NODE", C.danger);
-    T('');
-    for (const ln of WALL_ART.ashlar.lines.slice(0, 3)) T(ln, C.mid);
-    T('');
-    T('HIRAM, GRAND WARDEN OF THE ROADMAP,', C.text);
-    T('is binding a G0D of his own.', C.text);
-    T('');
-    T('(the fight goes in here: batch 7)', C.dim);
-    T('');
-    B('[ JACK OUT ]', 'ashout', cashOut);
-  });
+  cfOpen(0, { node });   // stage 0, THE PASSWORD, then stage 1; winning stage 1 ends on JACK OUT till stage 2 (batch 7b)
 }

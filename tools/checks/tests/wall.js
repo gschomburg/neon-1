@@ -48,6 +48,7 @@ module.exports = { name: 'wall', body: `
   check(kilnCanLeave(), 'an NPU from before: you can leave');
   kilnLeave(); await settle('left2');
   await enterNode(map['5:1']); await settle('ashlar');
-  check(st.panelTitle === 'ASHLAR' && panelLines().some(l => l.id === 'ashout'), "ASHLAR's node: the placeholder, JACK OUT");
+  check(st.mode === 'cultf' && st.cf && st.cf.node === map['5:1'] && st.cf.S.stage === 0, "ASHLAR's node: the cult fight, stage 0 (engine/cultfight_view.js)");
+  cfStop(); toMap();
   save.npu = null; save.kiln = null; save.divine = null;
 ` };

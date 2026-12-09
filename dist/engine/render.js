@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.81']);
+NEON_FILES.push(['engine/render.js', 'v16.82']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -44,6 +44,7 @@ function frameBody(now) {
   eaterWatch();   // ICE EATER: a layer with no ICE left clears
   coinTick(now);  // COIN FLIP: a held press brings the coin up
   g0dfTick(now, dt);   // the G0D prototype (engine/g0dfight.js; the editor's g0d tab)
+  cfTick(now, dt);   // the cult fight (engine/cultfight_view.js)
   g0dFakeTick(now);   // H3AV3N: the fake win
   g0dVoiceTick(now);   // H3AV3N: G0D's lines make his voice as they type
   g0dEndTick(now);   // H3AV3N: the collapse
@@ -73,9 +74,10 @@ function render(now) {
   st.flipNow = flipNow();
   if (st.flipNow) { g.translate(W, H); g.rotate(Math.PI); }   // UPSIDE
   hits = [];
-  st.snkDrew = false;
+  st.snkDrew = false; st.cfDrew = false;
   const cells = buildScene(now, true);
   if (st.snkDrew) snkPaint();   // SNEAKERNET's screen, under the game's cells (its overlays and banners) and pixels
+  if (st.cfDrew) cfPaint(now);   // the cult fight's, the same way (engine/cultfight_view.js)
   const cipher = cipherNow(now);   // CIPHER: letters become symbols
   if (cipher) for (const c of cells) c.ch = cipher(c.ch);
   for (const b of bgs) {

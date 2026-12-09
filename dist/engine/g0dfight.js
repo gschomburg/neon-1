@@ -4,7 +4,7 @@
 // when G0D dies). The maze before it is a real corp, HEAVEN.maze (engine/heaven.js), which reads G0DF_SEQ and the maze
 // numbers here. The numbers are all in G0DF; the neon editor's g0d tab can change them.
 'use strict';
-NEON_FILES.push(['engine/g0dfight.js', 'v16.81']);
+NEON_FILES.push(['engine/g0dfight.js', 'v16.82']);
 
 const G0DF = {
   boy: true,                 // b0y helps (his cursors and his lines)
@@ -144,7 +144,9 @@ function g0dfHurt(p, n, why, cause) {
 // the screen glitches out, CONNECTION TERMINATED types in, then what got you and the GO AGAIN box come in under it
 // (engine/screens.js buildReveal; no initials, no map). st.flatline: { song } while it falls out, + { rv, lines } after.
 // (TRAILER MODE holds on CONNECTION TERMINATED first: engine/screens.js trailerHold.)
-function g0dfFlatline(p, head, tip, after, go) {
+// grab: what's on screen to fall out (a screen that paints its own: the cult fight, engine/cultfight_view.js cfCells);
+// none: the game's cells.
+function g0dfFlatline(p, head, tip, after, go, grab = null) {
   p.card = { lines: [], next: null, col: C.danger, at: Infinity };   // holds the fight: no ticks, no taps
   st.flatline = { song: Music.current() };   // (g0dMusic: the fight's track, sagging, then silence)
   st.busy = true; st.dying = true;
@@ -156,7 +158,7 @@ function g0dfFlatline(p, head, tip, after, go) {
   };
   (async () => {
     await wait(1100);
-    const cells = snapshot(() => true);
+    const cells = grab ? grab() : snapshot(() => true);
     st.hideAll = true; st.wipe = null;
     const ms = fallOut(cells); flash(C.danger, 0.2, 0.4);
     Sound.collapse(ms / 1000);

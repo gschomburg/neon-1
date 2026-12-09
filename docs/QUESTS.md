@@ -1032,7 +1032,19 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
   the channel's track, 29 G0D.exe's line, the keyboard the bottom 8 rows (3 rows of keys, no number row).
 - **The lab page:** dist/lab/cultfight.html (docs/LAB.md). Its rules are `makeSim` in it; the knobs on the page are
   the numbers still being tuned.
-- **For the merge** (what the lab page fakes that the game has):
+- **In the game** (stages 0 and 1): engine/cultfight.js has the rules (the lab's sims, `cfSim0` / `cfSim1`),
+  engine/cultfight_view.js the screen, data/cultfight.js the numbers (`CULT`, the lab's knob defaults) and words. It
+  paints its own screen in the game's frame, the way SNEAKERNET does, so the game's menu and overlays land on top.
+  - **Decided (Greg, 2026-12-09):** the knobs' defaults are the numbers.
+  - **Decided (Greg, 2026-12-09):** the fight has its own palette, fixed, BASIC for now (`CULT.pal`), not the
+    player's: if we change the palette, we adjust the colors to work.
+  - **Decided (Greg, 2026-12-09):** one keyboard: the workbench's and the fight's are the same (engine/keyboard.js),
+    the fight's with no number row and no counts. Its letters take the bench's rarity colors, not the mockups' table.
+  - **Decided (Greg, 2026-12-09):** losing a stage goes the way the G0D fight's losses do: CONNECTION TERMINATED, b0y's
+    tip, GO AGAIN starts the stage over (G0D.exe forgets what it learned in it).
+  - The tags are the corps' names, first letter then consonants (AEGIS: AGS); G0D.exe knows the ones you've beaten.
+- **For the merge** (what the lab page fakes that the game has; stages 0 and 1 have moved, so these are left for stage 2
+  and the story):
   - The keyboard: drawn by the page, 3 rows. engine/keyboard.js `kbGeom` / `kbDraw` always have the number row: they
     need an option for 3. Its keys' colors are a fixed table (the mockups'), not `letterChip` (the bench's recipes).
   - Keys and taps: the page's own listeners. In the game: an `inputLayer`.

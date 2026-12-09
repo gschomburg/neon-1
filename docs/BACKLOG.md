@@ -44,13 +44,14 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
-(Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN, are
-built: CHANGELOG v16.76 to v16.81. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+(Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN, and
+7a, the fight's stages 0 and 1 in the game, are built: CHANGELOG v16.76 to v16.82. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
-- [ ] **7a. The fight into the game, stages 0 and 1** (from dist/lab/cultfight.html): the input router, the game's
-  keyboard, FX and sounds.
-- [ ] **7b. Stage 2 (HIRAM) and the rest:** the moves between stages, CONNECTION TERMINATED with b0y's tip and the
-  stage restart (G0D.exe forgets that stage's words), the story beats as the game's callouts.
+- [ ] **7b. Stage 2 (HIRAM) and the rest** (from dist/lab/cultfight.html; stages 0 and 1 are in, engine/cultfight*.js):
+  stage 2 (the keyboard's loose keys go in engine/keyboard.js), its CONNECTION TERMINATED (stage 1's is in), the moves
+  between stages (the stage 0 done box and stage 1's JACK OUT panel are stand-ins), the story beats as the game's
+  callouts and NEON popups (the words in data/cultfight.js), the real intros and outros. Then retire the lab page.
+  Open from 7a: a reload mid-fight isn't kept (you're back on the map); the keys' size on a phone (Greg: later).
 - [ ] **8. The NPU for real:** the socket unlocks; locked in once slotted; ~500 clicks, fades, greys out empty; a KILN
   run charges it; later NPUs come out bound; the tuning popup (g0dxCfg's settings); crafting G0D.exe gear from
   letters; the solo KILN seed; G0D.exe stops making a run practice.

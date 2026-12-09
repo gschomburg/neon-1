@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.81']);
+NEON_FILES.push(['engine/scene.js', 'v16.82']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -134,6 +134,8 @@ function buildScene(now, collectHits, raw = false) {
     addHit(0, 0, 6, 1, { kind: 'btn', id: 'menu', onTap: togglePause, noFocus: true });
   } else if (st.snk && !st.dev) {
     st.snkDrew = true;   // SNEAKERNET is open: no screen of the game's; it paints its own in render (engine/snk_host.js)
+  } else if (st.mode === 'cultf' && st.cf && !st.dev) {
+    st.cfDrew = true;   // the cult fight: it paints its own screen in render, the same way (engine/cultfight_view.js)
   } else if (fullScreen() || st.dev) {
     buildTextBoard(ctx, st.dev ? devLines() : st.mode === 'title' ? titleLines(now) : panelLines(), { top: 0, h: L.hc });
     footerRight();
