@@ -840,6 +840,30 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   Dropped: L4Z4RUS for the seed (LAZARUS stays their business plan). Stage 2's placeholder name, THE WALL, needs
   another now.
 
+**Greg's answers, round 2** (Greg, 2026-12-09, to Claude's numbered questions; decided unless they say maybe):
+- **The names:** the seed is leet: **TH3 W4LL**. Stages may not need names; if one does, stage 2 is **HIRAM**.
+  HIRAM's face stays THE THIRD EYE for now (Greg may tweak it before the fight goes into the game).
+- **The wall:** CUTSCENE 3 mentions it, where it says where ASHLAR is. Maybe it shows on TH3 W4LL's map; it doesn't
+  matter. Walls or bricks can be in the cult fight's background noise.
+- **ASHLAR in LIMBO:** they don't show there.
+- **LIMBO's chimeras:** each layer is a random corp from any corp, lower-level corps more common, as in the regular
+  sectors. Not quite 100% random: 2 or 3 of the same corp in a row can happen. **Check first** which corps won't work
+  in the mix (a corp whose rules lean on another layer, or on the map).
+- **Sector events in LIMBO:** OK if they don't get in the way of the map or THE ROADMAP. (LIMBO's nodes all link, so an
+  event can't break the layout.)
+- **G0D'S EYE drawing THE ROADMAP:** a flash when the sector opens, then it comes back every few seconds. Greg pictures
+  a trail tracing up and through the sector.
+- **Each LIMBO sector ends in a chimera** (maybe a boss, maybe just a normal chimera), with an UPLINK after.
+  **Chimeras' rewards are all over the place:** they can be anything.
+- **The NPU's tuning:** start with the old settings (does it fish, cash out after sector 1, go after corps it doesn't
+  know). **It's locked in:** it can't be unslotted. It decays as its clicks go, and when they're gone it looks
+  unslotted or greyed out; a run to THE KILN charges it back up.
+- **THE KILN:** the same screen in TH3 W4LL and in the solo KILN seed, for now.
+- **The cutscenes:** who's in them as Claude guessed (1 and 2: b0y and POPS on the pier; 3: b0y on the phone; 4: b0y
+  on the call; 5: everyone on the pier). **Work in player dialog options:** for flavor, or to get more about things.
+  When b0y tells you about ASHLAR, maybe art of HIRAM at a pulpit, followers below him.
+- **CUTSCENE 5 ends it.** It hints at DIVINE rarity, nothing more. Maybe a DIVINE mod later.
+
 ### The plan (Greg, 2026-12-06)
 **When it starts.** **Decided:** you've beaten G0D and reached SYSOP. Then POPS calls.
 **Decided (Greg, 2026-12-09): the quest is HELLO WORLD** (the first thing a new program says: G0D.exe's birth).

@@ -255,6 +255,15 @@ unlocked by REP, and some quests unlock REP.
     - **LIMBO's corps look** (Greg, 2026-12-09): mixed names, logos that are animated glitchy amalgams, map icons with
       letters swapping and glitch over them; each layer a different corp's tells. First: new glitch FX in
       engine/fx.js and data/fx.js, shared with the cult fight.
+    - **LIMBO's chimeras** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"): each layer a random corp, low
+      levels more common, repeats of 2-3 allowed. **Check first which corps break in the mix.** Sector events only
+      if they leave the map and THE ROADMAP alone. Each sector ends in a chimera with an UPLINK; rewards can be
+      anything. G0D'S EYE: THE ROADMAP flashes in at the sector's start as a trail, then comes back every few seconds.
+    - **Player dialog options in HELLO WORLD's cutscenes** (Greg, 2026-12-09): for flavor or to learn more. The
+      cutscene player has no choices yet (engine/scene.js); see also the meat note about choices in SYSTEM FAILURE's.
+    - **The NPU is locked in once slotted** (Greg, 2026-12-09): it decays with its clicks, greys out when empty, and
+      a KILN run charges it.
+    - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN** (Greg, 2026-12-09): mockups first; the plain version till then is three 3x3 letters you fill
       with your G, 0 and D. Like the WORKBENCH but more interactive (a timing game or puzzle on the
       keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
