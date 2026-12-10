@@ -101,6 +101,13 @@ that has one; `cultTrap` climbs on its own when trapped tags come close together
 data/sounds.js (the SOUND tab does it). The events with no sound yet (the stairs, the cursor's WAVE, a word coming on,
 the channel sliding, time running low, the keyboard past half, intros and outros) need events in the fight first.
 
+**Stage 2's attack and defend, take 2 (Greg, 2026-12-09):** the attack should feel like charging up (the swirl), then
+letting that energy go (the zip). Three pairs: a capacitor whine and a zap (1), the ring spinning up and flung (2), a
+choir crescendo breaking into a stab (3). Each charge runs the ring's rise and spin (1.28s) and peaks where the zip
+takes over. The defend word may go in a letter at a time (its letters sliding up from below): `cultBrickTap` (the brick,
+smaller, 4 variants) or `cultStoneUp` (a stone grinding up and seating, 3 variants), and `cultWallSet` for the whole
+word. Variants take a number, so a run of letters doesn't repeat.
+
 ### 2. A voice for each speaker
 
 The callouts all use `Sound.talk` (POPS's blip). Give each speaker a voice: b0y, POPS, DIALUP, HIRAM. G0D has its own

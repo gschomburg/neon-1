@@ -69,6 +69,11 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
   pop (`popFx` has no level for it, so it pops like scrap); the voices need the callouts to know who's talking. The fight's events with no
   sound (the stairs, the WAVE, a word coming on, the channel sliding, time running low, the keyboard past half, intros
   and outros) need events first (docs/FX_AUDIO.md "Sound" 1).
+- [ ] **Stage 2's attack and defend sounds** (Greg, 2026-12-09, from listening): he doesn't like the attack's
+  swirl and zip; three charge-and-release pairs are on the SOUND tab (cultCharge1-3 / cultRelease1-3): he picks one
+  for `fire` and `zip` in data/sounds.js. The defend word: its letters slide up into the wall one at a time from below
+  (a new look: engine/cultfight.js brick, its animation in the view), a sound each (cultBrickTap or cultStoneUp, their
+  variants taking turns), maybe cultWallSet when the word's in. Needs an event per letter.
 - [ ] **A chimera's music** (Greg, 2026-12-09: he listens first; he guesses it's fine as is, but an effect on top
   that makes it feel weird, chimera-like, might be neat). Today each layer plays its own corp's track (chimLayer swaps
   the corp; the music follows it), crossfading when the corp changes. Ideas:

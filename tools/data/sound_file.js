@@ -106,6 +106,17 @@
       s('cultRound', 'his: a round blown out', [], 900), s('cultKnock', 'his: a key knocked loose'),
       s('cultNudge', 'a loose key nudged'), s('cultKeyBack', 'a loose key put back'), s('cultPreach', 'his sermon: a letter drops'),
     ] },
+    { group: 'The cult fight, stage 2: attack, take 2 (a charge, then its release)', sounds: [
+      s('cultCharge1', '1. a capacitor charging (the swirl)', [1.28], 1350), s('cultRelease1', '1. ...the zap (the zip)', [], 700),
+      s('cultCharge2', '2. the ring spinning up', [1.28], 1350), s('cultRelease2', '2. ...flung (the zip)', [], 700),
+      s('cultCharge3', '3. a choir crescendo', [1.28], 1350), s('cultRelease3', '3. ...the chord breaks (the zip)', [], 800),
+    ] },
+    { group: 'The cult fight, stage 2: defend, a letter at a time', sounds: [
+      s('cultBrickTap', 'the brick, smaller: variant 1', [0], 300), s('cultBrickTap', 'variant 2', [1], 300),
+      s('cultBrickTap', 'variant 3', [2], 300), s('cultBrickTap', 'variant 4', [3], 300),
+      s('cultStoneUp', 'a stone sliding up: variant 1', [0], 400), s('cultStoneUp', 'variant 2', [1], 400), s('cultStoneUp', 'variant 3', [2], 450),
+      s('cultWallSet', 'the whole word in: the wall settling', [], 700),
+    ] },
     { group: 'Odds and ends', sounds: [
       s('whiff', 'SHOE: the throw'), s('thunk', 'SHOE: the hit'), s('buzz', 'BEES: a swarm', [1.5], 1700),
       s('crunch', 'ICE EATER\'s bite'), s('shatter', 'something shattering'),

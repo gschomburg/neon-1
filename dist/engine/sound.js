@@ -636,6 +636,64 @@ const Sound = (() => {
     },
     // stage 2: one of his attacks cancelled: your ring and his letter burst together, a bright clash
     cultCancel: () => { bell(mtof(86), 0.3, { vol: 0.14, sour: 0.02 }); bell(mtof(87), 0.3, { vol: 0.12, sour: -0.02 }); noise(0.18, { vol: 0.3, freq: 6000, type: 'highpass' }); tone(220, 0.08, { type: 'square', vol: 0.12, slide: 0.5 }); },
+    // ---- Stage 2's attack, take 2 (Greg, 2026-12-09: the swirl should feel like charging up, the zip like letting
+    // that energy go). Three pairs; each charge runs dur seconds (the ring's rise + spin: data/fx.js ringzip.rise and
+    // data/cultfight.js s2SpinMs, 0.38 + 0.9) and peaks as it ends, where its release takes over.
+    // 1. a capacitor: a whine climbing faster and faster, pulses speeding up, a sub coming up under it...
+    cultCharge1: (dur = 1.28) => {
+      swell(300, dur, { type: 'sine', vol: 0.16, attack: dur * 0.9, slide: 8 }); swell(302, dur, { type: 'triangle', vol: 0.05, attack: dur * 0.9, slide: 8 });
+      swell(45, dur, { type: 'sawtooth', vol: 0.12, attack: dur * 0.85, slide: 2, lp: 300 });
+      for (let i = 0, d = 0; d < dur - 0.03; i++) { const u = d / dur; tone(500 + 1500 * u, 0.02, { type: 'square', vol: 0.04 + 0.08 * u, delay: d }); d += 0.14 * (1 - u) + 0.025; }
+    },
+    // ...and lets go: a bright zap falling to a punch, a crack, the whistle of it flying
+    cultRelease1: () => {
+      tone(2400, 0.22, { type: 'sawtooth', vol: 0.2, slide: 0.05 }); tone(60, 0.25, { type: 'sine', vol: 0.8, slide: 0.5 });
+      noise(0.12, { vol: 0.45, freq: 6000, type: 'highpass' }); noise(0.4, { vol: 0.15, freq: 800, to: 5000, delay: 0.05 });
+      tone(900, 0.4, { type: 'sine', vol: 0.12, slide: 2.5, delay: 0.08 });
+    },
+    // 2. the ring spinning: whooshes coming round faster, a note stepping up each turn, a drone swelling...
+    cultCharge2: (dur = 1.28) => {
+      swell(70, dur, { type: 'sawtooth', vol: 0.12, attack: dur * 0.8, slide: 2.5, lp: 700 });
+      let k = 0;
+      for (let d = 0; d < dur - 0.04; k++) { const u = d / dur; noise(0.07, { vol: 0.08 + 0.16 * u, freq: 700 + 2600 * u, delay: d }); tone(mtof(57 + k), 0.06, { type: 'triangle', vol: 0.05 + 0.08 * u, delay: d }); d += 0.2 * (1 - u * 0.8); }
+    },
+    // ...and lets go: a thump and a whoosh sweeping past, a tone flung up
+    cultRelease2: () => {
+      tone(90, 0.18, { type: 'sine', vol: 0.75, slide: 0.55 }); noise(0.06, { vol: 0.35, freq: 1200 });
+      noise(0.45, { vol: 0.3, freq: 600, to: 7000 }); tone(400, 0.35, { type: 'triangle', vol: 0.14, slide: 5 });
+    },
+    // 3. DIVINE's family: a choir and organ crescendo, a riser, bells ticking in faster...
+    cultCharge3: (dur = 1.28) => {
+      [50, 57, 62].forEach((m, i) => organ(mtof(m), dur, { vol: 0.06, attack: dur * 0.9, choir: i > 0 }));
+      swellNoise(dur, { vol: 0.14, freq: 400, to: 6000, attack: dur * 0.9, type: 'bandpass' });
+      for (let d = 0.1, i = 0; d < dur - 0.05; i++) { tone(mtof(74 + [0, 3, 5, 7, 10, 12][i % 6]), 0.05, { type: 'sine', vol: 0.05 + 0.06 * d / dur, delay: d }); d += 0.22 * (1 - d / dur * 0.7); }
+    },
+    // ...and lets go: the chord breaks into a bright stab, a sour bell, a rush of air
+    cultRelease3: () => {
+      [62, 69, 74].forEach(m => tone(mtof(m), 0.3, { type: 'sawtooth', vol: 0.07, slide: 1.06 })); tone(mtof(38), 0.3, { type: 'sine', vol: 0.6, slide: 0.6 });
+      bell(mtof(86), 0.5, { vol: 0.14, sour: -0.012 }); noise(0.5, { vol: 0.22, freq: 2000, to: 8000, type: 'highpass' });
+    },
+    // ---- Stage 2's defend, per letter (Greg, 2026-12-09: a shield word's letters may slide up into the wall one at a
+    // time, a sound for each). v picks a variant, so a run of them doesn't repeat.
+    // the current brick, smaller, in 4 variants
+    cultBrickTap: (v = 0) => {
+      const P = [[95, 1100, 0.5], [110, 1300, 0.45], [82, 950, 0.55], [124, 1500, 0.42]][((v % 4) + 4) % 4], f = P[0] * (0.97 + Math.random() * 0.06);
+      tone(f, 0.08, { type: 'sine', vol: P[2], slide: 0.65 }); tone(f * 2.3, 0.03, { type: 'square', vol: 0.07, slide: 0.6 });
+      noise(0.06, { vol: 0.25, freq: P[1] }); for (let i = 0; i < 2; i++) noise(0.012, { vol: 0.07, freq: 2500 + Math.random() * 3000, delay: 0.03 + Math.random() * 0.05 });
+    },
+    // a stone sliding up and seating: a short grind rising, then a knock (3 variants)
+    cultStoneUp: (v = 0) => {
+      const P = [[0.16, 300, 900, 100], [0.13, 380, 1100, 120], [0.2, 260, 780, 88]][((v % 3) + 3) % 3], [len, f0, f1, knock] = P;
+      noise(len, { vol: 0.22, freq: f0, to: f1, type: 'bandpass' });
+      for (let i = 0; i < 4; i++) noise(0.012, { vol: 0.08, freq: 1500 + Math.random() * 2500, delay: Math.random() * len });
+      tone(knock * (0.95 + Math.random() * 0.1), 0.09, { type: 'sine', vol: 0.5, slide: 0.6, delay: len }); noise(0.04, { vol: 0.2, freq: 900, delay: len });
+    },
+    // the whole word in: the wall settling (a low thud, grit trickling, a low organ note)
+    cultWallSet: () => {
+      tone(62, 0.35, { type: 'sine', vol: 0.6, slide: 0.6 }); noise(0.25, { vol: 0.3, freq: 500, to: 150, type: 'lowpass' });
+      for (let i = 0; i < 6; i++) noise(0.015, { vol: 0.06, freq: 2000 + Math.random() * 3000, delay: 0.1 + i * 0.05 + Math.random() * 0.03 });
+      organ(mtof(38), 0.6, { vol: 0.05, attack: 0.03 });
+    },
     // stage 2, his: a letter of his word forms: a chanted syllable
     cultForm: () => chant(pick([110, 123, 131, 147]), 0.22, { vowel: pick(['a', 'o', 'e']), vol: 0.24 }),
     // stage 2, his: his third eye opens: G0D'S EYE's hum, wetter (bubbles), nastier (a sour fifth)
