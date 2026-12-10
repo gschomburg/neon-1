@@ -162,6 +162,20 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   recipe picker as a box in the screen, docs/LAYOUT.md "Popups"; the game's buttons and `[LEAVE >]`), not the
   mockup's stand-ins.
 
+## Into the game (2026-12-10)
+- **Decided (Greg, 2026-12-10): BELTS** is THE WHEEL's shape in the game (the shape is one word in data/kiln.js).
+- **Decided (Greg, 2026-12-10):** it may not need messages at all. For now, use the game's message line, in the open
+  rows 1-3 (they may hold tabs one day; not yet).
+- **Decided (Greg, 2026-12-10): THE TAKE screen** is a new screen. Once the part is made (the NPU, or anything), the
+  lava pool fades out and its space shows the part's info, like an item you click in a store: a couple of lines, not
+  just its name. The store's bigger TAKE button, not a plain `[ TAKE ]`.
+- The mockup's stand-ins and what they become: its keyboard copy is `kbDraw` (the SPECIAL row's DIVINE keys, real
+  counts, `letterTier`); its colors are `CHIPS.divine`, `BENCH_DIVINE_LOOK` and the palette's roles; its chips are the
+  game's piece cells; its glow and its zap are the library's GLOW and LASER (new); its sparks are `FX.sparks`; its log
+  is `setMsg`; a miss is the game's shake and `Sound.deny`; `[LEAVE >]` is `wayOutBtn`; the recipe box is the box in a
+  screen (`deckBox`); its helpers are `hh`, `mulberry32`, `ease3`, `mixHex`; the reveal is the craft flow
+  (`npuCraft`, `helloKiln`). The line drawing and the mesh are THE KILN's own (nothing in the game draws lines yet).
+
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.
 - Turning regular comps into DIVINE ones.

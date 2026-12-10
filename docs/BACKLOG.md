@@ -296,13 +296,24 @@ unlocked by REP, and some quests unlock REP.
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
-    - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
-      stays till then. Rounds 1 to 4 are `docs/mockups/kiln_v1.html` to `kiln_v4.html` (2 to 4 live; each round is in
-      docs/KILN.md). THE WHEEL won (KILN.md); it has its own page now, `docs/mockups/kiln_wheel_v1.html`. Next: refine it there (letters
-      overlap; CRUMPLE or BELTS), then
-      build it in the game, with the FIRE and TAKE screens worked out there. Recipes may ask for any letters, not only
-      DIVINE (KILN.md, Greg on THE WHEEL). In the game, use NeoN's own parts wherever they fit: the recipe picker as a box
-      in the screen, [LEAVE >], the buttons, the message line (KILN.md, the screen as NeoN lays it out).
+    - **THE KILN's real screen: THE WHEEL into the game, in batches** (Claude, 2026-12-10; Greg: go, BELTS). The source
+      is `docs/mockups/kiln_wheel_v1.html`; the design and Greg's picks are docs/KILN.md ("Into the game"). Each batch
+      is a version with its checks. Use NeoN's own parts, not the mockup's copies (KILN.md has the list).
+      - [ ] **K1, the wheel, playable, plain:** `engine/kiln.js` (the rules, no drawing), `engine/kiln_view.js` (st.mode
+        'kiln', paints its own frame like the cult fight, input layer 'kiln'), `data/kiln.js` (numbers, the BELTS shape,
+        the NPU recipe). Row 0 NeoN+1 / [LEAVE >], the message line in rows 1-3, the machine rows 4-22, the recipe row
+        24, `kbDraw` with the DIVINE keys. Letters snap in (no lasers yet). FIRE goes to today's craft (npuCraft,
+        CUTSCENE 4, the gear). The save keeps which spots are filled. Fix the letters overlapping. The panel version goes.
+      - [ ] **K2, effects and sounds:** GLOW and LASER in the library (engine/fx.js, data/fx.js, FX tab cards); welds and
+        the touch-ups; `FX.sparks`; the kiln* sounds wired, new ones in BOOK.
+      - [ ] **K3, FIRE and TAKE:** the melt pool (two layers) sinking the wheel, the part rising and cooling (a library
+        effect); EMBERS a level up. Then THE TAKE screen (new): the pool fades, the part's info in its place, like an
+        item clicked in a store, and the store's big TAKE button.
+      - [ ] **K4, recipes and keys:** [RECIPE] as a box in the screen (`deckBox` made shared); a recipe a line in
+        data/kiln.js (only the NPU now; any letters allowed); every key usable, a real G types the DIVINE G, ENTER named
+        FIRE / TAKE.
+      - [ ] **K5, checks and docs:** a phone check; the editor's HELLO WORLD jump; tests/wall, hello, hello_jumps;
+        KILN.md as built, LAYOUT.md, the mockup marked done.
     - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the
       needed G, the bottom-right key named for what it does on each screen (BUILD, BACK, NEXT) or given arrows. The KILN
       and cult nodes bigger and special looking, more art than letters.
