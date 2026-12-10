@@ -84,6 +84,28 @@
       s('kilnFire', 'FIRE IT: the furnace', [2.5], 2700), s('kilnMade', 'the NPU made', [], 2100),
       s('kilnCharge', 'a charge (firing again with the NPU bound)', [], 2000),
     ] },
+    { group: 'Voices (new: not played in the game yet)', sounds: [
+      s('talkB0y', 'b0y talking'), s('talkPops', 'POPS talking (the new one; `talk` is the old)'), s('talkDialup', 'DIALUP talking'),
+      s('talkHiram', 'HIRAM talking'),
+    ] },
+    { group: 'The cult fight, stages 0 and 1 (new: not in its table yet)', sounds: [
+      s('cultG0dKey', 'G0D.exe types a key (all stages)'), s('cultSeal', 'stage 0: a password solved (candles out)', [], 1700),
+      s('cultOpen', 'stage 0: the lock opens', [], 2400), s('cultFill', 'stage 1: the cult fills a piece of G0D', [], 600),
+      s('cultTrap', 'stage 1: you trap a tag (fast in a row: they climb)'), s('cultTrap', '...again (play quickly to hear the climb)'),
+      s('cultTrap', '...and again'), s('cultSwarm', 'stage 1: a swarm gathers', [0.9], 1000),
+      s('cultBind', 'stage 1: the binding starts (resets the hymn)', [], 1700), s('cultBindWord', 'stage 1: binding word 1', [], 1100),
+      s('cultBindWord', 'stage 1: binding word 2', [], 1100), s('cultBindWord', 'stage 1: binding word 3', [], 1100),
+      s('cultBindWord', 'stage 1: binding word 4', [], 1100), s('cultWon', 'stages 1 and 2: won (the hymn resolves)', [], 2400),
+      s('cultSlip', 'stage 1: a binding word slips', [], 700), s('cultLost', 'stages 1 and 2: lost', [], 1800),
+    ] },
+    { group: 'The cult fight, stage 2 (new: not in its table yet)', sounds: [
+      s('cultBrick', 'yours: a defend word into the wall'), s('cultFire', 'yours: an attack word swirls into its ring', [0.5], 600),
+      s('cultZip', 'yours: the ring zips at him'), s('cultHit', 'HIRAM hit'), s('cultCancel', 'one of his attacks cancelled'),
+      s('cultForm', 'his: a letter of his word forms (a chant)'), s('cultEye', 'his: the third eye opens', [], 1500),
+      s('cultDrop', 'his: the eye\'s letter drops', [], 600), s('cultCell', 'his: a wall cell blown out'),
+      s('cultRound', 'his: a round blown out', [], 900), s('cultKnock', 'his: a key knocked loose'),
+      s('cultNudge', 'a loose key nudged'), s('cultKeyBack', 'a loose key put back'), s('cultPreach', 'his sermon: a letter drops'),
+    ] },
     { group: 'Odds and ends', sounds: [
       s('whiff', 'SHOE: the throw'), s('thunk', 'SHOE: the hit'), s('buzz', 'BEES: a swarm', [1.5], 1700),
       s('crunch', 'ICE EATER\'s bite'), s('shatter', 'something shattering'),

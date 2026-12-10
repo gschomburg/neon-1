@@ -64,8 +64,11 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
 
 ## Effects and audio pass (Greg, 2026-12-09: all of it, in this order)
 The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
-- [~] **Sounds:** DIVINE's and THE KILN's are made, on the SOUND tab: wire them in once Greg OKs them (DIVINE's pop:
-  `popFx` has no level for it, so it pops like scrap). Still to make: the cult fight's own, a voice for each speaker.
+- [~] **Sounds:** made, on the SOUND tab: DIVINE's, THE KILN's, the cult fight's own and a voice for each speaker.
+  Wire them in once Greg OKs them: DIVINE's pop (`popFx` has no level for it, so it pops like scrap); the fight's
+  through its table (data/sounds.js); the voices need the callouts to know who's talking. The fight's events with no
+  sound (the stairs, the WAVE, a word coming on, the channel sliding, time running low, the keyboard past half, intros
+  and outros) need events first (docs/FX_AUDIO.md "Sound" 1).
 - [ ] **Music:** the cult fight's own tracks (stage 0 a calm one; stages 1 and 2 one staged track; CATHEDRAL.EXE
   stands in for all three now), THE KILN (a short ambient track), TH3 W4LL's map song (stage 0's track, low), LIMBO's
   own (WHISPER NET stands in).

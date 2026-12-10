@@ -84,16 +84,30 @@ would be better as sounds of its own, in a cult group in engine/sound.js:
   hymn.
 - **The corps on the stairs** (`step`, now `tick`): each step a little higher along the route.
 - **Trapping tags in a row:** each one pitched a step higher, so a streak climbs.
-- **HIRAM's voice** (`preach`, now `blip`): a chant, vowel sounds, like G0D's voice but sung. His attack (`fire`) is
-  one chanted syllable.
+- **HIRAM's voice** (`preach`, now `blip`): a chant, vowel sounds, like G0D's voice but sung. A letter of his attack
+  word forming (`form`) is one chanted syllable. (`fire` is yours: your attack word swirling into its ring.)
+- **Stage 2's attacks and defends** (Greg asked, 2026-12-09): yours: a defend word setting into the wall like a stone
+  block, your attack word's ring whirring up, its zip a whistle speeding up, HIRAM hit (a crack, a body blow, his
+  chant breaking off), a cancel a bright clash. His: the eye opening wetter and nastier than G0D'S EYE, its letter
+  falling, a wall cell cracking into rubble, a round collapsing with a rumble, a key popping off and clattering, a
+  loose key's rattle and its click back.
 - **Events with no sound yet:** the cursor landing (the WAVE), a word coming on, the channel sliding, a word's time
   running low (a tick under the last seconds), the keyboard past half (a low hum under the red pulse), and the stage
   intros and outros.
+
+Made (2026-12-09), not in the fight's table yet: the `cult...` sounds in engine/sound.js (one for every event above
+that has one; `cultTrap` climbs on its own when trapped tags come close together, `cultBindWord` climbs the hymn and
+`cultBind` starts it over, `cultWon` resolves it), plus `cultLost`. On the SOUND tab. To swap one in: its line in
+data/sounds.js (the SOUND tab does it). The events with no sound yet (the stairs, the cursor's WAVE, a word coming on,
+the channel sliding, time running low, the keyboard past half, intros and outros) need events in the fight first.
 
 ### 2. A voice for each speaker
 
 The callouts all use `Sound.talk` (POPS's blip). Give each speaker a voice: b0y, POPS, DIALUP, HIRAM. G0D has its own
 already (`g0dVoice`). It fits the callouts in the cult fight, DIALUP's training and the quests.
+
+Made (2026-12-09), not played yet: `talkB0y` (young, quick), `talkPops` (older, warmer), `talkDialup` (a modem
+chirping), `talkHiram` (a low chanted vowel). Wiring needs the callouts to know who's talking (engine/callouts.js).
 
 ### 3. DIVINE and HELLO WORLD
 
