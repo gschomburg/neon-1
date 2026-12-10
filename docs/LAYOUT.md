@@ -134,8 +134,8 @@ draws a few pixel layers on top.
 | **FEAT band** | a feat earned mid-layer, in the message line | 36 | feats.js |
 | **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker, CREW JACKS, THE NPU and BOXes, THE BOARD's COLORS, the PIER's LANDED card | the screen's width (COLORS: 35; LANDED: 34) | `deckBox` (deck_screen.js), `drawColorPick` (menus.js), `buildFishCard` (fishing.js) |
 | **THE KILN's recipe box** | picking a recipe | 32 | `kilnRecipeBox` (kiln_view.js), an overlay |
-| **The cult fight's box** | between stages, a password solved | 26+ | `cfBox` (cultfight_view.js): popupBox's frame in the fight's own grid and palette, double lines |
-| **SNEAKERNET's box** | a station, ACTIONS, CAPTCHA, a sign or note, YOUR KIT, the help, your questions | its own | `boxDraw` (sneakernet.js), in pixels, apart from the game on purpose; DIALUP's lines (`kind: 'line'`) are callouts |
+| **The cult fight's box** | between stages, a password solved | 26+ | `cfBox` (cultfight_view.js): popupBox's frame in the fight's own grid and palette, its first line the title |
+| **SNEAKERNET's box** | a station, ACTIONS, CAPTCHA, a sign or note, YOUR KIT, the help, your questions | its own | `boxDraw` (sneakernet.js), in pixels, apart from the game on purpose; its frame popupBox's, lent by the host (`GAME.box`, as THE LOADOUT's picker); DIALUP's lines (`kind: 'line'`) are callouts |
 
 - The queues wait for a calm moment (`featCalm`: no ad, card, wipe, transition, death...) and show one at a time.
 - Boxes are centered on the whole screen.
@@ -150,6 +150,20 @@ draws a few pixel layers on top.
 - **A box in a screen** (the deck's windows, COLORS, THE KILN's recipes): a `+---+` frame, its title in the top
   border, `[X]` at the top right (`[X]+`), and a DONE (or the part's action) at the bottom; Esc closes it first,
   before the screen.
+- **Decided (Greg, 2026-12-10): every box follows the same rules**, the game's, SNEAKERNET's and the cult fight's:
+  - It closes by `[X]` at the top right, plus DONE or its action at the bottom where it has one. No `[ CLOSE ]` row.
+    A box that needs an answer has no `[X]` (your questions in SNEAKERNET, the cult fight's box, the LANDED card).
+  - What's behind it dims (`popupDim`, `POPUP_DIM` 0.6). Where the screen behind stays live, only the part it covers
+    dims (the LANDED card: the stream dims, the tray doesn't). COLORS takes your card's place: nothing to dim.
+  - A tap off it closes it, unless it needs an answer (a CALL with buttons, your questions, CAPTCHA: `must`). A box
+    only to read (SNEAKERNET's help, a sign or a note) goes on a tap anywhere, as a card does.
+  - Two taps on a row within `POPUP_DOUBLE_MS` (450) pick it and close it.
+  - SNEAKERNET's boxes and the cult fight's look the game's way: the title on the top border, a `+---+` frame (the
+    cult fight: in its own palette; its button the game's big button, `+==+`). SNEAKERNET gets `popupBox` through
+    its host (`GAME.box`).
+  - Dropped: the cult fight's double-line frame, SNEAKERNET's title inside its box, because every box matches.
+  - Not changed (cards, not boxes): the FEAT box's `[ CLOSE ]` / `[ NEXT ]`, the hacker and G0D.exe cards' `[ tap ]`,
+    a sector event card's button. A tap anywhere on them already does the job.
 
 ## 6. UI parts
 

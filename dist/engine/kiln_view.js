@@ -9,7 +9,7 @@
 // LASER, SOFT GLOW, MELT, SPARKS, LINE).
 // Loads after engine/kiln.js, engine/wall.js, engine/keyboard.js and engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/kiln_view.js', 'v16.87']);
+NEON_FILES.push(['engine/kiln_view.js', 'v16.88']);
 
 // ---------- the layout ----------
 // rows: msg (the message line), y0 / y1 (the machine), foot (the recipe row), kb (the keyboard's first row); cx: the
@@ -378,6 +378,7 @@ function kilnPickRec(name) {
 function kilnRecipeBox(ctx) {
   const k = st.kiln, names = Object.keys(KILN_RECIPES), B = kilnBoxRect(kilnRows()), w = B.w, x0 = B.x, y0 = B.y, h = B.h;
   if (!names.includes(k.sel)) k.sel = names.find(n => KILN_RECIPES[n] === k.rec) || names[0];
+  popupDim(ctx, { x: 0, y: 0, w: L.wc, h: L.hc }, B);   // (the screen behind it dims; its keyboard and glow too: kilnPaint, kilnGlowPaint)
   popupBox(popupPen(ctx, 'ui'), x0, y0, w, h, { kind: 'box', col: C.mid, title: ' RECIPE ', titleCol: C.bright, close: kilnBoxClose, closeId: 'kilrecx', closeCol: C.accent });
   ctx.addHit(x0, y0, w, h, { kind: 'kilnbox' });   // (a tap on the box but not a recipe: nothing)
   names.forEach((name, i) => {
@@ -406,7 +407,8 @@ function kilnBoxKey(kk) {
 function kilnGlowPaint(now) {
   const k = st.kiln;
   if (!st.kilnDrew || !k || !k.glow) return;
-  for (const gl of k.glow) FX.softGlow(g, gl.cells, gl.ink, gl.a, now, (x, y) => [pxX(x), pxY(y)], L.cw);
+  const a = kilnBoxUp() ? 1 - POPUP_DIM : 1;   // (the recipe box is up: dimmed, as the cells under it)
+  for (const gl of k.glow) FX.softGlow(g, gl.cells, gl.ink, gl.a * a, now, (x, y) => [pxX(x), pxY(y)], L.cw);
 }
 function kilnPaint(now) {
   const k = st.kiln;
@@ -420,6 +422,7 @@ function kilnPaint(now) {
     enter: { label: k.done ? 'TAKE' : 'FIRE', look: ready ? { bg: C.accent, fg: C.bg } : { bg: C.dim, fg: C.mid }, onTap: () => kilnEnter() },
     hint: (ch, special) => special && wanted.includes(ch) && kilnHave(ch) > 0,   // (every letter you can see: its key ringed)
   });
+  if (kilnBoxUp() && !menuCover()) { g.save(); g.globalAlpha = POPUP_DIM; g.fillStyle = C.bg; g.fillRect(-W, R.G.top, 3 * W, 3 * H); g.restore(); }   // (the recipe box is up: the keyboard dims with the rest, popupDim)
   // the letters in flight, off their keys to their spots (pixels: a letter a fraction of a cell at a time)
   for (const f of k.flies) {
     const p = Math.min(1, (now - f.t0) / KILN.fly), e = p * p * (3 - 2 * p), to = kwChipAt(W, f.s, f.n);

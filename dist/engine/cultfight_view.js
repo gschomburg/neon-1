@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.87']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.88']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;
@@ -385,16 +385,18 @@ function cfPopped(S, i, cx, cy, draw) {
 // A box over the fight (a password solved, stage 0 done): a NEON box in the frame. btn: its one button (ENTER too).
 // Hits go in absolute pixels.
 function cfBox(O, lines, btn, live) {
-  const w = Math.max(26, ...lines.map(l => l.length + 4), btn ? btn.length + 8 : 0), h = lines.length + (btn ? 6 : 2);
+  const head = lines[0]; lines = lines.slice(1);   // (its first line: the title, on the top border)
+  const w = Math.max(26, head.length + 6, ...lines.map(l => l.length + 4), btn ? btn.length + 8 : 0), h = lines.length + (btn ? 6 : 2);
   const x0 = Math.floor((CF_W - w) / 2), y0 = Math.max(8, Math.floor((CF_ROWS - 8 - h) / 2));
   // its frame: popupBox's (engine/render.js), drawn into the fight's own grid in its own palette (k: the palette's key)
   const pen = { put: (x, y, s, k) => cfTxt(O, x, y, s, k, true), clear: () => {}, btn: () => {},
     fill: (x, y, ww, hh) => { for (let r = 0; r < hh; r++) cfTxt(O, x, y + r, ' '.repeat(ww), 'm', true); } };
-  popupBox(pen, x0, y0, w, h, { col: 'm', edges: { h: '═', v: '║', tl: '╔', tr: '╗', bl: '╚', br: '╝' } });
-  lines.forEach((l, i) => cfTxt(O, x0 + Math.floor((w - l.length) / 2), y0 + 1 + i, l, i === 0 ? 'b' : i === 1 ? 'p' : 't'));
+  popupBox(pen, x0, y0, w, h, { col: 'm', title: ' ' + head + ' ', titleCol: 'b' });   // (no [X]: you go on)
+  lines.forEach((l, i) => cfTxt(O, x0 + Math.floor((w - l.length) / 2), y0 + 1 + i, l, i === 0 ? 'p' : 't'));
   if (!btn) return;
+  // its button: the game's big button's frame (engine/textboard.js drawBox: +==+)
   const bw = btn.length + 4, bx = x0 + Math.floor((w - bw) / 2), by = y0 + lines.length + 2;
-  cfTxt(O, bx, by, '┌' + '─'.repeat(bw - 2) + '┐', 'a'); cfTxt(O, bx, by + 1, '│ ' + btn + ' │', 'a'); cfTxt(O, bx, by + 2, '└' + '─'.repeat(bw - 2) + '┘', 'a');
+  cfTxt(O, bx, by, '+' + '='.repeat(bw - 2) + '+', 'a', true); cfTxt(O, bx, by + 1, '| ' + btn + ' |', 'a', true); cfTxt(O, bx, by + 2, '+' + '='.repeat(bw - 2) + '+', 'a', true);
   if (live) hits.push({ x: L.ox + bx * L.cw, y: L.oy + by * L.chh, w: bw * L.cw, h: 3 * L.chh, kind: 'btn', id: 'cfgo', onTap: () => st.cf && st.cf.box && st.cf.box.go() });
 }
 
@@ -410,7 +412,6 @@ function cfPaint(now) {
   cfExtra = [];
   if (S.stage === 2) cfDraw2(S, G, O); else if (S.stage === 1) cfDraw1(S, G, O); else cfDraw0(S, G, O);
   const box = c.box ? { lines: c.box.lines, btn: c.box.btn } : S.box ? { lines: S.box.lines } : null;
-  if (box) { cfBox(O, box.lines, box.btn, live); cfDrawGrid(O); }
   g.restore();
   cfLastGrid = [G, O];
   // the keyboard: the game's (engine/keyboard.js), 3 rows, no counts, its keys flashing as you and G0D.exe type. Stage
@@ -428,6 +429,13 @@ function cfPaint(now) {
   }
   kbDraw(o);
   if (S.stage === 2) { g.save(); g.translate(L.ox, L.oy); cfDraw2Over(S); g.restore(); }
+  // the box (between stages, a password solved): over it all, what's behind it dimmed (the game's box rules, Greg
+  // 2026-12-10: engine/render.js POPUP_DIM)
+  if (box) {
+    const B = cfGrid();
+    g.save(); g.globalAlpha = POPUP_DIM; g.fillStyle = P.bg; g.fillRect(-W, -H, 3 * W, 3 * H); g.restore();
+    g.save(); g.translate(L.ox, L.oy); cfBox(B, box.lines, box.btn, live); cfDrawGrid(B); g.restore();
+  }
   cfDrawStory(now);
 }
 // the screen's characters as the game's cells (pixels), for the fall-out when you lose (engine/effects.js fallOut):

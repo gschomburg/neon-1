@@ -5,7 +5,7 @@
 // (hold to pull, let go to slack) until the catch bar fills. What bites is a mystery until it's in: PHISH (stolen data:
 // passwords, logins, blackmail; v13.71), gear, or a SHOE. A cast costs credits every time the hook goes in (ECON.fish).
 'use strict';
-NEON_FILES.push(['engine/fishing.js', 'v16.87']);
+NEON_FILES.push(['engine/fishing.js', 'v16.88']);
 
 const FISH_LANES = 7;
 const FISH_KEYS = Object.keys(ITEMS).filter(k => ITEMS[k].fish && !ITEMS[k].bag);   // the catches (not the PHISH you keep)
@@ -48,7 +48,7 @@ function openPier(node) {
     track: pickR(FISH_TRACKS.filter(k => SONGS[k]), Math.random) || null,
   };
   showBoard('fish');
-  st.keyHandler = k => { if (k === 'r') { fishReelIn(); return true; } if ((k === 'enter' || k === ' ') && fishKeyKeep()) return true; return false; };   // (Esc: the NEON menu, as everywhere in a run)
+  st.keyHandler = k => { if (k === 'r') { fishReelIn(); return true; } if (fishCardKey(k)) return true; return false; };   // (Esc: the NEON menu, as everywhere in a run)
   setMsg(`> the pier. hold on the stream to cast (${fishCost()}cr).`, C.accent);
   markSeen('pier');
 }
@@ -250,11 +250,17 @@ function fishFanfare(out, y) {
   for (let k = 0; k < (lvl >= 3 ? 22 : 10); k++) cells.push({ ch: noiseCh(), x: pxX(rand(L.wc * 0.25, L.wc * 0.75)), y: py, col });
   explode(cells, x, py + L.chh / 2, { power: 0.4, grav: 0.4, life: [0.3, 0.7] });
 }
-// Enter on the LANDED card: KEEP, once its buttons are awake and there's room (as its button)
-function fishKeyKeep() {
+// The LANDED card's keys: left / right pick KEEP or THROW BACK (c.kb: the one picked; shown once you've pressed an
+// arrow), Enter presses it (KEEP till you pick), once its buttons are awake; KEEP with no room: refused, as its button.
+// Esc isn't the card's: it opens the menu, as everywhere in a run (no catch thrown back by a stray Esc).
+function fishCardKey(k) {
   const f = st.fish, c = f && f.card;
-  if (!c || performance.now() - c.t0 < FISH_CARD_WAIT) return !!c;
-  if (itemRoom(fishKeepKey(c.out), c.out.tier)) fishKeep(); else Sound.deny();
+  if (!c) return false;
+  if (k === 'arrowleft' || k === 'arrowright') { const b = k === 'arrowleft' ? 0 : 1; if (c.kb !== b) { c.kb = b; Sound.tick(); } return true; }
+  if (k !== 'enter' && k !== ' ') return false;
+  if (performance.now() - c.t0 < FISH_CARD_WAIT) return true;
+  if (c.kb === 1) fishThrowBack();
+  else if (itemRoom(fishKeepKey(c.out), c.out.tier)) fishKeep(); else Sound.deny();
   return true;
 }
 function fishKeep() {
@@ -402,11 +408,12 @@ function buildFish(ctx) {
 }
 // the LANDED card: what it is, its size, what you got, what it's worth. A popup in the screen, over the stream (its
 // frame: popupBox, engine/render.js). Not an overlay on purpose: with your slots full you drag gear to the trash on
-// the tray while it's up. Enter: KEEP (fishKeyKeep).
+// the tray while it's up, so the stream behind it dims and the tray doesn't. Keys: fishCardKey.
 function buildFishCard(ctx, g) {
   const { now, put, bg, addHit } = ctx, f = st.fish, W = L.wc;
   {
     const out = f.card.out, it = ITEMS[out.key], w = Math.min(W - 2, 34), x0 = Math.floor((W - w) / 2), y0 = g.top, h = 12;
+    popupDim(ctx, { x: 0, y: BOARD_Y, w: W, h: g.bottom + 3 - BOARD_Y }, { x: x0, y: y0, w, h });   // (engine/render.js)
     popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'landed', col: C.money, bold: true, title: ' LANDED ' });   // (the stream doesn't show through; engine/render.js)
     addHit(x0, y0, w, h, { kind: 'fishcard' });
     const mid = (y, t, col, bold) => put(x0 + Math.floor((w - t.length) / 2), y, t, col, 'hud', bold);
@@ -423,10 +430,11 @@ function buildFishCard(ctx, g) {
     if (!room) put(kx, y0 + 9, 'slots full: drag gear to the trash', C.dangerDim, 'hud');
     // the buttons wake up a beat after the card lands (Greg, 2026-11-21: the taps that caught the fish kept throwing it back)
     const live = now - f.card.t0 >= FISH_CARD_WAIT;
-    bg(kx, y0 + 10, 8, room && live ? C.accent : C.dim, 1); put(kx, y0 + 10, '[ KEEP ]', C.bg, 'hud', true);
+    const kb = f.card.kb, faint = b => kb != null && kb !== b ? 0.5 : 1;   // (an arrow picked one: the other goes faint)
+    bg(kx, y0 + 10, 8, room && live ? C.accent : C.dim, faint(0)); put(kx, y0 + 10, '[ KEEP ]', C.bg, 'hud', true);
     if (room && live) addHit(kx, y0 + 10, 8, 1, { kind: 'btn', id: 'fkeep', onTap: fishKeep });
     const tb = fishShreds(out) ? '[   SHRED    ]' : '[ THROW BACK ]';   // (THE POCKET SHREDDER: the same size, the same spot)
-    bg(tx, y0 + 10, 14, live ? C.danger : C.dim, 1); put(tx, y0 + 10, tb, C.bg, 'hud', true);
+    bg(tx, y0 + 10, 14, live ? C.danger : C.dim, faint(1)); put(tx, y0 + 10, tb, C.bg, 'hud', true);
     if (live) addHit(tx, y0 + 10, 14, 1, { kind: 'btn', id: 'fback', onTap: fishThrowBack });
   }
 }

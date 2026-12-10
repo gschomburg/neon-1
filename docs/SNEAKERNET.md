@@ -275,8 +275,9 @@ in any order, have names of their own; the first that matches wins, two augments
 - **THE LOADOUT** (`sneakernet/loadout.js`), the start of every run: a tab per kit and CUSTOM (`[<] [>]` steps its
   rows), the card for the row you touched, `O F F I C E V E R S E` to dive in. `[< BACK]` leaves without going in.
   **CUSTOM's picker** (Greg, 2026-12-06; like YOU's color picker): a tap on a row opens a list of what goes there,
-  over the rows. A tap picks it, and the card under shows it with the list still up. A second tap on it, `[ CLOSE ]`
-  or a tap off the box closes it. The keys step it; Enter or Esc close it.
+  over the rows. A tap picks it, and the card under shows it with the list still up. A second tap on it, `[X]`
+  or a tap off the box closes it, and the screen behind it dims (the game's box rules, docs/LAYOUT.md). The keys step
+  it; Enter or Esc close it.
   The training shows two LITE kits (GHOST LITE, BRUTE LITE) and makes you take GHOST LITE.
 - **Decided (Greg, 2026-11-27): the tree keeps its own palette** (`SNK.TREE_PAL`), whatever the player's: HIDDEN
   accent, ECHO money, HACK rep, TOUGH danger, QUICK green. The colors mean something.

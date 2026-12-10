@@ -2,7 +2,7 @@
 // docs/mockups/kiln_wheel_v1.html, where they were tuned). Its rules are engine/kiln.js, its screen engine/kiln_view.js;
 // the node, the save's fill and the craft are engine/wall.js. A number to tune: change it here.
 'use strict';
-NEON_FILES.push(['data/kiln.js', 'v16.87']);
+NEON_FILES.push(['data/kiln.js', 'v16.88']);
 
 const KILN = {
   // THE WHEEL's shape (Greg, 2026-12-10: BELTS; the mockup also had CRUMPLE and RIBBON: engine/kiln.js kwMesh)

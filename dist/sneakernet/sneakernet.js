@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.87']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.88']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -511,7 +511,7 @@ function readSign(f, x, y) {
 }
 function tryCaptcha(f, k) {
   const c = f.captcha.get(k), [x, y] = k.split(',').map(Number);
-  S.popup = { title: 'CAPTCHA', line: 'which glyph opens it? (someone wrote it down: a STICKY NOTE somewhere.) wrong: +1 ALERT.', plain: true, opts: c.opts.map(g => [g, '', () => {
+  S.popup = { title: 'CAPTCHA', must: true, line: 'which glyph opens it? (someone wrote it down: a STICKY NOTE somewhere.) wrong: +1 ALERT.', plain: true, opts: c.opts.map(g => [g, '', () => {
     if (g === c.glyph) { c.locked = false; (f.open = f.open || new Set()).add(k); say('CAPTCHA: ' + g + '. the door opens.', C.accent); }
     else { c.opts = shuffled(c.opts, Math.random); heatUp(f, 'wrong glyph. the CAPTCHA beeps.'); }
     tick(); look(); draw(); }]) };
@@ -1956,6 +1956,7 @@ function throwNoise(dx, dy) {
 // start of a run in the game (newRun). The demo's forms (the kit form, the tree form) stay for the DEV panel and Node.
 let SCREEN = null, SCR = null, SG = null;
 const screenEnv = () => ({
+  box: GAME.box || null,   // (the game's box frame, engine/render.js popupBox: THE LOADOUT's picker)
   put: (x, y, s, col, bold) => put(x, y, s, col, bold),
   fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
   TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS, breathe: GAME.FX.breathe,   // (the game's BREATHE: THE LOADOUT's title)
@@ -2429,7 +2430,7 @@ const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this or
 // trainings and b0y's hint), in his colors with his face, the arrow on the beat's first thing; a tap or a key: on (NEXT /
 // OK). His task (taskOn): the small callout, his face and "> do this" on the message line, blocking nothing.
 // Any other popup (a station's, ACTIONS, YOUR KIT, the training's kit pick) and the [?] help: a framed box over the
-// board: its title, its line, its rows numbered (1-9: pick; a tap; up / down and Enter), [ CLOSE ] (Esc); too many rows:
+// board: its title, its line, its rows numbered (1-9: pick; a tap; up / down and Enter), [X] (Esc, a tap off it); too many rows:
 // it scrolls (the wheel, the more rows).
 const DIALUP_CALLOUT = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a', shadow: 'rgba(0,0,0,0.55)' }, face: 'dialup', name: 'DIALUP' };   // (his style: the game's data/hackers.js dialup)
 const CO = { pop: null, leaving: null, nudge: 0, src: null };   // (the callouts' holder: host.callout draws from it)
@@ -2497,17 +2498,19 @@ function boxDraw(now) {
   if (POP.key !== key) { POP.key = key; POP.focus = p.mine ? p.sel : -1; POP.top = 0; }
   // (YOUR KIT: the picked one's text, always 6 rows so the box holds still)
   const W = BOX.w - 4, X = BOX.x + 2, rows = boxRows(p), head = p.mine ? [...wrap(String(p.opts[p.sel][1] || ''), W).slice(0, 6), '', '', '', '', '', ''].slice(0, 6) : wrap(String(p.line || ''), W).slice(0, 5);
-  // the box's height: the head, the rows (as many as fit: then it scrolls), [ CLOSE ]
-  const fixed = 2 + 1 + (head.length ? head.length + 1 : 0) + 2, room = BOX.y1 - BOX.y0 + 1 - fixed, scroll = rows.length > room;
-  const shown = scroll ? room - 2 : rows.length; POP.rows = rows.length; POP.max = Math.max(0, rows.length - shown); POP.top = Math.max(0, Math.min(POP.top, POP.max));
+  // the box's height: the frame, a gap, the head, the rows (as many as fit: then it scrolls), a gap. Its title is on
+  // its top border and [X] at its top right (the game's boxes: engine/render.js popupBox, lent as GAME.box; Greg,
+  // 2026-12-10: SNEAKERNET's boxes look the game's way). Your question has no [X]: you pick one.
+  // (scrolling: its "more" row under the title is the gap)
+  const fixed0 = 2 + (head.length ? head.length + 1 : 0) + 1, avail = BOX.y1 - BOX.y0 + 1 - fixed0, scroll = rows.length > avail - 1;
+  const fixed = fixed0 + (scroll ? 0 : 1), shown = scroll ? avail - 2 : rows.length; POP.rows = rows.length; POP.max = Math.max(0, rows.length - shown); POP.top = Math.max(0, Math.min(POP.top, POP.max));
   const h = fixed + shown + (scroll ? 2 : 0), y0 = BOX.y0 + Math.max(0, Math.floor((BOX.y1 - BOX.y0 + 1 - h) / 2)), x0 = BOX.x, w = BOX.w;
   // the board behind it dims; the box: the palette's ground, a frame in its mid color (as the game's plain popups)
   g.fillStyle = rgba(C.bg, 0.6); g.fillRect(L.ox, L.oy + BOX.y0 * L.ch, SW * L.cw, (BOX.y1 - BOX.y0 + 1) * L.ch);
-  g.fillStyle = C.bg; g.fillRect(L.ox + x0 * L.cw, L.oy + y0 * L.ch, w * L.cw, h * L.ch);
-  put(x0, y0, '+' + '-'.repeat(w - 2) + '+', C.mid); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.mid);
-  for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', C.mid); put(x0 + w - 1, y, '|', C.mid); }
-  let y = y0 + 1;
-  put(X, y++, p.title, p.titleFg || C.bright, true, p.titleBg || null);   // (your question: your handle on your card's colors)
+  const closeIt = () => p.help ? toggleHelp() : popClose();
+  snkBox(x0, y0, w, h, { col: C.mid, title: ' ' + p.title + ' ', titleCol: p.titleFg || C.bright, titleBg: p.titleBg || null,   // (your question: your handle on your card's colors)
+    close: p.ask ? null : closeIt, closeId: 'popclose', closeCol: C.accent });
+  let y = y0 + (scroll ? 1 : 2);
   if (head.length) { for (const l of head) put(X, y++, l, C.text); y++; }
   // the hover: the whole option under the mouse, every row of it (Greg, 2026-12-02: only the row you were on lit up)
   const hovI = MOUSE && MOUSE.x > x0 && MOUSE.x < x0 + w - 1 ? (rows.slice(POP.top, POP.top + shown)[MOUSE.y - y - (scroll ? 1 : 0)] || {}).i : null;
@@ -2519,10 +2522,22 @@ function boxDraw(now) {
   if (scroll) { more(POP.top > 0 ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', 'popup', () => { POP.top = Math.max(0, POP.top - 3); draw(); }); y++; }
   for (const r of rows.slice(POP.top, POP.top + shown)) { hit(y, r.i); for (const [x, t, col, bold, bg] of r.parts) put(x, y, t, col, !!bold, bg || null); y++; }
   if (scroll) { more(POP.top < POP.max ? '[ v v v  more  v v v ]' : '', 'popdn', () => { POP.top = Math.min(POP.max, POP.top + 3); draw(); }); y++; }
-  y++;
-  const close = p.help || p.info || p.read || p.mine ? '[ OK ]' : '[ CLOSE ]';   // (read: a sign, a note)
-  if (!p.ask) btn(x0 + w - 2 - close.length, y, close, 'popclose', () => p.help ? toggleHelp() : popClose(), C.accent);   // (your question: no CLOSE, you pick one)
-  hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (p.help) toggleHelp(); else if (p.read || p.mine) popClose(); } });   // (behind it: the help and a sign or a note close; a popup stays: as before)
+  // a tap on the box but not a row: a box only to read (the help, a sign or a note, an info box) goes, as the game's
+  // cards do; one with picks stays. Off it, it closes, unless it needs an answer (your question, CAPTCHA: p.must).
+  // (hits: the first one that holds the tap)
+  hits.push({ x: x0, y: y0, w, h, id: 'popbox', fn: () => { if (p.help || p.read || p.info) closeIt(); } });
+  hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (!p.ask && !p.must) closeIt(); } });
+}
+// A box's frame: the game's (GAME.box: engine/render.js popupBox), drawn here in pixels, in SNEAKERNET's colors. Its
+// fill is the palette's ground. Without a host (the Node build): a plain frame, no title on it.
+function snkBox(x0, y0, w, h, o) {
+  const pen = { put: (x, y, s, col, bold, bg) => put(x, y, s, col, !!bold, bg || null), clear: () => {},
+    fill: (x, y, ww, hh) => { g.fillStyle = C.bg; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, ww * L.cw, hh * L.ch); },
+    btn: (x, y, label, col, id, fn) => btn(x, y, label, id, fn, col) };
+  if (GAME.box) return GAME.box(pen, x0, y0, w, h, o);
+  pen.fill(x0, y0, w, h);
+  put(x0, y0, '+' + '-'.repeat(w - 2) + '+', o.col); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', o.col);
+  for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', o.col); put(x0 + w - 1, y, '|', o.col); }
 }
 // up / down: the focus through its rows; Enter: that one
 function boxKey(k) {

@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.87']);
+NEON_FILES.push(['engine/menus.js', 'v16.88']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -318,7 +318,10 @@ function featColorRow(ctx, y, name) {
 function drawColorPick(ctx, y0, prof, done, go) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
-  // the box (like the deck's popups): a frame, the title on its top, [X] at the right (engine/render.js popupBox)
+  // the box (like the deck's popups): a frame, the title on its top, [X] at the right (engine/render.js popupBox). It
+  // takes your card's place, so nothing's behind it to dim; a tap off it (beside it, under it) closes it. (The hit goes
+  // first: the swatches and buttons, added after, win.)
+  addHit(0, y0, L.wc, L.hc - y0, { kind: 'btn', id: 'cpoff', onTap: done, noFocus: true });
   popupBox(popupPen(ctx, 'board'), bx, y0, bw, h, { kind: false, col: C.mid, title: ' COLORS ', titleCol: C.bright, close: done, closeId: 'cpx' });
   const n = PLAYER_STYLES.length;
   for (let i = 0; i < n; i++) {
@@ -334,7 +337,7 @@ function drawColorPick(ctx, y0, prof, done, go) {
     addHit(x, y, CP_W, 1, { kind: 'btn', id: 'cpk' + i, onTap: () => {
       if (!open) { CP_PEEK.i = i; Sound.deny(); return; }   // (locked: under the grid, its name and the ways to it)
       CP_PEEK.i = -1;
-      const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < 450;   // a double tap: take it and close (Greg, 2026-11-30)
+      const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < POPUP_DOUBLE_MS;   // a double tap: take it and close (Greg, 2026-11-30)
       CP_TAP.i = dbl ? -1 : i; CP_TAP.t = t;
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
       if (dbl) done();

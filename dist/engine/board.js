@@ -1,7 +1,7 @@
 // NeoN+1 engine/board.js: the layer's board (buildBoard) and COIN FLIP's coin box and multiplier pop.
 // Moved out of engine/scene.js (2026-11-05). buildScene (engine/scene.js) calls buildBoard each frame.
 'use strict';
-NEON_FILES.push(['engine/board.js', 'v16.87']);
+NEON_FILES.push(['engine/board.js', 'v16.88']);
 
 // ICE EATER's chomp on a node you eat (7x5, a tile): the jaws close, then NOM, then it's crumbs
 const EAT_CHOMP_MS = 80;

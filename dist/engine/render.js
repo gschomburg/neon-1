@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.87']);
+NEON_FILES.push(['engine/render.js', 'v16.88']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -37,7 +37,7 @@ function popupBg(bg, kind, x0, y0, w, h, border = true) {
 // and palette) bring their own: { put(x, y, s, col, bold), clear(x, y, w, h), fill(x, y, w, h, kind), btn(x, y, label,
 // col, id, onTap) }.
 // o: col (the frame) and bold (its top and bottom; the sides are never bold); title, titleCol, titleBold (default
-// true); lead (the border between the corner and the title, default '-'); right, rightCol, rightBold; close (a function:
+// true), titleBg (a background under it, where the pen can); lead (the border between the corner and the title, default '-'); right, rightCol, rightBold; close (a function:
 // an [X] that calls it) with closeId and closeCol; kind (popupBg's; false: no fill); edges ({ h, v, tl, tr, bl, br }:
 // the event card's #=#, the cult fight's double lines). Returns the inside, { x, y, w, h }.
 function popupBox(pen, x0, y0, w, h, o = {}) {
@@ -52,7 +52,7 @@ function popupBox(pen, x0, y0, w, h, o = {}) {
   pen.put(x0, y0, E.tl, col, bold);
   if (lead) pen.put(x0 + 1, y0, lead, col, bold);
   const tx = x0 + 1 + lead.length;
-  if (title) pen.put(tx, y0, title, o.titleCol || col, o.titleBold !== false);
+  if (title) pen.put(tx, y0, title, o.titleCol || col, o.titleBold !== false, o.titleBg);   // (titleBg: a pen that can, SNEAKERNET's)
   const rx = x0 + w - 1 - close.length - right.length;
   line(tx + title.length, rx - tx - title.length);
   if (right) pen.put(rx, y0, right, o.rightCol || col, o.rightBold != null ? o.rightBold : bold);
@@ -62,6 +62,25 @@ function popupBox(pen, x0, y0, w, h, o = {}) {
   for (let r = 1; r < h - 1; r++) { pen.put(x0, y0 + r, E.v, col, false); pen.put(x0 + w - 1, y0 + r, E.v, col, false); }
   pen.put(x0, y0 + h - 1, E.bl + E.h.repeat(w - 2) + E.br, col, bold);
   return { x: x0 + 1, y: y0 + 1, w: w - 2, h: h - 2 };
+}
+// The rules every box follows (Greg, 2026-12-10; docs/LAYOUT.md "Popups and messages"): [X] at the top right (and DONE
+// or its action at the bottom, where it has one); what's behind it dims (popupDim); a tap off it closes it, unless it
+// needs an answer; two taps on a row within POPUP_DOUBLE_MS pick it and close (the deck, COLORS; SNEAKERNET's LOADOUT
+// keeps its own copy of the number: sneakernet/loadout.js PK_DOUBLE_MS).
+const POPUP_DOUBLE_MS = 450;
+const POPUP_DIM = 0.6;   // how far what's behind a box goes toward the background (SNEAKERNET's box: the same 0.6)
+// Dim what's behind a box, in the game's cells: the cells already drawn in R ({ x, y, w, h }) but not in box go toward
+// the background, and a veil goes over R's backgrounds. Call it before popupBox, so the box's fill covers the veil.
+function popupDim(ctx, R, box) {
+  const inR = (c, Q) => Q && c.cx >= Q.x - 0.5 && c.cx < Q.x + Q.w - 0.5 && c.cy >= Q.y - 0.5 && c.cy < Q.y + Q.h - 0.5;
+  const dim = col => HEX6.test(col || '') && HEX6.test(C.bg) ? mixHex(C.bg, col, 1 - POPUP_DIM) : col;
+  const cells = ctx.cells || [];
+  for (let i = 0; i < cells.length; i++) {   // (copies: a cell may be kept past this frame)
+    const c = cells[i];
+    if (!inR(c, R) || inR(c, box)) continue;
+    cells[i] = Object.assign({}, c, { col: dim(c.col) }, c.piece && c.piece.bg ? { piece: Object.assign({}, c.piece, { bg: dim(c.piece.bg) }) } : {});
+  }
+  for (let y = R.y; y < R.y + R.h; y++) ctx.bg(R.x, y, R.w, C.bg, POPUP_DIM);
 }
 // popupBox's pen for the game's cells (a scene's or an overlay's ctx). own: the cells' owner ('hud' for the overlays).
 function popupPen(ctx, own = 'hud') {

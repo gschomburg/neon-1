@@ -27,6 +27,8 @@ module.exports = { name: 'popups', body: `
   st.kiln.pick = true; await sleep(100);
   look('THE KILN recipe box', 'kilnbox', '+- RECIPE -');
   check(frame().top.includes('[X]+'), 'THE KILN recipe box: [X] at the top right');
+  { const n = buildScene(performance.now(), true).find(c => c.cx === 0 && c.cy === 0 && c.ch === 'N');   // (what's behind it dims: engine/render.js popupDim)
+    check(n && n.col !== C.accent && n.col === mixHex(C.bg, C.accent, 1 - POPUP_DIM), 'THE KILN recipe box: the screen behind it dims (' + (n && n.col) + ')'); }
   st.kiln.pick = false;
 
   st.hkCard = { id: 'dialup', side: HACKERS.dialup.side, t0: performance.now() - 500 }; await sleep(100);

@@ -5,6 +5,17 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.88** (2026-12-10): **Every box follows the same rules** (Greg's calls; docs/LAYOUT.md "Popups and messages"):
+  `[X]` at the top right, what's behind it dims, a tap off closes it unless it needs an answer, one double-tap time.
+  New in engine/render.js: `popupDim` (`POPUP_DIM` 0.6) and `POPUP_DOUBLE_MS` (450; the deck and COLORS use it,
+  THE LOADOUT keeps a copy). THE KILN's recipe box dims the screen, its keyboard and glow; the LANDED card dims the
+  stream (not the tray), and left / right pick KEEP or THROW BACK, Enter presses it; COLORS closes on a tap beside or
+  under it. SNEAKERNET's boxes take the game's frame through the host (`GAME.box`): the title on the border, `[X]`
+  for `[ CLOSE ]` / `[ OK ]` (none on your questions), a tap off closes it (not your questions or CAPTCHA: `must`),
+  a box only to read goes on any tap; a scrolling box's "more" row is its gap. THE LOADOUT's picker: the game's frame
+  (its title no longer over the dashes), `[X]`, the screen behind it dims, 450ms. The cult fight's box: a `+--+`
+  frame with its first line on the border and a `+==+` button, drawn last, over a dimmed fight and keyboard.
+  Checks: tests/popups.js (THE KILN's dim).
 - **v16.87** (2026-12-10): **One popup system, first pass** (Greg's audit; docs/LAYOUT.md "Popups and messages").
   Every popup's frame comes from one helper, `popupBox` (engine/render.js): it clears under the box, fills it by its
   kind (`popupBg`) and draws the border around the title, the text at its right and `[X]`, never under them. On it:

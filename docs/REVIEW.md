@@ -19,8 +19,13 @@ runs (batch 4).
   before. What changed, worth a look: THE KILN's recipe box (no dashes through RECIPE and `[X]` now; up / down and
   Enter pick in it; the keyboard is off while it's up); COLORS' `[X]` moved one cell right (`[X]+`, the deck's way);
   an ad's `[ AD ]` tag and countdown were drawn twice over the border; the LANDED card takes Enter (KEEP).
-- [ ] **Your four calls** on how boxes behave (BACKLOG, "One popup system"): how one closes, dim behind or not, a
-  tap off it closes it or not, and whether SNEAKERNET's and the cult fight's boxes match the game's look.
+- [ ] **Your four calls, built (v16.88):** `[X]` top right, what's behind dims, a tap off closes (not where you must
+  answer), SNEAKERNET and the cult fight match. Worth a look: SNEAKERNET's boxes (a station, ACTIONS, a sticky note,
+  YOUR KIT: the title now on the border, `[X]` for `[ CLOSE ]` / `[ OK ]`, a tap off closes; CAPTCHA and your questions
+  stay up); THE LOADOUT's CUSTOM picker (`[X]`, the screen behind dims); the cult fight's box between stages (a `+--+`
+  frame with its first line on the border, a `+==+` button, the fight dimmed behind it); THE KILN's box (the screen
+  and keyboard dim); the LANDED card (the stream dims, the tray doesn't; left / right pick a button, Enter presses it);
+  COLORS (a tap beside or under it closes it).
 
 ## New (2026-12-10, THE KILN in the game: THE WHEEL, v16.86)
 - [ ] **Play THE KILN** (TH3 W4LL's middle node; the editor's testing tab, HELLO WORLD: THE KILN). Type or tap G 0 D,
