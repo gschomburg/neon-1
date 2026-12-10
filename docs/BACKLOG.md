@@ -710,6 +710,20 @@ corp (its sub-basement).
 - **Browser back = BACK** on menu pages (the user, 2026-10-29: it only came up once; a can of worms for that pass) (and ask before leaving a run or a room).
 - **Going public:** drop the page's `noindex`; maybe the game's own domain.
 
+## Things to try (experiments, not targets yet)
+- [ ] **Post-processing** (Greg, 2026-12-10: "a thought to experiment with, not an important target yet"). Start with
+  a mockup page: each effect with a toggle, a strength slider and a frame-time readout, checked on a phone.
+  - What it's for: glowing letters that pulse (like the deck's FX, some with a glow); a strip or group of cells
+    that glows in its own shape (a gradient under it can't follow the shape); big washes as lit cells plus bloom, not
+    gradients; then chromatic aberration, blur, warps.
+  - How (Claude's read, 2026-12-10): the game draws on one 2D canvas (engine/screen.js), and the line wipe
+    (engine/effects.js lineWipeOut) already snapshots the frame and redraws it. Cheap in 2D: a glow on single draws
+    (the canvas's blur shadow, as engine/keyboard.js uses), the shaped glow and whole-screen bloom (a small blurred
+    copy added back), blur, strip warps (waves, tear, VHOLD, roll), and color fringes on chosen things (draw them
+    offset in red and blue). Needs WebGL: per-pixel warps (bulge, swirl, ripples, CRT curve) and real whole-screen
+    chromatic aberration. That would be one final stage taking the 2D frame as a picture; nothing else changes.
+  - Watch: phone frame time, Safari's support for canvas blur, and a REDUCED effects switch for all of it.
+
 ## Loose ideas and words (Greg, 2026-11-29: "it's not a great idea, but maybe it'll fit somewhere")
 A word or a rough idea, kept in case it fits something later. Not planned work. A new one-liner goes here too.
 
