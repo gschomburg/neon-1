@@ -94,6 +94,20 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
 - **Greg on round 3's glows (2026-12-10):** the cell-block glow (on THE BLUEPRINT's letters, and the rest of round 3)
   is not the glow he meant. The one he liked is round 2 SKY's soft pulsing glow on each lit letter. "No gradients"
   didn't mean that one. Next round: bring the SKY's glow back on the letters, and drop the cell blocks.
+- **Greg on round 3 (2026-12-10):**
+  - **1 THE RINGS:** dragging the outside ring should move the inner rings too.
+  - **2 THE BOARD:** fine. Less even layouts are worth a try, but it's fine as is.
+  - **3 THE BLUEPRINT:** he'd like to see other layouts of shapes: just a pattern, or zigzags.
+  - **4 THE WHEEL:** other 3D shapes, on the same spin: more polygonal, not even, something with spikes, something
+    wavier.
+  - **5 THE WAFER** and **6 THE INGOT:** fine. **Dropped: 7 THE MOLD**, because the others carry its laser.
+  - New shapes and layouts sit beside the old ones (a button that swaps them), not in place of them.
+- **Round 4 (2026-12-10, docs/mockups/kiln_v4.html, six live takes):** 1 THE RINGS: the three loops are geared (drag
+  or ← → turns all three, each its own way, keeping step). 2 THE BOARD: a LAYOUT row, EVEN (round 3's) or SCATTER
+  (seven banks of 2 to 5 sockets, off-center, bent traces). 3 THE BLUEPRINT: a SHAPE row, OUTLINE (round 3's),
+  ZIGZAG, LATTICE, SPIRAL, each with any recipe. 4 THE WHEEL: a SHAPE row, ROUND (round 3's), FACETED (an uneven,
+  twisting pentagon), SPIKED (seven uneven spikes), WAVY (winding ripples, and it leans). 5 and 6 as they were. The
+  glow is round 2 SKY's again.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

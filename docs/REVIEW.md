@@ -14,12 +14,19 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, THE KILN, mockups round 4)
+- [ ] **`docs/mockups/kiln_v4.html`:** your round 3 notes, done. Drag THE RINGS (the inside loops turn with it). Try
+  the LAYOUT row on THE BOARD (SCATTER) and the SHAPE rows on THE BLUEPRINT (ZIGZAG, LATTICE, SPIRAL) and THE WHEEL
+  (FACETED, SPIKED, WAVY); FILL IT shows a shape lit. Worth a look: whether SPIKED reads as spikes in characters, and
+  whether the glow is round 2 SKY's as you remember it.
+
 ## New (2026-12-10, THE KILN, mockups round 3)
-- [ ] **`docs/mockups/kiln_v3.html`:** seven live takes, each with a WHAT CHANGED note on how it took your round 2
+- [x] **`docs/mockups/kiln_v3.html`:** seven live takes, each with a WHAT CHANGED note on how it took your round 2
   notes. Click a screen, type G 0 D, press ENTER, drag where it says. Try the RECIPE buttons on 3, 4 and 5 (CPU+ and
   DIVINE MOD are made up). Worth a look: whether THE BOARD's clock is the right amount of game, the pen on THE
   BLUEPRINT, the window's pace on THE INGOT (it can keep snapping if you hold it down), and whether the cell glows are
-  too heavy anywhere (THE WHEEL's lit patches, the ending).
+  too heavy anywhere (THE WHEEL's lit patches, the ending). (Looked at 2026-12-10: notes in docs/KILN.md "Greg on
+  round 3".)
 
 ## New (2026-12-10, THE KILN, mockups round 2)
 - [x] **`docs/mockups/kiln_v2.html`:** ten live takes. Click a screen, type G 0 D, press ENTER, and drag where it

@@ -40,7 +40,8 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 - No stroked shapes (circles, outlines) for effects: they aren't ASCII. A burst is ASCII sparks (`* + · ' , ``),
   a flying letter is a chip (its colors, no outline). Keep them for a specific effect that calls for them (Greg,
   2026-12-09).
-- Glows are cells, not smooth radial gradients, and only on key parts (docs/LAYOUT.md "Color", glows).
+- Glows are the small soft pulsing one under a lit letter (round 2 SKY's), not cell blocks, and only on key parts
+  (docs/LAYOUT.md "Color", glows).
 - Effects: the game's library (engine/fx.js, engine/effects.js) leans on the game's globals, so a small trial copies
   the few it needs (with a "copy of" comment) and keeps them minimal. Loading the real ones waits for the lab on the
   real core.

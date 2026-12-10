@@ -297,8 +297,8 @@ unlocked by REP, and some quests unlock REP.
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
-      stays till then. Rounds 1 to 3 are `docs/mockups/kiln_v1.html` to `kiln_v3.html` (2 and 3 live; round 3 is in
-      docs/KILN.md). Next: Greg plays round 3 and picks (REVIEW.md).
+      stays till then. Rounds 1 to 4 are `docs/mockups/kiln_v1.html` to `kiln_v4.html` (2 to 4 live; each round is in
+      docs/KILN.md). Next: Greg plays round 4 and picks (REVIEW.md).
     - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the
       needed G, the bottom-right key named for what it does on each screen (BUILD, BACK, NEXT) or given arrows. The KILN
       and cult nodes bigger and special looking, more art than letters.
