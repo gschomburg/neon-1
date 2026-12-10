@@ -130,7 +130,9 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
     up out of it. A line of molten blocks forms at the bottom, covers the characters as they go down, and the fired
     item slides out from behind it. Done in kiln_v4.html: the melt grows from the middle (3 rows), the pot keeps
     spinning, faster, as it sinks, and the part rises and cools from yellow to red; its name sits under it, over the
-    melt (WH_FIRE has the beats).
+    melt (WH_FIRE has the beats). Then (Greg: fit it to the wheel, 3D-ish, not all the way across): the melt
+    is a pool in the wheel's base, the base's own flattened ellipse, spreading from the middle, with a darker row of
+    side under its front edge and the base's rim round it. The pot sinks into its surface; the part rises out of it.
   - **The FIRE and TAKE screens** need more work, but that can be done in the game, not the mockup.
   - **BELTS:** more dramatic offsets. Done: wider swings in and out, top and bottom edges pushed apart on their own
     (a belt tilts and twists), its middle wanders further up and down, each corner jitters.

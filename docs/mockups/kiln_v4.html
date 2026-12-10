@@ -339,7 +339,7 @@ function drawKb(D, T) {
       const c = T.press === k.id && T.t - T.pressT < 0.14 && !label ? { bg: P.bright, fg: P.bg } : look;
       g.globalAlpha = a; g.fillStyle = c.bg; g.fillRect(x, y, w, kh);
       g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + kh - 3, w, 3);
-      g.fillStyle = c.fg; g.font = font(700, Math.round(label ? kh * 0.27 : kh * 0.46)); g.fillText(label || k.ch, x + w / 2, y + kh / 2 - 1);
+      g.fillStyle = c.fg; g.font = font(700, Math.round(label ? kh * 0.27 : kh * 0.46)); g.fillText(label || k.ch || k.id, x + w / 2, y + kh / 2 - 1);
       if (!label) { g.font = font(700, Math.round(kh * 0.24)); g.textAlign = 'right'; g.fillText(n > 15 ? '+' : n.toString(16).toUpperCase(), x + w - 2, y + kh - 8); }
       g.globalAlpha = 1;
     }
@@ -1215,10 +1215,11 @@ const whN = f => f > 0.8 ? 2 : 1;
 const whChipAt = (T, k, n) => { const c = whPt(T.s.pot, k.phi, k.h, T.s.rot, 1.04); return [Math.round(c[0] - n / 2), Math.round(c[1] - n / 2)]; };
 const WH_GUN = [[1, 11], [34, 11]];   // the lasers either side
 // FIRE's beats, in seconds from ENTER: the melt grows (grow), the pot sinks (sink0, for sinkT, down drop rows), the
-// part rises (rise0, for riseT); ML is the melt's top row (three rows of it, over the wheel)
-const WH_FIRE = { ML: 20, grow: 0.6, sink0: 0.4, sinkT: 1.8, drop: 18, rise0: 2.5, riseT: 1.1 };
-// where the part ends up: its bottom a few rows over the melt, room under it for its name
-const whPartY = rec => WH_FIRE.ML - 4 - rec.art.length;
+// part rises (rise0, for riseT); R is the wheel's base, its radius (the base's ellipse and the pool are
+// both drawn from it); ML is the pool's back edge, a row the part's name stays above
+const WH_FIRE = { R: 1.45, ML: 16, grow: 0.7, sink0: 0.4, sinkT: 1.8, drop: 18, rise0: 2.5, riseT: 1.1 };
+// where the part ends up: its name and line just over the pool's back edge
+const whPartY = rec => WH_FIRE.ML - 3 - rec.art.length;
 MOCKS.push({
   name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['CRUMPLE', 'RIBBON', 'BELTS', 'ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
   changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own, <b>geared like THE RINGS</b>: every belt turns its own way at its own speed, and a drag or a flick drives them all). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
@@ -1227,7 +1228,7 @@ MOCKS.push({
     'Type one and it goes to <b>the spot that\'s most facing you</b> that wants it. A laser from the nearer side welds it in, and that patch of the pot glows red as it spins.',
     '<b>Drag</b> to spin it; flick it and it whirls, then settles. A letter you can\'t see yet needs a turn. All of it lit: <b>FIRE</b>. It goes orange, then yellow, then cracks open on the part.',
   ],
-  moves: 'The pot turns: letters grow from a * at the edge to 1x1 to 2x2 as they come round, and shrink again going away. The lit patches turn with it. The lasers fire at each new letter, and now and then they touch up a lit patch on their own. <b>FIRE</b> (round 4b): a line of molten blocks grows along the bottom, and the pot, spinning faster and glowing, sinks into it and is gone. Then the part rises back out from behind the melt, yellow-hot, cooling to red.',
+  moves: 'The pot turns: letters grow from a * at the edge to 1x1 to 2x2 as they come round, and shrink again going away. The lit patches turn with it. The lasers fire at each new letter, and now and then they touch up a lit patch on their own. <b>FIRE</b> (round 4b): the wheel's base fills with melt, a pool in its own ellipse, and the pot, spinning faster and glowing, sinks into it and is gone. Then the part rises back out of the pool, yellow-hot, cooling to red.',
   note: 'A recipe could pick its shape too (a spiky one for something nasty). The recipe is the pot: more letters make a taller or wider pot with more bands. Being able to pick from everything in view makes it a looking game: spin it, find yours. The random laser touch-ups are busywork for the machine, as you said.',
   init(T) {
     const pot = Object.assign({ sh: WH_SHAPES[T.alt] || WH_SHAPES.ROUND }, WH_POTS[T.rec.name]), seq = mixR(T, 66);
@@ -1275,10 +1276,10 @@ MOCKS.push({
     const at = (phi, h, rs = 1) => whPt(pot, phi, h, s.rot, rs);
     // a ring round the pot (or the wheel): backs as dots, fronts as lines
     const ellipse = (pt, n, front, col, bold, rot = 0) => { for (let k = 0; k < n; k++) { const a = k / n * TAU, b = (k + 1) / n * TAU, f = Math.cos((a + b) / 2 + rot) > 0; if (f !== front) continue; if (front) seg(B, fl(pt(a)), fl(pt(b)), col, 1, 1, bold); else B.put(...fl(pt(a)), '·', col); } };
-    const wheelPt = a => whProj(1.45 * Math.sin(a), -0.12, 1.45 * Math.cos(a));
+    const wheelPt = a => whProj(WH_FIRE.R * Math.sin(a), -0.12, WH_FIRE.R * Math.cos(a));
     const rims = pot.bands.map((n, b) => b / pot.bands.length).concat([1]), RN = pot.sh === WH_SHAPES.ROUND ? 32 : 72;
-    B.put(15, 22, '▀▀▀▀▀▀', P.dim);
-    ellipse(wheelPt, 48, false, P.dim);
+    // (the base stays put in FIRE: it's drawn there as the pool's rim, so it isn't in what sinks)
+    if (!s.fire) { B.put(15, 22, '▀▀▀▀▀▀', P.dim); ellipse(wheelPt, 48, false, P.dim); }
     // a mesh: its edges and triangles; the back edges dotted, then the front triangles cover what's behind them
     const cover = new Set(), edges = [], tris = [];
     if (pot.mesh) {
@@ -1335,8 +1336,10 @@ MOCKS.push({
     for (let k = 0; k < 16; k++) for (const sd of [0, 1]) seg(B, fl(sil[k][sd]), fl(sil[k + 1][sd]), cL, 1, 1, true);
     for (const h of rims) ellipse(a => at(a, h), RN, true, h === 1 ? cL : cM, h === 1, s.rot);
     }
-    ellipse(wheelPt, 48, true, P.mid);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + s.rot; if (Math.cos(a) > 0.3) B.put(...fl(whProj(1.45 * Math.sin(a), -0.12, 1.45 * Math.cos(a))), '▪', P.text); }
+    if (!s.fire) {
+      ellipse(wheelPt, 48, true, P.mid);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + s.rot; if (Math.cos(a) > 0.3) B.put(...fl(wheelPt(a)), '▪', P.text); }
+    }
     // the letters: 2x2 facing you, 1x1 turning away, * round the back
     const list = s.spots.map(k => ({ k, f: whFace(T, k) })).sort((a, b) => a.f - b.f);
     for (const { k, f } of list) {
@@ -1349,33 +1352,44 @@ MOCKS.push({
       else B.plate(x, y, n, k.want, 1, DIVD);
     }
     drawFx(B, T);
-    // FIRE (Greg, round 4b): a line of molten blocks grows along the bottom; the pot, still spinning, sinks into it
-    // and is gone under it; then the part rises back out from behind it, cooling. WH_FIRE has the beats.
+    // FIRE (Greg, round 4b): the wheel's base fills with melt, a pool in the base's own flattened ellipse, spreading
+    // from the middle; the pot, still spinning, sinks into it and is gone; then the part rises back out of it,
+    // cooling. WH_FIRE has the beats. All of it on the grid: the pool is whole cells.
     if (!s.fire) B.showScreen(D);
     else {
-      const F = WH_FIRE, grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT), ml = F.ML;
-      // the pot, shifted down by the sink and cut off at the melt's top
-      D.clip(0, VY0, COLS, ml - VY0, () => B.show(D, 0, VY0 - Math.round(sink * F.drop), 0, VY0, COLS, VH));
-      // the part, rising from behind the melt
+      const F = WH_FIRE, grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT);
+      const cut = Math.floor(whProj(0, -0.12, 0)[1]);   // the pool's middle row: what sinks is gone below it
+      // the pot, shifted down by the sink, cut off at the pool's middle (the pool covers the back half)
+      D.clip(0, VY0, COLS, cut - VY0, () => B.show(D, 0, VY0 - Math.round(sink * F.drop), 0, VY0, COLS, VH));
+      // the part, rising out of the pool
       const rise = ease((fk - F.rise0) / F.riseT);
       if (rise > 0) {
         const rec = T.rec, w = rec.art[0].length, h = rec.art.length, x = Math.round((COLS - w) / 2), y1 = whPartY(rec);
-        const y = Math.round(lerp(ml + 1, y1, rise)), cool = clamp((fk - F.rise0 - F.riseT) / 1.2, 0, 1);
-        D.clip(0, VY0, COLS, ml - VY0, () => {
+        const y = Math.round(lerp(cut, y1, rise)), cool = clamp((fk - F.rise0 - F.riseT) / 1.2, 0, 1);
+        D.clip(0, VY0, COLS, cut - VY0, () => {
           if (rise >= 1) D.glow(artCells(rec.art, x, y), DIV.bg, 0.7 + 0.3 * Math.sin(T.t * 3), 1);
           drawPart(D, rec, x, y, 1, mixCol(HOT.yellow, DIV.bg, cool));
         });
       }
-      // the melt: blocks, from the middle out, bubbling; it drips a little over the top while the pot goes in
-      const half = Math.round(grow * 17);
-      for (let x = 18 - half; x < 18 + half; x++) for (let y = ml; y <= ml + 2; y++) {
-        const n = hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3));
-        // (hot on top, cooling darker below, so it reads as a pool, not a slab)
-        const d = (y - ml) * 0.38;
-        D.fill(x, y, 1, 1, mixCol(mixCol(HOT.red, HOT.orange, n * 0.7 + (y === ml ? 0.3 : 0)), '#2a0806', d), 1);
-        D.put(x, y, y === ml ? '▀▄▓▒'[Math.floor(n * 4)] : '▓▒░'[Math.floor(n * 3)], mixCol(mixCol(HOT.orange, HOT.yellow, n), HOT.red, d * 1.5), y === ml);
+      // the base's rim (the wheel's ellipse, as before the fire), and the pool inside it
+      const R = Buf(), rimPt = a => whProj(F.R * Math.sin(a), -0.12, F.R * Math.cos(a));
+      for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1) / 48 * TAU; seg(R, fl(rimPt(a)), fl(rimPt(b)), Math.cos((a + b) / 2) > 0 ? P.mid : P.dim); }
+      const poly = [...Array(48).keys()].map(k => { const a = k / 48 * TAU, r = F.R * 0.94 * grow; return whProj(r * Math.sin(a), -0.12, r * Math.cos(a)); });
+      const inPoly = (px, py) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const low = new Map(), top = new Map();   // each column's lowest and highest pool cell
+      for (let y = VY0; y <= 23; y++) for (let x = 0; x < COLS; x++) {
+        if (!grow || R.at(x, y) || !inPoly(x + 0.5, y + 0.5)) continue;
+        const n = hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3)), back = clamp((cut + 1 - y) * 0.18, 0, 0.5);
+        // (brighter at the back, where you see into it)
+        D.fill(x, y, 1, 1, mixCol(HOT.red, HOT.orange, n * 0.6 + back), 1);
+        D.put(x, y, '▓▒░▄'[Math.floor(n * 4)], mixCol(HOT.orange, HOT.yellow, n * 0.7 + back), false);
+        low.set(x, Math.max(low.get(x) ?? -1, y)); top.set(x, Math.min(top.get(x) ?? 99, y));
       }
-      if (sink > 0 && sink < 1) for (let x = 18 - half; x < 18 + half; x++) { const n = hash(x, Math.floor(T.t * 12)); if (n < 0.3) D.put(x, ml - 1 - Math.floor(n * 6), '°·\'^'[Math.floor(n * 13) % 4], mixCol(HOT.orange, HOT.yellow, n * 3), true); }
+      // its front: a row of side under the pool's front edge, darker, so it's a pool with depth, not a flat patch
+      for (const [x, y] of low) if (y + 1 <= 23 && !R.at(x, y + 1)) { const n = hash(x, 77); D.fill(x, y + 1, 1, 1, mixCol(HOT.red, '#2a0806', 0.55), 1); D.put(x, y + 1, '▓▒'[Math.floor(n * 2)], '#8a2010'); }
+      R.showScreen(D);
+      // splashes off the surface while the pot goes in
+      if (sink > 0 && sink < 1) for (const [x, y] of top) { const n = hash(x, Math.floor(T.t * 12)); if (n < 0.25) D.put(x, y - 1 - Math.floor(n * 8), '°·\'^'[Math.floor(n * 16) % 4], mixCol(HOT.orange, HOT.yellow, n * 4), true); }
     }
     // the lasers (the machine's, so they don't sink)
     D.put(0, 11, '▐█', P.mid); D.put(34, 11, '█▌', P.mid);
