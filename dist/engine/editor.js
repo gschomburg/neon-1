@@ -476,6 +476,21 @@ if (EDITOR) {
     // straight off the seed, nothing taken: a market's offers and every reroll, a cache's loot and picks, a corp's boss
     // reward, and the loot-drop odds for $ nodes.
     lootview: () => post({ type: 'loot-view', text: lootReport() }),
+    // HELLO WORLD's places (the screen picker's "quests: HELLO WORLD", the testing tab's row; the dev menu's [limbo]
+    // [th3 w4ll] [cult fight] do the same). Its seeds are only quest seeds with ?dev=1 (engine/seeds.js questSeed, and
+    // engine/map.js reads it for every sector), so the editor turns dev access on, as THE SHELL's dev.start does.
+    hello: async m => {
+      if (st.cf) cfStop();
+      st.kiln = null;   // (ending a run doesn't clear THE KILN's screen state; only leaving it does: engine/wall.js kilnLeave)
+      st.devAccess = true; endRun();
+      if (m.where === 'cult') { cfOpen(clamp(+m.stage || 0, 0, 2), { dev: true }); await settle(); return; }   // (no run under it: Esc leaves)
+      startRun(m.where === 'limbo' ? 'LIMBO' : 'TH3W4LL', true); await settle();
+      if (st.mode === 'play' && st.lv) { await pick(st.lv.safe); await settle(); }   // (past the public net)
+      if (st.mode !== 'map') { toMap(); await settle(); }
+      if (m.where !== 'kiln') return;
+      if (DIVINE_LETTERS.every(k => !divineHave(k))) { for (const k of DIVINE_LETTERS) divineSave()[k] = 9; persist(); }   // (none: 27 letters, enough to fill it)
+      await swapTo(() => openKiln(st.run.map[WALL.kiln])); await settle();
+    },
     h3av3n: async () => { g0dfStop(); st.g0d = null; st.g0dBar = null; endRun(); st.seed = 'H3AV3N'; st.practice = !save.beatG0D; startRun('H3AV3N', st.practice); await settle(); },
     qcall: () => queueCall('pops', QUEST_LINES.found),
     event: m => toSector(2, m.key),

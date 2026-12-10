@@ -114,11 +114,14 @@
     ['a run', [['map', 'map'], ['layer', 'layer'], ['hit', 'a miss'], ['boss', 'boss'], ['shop', 'shop'], ['j:bench', 'safehouse + bench'], ['j:pier', 'pier (fishing)'], ['sectorboss', 'sector boss'], ['sectorclear', 'sector clear'], ['uplink', 'uplink']]],
     ['quests: HAD3S', [['j:had3s', 'HAD3S run'], ['j:myconet', 'MYCONET (boss 1)'], ['j:cerberus', 'CERBERUS (boss 2)']]],
     ['quests: heaven', [['j:b0yomni', 'OMNI with b0y'], ['j:h3av3n', 'H3AV3N run'], ['j:hv-map', 'heaven map'], ['j:hv-maze', 'the maze'], ['j:hv-fight', 'G0D fight'], ['j:hv-die', 'G0D dies'], ['j:hv-fake', 'fake win'], ['j:hv-stand', 'final stand'], ['j:hv-end', 'the collapse'], ['j:ending', 'ending scene']]],
+    ['quests: HELLO WORLD', [['j:limbo', 'LIMBO'], ['j:wall', 'TH3 W4LL map'], ['j:kiln', 'THE KILN'], ['j:cf0', 'cult fight: stage 0'], ['j:cf1', 'cult fight: stage 1'], ['j:cf2', 'cult fight: stage 2']]],
   ];
   const JUMPS = {};
   for (const a of ['bench', 'pier', 'had3s', 'myconet', 'cerberus', 'b0yomni', 'h3av3n']) JUMPS['j:' + a] = { act: a };
   for (const w of ['map', 'maze', 'fight', 'die', 'fake', 'stand', 'end']) JUMPS['j:hv-' + w] = { act: 'heaven', where: w };
   JUMPS['j:ending'] = { act: 'qscene', key: 'h3av3n' };   // the cutscene only (its rewards screen would add REP to your save)
+  for (const w of ['limbo', 'wall', 'kiln']) JUMPS['j:' + w] = { act: 'hello', where: w };   // HELLO WORLD (engine/editor.js TEST.hello)
+  for (const n of [0, 1, 2]) JUMPS['j:cf' + n] = { act: 'hello', where: 'cult', stage: n };
   onGame('test-done', m => { const j = JUMPS[scene]; if (j && m.act === j.act) $('#scenestate').textContent = m.ok ? 'there: ' + $('#sceneSel').selectedOptions[0].textContent : `${m.act} failed: ${m.error}`; });
   for (const [group, list] of SCENES) {
     const og = el('optgroup', { label: group });

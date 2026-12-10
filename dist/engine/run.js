@@ -33,6 +33,7 @@ async function startRun(seed, practice, opts = {}) {
   if (st.god || st.debug || st.freeTravel) practice = true;   // (god / show real / free travel still on from the title: the run doesn't count. Audit 2026-11-23)
   const seeded = !!opts.seeded && !quest && !opts.tutorial;
   st.seed = seed; st.practice = practice; st.seeded = seeded;
+  st.kiln = null;   // (a run left from inside THE KILN keeps it: only kilnLeave clears it, and engine/boot.js would play its music on any panel)
   st.run = {
     seed, practice, quest, seeded, startPractice: practice,   // (startPractice: what dev.stop puts back, engine/shell.js)
     map: genMap(seed),

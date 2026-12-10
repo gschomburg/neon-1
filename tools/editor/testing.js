@@ -52,6 +52,7 @@
     if (act === 'qscene') return send('qscene', { key: b.dataset.key });
     if (act === 'sector') return send('sector', { n: +b.dataset.n });
     if (act === 'sh') return send('sh', { cmd: b.dataset.cmd });
+    if (act === 'hello') return send('hello', { where: b.dataset.where, stage: +b.dataset.stage || 0 });   // (engine/editor.js TEST.hello)
     // two sector events at once: the first click waits for the second (engine/map.js addSector takes 'a+b')
     if (act === 'event' && $('#xEvPair').checked) {
       if (!evFirst) { evFirst = b.dataset.key; b.classList.add('on'); return log('now the second event'); }
