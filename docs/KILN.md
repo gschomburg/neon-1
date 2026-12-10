@@ -146,6 +146,11 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   round. So CRUMPLE crumples like foil, and BELTS are separate strips that tilt and twist (and turn their own ways).
 - **THE WHEEL's own page (2026-12-10):** `docs/mockups/kiln_wheel_v1.html`, split out of kiln_v4.html (round 4b, with
   the pool FIRE) for more tweaks: the same kit and THE WHEEL's take only. kiln_v4.html stays as it was.
+- **Greg (2026-12-10): the pool needs depth.** At least two layers, one behind the shape and one in front, so the shape
+  looks like it's going down into it. What's in the melt (or just over it) replaces its characters: the lava's color
+  as the background, the character dark. Done on kiln_wheel_v1.html: the pool's back half (above its middle row) is
+  drawn behind the pot, the front half in front; the pot's and the rising part's cells over the back half, or a row
+  over the surface, are drawn as lava with their character near-black.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

@@ -189,6 +189,14 @@ function Buf() {
     put(x, y, s, col, bold = false, a = 1) { x = Math.round(x); y = Math.round(y); let i = 0; for (const c of String(s)) { if (c !== ' ') cells.set((x + i) + ',' + y, { ch: c, col, bold, a }); i++; } },
     clr(x, y, w = 1, h = 1) { for (let yy = Math.round(y); yy < Math.round(y) + h; yy++) for (let xx = Math.round(x); xx < Math.round(x) + w; xx++) cells.delete(xx + ',' + yy); },
     at: (x, y) => cells.get(Math.round(x) + ',' + Math.round(y)),
+    // every cell it covers, in sheet cells, with the character there ('' for a chip's other cells): for drawing it
+    // another way (THE WHEEL's FIRE draws what's in the lava dark on the lava)
+    list() {
+      const out = [];
+      for (const [k, c] of cells) { const i = k.indexOf(','); out.push({ x: +k.slice(0, i), y: +k.slice(i + 1), ch: c.ch }); }
+      for (const c of chips) { const x0 = Math.round(c.x), y0 = Math.round(c.y); for (let j = 0; j < c.n; j++) for (let i = 0; i < c.n; i++) out.push({ x: x0 + i, y: y0 + j, ch: i === 0 && j === 0 ? c.ch : '' }); }
+      return out;
+    },
     chip(x, y, ch, look, a = 1, n = 1) { chips.push({ x, y, ch, look, a, n }); },
     plate(x, y, n, ghost, a = 1, look = null) { chips.push({ x, y, ch: ghost, n, a, ghost: true, look }); },
     ring(x, y, w, h, col = P.money) { rings.push({ x, y, w, h, col }); },
@@ -814,12 +822,31 @@ MOCKS.push({
     // cooling. WH_FIRE has the beats. All of it on the grid: the pool is whole cells.
     if (!s.fire) B.showScreen(D);
     else {
-      const F = WH_FIRE, grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT);
-      const cut = Math.floor(whProj(0, -0.12, 0)[1]);   // the pool's middle row: what sinks is gone below it
-      // the pot, shifted down by the sink, cut off at the pool's middle (the pool covers the back half)
-      D.clip(0, VY0, COLS, cut - VY0, () => B.show(D, 0, VY0 - Math.round(sink * F.drop), 0, VY0, COLS, VH));
-      // the part, rising out of the pool
-      const rise = ease((fk - F.rise0) / F.riseT);
+      const F = WH_FIRE, grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT), shift = Math.round(sink * F.drop);
+      const cut = Math.floor(whProj(0, -0.12, 0)[1]);   // the pool's middle row: the back half's behind the pot, the front half's in front
+      // the base's rim (the wheel's ellipse, as before the fire), and the pool's cells inside it
+      const R = Buf(), rimPt = a => whProj(F.R * Math.sin(a), -0.12, F.R * Math.cos(a));
+      for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1) / 48 * TAU; seg(R, fl(rimPt(a)), fl(rimPt(b)), Math.cos((a + b) / 2) > 0 ? P.mid : P.dim); }
+      const poly = [...Array(48).keys()].map(k => { const a = k / 48 * TAU, r = F.R * 0.94 * grow; return whProj(r * Math.sin(a), -0.12, r * Math.cos(a)); });
+      const inPoly = (px, py) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const pool = [], isPool = new Set(), low = new Map(), top = new Map();   // (each column's lowest and highest pool cell)
+      if (grow) for (let y = VY0; y <= 23; y++) for (let x = 0; x < COLS; x++) {
+        if (R.at(x, y) || !inPoly(x + 0.5, y + 0.5)) continue;
+        pool.push([x, y]); isPool.add(x + ',' + y);
+        low.set(x, Math.max(low.get(x) ?? -1, y)); top.set(x, Math.min(top.get(x) ?? 99, y));
+      }
+      // a cell of melt (brighter at the back, where you see into it)
+      const lavaBg = (x, y) => mixCol(HOT.red, HOT.orange, hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3)) * 0.6 + clamp((cut + 1 - y) * 0.18, 0, 0.5));
+      const lava = (x, y) => {
+        const n = hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3)), back = clamp((cut + 1 - y) * 0.18, 0, 0.5);
+        D.fill(x, y, 1, 1, lavaBg(x, y), 1);
+        D.put(x, y, '▓▒░▄'[Math.floor(n * 4)], mixCol(HOT.orange, HOT.yellow, n * 0.7 + back), false);
+      };
+      // (Greg, 2026-12-10) the pool has two layers: 1, its back half, behind what sinks
+      for (const [x, y] of pool) if (y < cut) lava(x, y);
+      // 2, the pot (shifted down by the sink) and the part (rising), as they are, down to the pool's middle
+      D.clip(0, VY0, COLS, cut - VY0, () => B.show(D, 0, VY0 - shift, 0, VY0, COLS, VH));
+      const rise = ease((fk - F.rise0) / F.riseT), partCells = [];
       if (rise > 0) {
         const rec = T.rec, w = rec.art[0].length, h = rec.art.length, x = Math.round((COLS - w) / 2), y1 = whPartY(rec);
         const y = Math.round(lerp(cut, y1, rise)), cool = clamp((fk - F.rise0 - F.riseT) / 1.2, 0, 1);
@@ -827,21 +854,24 @@ MOCKS.push({
           if (rise >= 1) D.glow(artCells(rec.art, x, y), DIV.bg, 0.7 + 0.3 * Math.sin(T.t * 3), 1);
           drawPart(D, rec, x, y, 1, mixCol(HOT.yellow, DIV.bg, cool));
         });
+        rec.art.forEach((row, j) => [...row].forEach((c, i) => { if (c !== ' ') partCells.push({ x: x + i, y: y + j, ch: c }); }));
+        [...rec.label[0]].forEach((c, i) => partCells.push({ x: x + rec.label[1] + i, y: y + rec.label[2], ch: c }));
       }
-      // the base's rim (the wheel's ellipse, as before the fire), and the pool inside it
-      const R = Buf(), rimPt = a => whProj(F.R * Math.sin(a), -0.12, F.R * Math.cos(a));
-      for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1) / 48 * TAU; seg(R, fl(rimPt(a)), fl(rimPt(b)), Math.cos((a + b) / 2) > 0 ? P.mid : P.dim); }
-      const poly = [...Array(48).keys()].map(k => { const a = k / 48 * TAU, r = F.R * 0.94 * grow; return whProj(r * Math.sin(a), -0.12, r * Math.cos(a)); });
-      const inPoly = (px, py) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; };
-      const low = new Map(), top = new Map();   // each column's lowest and highest pool cell
-      for (let y = VY0; y <= 23; y++) for (let x = 0; x < COLS; x++) {
-        if (!grow || R.at(x, y) || !inPoly(x + 0.5, y + 0.5)) continue;
-        const n = hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3)), back = clamp((cut + 1 - y) * 0.18, 0, 0.5);
-        // (brighter at the back, where you see into it)
-        D.fill(x, y, 1, 1, mixCol(HOT.red, HOT.orange, n * 0.6 + back), 1);
-        D.put(x, y, '▓▒░▄'[Math.floor(n * 4)], mixCol(HOT.orange, HOT.yellow, n * 0.7 + back), false);
-        low.set(x, Math.max(low.get(x) ?? -1, y)); top.set(x, Math.min(top.get(x) ?? 99, y));
+      // what's in the melt, or just over it, is drawn as melt with its character dark on it: so it reads as going
+      // into the pool (and coming out of it), not pasted over it
+      const dark = new Map();
+      for (const c of B.list()) dark.set(c.x + ',' + (c.y + shift), c);
+      for (const c of partCells) dark.set(c.x + ',' + c.y, c);
+      for (const [k, c] of dark) {
+        const i = k.indexOf(','), x = +k.slice(0, i), y = +k.slice(i + 1);
+        if (y >= cut || y < VY0 || x < 0 || x >= COLS) continue;
+        const inside = isPool.has(x + ',' + y), over = isPool.has(x + ',' + (y + 1));
+        if (!inside && !over) continue;
+        D.fill(x, y, 1, 1, inside ? lavaBg(x, y) : mixCol(P.bg, HOT.red, 0.75), 1);
+        if (c.ch) D.put(x, y, c.ch, '#1a0504', true);
       }
+      // 3, its front half, in front of everything
+      for (const [x, y] of pool) if (y >= cut) lava(x, y);
       // its front: a row of side under the pool's front edge, darker, so it's a pool with depth, not a flat patch
       for (const [x, y] of low) if (y + 1 <= 23 && !R.at(x, y + 1)) { const n = hash(x, 77); D.fill(x, y + 1, 1, 1, mixCol(HOT.red, '#2a0806', 0.55), 1); D.put(x, y + 1, '▓▒'[Math.floor(n * 2)], '#8a2010'); }
       R.showScreen(D);
