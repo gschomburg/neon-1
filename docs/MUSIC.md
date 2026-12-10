@@ -198,8 +198,9 @@ the options are tag `cult` too):
   ASHLAR's quiet cousin, the same key, so stage 1 lands in it; a choir, a sub heartbeat, bells, the chant at level 2),
   CANDLEWAX (drumless, NIGHT RAIN's way, D minor), LOW MASS (a 6/8 music-box lullaby in harmonic minor: sweet and wrong).
 - **TH3 W4LL's map** plays stage 0's track at level 0 (its seed's `mapSong: 'cultcalm'`, `mapLevel: 0`).
-- **THE KILN** (`kiln`, engine/boot.js: level 1, 2 while it fires): FURNACE (first pick: a slow industrial clank, sub
-  drone, organ, E phrygian; the firing brings a chant), EMBERS (drumless and warm, F minor).
+- **THE KILN** (`kiln`, engine/boot.js: level 1, 2 while it fires): EMBERS (drumless and warm, F minor).
+  **Decided (Greg, 2026-12-09):** EMBERS. Dropped: FURNACE (a slow industrial clank, organ, a chant while it fires)
+  because Greg liked EMBERS better.
 - **LIMBO's map** (`limbo`; its seed's `mapSong: 'limbo'`): WHISPER NET still (the stand-in), or NULL ROUTE (a
   ping-pong glass arp, a two-step beat, "vox" breaths, C# phrygian) or PURGATORY.SYS (a slow 6/8 sway, glass and
   bells, D dorian).

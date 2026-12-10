@@ -17,7 +17,7 @@ runs (batch 4).
 ## New (2026-12-09, HELLO WORLD's music)
 - [ ] **Pick the rest** (the fight plays ASHLAR, your pick). In the neon editor's MUSIC mode (type the name in the
   search; levels 1-3 are what they play): stage 0 VIGIL (playing now), CANDLEWAX or LOW MASS (TH3 W4LL's map plays
-  the same one, low); THE KILN FURNACE (playing now) or EMBERS; LIMBO WHISPER NET (playing now), NULL ROUTE or
+  the same one, low); LIMBO WHISPER NET (playing now), NULL ROUTE or
   PURGATORY.SYS. docs/MUSIC.md "HELLO WORLD's other places" says what each is.
 
 ## New (2026-12-09, DIVINE's, THE KILN's and the cult fight's sounds, and the voices)

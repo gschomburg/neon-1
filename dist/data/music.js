@@ -31,7 +31,7 @@ const MUSIC_FOR = {
   snktraining: 'nightdrive',   // SNEAKERNET's training (DIALUP's demo): mellower (Greg, 2026-12-02: not a fan of LOOK BEHIND YOU there)
   cultfight: 'ashlar',   // HELLO WORLD's cult fight, stages 1 and 2 (engine/cultfight_view.js cfMusic). Greg, 2026-12-09: "ashlar is probably going to be the solid one"
   cultcalm: 'vigil',   // ...its stage 0, calm; TH3 W4LL's map plays it too, low (engine/seeds.js mapSong 'cultcalm'). A first pick from the options below; Greg picks
-  kiln: 'furnace',   // THE KILN's screen (engine/boot.js; a first pick)
+  kiln: 'embers',   // THE KILN's screen (engine/boot.js). Greg's pick, 2026-12-09 (over FURNACE)
   limbo: 'whispernet',   // LIMBO's map (engine/seeds.js mapSong 'limbo'; a stand-in; options: NULL ROUTE, PURGATORY.SYS)
 };
 
