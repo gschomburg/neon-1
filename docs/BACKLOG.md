@@ -301,7 +301,8 @@ unlocked by REP, and some quests unlock REP.
       docs/KILN.md). THE WHEEL won (KILN.md); it has its own page now, `docs/mockups/kiln_wheel_v1.html`. Next: refine it there (letters
       overlap; CRUMPLE or BELTS), then
       build it in the game, with the FIRE and TAKE screens worked out there. Recipes may ask for any letters, not only
-      DIVINE (KILN.md, Greg on THE WHEEL).
+      DIVINE (KILN.md, Greg on THE WHEEL). In the game, use NeoN's own parts wherever they fit: the recipe picker as a box
+      in the screen, [LEAVE >], the buttons, the message line (KILN.md, the screen as NeoN lays it out).
     - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the
       needed G, the bottom-right key named for what it does on each screen (BUILD, BACK, NEXT) or given arrows. The KILN
       and cult nodes bigger and special looking, more art than letters.
