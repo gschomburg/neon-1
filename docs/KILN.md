@@ -80,8 +80,17 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
     others too, even at random: lasers shooting into the wheel, or the wafer lasering or welding a letter into place
     as you set it (docs/FX_AUDIO.md, LASER).
   - **The keyboard, in the game** (not these mockups): docs/LAYOUT.md "UI parts", the bench keyboard.
-- **Round 3 (next):** drop 2, 3 and 10, revise the rest from the notes above. Fix the gradients as you go (a glow is
-  cells, not a smooth radial gradient).
+- **Round 3 (2026-12-10, docs/mockups/kiln_v3.html, seven live takes):** THE FIRING, THE LAYERS and THE MOUTH are gone.
+  1 THE RINGS: three stair-stepped closed tracks; a full outside loop slides down onto the next loop in, which runs
+  the other way. 2 THE BOARD: a clock pulse opens one bank at a time and the view rides with it; a bank filled in
+  one visit is CLEAN. 3 THE BLUEPRINT (was THE SKY): the recipe is the shape, drawn on a blueprint; you draw it with a
+  pen, a line to a dark node next to the pen per letter, and tap a lit node to lift the pen; BUILD folds it into rows.
+  4 THE WHEEL: the whole pot from the start, any visible spot, a lit patch per letter, 2x2 / 1x1 / * by how it faces
+  you, lasers weld each letter in (and touch up lit patches at random). 5 THE WAFER: tap any die, or type for the
+  stepper's; zoom in and out (both work); the recipe is the mask. 6 THE INGOT: the pull is the reel's balance (hold
+  to speed up, keep it in a wandering window; over necks and snaps, under swells). 7 THE MOLD: kept. 3, 4 and 5 have
+  RECIPE buttons: the NPU, plus two made-up recipes (CPU+, 7 of each; DIVINE MOD, 5 of each) to show other layouts.
+  Glows are cells now, and the round's LASER shows up on 2 to 5.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

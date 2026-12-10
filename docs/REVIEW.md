@@ -14,6 +14,13 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, THE KILN, mockups round 3)
+- [ ] **`docs/mockups/kiln_v3.html`:** seven live takes, each with a WHAT CHANGED note on how it took your round 2
+  notes. Click a screen, type G 0 D, press ENTER, drag where it says. Try the RECIPE buttons on 3, 4 and 5 (CPU+ and
+  DIVINE MOD are made up). Worth a look: whether THE BOARD's clock is the right amount of game, the pen on THE
+  BLUEPRINT, the window's pace on THE INGOT (it can keep snapping if you hold it down), and whether the cell glows are
+  too heavy anywhere (THE WHEEL's lit patches, the ending).
+
 ## New (2026-12-10, THE KILN, mockups round 2)
 - [x] **`docs/mockups/kiln_v2.html`:** ten live takes. Click a screen, type G 0 D, press ENTER, and drag where it
   says. FILL IT skips to the end. Pick the ones to take further. Also worth a look: whether THE MOUTH's lines are
