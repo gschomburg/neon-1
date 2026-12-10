@@ -14,6 +14,11 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, DIVINE's and THE KILN's sounds)
+- [ ] **Listen on the neon editor's SOUND tab:** the two new groups, "DIVINE and HELLO WORLD" and "THE KILN" (play
+  group). They aren't played in the game yet. Say which ones work and what to change. Once you OK them, Claude wires
+  them in (DIVINE's pop goes in `popFx`'s table too, so a DIVINE offer stops popping like scrap).
+
 ## New (2026-12-09, the effects and audio plan)
 - [ ] **Pick from docs/FX_AUDIO.md:** which effects to pull out of the cult fight, which new effects and sounds to
   build, and the music: stage 0's own calm track, one staged track for stages 1 and 2 (or two), THE KILN's ambient

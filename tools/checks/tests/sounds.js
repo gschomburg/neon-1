@@ -21,4 +21,12 @@ module.exports = { name: 'sounds', body: `
   cfOn('key'); cfOn('trap', 'you'); cfOn('trap', 'g0d'); cfOn('swarm');
   check(heard.join() === 'ui,charge:0.3,lineOk,comp,charge:0.9', 'cfOn plays the table: ' + heard.join());
   Object.assign(CULT_SOUNDS, was); Object.assign(Sound, real);
+  // every line of the list plays, with its args, without throwing (the browser builds the nodes even while the
+  // context is suspended, so a typo in a sound shows here, not when Greg presses it on the SOUND tab)
+  const LINES = ${JSON.stringify(F.BOOK.flatMap(g => g.sounds.map(x => [x.k, x.args])))};
+  const wasMuted = save.muted; save.muted = false; Sound.init();
+  const threw = [];
+  for (const [k, args] of LINES) { try { Sound[k](...args); } catch (e) { threw.push(k + ': ' + e.message); } }
+  save.muted = wasMuted; Sound.levels();
+  check(!threw.length, 'sounds that throw when played: ' + threw.join('; '));
 ` };

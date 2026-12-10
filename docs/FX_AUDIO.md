@@ -97,6 +97,10 @@ already (`g0dVoice`). It fits the callouts in the cult fight, DIALUP's training 
 
 ### 3. DIVINE and HELLO WORLD
 
+Made (2026-12-09), not played anywhere yet: `divinePop`, `divineGain`, `divineKey`, `eyeOpen`, `npuSlot`,
+`npuClick`, `npuDry` in engine/sound.js, one family: a low organ or choir in a dark minor with a flat second rubbing,
+bells a little out of tune over it. They're on the SOUND tab for Greg to hear first.
+
 - **The DIVINE pop on the rewards screen.** It's a bug of sorts: `popFx` (engine/textboard.js) maps a rarity to a
   pop level, and `divine` isn't in its table, so a DIVINE LETTER offer pops like a scrap one. Give it a sound of its
   own: a low organ or choir swell with a bell, a little out of tune.
@@ -107,6 +111,9 @@ already (`g0dVoice`). It fits the callouts in the cult fight, DIALUP's training 
   running dry (a dying whine).
 
 ### 4. THE KILN (Greg: at least its own sounds)
+
+Made (2026-12-09), not played anywhere yet: `kilnIn` (step 0-8), `kilnFull`, `kilnFill`, `kilnFire` (seconds),
+`kilnMade`, `kilnCharge`. On the SOUND tab.
 
 Today it uses `slotIn`, `whoosh`, `buy` and confetti.
 - **A letter going in:** a wet clay thud, pitched up a step for each of the 9.

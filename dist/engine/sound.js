@@ -80,6 +80,57 @@ const Sound = (() => {
   }
   const arp = (notes, step, opts) => notes.forEach((f, i) => tone(f, 0.12, Object.assign({ type: 'triangle', vol: 0.4, delay: i * step }, opts)));
   const chord = (notes, dur, opts) => notes.forEach(f => tone(f, dur, opts));
+  // A tone that swells in (attack seconds) and fades out, for hums, organs and choirs (tone() hits at once).
+  function swell(freq, dur, { type = 'sine', vol = 0.2, attack = 0.2, slide = 0, delay = 0, lp = 0 } = {}) {
+    if (!ac || save.muted) return;
+    const t = ac.currentTime + delay, a = Math.min(attack, dur * 0.8);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let out = o;
+    if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); out = f; }
+    out.connect(g); g.connect(sfxBus);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  // Filtered noise that swells in (a roar, a rising hiss); noise() starts loud.
+  function swellNoise(dur, { vol = 0.3, freq = 400, to = 0, attack = 0.4, delay = 0, type = 'lowpass' } = {}) {
+    if (!ac || save.muted) return;
+    const t = ac.currentTime + delay, a = Math.min(attack, dur * 0.8);
+    const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = 0.8;
+    if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(sfxBus);
+    s.start(t); s.stop(t + dur + 0.02);
+  }
+  // A bell: inharmonic partials, the high ones dying first. `sour` pulls it out of tune (DIVINE's bells are a little off).
+  const bell = (f, dur, { vol = 0.2, delay = 0, sour = 0 } = {}) => {
+    tone(f * (1 + sour), dur, { type: 'sine', vol, delay });
+    tone(f * 2.76, dur * 0.5, { type: 'sine', vol: vol * 0.4, delay });
+    tone(f * 5.4, dur * 0.25, { type: 'sine', vol: vol * 0.2, delay });
+    tone(f * 1.003, dur, { type: 'sine', vol: vol * 0.5, delay });   // beating, for a slow shimmer
+  };
+  // An organ / choir note: detuned voices swelling in through a soft filter ('ah' when choir).
+  const organ = (f, dur, { vol = 0.12, attack = 0.15, delay = 0, choir = false } = {}) => {
+    const ty = choir ? 'sawtooth' : 'triangle', lp = choir ? 1100 : 2400;
+    swell(f * 0.996, dur, { type: ty, vol, attack, delay, lp }); swell(f * 1.004, dur, { type: ty, vol, attack, delay, lp });
+    swell(f * 2, dur, { type: 'sine', vol: vol * 0.5, attack, delay });
+    if (!choir) swell(f * 0.5, dur, { type: 'sine', vol: vol * 0.8, attack, delay });
+  };
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  // THE KILN's wet clay thud (step: which of the 9 letters, a whole step up each)
+  const clay = (step, delay = 0) => {
+    const k = Math.pow(2, step * 2 / 12);
+    tone(95 * k, 0.12, { type: 'sine', vol: 0.55, slide: 0.55, delay });
+    noise(0.07, { vol: 0.32, freq: 420 * k, type: 'lowpass', delay });
+    noise(0.04, { vol: 0.1, freq: 1800, delay: delay + 0.015 });   // the wet slap
+  };
   return {
     init, levels,
     synth: { tone, noise },   // the two voices, lent to SNEAKERNET for its own sounds (engine/snk_host.js; sneakernet/sound.js)
@@ -431,5 +482,81 @@ const Sound = (() => {
     fishShoe: () => [392, 370, 349, 311].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.18, { type: 'sawtooth', vol: 0.24, delay: i * 0.2, slide: i === 3 ? 0.94 : 1 })),
     // BONEYARD: a skeleton's clack, a handful of dry clicks
     rattle: () => { for (let i = 0; i < 6; i++) { const d = 0.05 + i * 0.045 + Math.random() * 0.02; tone(900 + Math.random() * 700, 0.02, { vol: 0.12, delay: d }); noise(0.03, { vol: 0.15, freq: 2500, delay: d }); } },
+    // ---- DIVINE and HELLO WORLD (docs/FX_AUDIO.md "Sound" 3). One family: a low organ or choir in a dark minor with a
+    // flat second, bells a little out of tune over it. Made 2026-12-09; not played anywhere yet (Greg hears them on the
+    // neon editor's SOUND tab first).
+    // A DIVINE offer on the rewards screen: a choir swells in, a sour bell rings over it. `step` climbs a row of them.
+    divinePop: (step = 0) => {
+      const k = Math.pow(2, (step * 2) / 12), n = m => mtof(m) * k;
+      tone(n(33), 0.9, { type: 'sine', vol: 0.5, slide: 0.7 });                                   // the floor dropping
+      [45, 52, 57, 60].forEach((m, i) => organ(n(m), 1.3, { vol: 0.07, attack: 0.25 + i * 0.05, choir: true }));
+      organ(n(46), 0.5, { vol: 0.04, attack: 0.3, choir: true, delay: 0.1 });                    // the flat second rubbing
+      bell(n(81), 1.4, { vol: 0.22, sour: -0.012, delay: 0.28 });
+      bell(n(88), 0.9, { vol: 0.1, sour: 0.01, delay: 0.34 });
+      swellNoise(1.0, { vol: 0.08, freq: 6000, type: 'highpass', attack: 0.3, delay: 0.2 });
+    },
+    // A DIVINE letter gained (LIMBO's pick, THE ROADMAP): a short sting, the same family
+    divineGain: () => {
+      organ(mtof(45), 0.55, { vol: 0.09, attack: 0.04 }); organ(mtof(48), 0.55, { vol: 0.06, attack: 0.04 });
+      bell(mtof(76), 0.7, { vol: 0.2, sour: -0.01, delay: 0.06 }); bell(mtof(77), 0.5, { vol: 0.1, sour: 0.008, delay: 0.14 });
+    },
+    // A DIVINE key at the WORKBENCH: the bench's key, deeper, with a small bell over it
+    divineKey: () => {
+      tone(1400 + Math.random() * 300, 0.008, { type: 'square', vol: 0.08 }); noise(0.02, { vol: 0.1, freq: 2600 });
+      tone(85 + Math.random() * 15, 0.08, { type: 'sine', vol: 0.32, slide: 0.6 });
+      bell(mtof([69, 70, 76][Math.floor(Math.random() * 3)]), 0.35, { vol: 0.09, sour: -0.01, delay: 0.015 });
+    },
+    // G0D'S EYE opening (THE ROADMAP showing): a low hum swelling in, a breath over it
+    eyeOpen: () => {
+      swell(55, 1.6, { type: 'sawtooth', vol: 0.14, attack: 0.9, lp: 380 }); swell(55.6, 1.6, { type: 'sawtooth', vol: 0.1, attack: 1.0, lp: 380 });
+      swell(110, 1.4, { type: 'sine', vol: 0.12, attack: 0.8 }); swell(164.8, 1.2, { type: 'sine', vol: 0.05, attack: 0.9, delay: 0.15 });
+      swellNoise(1.4, { vol: 0.07, freq: 300, to: 1400, attack: 0.9, type: 'bandpass' });
+      bell(mtof(81), 0.8, { vol: 0.08, sour: -0.012, delay: 0.85 });
+    },
+    // The NPU into the G0D socket: a heavy lock (two clunks), then the hum coming on
+    npuSlot: () => {
+      tone(130, 0.08, { type: 'square', vol: 0.4, slide: 0.6 }); noise(0.06, { vol: 0.5, freq: 800 });
+      tone(70, 0.18, { type: 'sine', vol: 0.8, slide: 0.6, delay: 0.16 }); noise(0.07, { vol: 0.45, freq: 500, delay: 0.16 }); tone(2400, 0.012, { type: 'square', vol: 0.08, delay: 0.19 });
+      swell(55, 1.1, { type: 'sawtooth', vol: 0.12, attack: 0.35, lp: 420, delay: 0.3 }); swell(110, 1.0, { type: 'sine', vol: 0.12, attack: 0.3, delay: 0.32 });
+      organ(mtof(57), 0.9, { vol: 0.05, attack: 0.3, delay: 0.45 });
+    },
+    // A click spent (each G0D.exe gear): a tiny red tick
+    npuClick: () => { tone(2900, 0.01, { type: 'square', vol: 0.07 }); tone(240, 0.03, { type: 'triangle', vol: 0.12, slide: 0.7 }); },
+    // The NPU running dry: a dying whine, stuttering out
+    npuDry: () => {
+      tone(1300, 1.1, { type: 'sine', vol: 0.18, slide: 0.15 }); tone(1310, 1.1, { type: 'sawtooth', vol: 0.04, slide: 0.15 });
+      swell(55, 1.0, { type: 'sawtooth', vol: 0.1, attack: 0.02, slide: 0.5, lp: 400 });
+      for (let i = 0; i < 6; i++) noise(0.025, { vol: 0.14, freq: 2000 + Math.random() * 3000, delay: 0.5 + i * 0.09 + Math.random() * 0.05 });
+    },
+    // ---- THE KILN (engine/wall.js; docs/FX_AUDIO.md "Sound" 4). Made 2026-12-09; not played anywhere yet.
+    // A letter going in: a wet clay thud, a whole step higher for each (step 0-8)
+    kilnIn: (step = 0) => clay(step),
+    // a letter full (9 of 9): a hiss of steam
+    kilnFull: () => { noise(0.6, { vol: 0.22, freq: 5000, to: 2500, type: 'highpass' }); noise(0.4, { vol: 0.08, freq: 1800, delay: 0.05 }); },
+    // FILL: a run of thuds climbing
+    kilnFill: (n = 9) => { for (let i = 0; i < n; i++) clay(i, i * 0.07); },
+    // FIRE IT: a furnace roar swelling for dur seconds, embers crackling over it
+    kilnFire: (dur = 2.5) => {
+      swellNoise(dur, { vol: 0.45, freq: 180, to: 700, attack: dur * 0.6 });
+      swellNoise(dur, { vol: 0.1, freq: 900, to: 2200, attack: dur * 0.7, type: 'bandpass' });
+      swell(48, dur, { type: 'sawtooth', vol: 0.1, attack: dur * 0.6, slide: 1.4, lp: 260 });
+      const n = Math.round(dur * 14);
+      for (let i = 0; i < n; i++) { const d = Math.random() * dur * 0.95, u = d / dur; noise(0.012 + Math.random() * 0.02, { vol: 0.08 + 0.18 * u, freq: 2500 + Math.random() * 5000, type: 'highpass', delay: d }); }
+    },
+    // The NPU made: a ceramic ting, a crack, then a low DIVINE chord
+    kilnMade: () => {
+      tone(2640, 0.5, { type: 'sine', vol: 0.22 }); tone(2640 * 2.32, 0.25, { type: 'sine', vol: 0.08 }); tone(3960, 0.12, { type: 'triangle', vol: 0.06 });
+      noise(0.09, { vol: 0.4, freq: 4000, type: 'highpass', delay: 0.32 }); tone(900, 0.04, { type: 'square', vol: 0.14, slide: 0.4, delay: 0.32 });
+      noise(0.05, { vol: 0.25, freq: 2500, delay: 0.38 });
+      tone(mtof(33), 1.0, { type: 'sine', vol: 0.45, slide: 0.8, delay: 0.5 });
+      [45, 48, 52, 57].forEach(m => organ(mtof(m), 1.5, { vol: 0.07, attack: 0.12, delay: 0.5 }));
+      bell(mtof(81), 1.2, { vol: 0.14, sour: -0.012, delay: 0.55 });
+    },
+    // A charge (firing again with the NPU bound): a deep drink, then a rising tone
+    kilnCharge: () => {
+      for (let i = 0; i < 3; i++) { tone(70 + i * 12, 0.13, { type: 'sine', vol: 0.55, slide: 1.9, delay: i * 0.17 }); noise(0.05, { vol: 0.12, freq: 380, type: 'lowpass', delay: i * 0.17 + 0.05 }); }
+      swell(110, 0.9, { type: 'triangle', vol: 0.16, attack: 0.5, slide: 4, delay: 0.5 }); swell(220, 0.9, { type: 'sine', vol: 0.08, attack: 0.5, slide: 4, delay: 0.5 });
+      bell(mtof(88), 0.6, { vol: 0.1, sour: -0.01, delay: 1.35 });
+    },
   };
 })();

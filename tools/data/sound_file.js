@@ -72,6 +72,18 @@
     { group: 'Cutscenes', sounds: [
       s('vcrIn', 'the VCR pulling the DISC in', [1.3], 1500), s('vcrClunk', 'the VCR\'s clunk'), s('vcrSpin', 'the VCR spinning up', [1.8], 2000),
     ] },
+    { group: 'DIVINE and HELLO WORLD (new: not played in the game yet)', sounds: [
+      s('divinePop', 'a DIVINE offer on the rewards screen', [0], 1500), s('divinePop', 'a DIVINE offer, the next in a row (climbs)', [1], 1500),
+      s('divineGain', 'a DIVINE letter gained (LIMBO, THE ROADMAP)', [], 800), s('divineKey', 'a DIVINE key at the WORKBENCH'),
+      s('eyeOpen', 'G0D\'S EYE opening (THE ROADMAP showing)', [], 1800), s('npuSlot', 'the NPU into the G0D socket', [], 1500),
+      s('npuClick', 'a click of the NPU spent'), s('npuDry', 'the NPU running dry', [], 1300),
+    ] },
+    { group: 'THE KILN (new: not played in the game yet)', sounds: [
+      s('kilnIn', 'a letter going in (the 1st of 9)', [0]), s('kilnIn', 'a letter going in (the 9th: higher)', [8]),
+      s('kilnFull', 'a letter full (9 of 9): a hiss', [], 700), s('kilnFill', 'FILL: a run of thuds', [9], 900),
+      s('kilnFire', 'FIRE IT: the furnace', [2.5], 2700), s('kilnMade', 'the NPU made', [], 2100),
+      s('kilnCharge', 'a charge (firing again with the NPU bound)', [], 2000),
+    ] },
     { group: 'Odds and ends', sounds: [
       s('whiff', 'SHOE: the throw'), s('thunk', 'SHOE: the hit'), s('buzz', 'BEES: a swarm', [1.5], 1700),
       s('crunch', 'ICE EATER\'s bite'), s('shatter', 'something shattering'),
