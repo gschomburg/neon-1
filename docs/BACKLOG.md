@@ -301,7 +301,8 @@ unlocked by REP, and some quests unlock REP.
       module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
       Greg (2026-12-10): the whole bench keyboard (SPECIAL row, number row), more interactive, neat animation.
       Round 1: `docs/mockups/kiln_v1.html` (ten takes: board, belt, dial, pick and place, press, crucible, firing,
-      3D layers, 3D drum, ASHLAR's arch). Greg picks.
+      3D layers, 3D drum, ASHLAR's arch). Greg's notes on it are in QUESTS.md (ASCII 3D, not canvas 3D; a
+      RECIPE line, not NPU tallies; the deck's feel). Next: round 2 mockups, in a fresh session.
     - **More KILN recipes, later** (Greg, 2026-12-10, brainstorm): a next-level CPU (exotic or DIVINE); turning
       regular comps into DIVINE ones; crafting a whole level from a typed seed, with THE KILN dropping an extra layer
       of stuff onto it.

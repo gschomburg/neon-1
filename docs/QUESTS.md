@@ -818,6 +818,11 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
 - **Decided: later modules come out of THE KILN bound.** Only the first needs the fight.
 - **THE KILN's game: mockups first.** Till then, the plain version: three 3x3 letters, and you fill them all in with
   your G, 0 and D.
+  - **Greg on round 1 (2026-12-10, docs/mockups/kiln_v1.html):** the 3D takes (5's tray, 8, 9) are the wrong kind of
+    3D: they turn and skew letters and chips on a canvas ("real" 3D). He wants the kind the SNEAKERNET mockups had,
+    still all ASCII characters on the grid. 8, THE LAYERS, is interesting as an idea, redone in ASCII like asXii's 3D
+    block tool (its block lettering). The screen shouldn't be built around the NPU (THE KILN may craft other things):
+    a `RECIPE: NPU` line beats the G/0/D tallies. None of round 1 has the deck's feel; the next round should.
 - Dropped (Greg, 2026-12-09): the priest falling into the shredder, and the untimed first stage, because stage 0
   already is that.
 
