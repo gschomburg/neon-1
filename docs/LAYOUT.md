@@ -196,9 +196,11 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   prices; **rep** REP, feats, quests, unlocks (and the quest popups' purple); **mid / dim** labels and things that are
   off; **bright** names and headings.
 - Rarity is always its chip (`chipOf`): the same colors in every palette.
-- **Glows** (Greg, 2026-12-10): the game has no plain radial gradients. A glow is built from cells, like a chip's
-  background color bleeding into the cells round it. Use them sparingly, on the key parts (a pulsing glow on a letter
-  is good), never a bloom over the whole screen.
+- **Glows** (Greg, 2026-12-10): the glow Greg likes is the soft pulsing one under each lit letter in THE SKY,
+  docs/mockups/kiln_v2.html (a small round glow, about 26px, pulsing, one per letter). Use it sparingly, on the key
+  parts, never a bloom over the whole screen. **Not this:** round 3's cell-block glows (kiln_v3.html: a letter's color
+  filled into the square of cells round it). That came from misreading "no gradients" as "glows are cells"
+  (Greg, 2026-12-10).
 - A corp can bring its own palette for its layers (corp colors in SETTINGS).
 - **Player card colors are the exception:** `PLAYER_STYLES` (data/palettes.js `styles`) are fixed hex, so a player
   looks the same on every screen and every palette. A card color can move (`fx`; engine/fx.js `CARD_FX`, its settings

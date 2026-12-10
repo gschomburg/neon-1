@@ -91,6 +91,9 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   to speed up, keep it in a wandering window; over necks and snaps, under swells). 7 THE MOLD: kept. 3, 4 and 5 have
   RECIPE buttons: the NPU, plus two made-up recipes (CPU+, 7 of each; DIVINE MOD, 5 of each) to show other layouts.
   Glows are cells now, and the round's LASER shows up on 2 to 5.
+- **Greg on round 3's glows (2026-12-10):** the cell-block glow (on THE BLUEPRINT's letters, and the rest of round 3)
+  is not the glow he meant. The one he liked is round 2 SKY's soft pulsing glow on each lit letter. "No gradients"
+  didn't mean that one. Next round: bring the SKY's glow back on the letters, and drop the cell blocks.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

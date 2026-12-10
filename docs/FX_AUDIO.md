@@ -66,8 +66,8 @@ we see them together.
   DIVINE counts could roll too.
 - **GHOST.** Things that move off the grid (the cult's words, flying letters) leave a dim copy a cell behind.
 - **THE SIGIL'S PULSE.** ASHLAR's node on the map pulses with the music's beat, like a heartbeat.
-- **GLOW** (Greg, 2026-12-10, from THE KILN mockups' THE SKY). A pulsing glow on a key cell, built from cells: a
-  chip's color bleeding into the cells round it (docs/LAYOUT.md "Color", glows). Sparingly.
+- **GLOW** (Greg, 2026-12-10, from THE KILN mockups' THE SKY). A soft pulsing glow under a key letter, like each lit
+  star's in docs/mockups/kiln_v2.html THE SKY (docs/LAYOUT.md "Color", glows). Not round 3's cell blocks. Sparingly.
 - **LASER** (Greg, 2026-12-10, from THE KILN mockups' THE MOLD). A bright stream that shoots from a source into a cell
   as something is set there: a pour, a laser, a weld. Could fire at random too, as busy work on a machine.
 
