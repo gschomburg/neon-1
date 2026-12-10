@@ -68,7 +68,10 @@ button.on { border-color: var(--div); color: var(--bright); }
 'use strict';
 // ---------- the grid (the game's: docs/LAYOUT.md) ----------
 const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, COLS = 36, ROWS = 38, WPX = COLS * CW, HPX = ROWS * CHH;
-const VY0 = 3, VY1 = 24, VH = VY1 - VY0 + 1, LOG_Y = 25, TAU = Math.PI * 2;
+// (Greg, 2026-12-10, the screen as NeoN lays it out) row 0: NeoN+1 and [LEAVE >]; rows 1-3 left open for tabs one
+// day; rows 4-22 the machine; rows 23-25 over the keyboard: the recipe's row (24) and room for more; the keyboard
+// from row 26
+const VY0 = 4, VY1 = 22, VH = VY1 - VY0 + 1, FOOT_Y = 24, TAU = Math.PI * 2;
 const P = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
 // DIVINE's chip (engine/core.js CHIPS.divine) and the bench's dark DIVINE key (engine/bench.js BENCH_DIVINE_LOOK)
 const DIV = { bg: '#ff3b3b', fg: '#2a070a' }, DIVD = { bg: '#3a1015', fg: '#c0484f' };
@@ -513,18 +516,40 @@ function makeTake(def, num) {
 }
 
 // ---------- the frame every take shares: the top lines, the log, the reveal, the keyboard, the flights ----------
+// row 0 only, the game's own (the workbench's): the menu and the way out. Rows 1-3 stay empty, for tabs.
 function drawHead(D, T) {
-  D.put(0, 0, 'NeoN+1', P.accent, true); D.put(14, 0, 'THE KILN', P.bright, true);
-  T.btn(27, 0, '[LEAVE >]', P.dim, () => T.log('> not till it\'s made.', P.mid));
-  const name = T.rec.name, n = T.def.count(T), bx = 9 + name.length, w = 29 - bx, f = Math.round(n / T.need * w), done = n >= T.need;
-  D.put(0, 1, 'RECIPE:', P.mid); D.put(8, 1, name, P.bright, true);
-  D.put(bx, 1, '■'.repeat(f), done ? P.money : DIV.bg); D.put(bx + f, 1, '·'.repeat(w - f), P.dim);
-  D.put(30, 1, String(n).padStart(2) + '/' + T.need, done ? P.money : P.mid, done);
-  D.put(0, 2, '─'.repeat(COLS), P.dim);
+  D.put(0, 0, 'NeoN+1', P.accent, true);
+  T.btn(27, 0, '[LEAVE >]', P.text, () => {});
 }
-function drawLog(D, T) {
-  const s = T.logS.slice(0, Math.floor((T.t - T.logT) * 70) + 1);
-  D.put(0, LOG_Y, s.slice(0, COLS), T.logCol);
+// the recipe's row, over the keyboard: its name, then each letter it takes and how many (a letter goes gold once
+// they're all in), and [RECIPE] to pick another (a box: drawRecipeBox). After FIRE it's the part's [TAKE].
+function drawFoot(D, T) {
+  if (T.reveal) { if (T.t - T.reveal.t0 > 1) T.btn(14, FOOT_Y, '[ TAKE ]', P.accent, () => T.reset()); return; }
+  const rec = T.rec, left = { G: 0, '0': 0, D: 0 };
+  for (const k of T.s.spots || []) if (!k.got) left[k.want]++;
+  D.put(0, FOOT_Y, rec.name, P.bright, true);
+  let x = rec.name.length + 2;
+  for (const ch of ['G', '0', 'D']) {
+    const done = left[ch] === 0;
+    D.chip(x, FOOT_Y, ch, done ? { bg: P.money, fg: P.bg } : DIV); D.put(x + 1, FOOT_Y, 'x' + rec.counts[ch], done ? P.money : P.text);
+    x += 2 + String(rec.counts[ch]).length + 2;
+  }
+  T.btn(28, FOOT_Y, '[RECIPE]', P.accent, () => { T.s.pick = !T.s.pick; });
+}
+// the recipe picker: a box in the screen (docs/LAYOUT.md "Popups": a +---+ frame, its title and [X] in the top
+// border). The recipes here are the mockup's; in the game it lists the ones you have.
+function drawRecipeBox(D, T) {
+  const w = 30, x0 = 3, y0 = 7, names = REC_NAMES, h = names.length + 4;
+  D.fill(x0, y0, w, h, P.bg, 1);
+  const edge = (y, l, r) => D.put(x0, y, l + '-'.repeat(w - 2) + r, P.mid);
+  edge(y0, '+', '+'); edge(y0 + h - 1, '+', '+');
+  for (let y = y0 + 1; y < y0 + h - 1; y++) { D.put(x0, y, '|', P.mid); D.put(x0 + w - 1, y, '|', P.mid); }
+  D.fill(x0 + 2, y0, 8, 1, P.bg, 1); D.put(x0 + 2, y0, ' RECIPE ', P.bright, true);
+  D.fill(x0 + w - 5, y0, 3, 1, P.bg, 1); T.btn(x0 + w - 5, y0, '[X]', P.accent, () => { T.s.pick = false; });
+  names.forEach((name, i) => {
+    const r = RECIPES[name], c = r.counts, y = y0 + 2 + i, on = name === T.recName;
+    T.btn(x0 + 2, y, (on ? '> ' : '  ') + name.padEnd(12) + 'G' + c.G + ' 0' + c['0'] + ' D' + c.D, on ? P.bright : P.text, () => { T.recName = name; T.reset(); });
+  });
 }
 // the recipe's outline with its name in it (x, y: its top left)
 function drawPart(D, rec, x, y, a = 1, col = DIV.bg) {
@@ -562,7 +587,8 @@ function frame(T, dt) {
   drawHead(D, T);
   D.clip(0, VY0, COLS, VH, () => T.def.draw(D, T));
   if (T.reveal) (T.def.drawReveal || drawReveal)(D, T);
-  drawLog(D, T);
+  drawFoot(D, T);
+  if (T.s.pick && !T.reveal) drawRecipeBox(D, T);
   drawKb(D, T);
   drawFlies(D, T);
 }
@@ -573,11 +599,12 @@ function frame(T, dt) {
 // spot you can see, and that part of the pot lights up. Letters facing you are 2x2, 1x1 as they turn away, * round the
 // back. All lit: FIRE. The recipe is the pot's shape.
 // =====================================================================================================================
-const WH = { D: 8, KX: 76, KY: 37.5, P: 0.42, ROW0: 18 };
+// (ROW0 17, the pots a little shorter: it fits rows 4-22 now, Greg 2026-12-10)
+const WH = { D: 8, KX: 76, KY: 37.5, P: 0.42, ROW0: 17 };
 const WH_POTS = {
-  NPU: { prof: [[0, 0.62], [0.12, 0.95], [0.32, 1.15], [0.55, 0.98], [0.75, 0.6], [0.9, 0.48], [1, 0.64]], bands: [4, 6, 7, 6, 4], H: 2.6 },
-  'CPU+': { prof: [[0, 0.8], [0.08, 0.98], [0.5, 1.02], [0.92, 0.98], [1, 0.8]], bands: [5, 6, 5, 5], H: 2.5 },
-  'DIVINE MOD': { prof: [[0, 0.45], [0.35, 0.95], [0.7, 1.25], [1, 1.38]], bands: [3, 5, 7], H: 2.0 },
+  NPU: { prof: [[0, 0.62], [0.12, 0.95], [0.32, 1.15], [0.55, 0.98], [0.75, 0.6], [0.9, 0.48], [1, 0.64]], bands: [4, 6, 7, 6, 4], H: 2.3 },
+  'CPU+': { prof: [[0, 0.8], [0.08, 0.98], [0.5, 1.02], [0.92, 0.98], [1, 0.8]], bands: [5, 6, 5, 5], H: 2.2 },
+  'DIVINE MOD': { prof: [[0, 0.45], [0.35, 0.95], [0.7, 1.25], [1, 1.38]], bands: [3, 5, 7], H: 1.8 },
   SHARD: { prof: [[0, 0.7], [0.5, 1.0], [1, 0.8]], bands: [4, 5], H: 1.7 },
 };
 function whR(prof, h) { for (let i = 1; i < prof.length; i++) if (h <= prof[i][0]) { const [a, ra] = prof[i - 1], [b, rb] = prof[i]; return lerp(ra, rb, ease((h - a) / (b - a))); } return prof[prof.length - 1][1]; }
@@ -678,13 +705,17 @@ const whFace = (T, k) => Math.cos(k.phi + whRot(T.s.pot, T.s.rot, k.h));
 const whSee = (T, k) => whFace(T, k) > 0.25;
 const whN = f => f > 0.8 ? 2 : 1;
 const whChipAt = (T, k, n) => { const c = whPt(T.s.pot, k.phi, k.h, T.s.rot, 1.04); return [Math.round(c[0] - n / 2), Math.round(c[1] - n / 2)]; };
-const WH_GUN = [[1, 11], [34, 11]];   // the lasers either side
+// the lasers, two a side (Greg, 2026-12-10: another each side for welding); a weld comes from the one on the letter's
+// side nearest its row
+const WH_GUN = [[1, 8], [1, 15], [34, 8], [34, 15]];
+const whGun = p => WH_GUN.filter(g => (g[0] < 18) === (p[0] < 18)).sort((a, b) => Math.abs(a[1] - p[1]) - Math.abs(b[1] - p[1]))[0];
 // FIRE's beats, in seconds from ENTER: the melt grows (grow), the pot sinks (sink0, for sinkT, down drop rows), the
 // part rises (rise0, for riseT); R is the wheel's base, its radius (the base's ellipse and the pool are
 // both drawn from it); ML is the pool's back edge, a row the part's name stays above
-const WH_FIRE = { R: 1.45, ML: 16, grow: 0.7, sink0: 0.4, sinkT: 1.8, drop: 18, rise0: 2.5, riseT: 1.1 };
+const WH_FIRE = { R: 1.45, grow: 0.7, sink0: 0.4, sinkT: 1.8, drop: 18, rise0: 2.5, riseT: 1.1 };
 // where the part ends up: its name and line just over the pool's back edge
-const whPartY = rec => WH_FIRE.ML - 3 - rec.art.length;
+// (the pool's back edge: whProj of the base's far point; the part sits two rows over it, its name on the row between)
+const whPartY = rec => Math.floor(whProj(0, -0.12, -WH_FIRE.R)[1]) - 2 - rec.art.length;
 MOCKS.push({
   name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['CRUMPLE', 'RIBBON', 'BELTS', 'ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
   changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own, <b>geared like THE RINGS</b>: every belt turns its own way at its own speed, and a drag or a flick drives them all). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
@@ -714,7 +745,7 @@ MOCKS.push({
     const n = whN(whFace(T, c));
     c.got = true; c.at = T.t + 0.45;
     T.send(ch, () => whChipAt(T, c, n), () => {
-      const p = whChipAt(T, c, 1), gun = p[0] < 18 ? WH_GUN[0] : WH_GUN[1];
+      const p = whChipAt(T, c, 1), gun = whGun(p);
       T.zap(gun, () => whChipAt(T, c, 1), HOT.white, 0.3); T.sparks(() => whChipAt(T, c, 1), HOT.yellow, 6);
       T.log(whCount(T) === T.need ? '> all of it lit. FIRE it.' : '> ' + ch + ' welded in.', whCount(T) === T.need ? P.money : P.text);
     }, { n });
@@ -730,7 +761,7 @@ MOCKS.push({
     if (!s.fire && T.t > s.gunT) {
       s.gunT = T.t + 1.6 + hash(Math.floor(T.t * 10)) * 2.5;
       const lit = s.spots.filter(k => k.got && T.t >= k.at && whFace(T, k) > 0.4);
-      if (lit.length) { const k = lit[Math.floor(hash(Math.floor(T.t * 7)) * lit.length)], p = whChipAt(T, k, 1); T.zap(p[0] < 18 ? WH_GUN[0] : WH_GUN[1], () => whChipAt(T, k, 1), '#ff9090', 0.18); }
+      if (lit.length) { const k = lit[Math.floor(hash(Math.floor(T.t * 7)) * lit.length)], p = whChipAt(T, k, 1); T.zap(whGun(p), () => whChipAt(T, k, 1), '#ff9090', 0.18); }
     }
     if (s.fire && T.t - s.fire > WH_FIRE.rise0 + WH_FIRE.riseT + 0.6) T.finish();
   },
@@ -879,15 +910,12 @@ MOCKS.push({
       if (sink > 0 && sink < 1) for (const [x, y] of top) { const n = hash(x, Math.floor(T.t * 12)); if (n < 0.25) D.put(x, y - 1 - Math.floor(n * 8), '°·\'^'[Math.floor(n * 16) % 4], mixCol(HOT.orange, HOT.yellow, n * 4), true); }
     }
     // the lasers (the machine's, so they don't sink)
-    D.put(0, 11, '▐█', P.mid); D.put(34, 11, '█▌', P.mid);
-    if (!s.fire) { D.put(0, 24, 'spin it: drag, or ← →', P.dim); D.put(26, 24, 'LIT ' + whCount(T) + '/' + T.need, P.mid); }
+    for (const [x, y] of WH_GUN) D.put(x < 18 ? 0 : 34, y, x < 18 ? '▐█' : '█▌', P.mid);
   },
-  // the part's name and ENTER under the part where it rose, not round 3's overlay (the melt stays)
+  // the part's name under it where it rose, over the melt (its [TAKE] is the recipe row's: drawFoot)
   drawReveal(D, T) {
-    const rec = T.rec, y = whPartY(rec) + rec.art.length + 1, k = clamp((T.t - T.reveal.t0) / 0.5, 0, 1);
+    const rec = T.rec, y = whPartY(rec) + rec.art.length, k = clamp((T.t - T.reveal.t0) / 0.5, 0, 1);
     D.mid(y, [...rec.name].join(' '), P.bright, true, k);
-    D.mid(y + 1, rec.line, P.mid, false, k);
-    if (T.t - T.reveal.t0 > 1) D.mid(24, 'ENTER: TAKE IT', P.accent, false, 0.6 + 0.4 * Math.sin(T.t * 4));
   },
 });
 

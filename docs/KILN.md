@@ -151,6 +151,13 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   as the background, the character dark. Done on kiln_wheel_v1.html: the pool's back half (above its middle row) is
   drawn behind the pot, the front half in front; the pot's and the rising part's cells over the back half, or a row
   over the surface, are drawn as lava with their character near-black.
+- **Greg (2026-12-10): the screen as NeoN lays it out.** No recipe bar or THE KILN title at the top: row 0 is
+  `NeoN+1` and `[LEAVE >]`, and rows 1-3 stay empty in case the screen gets tabs. The recipe goes over the keyboard:
+  three rows kept there, the middle one its name and letters (`NPU Gx9 0x9 Dx9`, no LIT count) with a `[RECIPE]`
+  button that opens a box to pick one (no recipes in the game yet, so the rows are mostly held). The end's
+  "ENTER: TAKE IT" is a plain `[ TAKE ]` button, not blinking. Two lasers a side, for welding. Done on
+  kiln_wheel_v1.html: the machine is rows 4-22 now, the pots a little shorter (ROW0 17); a weld comes from the laser
+  on its side nearest its row.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.
