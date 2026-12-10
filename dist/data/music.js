@@ -436,3 +436,72 @@ Object.assign(SONGS, {
     melody: ['0 - - - - - - - 1 - - - - - - -', '3 - - - 1 - - - 0 - - - - - - -'], melodyAt: 1, leadVoice: 'vox',
     arpVoice: 'bell', arpLine: '. . . . . . . . . . . . . . 4 .' },
 });
+
+// ---------------- HELLO WORLD's cult fight: options for stages 1 and 2 (2026-12-09), for Greg to pick ----------------
+// Staged (engine/cultfight_view.js cfMusic): A plays in stage 1 (and stage 0 till its calm track), B in the binding
+// and stage 2, C in HIRAM's last third. To try one in the fight: MUSIC_FOR.cultfight. tag: 'cult' groups them.
+Object.assign(SONGS, {
+  // 1. Fits: Gesaffelstein at a black mass. Dark techno in D phrygian, an off-beat sub, a monk's chant on two notes
+  // over a choir; the binding brings claps, a gated pad and the chant on brass; HIRAM's last third goes 16th hats and
+  // a distorted line up high, leaning on the flat second.
+  ashlar: { name: 'ASHLAR', tag: 'cult', stages: true, bpm: 124, root: 38, scale: 'phrygian', prog: [0, 1, 0, 6], kit: 'industrial', pump: 0.4, padVoice: 'choir', echo: 0.4,
+    beat: { kick: 'x...x...x...x...', hat: '..x...x...x...x.', ghost: '.......x.......x' },
+    bassVoice: 'sub', bassLine: '. . 0 . . . 0 . . . 0 . . . 0 1',
+    stab: 'x...............', stabVoice: 'organ', stabAt: 2,
+    melody: ['4 - - - 4 - 3 - 4 - - - . . . .', '4 - - - 5 - 4 - 3 - 1 - 0 - - -'], melodyAt: 1, leadVoice: 'vox',
+    arpVoice: 'bell', arpLine: '. . . . . . . . 3 . . . . . . .',
+    B: { leadVoice: 'brass', bassVoice: 'acid', bassLine: '0 0 . 0 0 . 0 0 . 0 . 0 1 . 0 .', gate: 'x.xx.xx.x.xx.xx.',
+      beat: { kick: 'x...x...x...x...', clap: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', open: '..x...x...x...x.' },
+      melody: ['7 - - - 7 - 6 - 7 - 8 - 7 - - -', '4 - 5 - 4 - 3 - 1 - - - 0 - - -'] },
+    C: { prog: [0, 1, 6, 1], leadVoice: 'dist', bassVoice: 'acid', bassLine: '0 0 7 0 0 7 0 1 0 0 7 0 0 7 1 0', gate: 'x.xx.xx.x.xx.xx.',
+      arpLine: '0 1 2 3 4 5 4 3 0 1 2 3 4 5 4 3',
+      beat: { kick: 'x...x...x...x...', snare: '....x.......x...', clap: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.' },
+      melody: ['14 - 14 - 13 - 14 - 15 - 14 - 13 - 11 -', '14 - - - 15 - - - 14 - 11 - 10 - 7 -'] } },
+  // 2. Fits: darksynth (Perturbator, Dance with the Dead). F# minor, a driving 16th saw bass, half-time drums, a long
+  // supersaw line over a glass arp, the big pump; B goes four on the floor with brass hits; C is acid under a climbing
+  // line and a racing arp.
+  warden: { name: 'GRAND WARDEN', tag: 'cult', stages: true, bpm: 116, root: 42, scale: 'minor', prog: [0, 5, 2, 6], kit: '808', pump: 0.8, padVoice: 'saw',
+    beat: { kick: 'x......x..x.....', snare: '........x.......', hat: 'x.x.x.x.x.x.x.x.' },
+    bassVoice: 'saw', bassLine: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0',
+    arpVoice: 'glass', arpLine: '0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1',
+    melody: ['4 - - - - - - - 3 - - - 2 - - -', '0 - - - - - - - -1 - - - 0 - - -'], melodyAt: 1, leadVoice: 'saw',
+    B: { stab: 'x.......x..x....', stabVoice: 'brass',
+      beat: { kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', open: '..............x.' },
+      melody: ['7 - - - 6 - - - 4 - - - 6 - 7 -', '9 - - - 7 - - - 6 - 4 - 2 - - -'] },
+    C: { bassVoice: 'acid', bassLine: '0 0 7 0 0 0 7 0 0 0 7 0 0 7 4 0', stab: 'x.......x..x....', stabVoice: 'brass',
+      arpLine: '0 1 2 3 4 5 4 3 0 1 2 3 4 5 4 3',
+      beat: { kick: 'x...x...x...x...', snare: '....x.......x...', clap: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.' },
+      melody: ['11 - 9 - 7 - 9 - 11 - - - 12 - 11 -', '14 - - - 12 - 11 - 9 - - - 7 - - -'] } },
+  // 3. The Derezzed remixes (The Glitch Mob's): the Tron riff idea pulled down to a heavy half-time swagger, chopped
+  // and stuttering, a wobbling acid bass, glitchy chip stabs; B is the drop (saw stabs, hat rolls); C snaps back to
+  // the full-speed original feel: four on the floor, a 16th octave bass, a held supersaw line. Its own notes.
+  recompiled: { name: 'RECOMPILED', tag: 'cult', stages: true, bpm: 110, root: 38, scale: 'minor', prog: [0, 0, 5, 3], kit: 'break', pump: 0.5, swing: 0.12, padVoice: 'saw',
+    gate: 'xx.x..xxx.x..x.x',
+    beat: { kick: 'x.....x...x.....', snare: '........x.......', hat: 'x.x.x.x.x.xxx.x.', ghost: '...x.........x..' },
+    bassVoice: 'acid', bassLine: '0 0 . 0 . . 7 . 0 0 . 0 7 7 . .',
+    melody: ['0 0 . 0 . 0 3 . 0 0 . 0 5 . 3 2', '0 0 . 0 . 0 3 . 0 0 . 0 7 . 6 5'], melodyAt: 1, leadVoice: 'dist',
+    stab: 'x..x..x.x..x..x.', stabVoice: 'chip', stabAt: 2,
+    B: { stab: 'xxxx....x.x.xxxx', stabVoice: 'saw', bassLine: '0 . . . 0 0 0 0 . . 7 . 0 . 7 7',
+      beat: { kick: 'x.....x...x.....', snare: '........x.......', clap: '........x.......', hat: 'xxxxxx.xxxxxx.x.', ghost: '...x.........x..' },
+      melody: ['7 7 . 7 . 7 10 . 7 7 . 7 12 . 10 9', '7 7 . 7 . 7 10 . 7 7 . 7 14 . 13 12'] },
+    C: { prog: [0, 5, 3, 6], swing: 0, gate: 'x.xx.xx.x.xx.xx.', bassVoice: 'saw', bassLine: '0 7 0 7 0 7 0 7 0 7 0 7 0 7 0 7',
+      stab: 'x..x..x...x..x..', stabVoice: 'brass', leadVoice: 'saw',
+      beat: { kick: 'x...x...x...x...', clap: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.' },
+      melody: ['7 - 6 - 7 - 10 - 9 - - - 7 - 5 -', '7 - 6 - 7 - 10 - 12 - - - 10 - 9 -'] } },
+  // 4. Doesn't fit, on purpose: the cult's Sunday hymn. A bright 3/4 waltz in G major, a church-hall organ, an
+  // oom-pah-pah bass, a music box, an electric piano playing the hymn, lounge sevenths: cheerful and wrong. B: the
+  // congregation sings it ("ah" choir). C: the same hymn in G harmonic minor, distorted, with an acid bass: the smile
+  // drops.
+  sunday: { name: 'SUNDAY SERVICE', tag: 'cult', stages: true, bpm: 100, meter: 3, root: 43, scale: 'major', prog: [0, 3, 4, 0], kit: 'synth', pump: 0, padVoice: 'organ', sevenths: true, echo: 0.3,
+    beat: { kick: 'x...........', snare: '....x...x...', hat: 'x.x.x.x.x.x.' },
+    bassVoice: 'pluck', bassLine: '0 . . . 4 . . . 4 . . .',
+    arpVoice: 'bell', arpLine: '3 . 4 . 5 . 4 . 3 . 2 .',
+    melody: ['4 - - - 4 - 5 - 4 - - -', '7 - - - 6 - - - 4 - - -', '5 - - - 5 - 4 - 2 - - -', '4 - - - - - - - . . . .'], melodyAt: 1, leadVoice: 'keys',
+    B: { padVoice: 'choir', leadVoice: 'vox', stab: '..x...x...x.', stabVoice: 'organ',
+      beat: { kick: 'x.....x.....', snare: '....x...x...', clap: '........x...', hat: 'x.x.x.x.x.x.' },
+      melody: ['11 - - - 11 - 12 - 11 - - -', '14 - - - 13 - - - 11 - - -', '12 - - - 12 - 11 - 9 - - -', '11 - - - - - - - . . . .'] },
+    C: { scale: 'harmonic', sevenths: false, padVoice: 'choir', leadVoice: 'dist', bassVoice: 'acid', bassLine: '0 0 . 0 4 . 4 0 . 4 . 7',
+      stab: 'x.x...x...x.', stabVoice: 'brass',
+      beat: { kick: 'x.....x.x...', snare: '....x...x..x', hat: 'xxxxxxxxxxxx', open: '..........x.' },
+      melody: ['11 - - - 11 - 12 - 11 - - -', '14 - - - 13 - - - 11 - - -', '12 - - - 12 - 11 - 9 - - -', '13 - - - - - - - . . . .'] } },
+});

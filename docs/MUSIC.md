@@ -178,6 +178,17 @@ intro drop it low. A loss is the G0D fight's flatline. CATHEDRAL.EXE stands in f
 own tracks are written (**Decided (Greg, 2026-12-09):** stage 0 gets a calm track of its own; stages 1 and 2 share
 one staged track). LIMBO's map plays WHISPER NET (its seed's `mapSong`, engine/seeds.js), a stand-in too.
 
+**The cult fight's options (2026-12-09, for Greg to pick):** four staged tracks, tag `cult` in data/music.js, at the
+end. Greg asked for options that fit the other tracks, one that doesn't fit at all, and one after the Derezzed remixes.
+A is stage 1, B the binding and stage 2, C HIRAM's last third (the editor's stage buttons 1 / 2 / 3).
+
+| Track | Inspired by | What makes it (A / B / C) |
+|---|---|---|
+| ASHLAR | Gesaffelstein at a black mass | 124 D phrygian dark techno, off-beat sub, a two-note monk's chant (vox) over a choir / claps, gated pad, the chant on brass, acid / 16th hats, a distorted line up high on the flat second |
+| GRAND WARDEN | darksynth (Perturbator, Dance with the Dead) | 116 F# minor, 16th saw bass, half-time drums, supersaw line over a glass arp, the big pump / four on the floor, brass hits / acid, a climbing line, racing arp |
+| RECOMPILED | the Derezzed remixes (The Glitch Mob's) | 110 D minor half-time swagger with swing, a chopped stuttering riff, wobbling acid bass, chip stabs, gated pad / the drop: saw stabs, hat rolls / snaps to the full-speed feel: four on the floor, 16th octave bass, a held supersaw |
+| SUNDAY SERVICE | doesn't fit, on purpose: the cult's Sunday hymn | 3/4 at 100, G major, church-hall organ, oom-pah-pah bass, music box, a hymn on electric piano, lounge sevenths / the congregation sings it / the same hymn in G harmonic minor, distorted, acid: the smile drops |
+
 To listen: the neon editor's MUSIC mode (search the list, or the corps view's maze / g0d / g0dstand rows to assign one);
 the **stage** buttons (1 / 2 / 3) play a staged track's section; urgency pushes the final stand's. Or play H3AV3N.
 

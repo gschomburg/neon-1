@@ -14,6 +14,12 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-09, the cult fight's music: four options)
+- [ ] **Pick the cult fight's track** (stages 1 and 2): ASHLAR, GRAND WARDEN, RECOMPILED (the Derezzed remix one) or
+  SUNDAY SERVICE (the one that doesn't fit). The neon editor's MUSIC mode: type the name in the search; the stage
+  buttons 1 / 2 / 3 play stage 1, the binding and stage 2, and HIRAM's last third. Levels 2-4 are what the fight
+  plays. docs/MUSIC.md "The cult fight's options" says what each is.
+
 ## New (2026-12-09, DIVINE's, THE KILN's and the cult fight's sounds, and the voices)
 - [ ] **Listen on the neon editor's SOUND tab:** the new groups, "DIVINE and HELLO WORLD", "THE KILN", "Voices", "The
   cult fight, stages 0 and 1" and "The cult fight, stage 2" (play group). They aren't played in the game yet. Say which ones work and what to change. Once you OK them, Claude wires
