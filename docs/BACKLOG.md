@@ -295,17 +295,10 @@ unlocked by REP, and some quests unlock REP.
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
-    - **THE KILN** (Greg, 2026-12-09): mockups first; the plain version till then is three 3x3 letters you fill
-      with your G, 0 and D. Like the WORKBENCH but more interactive (a timing game or puzzle on the
-      keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
-      module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
-      Greg (2026-12-10): the whole bench keyboard (SPECIAL row, number row), more interactive, neat animation.
-      Round 1: `docs/mockups/kiln_v1.html` (ten takes: board, belt, dial, pick and place, press, crucible, firing,
-      3D layers, 3D drum, ASHLAR's arch). Greg's notes on it are in QUESTS.md (ASCII 3D, not canvas 3D; a
-      RECIPE line, not NPU tallies; the deck's feel). Next: round 2 mockups, in a fresh session.
-    - **More KILN recipes, later** (Greg, 2026-12-10, brainstorm): a next-level CPU (exotic or DIVINE); turning
-      regular comps into DIVINE ones; crafting a whole level from a typed seed, with THE KILN dropping an extra layer
-      of stuff onto it.
+    - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
+      stays till then. Round 1 is `docs/mockups/kiln_v1.html`. Next: round 2 mockups, in a fresh session. The KILN
+      and cult nodes bigger and special looking, more art than letters.
+    - **More KILN recipes, later** (Greg's brainstorm, docs/KILN.md "Later recipes"): not for now.
     - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the
       quest (Greg, 2026-12-09).
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,

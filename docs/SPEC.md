@@ -33,6 +33,7 @@ mode. The readme has the longer tour.
 - [ECONOMY.md](ECONOMY.md): credits in and out. [PROGRESSION.md](PROGRESSION.md): feats, REP, the crew.
 - [QUESTS.md](QUESTS.md): the quests, SYSTEM FAILURE, G0D, the G0D.exe cult quest. [QUEST_DIALOG.md](QUEST_DIALOG.md):
   every quest's lines (generated from `dist/data/quests.js`). [CREW_QUESTS.md](CREW_QUESTS.md): crew quest ideas.
+- [KILN.md](KILN.md): THE KILN, the crafting place outside the WORKBENCH (its screen, mockups, later recipes).
 - [ENDGAME.md](ENDGAME.md): after G0D. [G0D_VOICE.md](G0D_VOICE.md): G0D's three voices.
   [G0D_QUEST_COPY.md](G0D_QUEST_COPY.md): the G0D quest's copy (closed, kept in sync with the code).
 - [NEW_USER.md](NEW_USER.md): DIALUP's quest, the way into SNEAKERNET. [NEW_USER_COPY.md](NEW_USER_COPY.md): its copy.
