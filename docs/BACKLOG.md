@@ -84,7 +84,8 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
     another's bass and melody, in the layer's key and tempo). Written parts are scale degrees, so they move keys.
     Some pairs will clash, which suits a chimera. A "chimera" switch on the MUSIC tab to hear pairs.
 - [ ] **New effects** (docs/FX_AUDIO.md "New ideas", Greg picked them all): HELLO WORLD's first (DIVINE DROP, THE
-  KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST.
+  KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST. Added
+  2026-12-10: GLOW and LASER (Greg, from THE KILN mockups).
 
 ## THE SHELL and the deck: left over
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md. (give.chip, the SUDO commands, ripped chips, HCF'S CORE,
@@ -296,8 +297,11 @@ unlocked by REP, and some quests unlock REP.
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
-      stays till then. Rounds 1 and 2 are `docs/mockups/kiln_v1.html` and `kiln_v2.html` (live). Next: Greg picks from
-      round 2, then a round 3 or the build. The KILN
+      stays till then. Rounds 1 and 2 are `docs/mockups/kiln_v1.html` and `kiln_v2.html` (live). Next: round 3
+      (`kiln_v3.html`, in a fresh session): drop THE FIRING, THE LAYERS and THE MOUTH, and revise the other seven from
+      Greg's notes in docs/KILN.md "Greg on round 2". Cell glows, not gradients.
+    - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the
+      needed G, the bottom-right key named for what it does on each screen (BUILD, BACK, NEXT) or given arrows. The KILN
       and cult nodes bigger and special looking, more art than letters.
     - **More KILN recipes, later** (Greg's brainstorm, docs/KILN.md "Later recipes"): not for now.
     - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the

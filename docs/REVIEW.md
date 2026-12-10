@@ -15,12 +15,12 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-10, THE KILN, mockups round 2)
-- [ ] **`docs/mockups/kiln_v2.html`:** ten live takes. Click a screen, type G 0 D, press ENTER, and drag where it
+- [x] **`docs/mockups/kiln_v2.html`:** ten live takes. Click a screen, type G 0 D, press ENTER, and drag where it
   says. FILL IT skips to the end. Pick the ones to take further. Also worth a look: whether THE MOUTH's lines are
-  the right voice, and whether THE INGOT's snap (it melts back, nothing lost) is OK as the one take that can fail.
+  the right voice, and whether THE INGOT's snap (it melts back, nothing lost) is OK as the one take that can fail. (Looked at 2026-12-10: notes in docs/KILN.md "Greg on round 2"; the MOUTH is dropped.)
 
 ## New (2026-12-10, THE KILN, mockups round 1)
-- [ ] **`docs/mockups/kiln_v1.html`:** ten still frames for crafting the NPU, each with the whole bench keyboard. Pick
+- [x] **`docs/mockups/kiln_v1.html`:** ten still frames for crafting the NPU, each with the whole bench keyboard. Pick
   the ones to take further (or mix them), and say which should move first.
 
 ## New (2026-12-09, stage 2's attack and defend, take 2)

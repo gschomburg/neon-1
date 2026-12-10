@@ -50,6 +50,38 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   itself), THE LAYERS (ASCII blocks) and THE MOLD (ASCII 3D). New: THE BOARD and THE SKY (panning), THE WHEEL (the
   tower as a pot), THE WAFER, THE INGOT (the one that can fail, and it gives everything back) and THE MOUTH (the weird
   one: THE KILN is alive).
+- **Greg on round 2 (2026-12-10):** he likes a bunch of them.
+  - **Dropped:** 2 THE FIRING, because it still leans on a literal kiln and clay tablet, which is what he didn't like
+    the first time. 3 THE LAYERS, because it's the wrong idea. 10 THE MOUTH: he loves it, but it's goofy, and it's
+    not right.
+  - **1 THE RINGS:** interesting. The tracks could be better if they weren't trying to be circles. Make each track a
+    looped path, like stage 1's path in the cult fight but closed. When a loop is full, its letters move into a
+    different inner loop (still roundish, just not a perfect circle). He's not sure it needs more work past that.
+  - **4 THE BOARD:** the right idea, pretty good. It could stay as is for now. It needs a little more game to earn
+    being so big.
+  - **5 THE SKY:** he sees a lot of possibilities here. The recipe can BE the constellation's shape: another recipe
+    loads another layout, at any size. It doesn't have to be the NPU's hexagon; it could be anything. The ending would
+    make more sense as a reconfiguration than a shrink. It could use some game. It's very star and constellation now;
+    it could go blueprint-like, or circuit-board-like the way the deck is. The pulsing glow on the letters is cool
+    (see docs/LAYOUT.md "Color", glows).
+  - **6 THE WHEEL:** pretty cool. He likes spinning it, and the ending is neat. It has the same upside as THE SKY:
+    another recipe is another vase shape. It doesn't need to build up from the bottom: you can slot a letter anywhere
+    on the pot while it's visible, and that part of the pot lights up. All lit: craft. Make the letters bigger so they
+    read: 2x2 in the middle, shrinking to 1x1 as they turn away, then a `*` or the like round the back. No ring on
+    one target: you can type any valid letter you can see, not one at a time.
+  - **7 THE WAFER:** neat. Different layouts could make different things: the recipe is just which slots to fill.
+    Keep the shimmer. It could have a slightly different overall layout. Maybe two zoom levels, like real chip work:
+    today's view is zoomed in, and you could zoom out (and maybe still place letters zoomed out). It needs some game:
+    today you can only fill the die it picks. Maybe tapping a die puts the letter it needs there, and typing still
+    fills the one it picks.
+  - **8 THE INGOT:** pretty cool. He likes the pull, and how pulling changes the ingot's shape as it comes up. He's
+    been wanting more balance games and UI, like the fishing mechanic, and this is a good spot for one.
+  - **9 THE MOLD:** fine. He likes the little lasers or pours as each letter goes in. That effect could show up on the
+    others too, even at random: lasers shooting into the wheel, or the wafer lasering or welding a letter into place
+    as you set it (docs/FX_AUDIO.md, LASER).
+  - **The keyboard, in the game** (not these mockups): docs/LAYOUT.md "UI parts", the bench keyboard.
+- **Round 3 (next):** drop 2, 3 and 10, revise the rest from the notes above. Fix the gradients as you go (a glow is
+  cells, not a smooth radial gradient).
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

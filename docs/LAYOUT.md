@@ -178,6 +178,12 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   where it fits). Look for spare rows first: REP's post text got 4 rows instead of a ticker (2026-11-23), and a line
   wider than the screen (the map card's tell) is the ticker's real job.
 - **Text field:** `Field` / `drawField` (textboard.js), e.g. the seed and the leaderboard initials.
+- **The bench keyboard** (engine/keyboard.js `kbDraw`, shared by the WORKBENCH, the cult fight and THE KILN). Greg,
+  2026-12-10, for when THE KILN goes in:
+  - Every key stays usable. A key the current recipe doesn't use just doesn't place anything.
+  - A real keyboard's G types the G the recipe needs: the DIVINE G, or whichever G it is.
+  - The bottom-right key is a different thing on each screen (ENTER on the bench, BACK and NEXT in the cult fight).
+    Name it for what it does there (BUILD once the bench has a valid recipe), or at least give it arrows.
 - **Your own drawing:** `X({ h: rows, draw: (ctx, y) => ... })` with `ctx.put(x, y, text, col, own, bold)`,
   `ctx.bg(x, y, w, col, alpha)`, `ctx.addHit(x, y, w, h, { kind: 'btn', id, onTap })`, `ctx.hl(...)` for the hover look.
 
@@ -190,6 +196,9 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   prices; **rep** REP, feats, quests, unlocks (and the quest popups' purple); **mid / dim** labels and things that are
   off; **bright** names and headings.
 - Rarity is always its chip (`chipOf`): the same colors in every palette.
+- **Glows** (Greg, 2026-12-10): the game has no plain radial gradients. A glow is built from cells, like a chip's
+  background color bleeding into the cells round it. Use them sparingly, on the key parts (a pulsing glow on a letter
+  is good), never a bloom over the whole screen.
 - A corp can bring its own palette for its layers (corp colors in SETTINGS).
 - **Player card colors are the exception:** `PLAYER_STYLES` (data/palettes.js `styles`) are fixed hex, so a player
   looks the same on every screen and every palette. A card color can move (`fx`; engine/fx.js `CARD_FX`, its settings
