@@ -16,10 +16,12 @@ module.exports = { name: 'wall', body: `
   check(nodeLabel(map['2:1']) === '[K]' && wallInfo && nodeInfo(map['5:1']).lines.some(l => /NPU first/.test(l.text)), 'labels and cards');
   await sleep(400);
   check(hits.some(h => h.kind === 'node' && h.id === '2:1' && h.h > L.chh * 3), 'the whole art is the KILN node');
+  { const m = gameMusicState(); check(m.song === MUSIC_FOR.cultcalm && m.level === 0, "the map plays the fight's stage 0 track, low: " + m.song + ' ' + m.level); }
 
   // THE KILN: put letters in, no leaving while it's short
   await enterNode(map['2:1']); await settle('kiln');
   check(st.kiln && st.panelFn === kilnLines && !kilnCanLeave(), 'THE KILN is up; no LEAVE yet');
+  { const m = gameMusicState(); check(m.song === MUSIC_FOR.kiln && m.level === 1, 'THE KILN plays its own track: ' + m.song + ' ' + m.level); }
   check(kilnPut('G') && kilnFill().G === 1 && divineHave('G') === 8, 'a G in: from your stock into the kiln');
   kilnFillAll();
   check(kilnFill().G === 9 && kilnFill()['0'] === 9 && kilnFill().D === 4 && divineHave('0') === 1 && divineHave('D') === 0, 'FILL: all you can (' + JSON.stringify(kilnFill()) + ')');

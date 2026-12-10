@@ -46,8 +46,8 @@ module.exports = { name: 'cultfight', body: `
   check(S.stats.wrong === w0 + 1, 'a wrong key counts');
   drive(S, 240000, true, () => st.cf.box);
   check(st.cf.box && /LOCK OPENS/.test(st.cf.box.lines[0]), 'stage 0 done: the box');
-  { const m = gameMusicState();   // (cfMusic: the fight's own track, even with no run; low while the box is up)
-    check(m.song === MUSIC_FOR.cultfight && m.level === 0, 'its music: ' + m.song + ' at level ' + m.level + ' under the box'); }
+  { const m = gameMusicState();   // (cfMusic: the fight's own track, even with no run; low while the box is up; still stage 0's calm one)
+    check(m.song === MUSIC_FOR.cultcalm && m.level === 0, 'its music: ' + m.song + ' at level ' + m.level + ' under the box'); }
   await sleep(60);
   check(hits.some(h => h.id === 'cfgo'), 'its button');
   const learned = S.known.size;

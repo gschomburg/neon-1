@@ -69,10 +69,9 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
   through its table (data/sounds.js); the voices need the callouts to know who's talking. The fight's events with no
   sound (the stairs, the WAVE, a word coming on, the channel sliding, time running low, the keyboard past half, intros
   and outros) need events first (docs/FX_AUDIO.md "Sound" 1).
-- [~] **Music:** the cult fight's staged track for stages 1 and 2: four options made (docs/MUSIC.md "The cult
-  fight's options"), Greg picks one. Still to make: stage 0's calm one (CATHEDRAL.EXE stands in for all three
-  stages now), THE KILN (a short ambient track), TH3 W4LL's map song (stage 0's track, low), LIMBO's
-  own (WHISPER NET stands in).
+- [~] **Music:** the fight plays ASHLAR (Greg's pick). Options made and wired with first picks (docs/MUSIC.md
+  "HELLO WORLD's other places"): Greg picks stage 0's (VIGIL now), THE KILN's (FURNACE now) and LIMBO's (WHISPER NET
+  now). TH3 W4LL's map plays stage 0's, low.
 - [ ] **New effects** (docs/FX_AUDIO.md "New ideas", Greg picked them all): HELLO WORLD's first (DIVINE DROP, THE
   KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST.
 

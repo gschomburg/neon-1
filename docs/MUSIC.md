@@ -189,6 +189,22 @@ A is stage 1, B the binding and stage 2, C HIRAM's last third (the editor's stag
 | RECOMPILED | the Derezzed remixes (The Glitch Mob's) | 110 D minor half-time swagger with swing, a chopped stuttering riff, wobbling acid bass, chip stabs, gated pad / the drop: saw stabs, hat rolls / snaps to the full-speed feel: four on the floor, 16th octave bass, a held supersaw |
 | SUNDAY SERVICE | doesn't fit, on purpose: the cult's Sunday hymn | 3/4 at 100, G major, church-hall organ, oom-pah-pah bass, music box, a hymn on electric piano, lounge sevenths / the congregation sings it / the same hymn in G harmonic minor, distorted, acid: the smile drops |
 
+**Decided (Greg, 2026-12-09):** ASHLAR plays the fight ("probably going to be the solid one"; the others are OK).
+`MUSIC_FOR.cultfight`.
+
+**HELLO WORLD's other places (2026-12-09).** Each has a `MUSIC_FOR` place now, with a first pick in it (Greg picks;
+the options are tag `cult` too):
+- **Stage 0** (`cultcalm`, engine/cultfight_view.js cfMusic: level 1, up one for each password): VIGIL (first pick:
+  ASHLAR's quiet cousin, the same key, so stage 1 lands in it; a choir, a sub heartbeat, bells, the chant at level 2),
+  CANDLEWAX (drumless, NIGHT RAIN's way, D minor), LOW MASS (a 6/8 music-box lullaby in harmonic minor: sweet and wrong).
+- **TH3 W4LL's map** plays stage 0's track at level 0 (its seed's `mapSong: 'cultcalm'`, `mapLevel: 0`).
+- **THE KILN** (`kiln`, engine/boot.js: level 1, 2 while it fires): FURNACE (first pick: a slow industrial clank, sub
+  drone, organ, E phrygian; the firing brings a chant), EMBERS (drumless and warm, F minor).
+- **LIMBO's map** (`limbo`; its seed's `mapSong: 'limbo'`): WHISPER NET still (the stand-in), or NULL ROUTE (a
+  ping-pong glass arp, a two-step beat, "vox" breaths, C# phrygian) or PURGATORY.SYS (a slow 6/8 sway, glass and
+  bells, D dorian).
+A seed's `mapSong` can name a `MUSIC_FOR` place now, so the pick lives in data/music.js.
+
 To listen: the neon editor's MUSIC mode (search the list, or the corps view's maze / g0d / g0dstand rows to assign one);
 the **stage** buttons (1 / 2 / 3) play a staged track's section; urgency pushes the final stand's. Or play H3AV3N.
 

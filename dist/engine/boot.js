@@ -66,11 +66,13 @@ function gameMusicState() {
     const sec = BENCH_MUSIC.sections[Math.floor(performance.now() / BENCH_MUSIC.every) % BENCH_MUSIC.sections.length];
     return { song: BENCH_MUSIC.song, level: sec === 'C' ? BENCH_MUSIC.level + 1 : BENCH_MUSIC.level, urgency: 0, low: false, tempo: 1, pitch: 1, section: sec };
   }
+  // THE KILN (engine/wall.js): its own track, low; up a level while it fires
+  if (st.kiln && st.mode === 'panel' && song !== 'none' && SONGS[trackFor('kiln')]) return { song: trackFor('kiln'), level: st.kiln.fire ? 2 : 1, urgency: 0, low: false, tempo: 1, pitch: 1 };
   // GRAVE ROBBER: its own spooky track follows you around the map (corps keep theirs)
-  const sdSong = seedDef(run) && seedDef(run).mapSong;
+  const sd = seedDef(run), sdSong = sd && sd.mapSong && (SONGS[MUSIC_FOR[sd.mapSong]] ? MUSIC_FOR[sd.mapSong] : sd.mapSong);   // (a track, or a MUSIC_FOR place)
   if (song === 'theme' && sdSong && SONGS[sdSong]) {   // a quest seed's map music (HAD3S: ZERO DAY, its stages wandering; corps keep their own tracks)
     const k = Math.floor(performance.now() / 20000) % 2;
-    return { song: sdSong, level, urgency, low, tempo, pitch: slowmo ? 0.8 : 1, section: (run.sector ? 'BC' : 'AB')[k] };
+    return { song: sdSong, level: sd.mapLevel != null ? sd.mapLevel : level, urgency, low, tempo, pitch: slowmo ? 0.8 : 1, section: (run.sector ? 'BC' : 'AB')[k] };
   }
   const track = song === 'none' ? 'none' : song === 'theme' && run && has('graverobber') && SONGS[GRAVE_TRACK] ? GRAVE_TRACK : trackFor(song === 'theme' ? 'map' : song);
   return { song: track, level, urgency, low, tempo, pitch: slowmo ? 0.8 : 1 };

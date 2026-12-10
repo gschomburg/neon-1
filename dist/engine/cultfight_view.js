@@ -63,7 +63,8 @@ function cfStop() { st.cf = null; }
 function cfMusic() {
   const c = st.cf; if (!c || !c.S || st.mode !== 'cultf') return null;
   if (st.flatline) return g0dMusic();
-  const S = c.S, o = x => Object.assign({ song: trackFor('cultfight'), level: 2, urgency: 0, low: false, tempo: 1, pitch: 1, section: 'A' }, x);
+  // (stage 0 has its calm track, MUSIC_FOR.cultcalm; stages 1 and 2 share the staged one)
+  const S = c.S, o = x => Object.assign({ song: trackFor(S.stage === 0 ? 'cultcalm' : 'cultfight'), level: 2, urgency: 0, low: false, tempo: 1, pitch: 1, section: 'A' }, x);
   const card = c.beats[0] && c.beats[0].kind === 'card';
   if (c.box || card || S.phase === 'intro') return o({ level: S.stage === 0 ? 0 : 1, section: S.stage === 2 ? 'B' : 'A' });
   if (S.stage === 0) return o({ level: Math.min(3, 1 + (S.pw || 0)) });

@@ -29,7 +29,10 @@ const MUSIC_FOR = {
   maze: 'labyrinth', godfight: 'pursuit', g0dstand: 'lastbreath',   // (godfight: the G0D fight; the user: not just g0d)
   sneakernet: 'lookbehind',   // SNEAKERNET (engine/boot.js: its level rises with a chase and the ALARM). A first pick; Greg picks the real one
   snktraining: 'nightdrive',   // SNEAKERNET's training (DIALUP's demo): mellower (Greg, 2026-12-02: not a fan of LOOK BEHIND YOU there)
-  cultfight: 'cathedral',   // HELLO WORLD's cult fight, all three stages (engine/cultfight_view.js cfMusic). A stand-in till its own tracks (Greg, 2026-12-09)
+  cultfight: 'ashlar',   // HELLO WORLD's cult fight, stages 1 and 2 (engine/cultfight_view.js cfMusic). Greg, 2026-12-09: "ashlar is probably going to be the solid one"
+  cultcalm: 'vigil',   // ...its stage 0, calm; TH3 W4LL's map plays it too, low (engine/seeds.js mapSong 'cultcalm'). A first pick from the options below; Greg picks
+  kiln: 'furnace',   // THE KILN's screen (engine/boot.js; a first pick)
+  limbo: 'whispernet',   // LIMBO's map (engine/seeds.js mapSong 'limbo'; a stand-in; options: NULL ROUTE, PURGATORY.SYS)
 };
 
 // GRAVE ROBBER (BONEYARD's mod): while you hold it, this plays instead of the map track (engine/boot.js).
@@ -504,4 +507,49 @@ Object.assign(SONGS, {
       stab: 'x.x...x...x.', stabVoice: 'brass',
       beat: { kick: 'x.....x.x...', snare: '....x...x..x', hat: 'xxxxxxxxxxxx', open: '..........x.' },
       melody: ['11 - - - 11 - 12 - 11 - - -', '14 - - - 13 - - - 11 - - -', '12 - - - 12 - 11 - 9 - - -', '13 - - - - - - - . . . .'] } },
+});
+
+// ---------------- HELLO WORLD's other places: options (2026-12-09), for Greg to pick ----------------
+// Stage 0 of the cult fight (THE PASSWORD: calm; a level up for each password solved, 1-3), THE KILN (low; up a level
+// while it fires), LIMBO's map. TH3 W4LL's map plays stage 0's track at level 0. MUSIC_FOR cultcalm / kiln / limbo.
+Object.assign(SONGS, {
+  // ---- stage 0, calm ----
+  // 1. ASHLAR's quiet cousin (same key, so stage 1 lands in it): a choir, a sub heartbeat, bells into a long echo, the
+  // monk's chant coming in as you solve passwords.
+  vigil: { name: 'VIGIL', tag: 'cult', bpm: 84, root: 38, scale: 'phrygian', prog: [0, 0, 1, 0], kit: 'industrial', pump: 0.15, padVoice: 'choir', echo: 0.55, feedback: 0.5,
+    beat: { kick: 'x.........x.....', hat: '........x.......' },
+    bassVoice: 'sub', bassLine: '0 - - - - - - - - - 0 - - - - -',
+    arpVoice: 'bell', arpLine: '. . 3 . . . . . . . 4 . . . . 2',
+    melody: ['4 - - - - - - - 3 - - - - - - -', '4 - - - 5 - - - 4 - - - - - - -', '1 - - - - - - - 0 - - - - - - -', '. . . . . . . . . . . . . . . .'], melodyAt: 2, leadVoice: 'vox' },
+  // 2. Candles: no drums at all, NIGHT RAIN's way (long swells, a low brass, sparse bells), in D minor
+  candlewax: { name: 'CANDLEWAX', tag: 'cult', bpm: 66, root: 38, scale: 'minor', prog: [0, 5, 3, 4], style: 'ambient', echo: 0.62, feedback: 0.55 },
+  // 3. A music-box lullaby in 6/8, harmonic minor: sweet and wrong (SUNDAY SERVICE's side of the family)
+  lullaby: { name: 'LOW MASS', tag: 'cult', bpm: 60, meter: 6, root: 38, scale: 'harmonic', prog: [0, 3, 4, 0], kit: 'synth', pump: 0, padVoice: 'glass', echo: 0.5, feedback: 0.45,
+    beat: { kick: 'x...........', hat: '......x.....' },
+    bassVoice: 'sub', bassLine: '0 - - - - - 4 - - - - -',
+    arpVoice: 'bell', arpLine: '3 . 4 . 5 . 4 . 3 . 2 .',
+    melody: ['7 - - 6 - - 4 - - - - -', '5 - - 4 - - 3 - - - - -', '4 - - 3 - - 2 - - 1 - -', '0 - - - - - . . . . . .'], melodyAt: 1, leadVoice: 'bell' },
+  // ---- THE KILN ----
+  // 1. A foundry: a slow industrial clank, a sub drone, an organ in E phrygian; firing brings the drums and a chant
+  furnace: { name: 'FURNACE', tag: 'cult', bpm: 72, root: 40, scale: 'phrygian', prog: [0, 0, 1, 0], kit: 'industrial', pump: 0.2, padVoice: 'organ', echo: 0.45, feedback: 0.4,
+    beat: { kick: 'x.......x.......', snare: '............x...', hat: '..x.......x.....' },
+    bassVoice: 'sub', bassLine: '0 - - - - - - - 0 - - - 1 - - -',
+    arpVoice: 'pluck', arpLine: '0 . . . . . 1 . . . . . 0 . . .',
+    melody: ['4 - - - 3 - - - 1 - - - 0 - - -', '. . . . . . . . . . . . . . . .'], melodyAt: 2, leadVoice: 'vox' },
+  // 2. Embers: drumless and warm, F minor, swells and bells
+  embers: { name: 'EMBERS', tag: 'cult', bpm: 58, root: 41, scale: 'minor', prog: [0, 3, 5, 4], style: 'ambient', echo: 0.6, feedback: 0.55 },
+  // ---- LIMBO's map ----
+  // 1. Lost between corps: a ping-pong glass arp, a two-step beat, a sub and "vox" breaths, C# phrygian
+  nullroute: { name: 'NULL ROUTE', tag: 'cult', bpm: 100, root: 37, scale: 'phrygian', prog: [0, 1, 0, 6], kit: 'break', pump: 0.3, padVoice: 'glass', echo: 0.5, feedback: 0.5,
+    beat: { kick: 'x......x..x.....', snare: '....x.......x...', hat: '..x...x...x...x.', ghost: '.........x.....x' },
+    bassVoice: 'sub', bassLine: '0 - - - - - - 0 - - 0 - - - - -',
+    arpVoice: 'glass', arpLine: '0 . 2 . 4 . 2 . 1 . 3 . 5 . 3 .',
+    stab: '........x.......', stabVoice: 'vox', stabAt: 0,
+    melody: ['7 - - - 8 - - - 7 - - - 4 - - -', '3 - - - 1 - - - 0 - - - - - - -'], melodyAt: 2, leadVoice: 'bell' },
+  // 2. Drifting in 6/8: a slow sway, glass and bells, D dorian, nothing to hold on to
+  drift: { name: 'PURGATORY.SYS', tag: 'cult', bpm: 70, meter: 6, root: 38, scale: 'dorian', prog: [0, 6, 3, 4], kit: 'synth', pump: 0, padVoice: 'glass', echo: 0.55, feedback: 0.5,
+    beat: { kick: 'x.....x.....', hat: '...x.....x..' },
+    bassVoice: 'pluck', bassLine: '0 - - - - - 4 - - - - -',
+    arpVoice: 'bell', arpLine: '0 . 2 . 4 . 3 . 2 . 1 .',
+    melody: ['9 - - - - - 8 - - 7 - -', '5 - - - - - 4 - - - - -'], melodyAt: 1, leadVoice: 'keys' },
 });

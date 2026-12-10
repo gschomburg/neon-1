@@ -5,7 +5,8 @@
 //   seed      what you type (upper case)
 //   practice  true / false / a function: is the run unscored (H3AV3N: till you've beaten G0D once)
 //   items     gear it starts with                      sectors   how many sectors, then you're out (no deeper)
-//   event     the sector event in every sector          mapSong   the map's music (corps keep their own)
+//   event     the sector event in every sector          mapSong   the map's music (corps keep their own): a track, or a
+//             MUSIC_FOR place ('limbo'), so the pick lives in data/music.js     mapLevel  how much of it plays (default 1)
 //   rival     'dog': the only rival is the dog (d0g, or w00f once b0y's on your crew)
 //   gear      an item flag only this seed lets drop (ITEMS[k].hunt)
 //   shop      { key: weight x } for market gear          gift      { corp: [item, its line] }: breaching that corp gives it
@@ -28,10 +29,10 @@ const SEED_DEFS = {
     sector: run => { if (run.sector !== 1) return false; addHeavenSector(run.map, run.seed, 1); return true; } },
   // HELLO WORLD (b0y's quest, batch 3: engine/limbo.js): LIMBO, endless, a mesh of chimeras, THE ROADMAP's letters.
   // Its map is made in engine/map.js addSector (limboSector). open: once the quest sends you there (engine/quests.js).
-  limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo'), mapSong: 'whispernet' },   // (WHISPER NET: a stand-in, Greg 2026-12-09)
+  limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo'), mapSong: 'limbo' },   // (MUSIC_FOR.limbo)
   // HELLO WORLD batch 6 (engine/wall.js): TH3 W4LL, ASHLAR's seed. One sector: THE KILN, then their node (the fight:
   // batch 7). Typed TH3W4LL (a seed is letters and digits). open: from HELLO WORLD's KILN step.
-  wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('kiln'), sectors: 1 },
+  wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('kiln'), sectors: 1, mapSong: 'cultcalm', mapLevel: 0 },   // (the fight's stage 0 track, low)
   // HELLO WORLD batch 8 (engine/wall.js kilnSector): TH3 K1LN, the solo KILN seed CUTSCENE 5 gives you. Just THE KILN:
   // charge the NPU, build G0D.exe gear. open: once HELLO WORLD's done.
   kiln: { seed: 'TH3K1LN', practice: true, open: () => helloAt('done'), sectors: 1 },
