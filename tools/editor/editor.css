@@ -127,6 +127,27 @@
   #fxBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
   #fxFile.dirty { color: var(--warn); }
   #fxList { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 40px; }
+  /* the SOUND tab (tools/editor/sound.js) */
+  body.mode-sound #sound { display: flex; }
+  #sound { flex-direction: column; }
+  #soBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  #soBar #soAll.on { background: var(--warn); color: #000; }
+  #soFile { color: var(--mid); font-size: 12px; }
+  #soNow { min-height: 22px; padding: 6px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--warn); }
+  #soList { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 40px; }
+  #soList h2 { margin: 16px 0 4px; font-size: 13px; color: var(--mid); text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 10px; align-items: center; }
+  #soList h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  #soList h2 button { font-size: 11px; padding: 1px 8px; text-transform: none; letter-spacing: 0; }
+  .sorow, .socult { display: flex; gap: 10px; align-items: center; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .sorow:hover, .socult:hover { background: #1c2127; }
+  .sorow.on { background: #3a3215; outline: 1px solid var(--warn); }
+  .sorow code, .soparts { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; color: var(--mid); margin-left: auto; }
+  .soplay { padding: 1px 8px; }
+  .socult { cursor: default; flex-wrap: wrap; }
+  .socult.changed { outline: 1px solid #6b5f30; }
+  .sostage { color: var(--mid); font-size: 11px; width: 62px; flex: 0 0 62px; }
+  .soparts { display: flex; gap: 4px; align-items: center; }
+  .soparts select { max-width: 260px; }
   #fx .fxc { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 10px; margin: 10px 0; background: #181b1f; }
   #fx .fxc.ch { border-color: #6b5f30; }
   #fx .fxc h2 { margin: 0 0 2px; font-size: 14px; display: flex; gap: 8px; align-items: baseline; }

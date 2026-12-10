@@ -19,7 +19,7 @@ const build = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'version.json')
 
 const FILES = ['neon_editor.html', 'music_view.html',
   ...fs.readdirSync(path.join(TOOLS, 'editor')).map(f => 'editor/' + f),
-  ...['data_file_core', 'palette_file', 'art_file', 'tutorial_file', 'economy_file', 'fx_file'].map(f => `data/${f}.js`)];
+  ...['data_file_core', 'palette_file', 'art_file', 'tutorial_file', 'economy_file', 'fx_file', 'sound_file'].map(f => `data/${f}.js`)];
 
 const page = t => t
   .replace(/(<(?:script|link)\b[^>]*?(?:src|href)=")(?!https?:|\/\/)([^"?#]+\.(?:js|css))"/g, (m, a, src) => `${a}${src.replace(/^\.\.\/dist\//, '../')}?v=${build}"`)

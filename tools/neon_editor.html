@@ -27,6 +27,7 @@
 <script src="../dist/engine/music.js"></script>
 <script src="../dist/data/mods.js"></script>
 <script src="../dist/data/fx.js"></script>
+<script src="../dist/data/sounds.js"></script>
 <script src="../dist/engine/fx.js"></script>
 <script src="../dist/data/ads.js"></script>
 <script src="../dist/data/hackers.js"></script>
@@ -50,6 +51,7 @@
 <script src="data/tutorial_file.js"></script>
 <script src="data/economy_file.js"></script>
 <script src="data/fx_file.js"></script>
+<script src="data/sound_file.js"></script>
 <script src="editor/scrub-field.js"></script>
 <link rel="stylesheet" href="editor/scrub-field.css">
 <!-- the corps (each one's track sits at the top of its file). tools/bump.js keeps this list in step with dist/index.html. -->
@@ -417,6 +419,18 @@
   </div>
   <div id="fxList"></div>
 </section>
+<section id="sound" class="mode">
+  <div id="soBar">
+    <button id="soAll" class="primary" title="Play every sound in the list (the filter's), one by one, showing which is playing. Again: stop">play all</button>
+    <button id="soStop" title="Stop playing them">stop</button>
+    <input id="soFilter" type="text" placeholder="filter: a name, a group, an event..." autocomplete="off">
+    <button id="soSave" title="Write dist/data/sounds.js: the cult fight's sounds (Ctrl S)">save</button>
+    <button id="soReload" title="Load dist/data/sounds.js again (drops unsaved changes)">reload</button>
+    <span id="soFile"></span>
+  </div>
+  <div id="soNow" title="what's playing"></div>
+  <div id="soList"></div>
+</section>
 <section id="snk" class="mode">
   <div id="sBar">
     <button id="sPrev" title="the seed before (left arrow)">&lt;</button><input id="sSeed" type="text" size="9" title="the seed: type one and Enter"><button id="sNext" title="the next seed, a new one past the last (right arrow)">&gt;</button>
@@ -630,6 +644,7 @@
 <script src="editor/training.js"></script>
 <script src="editor/economy.js"></script>
 <script src="editor/fx.js"></script>
+<script src="editor/sound.js"></script>
 <script src="editor/g0d-mold.js"></script>
 <script src="editor/help.js"></script>
 <script src="editor/nav.js"></script>

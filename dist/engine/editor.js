@@ -567,6 +567,21 @@ if (EDITOR) {
     if (s !== lastTest) { lastTest = s; post(m); }
   }, 300);
 
+  // ---- The SOUND tab (tools/editor/sound.js): a named sound (engine/sound.js), played with its args, right away (not
+  // the test queue: nothing about the run changes). Sound effects come on if they were off. The cult fight's table:
+  // { type: 'sounds', cult } swaps data/sounds.js CULT_SOUNDS live.
+  window.addEventListener('message', e => {
+    const m = e.data;
+    if (!m || m.to !== 'neon-game') return;
+    if (m.type === 'sounds' && m.cult) { Object.assign(CULT_SOUNDS, m.cult); return; }
+    if (m.type !== 'sound') return;
+    try {
+      if (save.muted) { save.muted = false; post({ type: 'sound-on' }); }
+      Sound.init(); Sound.levels();
+      for (const p of m.play || []) { if (typeof Sound[p.k] !== 'function') throw new Error('no sound ' + p.k); Sound[p.k](...(p.args || [])); }
+    } catch (err) { post({ type: 'sound-done', ok: false, error: String((err && err.message) || err) }); }
+  });
+
   // ---- The shell tab (tools/editor/shell.js): THE SHELL's commands (engine/shell.js SHELL_CMDS), read
   // from the game so the tab can't drift from it; and a line typed (or run) in the game's shell.
   const shellArg = x => ({ name: x.name, opt: !!x.opt, of: typeof x.of === 'string' ? x.of : 'list',

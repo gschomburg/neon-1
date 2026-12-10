@@ -118,9 +118,8 @@ Today it uses `slotIn`, `whoosh`, `buy` and confetti.
 
 ### 5. A SOUND tab in the neon editor
 
-The FX and MUSIC tabs let you tune by eye and ear. Sounds have nowhere to be heard but the game. A SOUND tab would
-list every named sound with a play button, and show the cult fight's event-to-sound table so you can swap one. It's
-worth doing before the sound batch, so Greg can pick by ear.
+Built (2026-12-09): the neon editor's SOUND tab. Every sound in labeled groups, PLAY ALL (one by one, showing which
+is playing: Greg's ask), and the cult fight's table (data/sounds.js), swapped live. How it works: its help page.
 
 ## Music
 

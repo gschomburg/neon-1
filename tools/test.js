@@ -25,7 +25,7 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
   if (!only.length) {
     // 1. round-trips: each writer reads its file and writes it again (--check: not to disk); a change means the file and
     // the writer disagree
-    for (const f of ['economy_file.js', 'fx_file.js', 'tutorial_file.js', 'art_file.js', 'palette_file.js'].map(f => 'data/' + f)) {
+    for (const f of ['economy_file.js', 'fx_file.js', 'tutorial_file.js', 'art_file.js', 'palette_file.js', 'sound_file.js'].map(f => 'data/' + f)) {
       const r = node(f, ['--check']);
       ok(r.ok && !/rewritten/.test(r.out), `${f}: ${last(r.out)}`);
     }

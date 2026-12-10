@@ -53,6 +53,19 @@ const script = `(async () => {
     btn('g0dexe.log').click(); await sleep(600);
     check(/g0dexe.log/.test(document.getElementById('xOut').textContent), 'its log shows in the output box: ' + document.getElementById('xOut').textContent.slice(0, 40));
     out.log.push('the TESTING save and G0D.exe buttons');
+    // the SOUND tab (tools/editor/sound.js): every sound a row in its group, PLAY ALL lights them in turn and plays them
+    // in the game, and a swap in the cult fight's table reaches the game's CULT_SOUNDS
+    NEON_ED.setMode('sound'); await sleep(200);
+    const SO = NEON_ED.sound, rows = document.querySelectorAll('#soList .sorow'), evs = document.querySelectorAll('#soList .socult');
+    check(rows.length === SO.ALL.length && SO.ALL.length > 90 && evs.length === NEON_SOUND_FILE.EVENTS.length, 'the sound tab: ' + rows.length + ' sounds, ' + evs.length + ' fight events');
+    let played = []; const WS = w.eval('Sound'); WS.ui = () => played.push('ui'); WS.tick = () => played.push('tick');
+    SO.playAll(SO.ALL.filter(x => x.k === 'ui' || x.k === 'tick')); await sleep(150);
+    check(/a button/.test(document.getElementById('soNow').textContent) && document.querySelector('.sorow.on'), 'play all: it shows which is playing (' + document.getElementById('soNow').textContent + ')');
+    await sleep(1400); SO.stop();
+    check(played.join() === 'ui,tick', 'play all: they play in the game, one by one (' + played.join() + ')');
+    const sel = document.querySelector('.socult[data-ev="key"] select'); sel.value = 'ui'; sel.dispatchEvent(new Event('change', { bubbles: true })); await sleep(200);
+    check(w.eval('CULT_SOUNDS.key') === 'ui' && SO.cult.key === 'ui', 'a swap in the fight\\'s table is live in the game (' + w.eval('CULT_SOUNDS.key') + ')');
+    out.log.push(rows.length + ' sounds on the sound tab');
   } catch (e) { out.fails.push(String(e.stack || e)); }
   const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
 })();`;

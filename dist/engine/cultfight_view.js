@@ -79,45 +79,26 @@ function cfLeave() { cfStop(); Sound.ui(); if (st.run) toMap(); else showTitle()
 const cfUp = () => !!(st.cf && st.mode === 'cultf');
 
 // What the sims say happened: sounds and shakes (the game's voices: engine/sound.js), and the ends.
+// A sound spec from data/sounds.js (CULT_SOUNDS): names split by spaces, each with an optional number after a colon,
+// played together ('lineOk whoosh', 'charge:0.9'). tools/data/sound_file.js parts reads them the same way.
+function cfSound(spec) {
+  for (const p of String(spec || '').trim().split(/\s+/)) {
+    const [k, x] = p.split(':');
+    if (k && typeof Sound[k] === 'function') Sound[k](x == null ? undefined : +x);
+  }
+}
+// The fight's events (engine/cultfight.js S.on): each plays its sound from data/sounds.js CULT_SOUNDS (the neon editor's
+// SOUND tab swaps them), and some do more here.
 function cfOn(kind, a) {
   const S = st.cf && st.cf.S;
+  if (kind === 'trap') cfSound(CULT_SOUNDS[a === 'you' ? 'trap' : 'trapG0d']);
+  else if (kind !== 'won' || (S && S.stage !== 0)) cfSound(CULT_SOUNDS[kind]);   // (stage 0's win is its story card)
   switch (kind) {
-    case 'key': Sound.benchKey(); break;
-    case 'g0dkey': Sound.keyclick(); break;
-    case 'step': Sound.tick(); break;
-    case 'wrong': Sound.deny(); shakeNo(); break;
-    case 'lock': Sound.slotIn(); break;
-    case 'miss': Sound.whiff(); break;
-    case 'seal': Sound.lineOk(); Sound.whoosh(); break;   // a password: a pair of candles goes out
-    case 'open': Sound.fanfare(); break;   // the third: the lock opens
-    case 'trap': if (a === 'you') Sound.lineOk(); else Sound.comp(); break;
-    case 'shred': Sound.grind(0.5); break;
-    case 'fill': Sound.crunch(); break;
-    case 'blow': Sound.shatter(); break;
-    case 'swarm': Sound.charge(0.9); break;
-    case 'burst': Sound.burst(); shake(5, 0.3); break;
-    case 'bind': Sound.deckUp(); break;
-    case 'bindword': Sound.chipIn(); break;
-    case 'slip': Sound.chipDead(); break;
-    case 'lost': Sound.powerDown(); break;
-    case 'won': if (S && S.stage === 0) cfTell('s0_done', cfDone0); else Sound.bossWin(); break;
+    case 'wrong': shakeNo(); break;
+    case 'burst': shake(5, 0.3); break;
+    case 'won': if (S && S.stage === 0) cfTell('s0_done', cfDone0); break;
     case 'end': cfTell('s' + S.stage + '_' + a, a === 'lost' ? cfLost : cfWon); break;
-    // stage 2
     case 'shake': if (!reduced()) shake(a[0] * L.cw * 16 / L.fs, a[1] / 1000); break;   // (cells, ms: as SNEAKERNET's, engine/snk_host.js)
-    case 'brick': Sound.thunk(); break;
-    case 'fire': Sound.charge(0.5); break;
-    case 'zip': Sound.whoosh(); break;
-    case 'hit': Sound.burst(); break;
-    case 'cancel': Sound.crunch(); break;
-    case 'cell': Sound.plop(); break;
-    case 'round': Sound.shatter(); break;
-    case 'knock': Sound.hkFall(); break;
-    case 'keyback': Sound.slotIn(); break;
-    case 'nudge': Sound.slotOut(); break;
-    case 'eye': Sound.charge(0.8); break;
-    case 'drop': Sound.form(); break;
-    case 'form': Sound.typeTick(); break;
-    case 'preach': Sound.blip(); break;
     // stage 2's sparks, puffs and sprayed letters (the library's SPARKS): the screen's own, on its own random, so the
     // fight's seeded random stays the fight's (st.cf.fx, moved in cfTick, drawn in cfDraw2Over)
     case 'sparks': if (st.cf) FX.sparks(st.cf.fx, a.x, a.y, a.col, a.n, a.sp, a.life, S2_A); break;

@@ -231,8 +231,19 @@
 <li>A place can still have its own settings (a cutscene layer's <code>glitch: { col: 'danger' }</code> in ${F('dist/data/quests.js')}, d0g's tics in ${F('dist/data/hackers.js')}). Those win over what's here.</li>
 </ul>
 <p><b>save</b> (the first time, pick the ${F('dist/data')} folder; the same one as training and economy). More: ${go('saving', 'how saving works')}. The plan: docs/EFFECTS.md.</p>` },
+
+    sound: { name: 'sound', html: `
+<h1>SOUND</h1>
+<p class="lead">Every sound in the game, in groups, to hear by ear. They play in the game frame on the left, so they sound as they do in the game (sound effects come on if they were off).</p>
+<ul>
+<li><b>Click a row</b> to play it. The line under the buttons says what's playing.</li>
+<li><b>play all</b> plays every sound in the list one by one (only the ones the filter shows), and lights up the one playing. <b>play group</b> does one group. <b>stop</b> (or play all again) stops.</li>
+<li><b>The cult fight</b> at the bottom: each thing that happens in the fight and the sound it plays. Pick another from the dropdown (it plays, and the game uses it at once); <b>+</b> adds a sound that plays with it, <b>×</b> takes one off. <b>save</b> writes ${F('dist/data/sounds.js')}.</li>
+<li>The sounds themselves are code (dist/engine/sound.js): a new one is made there, and shows up here in its group.</li>
+</ul>
+<p>The plan for new sounds: docs/FX_AUDIO.md.</p>` },
   };
-  const ORDER = ['saving', null, 'music', 'pal', 'items', 'art', 'tut', 'econ', 'ads', 'hack', 'shell', 'test', 'g0d', 'fx'];
+  const ORDER = ['saving', null, 'music', 'pal', 'items', 'art', 'tut', 'econ', 'ads', 'hack', 'shell', 'test', 'g0d', 'fx', 'sound'];
   let open = false, at = 'saving';
   const modeNow = () => (document.body.className.match(/mode-(\w+)/) || [])[1] || 'music';
   const nav = $('#helpNav');

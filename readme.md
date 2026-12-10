@@ -65,7 +65,7 @@ node tools/checks/playtest.js         # play every corp in headless Chrome, comp
 node tools/checks/g0d_play.js         # G0D.exe plays every corp headless; lists the ones it gets stuck on
 node tools/checks/tell_odds.js        # how much each corp's tell helps
 node tools/data/economy_file.js     # rewrite a data file through its writer (a round-trip check): also fx_, tutorial_,
-                               # art_ and palette_file.js; each prints "unchanged" when the file and writer agree
+                               # art_, palette_ and sound_file.js; each prints "unchanged" when the file and writer agree
 node tools/data/scene_art.js          # the cutscene art in asxii_art/ -> dist/data/scene_art.js
 node tools/endcard/render.js render   # the trailer's end card as a 4K MP4 (open tools/endcard/endcard.html to tweak it live)
 ```
@@ -144,7 +144,7 @@ neon-1/
 │   ├── version.json        the current build, for the update check (written by tools/bump.js)
 │   ├── manifest.webmanifest, icon*.png, icon.svg, preview.png   home-screen app and link preview
 │   ├── engine/             the code, one file per part (run.js, scene.js, board.js, map.js, music.js, fx.js: the effects library, chimera.js: corps made of corps, ...)
-│   ├── data/               the game's data: mods, economy, music, quests, palettes, tutorial, fx (the effects' look), ...
+│   ├── data/               the game's data: mods, economy, music, quests, palettes, tutorial, fx (the effects' look), sounds (which sound plays where), ...
 │   │   └── art/            the ASCII art: node glyphs, logos, faces, the world map, sector-clear pictures
 │   ├── corps/              one file per corp (81)
 │   ├── sneakernet/         SNEAKERNET, the heist mode, kept apart from the game's code: sneakernet.js (one global, SNK)
@@ -175,10 +175,10 @@ neon-1/
 │   │   ├── tell_odds.js    how much each corp's tell helps
 │   │   ├── music_view_check.js   proves Music View's resolver matches the engine
 │   │   ├── snk_check.js    SNEAKERNET's own checks, in the game (and its floors the same in Node, and from gen.js alone)
-│   │   ├── editor_check.js the editor headless: its sneakernet tabs (every floor pick drawn, PLAY IT; every tree node)
+│   │   ├── editor_check.js the editor headless: its sneakernet tabs (every floor pick drawn, PLAY IT; every tree node), the SOUND tab
 │   │   └── out/            saved fingerprints and recordings (gitignored)
 │   ├── data/               readers and writers for the game's data files
-│   │   ├── *_file.js       art, economy, tutorial, fx, palette: the editor saves with them, and
+│   │   ├── *_file.js       art, economy, tutorial, fx, palette, sound: the editor saves with them, and
 │   │   │                   `node tools/data/x_file.js` checks a file round-trips
 │   │   ├── data_file_core.js   what the *_file.js writers share: the stamp line, parsing, quoting, the round-trip main
 │   │   ├── quest_dialog.js writes docs/QUEST_DIALOG.md from dist/data/quests.js
