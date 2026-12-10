@@ -72,6 +72,15 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
 - [~] **Music:** the fight plays ASHLAR (Greg's pick). Options made and wired with first picks (docs/MUSIC.md
   "HELLO WORLD's other places"): Greg picks stage 0's (VIGIL now), THE KILN's (FURNACE now) and LIMBO's (WHISPER NET
   now). TH3 W4LL's map plays stage 0's, low.
+- [ ] **A chimera's music** (Greg, 2026-12-09: he listens first; he guesses it's fine as is, but an effect on top
+  that makes it feel weird, chimera-like, might be neat). Today each layer plays its own corp's track (chimLayer swaps
+  the corp; the music follows it), crossfading when the corp changes. Ideas:
+  - **An effect on top** (Greg's lean): the track wobbling in pitch, a filter or bitcrush now and then, short
+    stutters, like the splice look.
+  - **A glitch on the switch:** the old track tape-stops or stutters, then the new one, in place of the crossfade.
+  - **Spliced tracks** (Claude's first pick): a track made on the fly from the chimera's parts (one corp's drums,
+    another's bass and melody, in the layer's key and tempo). Written parts are scale degrees, so they move keys.
+    Some pairs will clash, which suits a chimera. A "chimera" switch on the MUSIC tab to hear pairs.
 - [ ] **New effects** (docs/FX_AUDIO.md "New ideas", Greg picked them all): HELLO WORLD's first (DIVINE DROP, THE
   KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST.
 
