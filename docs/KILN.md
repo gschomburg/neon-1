@@ -122,6 +122,9 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
 - **Decided (Greg, 2026-12-10): THE WHEEL is the winner** for THE KILN. He likes its inertia (flick it, it whirls and
   settles) and the mesh shapes CRUMPLE, RIBBON and BELTS; CRUMPLE or BELTS is the most interesting. The NPU's pot was
   too tall (letters cut off at the top): made shorter (H 3.2 to 2.6; CPU+ 3.0 to 2.5).
+- **Greg (2026-12-10): BELTS geared, like THE RINGS.** Each belt turns its own way at its own speed (a share of the
+  wheel's turn: 1, -1.4, 0.7, -0.9, 1.25 from the bottom), so a drag or a flick drives them all, inertia and all. A
+  letter goes to a spot on a belt facing you now, whatever its belt is doing.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

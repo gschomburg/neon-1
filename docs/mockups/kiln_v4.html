@@ -1174,8 +1174,14 @@ function whMesh(kind, pot, seed) {
       rows.push([bot, top]);
     }
   }
-  return { cols, rows, M };
+  // BELTS are geared (Greg, round 4b: like THE RINGS): each belt turns its own way at its own speed, a share of the
+  // wheel's turn, so a drag or a flick drives them all. The others turn as one.
+  const gear = kind === 'BELTS' ? rows.map((_, b) => [1, -1.4, 0.7, -0.9, 1.25, -0.6, 1.1][b % 7]) : null;
+  return { cols, rows, M, gear };
 }
+// a band's own turn: the wheel's, geared (BELTS), or the same for all
+const whBand = (pot, h) => { const nb = pot.mesh ? pot.mesh.rows.length : pot.bands.length; return clamp(Math.floor(h * nb - 1e-9), 0, nb - 1); };
+const whRot = (pot, rot, h) => pot.mesh && pot.mesh.gear ? rot * pot.mesh.gear[whBand(pot, h)] : rot;
 // turn a body point round the axis and project it: [screen x, screen y, how far it faces you]
 const whView = (pot, p, rot, rs = 1) => {
   const c = Math.cos(rot), s = Math.sin(rot), x = p[0] * rs, z = p[2] * rs, Z = -x * s + z * c;
@@ -1194,20 +1200,20 @@ function whMeshBody(pot, phi, h) {
 }
 // a point on the pot, turned by rot (its body's x and z, turned round the axis)
 const whPt = (pot, phi, h, rot, rs = 1) => {
-  if (pot.mesh) return whView(pot, whMeshBody(pot, phi, h), rot, rs).slice(0, 2);
+  if (pot.mesh) return whView(pot, whMeshBody(pot, phi, h), whRot(pot, rot, h), rs).slice(0, 2);
   const sh = pot.sh, r = whR(pot.prof, h) * rs * sh.m(phi, h), [lx, lz] = sh.lean ? sh.lean(h) : [0, 0];
   const bx = r * Math.sin(phi) + lx, bz = r * Math.cos(phi) + lz, c = Math.cos(rot), s = Math.sin(rot);
   return whProj(bx * c + bz * s, h * pot.H, -bx * s + bz * c);
 };
 const whCount = T => T.s.spots.filter(k => k.got).length;
-const whFace = (T, k) => Math.cos(k.phi + T.s.rot);
+const whFace = (T, k) => Math.cos(k.phi + whRot(T.s.pot, T.s.rot, k.h));
 const whSee = (T, k) => whFace(T, k) > 0.25;
 const whN = f => f > 0.8 ? 2 : 1;
 const whChipAt = (T, k, n) => { const c = whPt(T.s.pot, k.phi, k.h, T.s.rot, 1.04); return [Math.round(c[0] - n / 2), Math.round(c[1] - n / 2)]; };
 const WH_GUN = [[1, 11], [34, 11]];   // the lasers either side
 MOCKS.push({
   name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['CRUMPLE', 'RIBBON', 'BELTS', 'ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
-  changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
+  changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own, <b>geared like THE RINGS</b>: every belt turns its own way at its own speed, and a drag or a flick drives them all). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
   how: [
     'The pot spins on the wheel, <b>its letters mixed</b> all over it, in bands. Every letter you can read (1x1 or 2x2) is fair game, and their keys are ringed.',
     'Type one and it goes to <b>the spot that\'s most facing you</b> that wants it. A laser from the nearer side welds it in, and that patch of the pot glows red as it spins.',
@@ -1267,17 +1273,17 @@ MOCKS.push({
     // a mesh: its edges and triangles; the back edges dotted, then the front triangles cover what's behind them
     const cover = new Set(), edges = [], tris = [];
     if (pot.mesh) {
-      const m = pot.mesh, V = (p) => whView(pot, p, s.rot), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
-      m.rows.forEach(([lo, hi]) => { for (let j = 0; j < m.M; j++) {
+      const m = pot.mesh, V = (p, b) => whView(pot, p, m.gear ? s.rot * m.gear[b] : s.rot), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+      m.rows.forEach(([lo, hi], bd) => { for (let j = 0; j < m.M; j++) {
         const j2 = (j + 1) % m.M, A = lo[j].p, Bv = lo[j2].p, C = hi[j].p, Dv = hi[j2].p;
-        edges.push([A, Bv, 'rim'], [C, Dv, 'rim'], [A, C, 'up'], [A, Dv, 'dia']);
-        tris.push([A, Bv, Dv], [A, Dv, C]);
+        edges.push([A, Bv, 'rim', bd], [C, Dv, 'rim', bd], [A, C, 'up', bd], [A, Dv, 'dia', bd]);
+        tris.push([A, Bv, Dv, bd], [A, Dv, C, bd]);
       } });
-      for (const [a, b] of edges) if (V(mid(a, b))[2] <= 0) ray(B, ...fl(V(a)), ...fl(V(b)), cD, 2, 0.8, false, null, true);
+      for (const [a, b, , bd] of edges) if (V(mid(a, b), bd)[2] <= 0) ray(B, ...fl(V(a, bd)), ...fl(V(b, bd)), cD, 2, 0.8, false, null, true);
       for (const t of tris) {
-        const c3 = t[0].map((v, i) => (v + t[1][i] + t[2][i]) / 3);
-        if (V(c3)[2] <= 0) continue;
-        const q = t.map(V), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+        const bd = t[3], c3 = t[0].map((v, i) => (v + t[1][i] + t[2][i]) / 3);
+        if (V(c3, bd)[2] <= 0) continue;
+        const q = t.slice(0, 3).map(p => V(p, bd)), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
         const side = (p, a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
         for (let y = Math.floor(Math.min(...ys)); y <= Math.floor(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.floor(Math.max(...xs)); x++) {
           const p = [x + 0.5, y + 0.5], s1 = side(p, q[0], q[1]), s2 = side(p, q[1], q[2]), s3 = side(p, q[2], q[0]);
@@ -1291,17 +1297,17 @@ MOCKS.push({
     for (const k of s.spots) if (k.got && T.t >= k.at) {
       for (let u = 0; u <= 14; u++) for (let w = 0; w <= 6; w++) {
         const phi = k.phi + (u / 14 - 0.5) * TAU / k.n * 0.96, h = lerp(k.lo, k.hi, w / 6);
-        if (Math.cos(phi + s.rot) < 0.08) continue;
+        if (Math.cos(phi + whRot(pot, s.rot, h)) < 0.08) continue;
         const p = fl(at(phi, h)); lit.set(p.join(','), p);
       }
     }
     for (const p of lit.values()) B.bg(p[0], p[1], 1, 1, mixCol('#5a1016', HOT.orange, heat * 0.6), 0.5 + 0.4 * heat);
     if (pot.mesh) {
       // the mesh's front edges: the belts' edges light, the uprights mid, the diagonals (the triangles) dark
-      const V = (p) => whView(pot, p, s.rot);
-      for (const [a, b, kind] of edges) {
-        if (V(a.map((v, i) => (v + b[i]) / 2))[2] <= 0) continue;
-        seg(B, fl(V(a)), fl(V(b)), kind === 'rim' ? cL : cM, 1, 1, kind === 'rim');
+      const m = pot.mesh, V = (p, b) => whView(pot, p, m.gear ? s.rot * m.gear[b] : s.rot);
+      for (const [a, b, kind, bd] of edges) {
+        if (V(a.map((v, i) => (v + b[i]) / 2), bd)[2] <= 0) continue;
+        seg(B, fl(V(a, bd)), fl(V(b, bd)), kind === 'rim' ? cL : cM, 1, 1, kind === 'rim');
       }
     } else {
     // the meridians (or a shape's ridges), front ones only: they show it turning
