@@ -30,7 +30,7 @@ const MUSIC_FOR = {
   sneakernet: 'lookbehind',   // SNEAKERNET (engine/boot.js: its level rises with a chase and the ALARM). A first pick; Greg picks the real one
   snktraining: 'nightdrive',   // SNEAKERNET's training (DIALUP's demo): mellower (Greg, 2026-12-02: not a fan of LOOK BEHIND YOU there)
   cultfight: 'ashlar',   // HELLO WORLD's cult fight, stages 1 and 2 (engine/cultfight_view.js cfMusic). Greg, 2026-12-09: "ashlar is probably going to be the solid one"
-  cultcalm: 'vigil',   // ...its stage 0, calm; TH3 W4LL's map plays it too, low (engine/seeds.js mapSong 'cultcalm'). A first pick from the options below; Greg picks
+  cultcalm: 'vigil',   // ...its stage 0, calm; TH3 W4LL's map plays it too, low (engine/seeds.js mapSong 'cultcalm'). Greg: VIGIL, for now (2026-12-09)
   kiln: 'embers',   // THE KILN's screen (engine/boot.js). Greg's pick, 2026-12-09 (over FURNACE)
   limbo: 'whispernet',   // LIMBO's map (engine/seeds.js mapSong 'limbo'; a stand-in; options: NULL ROUTE, PURGATORY.SYS)
 };

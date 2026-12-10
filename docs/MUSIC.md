@@ -197,6 +197,7 @@ the options are tag `cult` too):
 - **Stage 0** (`cultcalm`, engine/cultfight_view.js cfMusic: level 1, up one for each password): VIGIL (first pick:
   ASHLAR's quiet cousin, the same key, so stage 1 lands in it; a choir, a sub heartbeat, bells, the chant at level 2),
   CANDLEWAX (drumless, NIGHT RAIN's way, D minor), LOW MASS (a 6/8 music-box lullaby in harmonic minor: sweet and wrong).
+  **Decided (Greg, 2026-12-09):** VIGIL, for now.
 - **TH3 W4LL's map** plays stage 0's track at level 0 (its seed's `mapSong: 'cultcalm'`, `mapLevel: 0`).
 - **THE KILN** (`kiln`, engine/boot.js: level 1, 2 while it fires): EMBERS (drumless and warm, F minor).
   **Decided (Greg, 2026-12-09):** EMBERS. Dropped: FURNACE (a slow industrial clank, organ, a chant while it fires)

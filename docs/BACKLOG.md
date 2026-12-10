@@ -69,9 +69,6 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
   through its table (data/sounds.js); the voices need the callouts to know who's talking. The fight's events with no
   sound (the stairs, the WAVE, a word coming on, the channel sliding, time running low, the keyboard past half, intros
   and outros) need events first (docs/FX_AUDIO.md "Sound" 1).
-- [~] **Music:** the fight plays ASHLAR (Greg's pick). Options made and wired with first picks (docs/MUSIC.md
-  "HELLO WORLD's other places"): Greg picks stage 0's (VIGIL now). THE KILN plays EMBERS and LIMBO keeps
-  WHISPER NET (his picks). TH3 W4LL's map plays stage 0's, low.
 - [ ] **A chimera's music** (Greg, 2026-12-09: he listens first; he guesses it's fine as is, but an effect on top
   that makes it feel weird, chimera-like, might be neat). Today each layer plays its own corp's track (chimLayer swaps
   the corp; the music follows it), crossfading when the corp changes. Ideas:
