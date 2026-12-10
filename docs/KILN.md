@@ -119,6 +119,9 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   gold ring, no START label. THE WHEEL's SHAPE row adds CRUMPLE (a pushed-about cylinder), RIBBON (one pleated belt
   that rises and falls) and BELTS (a jagged belt for each band), drawn as triangles, front faces hiding what's
   behind. A 9-letter made-up recipe, SHARD (3 of each).
+- **Decided (Greg, 2026-12-10): THE WHEEL is the winner** for THE KILN. He likes its inertia (flick it, it whirls and
+  settles) and the mesh shapes CRUMPLE, RIBBON and BELTS; CRUMPLE or BELTS is the most interesting. The NPU's pot was
+  too tall (letters cut off at the top): made shorter (H 3.2 to 2.6; CPU+ 3.0 to 2.5).
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.
