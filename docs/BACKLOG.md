@@ -32,6 +32,10 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
   "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
+- **One popup system** (Greg, 2026-12-10): boxes a screen draws in its own cells should be real popups (`OVERLAYS` +
+  a `POPUP_LOOK` kind, docs/LAYOUT.md "Popups and messages"). Known so far: THE KILN's recipe box (engine/kiln_view.js
+  `kilnRecipeBox`) and the deck's BOX pickers (engine/deck_screen.js `deckBox`). Next session: go through the game,
+  find the rest, list them for Greg.
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
@@ -298,8 +302,6 @@ unlocked by REP, and some quests unlock REP.
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN, after THE WHEEL went in** (v16.86; docs/KILN.md "As built"):
       - Greg plays it on a phone: the drag and flick by thumb, the letters' size, THE TAKE screen.
-      - The recipe box draws its own `+---+` frame (engine/kiln_view.js kilnRecipeBox), like `deckBox`
-        (engine/deck_screen.js): one shared box-in-a-screen helper for both.
       - A weld has no sound of its own (it plays the clay thud, `kilnIn`); one in engine/sound.js and BOOK if Greg
         wants it.
     - **The bench keyboard** (docs/LAYOUT.md "UI parts"; THE KILN's is done: every key, a plain G types the DIVINE G,
