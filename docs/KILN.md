@@ -125,6 +125,23 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
 - **Greg (2026-12-10): BELTS geared, like THE RINGS.** Each belt turns its own way at its own speed (a share of the
   wheel's turn: 1, -1.4, 0.7, -0.9, 1.25 from the bottom), so a drag or a flick drives them all, inertia and all. A
   letter goes to a spot on a belt facing you now, whatever its belt is doing.
+- **Greg on THE WHEEL (2026-12-10, later):** a little messy, letters overlap, still pretty good. CRUMPLE or BELTS.
+  - **FIRE:** the belts and letters go down into the fire and disappear, like they're melting, and the item rises back
+    up out of it. A line of molten blocks forms at the bottom, covers the characters as they go down, and the fired
+    item slides out from behind it. Done in kiln_v4.html: the melt grows from the middle (3 rows), the pot keeps
+    spinning, faster, as it sinks, and the part rises and cools from yellow to red; its name sits under it, over the
+    melt (WH_FIRE has the beats).
+  - **The FIRE and TAKE screens** need more work, but that can be done in the game, not the mockup.
+  - **BELTS:** more dramatic offsets. Done: wider swings in and out, top and bottom edges pushed apart on their own
+    (a belt tilts and twists), its middle wanders further up and down, each corner jitters.
+  - **Recipes take other letters:** there are no other items yet, but a recipe could ask for any letter, not just the
+    DIVINE ones: some DIVINE, plus the player's other comps. It matters when THE KILN goes in (which keys it rings,
+    which chips the spots show, what it spends).
+- **CRUMPLE and BELTS, the difference:** CRUMPLE is one closed skin: the bands share their rows of vertices (a band's
+  top row is the next one's bottom), so it's continuous, and every vertex is pushed in and out and up and down on its
+  own. BELTS gives each band its own top and bottom rows, so there are gaps between them; each column of a belt moves
+  roughly together (one radius, then the edges pushed apart), and the belt's middle wanders up and down as it goes
+  round. So CRUMPLE crumples like foil, and BELTS are separate strips that tilt and twist (and turn their own ways).
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.
