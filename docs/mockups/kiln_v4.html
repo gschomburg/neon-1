@@ -67,6 +67,7 @@ button.on { border-color: var(--div); color: var(--bright); }
       <li><b>THE BOARD:</b> a <b>LAYOUT</b> row: <b>EVEN</b> (round 3's) or <b>SCATTER</b>, seven banks of odd sizes, off-center, with bent traces.</li>
       <li><b>THE BLUEPRINT:</b> a <b>SHAPE</b> row: <b>OUTLINE</b> (round 3's), <b>ZIGZAG</b>, <b>LATTICE</b> and <b>SPIRAL</b>. They work with every recipe.</li>
       <li><b>THE WHEEL:</b> a <b>SHAPE</b> row: <b>ROUND</b> (round 3's), <b>FACETED</b> (an uneven, twisted polygon), <b>SPIKED</b> and <b>WAVY</b> (rippled, and it leans). Same spin, same play.</li>
+      <li><b>Round 4b:</b> THE BLUEPRINT drops the blue and shows the letters you can type next at 3x3; THE WHEEL adds CRUMPLE, RIBBON and BELTS, meshes of triangles instead of pots; a 9-letter recipe, SHARD.</li>
       <li><b>The glow</b> is round 2 SKY's again: a small soft pulse under each lit letter. Round 3's cell blocks are gone.</li>
     </ul>
     <p style="color:var(--mid)">Round 3's notes, for reference:</p>
@@ -144,6 +145,14 @@ const RECIPES = {
     '    <        >     ',
     '      \\    /       ',
     '        \\/         ',
+  ] },
+  // (round 4b, Greg: a small one, 9 letters) made up too
+  SHARD: { name: 'SHARD', counts: { G: 3, '0': 3, D: 3 }, label: ['SHARD', 5, 3], line: 'a sliver of DIVINE (made up)', art: [
+    '      /\\      ',
+    '     /  \\     ',
+    '    /    \\    ',
+    '   /      \\   ',
+    '  /________\\  ',
   ] },
 };
 const REC_NAMES = Object.keys(RECIPES);
@@ -903,9 +912,14 @@ const BP_SHAPES = {
   'DIVINE MOD': { poly: [[0, -11], [22, 0], [0, 11], [-22, 0]], per: 3,
     inner: [[0, -5], [0, 0], [0, 5]],
     links: [[0, 12], [12, 13], [13, 14], [14, 6], [9, 13], [13, 3]] },
+  SHARD: { poly: [[-12, 6], [0, -7], [12, 6]], per: 2,
+    inner: [[0, -2], [-3, 2], [3, 2]],
+    links: [[6, 7], [7, 8], [8, 6], [2, 6], [0, 7], [4, 8]] },
 };
 const BP_HOME = [-18, -10.5], BP_VH = 21;
-const BP = { bg: '#06162b', grid: '#123459', major: '#1e4f86', line: '#2e6aa8', ink: '#7fb2ec', lit: '#bfe3ff', node: '#0b2748' };
+// (round 4b, Greg: it doesn't need to be blue) the game's own dark greys and greens; only the letters are red
+const BP = { bg: '#080d0d', grid: '#162120', major: '#26332f', line: '#34463f', ink: P.mid, lit: '#c9dcd5', node: '#111a19' };
+const BP_BIG = 3;   // a node the pen can reach next: a 3x3 chip, so the letters you can type stand out
 const bpCount = T => T.s.nodes.filter(k => k.got && !k.start).length;   // (not the START pad)
 const bpLit = (T, k) => k.got && T.t >= k.at;
 // the recipe's own outline (round 3's): its corners, nodes along each side, the inside ones and their lines
@@ -978,7 +992,7 @@ function bpLook(T, k) {
 }
 MOCKS.push({
   name: 'THE BLUEPRINT', kind: 'round 3\'s 3', recipes: true, alts: { label: 'SHAPE', names: ['OUTLINE', 'ZIGZAG', 'LATTICE', 'SPIRAL'] }, tag: 'the recipe is the shape: draw it node by node with a pen on a blueprint you pan', keys: 'G 0 D · drag to look · tap a lit node · ENTER',
-  changed: '<b>Round 4:</b> a <b>SHAPE</b> row, for other layouts than the part\'s outline: <b>ZIGZAG</b> (three zigzags with rungs between), <b>LATTICE</b> (a pattern of triangles, lots of ways round), <b>SPIRAL</b> (out from the middle, spokes across). Each works with any recipe, so CPU+ and DIVINE MOD give smaller ones. <b>OUTLINE</b> is round 3\'s. The lit letters\' glow is round 2 SKY\'s again. <b>Round 3:</b> the sky is <b>a blueprint</b> now, and <b>the recipe is the shape</b>: the RECIPE buttons load another layout at another size (the NPU\'s hexagon, a CPU+ square, a DIVINE MOD diamond). There\'s game: you <b>draw it with a pen</b>, one line at a time. The ending <b>folds the shape up</b> into the part instead of shrinking it. The lit letters keep their pulsing glow, made of cells.',
+  changed: '<b>Round 4b:</b> not blue now, the game\'s own dark greys, so only the letters are red. <b>The letters you can type next are 3x3</b>, with a gold ring like their keys. No START label. A 9-letter recipe, <b>SHARD</b>. <b>Round 4:</b> a <b>SHAPE</b> row, for other layouts than the part\'s outline: <b>ZIGZAG</b> (three zigzags with rungs between), <b>LATTICE</b> (a pattern of triangles, lots of ways round), <b>SPIRAL</b> (out from the middle, spokes across). Each works with any recipe, so CPU+ and DIVINE MOD give smaller ones. <b>OUTLINE</b> is round 3\'s. The lit letters\' glow is round 2 SKY\'s again. <b>Round 3:</b> the sky is <b>a blueprint</b> now, and <b>the recipe is the shape</b>: the RECIPE buttons load another layout at another size (the NPU\'s hexagon, a CPU+ square, a DIVINE MOD diamond). There\'s game: you <b>draw it with a pen</b>, one line at a time. The ending <b>folds the shape up</b> into the part instead of shrinking it. The lit letters keep their pulsing glow, made of cells.',
   how: [
     'The recipe\'s shape is drawn faint on a blueprint, <b>its nodes the letters (mixed)</b>, bigger than the screen. Drag to look round. The pen starts on the <b>START</b> pad.',
     'Type a letter that <b>a dark node next to the pen</b> wants (those keys are ringed, and those nodes are bright). The letter flies to it, and the pen burns the line in and moves there. So you choose your way round the shape.',
@@ -1055,13 +1069,18 @@ MOCKS.push({
       else if ((a === s.pen && next.has(b)) || (b === s.pen && next.has(a))) ray(B, A.x, A.y, Bn.x, Bn.y, BP.ink, 1, fade);
       else ray(B, A.x, A.y, Bn.x, Bn.y, BP.line, 2, fade);
     }
-    // the nodes: dark ones in ink, lit ones red with a pulsing glow of cells; the start pad
+    // the nodes: dark ones in ink, lit ones red with a soft pulsing glow; the start pad
+    const bigs = [];
     for (const k of s.nodes) {
       const [x, y] = pos(k);
-      if (k.start) { B.put(x, y, '⊕', P.accent, true, fade); B.put(x - 2, y + 1, 'START', BP.ink, false, fade); continue; }
+      if (k.start) { B.put(x, y, '⊕', P.accent, true, fade); continue; }
       if (bpLit(T, k)) { if (!s.build) B.glow([[x, y]], DIV.bg, 0.55 + 0.45 * Math.sin(T.t * 2.6 + x * 0.7 + y), 1); B.chip(x, y, k.want, DIV); }
-      else { const nx = next.has(s.nodes.indexOf(k)); B.clr(x, y); B.bg(x, y, 1, 1, nx ? '#17406e' : BP.node); B.put(x, y, k.want, nx ? P.bright : BP.ink, true); }
+      else if (next.has(s.nodes.indexOf(k))) bigs.push([x, y, k.want]);
+      else { B.clr(x, y); B.bg(x, y, 1, 1, BP.node); B.put(x, y, k.want, BP.ink, true); }
     }
+    // the nodes the pen can reach next: 3x3, on top of everything, a gold ring like their keys'
+    const h = (BP_BIG - 1) / 2;
+    for (const [x, y, ch] of bigs) { B.clr(x - h, y - h, BP_BIG, BP_BIG); B.plate(x - h, y - h, BP_BIG, ch, 1, { bg: '#3a1015', fg: '#ff6a70' }); B.ring(x - h, y - h, BP_BIG, BP_BIG); }
     // the pen: four corners, blinking
     if (!s.build) {
       const p = s.nodes[s.pen], on = Math.sin(T.t * 8) > -0.4;
@@ -1094,6 +1113,7 @@ const WH_POTS = {
   NPU: { prof: [[0, 0.62], [0.12, 0.95], [0.32, 1.15], [0.55, 0.98], [0.75, 0.6], [0.9, 0.48], [1, 0.64]], bands: [4, 6, 7, 6, 4], H: 3.2 },
   'CPU+': { prof: [[0, 0.8], [0.08, 0.98], [0.5, 1.02], [0.92, 0.98], [1, 0.8]], bands: [5, 6, 5, 5], H: 3.0 },
   'DIVINE MOD': { prof: [[0, 0.45], [0.35, 0.95], [0.7, 1.25], [1, 1.38]], bands: [3, 5, 7], H: 2.0 },
+  SHARD: { prof: [[0, 0.7], [0.5, 1.0], [1, 0.8]], bands: [4, 5], H: 1.7 },
 };
 function whR(prof, h) { for (let i = 1; i < prof.length; i++) if (h <= prof[i][0]) { const [a, ra] = prof[i - 1], [b, rb] = prof[i]; return lerp(ra, rb, ease((h - a) / (b - a))); } return prof[prof.length - 1][1]; }
 function whProj(X, Y, Z) { const c = Math.cos(WH.P), s = Math.sin(WH.P), y2 = Y * c - Z * s, z2 = Y * s + Z * c, d = WH.D - z2; return [18 + X * WH.KX / d, WH.ROW0 - y2 * WH.KY / d]; }
@@ -1123,8 +1143,58 @@ const WH_SHAPES = {
   // ripples that wind round it, and the whole pot leans out to one side and back
   WAVY: { m: (phi, h) => 1 + 0.13 * Math.sin(4 * phi + 5 * h) + 0.06 * Math.sin(9 * phi - 3 * h), lean: h => [0.32 * Math.sin(Math.PI * h), 0] },
 };
+// The mesh shapes (Greg, round 4b: fake geometry, not pots): a ring of columns round the axis, and for each band of
+// letters a bottom row and a top row of vertices on them, pushed far in and out and up and down. What you see is
+// its triangles. CRUMPLE: a cylinder, every vertex pushed its own way. RIBBON: one pleated belt round a spool, rising
+// and falling and getting wider and narrower as it goes round. BELTS: a belt for each band, each its own, with gaps.
+// A vertex: { a: its column's angle, p: [x, y (0 to 1 up), z] }.
+const WH_MESH_KINDS = ['CRUMPLE', 'RIBBON', 'BELTS'];
+function whMesh(kind, pot, seed) {
+  const r = rngFrom(seed), nb = pot.bands.length, M = kind === 'BELTS' ? 8 : 7, R0 = pot.prof.reduce((t, p) => t + p[1], 0) / pot.prof.length;
+  const cols = [...Array(M).keys()].map(j => (j + (r() - 0.5) * 0.5) * TAU / M);
+  const vert = (a, rad, y) => ({ a, p: [rad * Math.sin(a), clamp(y, -0.02, 1.02), rad * Math.cos(a)] });
+  const rows = [];
+  if (kind === 'CRUMPLE') {
+    const R = [];
+    for (let i = 0; i <= nb; i++) R.push(cols.map(a => vert(a, R0 * (0.4 + r() * 1.2), i / nb + (r() - 0.5) * (i === 0 || i === nb ? 1.2 : 0.8) / nb)));
+    for (let b = 0; b < nb; b++) rows.push([R[b], R[b + 1]]);
+  } else if (kind === 'RIBBON') {
+    const pleat = cols.map(() => 0.45 + r() * 1.1);
+    const c = a => 0.5 + 0.1 * Math.sin(2 * a + 1) + 0.05 * Math.sin(3 * a - 0.5), w = a => 0.3 + 0.07 * Math.sin(a + 2) + 0.05 * Math.sin(3 * a);
+    const R = [];
+    for (let i = 0; i <= nb; i++) R.push(cols.map((a, j) => vert(a, R0 * pleat[j] * (1 + (r() - 0.5) * 0.2), c(a) + (i / nb - 0.5) * 2 * w(a))));
+    for (let b = 0; b < nb; b++) rows.push([R[b], R[b + 1]]);
+  } else {
+    for (let b = 0; b < nb; b++) {
+      const ph = r() * TAU, bot = [], top = [];
+      cols.forEach(a => {
+        const mid = (b + 0.5) / nb + 0.28 / nb * Math.sin(2 * a + ph), hw = (0.22 + 0.2 * r()) / nb, rad = R0 * (0.45 + r() * 1.0);
+        bot.push(vert(a, rad * (1 + (r() - 0.5) * 0.3), mid - hw)); top.push(vert(a, rad * (1 + (r() - 0.5) * 0.3), mid + hw));
+      });
+      rows.push([bot, top]);
+    }
+  }
+  return { cols, rows, M };
+}
+// turn a body point round the axis and project it: [screen x, screen y, how far it faces you]
+const whView = (pot, p, rot, rs = 1) => {
+  const c = Math.cos(rot), s = Math.sin(rot), x = p[0] * rs, z = p[2] * rs, Z = -x * s + z * c;
+  const q = whProj(x * c + z * s, p[1] * pot.H, Z); q.push(Z); return q;
+};
+// a point on a mesh at an angle round and a height up: inside its band's quad, between the columns either side
+function whMeshBody(pot, phi, h) {
+  const m = pot.mesh, nb = m.rows.length, b = clamp(Math.floor(h * nb - 1e-9), 0, nb - 1), t = clamp(h * nb - b, 0, 1);
+  const u = ((phi % TAU) + TAU) % TAU; let j = 0, f = 0;
+  for (let k = 0; k < m.M; k++) {
+    const span = ((m.cols[(k + 1) % m.M] - m.cols[k]) % TAU + TAU) % TAU, du = ((u - m.cols[k]) % TAU + TAU) % TAU;
+    if (du < span) { j = k; f = du / span; break; }
+  }
+  const [lo, hi] = m.rows[b], j2 = (j + 1) % m.M, L = (A, B, k) => A.map((v, i) => lerp(v, B[i], k));
+  return L(L(lo[j].p, lo[j2].p, f), L(hi[j].p, hi[j2].p, f), t);
+}
 // a point on the pot, turned by rot (its body's x and z, turned round the axis)
 const whPt = (pot, phi, h, rot, rs = 1) => {
+  if (pot.mesh) return whView(pot, whMeshBody(pot, phi, h), rot, rs).slice(0, 2);
   const sh = pot.sh, r = whR(pot.prof, h) * rs * sh.m(phi, h), [lx, lz] = sh.lean ? sh.lean(h) : [0, 0];
   const bx = r * Math.sin(phi) + lx, bz = r * Math.cos(phi) + lz, c = Math.cos(rot), s = Math.sin(rot);
   return whProj(bx * c + bz * s, h * pot.H, -bx * s + bz * c);
@@ -1136,8 +1206,8 @@ const whN = f => f > 0.8 ? 2 : 1;
 const whChipAt = (T, k, n) => { const c = whPt(T.s.pot, k.phi, k.h, T.s.rot, 1.04); return [Math.round(c[0] - n / 2), Math.round(c[1] - n / 2)]; };
 const WH_GUN = [[1, 11], [34, 11]];   // the lasers either side
 MOCKS.push({
-  name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
-  changed: '<b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
+  name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['CRUMPLE', 'RIBBON', 'BELTS', 'ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
+  changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
   how: [
     'The pot spins on the wheel, <b>its letters mixed</b> all over it, in bands. Every letter you can read (1x1 or 2x2) is fair game, and their keys are ringed.',
     'Type one and it goes to <b>the spot that\'s most facing you</b> that wants it. A laser from the nearer side welds it in, and that patch of the pot glows red as it spins.',
@@ -1146,7 +1216,9 @@ MOCKS.push({
   moves: 'The pot turns: letters grow from a * at the edge to 1x1 to 2x2 as they come round, and shrink again going away. The lit patches turn with it. The lasers fire at each new letter, and now and then they touch up a lit patch on their own. FIRE is round 2\'s: flames, heat, the wheel slowing, cracks.',
   note: 'A recipe could pick its shape too (a spiky one for something nasty). The recipe is the pot: more letters make a taller or wider pot with more bands. Being able to pick from everything in view makes it a looking game: spin it, find yours. The random laser touch-ups are busywork for the machine, as you said.',
   init(T) {
-    const pot = Object.assign({ sh: WH_SHAPES[T.alt] }, WH_POTS[T.rec.name]), seq = mixR(T, 66), spots = [], nb = pot.bands.length;
+    const pot = Object.assign({ sh: WH_SHAPES[T.alt] || WH_SHAPES.ROUND }, WH_POTS[T.rec.name]), seq = mixR(T, 66);
+    const spots = [], nb = pot.bands.length;
+    if (WH_MESH_KINDS.includes(T.alt)) pot.mesh = whMesh(T.alt, pot, 9 + REC_NAMES.indexOf(T.rec.name));
     pot.bands.forEach((n, b) => { for (let k = 0; k < n; k++) spots.push({ b, n, phi: k * TAU / n + b * 0.55, h: (b + 0.5) / nb, lo: b / nb, hi: (b + 1) / nb, want: seq[spots.length], got: false, at: 0 }); });
     T.s = { pot, spots, rot: 0, w: 0.55, fire: 0, gunT: 2 };
   },
@@ -1192,7 +1264,28 @@ MOCKS.push({
     const rims = pot.bands.map((n, b) => b / pot.bands.length).concat([1]), RN = pot.sh === WH_SHAPES.ROUND ? 32 : 72;
     B.put(15, 22, '▀▀▀▀▀▀', P.dim);
     ellipse(wheelPt, 48, false, P.dim);
-    for (const h of rims) ellipse(a => at(a, h), RN, false, cD, false, s.rot);
+    // a mesh: its edges and triangles; the back edges dotted, then the front triangles cover what's behind them
+    const cover = new Set(), edges = [], tris = [];
+    if (pot.mesh) {
+      const m = pot.mesh, V = (p) => whView(pot, p, s.rot), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+      m.rows.forEach(([lo, hi]) => { for (let j = 0; j < m.M; j++) {
+        const j2 = (j + 1) % m.M, A = lo[j].p, Bv = lo[j2].p, C = hi[j].p, Dv = hi[j2].p;
+        edges.push([A, Bv, 'rim'], [C, Dv, 'rim'], [A, C, 'up'], [A, Dv, 'dia']);
+        tris.push([A, Bv, Dv], [A, Dv, C]);
+      } });
+      for (const [a, b] of edges) if (V(mid(a, b))[2] <= 0) ray(B, ...fl(V(a)), ...fl(V(b)), cD, 2, 0.8, false, null, true);
+      for (const t of tris) {
+        const c3 = t[0].map((v, i) => (v + t[1][i] + t[2][i]) / 3);
+        if (V(c3)[2] <= 0) continue;
+        const q = t.map(V), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+        const side = (p, a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+        for (let y = Math.floor(Math.min(...ys)); y <= Math.floor(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.floor(Math.max(...xs)); x++) {
+          const p = [x + 0.5, y + 0.5], s1 = side(p, q[0], q[1]), s2 = side(p, q[1], q[2]), s3 = side(p, q[2], q[0]);
+          if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0)) cover.add(x + ',' + y);
+        }
+      }
+      for (const k of cover) { const [x, y] = k.split(',').map(Number); B.clr(x, y); B.bg(x, y, 1, 1, cD, 0.1); }
+    } else for (const h of rims) ellipse(a => at(a, h), RN, false, cD, false, s.rot);
     // the lit parts: each filled spot's patch of the pot, the cells it covers facing you
     const lit = new Map();
     for (const k of s.spots) if (k.got && T.t >= k.at) {
@@ -1203,6 +1296,14 @@ MOCKS.push({
       }
     }
     for (const p of lit.values()) B.bg(p[0], p[1], 1, 1, mixCol('#5a1016', HOT.orange, heat * 0.6), 0.5 + 0.4 * heat);
+    if (pot.mesh) {
+      // the mesh's front edges: the belts' edges light, the uprights mid, the diagonals (the triangles) dark
+      const V = (p) => whView(pot, p, s.rot);
+      for (const [a, b, kind] of edges) {
+        if (V(a.map((v, i) => (v + b[i]) / 2))[2] <= 0) continue;
+        seg(B, fl(V(a)), fl(V(b)), kind === 'rim' ? cL : cM, 1, 1, kind === 'rim');
+      }
+    } else {
     // the meridians (or a shape's ridges), front ones only: they show it turning
     const mer = pot.sh.mer || (() => [0, 1, 2, 3, 4, 5, 6, 7].map(j => j * TAU / 8));
     mer(0).forEach((p0, j) => {
@@ -1218,6 +1319,7 @@ MOCKS.push({
     }
     for (let k = 0; k < 16; k++) for (const sd of [0, 1]) seg(B, fl(sil[k][sd]), fl(sil[k + 1][sd]), cL, 1, 1, true);
     for (const h of rims) ellipse(a => at(a, h), RN, true, h === 1 ? cL : cM, h === 1, s.rot);
+    }
     ellipse(wheelPt, 48, true, P.mid);
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + s.rot; if (Math.cos(a) > 0.3) B.put(...fl(whProj(1.45 * Math.sin(a), -0.12, 1.45 * Math.cos(a))), '▪', P.text); }
     // the letters: 2x2 facing you, 1x1 turning away, * round the back
@@ -1225,7 +1327,7 @@ MOCKS.push({
     for (const { k, f } of list) {
       const landed = k.got && T.t >= k.at;
       if (f < -0.35) continue;
-      if (f <= 0.25) { const p = fl(at(k.phi, k.h, 1.04)); B.put(p[0], p[1], '*', landed ? DIV.bg : P.mid, landed); continue; }
+      if (f <= 0.25) { const p = fl(at(k.phi, k.h, 1.04)); if (cover.has(p.join(',')) && f < 0) continue; B.put(p[0], p[1], '*', landed ? DIV.bg : P.mid, landed); continue; }
       const n = whN(f), [x, y] = whChipAt(T, k, n);
       B.clr(x, y, n, n);
       if (landed) B.chip(x, y, k.want, { bg: mixCol(DIV.bg, HOT.yellow, heat * 0.5), fg: DIV.fg }, 1, n);

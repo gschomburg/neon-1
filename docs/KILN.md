@@ -108,6 +108,17 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   ZIGZAG, LATTICE, SPIRAL, each with any recipe. 4 THE WHEEL: a SHAPE row, ROUND (round 3's), FACETED (an uneven,
   twisting pentagon), SPIKED (seven uneven spikes), WAVY (winding ripples, and it leans). 5 and 6 as they were. The
   glow is round 2 SKY's again.
+- **Greg on round 4 (2026-12-10):** all pretty neat. **THE BLUEPRINT and THE WHEEL are the front runners** for THE
+  KILN. He still likes THE RINGS and THE WAFER, maybe for other places. THE BLUEPRINT: drop the blue palette; make the
+  letters you can type next bigger (2x2 or 3x3), so the valid next letters stand out; the START label isn't needed;
+  the smaller recipes are good. THE WHEEL: less pot and vase. Try fake geometry: a random point cloud, or a cylinder
+  with its vertices pushed far in and out, weird triangles in 3D. Or a belt wrapped round a vertical spool, its
+  vertices pushed in and out along the normal, not always the same height, so what comes round looks crumpled or
+  jagged.
+- **Round 4b (2026-12-10, the same kiln_v4.html):** THE BLUEPRINT in the game's dark greys, the next nodes 3x3 with a
+  gold ring, no START label. THE WHEEL's SHAPE row adds CRUMPLE (a pushed-about cylinder), RIBBON (one pleated belt
+  that rises and falls) and BELTS (a jagged belt for each band), drawn as triangles, front faces hiding what's
+  behind. A 9-letter made-up recipe, SHARD (3 of each).
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

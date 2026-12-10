@@ -14,11 +14,17 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, THE KILN, mockups round 4b)
+- [ ] **`docs/mockups/kiln_v4.html`, takes 3 and 4:** THE BLUEPRINT without the blue, the next letters 3x3; THE
+  WHEEL's CRUMPLE, RIBBON and BELTS (the first three on its SHAPE row). The SHARD recipe is 9 letters. Worth a look:
+  whether 3x3 is too big on the tight shapes (SPIRAL, LATTICE), and which mesh is closest to what you pictured.
+
 ## New (2026-12-10, THE KILN, mockups round 4)
-- [ ] **`docs/mockups/kiln_v4.html`:** your round 3 notes, done. Drag THE RINGS (the inside loops turn with it). Try
+- [x] **`docs/mockups/kiln_v4.html`:** your round 3 notes, done. Drag THE RINGS (the inside loops turn with it). Try
   the LAYOUT row on THE BOARD (SCATTER) and the SHAPE rows on THE BLUEPRINT (ZIGZAG, LATTICE, SPIRAL) and THE WHEEL
   (FACETED, SPIKED, WAVY); FILL IT shows a shape lit. Worth a look: whether SPIKED reads as spikes in characters, and
-  whether the glow is round 2 SKY's as you remember it.
+  whether the glow is round 2 SKY's as you remember it. (Looked at 2026-12-10: notes in docs/KILN.md "Greg on round
+  4".)
 
 ## New (2026-12-10, THE KILN, mockups round 3)
 - [x] **`docs/mockups/kiln_v3.html`:** seven live takes, each with a WHAT CHANGED note on how it took your round 2
