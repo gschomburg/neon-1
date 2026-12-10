@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE KILN Mockups, v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* THE KILN, round 1 (Greg, 2026-12-10): ten takes on crafting the NPU from 9 G, 9 0 and 9 D (the DIVINE letters),
+   each with the WORKBENCH's whole keyboard at the bottom (engine/keyboard.js kbDraw: the SPECIAL row with the DIVINE
+   keys, the number row, the letters, DEL and ENTER). Still frames; what moves is in each one's notes. Each screen is the
+   game's grid, 36 x 38 cells (docs/LAYOUT.md), drawn on a canvas the game's way (docs/LAB.md): a character a cell,
+   big letters as the bench's chips. Row 0 the top line, row 1 the recipe, rows 3-24 the machine, row 25 THE KILN's
+   log; the keyboard takes the bottom 12 rows. Not the game. */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --div: #ff3b3b;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--div); }
+h2 { font-size: 18px; color: var(--money); margin: 10px 0 0; letter-spacing: 2px; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+p, li { margin: 0 0 8px; max-width: 92ch; }
+b { color: var(--bright); }
+#mocks { display: flex; flex-direction: column; gap: 40px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+canvas { border: 1px solid var(--dim); display: block; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+.mv { border-left: 3px solid var(--div); padding: 6px 12px; }
+.mv b { color: var(--div); }
+label.tog { color: var(--mid); cursor: pointer; user-select: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE KILN <b>mockups</b> <span style="color:var(--mid);font-size:14px">v1, still frames</span></h1>
+    <p>Ten ways to craft the <b>NPU</b> out of 9 G, 9 0 and 9 D (Greg, 2026-12-10). Each frame has the WORKBENCH's whole keyboard at the bottom: the <b>SPECIAL</b> row (wildcard, BLANK, then your DIVINE G, 0 and D in their red, with what you hold in the corner), the number row, the letters, DEL and ENTER. ENTER takes each machine's own word (FIRE, POUR, STOKE...). The gold ring is the key the machine wants next.</p>
+    <p>The other keys do nothing for the NPU. They're there for whatever THE KILN crafts later. <label class="tog"><input type="checkbox" id="dimOthers" checked> dim the keys the recipe doesn't use</label></p>
+    <ul>
+      <li><b>1-4</b> are about the board and the factory: sockets, a belt, the dial, a pick-and-place arm.</li>
+      <li><b>5-7</b> are heavy and hot: a press, a crucible and mold, clay fired in the kiln.</li>
+      <li><b>8-10</b> go 3D or go to ASHLAR: layers stacked in 3D, a turning drum, a mason's arch.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+  <div>
+    <h2>WHAT THEY SHARE</h2>
+    <ul>
+      <li>Row 1 is the recipe: <b>NPU</b>, then how far along each letter is, and the total out of 27. Row 25 is THE KILN's log, a line at a time, like the plain version's.</li>
+      <li>One tap or key puts one DIVINE letter in. None of these needs more than the three DIVINE keys and ENTER. The rest of the keyboard waits for later recipes.</li>
+      <li>Any of them can end the same way: the finished thing glows, cracks open, and the NPU comes out (the "new effects" item: THE KILN's firing).</li>
+      <li>The timing ones (2, 3, 5, 6, 7) need a way to miss that doesn't cost a letter, or the quest can stall. Here a miss just comes round again.</li>
+    </ul>
+    <h2>LATER, NOT NOW</h2>
+    <p>Greg's other ideas for THE KILN, kept for another time: a next-level CPU (exotic or DIVINE), turning regular comps into DIVINE ones, and crafting a whole level from a seed you type, which THE KILN then puts an extra layer onto. A screen that works for typed input (1, 2, 4, 7) fits those better than one built around 27 slots (3, 9, 10).</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- the grid (the game's: docs/LAYOUT.md) ----------
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, COLS = 36, ROWS = 38, WPX = COLS * CW, HPX = ROWS * CHH;
+const P = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
+// DIVINE's chip (engine/core.js CHIPS.divine) and the bench's dark DIVINE key (engine/bench.js BENCH_DIVINE_LOOK)
+const DIV = { bg: '#ff3b3b', fg: '#2a070a' }, DIVD = { bg: '#3a1015', fg: '#c0484f' };
+const HOT = { red: '#ff3b3b', orange: '#ff8a4a', yellow: '#ffd84a', white: '#fff3c4' };
+// the rarity chips (engine/core.js CHIPS)
+const RAR = {
+  scrap: { fg: '#1d2326', bg: '#d4dad9' }, common: { fg: '#0c3318', bg: '#6fdc84' }, rare: { fg: '#0b2a55', bg: '#7fb6ff' },
+  epic: { fg: '#2d0a4e', bg: '#c99bff' }, legendary: { fg: '#4a1300', bg: '#ff8a4a' }, exotic: { fg: '#3a2800', bg: '#ffd84a' },
+};
+// a key's rarity (made up for the mockup, the way engine/bench.js letterTier would come out)
+const TIER = { E: 'rare', R: 'common', T: 'common', Y: 'epic', U: 'epic', I: 'legendary', O: 'rare', P: 'common', W: 'rare', Q: 'legendary', A: 'rare', S: 'common', D: 'epic', F: 'common', G: 'rare', H: 'rare', J: 'legendary', K: 'epic', L: 'common', Z: 'legendary', X: 'rare', C: 'rare', V: 'epic', B: 'rare', N: 'rare', M: 'rare', '0': 'rare' };
+const tierOf = ch => TIER[ch] || 'legendary';   // (digits: legendary)
+const heldOf = ch => (ch.charCodeAt(0) * 37) % 11;   // what you hold of a key (0: dark)
+const font = (w, px) => `${w} ${px}px "JetBrains Mono", Consolas, monospace`;
+let DIM_OTHERS = true;
+
+// ---------- drawing, a cell at a time ----------
+function kit(g) {
+  const D = {};
+  const cx = x => (x + 0.5) * CW, cy = y => (y + 0.5) * CHH;
+  D.put = (x, y, s, col = P.text, bold = false, a = 1) => {
+    g.globalAlpha = a; g.fillStyle = col; g.font = font(bold ? 700 : 400, FS); g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...s].forEach((c, i) => { if (c !== ' ') g.fillText(c, cx(x + i), cy(y) + 1); });
+    g.globalAlpha = 1;
+  };
+  D.fill = (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(x * CW, y * CHH, w * CW, h * CHH + 0.5); g.globalAlpha = 1; };
+  // a letter on its own chip, a cell
+  D.chip = (x, y, ch, look, a = 1) => { D.fill(x, y, 1, 1, look.bg, a); D.put(x, y, ch, look.fg, true, a); };
+  // a big letter: the bench's chip over n x n cells (engine/bench.js drawPiece: the letter 0.9 x the font a cell)
+  D.big = (x, y, n, ch, look, a = 1) => {
+    D.fill(x, y, n, n, look.bg, a);
+    g.globalAlpha = a; g.fillStyle = look.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ch, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1;
+  };
+  // an empty slot: the bench's dim plate, the letter it wants faint on it
+  D.plate = (x, y, n, ghost = '') => {
+    D.fill(x, y, n, n, P.dim, 0.45);
+    if (ghost) { g.globalAlpha = 0.5; g.fillStyle = DIVD.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ghost, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1; }
+  };
+  // the ring on what comes next (a UI mark, like the keyboard's hint)
+  D.ring = (x, y, w, h, col = P.money) => { g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x * CW + 1, y * CHH + 1, w * CW - 2, h * CHH - 2); };
+  D.box = (x, y, w, h, col, dbl = false) => {
+    const [a, b, c, d, hz, vt] = dbl ? '╔╗╚╝═║' : '┌┐└┘─│';
+    D.put(x, y, a + hz.repeat(w - 2) + b, col); D.put(x, y + h - 1, c + hz.repeat(w - 2) + d, col);
+    for (let r = y + 1; r < y + h - 1; r++) { D.put(x, r, vt, col); D.put(x + w - 1, r, vt, col); }
+  };
+  D.vline = (x, y0, y1, ch, col, a = 1) => { for (let y = y0; y <= y1; y++) D.put(x, y, ch, col, false, a); };
+  // the top line and the recipe: NPU, each letter's count out of 9, the total
+  D.head = (have) => {
+    D.put(0, 0, 'NeoN+1', P.accent, true); D.put(14, 0, 'THE KILN', P.bright, true); D.put(27, 0, '[LEAVE >]', P.dim);
+    D.put(0, 1, 'NPU', P.bright, true);
+    let n = 0;
+    ['G', '0', 'D'].forEach((k, i) => {
+      const x = 6 + i * 7, v = have[k] || 0; n += v;
+      D.chip(x, 1, k, v >= 9 ? DIV : DIVD); D.put(x + 2, 1, v + '/9', v >= 9 ? P.bright : P.mid);
+    });
+    D.put(29, 1, String(n).padStart(2) + '/27', n >= 27 ? P.money : P.mid, n >= 27);
+    D.put(0, 2, '─'.repeat(COLS), P.dim);
+  };
+  D.log = (s, col = P.text) => D.put(0, 25, s, col);
+  // a local frame mapped onto any parallelogram: (0..w, 0..h) to corner + u, corner + v (in pixels). For 3D.
+  D.frame = (ox, oy, ux, uy, vx, vy, w, h, fn) => {
+    g.save(); g.setTransform(dpr * ux / w, dpr * uy / w, dpr * vx / h, dpr * vy / h, dpr * ox, dpr * oy); fn(g); g.restore();
+  };
+  // ---------- the keyboard (a copy of engine/keyboard.js kbDraw's look: SPECIAL row, the number row, counts) ----------
+  // o: { hint, press, enter: { label, ready }, held: { G, 0, D } }
+  D.kb = (o = {}) => {
+    const gap = Math.max(3, Math.round(CW * 0.35)), kw = (WPX - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+    const rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], h = 5 * kh + 5 * gap + pad * 2, top = HPX - h;
+    g.fillStyle = P.bg; g.fillRect(0, top, WPX, h + 2);
+    g.globalAlpha = 0.22; g.fillStyle = P.dim; g.fillRect(0, top, WPX, h + 2); g.globalAlpha = 1;
+    g.fillStyle = P.accent; g.fillRect(0, top, WPX, 1);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const key = (x, y, w, ch, n, look, label = null, used = true) => {
+      const a = !used && DIM_OTHERS ? 0.3 : 1;
+      if (n <= 0 && !label) {
+        g.globalAlpha = a; g.strokeStyle = P.dim; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, kh - 1);
+        g.fillStyle = P.dim; g.font = font(700, Math.round(kh * 0.42)); g.fillText(ch, x + w / 2, y + kh / 2); g.globalAlpha = 1;
+      } else {
+        const c = o.press === ch && !label ? { bg: P.bright, fg: P.bg } : look;
+        g.globalAlpha = a; g.fillStyle = c.bg; g.fillRect(x, y, w, kh);
+        g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + kh - 3, w, 3);
+        g.fillStyle = c.fg; g.font = font(700, Math.round(label ? kh * 0.28 : kh * 0.46)); g.fillText(label || ch, x + w / 2, y + kh / 2 - 1);
+        if (!label) { g.font = font(700, Math.round(kh * 0.24)); g.textAlign = 'right'; g.fillText(n > 15 ? '+' : n.toString(16).toUpperCase(), x + w - 2, y + kh - 8); g.textAlign = 'center'; }
+        g.globalAlpha = 1;
+      }
+      if (o.hint === ch && !label && look === DIV) { /* (the DIVINE key, not the plain letter) */ g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, kh - 3); }
+    };
+    let y = top + pad;
+    g.fillStyle = P.mid; g.font = font(400, Math.round(kh * 0.24)); g.textAlign = 'left'; g.fillText('SPECIAL', 0, y + kh / 2); g.textAlign = 'center';
+    let x = kw * 1.6 + gap;
+    const held = o.held || {};
+    key(x, y, kw, '*', 2, RAR.exotic, null, false); x += kw + gap;
+    key(x, y, kw, '#', 1, RAR.epic, null, false); x += kw + gap;
+    for (const k of ['G', '0', 'D']) { key(x, y, kw, k, held[k] || 0, DIV); x += kw + gap; }
+    g.setLineDash([3, 3]); g.strokeStyle = P.dim; g.strokeRect(x + 0.5, y + 0.5, kw - 1, kh - 1); g.setLineDash([]);
+    y += kh + gap;
+    g.fillStyle = P.dim; g.fillRect(0, y - gap / 2, WPX, 1);
+    rows.forEach((row, r) => {
+      const side = kw * 1.5, extra = r === 3 ? 2 * (side + gap) : 0;
+      let x = (WPX - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
+      if (r === 3) { key(x, y, side, 'DEL', 1, RAR.scrap, 'DEL'); x += side + gap; }
+      for (const ch of row) { key(x, y, kw, ch, heldOf(ch), RAR[tierOf(ch)], null, false); x += kw + gap; }
+      if (r === 3) { const e = o.enter || { label: 'FIRE' }; key(x, y, side, e.label, 1, e.ready ? { bg: P.accent, fg: P.bg } : { bg: P.dim, fg: P.mid }, e.label); }
+      y += kh + gap;
+    });
+  };
+  return D;
+}
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+// ---------- the ten ----------
+const MOCKS = [
+  {
+    name: 'THE BOARD', tag: 'the deck\'s circuit board: sockets for letters, 1x1 and 2x2, wired to the NPU',
+    draw(D) {
+      D.head({ G: 6, '0': 9, D: 0 });
+      // the die
+      D.box(11, 4, 14, 5, P.mid, true);
+      D.put(15, 5, 'ASHLAR', P.dim); D.put(16, 6, 'N P U', P.bright, true); D.put(12, 7, '· unbound ·', P.dim);
+      D.put(17, 8, '╤', P.mid); D.put(11, 6, '╢', P.dim); D.put(24, 6, '╟', DIV.bg);
+      // the G line: half lit, a pulse running up to the die
+      D.vline(17, 9, 11, '│', DIV.bg, 0.55); D.put(17, 10, '●', HOT.yellow, true);
+      for (let x = 3; x <= 23; x++) D.put(x, 12, '─', x <= 17 ? DIV.bg : P.dim, false, x <= 17 ? 0.7 : 1);
+      for (const x of [3, 4, 7, 10, 13, 17, 20, 23]) D.put(x, 12, '┴', x <= 17 ? DIV.bg : P.dim);
+      D.big(3, 10, 2, 'G', DIV); D.chip(7, 11, 'G', DIV); D.chip(10, 11, 'G', DIV);
+      D.plate(13, 11, 1, 'G'); D.ring(13, 11, 1, 1); D.plate(20, 11, 1, 'G'); D.plate(23, 11, 1, 'G');
+      D.put(26, 12, 'G 6/9', P.mid);
+      // the 0 line: full, hot all the way round into the die
+      for (let x = 3; x <= 33; x++) D.put(x, 16, '─', DIV.bg, true);
+      for (const x of [3, 4, 7, 10, 13, 16, 19]) D.put(x, 16, '┴', DIV.bg, true);
+      D.put(34, 16, '┘', DIV.bg, true); D.vline(34, 7, 15, '│', DIV.bg); D.put(34, 6, '┐', DIV.bg, true);
+      for (let x = 25; x <= 33; x++) D.put(x, 6, '─', DIV.bg, true);
+      D.big(3, 14, 2, '0', DIV); for (const x of [7, 10, 13, 16, 19]) D.chip(x, 15, '0', DIV);
+      D.put(23, 15, '0 9/9 hot', DIV.bg);
+      // the D line: cold
+      for (let x = 2; x <= 19; x++) D.put(x, 20, '─', P.dim);
+      for (const x of [3, 4, 7, 10, 13, 16, 19]) D.put(x, 20, '┴', P.dim);
+      D.put(1, 20, '└', P.dim); D.vline(1, 7, 19, '│', P.dim); D.put(1, 6, '┌', P.dim);
+      for (let x = 2; x <= 10; x++) D.put(x, 6, '─', P.dim);
+      D.plate(3, 18, 2, 'D'); for (const x of [7, 10, 13, 16, 19]) D.plate(x, 19, 1, 'D');
+      D.put(23, 19, 'D 0/9', P.mid);
+      for (const [x, y] of [[0, 3], [35, 3], [0, 23], [35, 23]]) D.put(x, y, '◎', P.dim);
+      D.put(27, 9, '╫', P.dim); D.put(29, 9, '╫', P.dim); D.put(27, 22, '▭▭', P.dim);
+      // a G flying up from the keyboard to its socket
+      D.chip(13, 21.6, 'G', DIV, 0.9); D.put(13, 22.6, '¦', DIV.bg, false, 0.5); D.put(13, 23.4, '·', DIV.bg, false, 0.3);
+      D.log('> G in. 3 more G. the 0 line is hot.');
+      D.kb({ hint: 'G', held: { G: 3, '0': 0, D: 9 }, enter: { label: 'FIRE' } });
+    },
+    how: [
+      'The deck\'s board, but your letters go in, not chips. The NPU\'s die sits at the top. Each letter has its own line of sockets: <b>one 2x2</b> (it takes one big letter, worth 4) and <b>five 1x1</b>. 4 + 5 = 9.',
+      'A DIVINE key puts that letter in the next empty socket on its line. Fill a line and it lights up all the way into the die.',
+      'All three lines hot: FIRE. The die cracks open and there\'s the NPU.',
+    ],
+    moves: 'Each letter flies up off its key to its socket (a chip on a curve), clicks in, and a pulse runs along the trace to the die. A full line stays lit, with a slow shimmer along it. The die heats up a third at a time.',
+    note: 'The most like the deck and the bench, so it\'s the easiest to learn. As a game it\'s thin: you just press G nine times. It could take a twist from 2 (a pulse on the line you have to catch) without changing the look.',
+  },
+  {
+    name: 'THE BELT', tag: 'molds ride a conveyor under a dropper; hit the letter while its mold is in the window',
+    draw(D) {
+      D.head({ G: 5, '0': 4, D: 3 });
+      D.box(15, 3, 6, 4, P.mid); D.put(16, 4, 'DROP', P.dim); D.put(17, 5, '▼▼', P.money);
+      D.put(17, 5.9, '│', DIV.bg, false, 0.35); D.big(16.5, 6.6, 2, 'D', DIV, 0.95);
+      D.put(0, 9, '═'.repeat(36), P.dim); D.put(0, 13, '═'.repeat(36), P.dim);
+      for (let x = 2; x < 36; x += 6) { D.put(x, 9, '›', P.mid); D.put(x, 13, '›', P.mid); }
+      for (let x = 1; x < 36; x += 3) D.put(x, 14, '◦', P.dim);
+      const molds = [[0.1, 'D', 0], [5.4, '0', 0], [10.7, 'G', 0], [16, 'D', 0], [21.3, 'G', 1], [26.6, '0', 0], [31.9, 'D', 1]];
+      for (const [x, ch, full] of molds) full ? D.big(x, 10, 3, ch, DIV) : D.plate(x, 10, 3, ch);
+      D.put(15, 9, '┏', P.money, true); D.put(19, 9, '┓', P.money, true); D.put(15, 13, '┗', P.money, true); D.put(19, 13, '┛', P.money, true);
+      D.put(26, 8, 'MISS', P.danger); D.put(26, 14, '↺ again', P.dim);
+      // the tray: what's cast so far, 9 a row
+      [['G', 5], ['0', 4], ['D', 3]].forEach(([k, n], r) => {
+        D.put(1, 16 + r * 2, k, P.mid);
+        for (let i = 0; i < 9; i++) i < n ? D.chip(3 + i * 2, 16 + r * 2, k, DIV) : D.plate(3 + i * 2, 16 + r * 2, 1);
+      });
+      D.put(23, 16, 'CLEAN', P.accent, true); D.put(29, 16, 'x4', P.bright, true);
+      D.put(23, 18, 'speed', P.mid); D.put(29, 18, '▸▸▸▹▹', P.money);
+      D.put(23, 20, 'miss: it', P.mid); D.put(23, 21, 'comes round', P.mid);
+      D.log('> D now. CLEAN x4. faster.');
+      D.kb({ hint: 'D', held: { G: 4, '0': 5, D: 6 }, enter: { label: 'FIRE' } });
+    },
+    how: [
+      'Empty molds ride a belt, each wanting one letter (its ghost). The dropper sits over a <b>window</b> (the gold corners).',
+      'Hit the mold\'s letter while it\'s in the window, and the dropper casts it: CLEAN in the middle, OK at the edges. Wrong letter or too late, and the mold goes round again. You don\'t lose the letter.',
+      'Clean hits in a row speed the belt up (and could pay a little extra, like a charge on the NPU). The tray underneath fills 9 a row.',
+    ],
+    moves: 'The belt slides steadily and the rollers turn. A cast letter drops through the window and lands with a squash, and its mold shakes. A finished mold goes off to the right and its letter pops into the tray. A missed mold gets a red MISS and slides off to come round.',
+    note: 'Greg\'s conveyor idea, plainly. It\'s a real timing game that still uses just the three DIVINE keys. It\'s the one most like typing in the cult fight, which is good. It suits later recipes too: a seed\'s letters could come down the belt.',
+  },
+  {
+    name: 'THE DIAL', tag: 'stage 0 v3\'s dial: 27 slots on a spinning ring; letters drop in under the needle',
+    draw(D, g) {
+      const cx = 17.5, cy = 14, rx = 14.5, ry = rx * CW / CHH, spin = 0.06;
+      for (let i = 0; i < 108; i++) { const a = i / 108 * Math.PI * 2; D.put(cx + rx * 0.82 * Math.sin(a), cy - ry * 0.82 * Math.cos(a), '·', P.dim); }
+      const filled = new Set([3, 4, 6, 7, 9, 10, 12, 14, 15, 17, 19, 22, 24, 25]);
+      const have = { G: 0, '0': 0, D: 0 };
+      for (let i = 0; i < 27; i++) {
+        const ch = ['G', '0', 'D'][i % 3], a = spin + i / 27 * Math.PI * 2, x = cx + rx * Math.sin(a) - 0.75, y = cy - ry * Math.cos(a) - 0.75;
+        if (filled.has(i)) {
+          have[ch]++;
+          for (const [k, al] of [[0.05, 0.18], [0.1, 0.08]]) { const b = a - k; D.fill(cx + rx * Math.sin(b) - 0.75, cy - ry * Math.cos(b) - 0.75, 1.5, 1.5, DIV.bg, al); }
+          D.big(x, y, 1.5, ch, DIV);
+        } else D.plate(x, y, 1.5, ch);
+        if (i === 0) D.ring(x, y, 1.5, 1.5);
+      }
+      D.head(have);
+      D.put(15.5, 3, '╲', P.mid); D.put(19.5, 3, '╱', P.mid); D.chip(17.5, 3, 'G', DIV); D.put(17.5, 4.6, '▼', P.money, true);
+      D.box(13, 12, 10, 5, P.dim);
+      D.put(15.5, 13, 'N P U', P.bright, true); D.put(15.5, 15, '14/27', P.money, true);
+      D.put(33.5, 14, '↻', P.mid); D.put(0.5, 14, '↻', P.mid);
+      D.put(1, 23, 'spin', P.mid); D.put(6, 23, '▸▸▹▹▹', P.money); D.put(24, 23, 'BRAKE: hold', P.dim);
+      D.log('> the G comes round. now.');
+      D.kb({ hint: 'G', held: { G: 5, '0': 4, D: 4 }, enter: { label: 'BRAKE' } });
+    },
+    how: [
+      'The stage 0 v3 dial, as a crafting table. All <b>27 slots</b> sit on one ring (G, 0, D, G, 0, D...), and the ring spins.',
+      'Your letter waits in the hopper over the needle. Press a DIVINE key and it drops into whatever slot is under the needle. Right letter: it sticks. Wrong letter: it bounces back to you.',
+      'It spins faster as it fills. <b>Hold BRAKE</b> (ENTER) to slow it down. With the slots this close together, a timing slip lands one over, so the brake is how you keep it calm.',
+    ],
+    moves: 'This one has to move: a steady spin, blurred chips trailing the filled slots, the needle twitching as each slot ticks past. A drop falls from the hopper with a short squash. A bounce flies back down toward the keyboard. Once full, it spins up to a whine, the middle glows, and the NPU rises out of the hub.',
+    note: 'The prettiest still frame, and a good fidget toy. It can also run backwards: you spin the ring and the letters drop into slots on their own (Greg\'s other take). Only 27 fit at this size, so it\'s an NPU-only screen.',
+  },
+  {
+    name: 'PICK AND PLACE', tag: 'a factory: you feed a belt; a gantry arm grabs each letter and sets it on the board',
+    draw(D) {
+      D.head({ G: 3, '0': 2, D: 1 });
+      D.put(0, 3, '╞' + '═'.repeat(34) + '╡', P.mid);
+      D.put(12, 3, '▐███▌', P.text);
+      D.vline(14, 4, 8, '┃', P.mid); D.put(13, 9, '┏┻┓', P.mid);
+      D.put(13, 10, '┃', P.mid); D.chip(14, 10, 'G', DIV); D.put(15, 10, '┃', P.mid);
+      D.put(14, 11, '┊', P.money, false, 0.6); D.put(14, 12, '┊', P.money, false, 0.6);
+      D.box(2, 12, 32, 7, P.dim);
+      [['G', 3], ['0', 2], ['D', 1]].forEach(([k, n], r) => {
+        const y = 13 + r * 2; D.put(3, y, k, P.mid);
+        for (let i = 0; i < 9; i++) i < n ? D.chip(5 + i * 3, y, k, DIV) : D.plate(5 + i * 3, y, 1, k);
+      });
+      D.ring(14, 13, 1, 1);
+      D.put(1, 20, '─'.repeat(30), P.dim); D.put(1, 22, '─'.repeat(30), P.dim);
+      for (let x = 2; x < 31; x += 4) D.put(x, 21, '›', P.dim);
+      D.chip(20, 21, 'D', DIV); D.chip(23, 21, '0', DIV); D.chip(26, 21, '0', DIV);
+      D.put(29, 21, '▕', P.money, true); D.put(29, 23, '▲', P.money); D.put(31, 21, 'grab', P.mid);
+      D.put(1, 23, 'queue ▮▮▮▯▯  jams at 5', P.mid);
+      D.log('> the arm sets a G. 3 on the belt.');
+      D.kb({ press: '0', held: { G: 6, '0': 6, D: 8 }, enter: { label: 'FIRE' } });
+    },
+    how: [
+      'A chip factory. You <b>feed the belt</b> at the bottom: every DIVINE key you press puts that letter on it. A gantry arm rides the rail at the top, grabs the letter at the end of the belt, and sets it on the board\'s next pad for that letter.',
+      'The arm takes its time. Type faster than it works and the belt backs up, and <b>5 waiting jams it</b>: the belt stops and spits the last one back. So you set a pace, like feeding a machine.',
+      'One twist: the arm takes them in the order you fed them. So you could pick an order that keeps it on short trips (G row first, then 0, then D).',
+    ],
+    moves: 'The arm slides, lowers, grips (the claw closes on the chip), lifts and slides back, with a little sway when it stops. Letters slide along the belt. On a jam, the belt shudders and goes red. When the board\'s full, the arm drops a lid on it.',
+    note: 'The most "factory" one, and it\'s nice to watch. The game in it is gentle (don\'t jam it). It suits later recipes well: a seed typed onto the belt, letter by letter.',
+  },
+  {
+    name: 'THE PRESS', tag: 'lay a layer of letters in a tray; a hydraulic ram stamps it down, three layers',
+    draw(D, g) {
+      D.head({ G: 9, '0': 7, D: 0 });
+      D.vline(3, 3, 21, '█', P.dim); D.vline(32, 3, 21, '█', P.dim); D.put(3, 3, '█'.repeat(30), P.dim);
+      D.put(16, 4, '║║', P.mid); D.put(16, 5, '║║', P.mid);
+      D.fill(9, 6, 18, 3, P.mid, 0.85); D.put(10, 7, 'ASHLAR  ·  N P U', P.bg, true);
+      for (let i = 0; i < 18; i++) D.put(9 + i, 9, i % 2 ? '▞' : '▚', P.money, false, 0.75);
+      D.put(12, 10.6, '▼     ▼     ▼', P.danger, false, 0.5);
+      // the tray, in 3D (seen from the front, its back up and to the right)
+      const ux = 42, vx = -14, vy = 16, fx = 88.8, fy = 330;
+      g.fillStyle = '#0d1514'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 3 * ux, fy); g.lineTo(fx + 3 * ux - 3 * vx, fy - 3 * vy); g.lineTo(fx - 3 * vx, fy - 3 * vy); g.fill();
+      g.fillStyle = P.dim; g.fillRect(fx, fy, 3 * ux, 8);
+      g.fillStyle = DIV.bg; g.globalAlpha = 0.85; g.fillRect(fx, fy + 8, 3 * ux, 5); g.globalAlpha = 1;
+      const full = [1, 1, 1, 1, 1, 1, 1, 0, 0];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const ox = fx - (3 - j) * vx + i * ux, oy = fy - (3 - j) * vy;
+        D.frame(ox + 2, oy + 2, ux - 4, 0, vx, vy - 2, 40, 30, c => {
+          const f = full[(2 - j) * 3 + i];
+          c.fillStyle = f ? DIV.bg : 'rgba(44,58,56,0.45)'; c.fillRect(0, 0, 40, 30);
+          c.fillStyle = f ? DIV.fg : DIVD.fg; c.globalAlpha = f ? 1 : 0.5; c.font = font(800, 24); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('0', 20, 16); c.globalAlpha = 1;
+          if (j === 2 && i === 1) { c.strokeStyle = P.money; c.lineWidth = 3; c.strokeRect(1.5, 1.5, 37, 27); }
+        });
+      }
+      D.chip(5, 19, 'G', DIV); D.put(7, 19, 'pressed', P.mid);
+      D.chip(16, 19, '0', DIV); D.put(18, 19, '7/9 on the tray', P.text);
+      D.chip(5, 20, 'D', DIVD); D.put(7, 20, 'next', P.dim);
+      D.put(1, 22, 'RAM ▕' + '█'.repeat(15) + '░'.repeat(8) + '▏', P.danger); D.put(30, 22, '1.4s', P.money, true);
+      D.log('> 7 of 9. the ram lands in 1.4s.');
+      D.kb({ hint: '0', held: { G: 0, '0': 2, D: 9 }, enter: { label: 'PRESS', ready: true } });
+    },
+    how: [
+      'Three layers, one per letter, like the layers of a real chip. Each is a tray of 9 (3x3): <b>lay all 9</b>, then the ram stamps them into one slab. The G layer is pressed already, the 0 layer is on the tray.',
+      'The ram comes down on its own beat (the RAM bar). Fill the tray before it lands. Or press <b>PRESS</b> early for a bonus, if the tray\'s full. If it lands on a short tray, the empty spots crack and the letters pop back out. You lose time, not letters.',
+      'The three slabs stack, the ram comes down once more on all of them, and the NPU comes out.',
+    ],
+    moves: 'Weight. The ram creeps, then slams. The screen shakes (the game\'s shake), dust sparks spray from the tray\'s edges, and the letters flatten and glow, then fade into one slab. The slab drops out of view and shows up in the "pressed" list. The hazard stripes flicker as the ram gets close.',
+    note: 'The tray is drawn in 3D, as a tilted plane. The rest is flat ASCII, so it mixes the two looks, which could also suit 1 or 4. The beat is easy to tune: slow for the first NPU, faster for the next.',
+  },
+  {
+    name: 'THE CRUCIBLE', tag: 'a forge: letters melt in a crucible; pour them into the NPU\'s mold, a letter-shaped cavity each',
+    draw(D, g) {
+      D.head({ G: 9, '0': 5, D: 0 });
+      D.put(10, 3, '╲', P.mid); D.put(25, 3, '╱', P.mid);
+      D.put(11, 4, '╲', P.mid); D.put(24, 4, '╱', P.mid);
+      for (const y of [5, 6]) { D.put(11, y, '│', P.mid); D.put(24, y, '│', P.mid); }
+      D.put(12, 7, '╲', P.mid); D.put(23, 7, '╱', P.mid); D.put(13, 8, '▀▀▀▀╥▀▀▀▀▀', P.mid);
+      D.put(8, 5, '◉═', P.mid); D.put(26, 5, '═◉', P.mid);
+      D.fill(12, 5, 12, 1, HOT.orange, 0.9); D.fill(12, 6, 12, 1, HOT.red, 0.9); D.fill(13, 7, 10, 1, HOT.red, 0.75);
+      for (let x = 12; x < 24; x += 2) D.put(x, 5, '≈', HOT.white, false, 0.8);
+      D.chip(15, 4.4, '0', DIV, 0.75); D.chip(20, 4.7, '0', { bg: HOT.orange, fg: '#4a1300' }, 0.6); D.chip(17.5, 3, '0', DIV);
+      // the bottom pour: a stream into the 0's cavity
+      for (let y = 9; y <= 15; y++) D.put(17, y, '┃', y % 2 ? HOT.yellow : HOT.orange, true);
+      for (const [x, y, c] of [[16, 14, "'"], [19, 13, '*'], [15, 15, ','], [19, 15, '·'], [20, 14, "'"]]) D.put(x, y, c, HOT.yellow);
+      // the mold, a block with three letter-shaped cavities (the 0 filling from the bottom up)
+      D.fill(3, 15, 30, 7, P.dim, 0.55);
+      for (let y = 15; y < 22; y++) for (let x = 3; x < 33; x += 3) D.put(x + (y % 2), y, '░', P.dim);
+      const cav = (x, ch, fill) => {
+        const px = (x + 2.5) * CW, py = 18.5 * CHH + 3, size = FS * 0.9 * 5, top = 16 * CHH, bot = 21 * CHH;
+        g.font = font(800, size); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = P.bg; g.fillText(ch, px, py);
+        if (fill > 0) {
+          const lv = bot - (bot - top) * fill;
+          g.save(); g.beginPath(); g.rect(0, lv, WPX, bot - lv + 4); g.clip();
+          const gr = g.createLinearGradient(0, lv, 0, bot); gr.addColorStop(0, HOT.yellow); gr.addColorStop(0.3, HOT.orange); gr.addColorStop(1, HOT.red);
+          g.shadowColor = HOT.orange; g.shadowBlur = fill >= 1 ? 14 : 6; g.fillStyle = gr; g.fillText(ch, px, py); g.restore();
+        }
+      };
+      cav(6, 'G', 1); cav(15, '0', 0.55); cav(24, 'D', 0);
+      D.put(8, 14, '·', P.dim); D.put(26, 14, '·', P.dim);
+      D.put(1, 22, 'HEAT', P.mid); D.put(6, 22, '▕' + '█'.repeat(14) + '░'.repeat(4) + '▏', HOT.orange); D.put(27, 22, '1180°', HOT.yellow, true);
+      D.put(1, 23, '◄══ the mold slides ══►', P.dim); D.put(26, 23, 'fill line', P.mid);
+      D.log('> pour. stop at the line.');
+      D.kb({ press: '0', held: { G: 0, '0': 4, D: 9 }, enter: { label: 'POUR', ready: true } });
+    },
+    how: [
+      'A forge. A DIVINE key drops that letter into the crucible, where it <b>melts</b>. The pot holds about 3 letters\' worth.',
+      '<b>Hold POUR</b> and the crucible pours from its bottom tap into the mold below. Each letter has its own cavity, shaped like the letter. It fills from the bottom up (like the plain KILN\'s order). Let go at the fill line.',
+      'Underfill and it sets short (pour again). Overfill and it spills over the mold (the extra is lost, so it costs letters). G is cast, the 0\'s half full. When a cavity\'s done, the mold slides along to the next.',
+    ],
+    moves: 'Molten letters bob and sink into the surface, losing their shape. The stream wobbles and throws sparks. The metal climbs inside the letter with a glowing top edge, then cools from yellow to red to a dark chip with a red rim. Heat shimmer over the crucible.',
+    note: 'The forge idea, and the most like a craft: you watch it fill. Pouring is a nice hold-and-release, different from tapping. The cast letters at the end could fold straight into the NPU\'s art. It\'s the one with the most new drawing.',
+  },
+  {
+    name: 'THE FIRING', tag: 'clay: press the letters into a tablet, then fire it; keep the heat in the band',
+    draw(D, g) {
+      D.head({ G: 9, '0': 9, D: 9 });
+      const brick = '#3a1a10', brick2 = '#7a3a24';
+      const span = { 3: [12, 23], 4: [9, 26], 5: [7, 28] };
+      for (let y = 3; y <= 15; y++) {
+        const [a, b] = span[y] || [5, 30];
+        D.fill(a, y, b - a + 1, 1, brick, 1);
+        for (let x = a; x <= b; x++) D.put(x, y, (x + y) % 3 ? '▬' : '▪', brick2);
+      }
+      // the chamber, glowing
+      const gx0 = 9 * CW, gy0 = 7 * CHH, gx1 = 27 * CW, gy1 = 14 * CHH;
+      const rg = g.createRadialGradient((gx0 + gx1) / 2, gy1, 10, (gx0 + gx1) / 2, gy1, 160);
+      rg.addColorStop(0, HOT.yellow); rg.addColorStop(0.35, HOT.orange); rg.addColorStop(1, '#2a0a05');
+      g.fillStyle = rg; g.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+      D.put(9, 6, '╭' + '─'.repeat(16) + '╮', brick2);
+      // the tablet, its letters pressed in, one cracked
+      D.fill(12, 9, 11, 4, '#c98a58', 1);
+      ['G', '0', 'D'].forEach((k, r) => D.put(13, 9.5 + r, k.repeat(9), '#5a2210', true));
+      D.put(18, 11.5, '╱', P.bright, true); D.put(19, 11.2, '╲', P.bright, true);
+      D.put(11, 13, '╤═══════════╤', P.mid);
+      for (const [x, c] of [[10, '^'], [13, '⌃'], [16, '^'], [20, '⌃'], [24, '^']]) D.put(x, 13.4, c, HOT.yellow, true, 0.8);
+      D.put(14, 15, '▀▀▀▀▀▀▀▀', brick2);
+      // the gauge
+      D.put(22, 17, '▼', P.money, true);
+      for (let x = 3; x <= 32; x++) { const t = (x - 3) / 29; D.put(x, 18, '█', t < 0.45 ? P.dim : t < 0.8 ? HOT.orange : P.danger); }
+      D.fill(18, 18, 7, 1, P.accent, 0.25);
+      D.put(18, 19, '└GOOD─┘', P.accent); D.put(3, 19, 'COLD', P.mid); D.put(28, 19, 'CRACK', P.danger);
+      D.put(3, 21, 'FIRED', P.mid); D.put(9, 21, '█'.repeat(12) + '░'.repeat(8), P.money); D.put(30, 21, '60%', P.bright, true);
+      D.put(3, 22, 'cracks: 1. press D to patch it', P.danger);
+      D.log('> hold STOKE. keep it in the band.');
+      D.kb({ hint: 'D', held: { G: 0, '0': 0, D: 2 }, enter: { label: 'STOKE', ready: true } });
+    },
+    how: [
+      'Two parts, and it\'s the one named for the place. <b>First, the clay:</b> type your 27 letters and each presses into a soft tablet (a stamp sound, a dent). That part is quick, no timing.',
+      '<b>Then the firing:</b> the tablet goes into the kiln. Hold STOKE to blow the bellows and let go to cool. Keep the needle in the band till FIRED fills. Too hot and a letter cracks: press that letter again to patch it (it costs one).',
+      'Fired, the tablet goes hard and dark, glows once, and splits open down the middle: the NPU.',
+    ],
+    moves: 'The chamber\'s glow breathes with the needle, and the flames grow and shrink. Cracks run across the tablet with a ceramic tick. While it fires, the pressed letters glow through from the back. Smoke and sparks rise off the arch when it\'s hot. At the end it cools grey, rings, and breaks open.',
+    note: 'The closest to "kiln": clay, firing, the words THE KILN already uses ("9 of each, into the clay."). The bellows is a calm hold-and-release you can make harder later. Pressing into clay could also be how other recipes start (a seed pressed into clay?).',
+  },
+  {
+    name: 'THE LAYERS', tag: '3D: three 3x3 layers, each a big letter in 9 pieces; fill the top one and they stack',
+    draw(D, g) {
+      D.head({ G: 9, '0': 9, D: 5 });
+      const cx = WPX / 2, S = 120, U = [84, 45], V = [-84, 45], TH = 9;
+      const layer = (top, ch, fill, next, floatAlpha) => {
+        // its two front edges (the slab's thickness), then its top: the bench's pieces, the big letter cut into 9
+        g.fillStyle = fill.every(Boolean) ? '#7a1416' : '#1b2423';
+        g.beginPath(); g.moveTo(cx + V[0], top + V[1]); g.lineTo(cx + U[0] + V[0], top + U[1] + V[1]); g.lineTo(cx + U[0] + V[0], top + U[1] + V[1] + TH); g.lineTo(cx + V[0], top + V[1] + TH); g.fill();
+        g.fillStyle = fill.every(Boolean) ? '#a01c1e' : '#242f2e';
+        g.beginPath(); g.moveTo(cx + U[0], top + U[1]); g.lineTo(cx + U[0] + V[0], top + U[1] + V[1]); g.lineTo(cx + U[0] + V[0], top + U[1] + V[1] + TH); g.lineTo(cx + U[0], top + U[1] + TH); g.fill();
+        D.frame(cx, top, U[0], U[1], V[0], V[1], S, S, c => {
+          c.fillStyle = '#0d1514'; c.fillRect(0, 0, S, S);
+          for (let k = 0; k < 9; k++) {
+            const i = k % 3, j = Math.floor(k / 3), x = i * 40 + 2, y = j * 40 + 2;
+            c.save(); c.beginPath(); c.rect(x, y, 36, 36); c.clip();
+            c.fillStyle = fill[k] ? DIV.bg : 'rgba(44,58,56,0.45)'; c.fillRect(x, y, 36, 36);
+            c.fillStyle = fill[k] ? DIV.fg : DIVD.fg; c.globalAlpha = fill[k] ? 1 : 0.45; c.font = font(800, 118); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 60, 66);
+            c.restore();
+            if (k === next) { c.strokeStyle = P.money; c.lineWidth = 4; c.strokeRect(x + 2, y + 2, 32, 32); }
+          }
+          if (floatAlpha) {   // a piece coming down onto it
+            c.globalAlpha = floatAlpha; c.save(); c.translate(-22, -22); c.beginPath(); c.rect(42, 42, 36, 36); c.clip();
+            c.fillStyle = DIV.bg; c.fillRect(42, 42, 36, 36); c.fillStyle = DIV.fg; c.font = font(800, 118); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, 60, 66);
+            c.restore(); c.globalAlpha = 1;
+          }
+        });
+      };
+      for (const xx of [8.75, 26.25]) for (let y = 9; y <= 15; y++) D.put(xx - 0.5, y, '┊', P.dim);
+      for (let y = 15; y <= 16; y++) D.put(17.5, y, '┊', P.dim);
+      layer(300, 'G', Array(9).fill(1), -1);
+      layer(196, '0', Array(9).fill(1), -1);
+      layer(70, 'D', [0, 0, 0, 0, 1, 1, 1, 1, 1], 3, 0.85);
+      D.put(0, 6, 'D 5/9', P.text); D.put(0, 12, '0 ✓', DIV.bg, true); D.put(0, 17, 'G ✓', DIV.bg, true);
+      D.put(26, 22, 'drag: turn', P.dim);
+      D.log('> D: 4 more pieces. then they bond.');
+      D.kb({ hint: 'D', held: { G: 0, '0': 1, D: 4 }, enter: { label: 'BOND' } });
+    },
+    how: [
+      'Each letter is a <b>layer</b>: a 3x3 tray holding one big G (or 0, or D) cut into 9 pieces, the bench\'s own big-letter pieces. A key drops the next piece in, from the bottom up, and the letter builds itself.',
+      'A full layer sinks onto the stack. G and 0 are done here and the D floats above them, 5 of 9.',
+      'All three on: BOND. They slam together into one block, and the block is the NPU (seen from the side, a red stripe a layer).',
+    ],
+    moves: 'Pieces fall in 3D from above and land with a small bounce on their spot. A full layer drops onto the stack, and the stack shakes. Drag sideways and the stack turns (just change U and V): this is the "3D" look Greg liked from the SNEAKERNET drum. On BOND, the gaps close, the edges glow, and the block spins once and settles.',
+    note: 'The most 3D, and the easiest to read: you\'re building a G, a 0 and a D, then stacking them. It uses the bench\'s pieces, so it looks like the bench. There\'s no timing yet: the stack could sway, and a piece dropped while it leans lands crooked (or it\'s just a nice screen, and that\'s fine).',
+  },
+  {
+    name: 'THE DRUM', tag: '3D: a four-sided drum; each face a letter\'s 3x3; turn it to the face you\'re filling',
+    draw(D, g) {
+      D.head({ G: 9, '0': 4, D: 0 });
+      const cxp = WPX / 2, cyp = 13 * CHH, R = 150, th = 18 * Math.PI / 180, W2 = 100;
+      const face = (k, ch, fill, next) => {
+        const a = th - k * Math.PI / 2;
+        if (Math.cos(a) <= 0.05) return;
+        const ytop = cyp - R * Math.sin(a + Math.PI / 4), ybot = cyp - R * Math.sin(a - Math.PI / 4), sh = Math.cos(a);
+        D.frame(cxp - W2, ytop, 2 * W2, 0, 0, ybot - ytop, 200, 200, c => {
+          c.fillStyle = '#121a19'; c.fillRect(0, 0, 200, 200);
+          c.fillStyle = P.mid; c.fillRect(0, 0, 200, 3); c.fillRect(0, 197, 200, 3);
+          for (let s = 0; s < 9; s++) {
+            const i = s % 3, j = Math.floor(s / 3), x = 22 + i * 54, y = 22 + j * 54, f = fill[s];
+            c.fillStyle = f ? DIV.bg : 'rgba(44,58,56,0.5)'; c.fillRect(x, y, 48, 48);
+            c.fillStyle = f ? DIV.fg : DIVD.fg; c.globalAlpha = f ? 1 : 0.5; c.font = font(800, 38); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x + 24, y + 27); c.globalAlpha = 1;
+            if (s === next) { c.strokeStyle = P.money; c.lineWidth = 4; c.strokeRect(x + 2, y + 2, 44, 44); }
+          }
+          c.fillStyle = '#000'; c.globalAlpha = (1 - sh) * 0.7; c.fillRect(0, 0, 200, 200); c.globalAlpha = 1;
+        });
+      };
+      face(0, '0', [0, 0, 0, 0, 0, 1, 1, 1, 1], 4);
+      face(1, 'D', Array(9).fill(0), -1);
+      face(3, 'G', Array(9).fill(1), -1);
+      D.vline(7, 5, 21, '║', P.mid); D.vline(28, 5, 21, '║', P.mid);
+      D.put(4, 13, '═◄╣', P.mid); D.put(29, 13, '╠►═', P.mid);
+      D.put(33, 9, 'G', DIV.bg, true); D.put(33, 11, 'N', P.dim); D.put(33, 13, '0', P.bright, true); D.put(33, 15, 'D', P.dim); D.put(35, 13, '◄', P.money, true);
+      D.put(1, 22, '[ ▲ TURN ]', P.accent, true); D.put(24, 22, '[ ▼ TURN ]', P.accent, true);
+      D.put(1, 23, 'G locked · NPU face hides', P.dim);
+      D.log('> the 0 face. 5 to go. then turn it.');
+      D.kb({ hint: '0', held: { G: 0, '0': 5, D: 9 }, enter: { label: 'TURN' } });
+    },
+    how: [
+      'A drum with four faces: <b>G, 0, D, and a blank fourth</b> where the NPU will be. The face toward you is the one you fill: a 3x3 of slots, filled by its DIVINE key, from the bottom up.',
+      'Turn it with the arrows, ENTER, or a drag. Only the face toward you takes letters. A full face locks with a clunk and turns on its own.',
+      'Once G, 0 and D are full, the drum turns to its fourth face. That face fills with light, and the NPU is on it, ready to pull off.',
+    ],
+    moves: 'The turn is the show, the way SNEAKERNET\'s drum works: the face going away squeezes and darkens, the next one comes round from below and grows. The dial on the right side ticks round with it (G, N, 0, D). A fast flick overshoots and wobbles back. Each letter lands on its face with a stamp that shakes the whole drum a pixel.',
+    note: 'Taken from the SNEAKERNET drum. It\'s a good way to show three layers on one screen without shrinking them. As a game it\'s thin (no timing), unless the drum spins on its own and only takes letters while a face points at you (that\'s 3 again).',
+  },
+  {
+    name: 'THE ARCH', tag: 'ASHLAR\'s masonry: lay 26 stones up both sides of an arch; the 27th is the keystone',
+    draw(D, g) {
+      D.head({ G: 7, '0': 5, D: 5 });
+      const cx = WPX / 2, base = 21 * CHH, rx = 140, ry = 330;
+      const left = 'GG0GG0GG0GG0G', right = 'DD0DD0DD0DD0D', nl = 10, nr = 7;
+      const stone = (phi, side, ch, filled, next, wob = 0) => {
+        const x = cx + side * rx * Math.cos(phi), y = base - ry * Math.sin(phi);
+        const ang = Math.atan2(-ry * Math.cos(phi), side * -rx * Math.sin(phi)) + wob;
+        g.save(); g.translate(x, y); g.rotate(ang);
+        g.fillStyle = filled ? DIV.bg : 'rgba(44,58,56,0.5)'; g.fillRect(-14, -18, 28, 36);
+        if (filled) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(-14, 14, 28, 4); }
+        g.fillStyle = filled ? DIV.fg : DIVD.fg; g.globalAlpha = filled ? 1 : 0.5; g.font = font(800, 22); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 0, 1); g.globalAlpha = 1;
+        if (next) { g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(-12.5, -16.5, 25, 33); }
+        g.restore();
+      };
+      // the stones evenly along the curve (by its length, not its angle: the top is flatter)
+      const arc = [0];
+      for (let k = 1; k <= 400; k++) { const a = k / 400 * Math.PI / 2, b = (k - 1) / 400 * Math.PI / 2; arc.push(arc[k - 1] + Math.hypot(rx * (Math.cos(a) - Math.cos(b)), ry * (Math.sin(a) - Math.sin(b)))); }
+      const phiAt = s => { const k = arc.findIndex(v => v >= s); return Math.max(0, k) / 400 * Math.PI / 2; };
+      for (let i = 0; i < 13; i++) {
+        const phi = phiAt((i + 0.5) / 13.7 * arc[400]);
+        stone(phi, -1, left[i], i < nl, i === nl, i === nl - 1 ? 0.12 : 0);
+        stone(phi, 1, right[i], i < nr, i === nr);
+      }
+      // the keystone: bigger, last
+      g.save(); g.translate(cx, base - ry + 2);
+      g.fillStyle = 'rgba(44,58,56,0.5)'; g.fillRect(-17, -24, 34, 48);
+      g.strokeStyle = P.dim; g.setLineDash([3, 3]); g.strokeRect(-16.5, -23.5, 33, 47); g.setLineDash([]);
+      g.fillStyle = DIVD.fg; g.globalAlpha = 0.5; g.font = font(800, 30); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('0', 0, 1); g.globalAlpha = 1;
+      g.restore();
+      D.put(5.6, 9.2, '·', P.dim); D.put(5.9, 10.4, "'", P.dim);
+      D.fill(1, 21, 8, 2, P.dim, 0.8); D.fill(27, 21, 8, 2, P.dim, 0.8);
+      D.put(2, 21, '▓▓ ⊼ ▓▓', P.mid); D.put(28, 21, '▓▓ ⊼ ▓▓', P.mid);
+      D.box(14, 17, 8, 4, P.dim); D.put(15.5, 18, 'N P U', P.dim, true); D.put(15, 19, 'socket', P.dim);
+      D.put(1, 24, 'lean', P.mid); D.put(6, 24, '◄━━━━━━━━━━━━━━━━━━━━━►', P.mid); D.put(12, 24, '●', P.danger, true);
+      D.log('> the left side leans. lay a D.');
+      D.kb({ hint: 'D', held: { G: 2, '0': 5, D: 6 }, enter: { label: 'SET' } });
+    },
+    how: [
+      'ASHLAR are masons, so their KILN builds the way masons do: an <b>arch</b>. G stones go up the left side, D stones up the right, and the 0s go in among them on both sides. That\'s 13 a side, and the 27th, the last 0, is the <b>keystone</b>.',
+      'Get one side too far ahead and the arch <b>leans</b> (the bar). Three stones ahead and its top stone slides off and back to you. So you go back and forth, which is a puzzle in the order you lay them, not a timing game.',
+      'The keystone goes in last and locks it. The arch sets, light runs down both sides into the socket underneath, and the NPU is fired there.',
+    ],
+    moves: 'Each stone swings in on a small arc and settles with a grind (a tiny shake down the side). The top stone on a leaning side rocks and drops dust. When the keystone drops in, the whole arch thumps, each stone lights in turn from the bottom to the top, and the light pours down into the socket.',
+    note: 'The most story: it\'s ASHLAR\'s machine, and the arch echoes stage 2\'s wall. It\'s also the only puzzle here (order, not timing). The stones would look better in asXii, with a mason\'s mark on each. Only 27 fit, so it\'s an NPU-only screen.',
+  },
+];
+
+// ---------- the page ----------
+const root = document.getElementById('mocks');
+const cans = [];
+MOCKS.forEach((m, n) => {
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3>' + (n + 1) + '. ' + m.name + ' <span>· ' + m.tag + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(WPX * dpr); cv.height = Math.round(HPX * dpr); cv.style.width = WPX + 'px'; cv.style.height = HPX + 'px';
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + m.how.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<div class="mv"><b>WHAT MOVES</b> ' + m.moves + '</div><div class="q"><b>NOTE</b> ' + m.note + '</div>';
+  row.append(cv, side); sec.appendChild(row); root.appendChild(sec);
+  cans.push([cv, m]);
+});
+function drawAll() {
+  for (const [cv, m] of cans) {
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = P.bg; g.fillRect(0, 0, WPX, HPX);
+    m.draw(kit(g), g);
+  }
+}
+document.getElementById('dimOthers').addEventListener('change', e => { DIM_OTHERS = e.target.checked; drawAll(); });
+Promise.all([400, 700, 800].map(w => document.fonts.load(font(w, 16)))).catch(() => {}).then(drawAll);
+})();
+</script>
+</body>
+</html>

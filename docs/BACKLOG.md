@@ -299,6 +299,12 @@ unlocked by REP, and some quests unlock REP.
       with your G, 0 and D. Like the WORKBENCH but more interactive (a timing game or puzzle on the
       keyboard; no shredder, maybe no LOCKER, its own one-recipe book); you can't leave it during the quest till the
       module's crafted. The KILN and cult nodes bigger and special looking, more art than letters.
+      Greg (2026-12-10): the whole bench keyboard (SPECIAL row, number row), more interactive, neat animation.
+      Round 1: `docs/mockups/kiln_v1.html` (ten takes: board, belt, dial, pick and place, press, crucible, firing,
+      3D layers, 3D drum, ASHLAR's arch). Greg picks.
+    - **More KILN recipes, later** (Greg, 2026-12-10, brainstorm): a next-level CPU (exotic or DIVINE); turning
+      regular comps into DIVINE ones; crafting a whole level from a typed seed, with THE KILN dropping an extra layer
+      of stuff onto it.
     - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the
       quest (Greg, 2026-12-09).
     - **DIVINE rarity gets an animated look,** like the RIPPED chips' glow (engine/deck.js deckRipGlow; Greg,
