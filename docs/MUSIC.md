@@ -203,7 +203,8 @@ the options are tag `cult` too):
   because Greg liked EMBERS better.
 - **LIMBO's map** (`limbo`; its seed's `mapSong: 'limbo'`): WHISPER NET still (the stand-in), or NULL ROUTE (a
   ping-pong glass arp, a two-step beat, "vox" breaths, C# phrygian) or PURGATORY.SYS (a slow 6/8 sway, glass and
-  bells, D dorian).
+  bells, D dorian). **Decided (Greg, 2026-12-09):** WHISPER NET stays ("probably still good"); if it's ever switched,
+  PURGATORY.SYS ("it's so weird"). Dropped: NULL ROUTE, because Greg would pick PURGATORY.SYS over it.
 A seed's `mapSong` can name a `MUSIC_FOR` place now, so the pick lives in data/music.js.
 
 To listen: the neon editor's MUSIC mode (search the list, or the corps view's maze / g0d / g0dstand rows to assign one);

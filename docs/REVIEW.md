@@ -15,10 +15,9 @@ runs (batch 4).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
 ## New (2026-12-09, HELLO WORLD's music)
-- [ ] **Pick the rest** (the fight plays ASHLAR, your pick). In the neon editor's MUSIC mode (type the name in the
+- [ ] **Pick stage 0's track** (the fight plays ASHLAR, THE KILN EMBERS, LIMBO keeps WHISPER NET: your picks). In the neon editor's MUSIC mode (type the name in the
   search; levels 1-3 are what they play): stage 0 VIGIL (playing now), CANDLEWAX or LOW MASS (TH3 W4LL's map plays
-  the same one, low); LIMBO WHISPER NET (playing now), NULL ROUTE or
-  PURGATORY.SYS. docs/MUSIC.md "HELLO WORLD's other places" says what each is.
+  the same one, low). docs/MUSIC.md "HELLO WORLD's other places" says what each is.
 
 ## New (2026-12-09, DIVINE's, THE KILN's and the cult fight's sounds, and the voices)
 - [ ] **Listen on the neon editor's SOUND tab:** the new groups, "DIVINE and HELLO WORLD", "THE KILN", "Voices", "The
