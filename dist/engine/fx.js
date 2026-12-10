@@ -2,8 +2,8 @@
 // easing, colors) and the named effects built on them. Their settings are data/fx.js (FX_LOOKS).
 // Needs engine/core.js (mixHex, C) and data/fx.js first. Used by the cutscene strips (engine/quests.js buildStrip),
 // corrupted loot names (data/mods.js glitchName), G0D's mold glitch (engine/g0d.js), G0D's eyes (the title:
-// engine/scene.js; the eyes transition: engine/effects.js), and the chimeras' looks (the dev screen: engine/dev.js
-// openChimeraFx).
+// engine/scene.js; the eyes transition: engine/effects.js), the chimeras' looks (the dev screen: engine/dev.js
+// openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
 NEON_FILES.push(['engine/fx.js', 'v16.85']);
@@ -939,7 +939,102 @@ const FX = (() => {
     const fn = CARD_FX[kind], L = FX_LOOKS[kind];
     if (fn && L) fn(L, now, text, row, Math.max(1, rows || 1), seed || 0, o);
   }
-  return { card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+  // ---------- HELLO WORLD's cult fight, moved here (the effects and audio pass, step 1: Greg, 2026-12-09) ----------
+  // The fight draws in pixels and fractions of a cell (its own frame: engine/cultfight_view.js), so these give numbers
+  // back and the place draws them. Anything random takes the place's own `rnd`, so a seeded fight plays the same.
+  // hs2: the sine hash of two numbers (the cult fight's, THE DECK screen's). A fraction in gives a new number, so
+  // floor a time first for something that holds still a while.
+  const hs2 = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+  const easeInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+  // LIGHT-UP (data/fx.js lightup): piece p of a block that lit `age` ms ago. on: is it in yet (each piece comes on at
+  // its own moment in the first `stagger` ms; 0: all at once). inv: its colors swapped, a glitch (`share` of the time,
+  // re-rolled every `glitchStep`, for the first `glitchMs`). h: the hash (the bench keeps its own: its bulbs' order).
+  // Used by the fight's chips (cfChip), the WORKBENCH's bulbs (engine/bench.js benchBlock), THE KILN (engine/wall.js).
+  function lightUp(p, age, seed = 0, Lk = FX_LOOKS.lightup, h = hs2) {
+    return { on: !(Lk.stagger > 0) || age >= h(p, seed) * Lk.stagger, inv: age < Lk.glitchMs && h(p + 11, Math.floor(age / Lk.glitchStep)) < Lk.share };
+  }
+  // WAVE (data/fx.js wave): letter i of a word the cursor landed on `since` ms ago swells to 1 + `up` and settles over
+  // `ms`, each letter `step` ms after the one before. Its scale (1: still).
+  function wave(since, i, W = FX_LOOKS.wave) { const k = (since - i * W.step) / W.ms; return k >= 0 && k < 1 ? 1 + W.up * Math.sin(Math.PI * k) : 1; }
+  // BREAK-UP: a word's letters coming off in a random order. breakOrder: that order, made once; brokenOff: is letter
+  // i gone, k (0-1) of the way through.
+  function breakOrder(n, rnd = Math.random) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  const brokenOff = (order, i, k) => order.indexOf(i) < Math.floor(k * order.length);
+  // RING and ZIP (data/fx.js ringzip): letters fly up from where they sat into a ring around (v.cx, v.cy), each turned
+  // with its top out, and the ring spins; then it zips at a target, faster and faster. aspect: a cell's width in rows
+  // (so the ring and the flight are round in cells). ringSpin turns the ring (v: { t, rot, dir }; slower while they rise).
+  // ringPlace puts letter l ({ sx, sy, a, rr, ph, lag }: where it sat, its angle, radius, wobble phase, delay) on it:
+  // sets l.x, l.y, l.ang, l.turn.
+  const ringSpin = (v, dt, R = FX_LOOKS.ringzip) => { v.rot += v.dir * R.spin * (v.t < R.rise ? 0.4 : 1) * dt; };
+  function ringPlace(v, l, aspect, R = FX_LOOKS.ringzip) {
+    const k = Math.min(1, Math.max(0, v.t - l.lag) / R.rise), e = 1 - (1 - k) * (1 - k);
+    l.ang = v.rot * (1.25 - 0.4 * l.rr / 4) + l.a;   // the middle turns a touch faster: it churns
+    const rr = l.rr + R.wobble * Math.sin(v.t * 0.008 + l.ph);
+    const rx = v.cx + Math.cos(l.ang) * rr, ry = v.cy + Math.sin(l.ang) * rr * aspect;
+    l.x = l.sx + (rx - l.sx) * e; l.y = l.sy + (ry - l.sy) * e;
+    l.turn = (l.ang + Math.PI / 2) * e;   // its top points out of the ring
+  }
+  // ZIP: v ({ cx, cy, vx, vy, sp }) heads for (tx, ty), leaving at `zip` cells a second and `accel` faster each second.
+  // It steers hard (`steer` ms to turn), so it barely curves. True once it's there (it hasn't moved that step).
+  function zipStep(v, tx, ty, dt, aspect, zip, accel, steer = FX_LOOKS.ringzip.steer) {
+    v.sp = (v.sp || zip) + accel * dt / 1000;
+    const dx = tx - v.cx, dy = (ty - v.cy) / aspect, d = Math.hypot(dx, dy), q = Math.min(1, dt / steer);
+    if (d < Math.max(1.2, v.sp * dt / 1000 * 1.5)) return true;
+    v.vx += (dx / d * v.sp - v.vx) * q; v.vy += (dy / d * v.sp - v.vy) * q;
+    v.cx += v.vx * dt / 1000; v.cy += v.vy * aspect * dt / 1000;
+    return false;
+  }
+  // SPARKS (data/fx.js sparks): a burst of ASCII bits (no stroked circles: Greg, 2026-12-09) pushed onto list: n of
+  // them from (x, y) (cells, rows), out at up to `sp` cells a second and kicked up `lift`, each living `life` ms or a
+  // little less. puff: a few slow bits (a wall cell popping off). sparkTick moves a list (gravity `fall`) and drops the
+  // dead; a bit fades over its last `fade` ms (sparkAlpha). col is the place's (a name it knows).
+  function sparks(list, x, y, col, n, sp, life, aspect, rnd = Math.random, S = FX_LOOKS.sparks) {
+    const r = (a, b) => a + rnd() * (b - a), set = [...S.set];
+    for (let i = 0; i < n; i++) {
+      const a = r(0, 6.283), v = sp * r(0.4, 1);
+      list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * aspect - S.lift, ch: set[Math.floor(rnd() * set.length)], col, life: life * r(0.6, 1) });
+    }
+  }
+  function puff(list, x, y, col, n, rnd = Math.random, S = FX_LOOKS.sparks) {
+    const r = (a, b) => a + rnd() * (b - a), set = [...S.puff];
+    for (let i = 0; i < n; i++) list.push({ x: x + 0.5, y: y + 0.5, vx: r(-4, 4), vy: r(-2.7, 0.5), ch: set[Math.floor(rnd() * set.length)], col, life: 500 });
+  }
+  const sparkTick = (list, dt, S = FX_LOOKS.sparks) => list.filter(f => { f.life -= dt; f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += S.fall * dt / 1000; return f.life > 0; });
+  const sparkAlpha = (f, S = FX_LOOKS.sparks) => Math.min(1, f.life / S.fade);
+  // TUMBLE (data/fx.js tumble): a word knocked loose, `t` ms on: letter i of n drifts out from the middle (spin: -1 or
+  // 1, which way), a cell every `spreadX` ms across and `spreadY` down, fading out over `life`. { dx, dy, a }.
+  function tumble(t, spin, i, n, T = FX_LOOKS.tumble) {
+    const m = i - (n - 1) / 2;
+    return { dx: spin * m * t / T.spreadX, dy: spin * m * t / T.spreadY, a: Math.max(0, 1 - t / T.life) };
+  }
+  // GATHER (data/fx.js gather): a knot of noise that grows, then bursts (the place bursts it). k: 0-1 of the way; f: a
+  // frame count (a new knot each one). put(dx, dy, ch) for each mark, out from the middle (cells, rows).
+  function gather(k, f, put, G = FX_LOOKS.gather) {
+    const n = G.n + Math.floor(k * G.grow), set = [...G.set];
+    for (let i = 0; i < n; i++) {
+      const a = hs2(f, i) * Math.PI * 2, r = hs2(f, i + 40) * (G.r + k * G.rGrow);
+      put(Math.cos(a) * r * G.wide, Math.sin(a) * r, set[Math.floor(hs2(f, i + 80) * set.length)]);
+    }
+  }
+  // COVER (data/fx.js cover): noise over some of a thing's cells, so it shows through (a loose key's letter). Every `ms`,
+  // `few` or `many` (a coin, `share`) of its n cells get a mark of `set`. t: the time; i: which thing (they differ).
+  // put(j, ch) for each covered cell j.
+  function cover(t, i, n, put, Cv = FX_LOOKS.cover) {
+    const tick = Math.floor(t / Cv.ms), m = hs2(tick, i * 7 + 1) < Cv.share ? Cv.few : Cv.many, set = [...Cv.set];
+    [...Array(n).keys()].map(j => [hs2(tick, i * n + j), j]).sort((a, b) => a[0] - b[0]).slice(0, m)
+      .forEach(([, j]) => put(j, set[Math.floor(hs2(tick + 0.5, i * n + j) * set.length)]));
+  }
+  // DANGER PULSE (data/fx.js danger): past `from` of the way to losing (fr, 0-1), a 0-1 throb that quickens as it
+  // climbs (its beat: `ms` ms, `quicken` less at the end). 0 below it. t: the time.
+  const dangerPulse = (fr, t, D = FX_LOOKS.danger) => fr > D.from ? 0.5 + 0.5 * Math.sin(t / (D.ms - D.quicken * fr)) : 0;
+
+  return { hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
+    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

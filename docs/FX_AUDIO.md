@@ -24,33 +24,9 @@ How the parts work today:
 
 ### 1. Pull out of the cult fight
 
-The fight came from the lab page with its effects as its own code (engine/cultfight_view.js, engine/cultfight.js).
-These are worth a place in the library. Each one needs a card on the FX tab, and the fight should look the same
-after the move.
-
-- **LIGHT-UP.** A chip's cells come on one at a time and glitch as they do. There are three copies of it now: the
-  fight's `cfChip` (its `age`), the bench's bulbs (engine/bench.js `benchBlock`), and THE KILN's pieces
-  (engine/wall.js `kilnBlock`). One effect, three users.
-- **WAVE.** When the cursor lands on a word, its letters swell in turn (`cfPopped`). It could work for any focus: a
-  menu row, a reward's name, the title.
-- **BREAK-UP.** A missed word's letters come off in a random order. The merge list called it SCRAMBLE's cousin.
-- **RING and ZIP.** An attack word's letters swirl into a spinning ring, then zip, faster and faster, into a target
-  and burst. As a library effect, it's "letters fly to a spot". A DIVINE letter could fly to your count, loot to the
-  tray, or a chip to its socket.
-- **SPARKS.** Stage 2's ASCII bursts (`* + · ' ,`). Fold them into BOOM (`FX.boom`) as a style, rather than keep a
-  second burst.
-- **TUMBLE.** Tags knocked off the wires tumble, scatter and fade. That's falling letters with gravity. Check it
-  against the game's falling bits (engine/effects.js) and keep one.
-- **GATHER.** The swarm's knot of noise that grows, then bursts. It's a charge-up, and it would suit THE KILN's
-  firing or a boss's entrance.
-- **COVER.** The ▓▒░ noise that flickers over 2 or 3 of a loose key's 4 cells, so the letter shows through. Stage
-  1's corrupted tags are the same idea. It hides part of a thing without hiding it all.
-- **DANGER PULSE.** The keyboard's red pulse past half. The library's TINT is by area; this one is a 0-1 danger.
-  The game could use it at low INT too.
-- **Copies to swap back:** `cfHash` (use `FX.hash`), `cfEaseOut` / `cfEaseInOut` (use the library's easing), and
-  `cfRgba` if the core has one.
-- **Stays in the fight:** the candles, the shredder's teeth, the wall's bricks and the cult's bench. They're its art
-  and rules, not effects.
+Moved (2026-12-09): LIGHT-UP, WAVE, BREAK-UP, RING AND ZIP, SPARKS, TUMBLE, GATHER, COVER, DANGER PULSE and the
+helper copies. How they work: docs/EFFECTS.md "The cult fight's effects, in the library". The candles, the shredder's
+teeth, the wall's bricks and the cult's bench stay in the fight: they're its art and rules, not effects.
 
 ### 2. Talked about, not built yet
 

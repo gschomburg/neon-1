@@ -428,6 +428,9 @@ if (EDITOR) {
     // The chimeras' effects (the FX tab's SPLICE, MIXNAME, ICONMIX: tools/data/fx_file.js CHIMERAS): the dev screen of
     // random ones (engine/dev.js openChimeraFx). Edits to the looks show live.
     fxchimera: () => { fxShowOff(); endRun(); openChimeraFx(); },
+    // HELLO WORLD's cult fight (the FX tab's LIGHT-UP, WAVE, RING AND ZIP...: tools/data/fx_file.js CULT0-2): the dev's
+    // fight at that stage, story off (till the game reloads). Edits to the looks show live. Leave it from its NeoN+1.
+    fxcult: m => { fxShowOff(); endRun(); CULT.story = false; cfOpen(clamp(+m.stage || 0, 0, 2), { dev: true }); },
     // the mold slider (the G0D tab): how much mold the transitions and the mold glitch carry; null = off
     moldlvl: m => { st.moldDev = m.m == null ? null : clamp(+m.m, 0, 1); },
     // the eyes slider (the G0D tab): how much of G0D the transitions carry (data/fx.js eyewipe); null = off

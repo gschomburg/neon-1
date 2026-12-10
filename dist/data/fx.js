@@ -284,4 +284,32 @@ const FX_LOOKS = {
   // windows) jumps to another; `glitch` of them are marks from `set` (digits: the map's own marks mean other things),
   // new every glitchMs, in col. The chip behind each letter is any corp's color, a new one every bgMs.
   iconmix: { cycle: 1100, every: 1500, ms: 240, swap: 0.4, glitch: 0.1, glitchMs: 100, set: '0123456789', col: 'danger', bgMs: 650 },
+  // LIGHT-UP: a block's pieces coming on (the cult fight's chips, the WORKBENCH's bulbs, THE KILN): each comes on at
+  // its own moment in the first `stagger` ms (THE KILN: all at once), and for the first `glitchMs` a piece swaps its
+  // colors `share` of the time (THE KILN: more), re-rolled every glitchStep.
+  lightup: { stagger: 110, glitchMs: 260, glitchStep: 40, share: 0.12 },
+  // WAVE: the cursor lands on a word: each letter swells to 1 + `up` and settles over `ms`, a letter `step` ms after
+  // the one before.
+  wave: { ms: 200, step: 55, up: 0.35 },
+  // RING AND ZIP: letters fly up into a spinning ring (over `rise` ms; it turns `spin` a ms, slower while they rise;
+  // each letter's radius wobbles `wobble` cells), then zip at a target, steering hard (`steer` ms to turn). How long
+  // it spins and how fast it zips are the fight's own (CULT s2SpinMs, s2Zip, s2Accel).
+  ringzip: { rise: 380, spin: 0.0128, wobble: 0.3, steer: 50 },
+  // SPARKS: a burst of ASCII bits (`set`; no stroked circles), kicked up `lift`, falling `fall` rows a second each
+  // second, fading over their last `fade` ms. A puff (a wall cell popping off) is a few slow bits from `puff`. How
+  // many and how fast are the place's.
+  sparks: { set: '*+·\',`.', puff: '·*\',', lift: 1.5, fall: 9, fade: 300 },
+  // TUMBLE: a word knocked loose: its letters drift out from the middle, a cell every `spreadX` ms across and
+  // `spreadY` down, fading out over `life` (stage 1's tags the swarm knocks off).
+  tumble: { life: 1400, spreadX: 900, spreadY: 1200 },
+  // GATHER: a knot of noise (`set`) that grows, then bursts: `n` marks at the start, `grow` more by the end, out to
+  // `r` cells, `rGrow` more by the end, `wide` times as wide as tall (stage 1's swarm).
+  gather: { n: 3, grow: 14, r: 0.6, rGrow: 2.4, wide: 1.6, set: '░▒▓' },
+  // COVER: noise over some of a thing's cells so it shows through (stage 2's loose keys, over your word's letters;
+  // stage 1's corrupted tags use its marks): every `ms`, `few` or `many` of its cells (`share` of the time few) get a
+  // mark of `set`.
+  cover: { ms: 110, few: 2, many: 3, share: 0.5, set: '▓▒░' },
+  // DANGER PULSE: a throb past `from` of the way to losing that quickens as it climbs (its beat `ms`, `quicken` less
+  // at the end): stage 2's keyboard, every key pulsing red.
+  danger: { from: 0.5, ms: 180, quicken: 100 },
 };

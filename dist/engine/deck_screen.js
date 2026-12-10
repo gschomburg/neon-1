@@ -407,7 +407,7 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     for (const [x, y, t] of lk.silk) bput(x, y, t, silkCol);
     for (const [x, y] of lk.vias) bput(x, y, 'o', mixHex(C.dim, tc, 0.25)); }
   const fx = d.fx, fxAge = fx ? now - fx.t0 : 0, still = reduced(), en = deckEnergy(pw), lk = deckLook();
-  const hh = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const hh = FX.hs2;
   // the hidden tech blobs (Greg, 2026-12-06): not there at rest. Now and then one blinks on, fading up quick to its
   // dim color or brighter, holds, and fades away. The livelier your deck, the more of them can, and the more often.
   // (A chip going in still shows them all: the ripple, below. Reduced effects: none.)

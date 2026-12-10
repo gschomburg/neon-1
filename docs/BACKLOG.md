@@ -54,11 +54,9 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
 - [ ] **The cult fight's merge, tidied** (found 2026-12-09; docs/LAB.md "What the cult fight's merge taught"):
-  - Stage 2's sparks, puffs and flying pieces (engine/cultfight.js `sparks`, `puff`, 15 `S.fx` pushes) roll on the
-    sim's seeded random, so an effect tweak changes the fight. Move them to the view (cultfight_view.js), off
-    `S.on` events, with their own hash.
-  - Copies of game helpers: `cfHash` (34 uses), `cfEaseOut` / `cfEaseInOut`, `cfRgba`; `cfChip`'s light-up is
-    a third copy of the bench's (engine/bench.js `benchBlock`) and THE KILN's. With the effects pull-out (below).
+  - Stage 2's sparks, puffs and flying pieces (engine/cultfight.js `sparks`, `puff`, 15 `S.fx` pushes; the library's
+    SPARKS now, on the sim's `R`) roll on the sim's seeded random, so an effect tweak changes the fight. Move them to
+    the view (cultfight_view.js), off `S.on` events, with their own random.
   - `cfBox` draws its own NEON box (the architecture pass: the NEON box into core).
   - Comments still point at `dist/lab/cultfight.html` (engine/cultfight.js, cultfight_view.js): it's in `_trash/`.
 - [ ] **HELLO WORLD's cutscenes, for real** (data/quests.js hello1 to hello5): they're plain frames with placeholder
@@ -69,9 +67,6 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
 
 ## Effects and audio pass (Greg, 2026-12-09: all of it, in this order)
 The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
-- [ ] **Pull the cult fight's effects into the library:** LIGHT-UP (three copies: the fight, the bench, THE KILN),
-  WAVE, BREAK-UP, RING and ZIP, SPARKS into BOOM, TUMBLE, GATHER, COVER, DANGER PULSE; swap `cfHash` / `cfEaseOut`
-  back to the library's. Nothing should look different.
 - [ ] **A SOUND tab in the neon editor:** every named sound with a play button, and the cult fight's event table.
 - [ ] **Sounds:** DIVINE's (its pop on the rewards screen: `popFx` has no level for it, so it pops like scrap), THE
   KILN's, the cult fight's own, a voice for each speaker.

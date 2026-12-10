@@ -175,13 +175,14 @@ function kilnKey(k) {
   return false;
 }
 // A big letter, 3x3, its pieces in as far as n (the rest an empty cell). t: when each went in (a new one flickers).
+const KILN_LIGHTUP = () => FX.look('lightup', { stagger: 0, share: 0.3 });
 function kilnBlock(ctx, x, y, ch, n, t, { fire = 0, made = 0 } = {}) {
   const now = ctx.now, L0 = WALL.look;
   for (let p = 0; p < 9; p++) {
     const px = p % 3, py = Math.floor(p / 3), k = WALL.order.indexOf(p);
     if (k >= n) { ctx.bg(x + px, y + py, 1, L0.empty, 1); ctx.put(x + px, y + py, '·', C.dim, 'board'); continue; }
     const age = t[k] ? now - t[k] : 1e9;
-    let inv = age < 260 && hh(p + 11, Math.floor(age / 40)) < 0.3;   // a piece going in glitches a moment
+    let inv = FX.lightUp(p, age, 0, KILN_LIGHTUP(), hh).inv;   // a piece going in glitches a moment (the library's LIGHT-UP, all at once and more)
     let fg = n >= 9 ? L0.hot : L0.fg, bg = L0.bg;
     if (fire) { const e = (now - fire) / WALL.fire; inv = hh(p + ch.charCodeAt(0), Math.floor((now - fire) / 70)) < 0.2 + e * 0.6; fg = C.bright; bg = LIMBO.red; }
     if (made && now - made < 500) inv = hh(p + 5, Math.floor((now - made) / 50)) < 0.4;

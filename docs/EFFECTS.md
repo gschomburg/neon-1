@@ -133,6 +133,39 @@ hands back which part (k) each mark came from, so the caller colors it in that c
   the FX tab (engine/editor.js `fxchimera`). A part's color is its corp's accent, or its text when the accent is too
   dark (`chimeraInk`).
 
+## The cult fight's effects, in the library (2026-12-09)
+
+The effects and audio pass, step 1 (docs/FX_AUDIO.md). The cult fight came in from its lab page with its effects as its
+own code. They're in the library now, each with a card on the FX tab (its show opens the dev's fight at a stage:
+engine/editor.js `fxcult`). The fight draws in pixels and fractions of a cell (its own frame), so each gives numbers
+back and the place draws. Anything random takes the place's own `rnd`, so a seeded fight plays the same. The move
+changed no frame: the fight's three stages, played by a bot (and a lazy one, to miss words and lose keys), were
+fingerprinted before and after, 1458 frames, all the same.
+
+- **LIGHT-UP** (`FX.lightUp(p, age, seed, look, hash)`): a block's pieces coming on one by one, glitching their colors
+  as they do. The fight's chips (`cfChip`), the WORKBENCH's bulbs (engine/bench.js `benchBlock`, on its own hash, so
+  its bulbs keep their order, plus its lagging bulb) and THE KILN's pieces (engine/wall.js: all at once, glitching
+  more). Settings: `lightup`.
+- **WAVE** (`FX.wave(since, i)`): a word's letters swell in turn when the cursor lands on it. Settings: `wave`.
+- **BREAK-UP** (`FX.breakOrder(n, rnd)`, `FX.brokenOff(order, i, k)`): a missed word's letters come off in a random
+  order.
+- **RING AND ZIP** (`FX.ringSpin`, `FX.ringPlace`, `FX.zipStep`): letters fly up into a spinning ring, tops out, then
+  the ring zips at a target, faster and faster. How long it spins and how fast it zips stay the fight's (CULT
+  `s2SpinMs`, `s2Zip`, `s2Accel`). Settings: `ringzip`.
+- **SPARKS** (`FX.sparks`, `FX.puff`, `FX.sparkTick`, `FX.sparkAlpha`): bursts of ASCII bits with gravity, and a puff
+  off a wall cell. Settings: `sparks`. Dropped: folding them into BOOM, because BOOM is marks from one cell over a set
+  time, on the grid, and these are free bits that fall.
+- **TUMBLE** (`FX.tumble(t, spin, i, n)`): a word knocked loose, its letters drifting apart and fading (stage 1's tags
+  the swarm knocks off). Settings: `tumble`. The game's falling bits (engine/effects.js) stay too: they're pixels, for
+  a whole screen falling out.
+- **GATHER** (`FX.gather(k, f, put)`): a knot of noise that grows, then bursts (stage 1's swarm). Settings: `gather`.
+- **COVER** (`FX.cover(t, i, n, put)`): noise over some of a thing's cells, so it shows through (stage 2's loose keys).
+  Stage 1's corrupted tags use its marks. Settings: `cover`.
+- **DANGER PULSE** (`FX.dangerPulse(fr, t)`): a throb past half the way to losing that quickens as it climbs (stage
+  2's keyboard). Settings: `danger`.
+- The building blocks came too: `FX.hs2` (the sine hash of two numbers: the fight's, THE DECK screen's), `FX.easeInOut`,
+  `FX.rgba`.
+
 ## Trails and their ends (Greg, 2026-12-06)
 
 **Decided (Greg, 2026-12-06):** THE DECK's slot burst is two library effects, so SNEAKERNET can use it later, and the

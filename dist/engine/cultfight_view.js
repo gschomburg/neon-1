@@ -20,8 +20,6 @@ function cfPal() {
   if (!p.rep) CF_PALC.rep = p.accent;   // (a palette from before rep: engine/core.js applyPalette)
   return CF_PALC;
 }
-const cfRgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
-const cfHash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
 
 // ---------- open, a stage, close ----------
 // st.cf: { S (the stage's sim), node (ASHLAR's, in a run), dev, seed, tries, known1 / known2 (what G0D.exe knew going
@@ -335,13 +333,13 @@ function cfDrawGrid(G) {
 function cfGlyph(x, y, ch, kind) { const [col, b] = CF_KIND[kind]; g.font = cfFont(b); g.fillStyle = cfPal()[col]; g.fillText(ch, cfPx(x), cfPy(y)); }
 // A big letter over n x n cells, a cell at a time (as engine/bench.js drawPiece: the letter 2.7 x n/3 of the font).
 // inset: px kept clear above and below (the password's chips packed a row apart). age: ms since it lit; young, its
-// cells come on one by one and glitch (engine/bench.js benchBlock's bulbs). a: its alpha.
+// cells come on one by one and glitch (the library's LIGHT-UP: engine/fx.js lightUp). a: its alpha.
 function cfChip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0, a = 1 } = {}) {
   g.globalAlpha = a;
   for (let p = 0; p < n * n; p++) {
-    const px = p % n, py = Math.floor(p / n);
-    if (age < 400 && age < cfHash(p, seed) * 110) continue;
-    const inv = age < 260 && cfHash(p + 11, Math.floor(age / 40)) < 0.12;
+    const px = p % n, py = Math.floor(p / n), lu = FX.lightUp(p, age, seed);
+    if (!lu.on) continue;
+    const inv = lu.inv;
     const cx = (x + px) * L.cw, cy = (y + py) * L.chh, t = py === 0 ? inset : 0, b = py === n - 1 ? inset : 0;
     g.save();
     g.beginPath(); g.rect(cx, cy + t, L.cw + 0.6, L.chh + 0.6 - t - b); g.clip();
@@ -370,8 +368,8 @@ function cfBigLetter(x, y, ch, sc, on, fg, bg, flash) {
     const px = (x + (p % 3) * sc) * L.cw, py = (y + Math.floor(p / 3) * sc) * L.chh, lit = on(p), fl = flash && flash(p);
     g.save(); g.beginPath(); g.rect(px, py, w + 0.6, h + 0.6); g.clip();
     g.fillStyle = P.bg; g.fillRect(px, py, w + 0.6, h + 0.6);
-    g.fillStyle = fl ? P.bright : lit ? bg : cfRgba(P.dim, 0.3); g.fillRect(px + 0.5, py + 0.5, w - 0.4, h - 0.4);
-    g.fillStyle = fl ? P.bg : lit ? fg : cfRgba(P.mid, 0.4);
+    g.fillStyle = fl ? P.bright : lit ? bg : FX.rgba(P.dim, 0.3); g.fillRect(px + 0.5, py + 0.5, w - 0.4, h - 0.4);
+    g.fillStyle = fl ? P.bg : lit ? fg : FX.rgba(P.mid, 0.4);
     g.fillText(ch, (x + 1.5 * sc) * L.cw, (y + 1.55 * sc) * L.chh);
     g.restore();
   }
@@ -379,20 +377,20 @@ function cfBigLetter(x, y, ch, sc, on, fg, bg, flash) {
 // the chips' looks, from the fight's palette
 const cfLook = () => { const P = cfPal(); return {
   lock: ['#140a26', P.rep],                     // a locked letter: quest purple (engine/mods.js chipOf('quest'))
-  open: ['', cfRgba(P.dim, 0.45)],              // an empty slot
-  want: [P.money, cfRgba(P.dim, 0.45)],         // the letter this word locks: gold, waiting
+  open: ['', FX.rgba(P.dim, 0.45)],              // an empty slot
+  want: [P.money, FX.rgba(P.dim, 0.45)],         // the letter this word locks: gold, waiting
   wantF: [P.bg, P.money],                       // ...typed
-  N: [P.bright, cfRgba(P.bright, 0.12)],        // a cross word's letter (stage 1's tag look)
+  N: [P.bright, FX.rgba(P.bright, 0.12)],        // a cross word's letter (stage 1's tag look)
   NF: [P.bg, P.accent],                         // typed
-  K: [P.danger, cfRgba(P.danger, 0.16)],        // a word G0D.exe knows
+  K: [P.danger, FX.rgba(P.danger, 0.16)],        // a word G0D.exe knows
   KF: [P.bg, P.danger],                         // G0D.exe typing it
   flash: [P.bg, P.bright], lost: [P.bg, P.danger],
 }; };
-// The wave when the cursor lands on a word (Greg, 2026-12-07): letter i swells and settles, each a beat after the one
-// before. cfPopped(S, i, cx, cy, draw) draws a letter scaled about its middle (cx, cy in cells).
-const CF_POP_MS = 200, CF_POP_STEP = 55, CF_POP_UP = 0.35;
+// The wave when the cursor lands on a word (Greg, 2026-12-07; the library's WAVE: engine/fx.js wave): letter i swells
+// and settles, each a beat after the one before. cfPopped(S, i, cx, cy, draw) draws a letter scaled about its middle
+// (cx, cy in cells).
 function cfPopped(S, i, cx, cy, draw) {
-  const k = (S.t - S.focusT - i * CF_POP_STEP) / CF_POP_MS, sc = k >= 0 && k < 1 ? 1 + CF_POP_UP * Math.sin(Math.PI * k) : 1;
+  const sc = FX.wave(S.t - S.focusT, i);
   if (sc === 1) { draw(); return; }
   g.save(); g.translate(cx * L.cw, cy * L.chh); g.scale(sc, sc); g.translate(-cx * L.cw, -cy * L.chh); draw(); g.restore();
 }
@@ -435,7 +433,7 @@ function cfPaint(now) {
     look: ch => { const f = S.keys[ch]; return f ? (f.who === 'you' ? { fg: P.bg, bg: P.accent } : { fg: P.bg, bg: P.danger }) : null; },
     del: () => cfPress('DEL'), enter: { label: 'ENTER', onTap: () => cfPress('ENTER') } });
   if (S.stage === 2) {
-    const fr = Math.min(1, S.looseN() / Math.max(1, CULT.s2LoseAt)), pulse = fr > 0.5 && S.phase === 'play' ? 0.5 + 0.5 * Math.sin(S.t / (180 - 100 * fr)) : 0;
+    const fr = Math.min(1, S.looseN() / Math.max(1, CULT.s2LoseAt)), pulse = S.phase === 'play' ? FX.dangerPulse(fr, S.t) : 0;   // (the library's DANGER PULSE)
     o.loose = ch => { const s = S.kst[ch]; return s && s.loose ? { dx: s.dx, dy: s.dy, rot: s.rot, ring: s.presses > 0, flash: s.flash } : null; };
     o.flash = ch => !!(S.kst[ch] && S.kst[ch].flash);
     o.tint = { a: fr * 0.3 + (S.kbFlash ? 0.25 : 0) + pulse * 0.15, pulse: pulse * fr };
@@ -488,7 +486,7 @@ function cfDraw0(S, G, O) {
   // the texture (stage 1's wall), not on the channel or the words' rows
   for (let y = CF_FIELD0; y <= CF_FIELD1; y++) for (let x = 0; x < CF_W; x++) {
     if ((x >= Math.floor(cx) - 1 && x <= Math.ceil(cx) + 2) || wordRows.has(y)) continue;
-    const h = Math.floor(cfHash(x, y) * 19);
+    const h = Math.floor(FX.hs2(x, y) * 19);
     if (h === 0) cfTxt(G, x, y, '░', 'd'); else if (h === 1) cfTxt(G, x, y, '.', 'd'); else if (h === 2) cfTxt(G, x, y, ':', 'd');
   }
   // the track: where the channel sits, and the middle
@@ -509,8 +507,8 @@ function cfDraw0(S, G, O) {
   cfGlyph(cx, 28, '▲', 'm'); cfGlyph(cx + 1, 28, '▲', 'm');
   // the password down the channel
   const inset = lay.packed ? 2 : 0;
-  // a missed word's letters go in w.order: letter i is gone once its place in the order is passed
-  const broken = (w, i) => w.state === 'break' && w.order.indexOf(i) < Math.floor(w.t / CULT.fadeMs * w.text.length);
+  // a missed word's letters go in w.order (the library's BREAK-UP: engine/fx.js brokenOff)
+  const broken = (w, i) => w.state === 'break' && FX.brokenOff(w.order, i, w.t / CULT.fadeMs);
   // a word's own letter sits there (till it breaks off)
   const sitting = new Set(S.words.filter(w => w.state === 'wait' || (w.state === 'break' && !broken(w, w.k))).map(w => w.at));
   [...S.pass].forEach((ch, j) => {
@@ -546,7 +544,7 @@ function cfDraw0(S, G, O) {
     if (w === S.focus && !S.box) { g.textAlign = 'center'; g.textBaseline = 'middle'; cfGlyph(w.x - 1, wy + 0.5, '>', 'a'); }   // the cursor: a > in the cell left of the word
   }
   if (S.phase === 'intro') {   // the intro placeholder: the field comes on from the top
-    const y = CF_FIELD0 + (CF_FIELD1 + 2 - CF_FIELD0) * cfEaseOut(Math.min(1, S.phaseT / CF_INTRO0_MS));
+    const y = CF_FIELD0 + (CF_FIELD1 + 2 - CF_FIELD0) * FX.easeOut(Math.min(1, S.phaseT / CF_INTRO0_MS));
     g.fillStyle = P.bg; g.fillRect(0, y * L.chh, CF_W * L.cw, (CF_FIELD1 + 2 - y) * L.chh);
   }
   cfDrawGrid(O);
@@ -561,7 +559,7 @@ function cfArt1(S) {
   const cells = [], on = new Set(S.paths.flatMap(p => p.c).map(([x, y]) => x + ',' + y)), far = {};
   for (let y = CF_MOUTH + 1; y <= CF_FIELD_BOT; y++) for (let x = 0; x < CF_W; x++) {
     if (on.has(x + ',' + y) || on.has(x + ',' + (y - 1))) continue;
-    const h = Math.floor(cfHash(x, y) * 29);
+    const h = Math.floor(FX.hs2(x, y) * 29);
     if (h <= 2) cells.push([x, y, '░.:'[h], 'd', -1]);
   }
   for (const p of S.paths) p.c.forEach(([x, y], i) => { const k = x + ',' + y; far[k] = Math.min(far[k] == null ? 1 : far[k], i / (p.c.length - 1)); });
@@ -576,7 +574,7 @@ function cfArt1(S) {
 }
 function cfDraw1(S, G, O) {
   const lk = cfLook(), P = cfPal(), f = Math.floor(S.t / 120), out = S.phase === 'outro' ? S.result : null;
-  const intro = S.phase === 'intro' ? cfEaseOut(Math.min(1, S.phaseT / CF_INTRO1_MS)) : 1;
+  const intro = S.phase === 'intro' ? FX.easeOut(Math.min(1, S.phaseT / CF_INTRO1_MS)) : 1;
   const trapCol = P.rep, tk = 'p';
   cfTxt(G, 0, 0, 'NeoN+1', 'a'); cfTxt(G, 25, 0, 'THE REAPING', 'b');
   for (const [x, y, ch, k, q] of cfArt1(S)) if (q < intro) cfTxt(G, x, y, ch, k);   // the intro: the routes come up from the doors
@@ -608,8 +606,8 @@ function cfDraw1(S, G, O) {
   for (const y of [2, 3, 4]) for (let i = 0; i < 7; i++) cfTxt(G, 14 + i, y, (i + tf + y) % 2 ? '╲' : '╱', chew ? (f % 2 ? 'r' : 'm') : 'd');
   if (chew) {
     const p = sh.t / CF_SHRED_MS;
-    [...sh.tag].forEach((c, i) => cfTxt(G, 16 + i, 3, p > 0.2 + 0.22 * i ? '▓▒░'[Math.floor(cfHash(f, i) * 3)] : c, sh.trapped ? tk : 'r'));
-    if (p > 0.35) for (let i = 0; i < 4; i++) cfTxt(G, 14 + Math.floor(cfHash(f, i + 7) * 7), 2 + Math.floor(cfHash(f, i + 13) * 3), '░▒·'[i % 3], sh.trapped ? tk : 'm');
+    [...sh.tag].forEach((c, i) => cfTxt(G, 16 + i, 3, p > 0.2 + 0.22 * i ? '▓▒░'[Math.floor(FX.hs2(f, i) * 3)] : c, sh.trapped ? tk : 'r'));
+    if (p > 0.35) for (let i = 0; i < 4; i++) cfTxt(G, 14 + Math.floor(FX.hs2(f, i + 7) * 7), 2 + Math.floor(FX.hs2(f, i + 13) * 3), '░▒·'[i % 3], sh.trapped ? tk : 'm');
   }
   // row 29: G0D.exe
   cfTxt(G, 0, 29, 'G0D.exe', 'r');
@@ -627,7 +625,7 @@ function cfDraw1(S, G, O) {
       P.bg, P.danger, p => S.benchFx[gi + ',' + p] != null && f % 2);
   }
   if (fly) {   // a piece flies from the mouth to its place
-    const q = cfEaseOut(Math.min(1, fly.t / CF_SHOW_MS)), tx = 22 + fly.gi * 4 + fly.ci % 3, ty = 2 + Math.floor(fly.ci / 3);
+    const q = FX.easeOut(Math.min(1, fly.t / CF_SHOW_MS)), tx = 22 + fly.gi * 4 + fly.ci % 3, ty = 2 + Math.floor(fly.ci / 3);
     cfPlate(17 + (tx - 17) * q, 4 + (ty - 4) * q, '▪', P.danger, null);
   }
   // the corps: their tags, a fraction of a cell at a time. A corrupted tag hides its letters some of the time
@@ -636,10 +634,10 @@ function cfDraw1(S, G, O) {
     const [cx, cy1] = S.at(c), cy = cy1 - (c.hop ? 1.1 * Math.sin(Math.PI * Math.min(1, c.t / c.dur)) : 0);
     const known = S.known.has(c.tag) && !c.corrupt, g0n = S.g0d && S.g0d.c === c ? S.g0d.n : 0;
     [...c.tag].forEach((ch, i) => {
-      const hide = c.corrupt && !c.trapped && i >= c.typed && cfHash(Math.floor(S.t / 170) + c.id * 3.1, i) * 100 < CULT.s1Hide;
+      const hide = c.corrupt && !c.trapped && i >= c.typed && FX.hs2(Math.floor(S.t / 170) + c.id * 3.1, i) * 100 < CULT.s1Hide;
       let look = c.trapped ? [P.bg, trapCol] : i < g0n ? lk.KF : known ? lk.K : i < c.typed ? lk.NF : lk.N;
-      if (c.corrupt && !c.trapped && i >= c.typed) look = [look[0], cfRgba(P.danger, 0.18)];
-      const dr = () => cfPlate(cx - 1 + i, cy, hide ? '▓▒░'[Math.floor(cfHash(S.t / 90, c.id + i) * 3)] : ch, look[0], look[1]);
+      if (c.corrupt && !c.trapped && i >= c.typed) look = [look[0], FX.rgba(P.danger, 0.18)];
+      const dr = () => cfPlate(cx - 1 + i, cy, hide ? FX.pick(FX_LOOKS.cover.set, FX.hs2(S.t / 90, c.id + i)) : ch, look[0], look[1]);   // (COVER's marks)
       if (c === S.focus) cfPopped(S, i, cx - 0.5 + i, cy + 0.5, dr); else dr();
     });
     if (c.fast && !c.trapped) cfGlyph(cx + 2, cy, '»', 'r');
@@ -656,20 +654,13 @@ function cfDraw1(S, G, O) {
       [...word].forEach((ch, i) => { const look = i < b.typed ? lk.NF : lk.N; cfPopped(S, i, x0 + i + 0.5, wy + 0.5, () => cfPlate(x0 + i, wy, ch, look[0], look[1])); });
     }
   }
-  // tags the burst knocked off: they tumble, letters scattering a little, and fade
-  for (const k of S.falling) {
-    g.globalAlpha = Math.max(0, 1 - k.t / 1400);
-    [...k.tag].forEach((ch, i) => cfPlate(k.x - 1 + i + k.spin * (i - 1) * k.t / 900, k.y + k.spin * (i - 1) * k.t / 1200, ch, P.bg, trapCol));
-    g.globalAlpha = 1;
-  }
-  // the swarm gathering in the middle: a knot of noise that grows, then bursts
-  if (S.swarm) {
-    const k = S.swarm.t / S.swarmMs, [sx, sy] = S.swarmAt, n = 3 + Math.floor(k * 14);
-    for (let i = 0; i < n; i++) {
-      const a = cfHash(f, i) * Math.PI * 2, r = cfHash(f, i + 40) * (0.6 + k * 2.4);
-      cfGlyph(sx + Math.cos(a) * r * 1.6, sy + Math.sin(a) * r, '░▒▓'[Math.floor(cfHash(f, i + 80) * 3)], f % 2 ? 'r' : 'm');
-    }
-  }
+  // tags the burst knocked off: they tumble, letters scattering a little, and fade (the library's TUMBLE)
+  for (const k of S.falling) [...k.tag].forEach((ch, i) => {
+    const tb = FX.tumble(k.t, k.spin, i, k.tag.length);
+    g.globalAlpha = tb.a; cfPlate(k.x - 1 + i + tb.dx, k.y + tb.dy, ch, P.bg, trapCol); g.globalAlpha = 1;
+  });
+  // the swarm gathering in the middle: a knot of noise that grows, then bursts (the library's GATHER)
+  if (S.swarm) { const [sx, sy] = S.swarmAt; FX.gather(S.swarm.t / S.swarmMs, f, (dx, dy, ch) => cfGlyph(sx + dx, sy + dy, ch, f % 2 ? 'r' : 'm')); }
   cfDrawGrid(O);
 }
 
@@ -696,7 +687,7 @@ function cfDraw2(S, G, O) {
   cfDrawGrid(G);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   // his bar (as G0D's: engine/g0dfight.js g0dfBar): a row all the way across, his title in the middle
-  const n = Math.round(S.hp / S.hpMax * CF_W), label = ' GRAND WARDEN OF THE ROADMAP ', at = Math.floor((CF_W - label.length) / 2), dDim = P.dangerDim || cfRgba(P.danger, 0.35);
+  const n = Math.round(S.hp / S.hpMax * CF_W), label = ' GRAND WARDEN OF THE ROADMAP ', at = Math.floor((CF_W - label.length) / 2), dDim = P.dangerDim || FX.rgba(P.danger, 0.35);
   for (let i = 0; i < CF_W; i++) {
     const tch = i >= at && i < at + label.length && label[i - at] !== ' ' ? label[i - at] : null;
     if (i < n) cfPlate(i, 1, tch || '', P.bg, S.hurt ? P.bright : P.danger);
@@ -704,11 +695,11 @@ function cfDraw2(S, G, O) {
   }
   // his head (it comes down in the intro; it comes apart when he's beaten)
   const h = S.head, eyeAtk = S.his.find(a => a.type === 'eye'), sermon = S.his.find(a => a.type === 'sermon' && a.phase === 'go');
-  const hy = S2_FACE_Y - (1 - cfEaseOut(intro)) * 9, q = out === 'won' ? S.phaseT / 1000 : 0;
+  const hy = S2_FACE_Y - (1 - FX.easeOut(intro)) * 9, q = out === 'won' ? S.phaseT / 1000 : 0;
   g.font = cfFont(1);
   cultFace(!!eyeAtk && eyeAtk.parts[0].alive && !eyeAtk.parts[0].vy, !!sermon, S.hurt > 0).forEach((l, j) => [...l].forEach((c, i) => {
     if (c === ' ') return;
-    const r = cfHash(i, j), x = h.x + i + (r - 0.5) * 6 * q, y = hy + j + q * q * (3 + r * 12) - q * 2 * cfHash(j, i);
+    const r = FX.hs2(i, j), x = h.x + i + (r - 0.5) * 6 * q, y = hy + j + q * q * (3 + r * 12) - q * 2 * FX.hs2(j, i);
     const col = S.hurt || (out === 'won' && f % 2) ? P.bright : '◢◣█▄'.includes(c) ? P.danger : c === '‿' ? P.mid : P.rep;
     g.fillStyle = col; g.fillText(c, cfPx(x), cfPy(y));
     cfExtra.push({ ch: c, x, y, col });
@@ -722,20 +713,20 @@ function cfDraw2(S, G, O) {
   const topY = S2_FB - CULT.s2MaxH + 1;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let x = 0; x < CF_W; x++) cfGlyph(x, topY - 1, '·', 'd');
-  const brick = cfS2Col('def'), WALL = { P1: [P.bright, cfRgba(brick, 0.45)], P2: [P.bright, cfRgba(brick, 0.33)], R1: [P.mid, cfRgba(P.dim, 0.75)], R2: [cfRgba(P.mid, 0.75), cfRgba(P.dim, 0.5)] };
+  const brick = cfS2Col('def'), WALL = { P1: [P.bright, FX.rgba(brick, 0.45)], P2: [P.bright, FX.rgba(brick, 0.33)], R1: [P.mid, FX.rgba(P.dim, 0.75)], R2: [FX.rgba(P.mid, 0.75), FX.rgba(P.dim, 0.5)] };
   for (let y = S2_TOP; y <= S2_FB; y++) for (let x = 0; x < CF_W; x++) {
     const c = S.wall[y][x]; if (!c) continue;
     let yy = y;
     if (intro < 1) { const k = Math.min(1, Math.max(0, (S.phaseT - c.drop * 900) / 500)); if (k <= 0) continue; yy = y - (1 - k * k) * (y + 2); }
     const [fg, bg] = WALL[c.k];
-    cfPlate(x, yy, c.ch, fg, c.fresh ? cfRgba(brick, 0.75) : bg);
+    cfPlate(x, yy, c.ch, fg, c.fresh ? FX.rgba(brick, 0.75) : bg);
     if (c.ch !== ' ') cfExtra.push({ ch: c.ch, x, y: yy, col: c.k[0] === 'P' ? brick : P.mid });
   }
   // his words forming: the cells marked out, letters filling in
   for (const a of S.his) for (const p of a.parts) {
     if (!p.alive || a.type !== 'word' || a.phase !== 'form') continue;
     if (p.shown) cfPlate(p.col, p.y, p.ch, P.bg, P.money);
-    else { g.strokeStyle = cfRgba(P.money, 0.55); g.lineWidth = 1; g.strokeRect(p.col * L.cw + 1.5, p.y * L.chh + 1.5, L.cw - 3, L.chh - 3); }
+    else { g.strokeStyle = FX.rgba(P.money, 0.55); g.lineWidth = 1; g.strokeRect(p.col * L.cw + 1.5, p.y * L.chh + 1.5, L.cw - 3, L.chh - 3); }
   }
   // your words: 2x2 chips, centered, attack over defend; the color says which (Greg, 2026-12-08: no icons)
   for (const kind of ['atk', 'def']) {
@@ -743,24 +734,20 @@ function cfDraw2(S, G, O) {
     if (S.cur === kind && !w.g0d && S.phase === 'play') cfGlyph(x0 - 1, y + 0.5, '>', 'a');
     [...w.s].forEach((ch, i) => {
       const typed = i < w.typed, loose = !typed && S.keyLoose(ch);
-      const [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? [P.bg, col] : [col, cfRgba(col, 0.2)];
+      const [fg, bg] = w.g0d ? (typed ? lk.KF : lk.K) : typed ? [P.bg, col] : [col, FX.rgba(col, 0.2)];
       cfChip(x0 + 2 * i, y, ch, fg, bg);
-      // its key is loose: stage 1's corruption noise (▓▒░) in front of the letter, a whole cell each, on 2 or 3 of its 4
-      // cells at a time, flickering, grey (the loose keys' color), so the letter still shows through (Greg, 2026-12-08)
-      if (loose) {
-        const tick = Math.floor(S.t / 110), m = cfHash(tick, i * 7 + 1) < 0.5 ? 2 : 3;
-        [0, 1, 2, 3].map(j => [cfHash(tick, i * 4 + j), j]).sort((a, b) => a[0] - b[0]).slice(0, m).forEach(([, j]) =>
-          cfPlate(x0 + 2 * i + (j % 2), y + (j >> 1), '▓▒░'[Math.floor(cfHash(tick + 0.5, i * 4 + j) * 3)], P.mid, P.dim));
-      }
+      // its key is loose: noise in front of the letter, a whole cell each, on 2 or 3 of its 4 cells at a time,
+      // flickering, grey (the loose keys' color), so the letter still shows through (Greg, 2026-12-08; the library's COVER)
+      if (loose) FX.cover(S.t, i, 4, (j, m) => cfPlate(x0 + 2 * i + (j % 2), y + (j >> 1), m, P.mid, P.dim));
     });
   }
   // his letters falling (over your words): the forehead letter trails red sparks (Greg, 2026-12-09: no ring), the
   // sermon's are a duller gold
   for (const a of S.his) for (const p of a.parts) {
     if (!p.alive || !p.vy || p.y >= S2_KB - 0.5) continue;
-    cfPlate(p.col, p.y, p.ch, P.bg, a.type === 'sermon' ? cfRgba(P.money, 0.72) : P.money);
+    cfPlate(p.col, p.y, p.ch, P.bg, a.type === 'sermon' ? FX.rgba(P.money, 0.72) : P.money);
     if (p.r) for (let j = 0; j < 4; j++) {
-      const r1 = cfHash(Math.floor(S.t / 70), j + p.col);
+      const r1 = FX.hs2(Math.floor(S.t / 70), j + p.col);
       cfGlyph(p.col + (r1 - 0.5) * 2.4, p.y - 0.8 - j * 0.55 - r1 * 0.4, '*+·\''[(j + Math.floor(S.t / 90)) % 4], j < 2 ? 'r' : 'd');
     }
   }
@@ -777,7 +764,7 @@ function cfDraw2Over(S) {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) cfPlate(p.col, p.y, p.ch, P.bg, P.money);
   for (const fx of S.fx) {
-    const a = Math.min(1, fx.life / 300);
+    const a = FX.sparkAlpha(fx);   // (the library's SPARKS)
     if (fx.piece) { cfS2Piece(fx.x, fx.y, fx.piece.ch, fx.piece.turn + (560 - fx.life) * 0.012, a); continue; }
     g.globalAlpha = a; g.fillStyle = fx.col === 'hot' ? cfS2Col('atk') : P[fx.col] || P.money; g.font = cfFont(1);
     g.fillText(fx.ch, fx.x * L.cw, fx.y * L.chh);

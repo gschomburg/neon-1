@@ -645,9 +645,8 @@ function benchBlock(ctx, x, y, ch, { t0 = 0, miss = false, ox = 0, oy = 0, a = 1
   const age = t0 ? now - t0 : 1e9, lag = Math.floor(hh(seed + 3, Math.floor(t0) % 97) * 9);
   for (let p = 0; p < size * size; p++) {
     const px = p % size, py = Math.floor(p / size);
-    let on = age > hh(p, seed) * 110, inv = false;
+    let { on, inv } = FX.lightUp(p, age, seed, FX_LOOKS.lightup, hh);   // (the library's LIGHT-UP, on the bench's own hash: its bulbs' order)
     if (p === lag && age < 420) on = age > 60 && (Math.floor(age / 55) % 3 !== 1) && !(age > 200 && age < 250);   // the lagging bulb
-    if (age < 260 && hh(p + 11, Math.floor(age / 40)) < 0.12) inv = true;   // a cell's colors glitch
     if (!on) continue;
     const pa = (miss ? 0.5 : 1) * a;
     const f = benchFace(ch);   // (a DIVINE token shows its letter)

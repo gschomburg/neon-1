@@ -10,8 +10,6 @@ NEON_FILES.push(['engine/cultfight.js', 'v16.85']);
 // The fight's screen: the game's 36 x 38. Stage 0's field is rows 7-27, its channel's middle at 17.
 const CF_W = 36, CF_ROWS = 38, CF_FIELD0 = 7, CF_FIELD1 = 27, CF_MIDX = 17;
 const CF_WP = 2;   // a cross word's chips: one every 2 cells, touching (Greg, 2026-12-07)
-const cfEaseOut = k => 1 - Math.pow(1 - k, 3);   // (engine/fx.js easeOut)
-const cfEaseInOut = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 // Every stage has an intro and an outro (placeholders: the vault door, the altar opening wait for their effects).
 const CF_INTRO0_MS = 1400, CF_OUTRO0_MS = 1600, CF_INTRO1_MS = 1800, CF_OUTRO1_MS = 1800;
 const cfMmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -55,7 +53,7 @@ function cfSim0(seed, known = []) {
     deny: -1e9, elapsed: 0, stats: { typed: 0, g0d: 0, missed: 0, wrong: 0 } };
   const say = (kind, ms = 2200) => { S.say = pick(CULT_SAY[kind]); S.sayT = ms; };
   // the channel: where it is now (a fraction of a cell while it slides), and whether it has stopped
-  S.cx = () => { const c = S.chan; return c.dur ? c.a + (c.b - c.a) * cfEaseInOut(Math.min(1, c.t / c.dur)) : c.b; };
+  S.cx = () => { const c = S.chan; return c.dur ? c.a + (c.b - c.a) * FX.easeInOut(Math.min(1, c.t / c.dur)) : c.b; };
   const chanStill = () => S.chan.t >= S.chan.dur;
   function moveChannel(to) {
     const from = S.cx();
@@ -217,13 +215,13 @@ function cfSim0(seed, known = []) {
       if (w.state === 'done') { if (w.t > 350) w.gone = true; continue; }
       if (S.box) continue;
       if (w.state === 'in') {   // it eases in: fast at first, slowing as it lands
-        w.x = w.x0 + (S.cx() - CF_WP * w.k - w.x0) * cfEaseOut(Math.min(1, w.t / w.dur));
+        w.x = w.x0 + (S.cx() - CF_WP * w.k - w.x0) * FX.easeOut(Math.min(1, w.t / w.dur));
         if (w.t >= w.dur && chanStill()) { w.state = 'wait'; w.t = 0; if (w.g0d && R() < 0.5) say('g0d', 1800); }
       } else if (w.state === 'wait') {
         if (w.g0d) {   // G0D.exe types a word it knows, a letter at a time
           if ((w.gT += dt) >= K.g0dMs) { w.gT = 0; S.keys[w.text[w.typed]] = { who: 'g0d', t: 120 }; S.on('g0dkey'); if (++w.typed >= w.text.length) lock(w); }
         } else if (w.t >= w.life) {   // too slow: it breaks up where it stands, no penalty (Greg, 2026-12-07)
-          w.state = 'break'; w.t = 0; w.typed = 0; w.order = shuffle([...w.text].map((c, i) => i));
+          w.state = 'break'; w.t = 0; w.typed = 0; w.order = FX.breakOrder(w.text.length, R);   // (BREAK-UP: engine/fx.js)
           S.stats.missed++; say('miss', 1800); keepFocus(); S.on('miss');
         }
       } else if (w.state === 'break') {   // its letters go one by one, in w.order
@@ -315,7 +313,7 @@ function cfSim1(seed, known = []) {
   // where a corp is: a fraction of a cell while it moves
   S.at = c => {
     if (c.state === 'fly') {   // the swarm: out from the middle through a scatter point, onto its cell (a curve)
-      const k = cfEaseOut(Math.min(1, c.t / c.dur)), u = 1 - k, [x0, y0] = c.fly[0], [x1, y1] = c.fly[1], [x2, y2] = c.p.c[c.pos];
+      const k = FX.easeOut(Math.min(1, c.t / c.dur)), u = 1 - k, [x0, y0] = c.fly[0], [x1, y1] = c.fly[1], [x2, y2] = c.p.c[c.pos];
       return [u * u * x0 + 2 * u * k * x1 + k * k * x2, u * u * y0 + 2 * u * k * y1 + k * k * y2];
     }
     const p = c.p.c, i = Math.min(p.length - 1, Math.floor(c.pos)), j = Math.min(p.length - 1, i + 1), q = c.pos - i;
@@ -540,7 +538,7 @@ function cfSim1(seed, known = []) {
           else { const l = swarmLand(c.p.c[c.pos]); if (l) { c.fly = [S.at(c), S.at(c)]; c.p = l.p; c.pos = l.i; c.t = 0; c.dur = 400; } else c.gone = true; }
         }
       } else if (c.state === 'walk') {
-        c.pos = c.from + (c.to - c.from) * cfEaseInOut(Math.min(1, c.t / c.dur));
+        c.pos = c.from + (c.to - c.from) * FX.easeInOut(Math.min(1, c.t / c.dur));
         if (c.t >= c.dur) { c.pos = c.to; c.state = 'rest'; c.t = 0; c.hop = false; }
       } else if (c.t >= K.s1Pause * (c.fast ? 0.35 : 1)) {
         if (c.pos >= c.p.c.length - 1) {   // at the mouth: in, when the shredder is free
@@ -651,14 +649,10 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
 
   // ---------- the wall ----------
   const colTop = x => { for (let y = S2_TOP; y <= S2_FB; y++) if (S.wall[y][x]) return y; return S2_FB + 1; };
-  // a burst of ASCII sparks (x, y in cells and rows; sp in cells a second): no stroked circles (Greg, 2026-12-09)
-  function sparks(x, y, col, n, sp = 9, life = 420) {
-    for (let i = 0; i < n; i++) {
-      const a = rand(0, 6.283), v = sp * rand(0.4, 1);
-      S.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * S2_A - 1.5, ch: pick(['*', '+', '·', '\'', ',', '`', '.']), col, life: life * rand(0.6, 1) });
-    }
-  }
-  function puff(x, y, hot) { for (let i = 0; i < (hot ? 3 : 1); i++) S.fx.push({ x: x + 0.5, y: y + 0.5, vx: rand(-4, 4), vy: rand(-2.7, 0.5), ch: pick(['·', '*', '\'', ',']), col: hot ? 'money' : 'mid', life: 500 }); }
+  // a burst of ASCII sparks (x, y in cells and rows; sp in cells a second), and a puff off a wall cell: the library's
+  // SPARKS (engine/fx.js), on the fight's own random
+  const sparks = (x, y, col, n, sp = 9, life = 420) => FX.sparks(S.fx, x, y, col, n, sp, life, S2_A, R);
+  const puff = (x, y, hot) => FX.puff(S.fx, x, y, hot ? 'money' : 'mid', hot ? 3 : 1, R);
   // A defend word goes into the wall (Greg, 2026-12-08): under the lowest part (the span with the most empty cells under
   // the max line, holes counted) it comes up from the bottom, its columns shifting up a row; past the max, cells pop off.
   let brickN = 0;
@@ -822,18 +816,16 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
         a: i / n * 6.283 + rand(-0.3, 0.3), rr: r0 + rand(-0.25, 0.45), ph: rand(0, 6.3), turn: 0, lag: i * 25 })) });
     S.on('fire');
   }
-  const VOLLEY_RISE = 380;
+  // The ring and the zip are the library's RING AND ZIP (engine/fx.js ringSpin, ringPlace, zipStep; data/fx.js ringzip).
   function volleyTick(v, dt) {
     v.t += dt;
-    v.rot += v.dir * 0.0128 * (v.t < VOLLEY_RISE ? 0.4 : 1) * dt;
-    if (v.t >= VOLLEY_RISE + K.s2SpinMs) {
+    FX.ringSpin(v, dt);
+    if (v.t >= FX_LOOKS.ringzip.rise + K.s2SpinMs) {
       // the spin was the charge; now it zips (Greg, 2026-12-09): it leaves at K.s2Zip and keeps speeding up till it
       // hits, then bursts. It steers hard at its target, so it barely curves.
       if (!v.sp) S.on('zip');
       const T = shotTarget(v);
-      v.sp = (v.sp || K.s2Zip) + K.s2Accel * dt / 1000;
-      const dx = T.x - v.cx, dy = (T.y - v.cy) / S2_A, d = Math.hypot(dx, dy), q = Math.min(1, dt / 50);
-      if (d < Math.max(1.2, v.sp * dt / 1000 * 1.5)) {
+      if (FX.zipStep(v, T.x, T.y, dt, S2_A, K.s2Zip, K.s2Accel)) {
         if (T.p) {   // one of his attacks: the letter it hits goes, and the rest burst out, then home on his attack's
                      // other letters one by one (shotTick), or on his head after
           T.p.alive = false; S.stats.cancel++; if (v.tgt.type === 'eye') S.head.busy = null;
@@ -848,17 +840,8 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
         }
         return false;
       }
-      v.vx += (dx / d * v.sp - v.vx) * q; v.vy += (dy / d * v.sp - v.vy) * q;
-      v.cx += v.vx * dt / 1000; v.cy += v.vy * S2_A * dt / 1000;
     }
-    for (const l of v.pieces) {
-      const k = Math.min(1, Math.max(0, v.t - l.lag) / VOLLEY_RISE), e = 1 - (1 - k) * (1 - k);
-      l.ang = v.rot * (1.25 - 0.4 * l.rr / 4) + l.a;   // the middle turns a touch faster: it churns
-      const rr = l.rr + 0.3 * Math.sin(v.t * 0.008 + l.ph);
-      const rx = v.cx + Math.cos(l.ang) * rr, ry = v.cy + Math.sin(l.ang) * rr * S2_A;
-      l.x = l.sx + (rx - l.sx) * e; l.y = l.sy + (ry - l.sy) * e;
-      l.turn = (l.ang + Math.PI / 2) * e;   // its top points out of the ring
-    }
+    for (const l of v.pieces) FX.ringPlace(v, l, S2_A);
     return true;
   }
   function shotTarget(s) {
@@ -908,7 +891,7 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
     S.t += dt; S.phaseT += dt;
     if (!S.finished) S.elapsed += dt;
     for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
-    S.fx = S.fx.filter(f => { f.life -= dt; f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 9 * dt / 1000; return f.life > 0; });
+    S.fx = FX.sparkTick(S.fx, dt);
     for (const L in S.kst) if (S.kst[L].flash) S.kst[L].flash = Math.max(0, S.kst[L].flash - dt);
     S.hurt = Math.max(0, S.hurt - dt); S.kbFlash = Math.max(0, S.kbFlash - dt);
     if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';

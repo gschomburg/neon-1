@@ -32,6 +32,8 @@
   const DECK_SLOT_CRUMBLE = { label: 'THE DECK: a chip going in (crumble ends)', deck: 'slot', end: 'crumble' }, DECK_SLOT_MOLD = { label: 'THE DECK: a chip going in (mold ends)', deck: 'slot', end: 'mold' };
   // The chimeras' effects (engine/editor.js fxchimera): the dev screen of random chimeras (engine/dev.js openChimeraFx)
   const CHIMERAS = { label: 'chimeras (a dev screen)', chimera: true };
+  // HELLO WORLD's cult fight (engine/editor.js fxcult): the dev's fight, at a stage
+  const CULT0 = { label: 'the cult fight: stage 0', cult: 0 }, CULT1 = { label: 'the cult fight: stage 1', cult: 1 }, CULT2 = { label: 'the cult fight: stage 2', cult: 2 };
   const f = (k, kind, label, extra) => Object.assign({ k, kind, label }, extra || {});
   const LOOKS = [
     { key: 'reveal', title: 'DRAWING IN', show: [DISC_CITY, PROD_ROOM],
@@ -271,6 +273,31 @@
     { key: 'iconmix', title: 'CHIMERA: ICONMIX', show: [CHIMERAS],
       note: 'a chimera\'s code on the map: each letter steps through its parts\' codes (a part every `cycle`, each letter on its own clock), in that corp\'s colors, and now and then (once an `every`, for `ms`, `swap` of the windows) jumps to another; `glitch` of them are marks from `set` (digits: the map\'s own marks mean other things), new every glitchMs, in col. The chip behind each letter is any corp\'s color, a new one every bgMs.',
       fields: [f('cycle', 'ms', 'next part every'), f('every', 'ms', 'a window every'), f('ms', 'ms', 'open for'), f('swap', 'share', 'letters jump'), f('glitch', 'share', 'glitched'), f('glitchMs', 'ms', 'new glitch every'), f('set', 'chars', 'glitch marks'), f('col', 'col', 'glitch color'), f('bgMs', 'ms', 'new chip color every')] },
+    // HELLO WORLD's cult fight's effects, moved into the library (engine/fx.js; the effects and audio pass, step 1)
+    { key: 'lightup', title: 'LIGHT-UP', show: [CULT0],
+      note: 'a block\'s pieces coming on (the cult fight\'s chips, the WORKBENCH\'s bulbs, THE KILN): each comes on at its own moment in the first `stagger` ms (THE KILN: all at once), and for the first `glitchMs` a piece swaps its colors `share` of the time (THE KILN: more), re-rolled every glitchStep.',
+      fields: [f('stagger', 'ms', 'come on over'), f('glitchMs', 'ms', 'glitch for'), f('glitchStep', 'ms', 're-roll every'), f('share', 'share', 'glitched')] },
+    { key: 'wave', title: 'WAVE', show: [CULT0, CULT1],
+      note: 'the cursor lands on a word: each letter swells to 1 + `up` and settles over `ms`, a letter `step` ms after the one before.',
+      fields: [f('ms', 'ms', 'a letter takes'), f('step', 'ms', 'next letter after'), f('up', 'num', 'swells by')] },
+    { key: 'ringzip', title: 'RING AND ZIP', show: [CULT2],
+      note: 'letters fly up into a spinning ring (over `rise` ms; it turns `spin` a ms, slower while they rise; each letter\'s radius wobbles `wobble` cells), then zip at a target, steering hard (`steer` ms to turn). How long it spins and how fast it zips are the fight\'s own (CULT s2SpinMs, s2Zip, s2Accel).',
+      fields: [f('rise', 'ms', 'rise over'), f('spin', 'num', 'spin a ms', { step: 0.001 }), f('wobble', 'cells', 'wobble'), f('steer', 'ms', 'turns in')] },
+    { key: 'sparks', title: 'SPARKS', show: [CULT2],
+      note: 'a burst of ASCII bits (`set`; no stroked circles), kicked up `lift`, falling `fall` rows a second each second, fading over their last `fade` ms. A puff (a wall cell popping off) is a few slow bits from `puff`. How many and how fast are the place\'s.',
+      fields: [f('set', 'chars', 'bits'), f('puff', 'chars', 'puff bits'), f('lift', 'num', 'kicked up'), f('fall', 'num', 'gravity'), f('fade', 'ms', 'fade over')] },
+    { key: 'tumble', title: 'TUMBLE', show: [CULT1],
+      note: 'a word knocked loose: its letters drift out from the middle, a cell every `spreadX` ms across and `spreadY` down, fading out over `life` (stage 1\'s tags the swarm knocks off).',
+      fields: [f('life', 'ms', 'fades over'), f('spreadX', 'ms', 'a cell across every'), f('spreadY', 'ms', 'a row down every')] },
+    { key: 'gather', title: 'GATHER', show: [CULT1],
+      note: 'a knot of noise (`set`) that grows, then bursts: `n` marks at the start, `grow` more by the end, out to `r` cells, `rGrow` more by the end, `wide` times as wide as tall (stage 1\'s swarm).',
+      fields: [f('n', 'num', 'marks'), f('grow', 'num', 'more by the end'), f('r', 'cells', 'out to'), f('rGrow', 'cells', 'more by the end'), f('wide', 'num', 'wider by'), f('set', 'chars', 'marks')] },
+    { key: 'cover', title: 'COVER', show: [CULT2],
+      note: 'noise over some of a thing\'s cells so it shows through (stage 2\'s loose keys, over your word\'s letters; stage 1\'s corrupted tags use its marks): every `ms`, `few` or `many` of its cells (`share` of the time few) get a mark of `set`.',
+      fields: [f('ms', 'ms', 'new every'), f('few', 'num', 'few'), f('many', 'num', 'many'), f('share', 'share', 'few this often'), f('set', 'chars', 'marks')] },
+    { key: 'danger', title: 'DANGER PULSE', show: [CULT2],
+      note: 'a throb past `from` of the way to losing that quickens as it climbs (its beat `ms`, `quicken` less at the end): stage 2\'s keyboard, every key pulsing red.',
+      fields: [f('from', 'share', 'starts at'), f('ms', 'num', 'beat'), f('quicken', 'num', 'quickens by')] },
   ];
   const HEAD = [
     '// NeoN+1 data/fx.js: the named effects\' settings (the global look). engine/fx.js draws them; docs/EFFECTS.md is the plan.',
