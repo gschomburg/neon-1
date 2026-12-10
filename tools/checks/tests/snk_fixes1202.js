@@ -37,7 +37,7 @@ module.exports = { name: 'snk_fixes1202', body: `
   check(D().S.popup && D().S.popup.title === 'DIALUP' && D().S.popup.at === null, 'his first line points at nothing');
   D().S.popup = null; D().S.tut = null; D().goFloor(1); await sleep(100);
   // the GLIMPSE: the TERMINAL's room lit while DIALUP's line is up; click on and it fades back to dark
-  { const T = [10, 1], v0 = D().S.vis, pop = { title: 'DIALUP', line: 'a TERMINAL.', plain: true, opts: [['OK', '', () => {}]] };
+  { const T = [10, 1], v0 = D().S.vis, pop = { title: 'DIALUP', kind: 'line', line: 'a TERMINAL.', plain: true, opts: [['OK', '', () => {}]] };
     D().glimpse(T[0], T[1]); D().S.popup = pop; D().S.glimpse.pop = pop; await sleep(700);
     check(D().S.vis !== v0 && D().S.vis[T[1]][T[0]] && D().S.popup === pop, 'GLIMPSE: lit while the line is up, past any timer');
     D().S.popup = null; await sleep(120);

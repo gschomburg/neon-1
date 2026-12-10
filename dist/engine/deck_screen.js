@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.86']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.87']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -785,15 +785,13 @@ function deckPicker(ctx, y0, sa) {
   g.flush();
 }
 // A popup over the scroll area: the board, dim, around it; a box W wide and H tall at X0, y0 with the title on its
-// top border and [X] at the right. Returns nothing; the caller fills rows y0 + 1 to y0 + H - 2.
+// top border and [X] at the right. Returns nothing; the caller fills rows y0 + 1 to y0 + H - 2. Its frame is popupBox's
+// (engine/render.js), drawn in the deck's own grid (g); no fill: the box is the deck's own background.
 function deckBox(ctx, g, y0, sa, X0, W, H, col, title, close) {
   deckBoard(ctx, y0, sa, g); g.dim = false;
-  g.clr(X0, y0, W, H);
-  g.put(X0, y0, '+' + '-'.repeat(W - 2) + '+', col);
-  const t = ` ${title} `.slice(0, W - 8); g.clr(X0 + 2, y0, t.length); g.put(X0 + 2, y0, t, col, true);
-  for (let j = 1; j < H - 1; j++) { g.put(X0, y0 + j, '|', col); g.put(X0 + W - 1, y0 + j, '|', col); }
-  g.put(X0, y0 + H - 1, '+' + '-'.repeat(W - 2) + '+', col);
-  deckBtn(ctx, g, X0 + W - 4, y0, '[X]', C.mid, 'dkbx', () => { close(); Sound.tick(); });
+  const pen = { put: (x, y, s, c, b) => g.put(x, y, s, c, b), clear: (x, y, w, h) => g.clr(x, y, w, h), fill: () => {},
+    btn: (x, y, label, c, id, fn) => deckBtn(ctx, g, x, y, label, c, id, fn) };
+  popupBox(pen, X0, y0, W, H, { kind: false, col, title: ` ${title} `.slice(0, W - 8), close: () => { close(); Sound.tick(); }, closeId: 'dkbx' });
 }
 // a row in the picker's list
 function deckPickRow(g, ctx, y, k, { IX, IW, s, cur, pw }) {

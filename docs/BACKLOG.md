@@ -32,10 +32,17 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
   "rooted" mark, because tracking it is enough (keep tracking it). **Settled (Greg, 2026-11-30):** QUESTS is a list with the
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
-- **One popup system** (Greg, 2026-12-10): boxes a screen draws in its own cells should be real popups (`OVERLAYS` +
-  a `POPUP_LOOK` kind, docs/LAYOUT.md "Popups and messages"). Known so far: THE KILN's recipe box (engine/kiln_view.js
-  `kilnRecipeBox`) and the deck's BOX pickers (engine/deck_screen.js `deckBox`). Next session: go through the game,
-  find the rest, list them for Greg.
+- **One popup system** (Greg, 2026-12-10; docs/LAYOUT.md "Popups and messages"). Every frame is `popupBox` now and THE
+  KILN's recipe box is an overlay (v16.87). What's left:
+  - [ ] Greg's calls, then make every box follow them: how a box closes (`[X]` top right and DONE, the deck's way; or
+    `[ CLOSE ]` at the bottom, SNEAKERNET's and LOADOUT's); dim the screen behind it or not (the deck and SNEAKERNET
+    dim, THE KILN and the LANDED card don't); does a tap off it close it (THE KILN and LOADOUT: yes; the deck and
+    SNEAKERNET: no); do SNEAKERNET's boxes (sneakernet.js `boxDraw`, loadout.js `drawPick`: title inside, its own
+    code) and the cult fight's (double lines) match the game's look.
+  - [ ] One double-tap time: the deck and COLORS take 450ms, LOADOUT 350ms.
+  - [ ] The LANDED card (engine/fishing.js `buildFishCard`): Enter keeps; Esc still opens the menu, and the arrows don't
+    reach its buttons. Stays in the screen (the tray stays live under it for the trash).
+  - [ ] Maybe later: the deck's windows as overlays (they scroll in the deck's area, drawn in its own grid).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK

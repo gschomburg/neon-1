@@ -97,11 +97,11 @@ draws a few pixel layers on top.
 | 1 | the screen: header, HUD, message line, the board (a layer, the map, a panel, the PIER), the tray, the footer | or a full-screen text board |
 | 2 | a wipe (`st.wipe`) or the decode-in of a fresh screen | transitions, section 8 |
 | 3 | H3AV3N's own layers (the mold, the fake win, G0D dying, the collapse) | heaven.js |
-| 4 | **the overlays, bottom to top:** ad, sector event card, hacker card, FEAT box, quest scene, PH1SH's ad, CALL box | `OVERLAYS`, scene.js |
+| 4 | **the overlays, bottom to top:** THE KILN's recipe box, ad, sector event card, hacker card, FEAT box, quest scene, PH1SH's ad, CALL box, G0D.exe's stop card | `OVERLAYS`, scene.js (G0D.exe's card is pushed on by g0dexe.js) |
 | 5 | G0D.exe's cursor off the board | g0dexe.js |
 | 6 | the training's popup (POPS), laid out here, drawn later in pixels | tutorial.js |
 | 7 | a hint (b0y's `[b]`) | tutorial.js `showHint` |
-| pixels | the WORKBENCH keyboard, then the training popup, then a hint, then a flash | render.js `frameBody` |
+| pixels | the bench keyboard (the WORKBENCH, THE KILN), then the training popup, then a hint, then a flash | render.js `frameBody` |
 
 - **The pause menu and the dev menu cover everything** (`menuCover`): while one is up the header, tray, overlays and
   training popups wait under it, and take no taps.
@@ -110,7 +110,12 @@ draws a few pixel layers on top.
 - The quest scene sits under the CALL box on purpose: a CALL comes up only once the scene has gone dark.
 - The training popup isn't an overlay: it lets the taps it asks for through to the game (`tutAllows`).
 - **A new popup:** add it to `OVERLAYS` at the height it belongs (`on`, `shown`, `build`, `tap`, `key`, maybe `tick`),
-  give it a `POPUP_LOOK` kind (render.js) and a row in "Popup looks" (the end of this doc), and fill its box with `popupBg`.
+  give it a `POPUP_LOOK` kind (render.js) and a row in "Popup looks" (the end of this doc), and draw its box with
+  `popupBox` (render.js: it clears under it, fills it by its kind through `popupBg`, and draws the frame).
+- **A screen's own popup** (THE KILN's recipe box) is an overlay too, low in the list: its `on` reads the screen's
+  state (`st.kiln.pick`), so it takes the taps and keys while it's up and an ad or a card still comes up over it. Keep
+  one in the screen only when the screen under it has to stay live (the PIER's LANDED card: you drag gear to the trash
+  on the tray while it's up).
 
 ## 5. Popups and messages
 
@@ -127,17 +132,24 @@ draws a few pixel layers on top.
 | **Training popup** | POPS teaching: a yellow tag with an arrow, or a small "do this" line by his face | about 27 wide, in pixels | `tutKit`'s `say` / `ask` (tutorial.js) |
 | **Hint** | a training-style popup in a normal run | as the training's | `showHint(pop)` |
 | **FEAT band** | a feat earned mid-layer, in the message line | 36 | feats.js |
-| **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker and CREW JACKS, THE BOARD's COLORS | the screen's width (COLORS: 35) | `deckBox` (deck_screen.js), `drawColorPick` (menus.js) |
+| **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker, CREW JACKS, THE NPU and BOXes, THE BOARD's COLORS, the PIER's LANDED card | the screen's width (COLORS: 35; LANDED: 34) | `deckBox` (deck_screen.js), `drawColorPick` (menus.js), `buildFishCard` (fishing.js) |
+| **THE KILN's recipe box** | picking a recipe | 32 | `kilnRecipeBox` (kiln_view.js), an overlay |
+| **The cult fight's box** | between stages, a password solved | 26+ | `cfBox` (cultfight_view.js): popupBox's frame in the fight's own grid and palette, double lines |
+| **SNEAKERNET's box** | a station, ACTIONS, CAPTCHA, a sign or note, YOUR KIT, the help, your questions | its own | `boxDraw` (sneakernet.js), in pixels, apart from the game on purpose; DIALUP's lines (`kind: 'line'`) are callouts |
 
 - The queues wait for a calm moment (`featCalm`: no ad, card, wipe, transition, death...) and show one at a time.
 - Boxes are centered on the whole screen.
 - **Popup looks:** the CALL box, FEAT box and quest scenes are the dark purple *quest* look (the palette's REP color
   16% into its background); cards and ads are *plain* (the palette's background). A framed box keeps its frame on the
   palette's background ("Popup looks", the end of this doc).
-- **A box in a screen** (the deck's windows, COLORS): a `+---+` frame, its title in the top border, `[X]` at the top
-  right, and a DONE (or the part's action) at the bottom; Esc closes it first, before the screen. Draw the border
-  *around* the title and `[X]`, not under them: two marks in one cell both show (COLORS showed dashes through its
-  title and `[X]`, 2026-11-30).
+- **Every popup's frame is `popupBox`** (render.js, Greg 2026-12-10: one popup system): the overlays, the boxes in a
+  screen and the cult fight's box. It takes a pen (how it draws: `popupPen(ctx)` for the game's cells; the deck and
+  the cult fight bring their own) and draws the border *around* the title, the text at its right and `[X]`, never under
+  them: two marks in one cell both show (COLORS, 2026-11-30; THE KILN's recipe box, 2026-12-10). Don't draw a frame
+  by hand.
+- **A box in a screen** (the deck's windows, COLORS, THE KILN's recipes): a `+---+` frame, its title in the top
+  border, `[X]` at the top right (`[X]+`), and a DONE (or the part's action) at the bottom; Esc closes it first,
+  before the screen.
 
 ## 6. UI parts
 
@@ -292,4 +304,7 @@ color POPUP_TINT (16%) of the way into that background. A framed box keeps its f
 | Hacker card (a rival / crew arriving) | hacker | plain | the hacker's colors |
 | Sector event card | event | plain | cyan (anomaly) / grey |
 | Fake ads | ad | plain | the ad's own look |
+| G0D.exe's stop card | hacker | plain | G0D.exe's colors |
+| THE KILN's recipe box | box | plain | mid |
+| The PIER's LANDED card | landed | plain | money |
 | Training popup (POPS) | (its own) | yellow tag, drawn by engine/tutorial.js | - |

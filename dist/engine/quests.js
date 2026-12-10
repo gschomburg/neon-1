@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.86']);
+NEON_FILES.push(['engine/quests.js', 'v16.87']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -363,12 +363,8 @@ function buildCallBox(ctx, now) {
   const face = (ART_FACES[b.who] || { art: ['', '', ''] }).art, ink = hkInk(b.who);
   const rows = b.lines.flatMap(l => wrapText(l, CALL_W - 2));
   const w = CALL_W + 2, h = rows.length + 9 + (b.letter ? 4 : 0), x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, w, h);
-  popupBg(bg, 'call', x0, y0, w, h);   // (its look: POPUP_LOOK, engine/render.js)
   const head = b.quest ? 'QUEST' : 'CALL', ring = !b.quest && Math.floor((now - b.t0) / 400) % 2 && now - b.t0 < 1600 ? ' ((( ' : ' ';
-  put(x0, y0, ('+- ' + head + ring + '-'.repeat(w)).slice(0, w - 1) + '+', C.rep, 'hud', true);
-  put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.rep, 'hud', true);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', C.rep, 'hud'); put(x0 + w - 1, y0 + r, '|', C.rep, 'hud'); }
+  popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'call', col: C.rep, bold: true, title: ' ' + head + ring });   // (its look: POPUP_LOOK, engine/render.js)
   // the face, bobbing a little while the lines type in (like the training's POPS), and the name beside it
   const bob = now - b.t0 < 1800 && Math.floor((now - b.t0) / 180) % 2 ? -1 : 0, sty = hkStyle(b.who);
   if (b.quest) {   // a QUEST card: the quest, the new step, its seed

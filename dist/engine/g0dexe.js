@@ -21,7 +21,7 @@
 // st.g0dxD: the driver's moment to moment state (its cursor off the board, the flight, what it's waiting on)
 // save.g0dx: the dev settings (g0dxCfg)
 'use strict';
-NEON_FILES.push(['engine/g0dexe.js', 'v16.86']);
+NEON_FILES.push(['engine/g0dexe.js', 'v16.87']);
 
 // ---------- settings ----------
 const G0DX_CLICKS = [100, 250, 500, 1000, 9999];
@@ -689,13 +689,8 @@ function buildG0dxStop(ctx, now) {
     { t: '[ tap ]', col: C.mid },
   ];
   const h = lines.length + 2, x0 = Math.max(0, Math.floor((L.wc - W) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, W, h);
-  popupBg(bg, 'hacker', x0, y0, W, h);
+  popupBox(popupPen(ctx), x0, y0, W, h, { kind: 'hacker', col: sty.fg, bold: true, title: ' G0D.exe OFFLINE ' });   // (engine/render.js)
   addHit(x0, y0, W, h, { kind: 'g0dxstop' });
-  const fc = sty.fg, head = ' G0D.exe OFFLINE ';
-  put(x0, y0, ('+-' + head + '-'.repeat(W)).slice(0, W - 1) + '+', fc, 'hud', true);
-  put(x0, y0 + h - 1, '+' + '-'.repeat(W - 2) + '+', fc, 'hud', true);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', fc, 'hud'); put(x0 + W - 1, y0 + r, '|', fc, 'hud'); }
   lines.forEach((ln, r) => {
     const t = ln.t.slice(0, W - 4), x = x0 + Math.floor((W - t.length) / 2), y = y0 + 1 + r;
     if (ln.bgc) bg(x0 + 2, y, W - 4, ln.bgc, 1);

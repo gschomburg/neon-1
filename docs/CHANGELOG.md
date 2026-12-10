@@ -5,6 +5,17 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.87** (2026-12-10): **One popup system, first pass** (Greg's audit; docs/LAYOUT.md "Popups and messages").
+  Every popup's frame comes from one helper, `popupBox` (engine/render.js): it clears under the box, fills it by its
+  kind (`popupBg`) and draws the border around the title, the text at its right and `[X]`, never under them. On it:
+  the overlays (ad, sector event card, hacker card, FEAT box, CALL box, G0D.exe's stop card), the deck's windows
+  (`deckBox`, in the deck's grid), COLORS, the LANDED card and the cult fight's box (in its own grid and palette,
+  through a pen). THE KILN's recipe box is an overlay now (`OVERLAYS` 'kilnbox', under the rest): no dashes through
+  its title and `[X]`, up / down and Enter pick, the keyboard and the wheel take nothing while it's up, a tap off it
+  closes it. An ad's tag and countdown are no longer drawn twice over its border. COLORS' `[X]` sits the deck's way
+  (`[X]+`). The LANDED card takes Enter (KEEP); it stays in the screen so the tray stays live for the trash.
+  SNEAKERNET marks DIALUP's training lines `kind: 'line'` (was: any popup titled DIALUP). Checks: tests/popups.js
+  (new: each popup's top border, no cell with two marks); tests/kiln.js goes through the overlay.
 - **v16.86** (2026-12-10): **THE KILN is THE WHEEL** (from docs/mockups/kiln_wheel_v1.html; docs/KILN.md "As built";
   batches K1 to K4 of the plan, built in one go). The plain panel (three 3x3 letters) is gone. New: engine/kiln.js (the
   rules), engine/kiln_view.js (the screen, st.mode 'kiln', in the game's cells and your palette), data/kiln.js (the

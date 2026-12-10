@@ -7,7 +7,7 @@
 // Rivals: beat one (breach the corp it's in) and it counts toward its logo (5: the feat). Crew: each call counts (5:
 // CREW on THE BOARD; 10: LVL 2). Crew never take your pay.
 'use strict';
-NEON_FILES.push(['engine/hackers.js', 'v16.86']);
+NEON_FILES.push(['engine/hackers.js', 'v16.87']);
 
 const HK_RIVALS = Object.keys(HACKERS).filter(k => HACKERS[k].side === 'bad');
 const HK_CREW = Object.keys(HACKERS).filter(k => HACKERS[k].side === 'good');
@@ -96,13 +96,9 @@ function buildHkCard(ctx, now) {
     { t: '[ tap ]', col: C.mid, btn: true },
   ];
   const h = lines.length + 2, x0 = Math.max(0, Math.floor((L.wc - W) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, W, h);
-  popupBg(bg, 'hacker', x0, y0, W, h);   // (its look: POPUP_LOOK, engine/render.js)
-  addHit(x0, y0, W, h, { kind: 'hkcard' });
   const fc = d.side === 'bad' ? C.danger : C.accent, head = d.side === 'bad' ? ' RIVAL INCOMING ' : ' CREW ON THE LINE ';
-  put(x0, y0, ('+-' + head + '-'.repeat(W)).slice(0, W - 1) + '+', fc, 'hud', true);
-  put(x0, y0 + h - 1, '+' + '-'.repeat(W - 2) + '+', fc, 'hud', true);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', fc, 'hud'); put(x0 + W - 1, y0 + r, '|', fc, 'hud'); }
+  popupBox(popupPen(ctx), x0, y0, W, h, { kind: 'hacker', col: fc, bold: true, title: head });   // (its look: POPUP_LOOK, engine/render.js)
+  addHit(x0, y0, W, h, { kind: 'hkcard' });
   // a glitchy logo (d0g): data/hackers.js tics, on the logo and his name line (the d -> b swap is in his name)
   const tc = d.tics ? FX.tics(lines.slice(0, art.length + 2).map(l => l.t.slice(0, W - 4)), FX.look('tics', d.tics), now) : null;
   lines.forEach((ln, r) => {

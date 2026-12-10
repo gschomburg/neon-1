@@ -14,6 +14,14 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, one popup system, v16.87)
+- [ ] **The popups' frames** all come from one helper now (`popupBox`, engine/render.js). Most should look exactly as
+  before. What changed, worth a look: THE KILN's recipe box (no dashes through RECIPE and `[X]` now; up / down and
+  Enter pick in it; the keyboard is off while it's up); COLORS' `[X]` moved one cell right (`[X]+`, the deck's way);
+  an ad's `[ AD ]` tag and countdown were drawn twice over the border; the LANDED card takes Enter (KEEP).
+- [ ] **Your four calls** on how boxes behave (BACKLOG, "One popup system"): how one closes, dim behind or not, a
+  tap off it closes it or not, and whether SNEAKERNET's and the cult fight's boxes match the game's look.
+
 ## New (2026-12-10, THE KILN in the game: THE WHEEL, v16.86)
 - [ ] **Play THE KILN** (TH3 W4LL's middle node; the editor's testing tab, HELLO WORLD: THE KILN). Type or tap G 0 D,
   drag to spin, ENTER to FIRE, then TAKE. Worth a look: the letters' size and the drag on a phone; THE TAKE screen's

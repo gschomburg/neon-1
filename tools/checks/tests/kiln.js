@@ -34,7 +34,12 @@ module.exports = { name: 'kiln', body: `
 
   // ENTER before it's full: refused; the recipe box
   kilnEnter(); check(!k.fire && /not yet/.test(st.msg), 'ENTER, not full: not yet');
-  k.pick = true; await sleep(80); check(hits.some(h => h.id === 'kilrec_NPU'), 'the recipe box lists the NPU'); kilnEnter(); check(!k.pick, 'ENTER closes it');
+  k.pick = true; await sleep(80); check(hits.some(h => h.id === 'kilrec_NPU'), 'the recipe box lists the NPU');
+  { const o = overlayTop();   // (an overlay: it takes the keys and taps while it's up; engine/scene.js OVERLAYS)
+    check(o && o.id === 'kilnbox' && !hits.some(h => h.kind === 'benchkey'), 'the recipe box is an overlay: the keyboard takes no taps under it');
+    const r0 = W.rot; o.key('arrowleft'); check(W.rot === r0 && k.pick, 'an arrow under it: the wheel stays still');
+    o.key('enter'); check(!k.pick && k.rec === KILN_RECIPES.NPU, 'ENTER on the NPU (the one in it): closes it');
+    k.pick = true; await sleep(80); o.tap(null); check(!k.pick, 'a tap off it closes it'); }
 
   // FIRE: the music goes up a level; then THE TAKE screen and its TAKE button
   kilnFillAll(); check(kwFull(W) && kilnFull(), 'all lit');

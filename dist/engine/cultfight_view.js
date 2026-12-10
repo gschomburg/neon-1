@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.86']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.87']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;
@@ -387,10 +387,10 @@ function cfPopped(S, i, cx, cy, draw) {
 function cfBox(O, lines, btn, live) {
   const w = Math.max(26, ...lines.map(l => l.length + 4), btn ? btn.length + 8 : 0), h = lines.length + (btn ? 6 : 2);
   const x0 = Math.floor((CF_W - w) / 2), y0 = Math.max(8, Math.floor((CF_ROWS - 8 - h) / 2));
-  for (let y = y0; y < y0 + h; y++) {
-    const top = y === y0, bot = y === y0 + h - 1;
-    cfTxt(O, x0, y, top ? '╔' + '═'.repeat(w - 2) + '╗' : bot ? '╚' + '═'.repeat(w - 2) + '╝' : '║' + ' '.repeat(w - 2) + '║', 'm', true);
-  }
+  // its frame: popupBox's (engine/render.js), drawn into the fight's own grid in its own palette (k: the palette's key)
+  const pen = { put: (x, y, s, k) => cfTxt(O, x, y, s, k, true), clear: () => {}, btn: () => {},
+    fill: (x, y, ww, hh) => { for (let r = 0; r < hh; r++) cfTxt(O, x, y + r, ' '.repeat(ww), 'm', true); } };
+  popupBox(pen, x0, y0, w, h, { col: 'm', edges: { h: '═', v: '║', tl: '╔', tr: '╗', bl: '╚', br: '╝' } });
   lines.forEach((l, i) => cfTxt(O, x0 + Math.floor((w - l.length) / 2), y0 + 1 + i, l, i === 0 ? 'b' : i === 1 ? 'p' : 't'));
   if (!btn) return;
   const bw = btn.length + 4, bx = x0 + Math.floor((w - bw) / 2), by = y0 + lines.length + 2;

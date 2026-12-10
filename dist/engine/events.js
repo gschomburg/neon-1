@@ -1,7 +1,7 @@
 // NeoN+1 engine/events.js: the SECTOR EVENT card (what a new sector rolled) and THE FENCE (THIEF's stolen mods,
 // sold back). The events themselves: data/events.js; the roll: engine/map.js addSector.
 'use strict';
-NEON_FILES.push(['engine/events.js', 'v16.86']);
+NEON_FILES.push(['engine/events.js', 'v16.87']);
 
 // ---------------- The SECTOR EVENT card ----------------
 // It comes up over a new sector's map once the climb settles (toMap), and again from the map's sector label.
@@ -84,13 +84,9 @@ function buildEventCard(ctx, now) {
   if (c.t0 == null) { c.t0 = now; Sound.shield(); if (!eye) markSeen('ev_' + c.ev); if (c.ev2) markSeen('ev_' + c.ev2); }   // its own alert sound; the codex logs it
   const rows = eventCardRows(c.ev, c.sector, c.ev2, c.almanac);
   const w = EV_W + 2, h = rows.length + 2, x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, w, h);
-  popupBg(bg, 'event', x0, y0, w, h);   // (its look: POPUP_LOOK, engine/render.js)
-  addHit(x0, y0, w, h, { kind: 'evbox' });
   const frame = eye ? LIMBO.red : [c.ev, c.ev2].some(k => k && SECTOR_EVENTS[k].kind === 'anomaly') ? C.accent : C.mid;
-  put(x0, y0, '#' + '='.repeat(w - 2) + '#', frame, 'hud', true);
-  put(x0, y0 + h - 1, '#' + '='.repeat(w - 2) + '#', frame, 'hud', true);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', frame, 'hud'); put(x0 + w - 1, y0 + r, '|', frame, 'hud'); }
+  popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'event', col: frame, bold: true, edges: { h: '=', tl: '#', tr: '#', bl: '#', br: '#' } });   // (its look: POPUP_LOOK, engine/render.js)
+  addHit(x0, y0, w, h, { kind: 'evbox' });
   // the lines type in, a few characters a frame
   let budget = Math.floor((now - c.t0) / 8);
   rows.forEach((ln, r) => {

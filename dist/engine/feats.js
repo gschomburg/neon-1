@@ -1,7 +1,7 @@
 // NeoN+1 engine/feats.js: THE RECORD (save.stats), FEATS (data/feats.js), titles, the FEAT box, the * marks
 // and the progression wipe. The plan: docs/PROGRESSION.md.
 'use strict';
-NEON_FILES.push(['engine/feats.js', 'v16.86']);
+NEON_FILES.push(['engine/feats.js', 'v16.87']);
 
 // ---------------- The record ----------------
 // save.stats: one flat map of numbers (data/feats.js lists them). tally adds, best keeps the highest.
@@ -224,13 +224,9 @@ function buildFeatBox(ctx, now) {
   if (!it) { st.featBox = null; return; }
   const rows = featPage(it), more = b.items.length > 1;
   const w = FEAT_W + 2, h = rows.length + 5, x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, w, h);
-  popupBg(bg, 'feat', x0, y0, w, h);   // (its look: POPUP_LOOK, engine/render.js)
-  addHit(x0, y0, w, h, { kind: 'fbox' });
   const head = it.head || 'FEAT', count = more ? ` ${b.i + 1} of ${b.items.length} -` : '';
-  put(x0, y0, ('+- ' + head + ' ' + '-'.repeat(w)).slice(0, w - 1 - count.length) + count + '+', C.rep, 'hud', true);
-  put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.rep, 'hud', true);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', C.rep, 'hud'); put(x0 + w - 1, y0 + r, '|', C.rep, 'hud'); }
+  popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'feat', col: C.rep, bold: true, title: ' ' + head + ' ', right: count });   // (its look: POPUP_LOOK, engine/render.js)
+  addHit(x0, y0, w, h, { kind: 'fbox' });
   let budget = Math.floor((now - b.t0) / 6);   // the lines type in
   rows.forEach((ln, r) => {
     const t = ln.t.slice(0, FEAT_W - 2), shown = t.slice(0, Math.max(0, budget)); budget -= t.length;

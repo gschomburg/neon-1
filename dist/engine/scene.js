@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.86']);
+NEON_FILES.push(['engine/scene.js', 'v16.87']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -20,6 +20,8 @@ const decodeDelay = (cx, cy) => 40 + ((((Math.round(cx * 2) + 1) * 374761393) ^ 
 // them draw or take input while the dev menu is open. tick: runs every frame it's collected (timers, queues).
 // (The training's popup isn't here: it lets some taps through; boot, corp and boss intros are skipped by any tap.)
 const OVERLAYS = [
+  // a screen's own popups, under the rest (an ad or a card comes up over them): THE KILN's recipes, the PIER's LANDED card
+  { id: 'kilnbox', on: () => kilnBoxUp(), shown: () => true, build: c => kilnRecipeBox(c), tap: h => kilnBoxTap(h), key: k => kilnBoxKey(k) },   // engine/kiln_view.js
   { id: 'ad', on: () => !!st.ad, shown: () => true, build: (c, now) => buildAd(Object.assign(c, { under: true }), now), tap: h => adTap(h, performance.now()), key: k => adKey(k, performance.now()) },   // engine/ads.js
   { id: 'event', on: () => !!st.evCard, shown: () => !st.ad, build: (c, now) => buildEventCard(c, now), tap: h => evTap(h), key: k => evKey(k) },   // a SECTOR EVENT card, engine/events.js
   { id: 'hacker', on: () => !!st.hkCard, shown: () => !st.ad, tick: now => hkCardTick(now), build: (c, now) => buildHkCard(c, now), tap: () => hkCardTap(), key: k => hkCardKey(k) },   // a rival coming in, crew you called: engine/hackers.js

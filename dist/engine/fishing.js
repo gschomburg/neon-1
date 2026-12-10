@@ -5,7 +5,7 @@
 // (hold to pull, let go to slack) until the catch bar fills. What bites is a mystery until it's in: PHISH (stolen data:
 // passwords, logins, blackmail; v13.71), gear, or a SHOE. A cast costs credits every time the hook goes in (ECON.fish).
 'use strict';
-NEON_FILES.push(['engine/fishing.js', 'v16.86']);
+NEON_FILES.push(['engine/fishing.js', 'v16.87']);
 
 const FISH_LANES = 7;
 const FISH_KEYS = Object.keys(ITEMS).filter(k => ITEMS[k].fish && !ITEMS[k].bag);   // the catches (not the PHISH you keep)
@@ -48,7 +48,7 @@ function openPier(node) {
     track: pickR(FISH_TRACKS.filter(k => SONGS[k]), Math.random) || null,
   };
   showBoard('fish');
-  st.keyHandler = k => { if (k === 'r') { fishReelIn(); return true; } return false; };   // (Esc: the NEON menu, as everywhere in a run)
+  st.keyHandler = k => { if (k === 'r') { fishReelIn(); return true; } if ((k === 'enter' || k === ' ') && fishKeyKeep()) return true; return false; };   // (Esc: the NEON menu, as everywhere in a run)
   setMsg(`> the pier. hold on the stream to cast (${fishCost()}cr).`, C.accent);
   markSeen('pier');
 }
@@ -250,6 +250,13 @@ function fishFanfare(out, y) {
   for (let k = 0; k < (lvl >= 3 ? 22 : 10); k++) cells.push({ ch: noiseCh(), x: pxX(rand(L.wc * 0.25, L.wc * 0.75)), y: py, col });
   explode(cells, x, py + L.chh / 2, { power: 0.4, grav: 0.4, life: [0.3, 0.7] });
 }
+// Enter on the LANDED card: KEEP, once its buttons are awake and there's room (as its button)
+function fishKeyKeep() {
+  const f = st.fish, c = f && f.card;
+  if (!c || performance.now() - c.t0 < FISH_CARD_WAIT) return !!c;
+  if (itemRoom(fishKeepKey(c.out), c.out.tier)) fishKeep(); else Sound.deny();
+  return true;
+}
 function fishKeep() {
   const f = st.fish, out = f && f.card && f.card.out;
   if (!out) return;
@@ -391,14 +398,17 @@ function buildFish(ctx) {
     btn(1, '[ REEL IN ]', 'freel', fishReelIn, !!hk && !hk.bite);
     // (LEAVE: top right in the header, engine/scene.js; Greg, 2026-11-21)
   }
-  // the LANDED card: what it is, its size, what you got, what it's worth
-  if (f.card) {
+  if (f.card) buildFishCard(ctx, g);
+}
+// the LANDED card: what it is, its size, what you got, what it's worth. A popup in the screen, over the stream (its
+// frame: popupBox, engine/render.js). Not an overlay on purpose: with your slots full you drag gear to the trash on
+// the tray while it's up. Enter: KEEP (fishKeyKeep).
+function buildFishCard(ctx, g) {
+  const { now, put, bg, addHit } = ctx, f = st.fish, W = L.wc;
+  {
     const out = f.card.out, it = ITEMS[out.key], w = Math.min(W - 2, 34), x0 = Math.floor((W - w) / 2), y0 = g.top, h = 12;
-    clearRect(ctx.cells, x0, y0, w, h);   // (the stream doesn't show through)
-    for (let r = 0; r < h; r++) bg(x0, y0 + r, w, C.bg, 1);
-    put(x0, y0, '+- LANDED ' + '-'.repeat(w - 11) + '+', C.money, 'hud', true);
-    put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.money, 'hud', true);
-    for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', C.money, 'hud'); put(x0 + w - 1, y0 + r, '|', C.money, 'hud'); }
+    popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'landed', col: C.money, bold: true, title: ' LANDED ' });   // (the stream doesn't show through; engine/render.js)
+    addHit(x0, y0, w, h, { kind: 'fishcard' });
     const mid = (y, t, col, bold) => put(x0 + Math.floor((w - t.length) / 2), y, t, col, 'hud', bold);
     if (out.kind === 'fish') mid(y0 + 1, f.card.look, rarityCol(out.rarity), true);
     else mid(y0 + 1, out.kind === 'shoe' ? "it's a shoe." : out.chip ? (deckOwned1(out.key) ? 'a chip. OWNED already.' : 'a chip! for your deck.') : 'just gear.', out.chip ? C.accent : C.mid, !!out.chip);   // (engine/deck.js deckFishChip)

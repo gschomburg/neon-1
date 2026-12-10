@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.86']);
+NEON_FILES.push(['engine/menus.js', 'v16.87']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -318,15 +318,8 @@ function featColorRow(ctx, y, name) {
 function drawColorPick(ctx, y0, prof, done, go) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
-  // the box (like the deck's popups): a frame, the title on its top, [X] at the right
-  // (the top border is drawn around its title and [X], not under them: two marks in one cell both show)
-  const ttl = ' COLORS ';
-  put(bx, y0, '+-', C.mid, 'board'); put(bx + 2, y0, ttl, C.bright, 'board', true);
-  put(bx + 2 + ttl.length, y0, '-'.repeat(bw - 8 - ttl.length) + ' ', C.mid, 'board'); put(bx + bw - 2, y0, '-+', C.mid, 'board');
-  for (let r = 1; r < h - 1; r++) { put(bx, y0 + r, '|', C.mid, 'board'); put(bx + bw - 1, y0 + r, '|', C.mid, 'board'); }
-  put(bx, y0 + h - 1, '+' + '-'.repeat(bw - 2) + '+', C.mid, 'board');
-  hl(bx + bw - 5, y0, 3, 1, 'cpx'); put(bx + bw - 5, y0, '[X]', C.mid, 'board', true);
-  addHit(bx + bw - 5, y0, 3, 1, { kind: 'btn', id: 'cpx', onTap: done });
+  // the box (like the deck's popups): a frame, the title on its top, [X] at the right (engine/render.js popupBox)
+  popupBox(popupPen(ctx, 'board'), bx, y0, bw, h, { kind: false, col: C.mid, title: ' COLORS ', titleCol: C.bright, close: done, closeId: 'cpx' });
   const n = PLAYER_STYLES.length;
   for (let i = 0; i < n; i++) {
     const s = PLAYER_STYLES[i], x = x0 + (i % CP_COLS) * (CP_W + 1), y = y0 + 2 + Math.floor(i / CP_COLS) * 2, open = styleOpen(i), text = cpLabel(s.name);

@@ -9,7 +9,7 @@
 // LASER, SOFT GLOW, MELT, SPARKS, LINE).
 // Loads after engine/kiln.js, engine/wall.js, engine/keyboard.js and engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/kiln_view.js', 'v16.86']);
+NEON_FILES.push(['engine/kiln_view.js', 'v16.87']);
 
 // ---------- the layout ----------
 // rows: msg (the message line), y0 / y1 (the machine), foot (the recipe row), kb (the keyboard's first row); cx: the
@@ -339,7 +339,6 @@ function buildKiln(ctx, now) {
   // the recipe row
   kilnFoot(ctx, k, R, now);
   if (k.done && now - k.done > KILN.takeIn * 1000) drawBox(ctx, R.y1 - 2, { box: true, text: 'T A K E', id: 'kiltake', minW: 22, onTap: kilnTake });
-  if (k.pick) kilnRecipeBox(ctx, R);
 }
 // the recipe row, over the keyboard: its name, then each letter it takes and how many (gold once they're all in), and
 // [RECIPE]. On THE TAKE screen: the gear button (engine/npu.js), if the NPU's in your deck.
@@ -364,32 +363,42 @@ function kilnFoot(ctx, k, R, now) {
   if (st.hoverBtn === 'kilrec') ctx.bg(bx, y, b.length, C.accent, 0.2);
   ctx.addHit(bx, y, b.length, 1, { kind: 'btn', id: 'kilrec', onTap: () => { Sound.ui(); k.pick = !k.pick; }, noFocus: true });
 }
-// the recipe picker: a box in the screen (docs/LAYOUT.md "Popups": the deck's windows, engine/deck_screen.js deckBox),
-// over the machine. Only the NPU today (data/kiln.js KILN_RECIPES); a recipe you can't start now (one's in the wheel)
-// says so.
+// the recipe picker: a popup over the machine (an overlay: engine/scene.js OVERLAYS 'kilnbox', so it takes the taps
+// and keys while it's up; its frame is popupBox's, engine/render.js). Only the NPU today (data/kiln.js KILN_RECIPES); a
+// recipe you can't start now (one's in the wheel) says so. k.pick: it's up; k.sel: the recipe the arrows are on.
 function kilnBoxRect(R) { const w = Math.min(L.wc - 2, 32); return { x: Math.floor((L.wc - w) / 2), y: R.y0 + 2, w, h: Object.keys(KILN_RECIPES).length + 5 }; }
-function kilnRecipeBox(ctx, R) {
-  const k = st.kiln, names = Object.keys(KILN_RECIPES), B = kilnBoxRect(R), w = B.w, x0 = B.x, y0 = B.y, h = B.h;
-  for (let y = y0; y < y0 + h; y++) ctx.bg(x0, y, w, C.bg, 1);
-  ctx.put(x0, y0, '+' + '-'.repeat(w - 2) + '+', C.mid, 'ui');
-  ctx.put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.mid, 'ui');
-  for (let y = y0 + 1; y < y0 + h - 1; y++) { ctx.put(x0, y, '|', C.mid, 'ui'); ctx.put(x0 + w - 1, y, '|', C.mid, 'ui'); }
-  ctx.put(x0 + 2, y0, ' RECIPE ', C.bright, 'ui', true);
-  const close = () => { Sound.ui(); k.pick = false; };
-  ctx.put(x0 + w - 5, y0, '[X]', C.accent, 'ui');
-  if (st.hoverBtn === 'kilrecx') ctx.bg(x0 + w - 5, y0, 3, C.accent, 0.2);
-  ctx.addHit(x0 + w - 5, y0, 3, 1, { kind: 'btn', id: 'kilrecx', onTap: close, noFocus: true });
+const kilnBoxUp = () => !!(st.mode === 'kiln' && st.kiln && st.kiln.pick);
+function kilnBoxClose() { Sound.ui(); st.kiln.pick = false; }
+function kilnPickRec(name) {
+  const k = st.kiln, r = KILN_RECIPES[name];
+  if (r === k.rec) return kilnBoxClose();
+  if (save.kiln && kwCount(k.W)) { Sound.deny(); return setMsg('> fire what\'s in it first.', C.danger); }
+  k.rec = r; k.pick = false; Sound.ui(); kilnFresh();
+}
+function kilnRecipeBox(ctx) {
+  const k = st.kiln, names = Object.keys(KILN_RECIPES), B = kilnBoxRect(kilnRows()), w = B.w, x0 = B.x, y0 = B.y, h = B.h;
+  if (!names.includes(k.sel)) k.sel = names.find(n => KILN_RECIPES[n] === k.rec) || names[0];
+  popupBox(popupPen(ctx, 'ui'), x0, y0, w, h, { kind: 'box', col: C.mid, title: ' RECIPE ', titleCol: C.bright, close: kilnBoxClose, closeId: 'kilrecx', closeCol: C.accent });
+  ctx.addHit(x0, y0, w, h, { kind: 'kilnbox' });   // (a tap on the box but not a recipe: nothing)
   names.forEach((name, i) => {
     const r = KILN_RECIPES[name], on = r === k.rec, s = (on ? '> ' : '  ') + name.padEnd(8) + kwKeys(r).map(ch => ch + r.counts[ch]).join(' '), y = y0 + 2 + i;
+    if (k.sel === name || st.hoverBtn === 'kilrec_' + name) ctx.bg(x0 + 1, y, w - 2, C.accent, k.sel === name ? 0.3 : 0.2);
     ctx.put(x0 + 2, y, s, on ? C.bright : C.text, 'ui', on);
-    if (st.hoverBtn === 'kilrec_' + name) ctx.bg(x0 + 2, y, s.length, C.accent, 0.2);
-    ctx.addHit(x0 + 2, y, s.length, 1, { kind: 'btn', id: 'kilrec_' + name, noFocus: true, onTap: () => {
-      if (r === k.rec) return close();
-      if (save.kiln && kwCount(k.W)) { Sound.deny(); return setMsg('> fire what\'s in it first.', C.danger); }
-      k.rec = r; k.pick = false; Sound.ui(); kilnFresh();
-    } });
+    ctx.addHit(x0 + 1, y, w - 2, 1, { kind: 'btn', id: 'kilrec_' + name, noFocus: true, onTap: () => kilnPickRec(name) });
   });
   ctx.put(x0 + 2, y0 + h - 2, 'more recipes, later.', C.dim, 'ui');
+}
+// its taps: a button (a recipe, [X]); the box itself, nothing; off it, it closes
+function kilnBoxTap(h) {
+  if (h && h.kind === 'btn' && h.onTap) return h.onTap();
+  if (!h) kilnBoxClose();
+}
+// its keys: up / down through the recipes, Enter picks one, Esc closes it
+function kilnBoxKey(kk) {
+  const k = st.kiln, names = Object.keys(KILN_RECIPES);
+  if (kk === 'escape' || kk === 'x') return kilnBoxClose();
+  if (kk === 'arrowup' || kk === 'arrowdown') { const i = names.indexOf(k.sel), j = clamp(i + (kk === 'arrowup' ? -1 : 1), 0, names.length - 1); if (j !== i) { k.sel = names[j]; Sound.tick(); } return; }
+  if (kk === 'enter' || kk === ' ') return kilnPickRec(k.sel);
 }
 
 // The pixels: the glow under the cells (render.js, after the cell backgrounds), and the keyboard and the letters in
@@ -405,7 +414,7 @@ function kilnPaint(now) {
   const R = kilnRows(), W = k.W, ready = k.done ? now - k.done > KILN.takeIn * 1000 : kwFull(W) && !k.fire;
   const wanted = k.fire || k.done ? [] : kwWanted(W);
   kbDraw({
-    top: R.G.top, live: !st.transitioning && !st.qScene, dark: true,
+    top: R.G.top, live: !st.transitioning && !st.qScene && !overlayTop(), dark: true,
     special: kilnSpecial().map(ch => { const n = kilnHave(ch); return { ch, n, look: CHIPS.divine, onTap: n > 0 ? () => kilnPut(ch) : null }; }),
     count: ch => benchSave().letters[ch] || 0,   // (your comps; a plain G still types the DIVINE G the recipe needs)
     enter: { label: k.done ? 'TAKE' : 'FIRE', look: ready ? { bg: C.accent, fg: C.bg } : { bg: C.dim, fg: C.mid }, onTap: () => kilnEnter() },
@@ -444,7 +453,6 @@ inputLayer({ name: 'kiln', z: 40, on: kilnUp,
     if (h && h.kind === 'btn' && h.onTap) { h.onTap(); return; }
     if (h && h.kind === 'benchkey') { kilnLetter(h.key); return; }
     const R = kilnRows(), cy = (py - L.oy) / L.chh, cx = (px - L.ox) / L.cw;
-    if (k.pick) { k.pick = false; return; }
     if (cy >= R.y0 && cy < R.y1 + 1 && !k.done) k.drag = { x: cx, lx: cx, t: performance.now() };
   },
   move: e => {
@@ -460,7 +468,7 @@ inputLayer({ name: 'kiln', z: 40, on: kilnUp,
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return 'pass';
     if (e.ctrlKey || e.metaKey || e.altKey || kk === '`') return 'pass';   // (THE SHELL's key)
     const k = st.kiln;
-    if (kk === 'escape') { if (k.pick) k.pick = false; else if (st.run) togglePause(); return; }
+    if (kk === 'escape') { if (st.run) togglePause(); return; }   // (the recipe box is an overlay: it takes its own Esc)
     if (kk === 'enter' || kk === ' ') { e.preventDefault(); if (!e.repeat) kilnEnter(); return; }
     if (kk === 'arrowleft' || kk === 'arrowright') { e.preventDefault(); if (!k.fire && !k.done) kwArrow(k.W, kk === 'arrowleft' ? -1 : 1); return; }
     if (/^[a-z0-9]$/.test(kk)) { e.preventDefault(); if (!e.repeat) kilnLetter(kk.toUpperCase()); return; }

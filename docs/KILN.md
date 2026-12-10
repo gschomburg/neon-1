@@ -171,8 +171,8 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
 - The mockup's stand-ins and what they become: its keyboard copy is `kbDraw` (the SPECIAL row's DIVINE keys, real
   counts, `letterTier`); its colors are `CHIPS.divine`, `BENCH_DIVINE_LOOK` and the palette's roles; its chips are the
   game's piece cells; its glow and its zap are the library's GLOW and LASER (new); its sparks are `FX.sparks`; its log
-  is `setMsg`; a miss is the game's shake and `Sound.deny`; `[LEAVE >]` is `wayOutBtn`; the recipe box is the box in a
-  screen (`deckBox`); its helpers are `hh`, `mulberry32`, `ease3`, `mixHex`; the reveal is the craft flow
+  is `setMsg`; a miss is the game's shake and `Sound.deny`; `[LEAVE >]` is `wayOutBtn`; the recipe box is a popup (an
+  overlay, its frame `popupBox`); its helpers are `hh`, `mulberry32`, `ease3`, `mixHex`; the reveal is the craft flow
   (`npuCraft`, `helloKiln`). The line drawing and the mesh are THE KILN's own (nothing in the game draws lines yet).
 
 ## As built (v16.86, 2026-12-10)
@@ -198,8 +198,8 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   TAKE box (ENTER too) puts it away and empties the wheel; `[ BUILD G0D.exe ]` on the recipe row once the NPU's in
   your deck.
 - **Recipes:** one line each in data/kiln.js (only the NPU). A recipe may ask for any letter: DIVINE ones come from
-  your DIVINE letters, others from your comps. `[RECIPE]` opens a box in the screen; you can't switch with letters in
-  the wheel.
+  your DIVINE letters, others from your comps. `[RECIPE]` opens a box over the machine (an overlay:
+  up / down and Enter pick, Esc or a tap off it closes it); you can't switch with letters in the wheel.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

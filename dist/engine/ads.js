@@ -1,6 +1,6 @@
 // NeoN+1 engine/ads.js: the fake ads: when they show up, the ad box, and its two-screen turn.
 'use strict';
-NEON_FILES.push(['engine/ads.js', 'v16.86']);
+NEON_FILES.push(['engine/ads.js', 'v16.87']);
 
 // An ad comes up over whatever is on screen, in a bordered box nearly the screen's width, and
 // blocks everything under it until you close it. [x] (top right) shows up after a few seconds
@@ -101,17 +101,12 @@ function buildAd(ctx, now) {
   const { put, bg, cells, addHit } = ctx, ad = st.ad, def = ADS[ad.key];
   if (!def) { closeAd(); return; }
   const w = ADS_W + 4, h = ADS_H + 2, x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));
-  clearRect(cells, x0, y0, w, h);
-  popupBg(bg, 'ad', x0, y0, w, h);   // (its look: POPUP_LOOK, engine/render.js)
-  addHit(x0, y0, w, h, { kind: 'adbox' });
-  // the frame: AD in the corner, then a countdown, then [x]
+  // the frame: AD in the corner, then a countdown, then [x] (its own hit: engine/ads.js adTap)
   const left = Math.max(0, Math.ceil((AD_CFG.closeMs - (now - ad.t0)) / 1000));
   const tag = '[ AD ]', right = left > 0 ? ` skip in ${left} ` : '[x]';
-  put(x0, y0, '+' + tag + '-'.repeat(w - 2 - tag.length - right.length) + right + '+', C.mid);
-  put(x0 + 1, y0, tag, C.money, 'hud', true);
-  if (left <= 0) { put(x0 + w - 1 - right.length, y0, right, C.bright, 'hud', true); addHit(x0 + w - 1 - right.length, y0, right.length, 1, { kind: 'adx' }); }
-  put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', C.mid);
-  for (let r = 1; r < h - 1; r++) { put(x0, y0 + r, '|', C.mid); put(x0 + w - 1, y0 + r, '|', C.mid); }
+  popupBox(popupPen(ctx), x0, y0, w, h, { kind: 'ad', col: C.mid, title: tag, titleCol: C.money, lead: '', right, rightCol: left > 0 ? C.mid : C.bright, rightBold: left <= 0 });   // (its look: POPUP_LOOK, engine/render.js)
+  addHit(x0, y0, w, h, { kind: 'adbox' });
+  if (left <= 0) addHit(x0 + w - 1 - right.length, y0, right.length, 1, { kind: 'adx' });
   // the screen (or the spin-turn between two)
   const rows = adRows(def.screens[ad.screen], now - ad.at);
   const tr = ad.turn && now - ad.turn.at < AD_CFG.turnMs + 400 ? ad.turn : null;

@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.86']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.87']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -303,13 +303,13 @@ function tutLines(b, i) {
   if (l && l.ask) {
     const you = GAME.you ? GAME.you() : { name: 'YOU' };
     S.popup = { title: you.name, titleFg: you.fg, titleBg: you.bg, line: '', plain: true, ask: true,
-      opts: l.ask.map(([q, a], n) => [q, '', () => { if (l.ask.length > 1) S.tut.asked0 = n; S.popup = { title: 'DIALUP', line: a, plain: true, opts: [[last ? 'OK' : 'NEXT', '', next]] }; draw(); }]) };   // (asked0: the end's questions ask it again)
+      opts: l.ask.map(([q, a], n) => [q, '', () => { if (l.ask.length > 1) S.tut.asked0 = n; S.popup = { title: 'DIALUP', kind: 'line', line: a, plain: true, opts: [[last ? 'OK' : 'NEXT', '', next]] }; draw(); }]) };   // (asked0: the end's questions ask it again)
     return;
   }
   const at = b.at && b.at[i] !== undefined ? b.at[i] : last ? b.hl : null;
   if (b.on && b.on[i]) b.on[i](F());
   // (beat: a GLIMPSE stays lit through the beat's lines)
-  S.popup = { title: 'DIALUP', line: l, plain: true, at, beat: b.id, opts: [[last ? 'OK' : 'NEXT', '', next]] };
+  S.popup = { title: 'DIALUP', kind: 'line', line: l, plain: true, at, beat: b.id, opts: [[last ? 'OK' : 'NEXT', '', next]] };
   if (S.glimpse && !S.glimpse.pop) S.glimpse.pop = S.popup;   // (lit while this line's up: glimpseDraw)
 }
 // A GLIMPSE (Greg, 2026-12-02: F2 talks about a TERMINAL you can't see yet): the room round a thing, lit while
@@ -336,7 +336,7 @@ function glimpseDraw(now) {
 // DIALUP's lines, one popup each (NEXT, then OK), then `then`
 function dialupSay(lines, then) {
   const go = i => { const last = i === lines.length - 1;
-    S.popup = { title: 'DIALUP', line: lines[i], plain: true, opts: [[last ? 'OK' : 'NEXT', '', () => { if (!last) go(i + 1); else then(); draw(); }]] }; };
+    S.popup = { title: 'DIALUP', kind: 'line', line: lines[i], plain: true, opts: [[last ? 'OK' : 'NEXT', '', () => { if (!last) go(i + 1); else then(); draw(); }]] }; };
   go(0);
 }
 // DIALUP's questions, at the end (Greg, 2026-12-01; docs/NEW_USER_COPY.md): a menu you come back to. Ask any; his
@@ -377,7 +377,7 @@ function tutCheck() {
       if (b.lines) { tutLines(b, 0); return; }
     }
     if (b.kit && !b.done(f) && !SCREEN) { trainLoadout(); return; }   // (gone without a pick: again)
-    if (S.popup && (S.popup.title === 'DIALUP' || S.popup.ask)) return;   // (still on its popup, or your question)
+    if (S.popup && (isLine(S.popup) || S.popup.ask)) return;   // (still on its popup, or your question)
     if (b.done && !b.done(f)) return;                   // (its task isn't done yet)
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
   }
@@ -2435,7 +2435,7 @@ const DIALUP_CALLOUT = { col: { tag: '#9dff3c', ink: '#0a1a0a', hint: '#3f7a1a',
 const CO = { pop: null, leaving: null, nudge: 0, src: null };   // (the callouts' holder: host.callout draws from it)
 const CO_PILL = 25;   // (the most a task's pill shows at once, beside his face, inside the screen)
 const CO_ROW = 31;    // (his task's row: under the map, over the tray. Greg, 2026-12-02: on the message line it hid the terminal and the info card)
-const isLine = p => !!(p && p.title === 'DIALUP');
+const isLine = p => !!(p && p.kind === 'line');   // (kind 'line': one of DIALUP's training lines, drawn as a callout, not a box)
 // the beat's first thing, in cells (the callout's arrow): a map cell you've seen, a button, a HUD row
 function coRect() {
   const f = F(), t = S.popup && S.popup.at ? (S.popup.at(f) || [])[0] : null; if (!t) return null;   // (the line's: tutLines)
@@ -2846,7 +2846,7 @@ $('kit-close').addEventListener('click', () => closeLoadouts());
 // RE-UP, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
 function popClose() {
   const p = S.popup;
-  if (p && S.tut && p.title === 'DIALUP') return chooseStation(0);
+  if (p && S.tut && isLine(p)) return chooseStation(0);
   if (p && S.tut && p.ask) return tutNo('', 'go on. ask me something.');   // (your question: pick one)
   if (p && S.tut && (p.kit || ['RE-UP', 'SKILL BOOK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return tutNo('', 'take it. go on.');
   S.popup = null; if (S.tut) tutCheck(); draw();   // (the training: a sign read and put away, the next beat's due)
