@@ -153,7 +153,9 @@ fingerprinted before and after, 1458 frames, all the same.
   the ring zips at a target, faster and faster. How long it spins and how fast it zips stay the fight's (CULT
   `s2SpinMs`, `s2Zip`, `s2Accel`). Settings: `ringzip`.
 - **SPARKS** (`FX.sparks`, `FX.puff`, `FX.sparkTick`, `FX.sparkAlpha`): bursts of ASCII bits with gravity, and a puff
-  off a wall cell. Settings: `sparks`. Dropped: folding them into BOOM, because BOOM is marks from one cell over a set
+  off a wall cell. Settings: `sparks`. In the fight they're the screen's: the rules send `sparks`, `puff` and
+  `spray` events, and engine/cultfight_view.js `cfOn` makes the bits on its own random (`st.cf.fx`), so tuning a spark
+  never changes how the fight plays (tests/cultfight checks it). Dropped: folding them into BOOM, because BOOM is marks from one cell over a set
   time, on the grid, and these are free bits that fall.
 - **TUMBLE** (`FX.tumble(t, spin, i, n)`): a word knocked loose, its letters drifting apart and fading (stage 1's tags
   the swarm knocks off). Settings: `tumble`. The game's falling bits (engine/effects.js) stay too: they're pixels, for

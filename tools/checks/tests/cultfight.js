@@ -87,6 +87,14 @@ module.exports = { name: 'cultfight', body: `
   await sleep(100);
   check(st.panelTitle === 'ASHLAR' && panelLines().some(l => /HIRAM FALLS SILENT/.test(l.text || '')) && panelLines().some(l => l.id === 'ashout'), 'won: the ASHLAR panel, with a way out');
 
+  // ---- stage 2's sparks are the screen's: the same seed plays the same with the sparks' look changed ----
+  { const play = () => { const S = cfSim2(4242, [], cfKbDefault), ev = {}; S.on = k => { ev[k] = (ev[k] || 0) + 1; };
+      drive(S, 60000, true); return { k: [S.t, S.hp, S.looseN(), JSON.stringify(S.stats)].join('|'), ev }; };
+    const was = Object.assign({}, FX_LOOKS.sparks), a = play();
+    Object.assign(FX_LOOKS.sparks, { set: '#', lift: 4, fall: 30 }); const b = play(); Object.assign(FX_LOOKS.sparks, was);
+    check(a.k === b.k, 'a spark tweak leaves the fight alone (' + a.k + ' / ' + b.k + ')');
+    check(a.ev.sparks > 0 && a.ev.puff > 0 && !('fx' in cfSim2(1, [], cfKbDefault)), 'the sim sends sparks and puffs, and keeps none (' + a.ev.sparks + ' / ' + a.ev.puff + ')'); }
+
   // ---- stage 2, lost: the keys fall apart ----
   cfOpen(2, { dev: true }); await sleep(100);
   const L2 = st.cf.S, k2 = L2.known.size;

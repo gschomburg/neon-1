@@ -613,7 +613,7 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
   const K = CULT, R = mulberry32(seed), pick = a => a[Math.floor(R() * a.length)], rand = (a, b) => a + R() * (b - a);
   const lerp = (a, b, f) => a + (b - a) * f;
   const S = { stage: 2, phase: 'intro', phaseT: 0, finished: null, result: null, on: () => {}, seed, t: 0, keys: {}, deny: -1e9, elapsed: 0,
-    hp: K.s2Hp, hpMax: K.s2Hp, hurt: 0, wall: [], head: { x: 10, tx: 10, stepAt: 0, moveAt: 2000, busy: null }, his: [], shots: [], fx: [],
+    hp: K.s2Hp, hpMax: K.s2Hp, hurt: 0, wall: [], head: { x: 10, tx: 10, stepAt: 0, moveAt: 2000, busy: null }, his: [], shots: [],
     words: {}, cur: 'atk', nextAtk: 0, known: new Set(known), typedN: {}, volleys: [], g0dMsg: '', g0dT: 0, g0dAt: 0, kbFlash: 0,
     kst: {}, stats: { atk: 0, def: 0, g0d: 0, cancel: 0, knocked: 0, wrong: 0 } };
   // each key's state (a loose key's offset is a fraction of its size, so it holds if the keyboard is redrawn bigger)
@@ -649,10 +649,10 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
 
   // ---------- the wall ----------
   const colTop = x => { for (let y = S2_TOP; y <= S2_FB; y++) if (S.wall[y][x]) return y; return S2_FB + 1; };
-  // a burst of ASCII sparks (x, y in cells and rows; sp in cells a second), and a puff off a wall cell: the library's
-  // SPARKS (engine/fx.js), on the fight's own random
-  const sparks = (x, y, col, n, sp = 9, life = 420) => FX.sparks(S.fx, x, y, col, n, sp, life, S2_A, R);
-  const puff = (x, y, hot) => FX.puff(S.fx, x, y, hot ? 'money' : 'mid', hot ? 3 : 1, R);
+  // a burst of ASCII sparks (x, y in cells and rows; sp in cells a second), and a puff off a wall cell: events for the
+  // screen, which draws them on its own random (engine/cultfight_view.js cfOn), so a look tweak never changes the fight
+  const sparks = (x, y, col, n, sp = 9, life = 420) => S.on('sparks', { x, y, col, n, sp, life });
+  const puff = (x, y, hot) => S.on('puff', { x, y, hot });
   // A defend word goes into the wall (Greg, 2026-12-08): under the lowest part (the span with the most empty cells under
   // the max line, holes counted) it comes up from the bottom, its columns shifting up a row; past the max, cells pop off.
   let brickN = 0;
@@ -834,7 +834,7 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
             S.shots.push({ ch: l.ch, x: T.x, y: T.y, tgt: v.tgt, dmg: 1, turn: l.turn, spin: v.dir * rand(4, 9), vx: Math.cos(a) * o, vy: Math.sin(a) * o }); }
         } else {     // his head: it bursts, a hit a letter, all at once; the letters spray out
           S.hp = Math.max(0, S.hp - v.n); S.hurt = 260; shake(0.35, 260); S.on('hit', v.n);
-          for (const l of v.pieces) S.fx.push({ x: l.x, y: l.y, vx: Math.cos(l.ang) * rand(6, 16), vy: Math.sin(l.ang) * rand(3, 8) - 2, piece: l, col: 'hot', life: 560 });
+          S.on('spray', v.pieces.map(l => ({ x: l.x, y: l.y, ang: l.ang, ch: l.ch, turn: l.turn })));   // (the letters spray out: the screen's)
           sparks(v.cx, v.cy, 'hot', 12, 12);
           if (S.hp <= 0) end('won');
         }
@@ -891,7 +891,6 @@ function cfSim2(seed, known = [], kbAt = cfKbDefault) {
     S.t += dt; S.phaseT += dt;
     if (!S.finished) S.elapsed += dt;
     for (const k in S.keys) if ((S.keys[k].t -= dt) <= 0) delete S.keys[k];
-    S.fx = FX.sparkTick(S.fx, dt);
     for (const L in S.kst) if (S.kst[L].flash) S.kst[L].flash = Math.max(0, S.kst[L].flash - dt);
     S.hurt = Math.max(0, S.hurt - dt); S.kbFlash = Math.max(0, S.kbFlash - dt);
     if (S.g0dT > 0 && (S.g0dT -= dt) <= 0) S.g0dMsg = '';

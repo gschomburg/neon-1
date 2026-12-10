@@ -37,7 +37,7 @@ function cfOpen(stage = 0, opts = {}) {
 }
 function cfStage(ix, known = null) {
   const c = st.cf;
-  c.tries++; c.box = null;
+  c.tries++; c.box = null; c.fx = [];
   const seed = (c.seed + c.tries * 0x9e3779b9) >>> 0;
   if (ix === 1 && !c.known1) c.known1 = [...new Set([...cfKnownTags(), ...(known || [])])];   // (G0D.exe knows the corps you've beaten, and what it learned in stage 0)
   if (ix === 2 && !c.known2) {   // (stage 2's words are its own: it knows a few going in, CULT.s2Knows %)
@@ -118,6 +118,11 @@ function cfOn(kind, a) {
     case 'drop': Sound.form(); break;
     case 'form': Sound.typeTick(); break;
     case 'preach': Sound.blip(); break;
+    // stage 2's sparks, puffs and sprayed letters (the library's SPARKS): the screen's own, on its own random, so the
+    // fight's seeded random stays the fight's (st.cf.fx, moved in cfTick, drawn in cfDraw2Over)
+    case 'sparks': if (st.cf) FX.sparks(st.cf.fx, a.x, a.y, a.col, a.n, a.sp, a.life, S2_A); break;
+    case 'puff': if (st.cf) FX.puff(st.cf.fx, a.x, a.y, a.hot ? 'money' : 'mid', a.hot ? 3 : 1); break;
+    case 'spray': if (st.cf) for (const l of a) st.cf.fx.push({ x: l.x, y: l.y, vx: Math.cos(l.ang) * (6 + Math.random() * 10), vy: Math.sin(l.ang) * (3 + Math.random() * 5) - 2, piece: l, col: 'hot', life: 560 }); break;
   }
 }
 // Stage 0 done: what you did, then on to stage 1 (stage 0 is training: no losing it).
@@ -247,6 +252,7 @@ function cfTick(now, dt) {
   cfStoryTick(dt);
   if (c.box || cfHolding()) return;
   c.S.update(Math.min(100, dt * 1000));
+  c.fx = FX.sparkTick(c.fx, Math.min(100, dt * 1000));   // (stage 2's sparks: cfOn)
   if (st.cf === c) cfWatch(c.S);
 }
 // What the beats wait for, read off the stage's sim (the sims don't know about the story). A stage's end tells its own
@@ -763,7 +769,7 @@ function cfDraw2Over(S) {
   const P = cfPal();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const a of S.his) for (const p of a.parts) if (p.alive && p.vy && p.y >= S2_KB - 0.5) cfPlate(p.col, p.y, p.ch, P.bg, P.money);
-  for (const fx of S.fx) {
+  for (const fx of st.cf.fx) {
     const a = FX.sparkAlpha(fx);   // (the library's SPARKS)
     if (fx.piece) { cfS2Piece(fx.x, fx.y, fx.piece.ch, fx.piece.turn + (560 - fx.life) * 0.012, a); continue; }
     g.globalAlpha = a; g.fillStyle = fx.col === 'hot' ? cfS2Col('atk') : P[fx.col] || P.money; g.font = cfFont(1);

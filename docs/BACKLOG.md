@@ -54,9 +54,6 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
 - [ ] **The cult fight's merge, tidied** (found 2026-12-09; docs/LAB.md "What the cult fight's merge taught"):
-  - Stage 2's sparks, puffs and flying pieces (engine/cultfight.js `sparks`, `puff`, 15 `S.fx` pushes; the library's
-    SPARKS now, on the sim's `R`) roll on the sim's seeded random, so an effect tweak changes the fight. Move them to
-    the view (cultfight_view.js), off `S.on` events, with their own random.
   - `cfBox` draws its own NEON box (the architecture pass: the NEON box into core).
   - Comments still point at `dist/lab/cultfight.html` (engine/cultfight.js, cultfight_view.js): it's in `_trash/`.
 - [ ] **HELLO WORLD's cutscenes, for real** (data/quests.js hello1 to hello5): they're plain frames with placeholder
