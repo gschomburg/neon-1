@@ -144,6 +144,8 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   own. BELTS gives each band its own top and bottom rows, so there are gaps between them; each column of a belt moves
   roughly together (one radius, then the edges pushed apart), and the belt's middle wanders up and down as it goes
   round. So CRUMPLE crumples like foil, and BELTS are separate strips that tilt and twist (and turn their own ways).
+- **THE WHEEL's own page (2026-12-10):** `docs/mockups/kiln_wheel_v1.html`, split out of kiln_v4.html (round 4b, with
+  the pool FIRE) for more tweaks: the same kit and THE WHEEL's take only. kiln_v4.html stays as it was.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

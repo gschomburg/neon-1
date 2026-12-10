@@ -298,7 +298,8 @@ unlocked by REP, and some quests unlock REP.
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
       stays till then. Rounds 1 to 4 are `docs/mockups/kiln_v1.html` to `kiln_v4.html` (2 to 4 live; each round is in
-      docs/KILN.md). THE WHEEL won (KILN.md). Next: refine THE WHEEL (letters overlap; CRUMPLE or BELTS), then
+      docs/KILN.md). THE WHEEL won (KILN.md); it has its own page now, `docs/mockups/kiln_wheel_v1.html`. Next: refine it there (letters
+      overlap; CRUMPLE or BELTS), then
       build it in the game, with the FIRE and TAKE screens worked out there. Recipes may ask for any letters, not only
       DIVINE (KILN.md, Greg on THE WHEEL).
     - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the

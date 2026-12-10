@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE KILN: THE WHEEL, v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* THE KILN: THE WHEEL on its own (Greg, 2026-12-10: THE WHEEL won; docs/KILN.md). Split out of docs/mockups/kiln_v4.html
+   (round 4b) for more tweaks: the same kit (the grid, chips, glows, the bench keyboard, the take frame) and THE WHEEL's
+   take, nothing else. Each screen is the game's grid, 36 x 38 cells (docs/LAYOUT.md), drawn a character a cell the
+   game's way (docs/LAB.md). Not the game. */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --div: #ff3b3b;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--div); }
+h2 { font-size: 18px; color: var(--money); margin: 10px 0 0; letter-spacing: 2px; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+h3 i { font-style: normal; font-size: 11px; padding: 1px 6px; margin-left: 6px; border: 1px solid var(--mid); color: var(--mid); vertical-align: 2px; }
+h3 i.keep { border-color: var(--money); color: var(--money); }
+p, li { margin: 0 0 8px; max-width: 92ch; }
+b { color: var(--bright); }
+#mocks { display: flex; flex-direction: column; gap: 44px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { display: flex; flex-direction: column; gap: 6px; }
+canvas { border: 1px solid var(--dim); display: block; outline: none; touch-action: none; cursor: default; }
+canvas:focus-visible, canvas:focus { border-color: var(--accent); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 346px; }
+button { font: inherit; font-size: 12px; background: none; color: var(--accent); border: 1px solid var(--dim); padding: 3px 10px; cursor: pointer; letter-spacing: 1px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on { border-color: var(--div); color: var(--bright); }
+.lbl { color: var(--mid); font-size: 12px; }
+.keys { color: var(--mid); font-size: 12px; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+.mv { border-left: 3px solid var(--div); padding: 6px 12px; }
+.mv b { color: var(--div); }
+.ch { border-left: 3px solid var(--accent); padding: 6px 12px; }
+.ch b { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE KILN: <b>THE WHEEL</b> <span style="color:var(--mid);font-size:14px">v1, live</span></h1>
+    <p>THE WHEEL on its own, from round 4b (<b>kiln_v4.html</b>, kept as it was), for more tweaks.</p>
+    <p>Click the screen to give it the keys. <b>G</b>, <b>0</b> and <b>D</b> type your DIVINE letters, and so do the red keys on the SPECIAL row. <b>Drag</b> (or ← →) to spin it; flick it and it whirls, then settles. <b>ENTER</b> (or space) is FIRE once it's all lit. <b>FILL IT</b> skips to the end, <b>START OVER</b> gives your letters back. <b>RECIPE</b> swaps the recipe (the NPU is the real one; CPU+, DIVINE MOD and SHARD are made up), <b>SHAPE</b> swaps the shape (CRUMPLE, RIBBON and BELTS are the meshes; ROUND, FACETED, SPIKED and WAVY are the older pots).</p>
+  </div>
+  <div id="mocks"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- the grid (the game's: docs/LAYOUT.md) ----------
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, COLS = 36, ROWS = 38, WPX = COLS * CW, HPX = ROWS * CHH;
+const VY0 = 3, VY1 = 24, VH = VY1 - VY0 + 1, LOG_Y = 25, TAU = Math.PI * 2;
+const P = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
+// DIVINE's chip (engine/core.js CHIPS.divine) and the bench's dark DIVINE key (engine/bench.js BENCH_DIVINE_LOOK)
+const DIV = { bg: '#ff3b3b', fg: '#2a070a' }, DIVD = { bg: '#3a1015', fg: '#c0484f' };
+const HOT = { red: '#ff3b3b', orange: '#ff8a4a', yellow: '#ffd84a', white: '#fff3c4' };
+const CLAY = { light: '#c98a58', mid: '#9a5a34', dark: '#5a2a14' };
+const RAR = {
+  scrap: { fg: '#1d2326', bg: '#d4dad9' }, common: { fg: '#0c3318', bg: '#6fdc84' }, rare: { fg: '#0b2a55', bg: '#7fb6ff' },
+  epic: { fg: '#2d0a4e', bg: '#c99bff' }, legendary: { fg: '#4a1300', bg: '#ff8a4a' }, exotic: { fg: '#3a2800', bg: '#ffd84a' },
+};
+// a key's rarity and what you hold of it (made up for the mockup, round 1's)
+const TIER = { E: 'rare', R: 'common', T: 'common', Y: 'epic', U: 'epic', I: 'legendary', O: 'rare', P: 'common', W: 'rare', Q: 'legendary', A: 'rare', S: 'common', D: 'epic', F: 'common', G: 'rare', H: 'rare', J: 'legendary', K: 'epic', L: 'common', Z: 'legendary', X: 'rare', C: 'rare', V: 'epic', B: 'rare', N: 'rare', M: 'rare', '0': 'rare' };
+const tierOf = ch => TIER[ch] || 'legendary';
+const heldOf = ch => (ch.charCodeAt(0) * 37) % 11;
+const font = (w, px) => `${w} ${px}px "JetBrains Mono", Consolas, monospace`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixCol = (a, b, t) => { const A = rgb(a), B = rgb(b); t = clamp(t, 0, 1); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rngFrom = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fl = p => [Math.floor(p[0]), Math.floor(p[1])];
+
+// ---------- the recipes: what you put in, and what comes out (its outline, its name in it) ----------
+// The NPU is the real one (deck art: dist/data/scene_art.js "GODexe", a size up). CPU+ and DIVINE MOD are made up
+// for the mockup (docs/KILN.md "Later recipes": a next-level CPU, a comp turned DIVINE).
+const RECIPES = {
+  NPU: { name: 'NPU', counts: { G: 9, '0': 9, D: 9 }, label: ['G0D', 10, 4], line: 'DIVINE · out of THE KILN', art: [
+    '      .---------.      ',
+    '     /     |     \\     ',
+    '    /    -----    \\    ',
+    '   /               \\   ',
+    '  {--~---     ---~--}  ',
+    '   \\               /   ',
+    '    \\    -----    /    ',
+    '     \\     |     /     ',
+    "      '---------'      ",
+  ] },
+  'CPU+': { name: 'CPU+', counts: { G: 7, '0': 7, D: 7 }, label: ['CPU+', 8, 2], line: 'a next-level CPU (made up)', art: [
+    '    .-+-+-+-+-+-.    ',
+    '  ==|           |==  ',
+    '  ==|           |==  ',
+    '  ==|           |==  ',
+    "    '-+-+-+-+-+-'    ",
+  ] },
+  'DIVINE MOD': { name: 'DIVINE MOD', counts: { G: 5, '0': 5, D: 5 }, label: ['MOD', 7, 2], line: 'a comp turned DIVINE (made up)', art: [
+    '        /\\         ',
+    '      /    \\       ',
+    '    <        >     ',
+    '      \\    /       ',
+    '        \\/         ',
+  ] },
+  // (round 4b, Greg: a small one, 9 letters) made up too
+  SHARD: { name: 'SHARD', counts: { G: 3, '0': 3, D: 3 }, label: ['SHARD', 5, 3], line: 'a sliver of DIVINE (made up)', art: [
+    '      /\\      ',
+    '     /  \\     ',
+    '    /    \\    ',
+    '   /      \\   ',
+    '  /________\\  ',
+  ] },
+};
+const REC_NAMES = Object.keys(RECIPES);
+const recLetters = rec => ['G', '0', 'D'].flatMap(ch => Array(rec.counts[ch]).fill(ch));
+const recNeed = rec => recLetters(rec).length;
+// the recipe's letters, mixed (a take asks for them mixed, or lets you pick)
+const mixR = (T, seed) => shuffle(recLetters(T.rec), rngFrom(seed));
+
+// ---------- drawing, a cell at a time (round 2's kit) ----------
+// A glow is round 2 SKY's (docs/LAYOUT.md "Color", glows): a small soft round glow under each lit cell, about 26px,
+// pulsing where the caller pulses it. Not round 3's cell blocks. A big group gets fainter glows, so it never blooms.
+const rgbaOf = (h, a) => { const [r, g, b] = rgb(h); return `rgba(${r},${g},${b},${a})`; };
+function glowCells(D, cells, col, a = 1, reach = 2) {
+  if (a <= 0 || !cells.length) return;
+  const g = D.g, r = 20 + 6 * reach, k = Math.min(1, 3 / Math.sqrt(cells.length));
+  g.save(); g.globalAlpha = Math.min(1, a * 0.4 * k);
+  for (const [x, y] of cells) {
+    const px = (x + 0.5) * CW, py = (y + 0.5) * CHH, gr = g.createRadialGradient(px, py, 0, px, py, r);
+    gr.addColorStop(0, rgbaOf(col, 1)); gr.addColorStop(1, rgbaOf(col, 0));
+    g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  g.restore();
+}
+const boxCells = (x, y, w = 1, h = 1) => { const out = []; x = Math.round(x); y = Math.round(y); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([x + i, y + j]); return out; };
+const artCells = (art, x, y) => { const out = []; art.forEach((row, j) => [...row].forEach((c, i) => { if (c !== ' ') out.push([Math.round(x) + i, Math.round(y) + j]); })); return out; };
+function kit(g) {
+  const D = { g };
+  D.put = (x, y, s, col = P.text, bold = false, a = 1) => {
+    if (a <= 0) return;
+    g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.font = font(bold ? 700 : 400, FS); g.textAlign = 'center'; g.textBaseline = 'middle';
+    let i = 0; for (const c of String(s)) { if (c !== ' ') g.fillText(c, (x + i + 0.5) * CW, (y + 0.5) * CHH + 1); i++; }
+    g.globalAlpha = 1;
+  };
+  D.fill = (x, y, w, h, col, a = 1) => { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.fillRect(x * CW, y * CHH, w * CW, h * CHH + 0.5); g.globalAlpha = 1; };
+  // a letter on the bench's chip, n x n cells (engine/bench.js drawPiece: the letter 0.9 x the font a cell)
+  D.chip = (x, y, ch, look = DIV, a = 1, n = 1) => {
+    if (a <= 0) return;
+    D.fill(x, y, n, n, look.bg, a);
+    g.globalAlpha = Math.min(1, a); g.fillStyle = look.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ch, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1;
+  };
+  // an empty slot: the bench's dim plate, the letter it wants faint on it
+  D.plate = (x, y, n = 1, ghost = '', a = 1, look = null) => {
+    D.fill(x, y, n, n, look ? look.bg : P.dim, (look ? 1 : 0.45) * a);
+    if (ghost) { g.globalAlpha = (look ? 1 : 0.55) * a; g.fillStyle = look ? look.fg : DIVD.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ghost, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1; }
+  };
+  D.ring = (x, y, w, h, col = P.money, a = 1) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x * CW + 1, y * CHH + 1, w * CW - 2, h * CHH - 2); g.globalAlpha = 1; };
+  D.glow = (cells, col, a = 1, reach = 2) => glowCells(D, cells, col, a, reach);
+  D.clip = (x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x * CW, y * CHH, w * CW, h * CHH); g.clip(); fn(); g.restore(); };
+  D.mid = (y, s, col, bold = false, a = 1) => D.put(Math.floor((COLS - [...s].length) / 2), y, s, col, bold, a);
+  return D;
+}
+
+// ---------- a sheet: cells laid out once, then shown through a view (skilltree_ui_v2's, plus chips) ----------
+// Takes that don't pan use one too, at screen cells (showScreen), so their 3D can draw back to front.
+function Buf() {
+  const cells = new Map(), chips = [], bgs = [], glows = [], rings = [];
+  const B = {
+    put(x, y, s, col, bold = false, a = 1) { x = Math.round(x); y = Math.round(y); let i = 0; for (const c of String(s)) { if (c !== ' ') cells.set((x + i) + ',' + y, { ch: c, col, bold, a }); i++; } },
+    clr(x, y, w = 1, h = 1) { for (let yy = Math.round(y); yy < Math.round(y) + h; yy++) for (let xx = Math.round(x); xx < Math.round(x) + w; xx++) cells.delete(xx + ',' + yy); },
+    at: (x, y) => cells.get(Math.round(x) + ',' + Math.round(y)),
+    chip(x, y, ch, look, a = 1, n = 1) { chips.push({ x, y, ch, look, a, n }); },
+    plate(x, y, n, ghost, a = 1, look = null) { chips.push({ x, y, ch: ghost, n, a, ghost: true, look }); },
+    ring(x, y, w, h, col = P.money) { rings.push({ x, y, w, h, col }); },
+    bg(x, y, w, h, col, a = 1) { bgs.push({ x, y, w, h, col, a }); },
+    // a cell glow round some cells (glowCells), drawn under everything else
+    glow(cs, col, a = 1, reach = 2) { glows.push({ cs, col, a, reach }); },
+    // ox, oy: the sheet's cell at the view's top left; vx, vy, vw, vh: the view, in screen cells
+    show(D, ox = 0, oy = 0, vx = 0, vy = VY0, vw = COLS, vh = VH) {
+      D.clip(vx, vy, vw, vh, () => {
+        for (const b of bgs) D.fill(vx + b.x - ox, vy + b.y - oy, b.w, b.h, b.col, b.a);
+        for (const l of glows) D.glow(l.cs.map(([x, y]) => [vx + x - ox, vy + y - oy]), l.col, l.a, l.reach);
+        for (const [k, c] of cells) { const i = k.indexOf(','), x = +k.slice(0, i) - ox, y = +k.slice(i + 1) - oy; if (x >= -1 && x <= vw && y >= -1 && y <= vh) D.put(vx + x, vy + y, c.ch, c.col, c.bold, c.a); }
+        for (const c of chips) { const x = vx + c.x - ox, y = vy + c.y - oy; if (c.ghost) D.plate(x, y, c.n, c.ch, c.a, c.look); else D.chip(x, y, c.ch, c.look, c.a, c.n); }
+        for (const r of rings) D.ring(vx + r.x - ox, vy + r.y - oy, r.w, r.h, r.col);
+      });
+    },
+    showScreen(D) { B.show(D, 0, VY0, 0, VY0, COLS, VH); },
+  };
+  return B;
+}
+// a line between two cells, by its steps (Bresenham): ─ across, │ down, ╱ ╲ both. The ends are left off (stars and
+// nodes sit there), unless `ends`: a shape made of short pieces (a pot's rims, a mold's edges) needs them, or it's gaps.
+function ray(B, x1, y1, x2, y2, col, every = 1, a = 1, bold = false, chars = null, ends = false) {
+  x1 = Math.round(x1); y1 = Math.round(y1); x2 = Math.round(x2); y2 = Math.round(y2);
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+  const step = (mx, my) => mx && my ? (mx * my > 0 ? '╲' : '╱') : mx ? '─' : '│';
+  const whole = 2 * dy < dx ? '─' : 2 * dx < dy ? '│' : sx * sy > 0 ? '╲' : '╱';
+  if (ends && !B.at(x1, y1)) B.put(x1, y1, whole, col, bold, a);
+  let err = dx - dy, x = x1, y = y1, k = 0;
+  while (!(x === x2 && y === y2)) {
+    const e2 = 2 * err; let mx = 0, my = 0;
+    if (e2 > -dy) { err -= dy; x += sx; mx = sx; }
+    if (e2 < dx) { err += dx; y += sy; my = sy; }
+    if (x === x2 && y === y2) { if (ends) B.put(x, y, whole, col, bold, a); break; }
+    if (k++ % every === 0) B.put(x, y, (chars && chars(k, x, y)) || step(mx, my), col, bold, a);
+  }
+}
+// a piece of a 3D shape: both ends drawn
+const seg = (B, p, q, col, every = 1, a = 1, bold = false) => ray(B, p[0], p[1], q[0], q[1], col, every, a, bold, null, true);
+// a trace through points with rounded bends (skilltree_ui_v2's trace): its cells, in order
+const CORNER = { '1,0>0,1': '╮', '1,0>0,-1': '╯', '-1,0>0,1': '╭', '-1,0>0,-1': '╰', '0,1>1,0': '╰', '0,1>-1,0': '╯', '0,-1>1,0': '╭', '0,-1>-1,0': '╮' };
+function tracePath(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [qx, qy] = pts[i + 1], dx = Math.sign(qx - px), dy = Math.sign(qy - py), n = Math.max(Math.abs(qx - px), Math.abs(qy - py));
+    for (let s = 1; s <= n; s++) out.push({ x: px + dx * s, y: py + dy * s, ch: dx && dy ? (dx * dy > 0 ? '╲' : '╱') : dx ? '─' : '│', d: [dx, dy], end: s === n });
+  }
+  out.forEach((c, k) => { if (c.end && k + 1 < out.length) c.ch = CORNER[c.d.join(',') + '>' + out[k + 1].d.join(',')] || c.ch; });
+  return out;
+}
+// a closed track through corner points (each leg straight across or down, like the cult fight's stairs): its cells
+// in order, round, each with the line it draws (rounded corners where it turns)
+function loopCells(pts) {
+  const c = [];
+  pts.forEach(([x1, y1], i) => { const [x2, y2] = pts[(i + 1) % pts.length]; let x = x1, y = y1; while (x !== x2 || y !== y2) { x += Math.sign(x2 - x1); y += Math.sign(y2 - y1); c.push([x, y]); } });
+  const L = c.length;
+  return c.map((p, i) => {
+    const a = c[(i - 1 + L) % L], b = c[(i + 1) % L], di = [p[0] - a[0], p[1] - a[1]], dout = [b[0] - p[0], b[1] - p[1]];
+    return { x: p[0], y: p[1], ch: di[0] === dout[0] && di[1] === dout[1] ? (di[0] ? '─' : '│') : CORNER[di.join(',') + '>' + dout.join(',')] || '┼' };
+  });
+}
+// an ellipse in characters: each cell it passes through, with the line for its slope there (cells: x, y, ch, a).
+// cx, cy, rx, ry in cells (cx = 18 is the line between columns 17 and 18); a = 0 at the top, clockwise.
+function arcCells(cx, cy, rx, ry, keep) {
+  const out = new Map(), n = Math.ceil((rx + ry) * 6) + 24;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU, x = Math.floor(cx + rx * Math.sin(a)), y = Math.floor(cy - ry * Math.cos(a)), k = x + ',' + y;
+    if (out.has(k) || (keep && !keep(a, x, y))) continue;
+    const dx = Math.cos(a) * rx, dy = Math.sin(a) * ry, ax = Math.abs(dx), ay = Math.abs(dy);
+    out.set(k, { x, y, a, ch: ay < ax * 0.45 ? '─' : ax < ay * 0.45 ? '│' : (dx * dy > 0 ? '╲' : '╱') });
+  }
+  return [...out.values()];
+}
+
+// ---------- the keyboard (a copy of engine/keyboard.js kbDraw's look: SPECIAL row, the number row, counts) ----------
+const KB = (() => {
+  const gap = Math.max(3, Math.round(CW * 0.35)), kw = (WPX - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const h = 5 * kh + 5 * gap + pad * 2, top = HPX - h, keys = [];
+  let y = top + pad, x = kw * 1.6 + gap;
+  keys.push({ id: '*', x, y, w: kw, kind: 'star' }); x += kw + gap;
+  keys.push({ id: '#', x, y, w: kw, kind: 'hash' }); x += kw + gap;
+  for (const k of ['G', '0', 'D']) { keys.push({ id: 'd' + k, ch: k, x, y, w: kw, kind: 'div' }); x += kw + gap; }
+  const spare = { x, y, w: kw };
+  y += kh + gap;
+  const line = y - gap / 2;
+  ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((row, r) => {
+    const side = kw * 1.5, extra = r === 3 ? 2 * (side + gap) : 0;
+    let x = (WPX - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
+    if (r === 3) { keys.push({ id: 'DEL', x, y, w: side, kind: 'del' }); x += side + gap; }
+    for (const ch of row) { keys.push({ id: ch, ch, x, y, w: kw, kind: 'plain' }); x += kw + gap; }
+    if (r === 3) keys.push({ id: 'ENTER', x, y, w: side, kind: 'enter' });
+    y += kh + gap;
+  });
+  return { gap, kw, kh, h, top, keys, spare, line };
+})();
+// where a key is, as the top left of an n-cell chip sitting on it
+const keyCell = (id, n = 1) => { const k = KB.keys.find(k => k.id === id); return [(k.x + k.w / 2) / CW - n / 2, (k.y + KB.kh / 2) / CHH - n / 2]; };
+function drawKb(D, T) {
+  const g = D.g, kh = KB.kh;
+  g.fillStyle = P.bg; g.fillRect(0, KB.top, WPX, KB.h + 2);
+  g.globalAlpha = 0.22; g.fillStyle = P.dim; g.fillRect(0, KB.top, WPX, KB.h + 2); g.globalAlpha = 1;
+  g.fillStyle = P.accent; g.fillRect(0, KB.top, WPX, 1);
+  g.fillStyle = P.mid; g.font = font(400, Math.round(kh * 0.24)); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('SPECIAL', 2, KB.keys[0].y + kh / 2);
+  // the hint: every letter the machine can take right now (a string: several keys can be ringed)
+  const hint = !T.reveal && T.def.hint ? T.def.hint(T) || '' : '', en = T.def.enterLabel ? T.def.enterLabel(T) : { label: 'ENTER', ready: false };
+  for (const k of KB.keys) {
+    let look, n = 1, label = null, used = false;
+    if (k.kind === 'div') { look = DIV; n = T.held[k.ch]; used = true; }
+    else if (k.kind === 'star') { look = RAR.exotic; n = 2; }
+    else if (k.kind === 'hash') { look = RAR.epic; }
+    else if (k.kind === 'del') { look = RAR.scrap; label = 'DEL'; }
+    else if (k.kind === 'enter') {
+      used = true; label = T.reveal ? 'TAKE' : en.label;
+      const ready = T.reveal ? T.t - T.reveal.t0 > 1 : en.ready;
+      look = T.enterDown ? { bg: P.bright, fg: P.bg } : ready ? { bg: P.accent, fg: P.bg } : { bg: P.dim, fg: P.mid };
+    } else { look = RAR[tierOf(k.ch)]; n = heldOf(k.ch); }
+    const a = used ? 1 : 0.3, x = k.x, y = k.y, w = k.w;
+    g.textAlign = 'center';
+    if (n <= 0 && !label) {
+      g.globalAlpha = a; g.strokeStyle = P.dim; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, kh - 1);
+      g.fillStyle = P.dim; g.font = font(700, Math.round(kh * 0.42)); g.fillText(k.ch, x + w / 2, y + kh / 2); g.globalAlpha = 1;
+    } else {
+      const c = T.press === k.id && T.t - T.pressT < 0.14 && !label ? { bg: P.bright, fg: P.bg } : look;
+      g.globalAlpha = a; g.fillStyle = c.bg; g.fillRect(x, y, w, kh);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + kh - 3, w, 3);
+      g.fillStyle = c.fg; g.font = font(700, Math.round(label ? kh * 0.27 : kh * 0.46)); g.fillText(label || k.ch || k.id, x + w / 2, y + kh / 2 - 1);
+      if (!label) { g.font = font(700, Math.round(kh * 0.24)); g.textAlign = 'right'; g.fillText(n > 15 ? '+' : n.toString(16).toUpperCase(), x + w - 2, y + kh - 8); }
+      g.globalAlpha = 1;
+    }
+    if (k.kind === 'div' && hint.includes(k.ch) && T.held[k.ch] > 0) { g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, kh - 3); }
+  }
+  g.setLineDash([3, 3]); g.strokeStyle = P.dim; g.lineWidth = 1; g.strokeRect(KB.spare.x + 0.5, KB.spare.y + 0.5, KB.kw - 1, kh - 1); g.setLineDash([]);
+  g.fillStyle = P.dim; g.fillRect(0, KB.line, WPX, 1);
+}
+
+// ---------- effects every take can use, drawn into its sheet (so they pan with it) ----------
+// LASER (docs/FX_AUDIO.md): a bright stream from a source into a cell. Sparks: bits flying off where it lands.
+// from / to are cells in the take's sheet, or functions for ones that move.
+function drawFx(B, T) {
+  T.fx = T.fx.filter(f => T.t - f.t0 < f.dur);
+  const at = v => typeof v === 'function' ? v() : v;
+  for (const f of T.fx) {
+    const k = (T.t - f.t0) / f.dur;
+    if (f.kind === 'zap') {
+      const a = at(f.from), b = at(f.to), fl2 = Math.floor(T.t * 40);
+      ray(B, a[0], a[1], b[0], b[1], f.col, 1, 1 - k * 0.5, true, (i, x, y) => hash(x * 31 + y, fl2) < 0.2 ? '·' : null);
+      // (null: ray falls back to the line itself; the · cells flicker along it)
+      B.put(b[0], b[1], '✱', HOT.white, true, 1 - k);
+      B.put(a[0], a[1], '◆', f.col, true, 1 - k);
+    } else if (f.kind === 'spark') {
+      const p = at(f.at);
+      for (let i = 0; i < f.n; i++) {
+        const an = hash(f.seed, i) * TAU, sp = 3 + hash(i, f.seed) * 5;
+        B.put(p[0] + Math.cos(an) * sp * k * 1.4, p[1] + Math.sin(an) * sp * k * 0.6 + 2 * k * k, '·*+\''[i % 4], f.col, true, 1 - k);
+      }
+    }
+  }
+}
+
+// ---------- a take: its screen, its letters, its flights, its keys ----------
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+const MOCKS = [];
+const takes = [];
+function flyPos(f, p) {
+  const a = typeof f.from === 'function' ? f.from() : f.from, b = typeof f.to === 'function' ? f.to() : f.to, e = ease(p);
+  return [lerp(a[0], b[0], e), lerp(a[1], b[1], e) - f.arc * Math.sin(Math.PI * p)];
+}
+function makeTake(def, num) {
+  const sec = document.createElement('section');
+  const badge = '<i class="' + (def.kind === 'kept' ? 'keep' : '') + '">' + def.kind + '</i>';
+  sec.innerHTML = '<h3>' + num + '. ' + def.name + badge + ' <span>· ' + def.tag + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const scr = document.createElement('div'); scr.className = 'screen';
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(WPX * dpr); cv.height = Math.round(HPX * dpr); cv.style.width = WPX + 'px'; cv.style.height = HPX + 'px'; cv.tabIndex = 0;
+  cv.setAttribute('aria-label', def.name + ': click, then type G, 0, D and ENTER');
+  const btns = document.createElement('div'); btns.className = 'btns';
+  const bReset = document.createElement('button'); bReset.type = 'button'; bReset.textContent = 'START OVER';
+  const bFill = document.createElement('button'); bFill.type = 'button'; bFill.textContent = 'FILL IT';
+  const keys = document.createElement('span'); keys.className = 'keys'; keys.textContent = def.keys || 'G 0 D · ENTER';
+  btns.append(bReset, bFill);
+  const recBtns = [];
+  if (def.recipes) {
+    const l = document.createElement('span'); l.className = 'lbl'; l.textContent = 'RECIPE:'; btns.append(l);
+    for (const name of REC_NAMES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.rec = name; recBtns.push(b); btns.append(b); }
+  }
+  // a second row: the take's own layouts or shapes (def.alts: { label, names }), any recipe with any of them
+  const altBtns = [];
+  if (def.alts) {
+    const br = document.createElement('span'); br.style.flexBasis = '100%'; btns.append(br);
+    const l = document.createElement('span'); l.className = 'lbl'; l.textContent = def.alts.label + ':'; btns.append(l);
+    for (const name of def.alts.names) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.alt = name; altBtns.push(b); btns.append(b); }
+  }
+  btns.append(keys);
+  scr.append(cv, btns);
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<div class="ch"><b>WHAT CHANGED</b> ' + def.changed + '</div><h4>HOW IT PLAYS</h4><ul>' + def.how.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<div class="mv"><b>WHAT MOVES</b> ' + def.moves + '</div><div class="q"><b>NOTE</b> ' + def.note + '</div>';
+  row.append(scr, side); sec.appendChild(row); document.getElementById('mocks').appendChild(sec);
+
+  const T = { def, cv, g: cv.getContext('2d'), t: 0, s: {}, held: {}, flies: [], later: [], fx: [], hits: [], press: null, pressT: -9,
+    enterDown: false, reveal: null, shake: 0, mouse: null, vis: false, idle: 0, drag: null, logS: '', logT: 0, logCol: P.text, recName: 'NPU', alt: def.alts ? def.alts.names[0] : null };
+  T.log = (s, col = P.text) => { T.logS = s; T.logT = T.t; T.logCol = col; };
+  T.after = (d, fn) => T.later.push({ at: T.t + d, fn });
+  T.spend = ch => { T.held[ch] = Math.max(0, T.held[ch] - 1); };
+  T.fly = o => T.flies.push(Object.assign({ t0: T.t, dur: 0.42, arc: 2.5, n: 1, look: DIV, trail: 3 }, o));
+  // a letter off its key to `to` (a cell, or a function for one that moves); land: when it gets there
+  T.send = (ch, to, land, o = {}) => { T.spend(ch); T.fly(Object.assign({ ch, from: keyCell('d' + ch, o.n || 1), to, land }, o)); };
+  // a wrong one: out to `to`, a shake, back to its key; nothing spent
+  T.miss = (ch, to, msg, o = {}) => {
+    T.log(msg, P.danger);
+    const n = o.n || 1, home = keyCell('d' + ch, n);
+    T.fly({ ch, n, from: home, to, dur: 0.28, land: () => { const p = typeof to === 'function' ? to() : to; T.fly({ ch, n, from: p, to: home, dur: 0.42, arc: -1.5, wob: true }); } });
+  };
+  T.zap = (from, to, col = HOT.white, dur = 0.32) => T.fx.push({ kind: 'zap', from, to, col, t0: T.t, dur });
+  T.sparks = (at, col = HOT.yellow, n = 7) => T.fx.push({ kind: 'spark', at, col, n, t0: T.t, dur: 0.5, seed: (T.t * 1000) | 0 });
+  T.finish = () => { if (!T.reveal) { T.reveal = { t0: T.t }; T.log('> the ' + T.rec.name + '. still hot. ENTER takes it.', P.money); } };
+  T.btn = (x, y, s, col, fn) => {
+    const w = [...s].length;
+    if (T.mouse && T.mouse[0] >= x && T.mouse[0] < x + w && Math.floor(T.mouse[1]) === y) T.D.fill(x, y, w, 1, P.accent, 0.16);
+    T.D.put(x, y, s, col); T.hits.push({ x, y, w, fn });
+  };
+  T.reset = () => {
+    T.rec = RECIPES[T.recName]; T.need = recNeed(T.rec);
+    T.held = Object.assign({}, T.rec.counts); T.flies = []; T.later = []; T.fx = []; T.reveal = null; T.enterDown = false; T.s = {};
+    recBtns.forEach(b => b.classList.toggle('on', b.dataset.rec === T.recName));
+    altBtns.forEach(b => b.classList.toggle('on', b.dataset.alt === T.alt));
+    def.init(T);
+    const c = T.rec.counts; T.log(def.first || '> ' + c.G + ' G, ' + c['0'] + ' 0, ' + c.D + ' D in. the recipe: ' + T.rec.name + '.');
+  };
+  T.type = (ch) => {
+    T.press = 'd' + ch; T.pressT = T.t; T.idle = 0;
+    if (T.reveal) return;
+    if (T.held[ch] <= 0) return T.log('> no DIVINE ' + ch + ' left.', P.danger);
+    def.key(T, ch);
+  };
+  T.plain = (ch, clicked) => {
+    T.press = ch; T.pressT = T.t;
+    if (!T.reveal) T.log(clicked && (ch === 'G' || ch === '0' || ch === 'D') ? '> a plain ' + ch + '. it wants the DIVINE one (SPECIAL).' : '> the ' + T.rec.name + ' doesn\'t take ' + ch + '.', P.mid);
+  };
+  T.enter = (down) => {
+    if (down === T.enterDown) return;
+    T.enterDown = down; T.idle = 0;
+    if (down && T.reveal) { if (T.t - T.reveal.t0 > 1) T.reset(); return; }
+    if (!T.reveal && def.enter) def.enter(T, down);
+  };
+  T.reset();
+
+  // ---------- input ----------
+  const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * WPX / r.width, (e.clientY - r.top) * HPX / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    cv.focus();
+    const [px, py] = local(e), cx = px / CW, cy = py / CHH;
+    if (py >= KB.top) {
+      const k = KB.keys.find(k => px >= k.x && px < k.x + k.w && py >= k.y && py < k.y + KB.kh);
+      if (!k) return;
+      if (k.kind === 'div') T.type(k.ch);
+      else if (k.kind === 'enter') { T.enter(true); T.kbEnter = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } }
+      else if (k.kind === 'plain') T.plain(k.ch, true);
+      else { T.press = k.id; T.pressT = T.t; }
+      return;
+    }
+    const h = T.hits.find(h => cx >= h.x && cx < h.x + h.w && Math.floor(cy) === h.y);
+    if (h) { h.fn(); return; }
+    if (cy >= VY0 && cy < VY1 + 1) {
+      try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+      T.drag = { x: cx, y: cy, lx: cx, ly: cy, moved: false };
+      if (def.drag && def.drag.start) def.drag.start(T, cx, cy);
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    const [px, py] = local(e), cx = px / CW, cy = py / CHH;
+    T.mouse = [cx, cy];
+    if (!T.drag) return;
+    if (Math.hypot(cx - T.drag.x, (cy - T.drag.y) * 2) > 0.6) T.drag.moved = true;
+    if (def.drag && def.drag.move) def.drag.move(T, cx - T.drag.lx, cy - T.drag.ly, cx - T.drag.x, cy - T.drag.y);
+    T.drag.lx = cx; T.drag.ly = cy;
+  });
+  const up = e => {
+    if (T.kbEnter) { T.kbEnter = false; T.enter(false); }
+    if (!T.drag) return;
+    const [px, py] = local(e);
+    if (!T.drag.moved && def.tap && !T.reveal) def.tap(T, px / CW, py / CHH);
+    if (def.drag && def.drag.end) def.drag.end(T);
+    T.drag = null;
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { T.mouse = null; });
+  cv.addEventListener('wheel', e => { if (!def.wheel) return; e.preventDefault(); def.wheel(T, Math.sign(e.deltaY)); }, { passive: false });
+  cv.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); T.enter(true); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (def.arrow) def.arrow(T, k === 'ArrowLeft' ? -1 : 1); return; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (def.arrowY) def.arrowY(T, k === 'ArrowUp' ? -1 : 1); return; }
+    const u = k.toUpperCase();
+    if (u === 'G' || u === '0' || u === 'D') { e.preventDefault(); if (!e.repeat) T.type(u); return; }
+    if (/^[A-Z1-9]$/.test(u)) { if (def.plainKey && !T.reveal && def.plainKey(T, u)) return; T.plain(u, false); }
+  });
+  cv.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.enter(false); } });
+  cv.addEventListener('blur', () => T.enter(false));
+  bReset.addEventListener('click', () => { T.reset(); cv.focus(); });
+  bFill.addEventListener('click', () => {
+    if (T.reveal) T.reset();
+    T.flies = []; T.later = [];
+    def.fill(T); T.held = { G: 0, '0': 0, D: 0 };
+    T.log(def.full || '> all ' + T.need + ' in.', P.money); cv.focus();
+  });
+  recBtns.forEach(b => b.addEventListener('click', () => { T.recName = b.dataset.rec; T.reset(); cv.focus(); }));
+  altBtns.forEach(b => b.addEventListener('click', () => { T.alt = b.dataset.alt; T.reset(); cv.focus(); }));
+  cv._take = T;
+  takes.push(T);
+}
+
+// ---------- the frame every take shares: the top lines, the log, the reveal, the keyboard, the flights ----------
+function drawHead(D, T) {
+  D.put(0, 0, 'NeoN+1', P.accent, true); D.put(14, 0, 'THE KILN', P.bright, true);
+  T.btn(27, 0, '[LEAVE >]', P.dim, () => T.log('> not till it\'s made.', P.mid));
+  const name = T.rec.name, n = T.def.count(T), bx = 9 + name.length, w = 29 - bx, f = Math.round(n / T.need * w), done = n >= T.need;
+  D.put(0, 1, 'RECIPE:', P.mid); D.put(8, 1, name, P.bright, true);
+  D.put(bx, 1, '■'.repeat(f), done ? P.money : DIV.bg); D.put(bx + f, 1, '·'.repeat(w - f), P.dim);
+  D.put(30, 1, String(n).padStart(2) + '/' + T.need, done ? P.money : P.mid, done);
+  D.put(0, 2, '─'.repeat(COLS), P.dim);
+}
+function drawLog(D, T) {
+  const s = T.logS.slice(0, Math.floor((T.t - T.logT) * 70) + 1);
+  D.put(0, LOG_Y, s.slice(0, COLS), T.logCol);
+}
+// the recipe's outline with its name in it (x, y: its top left)
+function drawPart(D, rec, x, y, a = 1, col = DIV.bg) {
+  rec.art.forEach((row, i) => D.put(x, y + i, row, col, true, a));
+  D.put(x + rec.label[1], y + rec.label[2], rec.label[0], P.bright, true, a);
+}
+function drawReveal(D, T) {
+  const rec = T.rec, k = ease((T.t - T.reveal.t0) / 0.7), pulse = 0.7 + 0.3 * Math.sin(T.t * 3);
+  const w = rec.art[0].length, h = rec.art.length, x = Math.round((COLS - w) / 2), y = 13 - Math.ceil(h / 2);
+  D.fill(0, VY0, COLS, VH, P.bg, 0.86 * k);
+  D.glow(artCells(rec.art, x, y), DIV.bg, k * pulse, 1);
+  drawPart(D, rec, x, y, k);
+  D.mid(y + h + 1, [...rec.name].join(' '), P.bright, true, k);
+  D.mid(y + h + 2, rec.line, P.mid, false, k);
+  if (T.t - T.reveal.t0 > 1) D.mid(y + h + 4, 'ENTER: TAKE IT', P.accent, false, 0.6 + 0.4 * Math.sin(T.t * 4));
+}
+function drawFlies(D, T) {
+  for (const f of T.flies) {
+    const p = clamp((T.t - f.t0) / f.dur, 0, 1);
+    for (let k = f.trail; k >= 1; k--) { const q = p - k * 0.05; if (q <= 0) continue; const [x, y] = flyPos(f, q); D.chip(x, y, f.ch, f.look, 0.3 * (1 - k / (f.trail + 1)), f.n); }
+    let [x, y] = flyPos(f, p);
+    if (f.wob) x += Math.sin(p * 40) * 0.3 * (1 - p);
+    D.chip(x, y, f.ch, f.look, 1, f.n);
+  }
+}
+function frame(T, dt) {
+  T.t += dt; T.idle += dt;
+  for (const l of T.later.slice()) if (T.t >= l.at) { T.later.splice(T.later.indexOf(l), 1); l.fn(); }
+  if (T.def.tick) T.def.tick(T, dt);
+  for (const f of T.flies.slice()) if (T.t - f.t0 >= f.dur) { T.flies.splice(T.flies.indexOf(f), 1); if (f.land) f.land(); }
+  const g = T.g;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = P.bg; g.fillRect(0, 0, WPX, HPX);
+  if (T.shake > 0) { T.shake -= dt; const m = Math.min(1, T.shake * 6) * 3; g.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+  const D = kit(g); T.D = D; T.hits = [];
+  drawHead(D, T);
+  D.clip(0, VY0, COLS, VH, () => T.def.draw(D, T));
+  if (T.reveal) (T.def.drawReveal || drawReveal)(D, T);
+  drawLog(D, T);
+  drawKb(D, T);
+  drawFlies(D, T);
+}
+
+// =====================================================================================================================
+// 4. THE WHEEL (round 2's 6)
+// A pot on a potter's wheel, wireframe in characters, its spots for letters all over it. It spins; you can fill any
+// spot you can see, and that part of the pot lights up. Letters facing you are 2x2, 1x1 as they turn away, * round the
+// back. All lit: FIRE. The recipe is the pot's shape.
+// =====================================================================================================================
+const WH = { D: 8, KX: 76, KY: 37.5, P: 0.42, ROW0: 18 };
+const WH_POTS = {
+  NPU: { prof: [[0, 0.62], [0.12, 0.95], [0.32, 1.15], [0.55, 0.98], [0.75, 0.6], [0.9, 0.48], [1, 0.64]], bands: [4, 6, 7, 6, 4], H: 2.6 },
+  'CPU+': { prof: [[0, 0.8], [0.08, 0.98], [0.5, 1.02], [0.92, 0.98], [1, 0.8]], bands: [5, 6, 5, 5], H: 2.5 },
+  'DIVINE MOD': { prof: [[0, 0.45], [0.35, 0.95], [0.7, 1.25], [1, 1.38]], bands: [3, 5, 7], H: 2.0 },
+  SHARD: { prof: [[0, 0.7], [0.5, 1.0], [1, 0.8]], bands: [4, 5], H: 1.7 },
+};
+function whR(prof, h) { for (let i = 1; i < prof.length; i++) if (h <= prof[i][0]) { const [a, ra] = prof[i - 1], [b, rb] = prof[i]; return lerp(ra, rb, ease((h - a) / (b - a))); } return prof[prof.length - 1][1]; }
+function whProj(X, Y, Z) { const c = Math.cos(WH.P), s = Math.sin(WH.P), y2 = Y * c - Z * s, z2 = Y * s + Z * c, d = WH.D - z2; return [18 + X * WH.KX / d, WH.ROW0 - y2 * WH.KY / d]; }
+// The shapes (Greg, round 4: not just round; polygonal, uneven, spiky, wavy). A shape bends the recipe's profile:
+// m(phi, h) scales the radius at an angle round and a height up (0 to 1); lean(h) pushes that height off the axis;
+// mer(h) is where its ridges are (the lines drawn up it). The spin and the play don't change.
+const angDiff = (a, b) => { const d = ((a - b) % TAU + TAU) % TAU; return d > Math.PI ? d - TAU : d; };
+const WH_FACET = { a: [0, 1.15, 2.55, 3.8, 5.05], r: [1.12, 0.88, 1.16, 0.84, 1.0], twist: 0.55 };
+const WH_SPIKE = { a: [0.2, 1.1, 1.75, 2.9, 3.7, 4.6, 5.5], len: [0.75, 0.3, 0.55, 0.85, 0.35, 0.65, 0.4], w: 0.3, twist: 0.3 };
+const WH_SHAPES = {
+  ROUND: { m: () => 1 },
+  // an uneven pentagon, twisting a little as it rises: each side is a flat face
+  FACETED: {
+    m(phi, h) {
+      const F = WH_FACET, u = ((phi - F.twist * h) % TAU + TAU) % TAU, n = F.a.length;
+      let i = n - 1; while (i > 0 && F.a[i] > u) i--;
+      const a1 = F.a[i], a2 = i + 1 < n ? F.a[i + 1] : F.a[0] + TAU, r1 = F.r[i], r2 = F.r[(i + 1) % n];
+      return r1 * r2 * Math.sin(a2 - a1) / (r1 * Math.sin(u - a1) + r2 * Math.sin(a2 - u));
+    },
+    mer: h => WH_FACET.a.map(a => a + WH_FACET.twist * h),
+  },
+  // seven spikes of different lengths, longest round the middle, leaning round as they go up
+  SPIKED: {
+    m(phi, h) { const S = WH_SPIKE, grow = 0.35 + 0.65 * Math.sin(Math.PI * h); return 0.84 + S.a.reduce((t, a, i) => t + S.len[i] * Math.max(0, 1 - Math.abs(angDiff(phi, a + S.twist * h)) / S.w), 0) * grow; },
+    mer: h => WH_SPIKE.a.map(a => a + WH_SPIKE.twist * h),
+  },
+  // ripples that wind round it, and the whole pot leans out to one side and back
+  WAVY: { m: (phi, h) => 1 + 0.13 * Math.sin(4 * phi + 5 * h) + 0.06 * Math.sin(9 * phi - 3 * h), lean: h => [0.32 * Math.sin(Math.PI * h), 0] },
+};
+// The mesh shapes (Greg, round 4b: fake geometry, not pots): a ring of columns round the axis, and for each band of
+// letters a bottom row and a top row of vertices on them, pushed far in and out and up and down. What you see is
+// its triangles. CRUMPLE: a cylinder, every vertex pushed its own way. RIBBON: one pleated belt round a spool, rising
+// and falling and getting wider and narrower as it goes round. BELTS: a belt for each band, each its own, with gaps.
+// A vertex: { a: its column's angle, p: [x, y (0 to 1 up), z] }.
+const WH_MESH_KINDS = ['CRUMPLE', 'RIBBON', 'BELTS'];
+function whMesh(kind, pot, seed) {
+  const r = rngFrom(seed), nb = pot.bands.length, M = kind === 'BELTS' ? 8 : 7, R0 = pot.prof.reduce((t, p) => t + p[1], 0) / pot.prof.length;
+  const cols = [...Array(M).keys()].map(j => (j + (r() - 0.5) * 0.5) * TAU / M);
+  const vert = (a, rad, y) => ({ a, p: [rad * Math.sin(a), clamp(y, -0.02, 1.02), rad * Math.cos(a)] });
+  const rows = [];
+  if (kind === 'CRUMPLE') {
+    const R = [];
+    for (let i = 0; i <= nb; i++) R.push(cols.map(a => vert(a, R0 * (0.4 + r() * 1.2), i / nb + (r() - 0.5) * (i === 0 || i === nb ? 1.2 : 0.8) / nb)));
+    for (let b = 0; b < nb; b++) rows.push([R[b], R[b + 1]]);
+  } else if (kind === 'RIBBON') {
+    const pleat = cols.map(() => 0.45 + r() * 1.1);
+    const c = a => 0.5 + 0.1 * Math.sin(2 * a + 1) + 0.05 * Math.sin(3 * a - 0.5), w = a => 0.3 + 0.07 * Math.sin(a + 2) + 0.05 * Math.sin(3 * a);
+    const R = [];
+    for (let i = 0; i <= nb; i++) R.push(cols.map((a, j) => vert(a, R0 * pleat[j] * (1 + (r() - 0.5) * 0.2), c(a) + (i / nb - 0.5) * 2 * w(a))));
+    for (let b = 0; b < nb; b++) rows.push([R[b], R[b + 1]]);
+  } else {
+    for (let b = 0; b < nb; b++) {
+      const ph = r() * TAU, bot = [], top = [];
+      cols.forEach(a => {
+        // (Greg, round 4b: more dramatic) bigger swings in and out; the top and bottom edges pushed apart on their own,
+        // so a belt tilts and twists; its middle wanders further up and down, and each corner jitters too
+        const mid = (b + 0.5) / nb + 0.4 / nb * Math.sin(2 * a + ph), hw = (0.2 + 0.25 * r()) / nb, rad = R0 * (0.35 + r() * 1.25), jy = () => (r() - 0.5) * 0.25 / nb;
+        const edge = () => Math.min(R0 * 1.65, rad * (1 + (r() - 0.5) * 0.8));   // (the cap keeps it inside the lasers)
+        bot.push(vert(a, edge(), mid - hw + jy())); top.push(vert(a, edge(), mid + hw + jy()));
+      });
+      rows.push([bot, top]);
+    }
+  }
+  // BELTS are geared (Greg, round 4b: like THE RINGS): each belt turns its own way at its own speed, a share of the
+  // wheel's turn, so a drag or a flick drives them all. The others turn as one.
+  const gear = kind === 'BELTS' ? rows.map((_, b) => [1, -1.4, 0.7, -0.9, 1.25, -0.6, 1.1][b % 7]) : null;
+  return { cols, rows, M, gear };
+}
+// a band's own turn: the wheel's, geared (BELTS), or the same for all
+const whBand = (pot, h) => { const nb = pot.mesh ? pot.mesh.rows.length : pot.bands.length; return clamp(Math.floor(h * nb - 1e-9), 0, nb - 1); };
+const whRot = (pot, rot, h) => pot.mesh && pot.mesh.gear ? rot * pot.mesh.gear[whBand(pot, h)] : rot;
+// turn a body point round the axis and project it: [screen x, screen y, how far it faces you]
+const whView = (pot, p, rot, rs = 1) => {
+  const c = Math.cos(rot), s = Math.sin(rot), x = p[0] * rs, z = p[2] * rs, Z = -x * s + z * c;
+  const q = whProj(x * c + z * s, p[1] * pot.H, Z); q.push(Z); return q;
+};
+// a point on a mesh at an angle round and a height up: inside its band's quad, between the columns either side
+function whMeshBody(pot, phi, h) {
+  const m = pot.mesh, nb = m.rows.length, b = clamp(Math.floor(h * nb - 1e-9), 0, nb - 1), t = clamp(h * nb - b, 0, 1);
+  const u = ((phi % TAU) + TAU) % TAU; let j = 0, f = 0;
+  for (let k = 0; k < m.M; k++) {
+    const span = ((m.cols[(k + 1) % m.M] - m.cols[k]) % TAU + TAU) % TAU, du = ((u - m.cols[k]) % TAU + TAU) % TAU;
+    if (du < span) { j = k; f = du / span; break; }
+  }
+  const [lo, hi] = m.rows[b], j2 = (j + 1) % m.M, L = (A, B, k) => A.map((v, i) => lerp(v, B[i], k));
+  return L(L(lo[j].p, lo[j2].p, f), L(hi[j].p, hi[j2].p, f), t);
+}
+// a point on the pot, turned by rot (its body's x and z, turned round the axis)
+const whPt = (pot, phi, h, rot, rs = 1) => {
+  if (pot.mesh) return whView(pot, whMeshBody(pot, phi, h), whRot(pot, rot, h), rs).slice(0, 2);
+  const sh = pot.sh, r = whR(pot.prof, h) * rs * sh.m(phi, h), [lx, lz] = sh.lean ? sh.lean(h) : [0, 0];
+  const bx = r * Math.sin(phi) + lx, bz = r * Math.cos(phi) + lz, c = Math.cos(rot), s = Math.sin(rot);
+  return whProj(bx * c + bz * s, h * pot.H, -bx * s + bz * c);
+};
+const whCount = T => T.s.spots.filter(k => k.got).length;
+const whFace = (T, k) => Math.cos(k.phi + whRot(T.s.pot, T.s.rot, k.h));
+const whSee = (T, k) => whFace(T, k) > 0.25;
+const whN = f => f > 0.8 ? 2 : 1;
+const whChipAt = (T, k, n) => { const c = whPt(T.s.pot, k.phi, k.h, T.s.rot, 1.04); return [Math.round(c[0] - n / 2), Math.round(c[1] - n / 2)]; };
+const WH_GUN = [[1, 11], [34, 11]];   // the lasers either side
+// FIRE's beats, in seconds from ENTER: the melt grows (grow), the pot sinks (sink0, for sinkT, down drop rows), the
+// part rises (rise0, for riseT); R is the wheel's base, its radius (the base's ellipse and the pool are
+// both drawn from it); ML is the pool's back edge, a row the part's name stays above
+const WH_FIRE = { R: 1.45, ML: 16, grow: 0.7, sink0: 0.4, sinkT: 1.8, drop: 18, rise0: 2.5, riseT: 1.1 };
+// where the part ends up: its name and line just over the pool's back edge
+const whPartY = rec => WH_FIRE.ML - 3 - rec.art.length;
+MOCKS.push({
+  name: 'THE WHEEL', kind: 'round 3\'s 4', recipes: true, alts: { label: 'SHAPE', names: ['CRUMPLE', 'RIBBON', 'BELTS', 'ROUND', 'FACETED', 'SPIKED', 'WAVY'] }, tag: 'a pot on a potter\'s wheel; fill any spot you can see, and that part of it lights up', keys: 'G 0 D · drag to spin · ENTER',
+  changed: '<b>Round 4b:</b> three that aren\'t pots, just triangles: <b>CRUMPLE</b> (a cylinder with every vertex pushed far in or out and up or down), <b>RIBBON</b> (one pleated belt round a spool, rising and falling as it comes round) and <b>BELTS</b> (a jagged belt for each band, each its own, <b>geared like THE RINGS</b>: every belt turns its own way at its own speed, and a drag or a flick drives them all). The front faces hide what\'s behind them. <b>Round 4:</b> a <b>SHAPE</b> row swaps in other forms, on the same spin: <b>FACETED</b> (an uneven five-sided pot, its flat faces twisting as it rises), <b>SPIKED</b> (seven spikes, no two the same, longest round the middle) and <b>WAVY</b> (ripples winding round it, and it leans out and back, so it wobbles as it turns). The RECIPE still sets the profile and the bands, so any shape goes with any recipe. <b>ROUND</b> is round 3\'s. <b>Round 3:</b> the pot is <b>whole from the start</b>, and you can <b>fill any spot you can see</b>, in any order. No ring on one target. A filled spot <b>lights up its part of the pot</b>. The letters are bigger: <b>2x2 facing you, 1x1 as they turn away, * round the back</b>. Lasers either side weld each letter in. The RECIPE buttons swap the pot\'s shape (a vase, a jar, a bowl).',
+  how: [
+    'The pot spins on the wheel, <b>its letters mixed</b> all over it, in bands. Every letter you can read (1x1 or 2x2) is fair game, and their keys are ringed.',
+    'Type one and it goes to <b>the spot that\'s most facing you</b> that wants it. A laser from the nearer side welds it in, and that patch of the pot glows red as it spins.',
+    '<b>Drag</b> to spin it; flick it and it whirls, then settles. A letter you can\'t see yet needs a turn. All of it lit: <b>FIRE</b>. It goes orange, then yellow, then cracks open on the part.',
+  ],
+  moves: 'The pot turns: letters grow from a * at the edge to 1x1 to 2x2 as they come round, and shrink again going away. The lit patches turn with it. The lasers fire at each new letter, and now and then they touch up a lit patch on their own. <b>FIRE</b> (round 4b): the wheel\'s base fills with melt, a pool in its own ellipse, and the pot, spinning faster and glowing, sinks into it and is gone. Then the part rises back out of the pool, yellow-hot, cooling to red.',
+  note: 'A recipe could pick its shape too (a spiky one for something nasty). The recipe is the pot: more letters make a taller or wider pot with more bands. Being able to pick from everything in view makes it a looking game: spin it, find yours. The random laser touch-ups are busywork for the machine, as you said.',
+  init(T) {
+    const pot = Object.assign({ sh: WH_SHAPES[T.alt] || WH_SHAPES.ROUND }, WH_POTS[T.rec.name]), seq = mixR(T, 66);
+    const spots = [], nb = pot.bands.length;
+    if (WH_MESH_KINDS.includes(T.alt)) pot.mesh = whMesh(T.alt, pot, 9 + REC_NAMES.indexOf(T.rec.name));
+    pot.bands.forEach((n, b) => { for (let k = 0; k < n; k++) spots.push({ b, n, phi: k * TAU / n + b * 0.55, h: (b + 0.5) / nb, lo: b / nb, hi: (b + 1) / nb, want: seq[spots.length], got: false, at: 0 }); });
+    T.s = { pot, spots, rot: 0, w: 0.55, fire: 0, gunT: 2 };
+  },
+  count: whCount,
+  hint(T) { return [...new Set(T.s.spots.filter(k => !k.got && whSee(T, k)).map(k => k.want))].join(''); },
+  enterLabel: T => ({ label: 'FIRE', ready: whCount(T) === T.need && !T.s.fire }),
+  key(T, ch) {
+    const s = T.s;
+    if (s.fire) return;
+    if (whCount(T) === T.need) return T.miss(ch, [17.5, 10], '> it\'s all lit. FIRE it.');
+    const c = s.spots.filter(k => !k.got && k.want === ch && whSee(T, k)).sort((a, b) => whFace(T, b) - whFace(T, a))[0];
+    if (!c) return T.miss(ch, [17.5, 12], s.spots.some(k => !k.got && k.want === ch) ? '> no ' + ch + ' facing you. spin it.' : '> no ' + ch + ' spots left.');
+    const n = whN(whFace(T, c));
+    c.got = true; c.at = T.t + 0.45;
+    T.send(ch, () => whChipAt(T, c, n), () => {
+      const p = whChipAt(T, c, 1), gun = p[0] < 18 ? WH_GUN[0] : WH_GUN[1];
+      T.zap(gun, () => whChipAt(T, c, 1), HOT.white, 0.3); T.sparks(() => whChipAt(T, c, 1), HOT.yellow, 6);
+      T.log(whCount(T) === T.need ? '> all of it lit. FIRE it.' : '> ' + ch + ' welded in.', whCount(T) === T.need ? P.money : P.text);
+    }, { n });
+  },
+  arrow(T, d) { T.s.rot += d * 0.6; },
+  drag: { move(T, dx) { T.s.rot += dx * 0.09; T.s.w = clamp(dx * 0.09 * 60, -7, 7); } },
+  enter(T, down) { const s = T.s; if (down && whCount(T) === T.need && !s.fire) { s.fire = T.t; T.log('> fire.'); } },
+  tick(T, dt) {
+    const s = T.s;
+    // (it keeps spinning, faster, as it sinks into the melt)
+    if (!T.drag) { s.w += ((s.fire ? 2.4 : 0.55) - s.w) * Math.min(1, dt * 0.8); s.rot += s.w * dt; }
+    // now and then a laser touches up a lit patch on its own: the machine's busywork
+    if (!s.fire && T.t > s.gunT) {
+      s.gunT = T.t + 1.6 + hash(Math.floor(T.t * 10)) * 2.5;
+      const lit = s.spots.filter(k => k.got && T.t >= k.at && whFace(T, k) > 0.4);
+      if (lit.length) { const k = lit[Math.floor(hash(Math.floor(T.t * 7)) * lit.length)], p = whChipAt(T, k, 1); T.zap(p[0] < 18 ? WH_GUN[0] : WH_GUN[1], () => whChipAt(T, k, 1), '#ff9090', 0.18); }
+    }
+    if (s.fire && T.t - s.fire > WH_FIRE.rise0 + WH_FIRE.riseT + 0.6) T.finish();
+  },
+  fill(T) { T.s.spots.forEach(k => { k.got = true; k.at = 0; }); },
+  draw(D, T) {
+    const s = T.s, pot = s.pot, B = Buf(), fk = s.fire ? (T.t - s.fire) : 0, heat = clamp(fk / 2, 0, 1);
+    const cL = mixCol(CLAY.light, HOT.yellow, heat), cM = mixCol(CLAY.mid, HOT.orange, heat), cD = mixCol(CLAY.dark, '#7a2a10', heat);
+    const at = (phi, h, rs = 1) => whPt(pot, phi, h, s.rot, rs);
+    // a ring round the pot (or the wheel): backs as dots, fronts as lines
+    const ellipse = (pt, n, front, col, bold, rot = 0) => { for (let k = 0; k < n; k++) { const a = k / n * TAU, b = (k + 1) / n * TAU, f = Math.cos((a + b) / 2 + rot) > 0; if (f !== front) continue; if (front) seg(B, fl(pt(a)), fl(pt(b)), col, 1, 1, bold); else B.put(...fl(pt(a)), '·', col); } };
+    const wheelPt = a => whProj(WH_FIRE.R * Math.sin(a), -0.12, WH_FIRE.R * Math.cos(a));
+    const rims = pot.bands.map((n, b) => b / pot.bands.length).concat([1]), RN = pot.sh === WH_SHAPES.ROUND ? 32 : 72;
+    // (the base stays put in FIRE: it's drawn there as the pool's rim, so it isn't in what sinks)
+    if (!s.fire) { B.put(15, 22, '▀▀▀▀▀▀', P.dim); ellipse(wheelPt, 48, false, P.dim); }
+    // a mesh: its edges and triangles; the back edges dotted, then the front triangles cover what's behind them
+    const cover = new Set(), edges = [], tris = [];
+    if (pot.mesh) {
+      const m = pot.mesh, V = (p, b) => whView(pot, p, m.gear ? s.rot * m.gear[b] : s.rot), mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+      m.rows.forEach(([lo, hi], bd) => { for (let j = 0; j < m.M; j++) {
+        const j2 = (j + 1) % m.M, A = lo[j].p, Bv = lo[j2].p, C = hi[j].p, Dv = hi[j2].p;
+        edges.push([A, Bv, 'rim', bd], [C, Dv, 'rim', bd], [A, C, 'up', bd], [A, Dv, 'dia', bd]);
+        tris.push([A, Bv, Dv, bd], [A, Dv, C, bd]);
+      } });
+      for (const [a, b, , bd] of edges) if (V(mid(a, b), bd)[2] <= 0) ray(B, ...fl(V(a, bd)), ...fl(V(b, bd)), cD, 2, 0.8, false, null, true);
+      for (const t of tris) {
+        const bd = t[3], c3 = t[0].map((v, i) => (v + t[1][i] + t[2][i]) / 3);
+        if (V(c3, bd)[2] <= 0) continue;
+        const q = t.slice(0, 3).map(p => V(p, bd)), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+        const side = (p, a, b) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+        for (let y = Math.floor(Math.min(...ys)); y <= Math.floor(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.floor(Math.max(...xs)); x++) {
+          const p = [x + 0.5, y + 0.5], s1 = side(p, q[0], q[1]), s2 = side(p, q[1], q[2]), s3 = side(p, q[2], q[0]);
+          if ((s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0)) cover.add(x + ',' + y);
+        }
+      }
+      for (const k of cover) { const [x, y] = k.split(',').map(Number); B.clr(x, y); B.bg(x, y, 1, 1, cD, 0.1); }
+    } else for (const h of rims) ellipse(a => at(a, h), RN, false, cD, false, s.rot);
+    // the lit parts: each filled spot's patch of the pot, the cells it covers facing you
+    const lit = new Map();
+    for (const k of s.spots) if (k.got && T.t >= k.at) {
+      for (let u = 0; u <= 14; u++) for (let w = 0; w <= 6; w++) {
+        const phi = k.phi + (u / 14 - 0.5) * TAU / k.n * 0.96, h = lerp(k.lo, k.hi, w / 6);
+        if (Math.cos(phi + whRot(pot, s.rot, h)) < 0.08) continue;
+        const p = fl(at(phi, h)); lit.set(p.join(','), p);
+      }
+    }
+    for (const p of lit.values()) B.bg(p[0], p[1], 1, 1, mixCol('#5a1016', HOT.orange, heat * 0.6), 0.5 + 0.4 * heat);
+    if (pot.mesh) {
+      // the mesh's front edges: the belts' edges light, the uprights mid, the diagonals (the triangles) dark
+      const m = pot.mesh, V = (p, b) => whView(pot, p, m.gear ? s.rot * m.gear[b] : s.rot);
+      for (const [a, b, kind, bd] of edges) {
+        if (V(a.map((v, i) => (v + b[i]) / 2), bd)[2] <= 0) continue;
+        seg(B, fl(V(a, bd)), fl(V(b, bd)), kind === 'rim' ? cL : cM, 1, 1, kind === 'rim');
+      }
+    } else {
+    // the meridians (or a shape's ridges), front ones only: they show it turning
+    const mer = pot.sh.mer || (() => [0, 1, 2, 3, 4, 5, 6, 7].map(j => j * TAU / 8));
+    mer(0).forEach((p0, j) => {
+      if (Math.cos(mer(0.5)[j] + s.rot) < 0.2) return;
+      for (let k = 0; k < 8; k++) seg(B, fl(at(mer(k / 8)[j], k / 8)), fl(at(mer((k + 1) / 8)[j], (k + 1) / 8)), pot.sh.mer ? cM : cD);
+    });
+    // the outline: at each height, the furthest left and right the shape reaches as it's turned now
+    const sil = [];
+    for (let k = 0; k <= 16; k++) {
+      const h = k / 16; let lo = null, hi = null;
+      for (let i = 0; i < 64; i++) { const p = at(i / 64 * TAU, h); if (!lo || p[0] < lo[0]) lo = p; if (!hi || p[0] > hi[0]) hi = p; }
+      sil.push([lo, hi]);
+    }
+    for (let k = 0; k < 16; k++) for (const sd of [0, 1]) seg(B, fl(sil[k][sd]), fl(sil[k + 1][sd]), cL, 1, 1, true);
+    for (const h of rims) ellipse(a => at(a, h), RN, true, h === 1 ? cL : cM, h === 1, s.rot);
+    }
+    if (!s.fire) {
+      ellipse(wheelPt, 48, true, P.mid);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + s.rot; if (Math.cos(a) > 0.3) B.put(...fl(wheelPt(a)), '▪', P.text); }
+    }
+    // the letters: 2x2 facing you, 1x1 turning away, * round the back
+    const list = s.spots.map(k => ({ k, f: whFace(T, k) })).sort((a, b) => a.f - b.f);
+    for (const { k, f } of list) {
+      const landed = k.got && T.t >= k.at;
+      if (f < -0.35) continue;
+      if (f <= 0.25) { const p = fl(at(k.phi, k.h, 1.04)); if (cover.has(p.join(',')) && f < 0) continue; B.put(p[0], p[1], '*', landed ? DIV.bg : P.mid, landed); continue; }
+      const n = whN(f), [x, y] = whChipAt(T, k, n);
+      B.clr(x, y, n, n);
+      if (landed) B.chip(x, y, k.want, { bg: mixCol(DIV.bg, HOT.yellow, heat * 0.5), fg: DIV.fg }, 1, n);
+      else B.plate(x, y, n, k.want, 1, DIVD);
+    }
+    drawFx(B, T);
+    // FIRE (Greg, round 4b): the wheel's base fills with melt, a pool in the base's own flattened ellipse, spreading
+    // from the middle; the pot, still spinning, sinks into it and is gone; then the part rises back out of it,
+    // cooling. WH_FIRE has the beats. All of it on the grid: the pool is whole cells.
+    if (!s.fire) B.showScreen(D);
+    else {
+      const F = WH_FIRE, grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT);
+      const cut = Math.floor(whProj(0, -0.12, 0)[1]);   // the pool's middle row: what sinks is gone below it
+      // the pot, shifted down by the sink, cut off at the pool's middle (the pool covers the back half)
+      D.clip(0, VY0, COLS, cut - VY0, () => B.show(D, 0, VY0 - Math.round(sink * F.drop), 0, VY0, COLS, VH));
+      // the part, rising out of the pool
+      const rise = ease((fk - F.rise0) / F.riseT);
+      if (rise > 0) {
+        const rec = T.rec, w = rec.art[0].length, h = rec.art.length, x = Math.round((COLS - w) / 2), y1 = whPartY(rec);
+        const y = Math.round(lerp(cut, y1, rise)), cool = clamp((fk - F.rise0 - F.riseT) / 1.2, 0, 1);
+        D.clip(0, VY0, COLS, cut - VY0, () => {
+          if (rise >= 1) D.glow(artCells(rec.art, x, y), DIV.bg, 0.7 + 0.3 * Math.sin(T.t * 3), 1);
+          drawPart(D, rec, x, y, 1, mixCol(HOT.yellow, DIV.bg, cool));
+        });
+      }
+      // the base's rim (the wheel's ellipse, as before the fire), and the pool inside it
+      const R = Buf(), rimPt = a => whProj(F.R * Math.sin(a), -0.12, F.R * Math.cos(a));
+      for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, b = (k + 1) / 48 * TAU; seg(R, fl(rimPt(a)), fl(rimPt(b)), Math.cos((a + b) / 2) > 0 ? P.mid : P.dim); }
+      const poly = [...Array(48).keys()].map(k => { const a = k / 48 * TAU, r = F.R * 0.94 * grow; return whProj(r * Math.sin(a), -0.12, r * Math.cos(a)); });
+      const inPoly = (px, py) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c; } return c; };
+      const low = new Map(), top = new Map();   // each column's lowest and highest pool cell
+      for (let y = VY0; y <= 23; y++) for (let x = 0; x < COLS; x++) {
+        if (!grow || R.at(x, y) || !inPoly(x + 0.5, y + 0.5)) continue;
+        const n = hash(x * 7 + y, Math.floor(T.t * 8 + x * 0.3)), back = clamp((cut + 1 - y) * 0.18, 0, 0.5);
+        // (brighter at the back, where you see into it)
+        D.fill(x, y, 1, 1, mixCol(HOT.red, HOT.orange, n * 0.6 + back), 1);
+        D.put(x, y, '▓▒░▄'[Math.floor(n * 4)], mixCol(HOT.orange, HOT.yellow, n * 0.7 + back), false);
+        low.set(x, Math.max(low.get(x) ?? -1, y)); top.set(x, Math.min(top.get(x) ?? 99, y));
+      }
+      // its front: a row of side under the pool's front edge, darker, so it's a pool with depth, not a flat patch
+      for (const [x, y] of low) if (y + 1 <= 23 && !R.at(x, y + 1)) { const n = hash(x, 77); D.fill(x, y + 1, 1, 1, mixCol(HOT.red, '#2a0806', 0.55), 1); D.put(x, y + 1, '▓▒'[Math.floor(n * 2)], '#8a2010'); }
+      R.showScreen(D);
+      // splashes off the surface while the pot goes in
+      if (sink > 0 && sink < 1) for (const [x, y] of top) { const n = hash(x, Math.floor(T.t * 12)); if (n < 0.25) D.put(x, y - 1 - Math.floor(n * 8), '°·\'^'[Math.floor(n * 16) % 4], mixCol(HOT.orange, HOT.yellow, n * 4), true); }
+    }
+    // the lasers (the machine's, so they don't sink)
+    D.put(0, 11, '▐█', P.mid); D.put(34, 11, '█▌', P.mid);
+    if (!s.fire) { D.put(0, 24, 'spin it: drag, or ← →', P.dim); D.put(26, 24, 'LIT ' + whCount(T) + '/' + T.need, P.mid); }
+  },
+  // the part's name and ENTER under the part where it rose, not round 3's overlay (the melt stays)
+  drawReveal(D, T) {
+    const rec = T.rec, y = whPartY(rec) + rec.art.length + 1, k = clamp((T.t - T.reveal.t0) / 0.5, 0, 1);
+    D.mid(y, [...rec.name].join(' '), P.bright, true, k);
+    D.mid(y + 1, rec.line, P.mid, false, k);
+    if (T.t - T.reveal.t0 > 1) D.mid(24, 'ENTER: TAKE IT', P.accent, false, 0.6 + 0.4 * Math.sin(T.t * 4));
+  },
+});
+
+// ---------- the page ----------
+MOCKS.forEach((m, i) => makeTake(m, i + 1));
+const io = new IntersectionObserver(es => es.forEach(e => { e.target._take.vis = e.isIntersecting; }), { rootMargin: '100px' });
+takes.forEach(T => io.observe(T.cv));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const T of takes) if (T.vis) { try { frame(T, dt); } catch (e) { console.error(T.def.name, e); } }   // (one take's error mustn't stop the rest)
+  requestAnimationFrame(loop);
+}
+window.KILN3 = { takes, frame };   // (for scripted checks: step a take by hand)
+Promise.all([400, 700, 800].map(w => document.fonts.load(font(w, 16)))).catch(() => {}).then(() => requestAnimationFrame(loop));
+})();
+</script>
+</body>
+</html>
