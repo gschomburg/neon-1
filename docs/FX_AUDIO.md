@@ -95,7 +95,7 @@ would be better as sounds of its own, in a cult group in engine/sound.js:
   running low (a tick under the last seconds), the keyboard past half (a low hum under the red pulse), and the stage
   intros and outros.
 
-Made (2026-12-09), not in the fight's table yet: the `cult...` sounds in engine/sound.js (one for every event above
+In the fight's table since 2026-12-09 (Greg: "swap them over"; `won` keeps bossWin, which powers the music up): the `cult...` sounds in engine/sound.js (one for every event above
 that has one; `cultTrap` climbs on its own when trapped tags come close together, `cultBindWord` climbs the hymn and
 `cultBind` starts it over, `cultWon` resolves it), plus `cultLost`. On the SOUND tab. To swap one in: its line in
 data/sounds.js (the SOUND tab does it). The events with no sound yet (the stairs, the cursor's WAVE, a word coming on,

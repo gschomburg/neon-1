@@ -17,7 +17,7 @@ module.exports = { name: 'sounds', body: `
   const real = {}, heard = [];
   for (const k of ['ui', 'charge', 'lineOk', 'comp', 'bossWin']) { real[k] = Sound[k]; Sound[k] = x => heard.push(k + (x == null ? '' : ':' + x)); }
   const was = Object.assign({}, CULT_SOUNDS);
-  CULT_SOUNDS.key = 'ui charge:0.3';
+  Object.assign(CULT_SOUNDS, { key: 'ui charge:0.3', trap: 'lineOk', trapG0d: 'comp', swarm: 'charge:0.9' });   // (set here: the table's own picks change)
   cfOn('key'); cfOn('trap', 'you'); cfOn('trap', 'g0d'); cfOn('swarm');
   check(heard.join() === 'ui,charge:0.3,lineOk,comp,charge:0.9', 'cfOn plays the table: ' + heard.join());
   Object.assign(CULT_SOUNDS, was); Object.assign(Sound, real);
