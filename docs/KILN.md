@@ -159,7 +159,7 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   kiln_wheel_v1.html: the machine is rows 4-22 now, the pots a little shorter (ROW0 17); a weld comes from the laser
   on its side nearest its row.
   **Decided (Greg, 2026-12-10):** when it goes into the game, use NeoN's own popups and parts wherever they fit (the
-  recipe picker as a box in the screen, docs/LAYOUT.md "Popups"; the game's buttons and ), not the
+  recipe picker as a box in the screen, docs/LAYOUT.md "Popups"; the game's buttons and `[LEAVE >]`), not the
   mockup's stand-ins.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
