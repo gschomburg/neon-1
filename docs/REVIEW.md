@@ -14,6 +14,11 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, THE KILN, mockups round 2)
+- [ ] **`docs/mockups/kiln_v2.html`:** ten live takes. Click a screen, type G 0 D, press ENTER, and drag where it
+  says. FILL IT skips to the end. Pick the ones to take further. Also worth a look: whether THE MOUTH's lines are
+  the right voice, and whether THE INGOT's snap (it melts back, nothing lost) is OK as the one take that can fail.
+
 ## New (2026-12-10, THE KILN, mockups round 1)
 - [ ] **`docs/mockups/kiln_v1.html`:** ten still frames for crafting the NPU, each with the whole bench keyboard. Pick
   the ones to take further (or mix them), and say which should move first.

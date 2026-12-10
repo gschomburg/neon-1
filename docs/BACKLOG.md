@@ -296,7 +296,8 @@ unlocked by REP, and some quests unlock REP.
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
     - **THE KILN's real screen** (docs/KILN.md has the design and Greg's notes): mockups first; the plain version
-      stays till then. Round 1 is `docs/mockups/kiln_v1.html`. Next: round 2 mockups, in a fresh session. The KILN
+      stays till then. Rounds 1 and 2 are `docs/mockups/kiln_v1.html` and `kiln_v2.html` (live). Next: Greg picks from
+      round 2, then a round 3 or the build. The KILN
       and cult nodes bigger and special looking, more art than letters.
     - **More KILN recipes, later** (Greg's brainstorm, docs/KILN.md "Later recipes"): not for now.
     - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the

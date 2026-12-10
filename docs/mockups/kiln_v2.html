@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>THE KILN Mockups, v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+/* THE KILN, round 2 (Greg, 2026-12-10): ten live takes on crafting the NPU from 9 G, 9 0 and 9 D (the DIVINE
+   letters), from Greg's notes on round 1 (docs/mockups/kiln_v1.html, docs/KILN.md). Each screen is the game's grid,
+   36 x 38 cells (docs/LAYOUT.md), drawn a character a cell the game's way (docs/LAB.md); big letters are the bench's
+   chips. Row 0 the top line, row 1 the RECIPE line, rows 3-24 the machine, row 25 THE KILN's log, the bench's whole
+   keyboard below (a copy of engine/keyboard.js kbDraw's look). The panning sheet and the ASCII 3D come from
+   docs/mockups/skilltree_ui_v2.html (A, B and E). The NPU's shape is the deck's (dist/data/scene_art.js "GODexe").
+   Not the game. */
+:root {
+  color-scheme: dark;
+  --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef;
+  --accent: #3cf0ff; --danger: #ff3b4e; --money: #e8c66a; --rep: #a27ef5; --div: #ff3b3b;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; line-height: 1.45; padding: 24px 16px 64px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+h1 { font-size: 26px; font-weight: 800; color: var(--bright); margin: 0; letter-spacing: 2px; }
+h1 b { color: var(--div); }
+h2 { font-size: 18px; color: var(--money); margin: 10px 0 0; letter-spacing: 2px; }
+h3 { font-size: 16px; color: var(--bright); margin: 0 0 4px; letter-spacing: 1px; }
+h3 span { color: var(--mid); font-weight: 400; }
+h3 i { font-style: normal; font-size: 11px; padding: 1px 6px; margin-left: 6px; border: 1px solid var(--mid); color: var(--mid); vertical-align: 2px; }
+h3 i.new { border-color: var(--accent); color: var(--accent); }
+h3 i.weird { border-color: var(--rep); color: var(--rep); }
+p, li { margin: 0 0 8px; max-width: 92ch; }
+b { color: var(--bright); }
+#mocks { display: flex; flex-direction: column; gap: 44px; }
+.mock { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.screen { display: flex; flex-direction: column; gap: 6px; }
+canvas { border: 1px solid var(--dim); display: block; outline: none; touch-action: none; cursor: default; }
+canvas:focus-visible, canvas:focus { border-color: var(--accent); }
+.btns { display: flex; gap: 8px; }
+button { font: inherit; font-size: 12px; background: none; color: var(--accent); border: 1px solid var(--dim); padding: 3px 10px; cursor: pointer; letter-spacing: 1px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.keys { color: var(--mid); font-size: 12px; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.side h4 { margin: 0; font-size: 12px; letter-spacing: 2px; color: var(--mid); font-weight: 400; }
+.side ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.q { border-left: 3px solid var(--money); padding: 6px 12px; }
+.q b { color: var(--money); }
+.mv { border-left: 3px solid var(--div); padding: 6px 12px; }
+.mv b { color: var(--div); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>THE KILN <b>mockups</b> <span style="color:var(--mid);font-size:14px">v2, live</span></h1>
+    <p>Round 2, from your notes on round 1 (<b>kiln_v1.html</b>). Three are redos: <b>1</b> THE RINGS (the dial, your way), <b>2</b> THE FIRING, calm, and <b>3</b> THE LAYERS in ASCII. The other seven are new: two big boards you pan around (<b>4</b>, <b>5</b>), the tower turned into a pot (<b>6</b>), how chips are really made (<b>7</b>, <b>8</b>), a forge in ASCII 3D (<b>9</b>), and the weird one (<b>10</b>).</p>
+    <p><b>They're all live.</b> Click a screen to give it the keys. <b>G</b>, <b>0</b> and <b>D</b> type your DIVINE letters (you hold 9 of each), and so do the red keys on the SPECIAL row. <b>ENTER</b> (or space) is the machine's word: FIRE, STOKE, PULL... Drag where a screen says to, and the arrow keys do the same. <b>FILL IT</b> skips to the end, so you can see each finish. <b>START OVER</b> gives your letters back.</p>
+    <ul>
+      <li>Row 1 is <b>RECIPE: NPU</b> and a bar, not the G/0/D tallies, so nothing here is built around the NPU. Swap the recipe and the same screen crafts something else.</li>
+      <li><b>Nothing here loses your letters.</b> A wrong key flies out and comes back. The one take that can break (8, THE INGOT) melts back down and you go again with everything.</li>
+      <li>The NPU's shape (the deck's hexagon: <b>{--~--- G0D ---~--}</b>) turns up in 4, 5 and 9, and every take ends on it.</li>
+    </ul>
+  </div>
+  <div id="mocks"></div>
+  <div>
+    <h2>WHAT THEY SHARE</h2>
+    <ul>
+      <li>The bench's whole keyboard stays put at the bottom of every take, even the ones that pan. Only rows 3-24 move.</li>
+      <li>A letter flies up off its key to where it goes. A wrong one flies out, shakes and drops back to its key, and costs nothing. The gold ring on a key is the letter the machine wants next, when it wants one.</li>
+      <li>Every take ends the same way: the thing glows, and the NPU shows in its hexagon. ENTER takes it (here, it starts over).</li>
+      <li>Some are calm to the end (2, 4, 5, 6, 7, 9, 10), and some have a light skill to them (1's turning, 8's pull). None of them can cost you anything.</li>
+    </ul>
+    <h2>WHICH FIT LATER RECIPES</h2>
+    <p>Any number of letters: 2, 4, 5, 7, 8, 9 and 10 (holes, sockets, stars, dies, cups, a melt, a mouth). A ring or a band per group of letters: 1 and 6. A layer per kind of letter: 3. The seed idea (typing a seed into THE KILN) fits 8 best: anything typed melts into one ingot.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- the grid (the game's: docs/LAYOUT.md) ----------
+const FS = 16, CW = FS * 0.6, CHH = FS * 1.22, COLS = 36, ROWS = 38, WPX = COLS * CW, HPX = ROWS * CHH;
+const VY0 = 3, VY1 = 24, VH = VY1 - VY0 + 1, LOG_Y = 25, TAU = Math.PI * 2;
+const P = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', money: '#e8c66a', rep: '#a27ef5' };
+// DIVINE's chip (engine/core.js CHIPS.divine) and the bench's dark DIVINE key (engine/bench.js BENCH_DIVINE_LOOK)
+const DIV = { bg: '#ff3b3b', fg: '#2a070a' }, DIVD = { bg: '#3a1015', fg: '#c0484f' };
+const HOT = { red: '#ff3b3b', orange: '#ff8a4a', yellow: '#ffd84a', white: '#fff3c4' };
+const CLAY = { light: '#c98a58', mid: '#9a5a34', dark: '#5a2a14', brick: '#3a1a10', brick2: '#7a3a24' };
+const RAR = {
+  scrap: { fg: '#1d2326', bg: '#d4dad9' }, common: { fg: '#0c3318', bg: '#6fdc84' }, rare: { fg: '#0b2a55', bg: '#7fb6ff' },
+  epic: { fg: '#2d0a4e', bg: '#c99bff' }, legendary: { fg: '#4a1300', bg: '#ff8a4a' }, exotic: { fg: '#3a2800', bg: '#ffd84a' },
+};
+// a key's rarity and what you hold of it (made up for the mockup, round 1's)
+const TIER = { E: 'rare', R: 'common', T: 'common', Y: 'epic', U: 'epic', I: 'legendary', O: 'rare', P: 'common', W: 'rare', Q: 'legendary', A: 'rare', S: 'common', D: 'epic', F: 'common', G: 'rare', H: 'rare', J: 'legendary', K: 'epic', L: 'common', Z: 'legendary', X: 'rare', C: 'rare', V: 'epic', B: 'rare', N: 'rare', M: 'rare', '0': 'rare' };
+const tierOf = ch => TIER[ch] || 'legendary';
+const heldOf = ch => (ch.charCodeAt(0) * 37) % 11;
+const font = (w, px) => `${w} ${px}px "JetBrains Mono", Consolas, monospace`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixCol = (a, b, t) => { const A = rgb(a), B = rgb(b); t = clamp(t, 0, 1); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const rgba = (h, a) => 'rgba(' + rgb(h).join(',') + ',' + a + ')';
+const rngFrom = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// the recipe: the NPU, 9 of each DIVINE letter. A take asks for them mixed (mix) or lets you pick (any order).
+const mix = seed => shuffle([...'GGGGGGGGG000000000DDDDDDDDD'], rngFrom(seed));
+const spoken = ch => ch === '0' ? 'zero' : ch;
+// the NPU, the deck's art (dist/data/scene_art.js "GODexe"), a size up: 23 x 9. Its G0D sits at column 10, row 4.
+const NPU_ART = [
+  '      .---------.      ',
+  '     /     |     \\     ',
+  '    /    -----    \\    ',
+  '   /               \\   ',
+  '  {--~---     ---~--}  ',
+  '   \\               /   ',
+  '    \\    -----    /    ',
+  '     \\     |     /     ',
+  "      '---------'      ",
+];
+
+// ---------- drawing, a cell at a time (round 1's kit) ----------
+function kit(g) {
+  const D = { g };
+  D.put = (x, y, s, col = P.text, bold = false, a = 1) => {
+    if (a <= 0) return;
+    g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.font = font(bold ? 700 : 400, FS); g.textAlign = 'center'; g.textBaseline = 'middle';
+    let i = 0; for (const c of String(s)) { if (c !== ' ') g.fillText(c, (x + i + 0.5) * CW, (y + 0.5) * CHH + 1); i++; }
+    g.globalAlpha = 1;
+  };
+  D.fill = (x, y, w, h, col, a = 1) => { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.fillRect(x * CW, y * CHH, w * CW, h * CHH + 0.5); g.globalAlpha = 1; };
+  // a letter on the bench's chip, n x n cells (engine/bench.js drawPiece: the letter 0.9 x the font a cell)
+  D.chip = (x, y, ch, look = DIV, a = 1, n = 1) => {
+    if (a <= 0) return;
+    D.fill(x, y, n, n, look.bg, a);
+    g.globalAlpha = Math.min(1, a); g.fillStyle = look.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ch, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1;
+  };
+  // an empty slot: the bench's dim plate, the letter it wants faint on it
+  D.plate = (x, y, n = 1, ghost = '', a = 1) => {
+    D.fill(x, y, n, n, P.dim, 0.45 * a);
+    if (ghost) { g.globalAlpha = 0.55 * a; g.fillStyle = DIVD.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ghost, (x + n / 2) * CW, (y + n / 2) * CHH + n * 0.6); g.globalAlpha = 1; }
+  };
+  D.ring = (x, y, w, h, col = P.money, a = 1) => { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x * CW + 1, y * CHH + 1, w * CW - 2, h * CHH - 2); g.globalAlpha = 1; };
+  // a soft glow under things (x, y: its middle, in cells; r in px)
+  D.glow = (x, y, r, col, a = 1) => {
+    if (a <= 0 || r <= 0) return;
+    const px = x * CW, py = y * CHH, gr = g.createRadialGradient(px, py, 0, px, py, r);
+    gr.addColorStop(0, rgba(col, 1)); gr.addColorStop(1, rgba(col, 0));
+    g.globalAlpha = Math.min(1, a); g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2); g.globalAlpha = 1;
+  };
+  D.box = (x, y, w, h, col, round = false, a = 1) => {
+    const [tl, tr, bl, br] = round ? '╭╮╰╯' : '┌┐└┘';
+    D.put(x, y, tl + '─'.repeat(w - 2) + tr, col, false, a); D.put(x, y + h - 1, bl + '─'.repeat(w - 2) + br, col, false, a);
+    for (let r = y + 1; r < y + h - 1; r++) { D.put(x, r, '│', col, false, a); D.put(x + w - 1, r, '│', col, false, a); }
+  };
+  D.clip = (x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x * CW, y * CHH, w * CW, h * CHH); g.clip(); fn(); g.restore(); };
+  D.mid = (y, s, col, bold = false, a = 1) => D.put(Math.floor((COLS - [...s].length) / 2), y, s, col, bold, a);
+  return D;
+}
+
+// ---------- a sheet: cells laid out once, then shown through a view (skilltree_ui_v2's, plus chips) ----------
+// Takes that don't pan use one too, at screen cells (showScreen), so their 3D can draw back to front.
+function Buf() {
+  const cells = new Map(), chips = [], bgs = [], glows = [], rings = [];
+  const B = {
+    put(x, y, s, col, bold = false, a = 1) { x = Math.round(x); y = Math.round(y); let i = 0; for (const c of String(s)) { if (c !== ' ') cells.set((x + i) + ',' + y, { ch: c, col, bold, a }); i++; } },
+    clr(x, y, w = 1, h = 1) { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) cells.delete(Math.round(xx) + ',' + Math.round(yy)); },
+    at: (x, y) => cells.get(Math.round(x) + ',' + Math.round(y)),
+    chip(x, y, ch, look, a = 1, n = 1) { chips.push({ x, y, ch, look, a, n }); },
+    plate(x, y, n, ghost, a = 1) { chips.push({ x, y, ch: ghost, n, a, ghost: true }); },
+    ring(x, y, w, h, col = P.money) { rings.push({ x, y, w, h, col }); },
+    bg(x, y, w, h, col, a = 1) { bgs.push({ x, y, w, h, col, a }); },
+    glow(x, y, r, col, a = 1) { glows.push({ x, y, r, col, a }); },
+    // ox, oy: the sheet's cell at the view's top left; vx, vy, vw, vh: the view, in screen cells
+    show(D, ox = 0, oy = 0, vx = 0, vy = VY0, vw = COLS, vh = VH) {
+      D.clip(vx, vy, vw, vh, () => {
+        for (const b of bgs) D.fill(vx + b.x - ox, vy + b.y - oy, b.w, b.h, b.col, b.a);
+        for (const l of glows) D.glow(vx + l.x - ox, vy + l.y - oy, l.r, l.col, l.a);
+        for (const [k, c] of cells) { const i = k.indexOf(','), x = +k.slice(0, i) - ox, y = +k.slice(i + 1) - oy; if (x >= -1 && x <= vw && y >= -1 && y <= vh) D.put(vx + x, vy + y, c.ch, c.col, c.bold, c.a); }
+        for (const c of chips) { const x = vx + c.x - ox, y = vy + c.y - oy; if (c.ghost) D.plate(x, y, c.n, c.ch, c.a); else D.chip(x, y, c.ch, c.look, c.a, c.n); }
+        for (const r of rings) D.ring(vx + r.x - ox, vy + r.y - oy, r.w, r.h, r.col);
+      });
+    },
+    showScreen(D) { B.show(D, 0, VY0, 0, VY0, COLS, VH); },
+  };
+  return B;
+}
+// a line between two cells, by its steps (Bresenham): ─ across, │ down, ╱ ╲ both. The ends are left off (stars and
+// nodes sit there), unless `ends`: a shape made of short pieces (a pot's rims, a mold's edges) needs them, or it's gaps.
+function ray(B, x1, y1, x2, y2, col, every = 1, a = 1, bold = false, chars = null, ends = false) {
+  x1 = Math.round(x1); y1 = Math.round(y1); x2 = Math.round(x2); y2 = Math.round(y2);
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+  const step = (mx, my) => mx && my ? (mx * my > 0 ? '╲' : '╱') : mx ? '─' : '│';
+  const whole = 2 * dy < dx ? '─' : 2 * dx < dy ? '│' : sx * sy > 0 ? '╲' : '╱';
+  if (ends && !B.at(x1, y1)) B.put(x1, y1, whole, col, bold, a);
+  let err = dx - dy, x = x1, y = y1, k = 0;
+  while (!(x === x2 && y === y2)) {
+    const e2 = 2 * err; let mx = 0, my = 0;
+    if (e2 > -dy) { err -= dy; x += sx; mx = sx; }
+    if (e2 < dx) { err += dx; y += sy; my = sy; }
+    if (x === x2 && y === y2) { if (ends) B.put(x, y, whole, col, bold, a); break; }
+    if (k++ % every === 0) B.put(x, y, chars ? chars(k, x, y) : step(mx, my), col, bold, a);
+  }
+}
+// a piece of a 3D shape: both ends drawn
+const seg = (B, p, q, col, every = 1, a = 1, bold = false) => ray(B, p[0], p[1], q[0], q[1], col, every, a, bold, null, true);
+// a trace through points with rounded bends (skilltree_ui_v2's trace): its cells, in order
+const CORNER = { '1,0>0,1': '╮', '1,0>0,-1': '╯', '-1,0>0,1': '╭', '-1,0>0,-1': '╰', '0,1>1,0': '╰', '0,1>-1,0': '╯', '0,-1>1,0': '╭', '0,-1>-1,0': '╮' };
+function tracePath(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [qx, qy] = pts[i + 1], dx = Math.sign(qx - px), dy = Math.sign(qy - py), n = Math.max(Math.abs(qx - px), Math.abs(qy - py));
+    for (let s = 1; s <= n; s++) out.push({ x: px + dx * s, y: py + dy * s, ch: dx && dy ? (dx * dy > 0 ? '╲' : '╱') : dx ? '─' : '│', d: [dx, dy], end: s === n });
+  }
+  out.forEach((c, k) => { if (c.end && k + 1 < out.length) c.ch = CORNER[c.d.join(',') + '>' + out[k + 1].d.join(',')] || c.ch; });
+  return out;
+}
+// an ellipse in characters: each cell it passes through, with the line for its slope there (cells: x, y, ch, a).
+// cx, cy, rx, ry in cells (cx = 18 is the line between columns 17 and 18); a = 0 at the top, clockwise.
+function arcCells(cx, cy, rx, ry, keep) {
+  const out = new Map(), n = Math.ceil((rx + ry) * 6) + 24;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * TAU, x = Math.floor(cx + rx * Math.sin(a)), y = Math.floor(cy - ry * Math.cos(a)), k = x + ',' + y;
+    if (out.has(k) || (keep && !keep(a, x, y))) continue;
+    const dx = Math.cos(a) * rx, dy = Math.sin(a) * ry, ax = Math.abs(dx), ay = Math.abs(dy);
+    out.set(k, { x, y, a, ch: ay < ax * 0.45 ? '─' : ax < ay * 0.45 ? '│' : (dx * dy > 0 ? '╲' : '╱') });
+  }
+  return [...out.values()];
+}
+
+// ---------- the keyboard (a copy of engine/keyboard.js kbDraw's look: SPECIAL row, the number row, counts) ----------
+const KB = (() => {
+  const gap = Math.max(3, Math.round(CW * 0.35)), kw = (WPX - 9 * gap) / 10, kh = Math.min(kw * 1.3, CHH * 2.2), pad = gap * 2;
+  const h = 5 * kh + 5 * gap + pad * 2, top = HPX - h, keys = [];
+  let y = top + pad, x = kw * 1.6 + gap;
+  keys.push({ id: '*', x, y, w: kw, kind: 'star' }); x += kw + gap;
+  keys.push({ id: '#', x, y, w: kw, kind: 'hash' }); x += kw + gap;
+  for (const k of ['G', '0', 'D']) { keys.push({ id: 'd' + k, ch: k, x, y, w: kw, kind: 'div' }); x += kw + gap; }
+  const spare = { x, y, w: kw };
+  y += kh + gap;
+  const line = y - gap / 2;
+  ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((row, r) => {
+    const side = kw * 1.5, extra = r === 3 ? 2 * (side + gap) : 0;
+    let x = (WPX - (row.length * kw + (row.length - 1) * gap + extra)) / 2;
+    if (r === 3) { keys.push({ id: 'DEL', x, y, w: side, kind: 'del' }); x += side + gap; }
+    for (const ch of row) { keys.push({ id: ch, ch, x, y, w: kw, kind: 'plain' }); x += kw + gap; }
+    if (r === 3) keys.push({ id: 'ENTER', x, y, w: side, kind: 'enter' });
+    y += kh + gap;
+  });
+  return { gap, kw, kh, h, top, keys, spare, line };
+})();
+// where a key is, as the top left of an n-cell chip sitting on it
+const keyCell = (id, n = 1) => { const k = KB.keys.find(k => k.id === id); return [(k.x + k.w / 2) / CW - n / 2, (k.y + KB.kh / 2) / CHH - n / 2]; };
+function drawKb(D, T) {
+  const g = D.g, kh = KB.kh;
+  g.fillStyle = P.bg; g.fillRect(0, KB.top, WPX, KB.h + 2);
+  g.globalAlpha = 0.22; g.fillStyle = P.dim; g.fillRect(0, KB.top, WPX, KB.h + 2); g.globalAlpha = 1;
+  g.fillStyle = P.accent; g.fillRect(0, KB.top, WPX, 1);
+  g.fillStyle = P.mid; g.font = font(400, Math.round(kh * 0.24)); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('SPECIAL', 2, KB.keys[0].y + kh / 2);
+  const hint = !T.reveal && T.def.hint ? T.def.hint(T) : null, en = T.def.enterLabel ? T.def.enterLabel(T) : { label: 'ENTER', ready: false };
+  for (const k of KB.keys) {
+    let look, n = 1, label = null, used = false;
+    if (k.kind === 'div') { look = DIV; n = T.held[k.ch]; used = true; }
+    else if (k.kind === 'star') { look = RAR.exotic; n = 2; }
+    else if (k.kind === 'hash') { look = RAR.epic; }
+    else if (k.kind === 'del') { look = RAR.scrap; label = 'DEL'; }
+    else if (k.kind === 'enter') {
+      used = true; label = T.reveal ? 'TAKE' : en.label;
+      const ready = T.reveal ? T.t - T.reveal.t0 > 1 : en.ready;
+      look = T.enterDown ? { bg: P.bright, fg: P.bg } : ready ? { bg: P.accent, fg: P.bg } : { bg: P.dim, fg: P.mid };
+    } else { look = RAR[tierOf(k.ch)]; n = heldOf(k.ch); }
+    const a = used ? 1 : 0.3, x = k.x, y = k.y, w = k.w;
+    g.textAlign = 'center';
+    if (n <= 0 && !label) {
+      g.globalAlpha = a; g.strokeStyle = P.dim; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, kh - 1);
+      g.fillStyle = P.dim; g.font = font(700, Math.round(kh * 0.42)); g.fillText(k.ch, x + w / 2, y + kh / 2); g.globalAlpha = 1;
+    } else {
+      const c = T.press === k.id && T.t - T.pressT < 0.14 && !label ? { bg: P.bright, fg: P.bg } : look;
+      g.globalAlpha = a; g.fillStyle = c.bg; g.fillRect(x, y, w, kh);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + kh - 3, w, 3);
+      g.fillStyle = c.fg; g.font = font(700, Math.round(label ? kh * 0.27 : kh * 0.46)); g.fillText(label || k.ch, x + w / 2, y + kh / 2 - 1);
+      if (!label) { g.font = font(700, Math.round(kh * 0.24)); g.textAlign = 'right'; g.fillText(n > 15 ? '+' : n.toString(16).toUpperCase(), x + w - 2, y + kh - 8); }
+      g.globalAlpha = 1;
+    }
+    if (k.kind === 'div' && hint === k.ch) { g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, kh - 3); }
+  }
+  g.setLineDash([3, 3]); g.strokeStyle = P.dim; g.lineWidth = 1; g.strokeRect(KB.spare.x + 0.5, KB.spare.y + 0.5, KB.kw - 1, kh - 1); g.setLineDash([]);
+  g.fillStyle = P.dim; g.fillRect(0, KB.line, WPX, 1);
+}
+
+// ---------- a take: its screen, its letters, its flights, its keys ----------
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+const MOCKS = [];
+const takes = [];
+function flyPos(f, p) {
+  const a = typeof f.from === 'function' ? f.from() : f.from, b = typeof f.to === 'function' ? f.to() : f.to, e = ease(p);
+  return [lerp(a[0], b[0], e), lerp(a[1], b[1], e) - f.arc * Math.sin(Math.PI * p)];
+}
+function makeTake(def, num) {
+  const sec = document.createElement('section');
+  const badge = def.kind === 'new' ? '<i class="new">NEW</i>' : def.kind === 'weird' ? '<i class="weird">WEIRD</i>' : '<i>' + def.kind + '</i>';
+  sec.innerHTML = '<h3>' + num + '. ' + def.name + badge + ' <span>· ' + def.tag + '</span></h3>';
+  const row = document.createElement('div'); row.className = 'mock';
+  const scr = document.createElement('div'); scr.className = 'screen';
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(WPX * dpr); cv.height = Math.round(HPX * dpr); cv.style.width = WPX + 'px'; cv.style.height = HPX + 'px'; cv.tabIndex = 0;
+  cv.setAttribute('aria-label', def.name + ': click, then type G, 0, D and ENTER');
+  const btns = document.createElement('div'); btns.className = 'btns';
+  const bReset = document.createElement('button'); bReset.type = 'button'; bReset.textContent = 'START OVER';
+  const bFill = document.createElement('button'); bFill.type = 'button'; bFill.textContent = 'FILL IT';
+  const keys = document.createElement('span'); keys.className = 'keys'; keys.textContent = def.keys || 'G 0 D · ENTER';
+  btns.append(bReset, bFill, keys);
+  scr.append(cv, btns);
+  const side = document.createElement('div'); side.className = 'side';
+  side.innerHTML = '<h4>HOW IT PLAYS</h4><ul>' + def.how.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+    '<div class="mv"><b>WHAT MOVES</b> ' + def.moves + '</div><div class="q"><b>NOTE</b> ' + def.note + '</div>';
+  row.append(scr, side); sec.appendChild(row); document.getElementById('mocks').appendChild(sec);
+
+  const T = { def, cv, g: cv.getContext('2d'), t: 0, s: {}, held: {}, flies: [], later: [], fx: [], hits: [], press: null, pressT: -9,
+    enterDown: false, reveal: null, shake: 0, mouse: null, vis: false, idle: 0, drag: null, logS: '', logT: 0, logCol: P.text };
+  T.log = (s, col = P.text) => { T.logS = s; T.logT = T.t; T.logCol = col; };
+  T.after = (d, fn) => T.later.push({ at: T.t + d, fn });
+  T.spend = ch => { T.held[ch] = Math.max(0, T.held[ch] - 1); };
+  T.fly = o => T.flies.push(Object.assign({ t0: T.t, dur: 0.42, arc: 2.5, n: 1, look: DIV, trail: 3 }, o));
+  // a letter off its key to `to` (a cell, or a function for one that moves); land: when it gets there
+  T.send = (ch, to, land, o = {}) => { T.spend(ch); T.fly(Object.assign({ ch, from: keyCell('d' + ch, o.n || 1), to, land }, o)); };
+  // a wrong one: out to `to`, a shake, back to its key; nothing spent
+  T.miss = (ch, to, msg, o = {}) => {
+    T.log(msg, P.danger);
+    const n = o.n || 1, home = keyCell('d' + ch, n);
+    T.fly({ ch, n, from: home, to, dur: 0.28, land: () => { const p = typeof to === 'function' ? to() : to; if (o.land) o.land(); T.fly({ ch, n, from: p, to: home, dur: 0.42, arc: -1.5, wob: true }); } });
+  };
+  T.finish = () => { if (!T.reveal) { T.reveal = { t0: T.t }; T.log('> the NPU. still hot. ENTER takes it.', P.money); } };
+  T.btn = (x, y, s, col, fn) => {
+    const w = [...s].length;
+    if (T.mouse && T.mouse[0] >= x && T.mouse[0] < x + w && Math.floor(T.mouse[1]) === y) T.D.fill(x, y, w, 1, P.accent, 0.16);
+    T.D.put(x, y, s, col); T.hits.push({ x, y, w, fn });
+  };
+  T.reset = () => {
+    T.held = { G: 9, '0': 9, D: 9 }; T.flies = []; T.later = []; T.fx = []; T.reveal = null; T.enterDown = false; T.s = {};
+    def.init(T); T.log(def.first || '> 9 G, 9 0, 9 D in. the recipe: NPU.');
+  };
+  T.type = (ch) => {
+    T.press = 'd' + ch; T.pressT = T.t; T.idle = 0;
+    if (T.reveal) return;
+    if (T.held[ch] <= 0) return T.log('> no DIVINE ' + ch + ' left.', P.danger);
+    def.key(T, ch);
+  };
+  T.plain = (ch, clicked) => {
+    T.press = ch; T.pressT = T.t;
+    if (!T.reveal) T.log(clicked && (ch === 'G' || ch === '0' || ch === 'D') ? '> a plain ' + ch + '. it wants the DIVINE one (SPECIAL).' : '> the NPU doesn\'t take ' + ch + '.', P.mid);
+  };
+  T.enter = (down) => {
+    if (down === T.enterDown) return;
+    T.enterDown = down; T.idle = 0;
+    if (down && T.reveal) { if (T.t - T.reveal.t0 > 1) T.reset(); return; }
+    if (!T.reveal && def.enter) def.enter(T, down);
+  };
+  T.reset();
+
+  // ---------- input ----------
+  const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * WPX / r.width, (e.clientY - r.top) * HPX / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    cv.focus();
+    const [px, py] = local(e), cx = px / CW, cy = py / CHH;
+    if (py >= KB.top) {
+      const k = KB.keys.find(k => px >= k.x && px < k.x + k.w && py >= k.y && py < k.y + KB.kh);
+      if (!k) return;
+      if (k.kind === 'div') T.type(k.ch);
+      else if (k.kind === 'enter') { T.enter(true); T.kbEnter = true; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ } }
+      else if (k.kind === 'plain') T.plain(k.ch, true);
+      else { T.press = k.id; T.pressT = T.t; }
+      return;
+    }
+    const h = T.hits.find(h => cx >= h.x && cx < h.x + h.w && Math.floor(cy) === h.y);
+    if (h) { h.fn(); return; }
+    if (cy >= VY0 && cy < VY1 + 1) {
+      try { cv.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+      T.drag = { x: cx, y: cy, lx: cx, ly: cy, moved: false };
+      if (def.drag && def.drag.start) def.drag.start(T, cx, cy);
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    const [px, py] = local(e), cx = px / CW, cy = py / CHH;
+    T.mouse = [cx, cy];
+    if (!T.drag) return;
+    if (Math.hypot(cx - T.drag.x, (cy - T.drag.y) * 2) > 0.6) T.drag.moved = true;
+    if (def.drag && def.drag.move) def.drag.move(T, cx - T.drag.lx, cy - T.drag.ly, cx - T.drag.x, cy - T.drag.y);
+    T.drag.lx = cx; T.drag.ly = cy;
+  });
+  const up = e => {
+    if (T.kbEnter) { T.kbEnter = false; T.enter(false); }
+    if (!T.drag) return;
+    const [px, py] = local(e);
+    if (!T.drag.moved && def.tap) def.tap(T, px / CW, py / CHH);
+    if (def.drag && def.drag.end) def.drag.end(T);
+    T.drag = null;
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { T.mouse = null; });
+  cv.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); T.enter(true); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (def.arrow) def.arrow(T, k === 'ArrowLeft' ? -1 : 1); return; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (def.arrowY) def.arrowY(T, k === 'ArrowUp' ? -1 : 1); return; }
+    const u = k.toUpperCase();
+    if (u === 'G' || u === '0' || u === 'D') { e.preventDefault(); if (!e.repeat) T.type(u); return; }
+    if (/^[A-Z1-9]$/.test(u)) T.plain(u, false);
+  });
+  cv.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); T.enter(false); } });
+  cv.addEventListener('blur', () => T.enter(false));
+  bReset.addEventListener('click', () => { T.reset(); cv.focus(); });
+  bFill.addEventListener('click', () => {
+    if (T.reveal) T.reset();
+    T.flies = []; T.later = [];
+    def.fill(T); T.held = { G: 0, '0': 0, D: 0 };
+    T.log(def.full || '> all 27 in.', P.money); cv.focus();
+  });
+  cv._take = T;
+  takes.push(T);
+}
+
+// ---------- the frame every take shares: the top lines, the log, the reveal, the keyboard, the flights ----------
+function drawHead(D, T) {
+  D.put(0, 0, 'NeoN+1', P.accent, true); D.put(14, 0, 'THE KILN', P.bright, true);
+  T.btn(27, 0, '[LEAVE >]', P.dim, () => T.log('> not till it\'s made.', P.mid));
+  D.put(0, 1, 'RECIPE:', P.mid); D.put(8, 1, 'NPU', P.bright, true);
+  const n = T.def.count(T), w = 17, f = Math.round(n / 27 * w);
+  D.put(12, 1, '■'.repeat(f), n >= 27 ? P.money : DIV.bg); D.put(12 + f, 1, '·'.repeat(w - f), P.dim);
+  D.put(30, 1, String(n).padStart(2) + '/27', n >= 27 ? P.money : P.mid, n >= 27);
+  D.put(0, 2, '─'.repeat(COLS), P.dim);
+}
+function drawLog(D, T) {
+  const s = T.logS.slice(0, Math.floor((T.t - T.logT) * 70) + 1);
+  D.put(0, LOG_Y, s.slice(0, COLS), T.logCol);
+}
+function drawNpu(D, x, y, a = 1, col = DIV.bg) {
+  NPU_ART.forEach((row, i) => D.put(x, y + i, row, col, true, a));
+  D.put(x + 10, y + 4, 'G0D', P.bright, true, a);
+}
+function drawReveal(D, T) {
+  const k = ease((T.t - T.reveal.t0) / 0.7), pulse = 0.65 + 0.25 * Math.sin(T.t * 3);
+  D.fill(0, VY0, COLS, VH, P.bg, 0.84 * k);
+  D.glow(18, 13.5, 170, DIV.bg, 0.4 * k * pulse);
+  drawNpu(D, 6.5, 9, k);
+  D.mid(19, 'N P U', P.bright, true, k);
+  D.mid(20, 'DIVINE · out of THE KILN', P.mid, false, k);
+  if (T.t - T.reveal.t0 > 1) D.mid(22, 'ENTER: TAKE IT', P.accent, false, 0.6 + 0.4 * Math.sin(T.t * 4));
+}
+function drawFlies(D, T) {
+  for (const f of T.flies) {
+    const p = clamp((T.t - f.t0) / f.dur, 0, 1);
+    for (let k = f.trail; k >= 1; k--) { const q = p - k * 0.05; if (q <= 0) continue; const [x, y] = flyPos(f, q); D.chip(x, y, f.ch, f.look, 0.3 * (1 - k / (f.trail + 1)), f.n); }
+    let [x, y] = flyPos(f, p);
+    if (f.wob) x += Math.sin(p * 40) * 0.3 * (1 - p);
+    D.chip(x, y, f.ch, f.look, 1, f.n);
+  }
+}
+function frame(T, dt) {
+  T.t += dt; T.idle += dt;
+  for (const l of T.later.slice()) if (T.t >= l.at) { T.later.splice(T.later.indexOf(l), 1); l.fn(); }
+  if (T.def.tick) T.def.tick(T, dt);
+  for (const f of T.flies.slice()) if (T.t - f.t0 >= f.dur) { T.flies.splice(T.flies.indexOf(f), 1); if (f.land) f.land(); }
+  const g = T.g;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = P.bg; g.fillRect(0, 0, WPX, HPX);
+  if (T.shake > 0) { T.shake -= dt; const m = Math.min(1, T.shake * 6) * 3; g.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+  const D = kit(g); T.D = D; T.hits = [];
+  drawHead(D, T);
+  D.clip(0, VY0, COLS, VH, () => T.def.draw(D, T));
+  if (T.reveal) drawReveal(D, T);
+  drawLog(D, T);
+  drawKb(D, T);
+  drawFlies(D, T);
+}
+
+// =====================================================================================================================
+// 1. THE RINGS (round 1's 3, THE DIAL, Greg's way)
+// Nine slots a ring, the letters mixed. Fill the outside ring: they all sink in a step, the shrunk ones turn the other
+// way, and a new ring comes in outside. The ring turns slowly on its own; drag (or ← →) to turn it.
+// =====================================================================================================================
+const RG = { R: [150, 112, 74], cx: 18, cy: 288 / CHH };   // the radii (px), outside in; the hub (cells)
+const rgNew = want => ({ want, got: want.map(() => false), at: want.map(() => 0), ang: 0.17, r: RG.R[0] + 70, rT: RG.R[0], a: 0 });
+const rgAng = (R, j) => R.ang + j * TAU / 9;
+const rgN = R => 1.5 * (0.45 + 0.55 * R.r / RG.R[0]);
+const rgPosA = (R, a) => { const n = rgN(R); return [RG.cx + R.r * Math.sin(a) / CW - n / 2, RG.cy - R.r * Math.cos(a) / CHH - n / 2]; };
+const fromTop = a => { a = ((a % TAU) + TAU) % TAU; return a > Math.PI ? TAU - a : a; };
+const rgCount = T => T.s.rings.reduce((n, R) => n + R.got.filter(Boolean).length, 0);
+const rgSign = i => i % 2 ? -1 : 1;   // the outside ring turns your way, the next one in the other way...
+const rgTurn = (T, d) => T.s.rings.forEach((R, i) => { R.ang += d * rgSign(i) * (i ? 0.8 : 1); });
+function rgTarget(T) {
+  const R = T.s.rings[0]; if (!R || R.got.every(Boolean)) return -1;
+  let b = 0; for (let j = 1; j < 9; j++) if (fromTop(rgAng(R, j)) < fromTop(rgAng(R, b))) b = j; return b;
+}
+function rgNext(T) {
+  const s = T.s;
+  if (s.made >= 3) return T.log('> three rings. FIRE it.', P.money);
+  s.rings.forEach((R, i) => { R.rT = RG.R[i + 1]; });
+  const R = rgNew(s.seq.slice(s.made * 9, s.made * 9 + 9)); R.ang = s.rings[0].ang + 0.35;
+  s.rings.unshift(R); s.made++;
+  T.log('> it sinks in and turns back. a new ring comes.');
+}
+MOCKS.push({
+  name: 'THE RINGS', kind: 'redo of 3', tag: 'fill the outside ring; it sinks in and turns the other way; a new ring comes round', keys: 'G 0 D · drag or ← → turns · ENTER',
+  how: [
+    'Round 1\'s dial, your way. The outside ring has <b>9 slots, the letters mixed</b>. It turns slowly under the needle. Type the letter the slot under the needle wants, and it drops in.',
+    'Fill the ring and <b>everything sinks in a step</b>. The ring you just filled shrinks but stays a ring, now turning the other way. A new ring comes in from outside. Three rings make 27.',
+    '<b>Drag sideways</b> (or ← →) to turn it yourself. The inside rings turn against you, so they look geared. A wrong letter bounces off and comes back. All three full: <b>FIRE</b>.',
+  ],
+  moves: 'The rings ease in when they sink, and the new one slides in from past the edge. The track under a full ring goes red. The hub glows more as it fills. On FIRE all three spin up, opposite ways, trailing their letters, and fall into the hub.',
+  note: 'Mixed letters mean you read before you type, which is most of the game here. A ring is a group of letters, so a bigger recipe is more rings, and a small one is one ring. The 2x2 idea could be a ring of big chips.',
+  init(T) { const seq = mix(7); T.s = { seq, rings: [rgNew(seq.slice(0, 9))], made: 1, spin: 0.3, turn: 0, fire: 0 }; },
+  count: rgCount,
+  hint(T) { const j = rgTarget(T); return j < 0 || T.s.rings[0].got[j] ? null : T.s.rings[0].want[j]; },
+  enterLabel: T => ({ label: 'FIRE', ready: rgCount(T) === 27 && !T.s.fire }),
+  key(T, ch) {
+    const s = T.s, R = s.rings[0];
+    if (s.fire) return;
+    const j = rgTarget(T);
+    if (j < 0) return T.miss(ch, [17.25, 3], rgCount(T) === 27 ? '> three rings full. FIRE it.' : '> wait for the new ring.');
+    const n = rgN(R), to = () => rgPosA(R, rgAng(R, j));
+    if (R.got[j]) return T.miss(ch, to, '> that one\'s full. let it come round.', { n });
+    if (R.want[j] !== ch) return T.miss(ch, to, '> that slot wants a ' + R.want[j] + '.', { n });
+    R.got[j] = true; R.at[j] = T.t + 0.42;
+    T.send(ch, to, () => { T.log('> ' + ch + ' in.'); R.landed = (R.landed || 0) + 1; if (R.landed === 9) T.after(0.25, () => rgNext(T)); }, { n });
+  },
+  arrow(T, d) { T.s.turn += d * TAU / 9; },
+  drag: { move(T, dx) { rgTurn(T, dx * 0.07); } },
+  enter(T, down) { if (down && rgCount(T) === 27 && !T.s.fire) { T.s.fire = T.t; T.log('> fire. it spins up.', P.money); } },
+  tick(T, dt) {
+    // it hurries past full slots and eases under an empty one, so you're never just waiting
+    const s = T.s, tj = rgTarget(T), idle = tj >= 0 && s.rings[0].got[tj];
+    s.spin += ((idle ? 1.4 : 0.3) - s.spin) * Math.min(1, dt * 3);
+    let d = T.drag ? 0 : s.spin * dt;
+    if (s.turn) { const st = s.turn * Math.min(1, dt * 9); s.turn = Math.abs(s.turn - st) < 1e-3 ? 0 : s.turn - st; d += st; }
+    if (s.fire) { const k = T.t - s.fire; d = (0.3 + k * k * 5) * dt; s.rings.forEach(R => { R.rT = Math.max(0, R.rT - dt * 45 * k); }); if (k > 2.2) T.finish(); }
+    rgTurn(T, d);
+    s.rings.forEach(R => { R.r += (R.rT - R.r) * Math.min(1, dt * 4); R.a = Math.min(1, R.a + dt * 1.5); });
+  },
+  fill(T) { const s = T.s; s.rings = [2, 1, 0].map((c, i) => { const R = rgNew(s.seq.slice(c * 9, c * 9 + 9)); R.got.fill(true); R.r = R.rT = RG.R[i]; R.a = 1; R.ang = 0.17 + c * 0.35; return R; }); s.made = 3; },
+  draw(D, T) {
+    const s = T.s, heat = rgCount(T) / 27, fk = s.fire ? T.t - s.fire : 0;
+    D.glow(RG.cx, RG.cy, 50 + 70 * heat + fk * 60, DIV.bg, 0.1 + 0.3 * heat + (s.fire ? 0.4 : 0));
+    const tj = rgTarget(T);
+    for (let i = s.rings.length - 1; i >= 0; i--) {
+      const R = s.rings[i], full = R.got.every(Boolean), n = rgN(R);
+      for (const c of arcCells(RG.cx, RG.cy, R.r / CW, R.r / CHH)) D.put(c.x, c.y, c.ch, full ? DIV.bg : P.dim, false, R.a * (full ? 0.55 : 0.9));
+      for (let j = 0; j < 9; j++) {
+        const a = rgAng(R, j), [x, y] = rgPosA(R, a), landed = R.got[j] && T.t >= R.at[j];
+        if (s.fire) for (let k = 3; k >= 1; k--) { const [tx, ty] = rgPosA(R, a - rgSign(i) * k * 0.08 * Math.min(4, fk * 2)); D.chip(tx, ty, R.want[j], DIV, 0.12 * (4 - k), n); }
+        if (landed) D.chip(x, y, R.want[j], DIV, R.a, n); else D.plate(x, y, n, R.want[j], R.a);
+        if (i === 0 && j === tj && !R.got[j]) D.ring(x, y, n, n);
+      }
+    }
+    const hub = [' .---. ', '{ NPU }', " '---' "], hc = mixCol(P.mid, DIV.bg, heat);
+    hub.forEach((r, k) => D.put(RG.cx - 3.5, RG.cy - 1.5 + k, r, hc, k === 1));
+    // the hopper and the needle
+    D.put(15.5, 3, '╲', P.mid); D.put(19.5, 3, '╱', P.mid);
+    const h = this.hint(T); if (h) D.plate(17.25, 3, 1.5, h);
+    D.put(17.5, 5, '▼', P.money, true);
+    D.put(0, 24, 'turn it: drag, or ← →', P.dim); D.put(28, 24, 'RING ' + s.made + '/3', P.mid);
+  },
+});
+
+// =====================================================================================================================
+// 2. THE FIRING, calm (round 1's 7)
+// Press the letters into a clay tablet, any order. FIRE: it heats up on its own, the cones bend one by one, and
+// STOKE (held) only hurries it. It can't crack. It cools, and it's the NPU.
+// =====================================================================================================================
+const FR = { x0: 6, x1: 29, y0: 9, y1: 16 };   // the chamber, in cells
+const frSlot = i => [9 + (i % 9) * 2, 11 + Math.floor(i / 9)];
+const frCount = T => T.s.got.filter(Boolean).length;
+MOCKS.push({
+  name: 'THE FIRING', kind: 'redo of 7', tag: 'press the letters into clay, any order; then it fires itself, and it can\'t crack', keys: 'G 0 D · ENTER: FIRE, then hold to STOKE',
+  how: [
+    'The clay tablet sits in the open kiln, with <b>27 holes, the letters mixed</b>. A letter goes into the next hole that wants it, so you can type them <b>in any order</b>.',
+    'All in: <b>FIRE</b>. The door shuts and it heats up <b>on its own</b>. Three cones stand in the peephole and bend over one at a time (CONE 06, CONE 6, CONE 10), the way a real kiln tells you it\'s done.',
+    '<b>Hold STOKE</b> to work the bellows and hurry it. That\'s the only thing to do, and you don\'t have to. Nothing cracks, so nothing\'s lost. It cools, the door opens, and the tablet is the NPU.',
+  ],
+  moves: 'Each letter stamps in with a small shake and a ring. When it fires, the bars come down, the chamber goes from dark to orange to white-hot, flames run along the floor, and smoke comes off the chimney. The tablet goes from clay to glowing to dark red as it cools.',
+  note: 'Round 1\'s firing, without the failing. Real kilns use those cones, and they read well in characters. It plays the same for any recipe: more letters is a bigger tablet.',
+  init(T) { T.s = { seq: mix(21), got: Array(27).fill(false), at: Array(27).fill(0), phase: 'press', heat: 0, cones: 0, coolT: 0 }; },
+  count: frCount,
+  enterLabel(T) { const s = T.s; return s.phase === 'fire' ? { label: 'STOKE', ready: true } : { label: 'FIRE', ready: s.phase === 'press' && frCount(T) === 27 }; },
+  key(T, ch) {
+    const s = T.s;
+    if (s.phase !== 'press') return T.miss(ch, [17.5, 12], '> it\'s firing. leave it be.');
+    const i = s.seq.findIndex((c, k) => c === ch && !s.got[k]);
+    if (i < 0) return T.miss(ch, [17.5, 12], '> no ' + ch + ' holes left.');
+    s.got[i] = true; s.at[i] = T.t + 0.42;
+    T.send(ch, frSlot(i), () => {
+      T.fx.push({ x: frSlot(i)[0], y: frSlot(i)[1], t0: T.t }); T.shake = 0.06;
+      T.log(frCount(T) === 27 ? '> all pressed in. FIRE it.' : '> ' + ch + ' pressed in.', frCount(T) === 27 ? P.money : P.text);
+    });
+  },
+  enter(T, down) { const s = T.s; if (down && s.phase === 'press' && frCount(T) === 27) { s.phase = 'fire'; T.log('> the door shuts. it heats on its own.'); } },
+  tick(T, dt) {
+    const s = T.s;
+    if (s.phase === 'fire') {
+      s.heat = Math.min(1, s.heat + dt * (0.075 + (T.enterDown ? 0.17 : 0)));
+      const c = Math.floor(s.heat * 3 + 1e-6);
+      if (c > s.cones) { s.cones = c; T.log(['', '> CONE 06 bends. bisque.', '> CONE 6 bends. it glows through.', '> CONE 10. fired. it cools.'][c], c === 3 ? P.money : P.text); }
+      if (s.heat >= 1) { s.phase = 'cool'; s.coolT = T.t; }
+    } else if (s.phase === 'cool') { s.heat = Math.max(0.12, s.heat - dt * 0.35); if (T.t - s.coolT > 2.8) T.finish(); }
+    T.fx = T.fx.filter(f => T.t - f.t0 < 0.35);
+  },
+  fill(T) { T.s.got.fill(true); },
+  draw(D, T) {
+    const s = T.s, h = s.heat, cool = s.phase === 'cool' ? clamp((T.t - s.coolT) / 2.2, 0, 1) : 0;
+    // the chimney, its smoke
+    for (const y of [5, 6]) { D.fill(22, y, 2, 1, CLAY.brick); D.put(22, y, '▐▌', CLAY.brick2); }
+    if (h > 0.02) for (let k = 0; k < 5; k++) { const q = (T.t * 0.5 + k / 5) % 1; D.put(22.5 + Math.sin(q * 6 + k) * 0.8 + q * 2, 4.6 - q * 2, '°o.'[k % 3], P.mid, false, (1 - q) * h); }
+    // the bricks
+    for (let y = 7; y <= 17; y++) {
+      const hw = y === 7 ? 10 : y === 8 ? 13.5 : 15;
+      for (let x = Math.ceil(18 - hw); x < 18 + hw; x++) {
+        if (y >= FR.y0 && y <= FR.y1 && x >= FR.x0 && x <= FR.x1) continue;
+        D.fill(x, y, 1, 1, CLAY.brick); D.put(x, y, (x + (y % 2) * 2) % 4 === 0 ? '▌' : '▬', mixCol(CLAY.brick2, HOT.orange, h * 0.35));
+      }
+    }
+    D.put(2, 18, '▀'.repeat(32), CLAY.brick2);
+    // the chamber, glowing as it heats
+    D.fill(FR.x0, FR.y0, 24, 8, mixCol('#120604', h > 0.6 ? '#ffb060' : '#e0501a', h));
+    D.glow(18, 16, 120 + 80 * h, HOT.yellow, h * 0.6);
+    D.put(7, 15, '▀'.repeat(22), '#5a4a40');
+    // the tablet
+    const tab = s.phase === 'press' ? CLAY.light : s.phase === 'fire' ? mixCol(CLAY.light, '#ffd8a0', h) : mixCol('#ffd8a0', '#3a0c10', cool);
+    D.fill(8, 10.5, 19, 4, tab);
+    const look = s.phase === 'press' ? { bg: '#5a2210', fg: '#e8b088' } : s.phase === 'fire' ? { bg: mixCol('#5a2210', HOT.orange, h), fg: mixCol('#e8b088', '#3a0a04', h) } : { bg: mixCol(HOT.orange, DIV.bg, cool), fg: DIV.fg };
+    s.seq.forEach((c, i) => { const [x, y] = frSlot(i); if (s.got[i] && T.t >= s.at[i]) D.chip(x, y, c, look); else D.put(x, y, c, CLAY.mid, true); });
+    for (const f of T.fx) { const k = (T.t - f.t0) / 0.35; D.ring(f.x - k, f.y - k * 0.5, 1 + 2 * k, 1 + k, HOT.white, 1 - k); }
+    // flames along the floor
+    if (h > 0.03) for (let x = 7; x < 29; x++) { const r = hash(x, Math.floor(T.t * 12)); D.put(x, 16, '^ʌ\'"^'[Math.floor(r * 5)], mixCol(HOT.orange, HOT.yellow, r), true, h * (0.5 + r)); }
+    // the door's bars: down while it fires, up as it cools
+    const bars = s.phase === 'fire' ? 1 : s.phase === 'cool' ? 1 - clamp((T.t - s.coolT - 1) / 0.8, 0, 1) : 0;
+    if (bars > 0) for (let x = FR.x0 + 1; x <= FR.x1; x += 3) for (let y = FR.y0; y <= FR.y1; y++) D.put(x, y - (1 - bars) * 8, '┃', CLAY.brick2, true, 0.9);
+    // the bellows: puffing while STOKE is held
+    D.put(0, 12, '▄▄▖', CLAY.brick2); D.put(0, 13, T.enterDown && s.phase === 'fire' ? '▀▀▘' : '███', CLAY.brick2); D.put(0, 14, '▀▀▘', CLAY.brick2);
+    if (T.enterDown && s.phase === 'fire') D.put(3, 13, ['≈  ', ' ≈ ', '  ≈'][Math.floor(T.t * 10) % 3], P.accent);
+    // the cones, the heat
+    [8, 17, 26].forEach((x, k) => D.put(x, 20, s.cones > k ? '◣' : '▲', s.cones > k ? HOT.orange : P.mid, true));
+    D.put(5, 21, 'CONE 06', P.dim); D.put(15, 21, 'CONE 6', P.dim); D.put(23, 21, 'CONE 10', P.dim);
+    D.put(0, 22, 'HEAT', P.mid);
+    for (let x = 0; x < 30; x++) { const t = x / 30; D.put(5 + x, 22, t < h ? '█' : '░', t < h ? mixCol(HOT.red, HOT.yellow, t) : P.dim); }
+    D.put(0, 24, s.phase === 'press' ? 'press them in, any order.' : s.phase === 'fire' ? 'it fires itself. STOKE hurries it.' : 'cooling.', P.dim);
+  },
+});
+
+// =====================================================================================================================
+// 3. THE LAYERS in ASCII (round 1's 8)
+// Each kind of letter is a layer: a big block letter, asXii's 3D block look (faces █ front, ▓ top, ▒ side, one step
+// of depth up and over). Nine of that letter fill it, a piece at a time; a full layer slides back into the stack.
+// =====================================================================================================================
+const LY_FONT = { G: ['.###.', '#....', '#.###', '#...#', '.###.'], '0': ['.###.', '#..##', '#.#.#', '##..#', '.###.'], D: ['####.', '#...#', '#...#', '#...#', '####.'] };
+function lyPix(ch) { const out = []; LY_FONT[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') out.push({ x, y }); })); out.forEach((p, i) => { p.g = Math.floor(i * 9 / out.length); }); return out; }
+const lyCount = T => T.s.layers.reduce((n, L) => n + L.got, 0);
+// the stack fans up like a hand of cards: each layer back is 5 rows up and 3 over, so its top half shows
+const lyBase = (T, L) => { const d = T.s.dir; return [Math.round((d > 0 ? 7 : 14) + L.slot * 3 * d), Math.round(13 - L.slot * 5)]; };
+MOCKS.push({
+  name: 'THE LAYERS', kind: 'redo of 8', tag: 'a layer per letter, in asXii\'s 3D block lettering; fill one and it slides back into the stack', keys: 'G 0 D · drag or ← → turns · ENTER',
+  how: [
+    'Each kind of letter is a <b>layer</b>: a big block letter, drawn the way asXii\'s 3D block tool bakes them (█ front, ▓ top, ▒ side, one step of depth). The NPU\'s layers are G, then 0, then D.',
+    'Each letter you type fills <b>a ninth of the layer</b>, which drops in as solid blocks. A full layer slides back and up into the stack, and the next one comes in front.',
+    '<b>Drag</b> (or ← →) to look from the other side: the depth flips to the left. Three layers: <b>PRESS</b>, and they close up into one.',
+  ],
+  moves: 'A filled piece drops a row into place. A full layer eases back up into the stack and goes a shade darker, and the next layer fades in at the front. On PRESS the stack slides together with a thump, glows through, and the NPU comes out.',
+  note: 'This one spells the recipe as you build it, so any recipe works: a layer per kind of letter, as many pieces as you need of it. It\'s calm, with no mixing. It reads best when the letters are big, so it wants most of the screen.',
+  init(T) { T.s = { layers: ['G', '0', 'D'].map(ch => ({ ch, pix: lyPix(ch), got: 0, at: [], slot: 0, slotT: 0, shown: false, a: 0 })), cur: 0, dir: 1, press: 0 }; T.s.layers[0].shown = true; },
+  count: lyCount,
+  hint(T) { const L = T.s.layers[T.s.cur]; return L ? L.ch : null; },
+  enterLabel: T => ({ label: 'PRESS', ready: T.s.cur >= 3 && !T.s.press }),
+  key(T, ch) {
+    const s = T.s, L = s.layers[s.cur];
+    if (!L || s.press) return T.miss(ch, [17, 8], '> the stack\'s done. PRESS it.');
+    const [bx, by] = lyBase(T, L);
+    if (ch !== L.ch) return T.miss(ch, [bx + 7, by + 4], '> this layer is ' + L.ch + '.');
+    const gi = L.got++; L.at[gi] = T.t + 0.42;
+    const ps = L.pix.filter(p => p.g === gi), cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cy = ps.reduce((a, p) => a + p.y, 0) / ps.length;
+    T.send(ch, () => { const [x, y] = lyBase(T, L); return [x + cx * 3 + 1, y + cy * 2]; }, () => {
+      if (gi < 8) return T.log('> ' + ch + ' in. ' + (8 - gi) + ' to go on this layer.');   // (by gi: letters still in the air have bumped got already)
+      s.cur++;
+      s.layers.forEach((M, k) => { if (k < s.cur) M.slotT = Math.min(s.cur, 2) - k; });   // (the last one stays in front)
+      if (s.cur < 3) { s.layers[s.cur].shown = true; T.log('> the ' + L.ch + ' layer slides back. now ' + s.layers[s.cur].ch + '.'); }
+      else T.log('> three layers. PRESS them.', P.money);
+    });
+  },
+  arrow(T, d) { T.s.dir = d; },
+  drag: { move(T, dx, dy, tx) { if (Math.abs(tx) > 2) T.s.dir = tx > 0 ? 1 : -1; } },
+  enter(T, down) { const s = T.s; if (down && s.cur >= 3 && !s.press) { s.press = T.t; s.layers.forEach(L => { L.slotT = 0; }); T.log('> press.'); } },
+  tick(T, dt) {
+    const s = T.s;
+    s.layers.forEach(L => { L.slot += (L.slotT - L.slot) * Math.min(1, dt * (s.press ? 7 : 4)); if (L.shown) L.a = Math.min(1, L.a + dt * 2.5); });
+    if (s.press && T.t - s.press > 0.5 && !s.thump) { s.thump = 1; T.shake = 0.25; }
+    if (s.press && T.t - s.press > 1.5) T.finish();
+  },
+  fill(T) { const s = T.s; s.layers.forEach((L, k) => { L.got = 9; L.at = Array(9).fill(0); L.shown = true; L.a = 1; L.slot = L.slotT = 2 - k; }); s.cur = 3; },
+  draw(D, T) {
+    const s = T.s, B = Buf(), d = s.dir;
+    const order = s.layers.filter(L => L.shown).sort((a, b) => b.slot - a.slot);
+    const pk = s.press ? clamp((T.t - s.press) / 0.5, 0, 1) : 0;
+    for (const L of order) {
+      const [ox, oy] = lyBase(T, L), back = L.slot > 0.5 && !s.press, fade = 1;
+      // the back layers go dark so the front one reads over them
+      const dk = clamp((L.slot - 1) * 0.5, 0, 0.8);   // (each layer back a shade darker, so they don't run together)
+      const front = mixCol(back ? mixCol('#8a2028', '#000000', dk) : DIV.bg, HOT.yellow, pk * 0.4), top = back ? mixCol('#b04048', '#000000', dk) : '#ff8080', side = back ? mixCol('#3a0a10', '#000000', dk) : '#a01c26';
+      const done = p => p.g < L.got && T.t >= L.at[p.g] + 0.0;
+      for (const p of L.pix) if (done(p)) {
+        const bx = ox + p.x * 3, by = oy + p.y * 2, drop = clamp((L.at[p.g] + 0.18 - T.t) / 0.18, 0, 1);
+        // (each face gets a solid fill under its characters: █ alone leaves gaps between rows)
+        B.bg(bx + (d > 0 ? 1 : -1), by - 1 - drop, 3, 1, mixCol(top, '#000000', 0.35), fade * L.a); B.put(bx + (d > 0 ? 1 : -1), by - 1 - drop, '▓▓▓', top, false, fade * L.a);
+        B.bg(d > 0 ? bx + 3 : bx - 1, by - drop, 1, 2, side, fade * L.a); B.put(d > 0 ? bx + 3 : bx - 1, by - drop, '▒', mixCol(side, '#ffffff', 0.15), false, fade * L.a);
+      }
+      for (const p of L.pix) {
+        const bx = ox + p.x * 3, by = oy + p.y * 2;
+        if (done(p)) { const drop = Math.round(clamp((L.at[p.g] + 0.18 - T.t) / 0.18, 0, 1)); B.bg(bx, by - drop, 3, 2, front, fade * L.a); }
+        else { B.put(bx, by, '░░░', P.mid, false, 0.55 * L.a); B.put(bx, by + 1, '░░░', P.mid, false, 0.55 * L.a); }
+      }
+      // its label: on the floor under it
+      B.put(ox + (d > 0 ? 16 : -3), oy + 9, L.ch, back ? P.mid : P.bright, true, L.a);
+    }
+    if (s.press) B.glow(17, 12, 60 + 120 * pk, HOT.yellow, pk * 0.5);
+    B.showScreen(D);
+    const L = s.layers[s.cur];
+    D.put(0, 24, L ? 'LAYER ' + (s.cur + 1) + '/3 · ' + L.ch + ' · ' + L.got + '/9' : 'THREE LAYERS', P.mid);
+    D.put(23, 24, 'turn: drag ← →', P.dim);
+  },
+});
+
+// =====================================================================================================================
+// 4. THE BOARD, big (skilltree_ui_v2's A, for letters)
+// The deck's board, laid out on a sheet much bigger than the screen. Six banks of sockets, mixed letters, 1x1 and 2x2,
+// each wired to the NPU's die in the middle. A letter goes to the nearest empty socket that wants it, from where you
+// look. Drag (or the arrows) to look round. A full bank lights its trace to the die. All six: POWER.
+// =====================================================================================================================
+const BD_BANKS = [
+  { x: -36, y: -17, name: 'U1 GATE', socks: [1, 1, 2, 1, 1], pin: -4, top: true },
+  { x: -6, y: -20, name: 'U2 WARD', socks: [1, 2, 1, 1], pin: 0, top: true },
+  { x: 22, y: -16, name: 'U3 SEAL', socks: [1, 1, 1, 2, 1], pin: 4, top: true },
+  { x: -36, y: 15, name: 'U4 HEARTH', socks: [2, 1, 1, 1], pin: -4, top: false },
+  { x: -7, y: 19, name: 'U5 ASH', socks: [1, 1, 2, 1, 1], pin: 0, top: false },
+  { x: 22, y: 15, name: 'U6 KEY', socks: [1, 1, 1, 2], pin: 4, top: false },
+];
+const BD_HOME = [-18, -10.5], BD_VH = 21;   // the view: rows 3-23; row 24 is its status line
+const bdCount = T => T.s.socks.filter(k => k.got).length;
+function bdInit(T) {
+  const seq = mix(33), socks = [], banks = [], r = rngFrom(5);
+  BD_BANKS.forEach((b, bi) => {
+    let cx = b.x; const mine = [];
+    for (const n of b.socks) { const k = { x: cx, y: n === 2 ? b.y - 1 : b.y, n, bank: bi, want: seq[socks.length], got: false, at: 0 }; socks.push(k); mine.push(k); cx += n === 2 ? 4 : 3; }
+    const last = mine[mine.length - 1], x0 = b.x - 2, x1 = last.x + last.n + 1, y0 = b.y - 3, y1 = b.y + 2, pcx = Math.round((x0 + x1) / 2);
+    const mid = b.top ? (b.y < -18 ? -12 : -10) : (b.y > 17 ? 12 : 9);
+    const pts = b.top ? [[pcx, y1], [pcx, mid], [b.pin, mid], [b.pin, -5]] : [[pcx, y0], [pcx, mid], [b.pin, mid], [b.pin, 5]];
+    banks.push({ ...b, x0, x1, y0, y1, socks: mine, cells: tracePath(pts.filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1])), lit: 0 });
+  });
+  const decor = [];
+  for (let i = 0; i < 70; i++) decor.push({ x: Math.round(-40 + r() * 80), y: Math.round(-22 + r() * 44), ch: r() < 0.7 ? '•' : '∘', col: '#1d3a33' });
+  for (let i = 0; i < 12; i++) decor.push({ x: Math.round(-38 + r() * 72), y: Math.round(-21 + r() * 42), ch: r() < 0.5 ? '─▭─' : '┤├', col: '#2a4a42' });
+  T.s = { socks, banks, decor, v: { x: BD_HOME[0], y: BD_HOME[1] }, vt: null, power: 0 };
+}
+MOCKS.push({
+  name: 'THE BOARD', kind: 'new', tag: 'the deck\'s circuit board, far bigger than the screen: six banks of sockets wired to the NPU\'s die', keys: 'G 0 D · drag or arrows to look · ENTER',
+  how: [
+    'Skilltree A\'s board, with letters for chips. It\'s <b>a sheet you drag around</b>, about two screens each way. The NPU\'s die sits in the middle, in its hexagon, and <b>six banks of sockets</b> are wired to it.',
+    'The sockets are 1x1 and 2x2, the letters mixed. A letter goes to <b>the nearest empty socket that wants it</b>, measured from the middle of your view. If that\'s off screen, the view slides over to it. So where you look is where you build.',
+    'A full bank <b>lights its trace</b>: a pulse runs along it into the die. All six hot: <b>POWER</b>. [ DIE ] brings you back to the middle.',
+  ],
+  moves: 'The view eases to a socket when you send a letter off screen. A pulse runs along each trace when its bank fills, and a lit trace shimmers after. On POWER the view glides home and the die lights from the outside in.',
+  note: 'This one has the deck\'s feel, and the room to grow: a big recipe is more banks further out. The die is the NPU\'s own hexagon, so the board is built around what you\'re making. The banks could be named for what they give the NPU later.',
+  init: bdInit,
+  count: bdCount,
+  enterLabel: T => ({ label: 'POWER', ready: bdCount(T) === 27 && !T.s.power }),
+  key(T, ch) {
+    const s = T.s, v = s.v, cx = v.x + 18, cy = v.y + BD_VH / 2;
+    if (s.power) return;
+    const c = s.socks.filter(k => !k.got && k.want === ch).sort((a, b) => Math.hypot(a.x - cx, (a.y - cy) * 2) - Math.hypot(b.x - cx, (b.y - cy) * 2))[0];
+    if (!c) return T.miss(ch, [17.5, 13], '> no ' + ch + ' sockets left.');
+    if (c.x - v.x < 2 || c.x - v.x > 33 || c.y - v.y < 1 || c.y - v.y > BD_VH - 3) s.vt = [c.x - 18, c.y - BD_VH / 2];
+    c.got = true; c.at = T.t + 0.5;
+    T.send(ch, () => [c.x - Math.round(v.x), c.y - Math.round(v.y) + VY0], () => {
+      const b = s.banks[c.bank];
+      if (b.socks.every(k => k.got) && !b.lit) { b.lit = T.t; T.log(s.banks.every(b => b.lit) ? '> all six hot. POWER it.' : '> ' + b.name + ' is hot.', s.banks.every(b => b.lit) ? P.money : P.text); }
+      else T.log('> ' + ch + ' into ' + b.name + '.');
+    }, { n: c.n, dur: 0.5 });
+  },
+  arrow(T, d) { T.s.vt = null; T.s.v.x += d * 4; },
+  arrowY(T, d) { T.s.vt = null; T.s.v.y += d * 3; },
+  drag: { start(T) { T.s.vt = null; T.s.d0 = [T.s.v.x, T.s.v.y]; }, move(T, dx, dy, tx, ty) { T.s.v.x = T.s.d0[0] - tx; T.s.v.y = T.s.d0[1] - ty; } },
+  enter(T, down) { const s = T.s; if (down && bdCount(T) === 27 && !s.power) { s.power = T.t; s.vt = BD_HOME.slice(); T.log('> power.'); } },
+  tick(T, dt) {
+    const s = T.s, v = s.v;
+    if (s.vt && !T.drag) { v.x += (s.vt[0] - v.x) * Math.min(1, dt * 5); v.y += (s.vt[1] - v.y) * Math.min(1, dt * 5); }
+    v.x = clamp(v.x, -44, 8); v.y = clamp(v.y, -26, 26 - BD_VH);
+    if (s.power && T.t - s.power > 2) T.finish();
+  },
+  fill(T) { const s = T.s; s.socks.forEach(k => { k.got = true; k.at = 0; }); s.banks.forEach(b => { b.lit = T.t - 5; }); },
+  draw(D, T) {
+    const s = T.s, B = Buf(), pw = s.power ? clamp((T.t - s.power) / 1.4, 0, 1) : 0;
+    B.bg(-42, -24, 85, 49, '#07110d');
+    for (const d of s.decor) B.put(d.x, d.y, d.ch, d.col);
+    // the board's edge, holes, silkscreen
+    B.put(-42, -24, '╔' + '═'.repeat(83) + '╗', P.dim); B.put(-42, 24, '╚' + '═'.repeat(83) + '╝', P.dim);
+    for (let y = -23; y < 24; y++) { B.put(-42, y, '║', P.dim); B.put(42, y, '║', P.dim); }
+    for (const [x, y] of [[-40, -22], [40, -22], [-40, 22], [40, 22]]) B.put(x, y, '◎', P.mid);
+    B.put(-38, -23, ' THE KILN · rev.A ', P.mid); B.put(-14, 23, ' ASHLAR WORKS · DO NOT FIRE UNBOUND ', P.mid);
+    // the traces: dim, then lit from the bank in as a pulse
+    for (const b of s.banks) {
+      const L = b.cells.length, k = b.lit ? (T.t - b.lit) / 0.9 * L : -1;
+      b.cells.forEach((c, i) => {
+        if (b.lit && i < k) B.put(c.x, c.y, c.ch, DIV.bg, true, 0.6 + 0.4 * Math.sin(i * 0.6 - T.t * 6));
+        else B.put(c.x, c.y, c.ch, P.dim);
+      });
+      if (b.lit && k < L) { const c = b.cells[Math.max(0, Math.floor(k))]; B.put(c.x, c.y, '●', HOT.yellow, true); }
+      // the bank: a box, its name in the top edge
+      const hot = !!b.lit;
+      B.put(b.x0, b.y0, '╭' + '─'.repeat(b.x1 - b.x0 - 1) + '╮', hot ? DIV.bg : P.mid); B.put(b.x0, b.y1, '╰' + '─'.repeat(b.x1 - b.x0 - 1) + '╯', hot ? DIV.bg : P.mid);
+      for (let y = b.y0 + 1; y < b.y1; y++) { B.put(b.x0, y, '│', hot ? DIV.bg : P.mid); B.put(b.x1, y, '│', hot ? DIV.bg : P.mid); }
+      B.put(b.x0 + 2, b.y0, ' ' + b.name + ' ', hot ? P.bright : P.text);
+      const port = b.cells[0]; B.put(port.x, b.top ? b.y1 : b.y0, b.top ? '┬' : '┴', hot ? DIV.bg : P.mid);
+    }
+    for (const k of s.socks) { if (k.got && T.t >= k.at) B.chip(k.x, k.y, k.want, DIV, 1, k.n); else B.plate(k.x, k.y, k.n, k.want); }
+    // the die: the NPU's hexagon, cold till it's powered
+    const allHot = s.banks.every(b => b.lit);
+    NPU_ART.forEach((row, i) => B.put(-11, -4 + i, row, pw > (Math.abs(i - 4) / 5) ? DIV.bg : allHot ? mixCol(P.mid, DIV.bg, 0.5 + 0.3 * Math.sin(T.t * 4)) : P.mid, pw > 0));
+    B.put(-1, 0, 'G0D', pw > 0.5 ? P.bright : P.dim, true);
+    if (pw) B.glow(0, 0.5, 60 + 120 * pw, DIV.bg, pw * 0.6);
+    const ox = Math.round(s.v.x), oy = Math.round(s.v.y);
+    B.show(D, ox, oy, 0, VY0, COLS, BD_VH);
+    // more that way
+    const mid = VY0 + Math.floor(BD_VH / 2);
+    if (ox > -43) D.put(0, mid, '◄', P.mid); if (ox + 35 < 43) D.put(35, mid, '►', P.mid);
+    if (oy > -25) D.put(17.5, VY0, '▲', P.mid); if (oy + BD_VH - 1 < 25) D.put(17.5, VY0 + BD_VH - 1, '▼', P.mid);
+    D.put(0, 24, 'drag to look round', P.dim);
+    D.put(20, 24, 'HOT ' + s.banks.filter(b => b.lit).length + '/6', P.mid);
+    T.btn(29, 24, '[ DIE ]', P.accent, () => { s.vt = BD_HOME.slice(); });
+  },
+});
+
+// =====================================================================================================================
+// 5. THE SKY (skilltree_ui_v2's B)
+// The NPU's hexagon as a constellation, too big for the screen: 27 stars, mixed letters, on the hexagon and the G0D
+// line across it. A letter shoots up to the nearest unlit star that wants it; two lit stars join. All lit: BIND, and
+// it pulls in to the NPU.
+// =====================================================================================================================
+const SK_V = [[-26, 0], [-14, -13], [14, -13], [26, 0], [14, 13], [-14, 13]];
+const SK_IN = [[-17, 0], [-8, 0], [0, 0], [8, 0], [17, 0], [0, -9], [0, -4], [0, 4], [0, 9]];
+const SK_LINKS = (() => { const l = []; for (let i = 0; i < 18; i++) l.push([i, (i + 1) % 18]); return l.concat([[0, 18], [18, 19], [19, 20], [20, 21], [21, 22], [22, 9], [4, 23], [5, 23], [23, 24], [24, 20], [20, 25], [25, 26], [26, 13], [26, 14]]); })();
+const SK_HOME = [-18, -10.5], SK_VH = 21;
+const skCount = T => T.s.stars.filter(k => k.got).length;
+MOCKS.push({
+  name: 'THE SKY', kind: 'new', tag: 'the NPU\'s hexagon as a constellation, bigger than the screen; light its 27 stars', keys: 'G 0 D · drag or arrows to look · ENTER',
+  how: [
+    'Skilltree B\'s sky. The NPU is <b>a constellation</b>, laid out on a sky about twice the screen each way: the hexagon, and the G0D line across it, <b>27 stars, the letters mixed</b>. You drag to look round.',
+    'A letter shoots up to <b>the nearest dark star that wants it</b>, from where you\'re looking, and the view drifts over if it\'s off screen. Two lit stars side by side join with a line.',
+    'All 27 lit: <b>BIND</b>. The constellation pulls in on itself, smaller and smaller, until it\'s the NPU.',
+  ],
+  moves: 'Each letter is a shooting star with a long tail. A star lights with a glow, and its lines draw in bright. The far stars drift slower than the near ones as you drag (parallax), and they twinkle. On BIND, the lines redraw every frame as the shape shrinks into the middle.',
+  note: 'The calmest one, and the prettiest to pan. You see the NPU\'s shape from the start. Bigger recipes are bigger constellations. The empty sky has room for things later: a second shape, a story line in the stars, ASHLAR\'s sigil.',
+  init(T) {
+    const seq = mix(77), r = rngFrom(9), pts = [];
+    for (let i = 0; i < 6; i++) { const [ax, ay] = SK_V[i], [bx, by] = SK_V[(i + 1) % 6]; pts.push([ax, ay], [ax + (bx - ax) / 3, ay + (by - ay) / 3], [ax + (bx - ax) * 2 / 3, ay + (by - ay) * 2 / 3]); }
+    const stars = pts.concat(SK_IN).map(([x, y], i) => ({ x: Math.round(x + (i % 3 ? (r() - 0.5) * 2 : 0)), y: Math.round(y + (i % 3 ? (r() - 0.5) : 0)), want: seq[i], got: false, at: 0 }));
+    const field = []; for (let i = 0; i < 340; i++) field.push({ x: -46 + r() * 92, y: -27 + r() * 54, d: 0.35 + r() * 0.65, ch: r() < 0.6 ? '.' : r() < 0.85 ? '·' : r() < 0.96 ? '+' : '*', ph: r() * TAU });
+    T.s = { stars, field, v: { x: SK_HOME[0], y: SK_HOME[1] }, vt: null, bind: 0 };
+  },
+  count: skCount,
+  enterLabel: T => ({ label: 'BIND', ready: skCount(T) === 27 && !T.s.bind }),
+  key(T, ch) {
+    const s = T.s, v = s.v, cx = v.x + 18, cy = v.y + SK_VH / 2;
+    if (s.bind) return;
+    const c = s.stars.filter(k => !k.got && k.want === ch).sort((a, b) => Math.hypot(a.x - cx, (a.y - cy) * 2) - Math.hypot(b.x - cx, (b.y - cy) * 2))[0];
+    if (!c) return T.miss(ch, [17.5, 12], '> no dark ' + ch + ' stars left.');
+    if (c.x - v.x < 2 || c.x - v.x > 33 || c.y - v.y < 1 || c.y - v.y > SK_VH - 2) s.vt = [c.x - 18, c.y - SK_VH / 2];
+    c.got = true; c.at = T.t + 0.6;
+    T.send(ch, () => [c.x - Math.round(v.x), c.y - Math.round(v.y) + VY0], () => { T.log(skCount(T) === 27 ? '> every star lit. BIND it.' : '> a ' + ch + ' star lights.', skCount(T) === 27 ? P.money : P.text); }, { dur: 0.6, arc: 1, trail: 7 });
+  },
+  arrow(T, d) { T.s.vt = null; T.s.v.x += d * 4; },
+  arrowY(T, d) { T.s.vt = null; T.s.v.y += d * 3; },
+  drag: { start(T) { T.s.vt = null; T.s.d0 = [T.s.v.x, T.s.v.y]; }, move(T, dx, dy, tx, ty) { T.s.v.x = T.s.d0[0] - tx; T.s.v.y = T.s.d0[1] - ty; } },
+  enter(T, down) { const s = T.s; if (down && skCount(T) === 27 && !s.bind) { s.bind = T.t; s.vt = SK_HOME.slice(); T.log('> bind.'); } },
+  tick(T, dt) {
+    const s = T.s, v = s.v;
+    if (s.vt && !T.drag) { v.x += (s.vt[0] - v.x) * Math.min(1, dt * 4); v.y += (s.vt[1] - v.y) * Math.min(1, dt * 4); }
+    v.x = clamp(v.x, -46, 10); v.y = clamp(v.y, -27, 27 - SK_VH);
+    if (s.bind && T.t - s.bind > 2.1) T.finish();
+  },
+  fill(T) { T.s.stars.forEach(k => { k.got = true; k.at = 0; }); },
+  draw(D, T) {
+    const s = T.s, B = Buf(), v = s.v, sc = 1 - 0.72 * ease((T.t - (s.bind || T.t)) / 1.6);
+    // the far sky: drifts slower than the near
+    for (const f of s.field) { const tw = 0.5 + 0.5 * Math.sin(T.t * 1.5 + f.ph); B.put(f.x + v.x * (1 - f.d), f.y + v.y * (1 - f.d), f.ch, mixCol(P.dim, P.text, tw * f.d), false, 0.4 + 0.6 * f.d); }
+    const pos = k => [Math.round(k.x * sc), Math.round(k.y * sc)];
+    for (const [a, b] of SK_LINKS) {
+      const A = s.stars[a], Bb = s.stars[b], la = A.got && T.t >= A.at, lb = Bb.got && T.t >= Bb.at, [x1, y1] = pos(A), [x2, y2] = pos(Bb);
+      if (la && lb) ray(B, x1, y1, x2, y2, '#ff9090', 1, 1, true);
+      else ray(B, x1, y1, x2, y2, la || lb ? P.mid : P.dim, la || lb ? 2 : 3);
+    }
+    for (const k of s.stars) {
+      const [x, y] = pos(k);
+      if (k.got && T.t >= k.at) { B.glow(x + 0.5, y + 0.5, 26, DIV.bg, 0.35 + 0.1 * Math.sin(T.t * 3 + x)); B.chip(x, y, k.want, DIV); }
+      else { B.clr(x - 1, y, 3); B.put(x, y, k.want, '#7a3038', true, 0.7 + 0.3 * Math.sin(T.t * 2 + y)); }
+    }
+    B.put(-6, -16, 'THE  NPU', P.rep, true); B.put(-12, -15, '(the old sky\'s name for it)', P.dim);
+    if (s.bind) B.glow(0, 0.5, 40 + 120 * ease((T.t - s.bind) / 1.6), DIV.bg, 0.5);
+    const ox = Math.round(v.x), oy = Math.round(v.y);
+    B.show(D, ox, oy, 0, VY0, COLS, SK_VH);
+    D.put(0, 24, 'drag to look round', P.dim); D.put(18, 24, 'LIT ' + skCount(T) + '/27', P.mid);
+    T.btn(28, 24, '[ HOME ]', P.accent, () => { s.vt = SK_HOME.slice(); });
+  },
+});
+
+// =====================================================================================================================
+// 6. THE WHEEL (skilltree_ui_v2's E, THE TOWER, as a pot)
+// A vase on a potter's wheel, wireframe in characters. Nine bands up its side, three letters a band, mixed. It spins;
+// the empty spot facing you takes the letter it wants. A full band raises the clay a band. Nine: FIRE.
+// =====================================================================================================================
+const WH = { D: 8, KX: 76, KY: 37.5, P: 0.42, ROW0: 18, H: 3.2 };
+const WH_PROF = [[0, 0.62], [0.12, 0.95], [0.32, 1.15], [0.55, 0.98], [0.75, 0.6], [0.9, 0.48], [1, 0.64]];
+function whR(h) { for (let i = 1; i < WH_PROF.length; i++) if (h <= WH_PROF[i][0]) { const [a, ra] = WH_PROF[i - 1], [b, rb] = WH_PROF[i]; return lerp(ra, rb, ease((h - a) / (b - a))); } return WH_PROF[WH_PROF.length - 1][1]; }
+function whProj(X, Y, Z) { const c = Math.cos(WH.P), s = Math.sin(WH.P), y2 = Y * c - Z * s, z2 = Y * s + Z * c, d = WH.D - z2; return [18 + X * WH.KX / d, WH.ROW0 - y2 * WH.KY / d]; }
+const whPt = (phi, h, rot, rs = 1) => { const r = whR(h) * rs, a = phi + rot; return whProj(r * Math.sin(a), h * WH.H, r * Math.cos(a)); };
+const whSpot = i => ({ b: Math.floor(i / 3), phi: Math.floor(i / 3) * 0.7 + (i % 3) * TAU / 3, h: (Math.floor(i / 3) + 0.5) / 9 });
+const whCount = T => T.s.got.filter(Boolean).length;
+const fl = p => [Math.floor(p[0]), Math.floor(p[1])];
+function whTarget(T) {
+  const s = T.s; if (s.bands >= 9) return -1;
+  let best = -1, bf = 0.45;
+  for (let k = 0; k < 3; k++) { const i = s.bands * 3 + k, f = Math.cos(whSpot(i).phi + s.rot); if (!s.got[i] && f > bf) { bf = f; best = i; } }
+  return best;
+}
+MOCKS.push({
+  name: 'THE WHEEL', kind: 'new', tag: 'the tower, turned into a pot: a vase on a potter\'s wheel, its letters pressed in as it spins', keys: 'G 0 D · drag to spin · ENTER',
+  how: [
+    'Skilltree E\'s tower, as the thing you\'d actually fire in a kiln: <b>a vase on a potter\'s wheel</b>, wireframe in characters. It has <b>nine bands</b> up its side, <b>three letters a band</b>, mixed.',
+    'The wheel spins. Type the letter <b>the empty spot facing you</b> wants (it has a gold ring), and it\'s pressed into the clay. A full band raises the clay a band, so the pot grows as you go.',
+    '<b>Drag sideways</b> to spin it yourself. Flick it and it whirls, then settles back to its own pace. Nine bands: <b>FIRE</b>. It glows, cracks open, and the NPU is inside.',
+  ],
+  moves: 'The pot really turns: its lines and letters come round from the back (dim) to the front (bright). The rim rises a band at a time when one fills. On FIRE the clay goes orange to yellow, flames lick round the base, the wheel slows to a stop, and cracks run up the front.',
+  note: 'The tower got you into 3D, and this keeps its look (OFFICEVERSE wireframe) but gives it a reason to turn. It\'s a little like the rings (a band is a ring), standing up. A bigger recipe is a taller pot, or a wider one.',
+  init(T) { T.s = { seq: mix(66), got: Array(27).fill(false), at: Array(27).fill(0), bands: 0, h: 1 / 9, rot: 0, w: 0.8, fire: 0 }; },
+  count: whCount,
+  hint(T) { const i = whTarget(T); return i < 0 ? null : T.s.seq[i]; },
+  enterLabel: T => ({ label: 'FIRE', ready: T.s.bands >= 9 && !T.s.fire }),
+  key(T, ch) {
+    const s = T.s;
+    if (s.bands >= 9) return T.miss(ch, [17.5, 10], '> it\'s whole. FIRE it.');
+    const i = whTarget(T);
+    if (i < 0) return T.miss(ch, [17.5, 12], '> let an empty spot come round.');
+    const sp = whSpot(i), to = () => { const p = whPt(sp.phi, sp.h, s.rot, 1.04); return [p[0] - 0.5, p[1] - 0.5]; };
+    if (s.seq[i] !== ch) return T.miss(ch, to, '> the one facing you wants a ' + s.seq[i] + '.');
+    s.got[i] = true; s.at[i] = T.t + 0.42;
+    T.send(ch, to, () => {
+      const b = sp.b;
+      if ([0, 1, 2].every(k => s.got[b * 3 + k])) { s.bands = b + 1; T.log(s.bands >= 9 ? '> nine bands. FIRE it.' : '> band ' + s.bands + ' done. the clay rises.', s.bands >= 9 ? P.money : P.text); }
+      else T.log('> ' + ch + ' pressed in.');
+    });
+  },
+  arrow(T, d) { T.s.rot += d * 0.6; },
+  drag: { move(T, dx) { T.s.rot += dx * 0.09; T.s.w = clamp(dx * 0.09 * 60, -7, 7); } },
+  enter(T, down) { const s = T.s; if (down && s.bands >= 9 && !s.fire) { s.fire = T.t; T.log('> fire.'); } },
+  tick(T, dt) {
+    const s = T.s;
+    const base = s.fire ? 0 : s.bands < 9 && whTarget(T) < 0 ? 2.2 : 0.8;   // (it hurries round to the next empty spot)
+    if (!T.drag) { s.w += (base - s.w) * Math.min(1, dt * (s.fire ? 0.9 : 0.8)); s.rot += s.w * dt; }
+    s.h += (Math.min(1, (s.bands + 1) / 9) - s.h) * Math.min(1, dt * 3);
+    if (s.fire && T.t - s.fire > 3.1) T.finish();
+  },
+  fill(T) { const s = T.s; s.got.fill(true); s.bands = 9; },
+  draw(D, T) {
+    const s = T.s, B = Buf(), fk = s.fire ? (T.t - s.fire) : 0, heat = clamp(fk / 2, 0, 1);
+    const cL = mixCol(CLAY.light, HOT.yellow, heat), cM = mixCol(CLAY.mid, HOT.orange, heat), cD = mixCol(CLAY.dark, '#7a2a10', heat);
+    // the wheel; the pot's rims (one at each band's edge, and the lip). Backs: dots; fronts: lines.
+    const ellipse = (pt, n, front, col, bold) => { for (let k = 0; k < n; k++) { const a = k / n * TAU, b = (k + 1) / n * TAU, f = Math.cos((a + b) / 2 + (pt.rot || 0)) > 0; if (f !== front) continue; if (front) seg(B, fl(pt(a)), fl(pt(b)), col, 1, 1, bold); else B.put(...fl(pt(a)), '·', col); } };
+    const wheelPt = a => whProj(1.45 * Math.sin(a), -0.12, 1.45 * Math.cos(a));
+    B.put(15, 22, '▀▀▀▀▀▀', P.dim);
+    ellipse(wheelPt, 48, false, P.dim);
+    const rims = []; for (let k = 0; k <= 9; k++) { if (k / 9 > s.h + 1e-4) break; rims.push(k / 9); } if (s.h - rims[rims.length - 1] > 0.01) rims.push(s.h);
+    const rimPt = h => { const f = a => whPt(a, h, s.rot); f.rot = s.rot; return f; };
+    for (const h of rims) ellipse(rimPt(h), 32, false, cD);
+    // the meridians, front ones only: they show it turning
+    for (let j = 0; j < 8; j++) {
+      const phi = j * TAU / 8; if (Math.cos(phi + s.rot) < 0.2) continue;
+      for (let k = 0; k < 8; k++) seg(B, fl(whPt(phi, s.h * k / 8, s.rot)), fl(whPt(phi, s.h * (k + 1) / 8, s.rot)), cD);
+    }
+    // the pot to come: its outline and lip, faint, above the clay
+    if (s.h < 0.99) {
+      for (const sd of [-1, 1]) for (let k = 0; k < 12; k++) { const h1 = lerp(s.h, 1, k / 12), h2 = lerp(s.h, 1, (k + 1) / 12); seg(B, fl(whProj(sd * whR(h1), h1 * WH.H, 0)), fl(whProj(sd * whR(h2), h2 * WH.H, 0)), P.dim); }
+      ellipse(rimPt(1), 32, true, P.dim); ellipse(rimPt(1), 32, false, P.dim);
+    }
+    // the outline, both sides
+    for (const sd of [-1, 1]) for (let k = 0; k < 12; k++) { const h1 = s.h * k / 12, h2 = s.h * (k + 1) / 12; seg(B, fl(whProj(sd * whR(h1), h1 * WH.H, 0)), fl(whProj(sd * whR(h2), h2 * WH.H, 0)), cL, 1, 1, true); }
+    for (const h of rims) ellipse(rimPt(h), 32, true, Math.abs(h - s.h) < 0.01 ? cL : cM, Math.abs(h - s.h) < 0.01);
+    ellipse(wheelPt, 48, true, P.mid);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + s.rot; if (Math.cos(a) > 0.3) B.put(...fl(whProj(1.45 * Math.sin(a), -0.12, 1.45 * Math.cos(a))), '▪', P.text); }
+    // the letters: back ones as specks, front ones as chips
+    const tgt = whTarget(T), list = [];
+    for (let i = 0; i < 27; i++) { const sp = whSpot(i); if (sp.b > s.bands) continue; list.push({ i, sp, f: Math.cos(sp.phi + s.rot) }); }
+    list.sort((a, b) => a.f - b.f);
+    for (const { i, sp, f } of list) {
+      const p = whPt(sp.phi, sp.h, s.rot, 1.04), landed = s.got[i] && T.t >= s.at[i];
+      if (f < 0.12) { if (landed && f > -0.7) B.put(Math.floor(p[0]), Math.floor(p[1]), '·', DIV.bg); continue; }
+      const a = clamp((f - 0.12) / 0.4, 0.25, 1);
+      if (landed) B.chip(p[0] - 0.5, p[1] - 0.5, s.seq[i], { bg: mixCol(DIV.bg, HOT.yellow, heat * 0.5), fg: DIV.fg }, a);
+      else B.plate(p[0] - 0.5, p[1] - 0.5, 1, s.seq[i], a);
+      if (i === tgt) B.ring(p[0] - 0.5, p[1] - 0.5, 1, 1);
+    }
+    if (s.fire) {
+      B.glow(18, 14, 80 + 60 * heat, HOT.orange, heat * 0.5);
+      for (let x = 8; x < 28; x++) { const r = hash(x, Math.floor(T.t * 10)); if (r < 0.6) B.put(x, 20 - Math.floor(r * 2), '^ʌ\'^'[Math.floor(r * 4)], mixCol(HOT.orange, HOT.yellow, r), true, heat); }
+      if (fk > 2.2) { const r = rngFrom(4); for (let c = 0; c < 4; c++) { let x = 12 + Math.floor(r() * 12), y = 19; for (let k = 0; k < 4 + (fk - 2.2) * 10 && y > 7; k++) { const nx = x + (r() < 0.5 ? -1 : 1); ray(B, x, y, nx, y - 1, P.bright, 1, 1, true); B.put(nx, y - 1, r() < 0.5 ? '╱' : '╲', P.bright, true); x = nx; y--; } } }
+    }
+    B.showScreen(D);
+    D.put(0, 24, 'spin it: drag, or ← →', P.dim); D.put(27, 24, 'BAND ' + Math.min(9, s.bands + 1) + '/9', P.mid);
+  },
+});
+
+// =====================================================================================================================
+// 7. THE WAFER (new: how chips are really made)
+// A silicon wafer, bigger than the screen, its dies in a grid. The stepper moves die to die; each die's mask is a
+// letter, and you expose it by typing that letter. All 27: DICE, and the good dies come together into the NPU.
+// =====================================================================================================================
+const WF = { rx: 28, ry: 13.8 }, WF_VH = 21;
+const wfIn = (x, y) => (x / WF.rx) ** 2 + (y / WF.ry) ** 2 <= 1;
+const wfCount = T => T.s.used.filter(d => d.got).length;
+MOCKS.push({
+  name: 'THE WAFER', kind: 'new', tag: 'a silicon wafer you pan across; the stepper exposes it die by die, a letter a die', keys: 'G 0 D · drag or arrows to look · ENTER',
+  how: [
+    'How real chips are made. A round <b>silicon wafer</b>, wider than the screen, is ruled into dies. 27 good dies in the middle are the recipe, each with <b>its letter on the mask</b>, mixed.',
+    'The <b>stepper</b> (the bright corners) sits on one die. Type its letter and the die is exposed (a violet flash). The stepper steps to the next die and the view follows it. Drag to look round, and it picks you back up when you type.',
+    'All 27 exposed: <b>DICE</b>. A saw runs down the streets, and the good dies lift off and come together in the middle as the NPU.',
+  ],
+  moves: 'The wafer shimmers a little, die by die, like the real thing. Each exposure flashes violet and leaves a red die with traces in it. The view glides along the stepper\'s path, a row at a time, back and forth. On DICE the streets light up left to right, then the 27 dies slide into the middle.',
+  note: 'Calm, and it reads like fab work, not a forge. It\'s one letter at a time in a set order, so it\'s the least game of the lot. The wafer\'s edge dies are wasted, the way real ones are, which gives later recipes room: bigger ones use more of the wafer.',
+  init(T) {
+    const dies = [];
+    for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) {
+      const x0 = i * 6 - 3, y0 = j * 3 - 1, cs = [[x0, y0], [x0 + 5, y0], [x0, y0 + 2], [x0 + 5, y0 + 2]];
+      const full = cs.every(([x, y]) => wfIn(x, y)), part = !full && cs.some(([x, y]) => wfIn(x, y));
+      if (full || part) dies.push({ i, j, x0, y0, full, hue: 185 + 70 * Math.sin(i * 0.7 + j * 0.45), got: false, at: 0, flash: -9 });
+    }
+    const used = dies.filter(d => d.full).sort((a, b) => Math.hypot((a.x0 + 2.5) * CW, (a.y0 + 1) * CHH) - Math.hypot((b.x0 + 2.5) * CW, (b.y0 + 1) * CHH)).slice(0, 27);
+    used.sort((a, b) => a.j - b.j || (a.j % 2 ? b.i - a.i : a.i - b.i));
+    const seq = mix(44); used.forEach((d, k) => { d.want = seq[k]; d.used = true; });
+    T.s = { dies, used, i: 0, v: { x: used[0].x0 + 2.5 - 18, y: used[0].y0 + 1 - WF_VH / 2 }, vt: null, dice: 0 };
+  },
+  count: wfCount,
+  hint(T) { const d = T.s.used[T.s.i]; return d ? d.want : null; },
+  enterLabel: T => ({ label: 'DICE', ready: wfCount(T) === 27 && !T.s.dice }),
+  key(T, ch) {
+    const s = T.s, d = s.used[s.i], v = s.v;
+    if (!d) return T.miss(ch, [17.5, 12], '> all 27 exposed. DICE it.');
+    s.vt = [d.x0 + 2.5 - 18, d.y0 + 1 - WF_VH / 2];
+    const to = () => [d.x0 + 2 - Math.round(v.x), d.y0 - Math.round(v.y) + VY0];
+    if (d.want !== ch) return T.miss(ch, to, '> the mask on this die is ' + d.want + '.');
+    d.got = true; d.at = T.t + 0.42; s.i++;
+    T.send(ch, to, () => {
+      d.flash = T.t;
+      const n = s.used[s.i];
+      if (n) { s.vt = [n.x0 + 2.5 - 18, n.y0 + 1 - WF_VH / 2]; T.log('> exposed. step.'); } else T.log('> all 27 exposed. DICE it.', P.money);
+    });
+  },
+  arrow(T, d) { T.s.vt = null; T.s.v.x += d * 4; },
+  arrowY(T, d) { T.s.vt = null; T.s.v.y += d * 3; },
+  drag: { start(T) { T.s.vt = null; T.s.d0 = [T.s.v.x, T.s.v.y]; }, move(T, dx, dy, tx, ty) { T.s.v.x = T.s.d0[0] - tx; T.s.v.y = T.s.d0[1] - ty; } },
+  enter(T, down) { const s = T.s; if (down && wfCount(T) === 27 && !s.dice) { s.dice = T.t; s.vt = [-18, -WF_VH / 2]; T.log('> dice.'); } },
+  tick(T, dt) {
+    const s = T.s, v = s.v;
+    if (s.vt && !T.drag) { v.x += (s.vt[0] - v.x) * Math.min(1, dt * 4); v.y += (s.vt[1] - v.y) * Math.min(1, dt * 4); }
+    v.x = clamp(v.x, -33, -3); v.y = clamp(v.y, -17, 17 - WF_VH);
+    if (s.dice && T.t - s.dice > 2.4) T.finish();
+  },
+  fill(T) { const s = T.s; s.used.forEach(d => { d.got = true; d.at = 0; }); s.i = 27; },
+  draw(D, T) {
+    const s = T.s, B = Buf(), dk = s.dice ? (T.t - s.dice) : 0, saw = clamp(dk / 1.0, 0, 1), gather = ease((dk - 1.0) / 0.9);
+    // the dies: the wafer's sheen; the good ones; the wasted ones round the edge
+    for (const d of s.dies) {
+      if (!d.full) { for (let y = d.y0; y < d.y0 + 2; y++) for (let x = d.x0; x < d.x0 + 5; x++) if (wfIn(x + 0.5, y + 0.5)) B.put(x, y, '▒', P.dim, false, 0.5); continue; }
+      if (d.used && gather > 0) continue;
+      B.bg(d.x0, d.y0, 5, 2, d.got && T.t >= d.at ? '#3a1015' : `hsl(${d.hue},40%,${d.used ? 18 : 11}%)`, d.used ? 0.9 : 0.6);
+      if (!d.used) { B.put(d.x0, d.y0 + 1, '▫ ▫ ▫', P.dim); continue; }
+      if (d.got && T.t >= d.at) { B.chip(d.x0 + 2, d.y0, d.want, DIV); B.put(d.x0, d.y0 + 1, '┤┼─┼├', '#8a2a32'); }
+      else { B.put(d.x0 + 2, d.y0, d.want, '#7a4a58', true); B.put(d.x0, d.y0 + 1, '░ ░ ░', '#3a4a5a'); }
+      if (T.t - d.flash < 0.45) B.bg(d.x0 - 0.5, d.y0 - 0.5, 6, 3, P.rep, (1 - (T.t - d.flash) / 0.45) * 0.7);
+    }
+    // the streets between them, lit by the saw
+    for (const d of s.dies) {
+      for (let y = d.y0; y <= d.y0 + 2; y++) { const x = d.x0 + 5; if (wfIn(x + 0.5, y + 0.5)) B.put(x, y, y === d.y0 + 2 ? '┼' : '│', x < -30 + saw * 62 && s.dice ? P.accent : '#1d2f3a'); }
+      for (let x = d.x0; x < d.x0 + 5; x++) { const y = d.y0 + 2; if (wfIn(x + 0.5, y + 0.5)) B.put(x, y, '─', x < -30 + saw * 62 && s.dice ? P.accent : '#1d2f3a'); }
+    }
+    // the edge, and its flat
+    const yF = Math.floor(WF.ry * 0.93);
+    for (const c of arcCells(0, 0, WF.rx, WF.ry, (a, x, y) => y < yF)) B.put(c.x, c.y, c.ch, P.mid);
+    const xe = Math.floor(WF.rx * Math.sqrt(1 - (yF / WF.ry) ** 2)); B.put(-xe, yF, '═'.repeat(xe * 2), P.mid);
+    // the good dies, coming together
+    if (gather > 0) s.used.forEach((d, k) => { const tx = -4.5 + (k % 9), ty = -1 + Math.floor(k / 9); B.chip(lerp(d.x0 + 2, tx, gather), lerp(d.y0, ty, gather), d.want, DIV); });
+    // the stepper
+    const d = s.used[s.i];
+    if (d && !s.dice) { const c = P.accent; B.put(d.x0 - 1, d.y0 - 1, '┏', c, true); B.put(d.x0 + 5, d.y0 - 1, '┓', c, true); B.put(d.x0 - 1, d.y0 + 2, '┗', c, true); B.put(d.x0 + 5, d.y0 + 2, '┛', c, true); }
+    const ox = Math.round(s.v.x), oy = Math.round(s.v.y);
+    B.show(D, ox, oy, 0, VY0, COLS, WF_VH);
+    D.put(0, 24, d ? 'STEP ' + (s.i + 1) + '/27 · MASK ' + d.want : 'ALL EXPOSED', P.mid);
+    T.btn(25, 24, '[ STEPPER ]', P.accent, () => { if (d) s.vt = [d.x0 + 2.5 - 18, d.y0 + 1 - WF_VH / 2]; });
+  },
+});
+
+// =====================================================================================================================
+// 8. THE INGOT (new: the other half of how chips are made)
+// Drop your letters into the crucible, any order, and they melt. PULL: a seed dips in and draws a crystal up out of the
+// melt, slowly, spinning. Hold PULL to go faster; too fast and it necks thin and snaps, and it all melts back (nothing
+// lost). Pulled: one slice off the bottom is the NPU.
+// =====================================================================================================================
+const IG = { GOAL: 11 };
+const igSurface = s => 21 - Math.max(1, Math.ceil(s.level * 5 - 0.01));
+MOCKS.push({
+  name: 'THE INGOT', kind: 'new', tag: 'melt the letters down, then pull a crystal up out of the melt; too fast and it snaps (and melts back)', keys: 'G 0 D · ENTER: PULL (hold to hurry)',
+  how: [
+    'Chips start as a crystal pulled out of a melt. Type your letters <b>in any order</b>: each drops into the crucible and melts, and the melt rises.',
+    'All 27 in: <b>PULL</b>. A seed on a rod dips in and starts drawing a glowing <b>ingot</b> up out of the melt, slowly and spinning. Leave it be and it pulls itself, steady and wide.',
+    '<b>Hold PULL</b> to hurry. The faster it goes, the thinner it grows (the gauge). Too thin and it <b>snaps</b>, falls back in and melts down, and you go again with nothing lost. This is the one that can fail, the way you said it could. Once it\'s pulled, the saw takes one slice off the bottom, and that\'s the NPU.',
+  ],
+  moves: 'Letters drop in with a splash of sparks and sink, fading. The melt ripples. The ingot spins (a shine runs round it), cooling from yellow at the bottom to red at the top, and it keeps the shape you pulled: hurry and it pinches, slow down and it swells again. A snap drops the lot back in with a shake.',
+  note: 'The only take with a skill in it (patience), and it can\'t cost you. It works for anything you type, like a seed: the letters all melt into one ingot, so it fits Greg\'s "craft a level from a seed" idea best.',
+  init(T) { T.s = { n: 0, level: 0, phase: 'melt', rodY: 5, rows: [], born: [], len: 0, w: 6, snapT: 0, sliceT: 0, spin: 0, fx: [] }; },
+  count: T => T.s.n,
+  enterLabel(T) { const s = T.s; return { label: 'PULL', ready: s.n === 27 && (s.phase === 'melt' || s.phase === 'pull') }; },
+  key(T, ch) {
+    const s = T.s;
+    if (s.phase !== 'melt') return T.miss(ch, [17.5, 14], '> it\'s pulling. leave the melt be.');
+    s.pend = (s.pend || 0) + 1;
+    T.send(ch, [17.5, 14], () => {
+      s.n++; s.pend--; const y = igSurface(s);
+      for (let k = 0; k < 7; k++) s.fx.push({ x: 18, y, vx: (hash(s.n, k) - 0.5) * 14, vy: -4 - hash(k, s.n) * 6, t0: T.t });
+      s.fx.push({ sink: ch, x: 17.5, y: y - 0.5, t0: T.t });
+      T.log(s.n === 27 ? '> all of it melted. PULL.' : '> ' + ch + ' melts in.', s.n === 27 ? P.money : P.text);
+    }, { dur: 0.5 });
+  },
+  enter(T, down) {
+    const s = T.s;
+    if (down && s.phase === 'melt' && s.n === 27) { s.phase = 'lower'; s.rodY = 5; T.log('> the seed goes down.'); }
+  },
+  tick(T, dt) {
+    const s = T.s;
+    s.spin = (s.spin + dt * 0.7) % 1;
+    if (s.phase === 'melt') s.level = Math.min(1, s.level + ((s.n / 27) - s.level) * Math.min(1, dt * 3));
+    const surf = igSurface(s);
+    if (s.phase === 'lower') { s.rodY += dt * 9; if (s.rodY >= surf - 1) { s.phase = 'pull'; s.len = 0; s.rows = []; s.born = []; s.w = 5; T.log('> it touches. it pulls itself up.'); } }
+    if (s.phase === 'pull') {
+      const fast = T.enterDown, sp = fast ? 2.1 : 0.6, wT = fast ? 0.5 : 10;
+      s.w += (wT - s.w) * Math.min(1, dt * (fast ? 0.9 : 1.3));
+      s.len += sp * dt;
+      while (s.rows.length < Math.floor(s.len)) { s.rows.push(Math.max(2, 2 * Math.round(s.w / 2))); s.born.push(T.t); }
+      s.level = 1 - 0.5 * s.len / IG.GOAL;
+      if (s.w < 2.2) { s.phase = 'snap'; s.snapT = T.t; T.shake = 0.3; T.log('> it snapped. it melts back. all of it.', P.danger); }
+      else if (s.len >= IG.GOAL) { s.phase = 'slice'; s.sliceT = T.t; T.log('> pulled. one slice is all it takes.', P.money); }
+    }
+    if (s.phase === 'snap' && T.t - s.snapT > 0.8) { s.rows = []; s.born = []; s.len = 0; s.level = 1; s.phase = 'lower'; s.rodY = 5; T.log('> again. the seed goes down.'); }
+    if (s.phase === 'slice' && T.t - s.sliceT > 1.7) T.finish();
+    s.fx = s.fx.filter(f => T.t - f.t0 < 0.8);
+  },
+  fill(T) { const s = T.s; s.n = 27; s.level = 1; },
+  draw(D, T) {
+    const s = T.s, surf = igSurface(s);
+    // the puller and its rod
+    D.put(13, 3, '╔════════╗', P.mid); D.put(13, 4, '╚═══╤╤═══╝', P.mid);
+    const bottom = surf - 1, top = bottom - s.rows.length + 1, fall = s.phase === 'snap' ? 14 * ((T.t - s.snapT) / 0.8) ** 2 : 0;
+    const rodEnd = s.phase === 'lower' ? s.rodY : s.phase === 'pull' || s.phase === 'slice' ? top - 1 : s.phase === 'snap' ? bottom - s.rows.length : 6;
+    for (let y = 5; y < rodEnd; y++) D.put(17, y, '││', P.mid);
+    D.put(17, Math.floor(rodEnd), '▾▾', P.text);
+    // the crucible: its walls, its heaters
+    for (let y = 16; y <= 20; y++) { D.put(6 + (y - 16), y, '╲', P.mid); D.put(29 - (y - 16), y, '╱', P.mid); }
+    D.put(11, 21, '▀'.repeat(14), P.mid);
+    const hot = 0.5 + 0.5 * Math.sin(T.t * 2);
+    for (let y = 17; y <= 19; y++) { D.put(2, y, '≋≋', mixCol(HOT.red, HOT.orange, hot)); D.put(32, y, '≋≋', mixCol(HOT.red, HOT.orange, hot)); }
+    D.put(9, 22, '▀▀▀▀▀ HEATER ▀▀▀▀▀', P.dim);
+    // the melt
+    for (let y = surf; y <= 20; y++) for (let x = 7 + (y - 16); x < 29 - (y - 16); x++) {
+      const w = Math.sin(x * 0.7 + T.t * 3 + y);
+      D.put(x, y, y === surf ? '≈~∽'[(x + Math.floor(T.t * 4)) % 3] : '≈', mixCol(HOT.orange, HOT.yellow, 0.5 + 0.5 * w), y === surf);
+    }
+    if (s.level > 0.05) D.glow(18, surf, 90, HOT.orange, 0.35);
+    // the ingot: its rows keep the widths you pulled; hot at the bottom, cooling up; a shine runs round it
+    s.rows.forEach((w, i) => {
+      const y = top + i + fall, age = clamp((T.t - s.born[i]) / 4, 0, 1), col = mixCol(HOT.yellow, '#c0303a', age);
+      for (let c = 0; c < w; c++) {
+        const u = (c + 0.5) / w, shine = Math.abs(((u - s.spin) % 1 + 1) % 1 - 0.5) < 0.75 / w;
+        D.put(18 - w / 2 + c, y, shine ? '│' : '░▒▓██▓▒░'[Math.min(7, Math.floor(u * 8))], shine ? P.bright : col, shine);
+      }
+    });
+    if (s.phase === 'pull') { const w = Math.max(2, 2 * Math.round(s.w / 2)); D.put(18 - w / 2, bottom + 1 - 0.4, '▀'.repeat(w), HOT.white, true, 0.6); }
+    if (s.phase === 'slice') { const k = clamp((T.t - s.sliceT) / 0.8, 0, 1), y = bottom - 1; D.put(0, y, '─'.repeat(Math.round(k * 36)), P.accent, true); if (k >= 1) D.glow(18, y, 60, DIV.bg, 0.6); }
+    for (const f of s.fx) {
+      const k = T.t - f.t0;
+      if (f.sink) D.chip(f.x - 0.5, f.y + k * 1.2, f.sink, DIV, 1 - k / 0.8);
+      else D.put(f.x + f.vx * k * 0.25, f.y + f.vy * k * 0.4 + 9 * k * k, '·', HOT.yellow, true, 1 - k / 0.8);
+    }
+    // the neck gauge
+    if (s.phase === 'pull' || s.phase === 'snap') {
+      D.put(0, 23, 'NECK', P.mid);
+      const n = Math.round(clamp(s.w / 10, 0, 1) * 26);
+      for (let x = 0; x < 26; x++) D.put(5 + x, 23, x < n ? '█' : '░', x < n ? (s.w < 3.5 ? P.danger : s.w < 6 ? HOT.orange : P.accent) : P.dim);
+      D.put(32, 23, 'snap', P.danger);
+    }
+    D.put(0, 24, s.phase === 'melt' ? 'any order. it all melts.' : s.phase === 'pull' ? 'hold PULL: faster. too thin: snap.' : s.phase === 'lower' ? 'the seed goes down.' : '', P.dim);
+  },
+});
+
+// =====================================================================================================================
+// 9. THE MOLD (round 1's 6, the crucible, in ASCII 3D)
+// A mold in the NPU's shape, a slab seen from above in characters, with 27 letter-shaped cups. A letter goes into the
+// ladle and pours into the next cup that wants it. Drag to turn the mold (it settles back). All full: QUENCH.
+// =====================================================================================================================
+const MD = { D: 8, KX: 76, KY: 37.5, P: 0.95, ROW0: 15, YT: 0.6, HEX: [[-1.7, 0], [-1.0, -1.1], [1.0, -1.1], [1.7, 0], [1.0, 1.1], [-1.0, 1.1]] };
+function mdProj(X, Y, Z, rot) {
+  const cr = Math.cos(rot), sr = Math.sin(rot), x1 = X * cr + Z * sr, z1 = -X * sr + Z * cr;
+  const c = Math.cos(MD.P), s = Math.sin(MD.P), y2 = Y * c - z1 * s, z2 = Y * s + z1 * c, d = MD.D - z2;
+  return [18 + x1 * MD.KX / d, MD.ROW0 - y2 * MD.KY / d, z1];
+}
+const mdCup = i => [-1.1 + (i % 9) * 0.275, MD.YT - 0.1, -0.55 + Math.floor(i / 9) * 0.55];
+const mdCount = T => T.s.got.filter(Boolean).length;
+MOCKS.push({
+  name: 'THE MOLD', kind: 'redo of 6', tag: 'a mold in the NPU\'s shape, in ASCII 3D: pour each letter from the ladle into its cup', keys: 'G 0 D · drag or ← → turns · ENTER',
+  how: [
+    'Round 1\'s crucible, in ASCII 3D. The mold is <b>a slab in the NPU\'s hexagon</b>, seen from above, with <b>27 cups</b> cut in its top, each in the shape of its letter (mixed).',
+    'Type a letter: it drops into <b>the ladle</b>, which tips and pours a stream into <b>the next cup that wants it</b>. Any order works, and there\'s no timing.',
+    '<b>Drag</b> (or ← →) to turn the mold and look at it; it settles back when you let go. All full: <b>QUENCH</b>. Steam comes off it, it cracks, and the NPU comes out.',
+  ],
+  moves: 'The ladle tips, and the stream wavers down to the cup. A full cup glows yellow and cools to red over a few seconds, so you can see the last few you poured. Turning, the slab\'s back edges show dotted and the cups slide past each other. QUENCH: steam, the red goes dark, cracks run across, a thump.',
+  note: 'The forge you asked for, with the deck\'s NPU shape as the mold. Like 3 it\'s a proper 3D slab in characters. The pour is a nice beat for each letter. A bigger recipe is a bigger mold or more cups.',
+  init(T) { T.s = { seq: mix(99), got: Array(27).fill(false), at: Array(27).fill(1e9), pours: [], rot: 0, q: 0 }; },
+  count: mdCount,
+  enterLabel: T => ({ label: 'QUENCH', ready: mdCount(T) === 27 && !T.s.q }),
+  key(T, ch) {
+    const s = T.s;
+    if (s.q) return;
+    const i = s.seq.findIndex((c, k) => c === ch && !s.got[k]);
+    if (i < 0) return T.miss(ch, [27, 3], '> no ' + ch + ' cups left.');
+    s.got[i] = true;
+    T.send(ch, [27, 3], () => { s.pours.push({ i, t0: T.t }); T.after(0.45, () => { s.at[i] = T.t; T.log(mdCount(T) === 27 && s.at.every(a => a < 1e9) ? '> all poured. QUENCH it.' : '> ' + ch + ' poured.', mdCount(T) === 27 ? P.money : P.text); }); }, { dur: 0.35 });
+  },
+  arrow(T, d) { T.s.rot = clamp(T.s.rot + d * 0.35, -1.1, 1.1); },
+  drag: { start(T) { T.s.d0 = T.s.rot; }, move(T, dx, dy, tx) { T.s.rot = clamp(T.s.d0 + tx * 0.05, -1.1, 1.1); } },
+  enter(T, down) { const s = T.s; if (down && mdCount(T) === 27 && !s.q && s.at.every(a => a < 1e9)) { s.q = T.t; T.log('> quench.'); } },
+  tick(T, dt) {
+    const s = T.s;
+    if (!T.drag) s.rot *= 1 - Math.min(1, dt * 1.6);
+    s.pours = s.pours.filter(p => T.t - p.t0 < 0.45);
+    if (s.q && T.t - s.q > 1.5 && !s.crack) { s.crack = 1; T.shake = 0.3; }
+    if (s.q && T.t - s.q > 2.5) T.finish();
+  },
+  fill(T) { const s = T.s; s.got.fill(true); s.at.fill(T.t - 5); },
+  draw(D, T) {
+    const s = T.s, B = Buf(), r = s.rot, qk = s.q ? T.t - s.q : 0;
+    const P3 = (x, y, z) => mdProj(x, y, z, r), hex = MD.HEX;
+    const edge = (a, b, front, col, bold = false) => { const p = P3(...a), q = P3(...b); ray(B, ...fl(p), ...fl(q), col, front ? 1 : 2, 1, bold, null, front); };
+    const isFront = (a, b) => (P3(...a)[2] + P3(...b)[2]) / 2 > -0.05;
+    const loop = (y, sc) => hex.map(([x, z]) => [x * sc, y, z * sc]);
+    const top = loop(MD.YT, 1), bot = loop(0, 1), cav = loop(MD.YT, 0.82);
+    const stone = '#8a8a7a', stoneD = '#3a3a34';
+    // back first: the hidden edges dotted, then the top and the cavity, then the front
+    for (let k = 0; k < 6; k++) { const a = bot[k], b = bot[(k + 1) % 6]; if (!isFront(a, b)) edge(a, b, false, stoneD); }
+    for (let k = 0; k < 6; k++) if (P3(...top[k])[2] < -0.05) edge(bot[k], top[k], false, stoneD);
+    // the cavity floor's grain
+    for (let k = 0; k < 6; k++) edge(cav[k], cav[(k + 1) % 6], true, '#3e342a');
+    for (let k = 0; k < 6; k++) edge(top[k], top[(k + 1) % 6], true, stone, true);
+    for (let k = 0; k < 6; k++) { const a = bot[k], b = bot[(k + 1) % 6]; if (isFront(a, b)) edge(a, b, true, stone); }
+    for (let k = 0; k < 6; k++) if (P3(...top[k])[2] >= -0.05) edge(bot[k], top[k], true, stone);
+    // the cups, far ones first
+    const order = [...Array(27).keys()].sort((a, b) => P3(...mdCup(a))[2] - P3(...mdCup(b))[2]);
+    for (const i of order) {
+      const p = P3(...mdCup(i)), x = Math.floor(p[0]), y = Math.floor(p[1]);
+      if (s.at[i] <= T.t) { const h = s.q ? 0 : clamp(1 - (T.t - s.at[i]) / 3, 0, 1); B.chip(x, y, s.seq[i], { bg: s.q ? mixCol(DIV.bg, '#4a1418', clamp(qk / 1.2, 0, 1)) : mixCol(DIV.bg, HOT.yellow, h), fg: DIV.fg }); if (h > 0.3) B.glow(x + 0.5, y + 0.5, 18, HOT.orange, h * 0.5); }
+      else B.put(x, y, s.seq[i], '#7a5040', true);
+    }
+    // the ladle, and what it's pouring
+    const pouring = s.pours.length > 0;
+    B.put(25, 3, '╲≈≈≈≈╱═══', pouring ? HOT.orange : P.mid); B.put(25, 4, ' ╲▁▁╱', P.mid);
+    if (pouring) B.put(24, 4, '◣', HOT.yellow, true);
+    for (const pr of s.pours) { const p = P3(...mdCup(pr.i)); ray(B, 24, 4, Math.floor(p[0]), Math.floor(p[1]), HOT.yellow, 1, 1, true, (k) => '│¦:'[(k + Math.floor(T.t * 20)) % 3]); }
+    if (s.q) {
+      for (let k = 0; k < 30; k++) { const c = P3(...mdCup(k % 27)), q = ((qk * 0.8 + k * 0.13) % 1); if (qk < 1.8) B.put(c[0] + Math.sin(k + qk * 3) * 1.2, c[1] - q * 5, '°o.'[k % 3], P.bright, false, (1 - q) * 0.8); }
+      if (qk > 1.5) { const rr = rngFrom(12); for (let c = 0; c < 5; c++) { let x = 6 + Math.floor(rr() * 24), y = 9 + Math.floor(rr() * 6); for (let k = 0; k < 5; k++) { const nx = x + (rr() < 0.5 ? -1 : 1) * 2, ny = y + (rr() < 0.5 ? -1 : 1); seg(B, [x, y], [nx, ny], P.bright, 1, 1, true); x = nx; y = ny; } } }
+    }
+    B.showScreen(D);
+    D.put(0, 24, 'turn it: drag, or ← →', P.dim); D.put(25, 24, 'CUPS ' + s.at.filter(a => a <= T.t).length + '/27', P.mid);
+  },
+});
+
+// =====================================================================================================================
+// 10. THE MOUTH (the weird one)
+// THE KILN is alive, and hungry. It asks for a letter; you feed it. It chews, talks, spits out the wrong ones, looks
+// at you. When it's had all 27 it goes quiet, heaves, and spits out the NPU.
+// =====================================================================================================================
+const MO = {
+  ask: ['hungry. a {L}.', 'give me a {L}.', '{L}. now.', 'i want a {L}. the red kind.', 'a {L}, please. i\'m being polite.', 'feed me a {L}.', 'one {L}. go on.'],
+  munch: ['mm.', 'crunchy.', 'warm. like ASHLAR\'s hands.', 'that one was old.', 'i can taste the map on it.', 'more.', 'ohh. divine.', 'don\'t watch me eat.', 'good. good.'],
+  spit: ['no. that\'s a {X}. i said {L}.', 'ptoo. wrong one.', 'that\'s not a {L}. you know it\'s not.', 'i don\'t eat {X}s on a {L} day.'],
+  moment: ['do you ever think about the shredder. i do.', 'i was a WORKBENCH once. then they lit me.', 'there\'s something in me. it has corners.', 'your fingers are cold. i can tell from here.'],
+  idle: ['...', 'i can hear you breathing on the glass.', 'the keys are right there.', 'tap tap. come on.'],
+  pat: ['don\'t.', '...fine. once.', 'hrrrm.', 'that\'s nice. now a {L}.'],
+};
+const moSay = (T, s) => { T.s.say = s; T.s.sayT = T.t; };
+const moAsk = T => { const s = T.s, L = spoken(s.seq[s.i]); moSay(T, MO.ask[(s.i * 5) % MO.ask.length].replace('{L}', L)); };
+function moWrap(s, w) { const out = []; let line = ''; for (const word of s.split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } out.push(line); return out; }
+MOCKS.push({
+  name: 'THE MOUTH', kind: 'weird', tag: 'THE KILN is alive, and hungry. feed it what it asks for', keys: 'G 0 D · ENTER: PAT',
+  how: [
+    'ASHLAR\'s kiln is <b>a face</b>, a brick furnace with ember eyes and an oven door for a mouth. It <b>asks you for a letter</b>, out loud, in its own box. You feed it.',
+    'The right letter: it opens wide, chews (the screen shakes a little), and says something about the taste. The wrong one: it <b>spits it back</b> with a look, and you keep it. Every few bites it says something it shouldn\'t. Leave it waiting and it gets restless. Its eyes follow your pointer, or your letter as it flies.',
+    '<b>ENTER pats it.</b> That does nothing for the recipe, and it has opinions about it. After 27 it goes quiet, heaves, and spits out the NPU.',
+  ],
+  moves: 'The eyes glow and track you, and blink now and then. The mouth gapes as a letter flies in, its teeth part, there\'s fire behind them, and it chews three times. The brows come down when it spits. At the end it shakes harder and harder, the mouth opens all the way, and the NPU comes out.',
+  note: 'The weird one: no machine, a character. It\'s still THE WORKBENCH\'s job (it\'s literally been one), and it gives HELLO WORLD a voice in the middle of the quest. The lines are first drafts. It works for any recipe, since it just asks for what it needs next.',
+  first: '> it\'s looking at you.',
+  init(T) { T.s = { seq: mix(55), i: 0, m: 0, mT: 0, chew: -9, angry: -9, pat: -9, blinkAt: 2, busy: 0, end: 0, say: '', sayT: 0, look: null }; T.after(0.6, () => moAsk(T)); },
+  count: T => T.s.i,
+  hint: T => T.s.end || T.s.i >= 27 ? null : T.s.seq[T.s.i],
+  enterLabel: () => ({ label: 'PAT', ready: true }),
+  key(T, ch) {
+    const s = T.s;
+    if (s.end || T.t < s.busy) return;
+    const want = s.seq[s.i], mouth = [17.5, 15];
+    s.busy = T.t + 0.7; s.mT = 1;
+    if (ch !== want) {
+      const home = keyCell('d' + ch);
+      T.log('> it spits out the ' + ch + '.', P.danger);
+      T.fly({ ch, from: home, to: mouth, dur: 0.4, land: () => { s.angry = T.t; s.mT = 0; T.shake = 0.12; moSay(T, MO.spit[(s.i + ch.charCodeAt(0)) % MO.spit.length].replace('{X}', spoken(ch)).replace('{L}', spoken(want))); T.fly({ ch, from: mouth, to: home, dur: 0.5, arc: -2, wob: true }); T.after(1.8, () => { if (!s.end) moAsk(T); }); } });
+      return;
+    }
+    T.send(ch, mouth, () => {
+      s.chew = T.t; s.mT = 0; T.shake = 0.1; s.i++;
+      moSay(T, MO.munch[(s.i * 7) % MO.munch.length]);
+      T.log('> it ate a ' + ch + '. ' + (27 - s.i) + ' to go.');
+      if (s.i >= 27) { s.end = T.t + 1; T.after(1.0, () => moSay(T, '...oh.')); T.after(2.2, () => { moSay(T, 'OH.'); T.shake = 0.9; }); T.after(3.2, () => { moSay(T, 'here. it was in me the whole time.'); s.mT = 1; }); T.after(3.9, () => T.finish()); return; }
+      if (s.i % 6 === 0) { const line = MO.moment[(s.i / 6 - 1) % MO.moment.length]; T.after(1.1, () => moSay(T, line)); T.after(3.3, () => { if (!s.end) moAsk(T); }); }
+      else T.after(1.0, () => { if (!s.end) moAsk(T); });
+    }, { dur: 0.5 });
+  },
+  enter(T, down) { const s = T.s; if (down && !s.end) { s.pat = T.t; moSay(T, MO.pat[Math.floor(T.t * 7) % MO.pat.length].replace('{L}', spoken(s.seq[s.i] || 'G'))); T.after(2, () => { if (!s.end && T.t - s.pat >= 1.9) moAsk(T); }); } },
+  tick(T, dt) {
+    const s = T.s;
+    if (T.t - s.chew < 0.8) s.m = 0.15 + 0.55 * Math.abs(Math.sin((T.t - s.chew) * 12));
+    else s.m += (s.mT - s.m) * Math.min(1, dt * 10);
+    if (T.t > s.blinkAt + 0.15) s.blinkAt = T.t + 2 + hash(Math.floor(T.t)) * 3;
+    if (T.idle > 8 && !s.end && s.i < 27) { T.idle = 0; moSay(T, MO.idle[Math.floor(T.t) % MO.idle.length]); T.after(2.5, () => { if (!s.end && T.idle > 2) moAsk(T); }); }
+    if (s.end && T.t > s.end + 1.2) T.shake = Math.max(T.shake, 0.05);
+  },
+  fill(T) { const s = T.s; s.i = 27; s.end = T.t; moSay(T, 'all of them at once? ...oh.'); T.after(1.2, () => { moSay(T, 'OH.'); T.shake = 0.9; }); T.after(2.2, () => { moSay(T, 'here. it was in me the whole time.'); s.mT = 1; }); T.after(2.9, () => T.finish()); },
+  draw(D, T) {
+    const s = T.s, cx = 18, cy = 11, rx = 15.5, ry = 8.3;
+    const inside = (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+    const shiver = s.end && T.t > s.end + 1.2 ? (Math.random() - 0.5) * 0.6 : 0;
+    // the head: bricks, a darker rim
+    for (let y = 3; y <= 19; y++) for (let x = 0; x < 36; x++) {
+      if (!inside(x, y)) continue;
+      const rim = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      D.fill(x + shiver, y, 1, 1, CLAY.brick); D.put(x + shiver, y, rim ? '▓' : (x + (y % 2) * 2) % 4 === 0 ? '▌' : '▬', rim ? '#5a2418' : CLAY.brick2);
+    }
+    D.glow(7, 12.5, 40, HOT.red, 0.18); D.glow(29, 12.5, 40, HOT.red, 0.18);
+    // the eyes: they follow the pointer, or a letter in the air, or your keys
+    const f = T.flies[0], tgt = T.mouse && T.mouse[1] < 26 ? T.mouse : f ? flyPos(f, clamp((T.t - f.t0) / f.dur, 0, 1)) : [18, 30];
+    const blink = T.t > s.blinkAt && T.t < s.blinkAt + 0.15, happy = T.t - s.pat < 1.2, angry = T.t - s.angry < 1.3;
+    for (const ex of [10, 21]) {
+      D.fill(ex + shiver, 7, 5, 2, '#0d0303');
+      D.glow(ex + 2.5, 8, 26, HOT.orange, 0.35 + 0.15 * Math.sin(T.t * 3 + ex));
+      if (blink) D.put(ex + shiver, 8, '━━━━━', '#5a2418', true);
+      else if (happy) D.put(ex + 1 + shiver, 7, '◠ ◠', HOT.yellow, true);
+      else {
+        const ox = clamp(Math.round((tgt[0] - (ex + 2.5)) / 6), -1, 1), oy = tgt[1] < 8 ? 7 : 8;
+        D.put(ex + 2 + ox + shiver, oy, s.end && T.t > s.end + 1.2 ? '◎' : '◉', HOT.yellow, true);
+      }
+      const L = ex < 18;
+      D.put(ex + shiver, 6, angry ? (L ? '▀▀▄▄▄' : '▄▄▄▀▀') : '▄▄▄▄▄', angry ? HOT.red : '#180504', true);
+    }
+    // the mouth: an oven door that gapes; teeth; fire behind them
+    const h = Math.round(clamp(s.m, 0, 1) * 4);
+    if (h === 0) D.put(11 + shiver, 14, '▀'.repeat(14), '#200606', true);
+    else {
+      D.fill(11 + shiver, 14, 14, h + 1, '#1a0404');
+      D.glow(18, 14.5 + h / 2, 30 + 10 * h, HOT.orange, 0.6);
+      for (let y = 15; y < 14 + h; y++) for (let x = 12; x < 24; x++) { const r = hash(x * 7 + y, Math.floor(T.t * 10)); if (r < 0.5) D.put(x + shiver, y, '^ʌ\''[Math.floor(r * 6)], mixCol(HOT.orange, HOT.yellow, r * 2), true); }
+      D.put(11 + shiver, 14, '▼▽▼▽▼▽▼▽▼▽▼▽▼▽', '#e8d8c0');
+      D.put(11 + shiver, 14 + h, '▲△▲△▲△▲△▲△▲△▲△', '#e8d8c0');
+    }
+    // what it says: a box under its chin
+    const txt = s.say.slice(0, Math.floor((T.t - s.sayT) * 40) + 1), lines = moWrap(txt, 32);
+    D.put(0, 20, '╭' + '─'.repeat(16) + '┴' + '─'.repeat(17) + '╮', HOT.orange);
+    for (let k = 0; k < 3; k++) { D.put(0, 21 + k, '│', HOT.orange); D.put(35, 21 + k, '│', HOT.orange); if (lines[k]) D.put(2, 21 + k, lines[k], HOT.yellow, s.say === 'OH.'); }
+    D.put(0, 24, '╰' + '─'.repeat(34) + '╯', HOT.orange);
+  },
+});
+
+// ---------- the page ----------
+MOCKS.forEach((m, i) => makeTake(m, i + 1));
+const io = new IntersectionObserver(es => es.forEach(e => { e.target._take.vis = e.isIntersecting; }), { rootMargin: '100px' });
+takes.forEach(T => io.observe(T.cv));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const T of takes) if (T.vis) { try { frame(T, dt); } catch (e) { console.error(T.def.name, e); } }   // (one take's error mustn't stop the rest)
+  requestAnimationFrame(loop);
+}
+Promise.all([400, 700, 800].map(w => document.fonts.load(font(w, 16)))).catch(() => {}).then(() => requestAnimationFrame(loop));
+})();
+</script>
+</body>
+</html>

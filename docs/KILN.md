@@ -32,6 +32,24 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
     into slots.
   - A factory: things come down and grab the letters as you put them on, like chip assembly. A press coming down.
   - Clay and firing, or a forge: molten letters poured into a mold.
+- **Greg going into round 2 (2026-12-10):**
+  - None of round 1 grabbed him. The firing is a good idea (it isn't how you'd make a chip), but it looked goofy and
+    played too much like a game.
+  - **Decided:** you can't really fail it. The result never fails in a way that loses your letters. If it fails at
+    all, you get every letter back.
+  - The dial, as several rings: fill the outside ring and they all move in. The filled one shrinks but stays a ring,
+    inset, maybe turning the other way. Then a new ring comes outside. Each ring holds a mix of letters, so you have
+    to type them in right.
+  - Panning UIs like `docs/mockups/skilltree_ui_v2.html` A (THE BOARD) and B (THE SKY) give plenty of room, so try
+    more circuit-board decks without worrying about space. Its E (THE TOWER) is what got him into the 3D, and it looks
+    like a pot or a vase you'd fire in a kiln. Something there, but not its interaction.
+  - The NPU's shape (the deck's: big, a sort of pentagon) could work in this UI and others.
+  - Make a mockup live only where the idea needs it (a panning one has to pan). The keyboard stays fixed at the
+    bottom, and only the area above it pans.
+- **Round 2 (2026-12-10, docs/mockups/kiln_v2.html, ten live takes):** redos THE RINGS, THE FIRING (calm, it fires
+  itself), THE LAYERS (ASCII blocks) and THE MOLD (ASCII 3D). New: THE BOARD and THE SKY (panning), THE WHEEL (the
+  tower as a pot), THE WAFER, THE INGOT (the one that can fail, and it gives everything back) and THE MOUTH (the weird
+  one: THE KILN is alive).
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.
