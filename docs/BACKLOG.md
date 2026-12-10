@@ -46,7 +46,7 @@ order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the 
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
 (Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN,
 7a and 7b, the cult fight's three stages and its story in the game, 8, the NPU for real, 8b, G0D spelled at the
-WORKBENCH, and 9, the quest wired, are built: CHANGELOG v16.76 to v16.85. The real KILN game waits for mockups. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+WORKBENCH, and 9, the quest wired, are built: CHANGELOG v16.76 to v16.85. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
 - [ ] **The cult fight, what's left after 7b** (engine/cultfight*.js, data/cultfight.js): the real intros and outros
   (design open: the vault door, the altar into the shredder, the shredder breaking into the wall's junk; QUESTS.md
@@ -84,8 +84,8 @@ The plan and the ideas: docs/FX_AUDIO.md (Greg's picks at its top).
     another's bass and melody, in the layer's key and tempo). Written parts are scale degrees, so they move keys.
     Some pairs will clash, which suits a chimera. A "chimera" switch on the MUSIC tab to hear pairs.
 - [ ] **New effects** (docs/FX_AUDIO.md "New ideas", Greg picked them all): HELLO WORLD's first (DIVINE DROP, THE
-  KILN's firing, THE BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST. Added
-  2026-12-10: GLOW and LASER (Greg, from THE KILN mockups).
+  BINDING, THE SOCKET), then ROLL, VHOLD, SCREEN TEAR, ROADMAP HEAT, THE SIGIL'S PULSE, GHOST. (THE KILN's firing, GLOW
+  and LASER went in with THE WHEEL, v16.86: MELT, SOFT GLOW, LASER.)
 
 ## THE SHELL and the deck: left over
 Details: docs/DECK.md (SUDO, BOSS, Chips) and docs/SHELL.md. (give.chip, the SUDO commands, ripped chips, HCF'S CORE,
@@ -296,27 +296,15 @@ unlocked by REP, and some quests unlock REP.
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
-    - **THE KILN's real screen: THE WHEEL into the game, in batches** (Claude, 2026-12-10; Greg: go, BELTS). The source
-      is `docs/mockups/kiln_wheel_v1.html`; the design and Greg's picks are docs/KILN.md ("Into the game"). Each batch
-      is a version with its checks. Use NeoN's own parts, not the mockup's copies (KILN.md has the list).
-      - [ ] **K1, the wheel, playable, plain:** `engine/kiln.js` (the rules, no drawing), `engine/kiln_view.js` (st.mode
-        'kiln', paints its own frame like the cult fight, input layer 'kiln'), `data/kiln.js` (numbers, the BELTS shape,
-        the NPU recipe). Row 0 NeoN+1 / [LEAVE >], the message line in rows 1-3, the machine rows 4-22, the recipe row
-        24, `kbDraw` with the DIVINE keys. Letters snap in (no lasers yet). FIRE goes to today's craft (npuCraft,
-        CUTSCENE 4, the gear). The save keeps which spots are filled. Fix the letters overlapping. The panel version goes.
-      - [ ] **K2, effects and sounds:** GLOW and LASER in the library (engine/fx.js, data/fx.js, FX tab cards); welds and
-        the touch-ups; `FX.sparks`; the kiln* sounds wired, new ones in BOOK.
-      - [ ] **K3, FIRE and TAKE:** the melt pool (two layers) sinking the wheel, the part rising and cooling (a library
-        effect); EMBERS a level up. Then THE TAKE screen (new): the pool fades, the part's info in its place, like an
-        item clicked in a store, and the store's big TAKE button.
-      - [ ] **K4, recipes and keys:** [RECIPE] as a box in the screen (`deckBox` made shared); a recipe a line in
-        data/kiln.js (only the NPU now; any letters allowed); every key usable, a real G types the DIVINE G, ENTER named
-        FIRE / TAKE.
-      - [ ] **K5, checks and docs:** a phone check; the editor's HELLO WORLD jump; tests/wall, hello, hello_jumps;
-        KILN.md as built, LAYOUT.md, the mockup marked done.
-    - **The bench keyboard, when THE KILN goes in** (docs/LAYOUT.md "UI parts"): every key usable, a real G types the
-      needed G, the bottom-right key named for what it does on each screen (BUILD, BACK, NEXT) or given arrows. The KILN
-      and cult nodes bigger and special looking, more art than letters.
+    - **THE KILN, after THE WHEEL went in** (v16.86; docs/KILN.md "As built"):
+      - Greg plays it on a phone: the drag and flick by thumb, the letters' size, THE TAKE screen.
+      - The recipe box draws its own `+---+` frame (engine/kiln_view.js kilnRecipeBox), like `deckBox`
+        (engine/deck_screen.js): one shared box-in-a-screen helper for both.
+      - A weld has no sound of its own (it plays the clay thud, `kilnIn`); one in engine/sound.js and BOOK if Greg
+        wants it.
+    - **The bench keyboard** (docs/LAYOUT.md "UI parts"; THE KILN's is done: every key, a plain G types the DIVINE G,
+      ENTER named FIRE / TAKE): the WORKBENCH's bottom-right key named for what it does (BUILD, BACK, NEXT) or given
+      arrows. The KILN and cult nodes on the map bigger and special looking, more art than letters.
     - **More KILN recipes, later** (Greg's brainstorm, docs/KILN.md "Later recipes"): not for now.
     - **The NPU's tuning popup** (built v16.84): maybe a mini training the first time you open your deck after the
       quest (Greg, 2026-12-09).

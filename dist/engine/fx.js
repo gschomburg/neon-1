@@ -6,7 +6,7 @@
 // openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.85']);
+NEON_FILES.push(['engine/fx.js', 'v16.86']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -1033,7 +1033,55 @@ const FX = (() => {
   // climbs (its beat: `ms` ms, `quicken` less at the end). 0 below it. t: the time.
   const dangerPulse = (fr, t, D = FX_LOOKS.danger) => fr > D.from ? 0.5 + 0.5 * Math.sin(t / (D.ms - D.quicken * fr)) : 0;
 
-  return { hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
+  // ---------- THE KILN's (THE WHEEL: engine/kiln_view.js; docs/FX_AUDIO.md GLOW and LASER, Greg 2026-12-10) ----------
+  // LINE: the cells between two cells, by its steps (Bresenham): ─ across, │ down, ╱ ╲ both. [{ x, y, ch, i }]. The
+  // ends are left off (nodes sit there) unless `ends`: a shape made of short pieces needs them, or it's gaps.
+  function lineCells(x1, y1, x2, y2, ends = false) {
+    x1 = Math.round(x1); y1 = Math.round(y1); x2 = Math.round(x2); y2 = Math.round(y2);
+    const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1), out = [];
+    const whole = 2 * dy < dx ? '─' : 2 * dx < dy ? '│' : sx * sy > 0 ? '╲' : '╱';
+    if (ends) out.push({ x: x1, y: y1, ch: whole, i: 0 });
+    let err = dx - dy, x = x1, y = y1, i = 0;
+    while (!(x === x2 && y === y2)) {
+      const e2 = 2 * err; let mx = 0, my = 0;
+      if (e2 > -dy) { err -= dy; x += sx; mx = sx; }
+      if (e2 < dx) { err += dx; y += sy; my = sy; }
+      if (x === x2 && y === y2) { if (ends) out.push({ x, y, ch: whole, i: ++i }); break; }
+      out.push({ x, y, ch: mx && my ? (mx * my > 0 ? '╲' : '╱') : mx ? '─' : '│', i: ++i });
+    }
+    return out;
+  }
+  // LASER (data/fx.js laser): a bright stream from a source cell into a cell, as something is set there (a weld), or
+  // now and then as a machine's busywork. k: 0-1 through its life (it fades `fade` of the way). put(x, y, ch, ink, a):
+  // the line in ink, `flicker` of its cells a dot (re-rolled every flickMs), a `hit` mark where it lands, `src` at the source.
+  function laser(from, to, k, now, put, ink, Lz = FX_LOOKS.laser) {
+    const a = 1 - k * Lz.fade, t = step(now, Lz.flickMs);
+    for (const c of lineCells(from[0], from[1], to[0], to[1])) put(c.x, c.y, hash(c.x * 31 + c.y, t) < Lz.flicker ? '·' : c.ch, ink, a);
+    put(Math.round(to[0]), Math.round(to[1]), Lz.hit, col(Lz.hitCol), 1 - k);
+    put(Math.round(from[0]), Math.round(from[1]), Lz.src, ink, 1 - k);
+  }
+  // SOFT GLOW (data/fx.js softglow; Greg, 2026-12-10: round 2 SKY's, not cell blocks): a small soft round glow under each
+  // of some cells, `r` cells out, pulsing between `low` and 1 every pulseMs. A big group gets fainter ones, so it never
+  // blooms. Drawn on the canvas g (pixels) under the cells; xy(x, y): a cell's middle in pixels.
+  function softGlow(g, cells, ink, a, now, xy, cw, Gl = FX_LOOKS.softglow) {
+    if (a <= 0 || !cells.length) return;
+    const pulse = Gl.low + (1 - Gl.low) * (0.5 + 0.5 * Math.sin(now / Gl.pulseMs * 6.283)), r = Gl.r * cw;
+    g.save(); g.globalAlpha = Math.min(1, a * Gl.a * pulse * Math.min(1, 3 / Math.sqrt(cells.length)));
+    for (const [x, y] of cells) {
+      const [px, py] = xy(x, y), gr = g.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, rgba(ink, 1)); gr.addColorStop(1, rgba(ink, 0));
+      g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+    g.restore();
+  }
+  // MELT (data/fx.js melt): a cell of molten pool: { bg, ch, fg }. back: 0-1, how far toward the back (brighter: you
+  // see into it). Its marks from `set`, re-rolled every ms (the column's own clock, so it rolls).
+  function meltCell(x, y, back, now, M = FX_LOOKS.melt) {
+    const n = hash(x * 7 + y, Math.floor(now / M.ms + x * 0.3)), b = clamp01(back) * M.back;
+    return { bg: mixHex(col(M.lo), col(M.hi), clamp01(n * 0.6 + b)), ch: M.set[Math.floor(n * M.set.length) % M.set.length], fg: mixHex(col(M.hi), col(M.glint), clamp01(n * 0.7 + b)) };
+  }
+
+  return { lineCells, laser, softGlow, meltCell, hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
     card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };

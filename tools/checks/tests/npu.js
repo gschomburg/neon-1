@@ -65,8 +65,8 @@ module.exports = { name: 'npu', body: `
   check(Object.keys(map).sort().join(' ') === '0:1 5:1' && map['5:1'].type === 'kiln' && JSON.stringify(availableNodes()) === '["5:1"]', 'two nodes: the public net, THE KILN at the top');
   await enterNode(map['5:1']); await settle('kiln');
   check(st.kiln && kilnCanLeave(), 'THE KILN; in TH3 K1LN you can always leave');
-  check(panelLines().some(l => /A CHARGE/.test(l.text || '')), 'its recipe: a charge');
-  kilnFillAll(); kilnFire(); await sleep(WALL.fire + 300);
+  check(/a charge/.test(st.msg), 'it says: a charge');
+  kilnFillAll(); kilnFire(); await sleep(kilnFireMs() + 300);
   check(st.kiln.done && st.kiln.made === 'charged' && save.npu.left === NPU.clicks && npuFrac() === 1, 'fired: +' + NPU.clicks + ' clicks, full again');
   save.divine = { G: 1, '0': 1, D: 1 };
   kilnGear();

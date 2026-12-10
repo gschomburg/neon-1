@@ -1,10 +1,10 @@
-// NeoN+1 engine/keyboard.js: the on-screen keyboard, in pixels, drawn after the grid. One keyboard for two screens:
-// the WORKBENCH's (engine/bench.js benchKeys: the SPECIAL row, the number row, your counts) and the cult fight's
+// NeoN+1 engine/keyboard.js: the on-screen keyboard, in pixels, drawn after the grid. One keyboard for three screens:
+// THE KILN's (engine/kiln_view.js: the SPECIAL row's DIVINE keys, the keys it can take ringed), the WORKBENCH's (engine/bench.js benchKeys: the SPECIAL row, the number row, your counts) and the cult fight's
 // (engine/cultfight_view.js: no SPECIAL row, no number row, every key lit, its keys flashing as you and G0D.exe type,
 // the fight's own palette; stage 2 knocks keys loose). Both color a letter by its rarity (engine/bench.js letterTier). It draws and adds its hits;
 // what a key does is the caller's. Loads before engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/keyboard.js', 'v16.85']);
+NEON_FILES.push(['engine/keyboard.js', 'v16.86']);
 
 const KB_ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];   // the key rows; the last gets DEL and ENTER
 // Its size, at the bottom of the screen: special: with the SPECIAL row over the key rows; numbers: with the number row
@@ -44,7 +44,8 @@ function kbKeys(o) {
 //   numbers    false: no number row (the cult fight)
 //   counts     false: no counts: every key lit, no number in its corner (the cult fight: every key's free)
 //   look(ch)   a letter key's look for now, { bg, fg }, or null for its rarity's (the cult fight: a key flashing)
-//   hint       a key to ring (the training's hint: the cult fight's next key)
+//   hint       a key to ring (the training's hint: the cult fight's next key), or a function (ch, special): ring it?
+//              (THE KILN: every DIVINE key it can take now)
 //   pal        the colors to draw in (default C, the player's palette; the cult fight has its own)
 //   loose(ch)  a letter key knocked loose (the cult fight's stage 2), or null: { dx, dy (fractions of the key's size),
 //              rot (degrees), ring (pressed once: a real key takes 2), flash }. It's drawn grey and off kilter over its
@@ -62,6 +63,7 @@ function kbDraw(o) {
   g.fillStyle = tint && tint.a > 0.15 ? P.danger : P.accent; g.fillRect(0, top, W, 1);
   const font = (w, px) => `${w} ${px}px ${DRAW_FONT.family}`;
   const looseKeys = [];
+  let inSpecial = false;   // (drawing the SPECIAL row: a hint function is told)
   const key = (x, y, w, ch, n, onTap = null, label = null, look = null) => {
     const lz = !label && o.loose && o.loose(ch);
     if (lz) {   // knocked loose: its empty slot here; the key itself is drawn on top, after the rest
@@ -81,7 +83,7 @@ function kbDraw(o) {
     const chip = look || (!label && o.look && o.look(ch)) || (counts ? letterChip(ch) : chipOf(letterTier(ch)));   // (no counts: the plain rarity, not the bench's word colors)
     g.fillStyle = chip.bg; g.globalAlpha = hov ? 0.8 : 1; g.fillRect(x, y, w, G.kh); g.globalAlpha = 1;
     g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x, y + G.kh - 3, w, 3);
-    if (!label && o.hint && ch === o.hint) { g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, G.kh - 3); }
+    if (!label && o.hint && (typeof o.hint === 'function' ? o.hint(ch, inSpecial) : ch === o.hint)) { g.strokeStyle = P.money; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, G.kh - 3); }
     if (!label && tint && tint.pulse > 0) { g.globalAlpha = 0.4 * tint.pulse; g.fillStyle = P.danger; g.fillRect(x, y, w, G.kh); g.globalAlpha = 1; }
     g.fillStyle = chip.fg; g.font = font(DRAW_FONT.bold, Math.round(label ? G.kh * 0.28 : G.kh * 0.46));
     g.fillText(label || ch, x + w / 2, y + G.kh / 2 - 1);
@@ -95,6 +97,7 @@ function kbDraw(o) {
     g.fillStyle = P.mid; g.font = font(DRAW_FONT.weight, Math.round(G.kh * 0.24)); g.textAlign = 'left';
     g.fillText('SPECIAL', G.x0, y + G.kh / 2); g.textAlign = 'center';
     let x = G.x0 + G.kw * 1.6 + G.gap;
+    inSpecial = true;
     for (let i = 0; i < (o.specialSlots || 6); i++) {
       const ch = o.special[i];
       if (ch && typeof ch === 'object') key(x, y, G.kw, ch.ch, ch.n, ch.onTap, null, ch.look);   // a key of its own: { ch, n, look, onTap } (the DIVINE letters: engine/bench.js)
@@ -102,6 +105,7 @@ function kbDraw(o) {
       else { g.setLineDash([3, 3]); g.strokeStyle = P.dim; g.strokeRect(x + 0.5, y + 0.5, G.kw - 1, G.kh - 1); g.setLineDash([]); }
       x += G.kw + G.gap;
     }
+    inSpecial = false;
     y += G.kh + G.gap;
     g.fillStyle = P.dim; g.fillRect(G.x0, y - G.gap / 2, G.gw, 1);
   }

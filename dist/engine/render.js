@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.85']);
+NEON_FILES.push(['engine/render.js', 'v16.86']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -45,6 +45,7 @@ function frameBody(now) {
   coinTick(now);  // COIN FLIP: a held press brings the coin up
   g0dfTick(now, dt);   // the G0D prototype (engine/g0dfight.js; the editor's g0d tab)
   cfTick(now, dt);   // the cult fight (engine/cultfight_view.js)
+  kilnTick(now, dt);   // THE KILN (engine/kiln_view.js)
   g0dFakeTick(now);   // H3AV3N: the fake win
   g0dVoiceTick(now);   // H3AV3N: G0D's lines make his voice as they type
   g0dEndTick(now);   // H3AV3N: the collapse
@@ -74,7 +75,7 @@ function render(now) {
   st.flipNow = flipNow();
   if (st.flipNow) { g.translate(W, H); g.rotate(Math.PI); }   // UPSIDE
   hits = [];
-  st.snkDrew = false; st.cfDrew = false;
+  st.snkDrew = false; st.cfDrew = false; st.kilnDrew = false;
   const cells = buildScene(now, true);
   if (st.snkDrew) snkPaint();   // SNEAKERNET's screen, under the game's cells (its overlays and banners) and pixels
   if (st.cfDrew) cfPaint(now);   // the cult fight's, the same way (engine/cultfight_view.js)
@@ -86,6 +87,7 @@ function render(now) {
     g.fillRect(L.ox + b.cx * L.cw, L.oy + b.cy * L.chh, b.w * L.cw, (b.h || 1) * L.chh);   // (h: a training target's pulse, engine/tutorial.js)
   }
   g.globalAlpha = 1;
+  kilnGlowPaint(now);   // THE KILN's glow, under its cells (engine/kiln_view.js)
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   for (const c of cells) if (c.piece) drawPiece(c);   // big letters, a piece per cell (the WORKBENCH: engine/bench.js)
@@ -110,7 +112,8 @@ function render(now) {
     else g.fillText(pch, p.x, p.y);
   }
   g.globalAlpha = 1;
-  if (st.bench && !menuCover()) benchKeys(now);   // the WORKBENCH keyboard: its own layer, over the bottom of the screen
+  if (st.bench && !menuCover()) benchKeys(now);
+  if (st.kilnDrew) kilnPaint(now);   // THE KILN's keyboard and the letters in flight (engine/kiln_view.js)   // the WORKBENCH keyboard: its own layer, over the bottom of the screen
   if (st.tut) drawTutorial(now);   // the training run's popup (POPS), over everything
   if (st.hint && !menuCover()) drawHint(now);   // a hint in a normal run (b0y's [b]: engine/callouts.js showHint)
   const fk = (now - flashFx.t0) / 1000;

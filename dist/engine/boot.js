@@ -1,6 +1,6 @@
 // NeoN+1 engine/boot.js: What the music follows, and booting the game.
 'use strict';
-NEON_FILES.push(['engine/boot.js', 'v16.85']);
+NEON_FILES.push(['engine/boot.js', 'v16.86']);
 
 // ---------------- Music state ----------------
 // Which song and how intense, from what's on screen. Read by the music scheduler.
@@ -67,7 +67,7 @@ function gameMusicState() {
     return { song: BENCH_MUSIC.song, level: sec === 'C' ? BENCH_MUSIC.level + 1 : BENCH_MUSIC.level, urgency: 0, low: false, tempo: 1, pitch: 1, section: sec };
   }
   // THE KILN (engine/wall.js): its own track, low; up a level while it fires
-  if (st.kiln && st.mode === 'panel' && song !== 'none' && SONGS[trackFor('kiln')]) return { song: trackFor('kiln'), level: st.kiln.fire ? 2 : 1, urgency: 0, low: false, tempo: 1, pitch: 1 };
+  if (st.kiln && st.mode === 'kiln' && song !== 'none' && SONGS[trackFor('kiln')]) return { song: trackFor('kiln'), level: st.kiln.fire ? 2 : 1, urgency: 0, low: false, tempo: 1, pitch: 1 };
   // GRAVE ROBBER: its own spooky track follows you around the map (corps keep theirs)
   const sd = seedDef(run), sdSong = sd && sd.mapSong && (SONGS[MUSIC_FOR[sd.mapSong]] ? MUSIC_FOR[sd.mapSong] : sd.mapSong);   // (a track, or a MUSIC_FOR place)
   if (song === 'theme' && sdSong && SONGS[sdSong]) {   // a quest seed's map music (HAD3S: ZERO DAY, its stages wandering; corps keep their own tracks)

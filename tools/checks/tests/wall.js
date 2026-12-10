@@ -1,6 +1,6 @@
 // tools/checks/tests/wall.js: TH3 W4LL (engine/wall.js; HELLO WORLD batch 6): a dev-only seed, one sector of two art
-// nodes (THE KILN, ASHLAR's), THE KILN's three 3x3 letters filled from your DIVINE letters, no leaving till the NPU's
-// made, and ASHLAR's door sending you back while there's no NPU. Run by tools/test.js.
+// nodes (THE KILN, ASHLAR's), THE KILN's wheel (engine/kiln_view.js) filled from your DIVINE letters, no leaving till
+// the NPU's made, and ASHLAR's door sending you back while there's no NPU. Run by tools/test.js.
 module.exports = { name: 'wall', body: `
   st.devAccess = false;
   check(questSeed('TH3W4LL') === null, 'without ?dev=1, TH3W4LL is a plain seed');
@@ -20,25 +20,30 @@ module.exports = { name: 'wall', body: `
 
   // THE KILN: put letters in, no leaving while it's short
   await enterNode(map['2:1']); await settle('kiln');
-  check(st.kiln && st.panelFn === kilnLines && !kilnCanLeave(), 'THE KILN is up; no LEAVE yet');
+  check(st.kiln && st.mode === 'kiln' && st.kiln.W && !kilnCanLeave(), 'THE KILN is up; no LEAVE yet');
+  await sleep(100);
+  { const W = st.kiln.W, p = kwPick(W, 'G'); check(kwCount(W) === 0 && W.spots.length === 27 && (p.why === 'spin' || kwSee(W, p.spot)), 'the wheel: 27 spots; a G goes to one you can see'); }
   { const m = gameMusicState(); check(m.song === MUSIC_FOR.kiln && m.level === 1, 'THE KILN plays its own track: ' + m.song + ' ' + m.level); }
-  check(kilnPut('G') && kilnFill().G === 1 && divineHave('G') === 8, 'a G in: from your stock into the kiln');
+  check(kilnPut('G', true) && kilnFill().G === 1 && divineHave('G') === 8 && kwCount(st.kiln.W) === 1, 'a G in: from your stock into the kiln');
   kilnFillAll();
   check(kilnFill().G === 9 && kilnFill()['0'] === 9 && kilnFill().D === 4 && divineHave('0') === 1 && divineHave('D') === 0, 'FILL: all you can (' + JSON.stringify(kilnFill()) + ')');
-  check(!kilnPut('G') && !kilnPut('D'), 'G full, no D left');
+  check(!kilnPut('G') && !kilnPut('D') && !kilnPut('X'), 'G full, no D left, no X in the recipe');
   kilnFire(); await sleep(50);
   check(!st.kiln.fire && !npuMade(), 'short: no firing');
   kilnLeave(); await sleep(200);
-  check(st.kiln && st.panelFn === kilnLines, 'no leaving');
-  check(JSON.stringify(save.kiln) === JSON.stringify(kilnFill()) && save.kiln.D === 4, 'what went in is kept in the save');
+  check(st.kiln && st.mode === 'kiln', 'no leaving');
+  check(save.kiln.D === 4 && save.kiln.at.length === 22, 'what went in is kept in the save, and where');
+  { const at = save.kiln.at.slice().sort().join(); save.kiln.at = null; kilnFresh(); check(kwCount(st.kiln.W) === 22 && st.kiln.W.spots.filter(s => s.got && s.want === 'D').length === 4, 'an old save (counts only) fills the wheel to match'); save.kiln.at = at.split(',').map(Number); kilnFresh(); }
 
   // the rest, then FIRE IT
   divineSave().D = 6;
-  kilnKey('d'); kilnKey('enter');
-  check(kilnFull() && divineHave('D') === 1, 'Enter fills the rest');
-  kilnKey('enter'); await sleep(WALL.fire + 300);
+  kilnFillAll();
+  check(kilnFull() && kwFull(st.kiln.W) && divineHave('D') === 1, 'the rest in');
+  kilnEnter(); check(st.kiln.fire && st.mode === 'kiln', 'ENTER: FIRE'); await sleep(kilnFireMs() + 300);
   check(npuMade() && st.kiln.done && !save.kiln && kilnCanLeave(), 'FIRE IT: the NPU, and you can leave');
-  check(panelLines().some(l => /isn't G0D.exe yet/.test(l.text || '')), 'it says it isn\\'t G0D.exe yet');
+  check(kilnTakeLines(st.kiln).some(l => /not G0D.exe/.test(l.text)), 'THE TAKE screen says it isn\\'t G0D.exe yet');
+  await sleep(KILN.takeIn * 1000 + 50); kilnEnter();
+  check(!st.kiln.done && kwCount(st.kiln.W) === 0, 'TAKE: back to an empty wheel');
   kilnLeave(); await settle('left');
   check(st.mode === 'map' && !st.kiln && JSON.stringify(availableNodes()) === '["5:1"]', 'back on the map: ASHLAR next');
 

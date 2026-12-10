@@ -14,6 +14,13 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-10, THE KILN in the game: THE WHEEL, v16.86)
+- [ ] **Play THE KILN** (TH3 W4LL's middle node; the editor's testing tab, HELLO WORLD: THE KILN). Type or tap G 0 D,
+  drag to spin, ENTER to FIRE, then TAKE. Worth a look: the letters' size and the drag on a phone; THE TAKE screen's
+  three lines (first words: "it's just the chip. not G0D.exe: / something here is binding one."); whether the wheel
+  spins too fast to read; the [RECIPE] box with one recipe in it (keep it, or hide it till there's a second?). The FX
+  tab has its three new effects (LASER, SOFT GLOW, MELT) with a THE KILN button.
+
 ## New (2026-12-10, THE KILN, mockups round 4b)
 - [ ] **`docs/mockups/kiln_v4.html`, takes 3 and 4:** THE BLUEPRINT without the blue, the next letters 3x3; THE
   WHEEL's CRUMPLE, RIBBON and BELTS (the first three on its SHAPE row). The SHARD recipe is 9 letters. Worth a look:

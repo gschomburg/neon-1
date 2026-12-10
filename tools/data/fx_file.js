@@ -33,6 +33,8 @@
   // The chimeras' effects (engine/editor.js fxchimera): the dev screen of random chimeras (engine/dev.js openChimeraFx)
   const CHIMERAS = { label: 'chimeras (a dev screen)', chimera: true };
   // HELLO WORLD's cult fight (engine/editor.js fxcult): the dev's fight, at a stage
+  // THE KILN (the testing tab's HELLO WORLD jump: engine/editor.js hello)
+  const KILN_SHOW = { label: 'THE KILN', hello: 'kiln' };
   const CULT0 = { label: 'the cult fight: stage 0', cult: 0 }, CULT1 = { label: 'the cult fight: stage 1', cult: 1 }, CULT2 = { label: 'the cult fight: stage 2', cult: 2 };
   const f = (k, kind, label, extra) => Object.assign({ k, kind, label }, extra || {});
   const LOOKS = [
@@ -298,6 +300,16 @@
     { key: 'danger', title: 'DANGER PULSE', show: [CULT2],
       note: 'a throb past `from` of the way to losing that quickens as it climbs (its beat `ms`, `quicken` less at the end): stage 2\'s keyboard, every key pulsing red.',
       fields: [f('from', 'share', 'starts at'), f('ms', 'num', 'beat'), f('quicken', 'num', 'quickens by')] },
+    // THE KILN's (THE WHEEL: engine/kiln_view.js; docs/FX_AUDIO.md GLOW and LASER)
+    { key: 'laser', title: 'LASER', show: [KILN_SHOW],
+      note: 'a bright stream from a source into a cell as something is set there (a weld), or now and then as a machine\'s busywork: `flicker` of its cells a dot, re-rolled every flickMs; it fades `fade` of the way over its life; `hit` where it lands (in hitCol), `src` at the source.',
+      fields: [f('flicker', 'share', 'dotted'), f('flickMs', 'ms', 're-roll every'), f('fade', 'share', 'fades by'), f('hit', 'chars', 'where it lands'), f('hitCol', 'col', 'its color'), f('src', 'chars', 'the source')] },
+    { key: 'softglow', title: 'SOFT GLOW', show: [KILN_SHOW],
+      note: 'a small soft round glow under a key letter or part (round 2 SKY\'s, not cell blocks; sparingly): `r` cells out, `a` strong, pulsing between `low` and full every pulseMs. A big group gets fainter ones, so it never blooms.',
+      fields: [f('r', 'cells', 'reach'), f('a', 'share', 'strength'), f('low', 'share', 'pulse low'), f('pulseMs', 'ms', 'a pulse')] },
+    { key: 'melt', title: 'MELT', show: [KILN_SHOW],
+      note: 'a molten pool\'s cells (THE KILN\'s FIRE): each a mark of `set` on a color between lo and hi, its mark between hi and glint, re-rolled every ms (each column on its own clock, so it rolls); up to `back` brighter toward the back, where you see into it.',
+      fields: [f('set', 'chars', 'marks'), f('ms', 'ms', 're-roll every'), f('back', 'share', 'brighter at the back'), f('lo', 'col', 'dark'), f('hi', 'col', 'hot'), f('glint', 'col', 'glint')] },
   ];
   const HEAD = [
     '// NeoN+1 data/fx.js: the named effects\' settings (the global look). engine/fx.js draws them; docs/EFFECTS.md is the plan.',

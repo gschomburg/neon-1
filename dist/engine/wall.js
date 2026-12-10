@@ -1,8 +1,8 @@
 // NeoN+1 engine/wall.js: TH3 W4LL, ASHLAR's seed, on the wall between LIMBO and the rest of the net (docs/QUESTS.md
 // "HELLO WORLD, the outline", 5; docs/BACKLOG.md HELLO WORLD batch 6). One sector, two big art nodes: THE KILN, where
 // your DIVINE letters (9 G, 9 0, 9 D: engine/limbo.js) are fired into the NPU, then ASHLAR's node, the cult fight.
-// This is the plain KILN (Greg, 2026-12-09: the real game waits for mockups): three 3x3 letters you fill with your
-// G, 0 and D, one recipe, and no leaving till the NPU's crafted. The fight goes in at ASHLAR's node in batch 7; till
+// THE KILN's screen is THE WHEEL (engine/kiln_view.js, engine/kiln.js, data/kiln.js); no leaving till the NPU's
+// crafted. The fight goes in at ASHLAR's node in batch 7; till
 // then it's a placeholder that jacks you out. The NPU itself (bound, slotted, its clicks): engine/npu.js.
 // TH3 K1LN (batch 8): the solo KILN seed, just THE KILN, as the sector's top, to charge the NPU (and build G0D.exe gear).
 // The seed's entry: engine/seeds.js SEED_DEFS.wall (typed TH3W4LL: seeds are letters and digits, engine/core.js
@@ -10,12 +10,10 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.85']);
+NEON_FILES.push(['engine/wall.js', 'v16.86']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)
-  order: [6, 7, 8, 3, 4, 5, 0, 1, 2],   // a letter's pieces fill from the bottom up, like clay in a kiln
-  fire: 1100,   // FIRE IT: the letters glow this long, then they're the NPU
   look: { bg: '#3a1015', fg: '#e0505a', hot: '#ff8a5a', empty: '#14070a' },   // (DIVINE red: engine/bench.js BENCH_DIVINE_LOOK, a step brighter)
 };
 const wallRun = (run = st.run) => !!(run && run.quest === 'wall');
@@ -102,58 +100,31 @@ function wallInfo(n, T) {
   }
 }
 
-// ---------- THE KILN's fill (the NPU itself: engine/npu.js) ----------
-// the letters in THE KILN so far (kept in the save: they've left your stock, and a reload mustn't lose them). Reading
-// it doesn't make save.kiln (the screen reads it every frame); kilnPut does.
+// ---------- THE KILN's fill and its craft (its screen, THE WHEEL: engine/kiln_view.js; the NPU itself: engine/npu.js) ----------
+// the letters in THE KILN so far, a count a letter, and at: the wheel's spots they're in (kept in the save: they've
+// left your stock, and a reload mustn't lose them). Reading it doesn't make save.kiln; kilnPut does.
 const kilnFill = () => save.kiln || { G: 0, '0': 0, D: 0 };
-const kilnFull = () => DIVINE_LETTERS.every(k => (kilnFill()[k] || 0) >= 9);
+const kilnFull = () => Object.entries(kilnRec().counts).every(([ch, n]) => (kilnFill()[ch] || 0) >= n);
 // You can leave once you've made the NPU (this run, or one you already have). TH3 K1LN: whenever (it's not firing).
 const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && (st.kiln.done || npuMade() || kilnRun()));
 
-// ---------- THE KILN's screen ----------
-function openKiln(node) {
-  st.kiln = { node, t: { G: [], '0': [], D: [] }, log: ['> THE KILN. it runs hot.'], fire: 0, done: false, made: null };   // made: npuCraft's 'new' / 'charged'
-  openPanel('THE KILN', kilnLines, null, { full: true });
-  const h = k => kilnKey(k);
-  h.typing = true;   // (G / 0 / D go to the kiln, not the game's keys)
-  st.keyHandler = h;
-}
-const kilnSay = line => { const k = st.kiln; if (k) { k.log.push(line); k.log = k.log.slice(-3); } };
-// one letter in (a tap on its block, or its key)
-function kilnPut(ch) {
-  const k = st.kiln, f = save.kiln || (save.kiln = { G: 0, '0': 0, D: 0 });
-  if (!k || k.fire || k.done || st.transitioning) return false;
-  if ((f[ch] || 0) >= 9) { Sound.deny(); kilnSay(`> ${ch}: full.`); return false; }
-  if (divineHave(ch) <= 0) { Sound.deny(); kilnSay(`> no ${ch} left. LIMBO has more.`); return false; }
-  divineSave()[ch] = divineHave(ch) - 1;
-  f[ch] = (f[ch] || 0) + 1; k.t[ch][f[ch] - 1] = performance.now();
-  persist(); Sound.slotIn();
-  if (kilnFull()) kilnSay('> all 27 in. FIRE IT.');
-  return true;
-}
-// [ FILL ]: every letter you can
-function kilnFillAll() {
-  let n = 0;
-  for (const ch of DIVINE_LETTERS) while ((kilnFill()[ch] || 0) < 9 && divineHave(ch) > 0 && kilnPut(ch)) n++;
-  if (!n) Sound.deny();
-  else if (!kilnFull()) kilnSay(`> short: ${DIVINE_LETTERS.filter(ch => kilnFill()[ch] < 9).map(ch => `${9 - kilnFill()[ch]} ${ch}`).join(', ')}.`);
-}
-// FIRE IT: the letters glow, then they're the NPU
+// FIRE: the shape melts down and the part rises (engine/kiln_view.js draws it), then it's the NPU
 function kilnFire() {
   const k = st.kiln;
   if (!k || k.fire || k.done) return;
-  if (!kilnFull()) { Sound.deny(); kilnSay('> not yet: 9 of each.'); return; }
-  if (npuWaiting()) { Sound.deny(); kilnSay("> you have an NPU. it isn't bound yet."); return; }   // (nothing to charge till HIRAM binds it)
-  k.fire = performance.now(); Sound.whoosh();
-  setTimeout(() => { if (st.kiln === k) kilnCraft(); }, WALL.fire);
+  if (!kilnFull()) { kilnNo('> not yet: every spot lit first.', C.mid); return; }
+  if (npuWaiting()) { kilnNo("> you have an NPU. it isn't bound yet."); return; }   // (nothing to charge till HIRAM binds it)
+  k.fire = performance.now(); k.pick = false; Sound.kilnFire(kilnFireMs() / 1000);
+  setMsg('> fire.', C.money);
+  setTimeout(() => { if (st.kiln === k && k.fire) kilnCraft(); }, kilnFireMs());
 }
 function kilnCraft() {
   const k = st.kiln;
   save.kiln = null;
   k.made = npuCraft();   // (engine/npu.js: a new chip, or a charge for the bound one)
   k.fire = 0; k.done = performance.now();
-  Sound.buy(); benchConfetti(Math.floor(L.wc / 2), 9, 18);
-  kilnSay(k.made === 'charged' ? `> the NPU drinks it in. ${save.npu.left} clicks.` : '> the NPU.');
+  if (k.made === 'charged') Sound.kilnCharge(); else Sound.kilnMade();
+  setMsg(k.made === 'charged' ? `> the NPU drinks it in. ${save.npu.left} clicks.` : '> the NPU. still hot.', C.money);
   if (st.run) saveRun();
   helloKiln(k.made);   // HELLO WORLD: CUTSCENE 4 (engine/quests.js)
 }
@@ -165,77 +136,9 @@ function kilnLeave() {
 // [ BUILD G0D.exe ]: with the NPU in your deck, a G, a 0 and a D make the gear (engine/npu.js)
 function kilnGear() {
   const r = npuBuildGear();
-  if (r.why) { Sound.deny(); return kilnSay('> ' + r.why); }
+  if (r.why) { kilnNo('> ' + r.why); return; }
   Sound.buy();
-  kilnSay(`> G0D.exe -> ${r.where === 'locker' ? 'your locker' : 'your ' + r.where}.`);
-}
-function kilnKey(k) {
-  if (k === 'g' || k === '0' || k === 'd') { kilnPut(k.toUpperCase()); return true; }
-  if (k === 'enter' || k === ' ') { if (kilnFull()) kilnFire(); else kilnFillAll(); return true; }
-  return false;
-}
-// A big letter, 3x3, its pieces in as far as n (the rest an empty cell). t: when each went in (a new one flickers).
-const KILN_LIGHTUP = () => FX.look('lightup', { stagger: 0, share: 0.3 });
-function kilnBlock(ctx, x, y, ch, n, t, { fire = 0, made = 0 } = {}) {
-  const now = ctx.now, L0 = WALL.look;
-  for (let p = 0; p < 9; p++) {
-    const px = p % 3, py = Math.floor(p / 3), k = WALL.order.indexOf(p);
-    if (k >= n) { ctx.bg(x + px, y + py, 1, L0.empty, 1); ctx.put(x + px, y + py, '·', C.dim, 'board'); continue; }
-    const age = t[k] ? now - t[k] : 1e9;
-    let inv = FX.lightUp(p, age, 0, KILN_LIGHTUP(), hh).inv;   // a piece going in glitches a moment (the library's LIGHT-UP, all at once and more)
-    let fg = n >= 9 ? L0.hot : L0.fg, bg = L0.bg;
-    if (fire) { const e = (now - fire) / WALL.fire; inv = hh(p + ch.charCodeAt(0), Math.floor((now - fire) / 70)) < 0.2 + e * 0.6; fg = C.bright; bg = LIMBO.red; }
-    if (made && now - made < 500) inv = hh(p + 5, Math.floor((now - made) / 50)) < 0.4;
-    ctx.cells.push({ ch, cx: x + px, cy: y + py, col: inv ? bg : fg, own: 'board', bold: true, piece: { ch, px, py, n: 3, bg: inv ? fg : bg, a: 1 } });
-  }
-}
-function kilnLines(T, B, X) {
-  const k = st.kiln;
-  if (!k) return;
-  X({ h: 3, draw: (ctx, y) => {
-    ctx.put(0, y, 'NeoN+1', C.accent, 'hud');
-    ctx.put(0, y + 1, rule(L.wc), C.dim, 'hud');
-    const where = kilnRun() ? 'TH3 K1LN // ' : 'TH3 W4LL // ';
-    ctx.put(0, y + 2, where, C.mid, 'hud'); ctx.put(where.length, y + 2, 'THE KILN', WALL.look.fg, 'hud');
-    if (kilnCanLeave()) wayOutBtn(ctx, L.wc - 9, y, '[LEAVE >]', 'kileave', kilnLeave, ctx.now || performance.now());   // (engine/scene.js; only once the NPU's made)
-  } });
-  T('');
-  T(k.done ? 'ONE RECIPE: DONE.' : npuBound() ? 'ONE RECIPE: A CHARGE' : 'ONE RECIPE: THE NPU', C.bright);
-  T(k.done ? '' : npuBound() ? `9 of each: +${NPU.clicks} clicks for the NPU.` : '9 of each, into the clay.', C.mid);
-  T('');
-  const f = kilnFill(), mid = Math.floor(L.wc / 2), xs = [mid - 8, mid - 1, mid + 6];
-  X({ h: 5, draw: (ctx, y) => {
-    const word = k.done ? ['N', 'P', 'U'] : DIVINE_LETTERS;
-    word.forEach((ch, i) => {
-      const src = DIVINE_LETTERS[i];
-      kilnBlock(ctx, xs[i], y, ch, k.done ? 9 : f[src] || 0, k.done ? [] : k.t[src], { fire: k.fire, made: k.done });
-      if (k.done) return;
-      const s = `${src} ${f[src] || 0}/9`;
-      ctx.put(xs[i] + 1 - Math.floor(s.length / 2), y + 4, s, (f[src] || 0) >= 9 ? WALL.look.hot : C.mid, 'board');
-      if (!k.fire && (f[src] || 0) < 9) ctx.addHit(xs[i], y, 3, 3, { kind: 'btn', id: 'kiln' + src, noFocus: true, onTap: () => kilnPut(src) });
-    });
-  } });
-  if (k.done && k.made === 'charged') {
-    T('the NPU, charged:', C.text);
-    T(`${save.npu.left} clicks for G0D.exe.`, LIMBO.red);
-    T(npuSlotted() ? 'it lights up in your deck.' : 'slot it in your deck: the G0D socket.', C.mid);
-  } else if (k.done) {
-    T("out of THE KILN, it's just the chip.", C.text);
-    T("it isn't G0D.exe yet: it won't bind.", C.text);
-    T('something here is binding one already.', C.mid);
-  } else {
-    T(`you have:  ${divineCount()}`, LIMBO.red);
-    T('tap a letter, or type G 0 D.', C.dim);
-    T('');
-  }
-  T('');
-  for (const ln of k.log) T(ln, C.mid);
-  for (let i = k.log.length; i < 3; i++) T('');
-  T('');
-  if (npuSlotted()) B(`[ BUILD G0D.exe · ${DIVINE_LETTERS.join(' ')} ]`, 'kilngear', kilnGear);   // (the gear: engine/npu.js)
-  if (k.done) return;
-  if (kilnFull()) X({ box: true, text: 'F I R E   I T', sub: k.fire ? '- firing -' : '- the NPU -', id: 'kilnfire', minW: 22, disabled: !!k.fire, onTap: kilnFire });
-  else X({ box: true, text: 'F I L L', sub: '- every letter you have -', id: 'kilnfill', minW: 22, onTap: kilnFillAll });
+  setMsg(`> G0D.exe -> ${r.where === 'locker' ? 'your locker' : 'your ' + r.where}.`, C.money);
 }
 
 // ---------- ASHLAR's node: the cult fight (engine/cultfight_view.js; batch 7) ----------

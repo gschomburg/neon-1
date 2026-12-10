@@ -68,7 +68,7 @@ module.exports = { name: 'hello', body: `
   B.startRun('TH3W4LL', false); await settle('wall'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
   await enterNode(st.run.map[WALL.kiln]); await settle('kiln');
   kilnFillAll(); check(helloLetterLine() === 'G 9/9   0 9/9   D 9/9', 'in the clay, they still count');
-  kilnFire(); await sleep(WALL.fire + 1700);
+  kilnFire(); await sleep(kilnFireMs() + 1700);
   check(npuMade() && st.qScene && st.qScene.id === 'hello4', 'the NPU, and CUTSCENE 4 plays');
   check(await watch('hello4') && helloStep() === 'hiram', 'on to ASHLAR');
   quiet(); kilnLeave(); await settle('kiln out'); if (st.mode !== 'map') { B.toMap(); await settle('map2'); }

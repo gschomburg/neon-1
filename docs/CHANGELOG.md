@@ -5,6 +5,20 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.86** (2026-12-10): **THE KILN is THE WHEEL** (from docs/mockups/kiln_wheel_v1.html; docs/KILN.md "As built";
+  batches K1 to K4 of the plan, built in one go). The plain panel (three 3x3 letters) is gone. New: engine/kiln.js (the
+  rules), engine/kiln_view.js (the screen, st.mode 'kiln', in the game's cells and your palette), data/kiln.js (the
+  numbers, BELTS, the NPU recipe). The NPU's 27 letters sit mixed over geared BELTS that turn on their own; drag or
+  flick to spin. A letter flies off its key to the spot most facing you that wants it, a laser welds it in with
+  sparks, its patch lights; letters no longer overlap. FIRE: the base fills with melt, the wheel sinks into it (what's
+  in the melt drawn dark on it), the part rises and cools, EMBERS a level up; THE TAKE screen: the pool fades, the part's
+  name and three lines about it, the big TAKE box. The message line sits on row 2 (scene.js `msgBand`, shared with
+  row 6). The keyboard: the recipe's DIVINE keys ringed while a spot you can see wants them, a plain G types the DIVINE
+  G, ENTER is FIRE / TAKE. [RECIPE] opens a box (the NPU only). THE KILN's sounds are wired (kilnIn, kilnFull,
+  kilnFire, kilnMade, kilnCharge). The library gets LINE (`FX.lineCells`), LASER, SOFT GLOW and MELT (data/fx.js, FX tab
+  cards with a THE KILN button). `save.kiln` also keeps which spots are filled (`at`); an old save fills to match.
+  Checks: tests/kiln.js (new, 17); tests/wall, npu, hello and hello_jumps moved to the new screen; golden re-accepted
+  (FX_LOOKS: the three new effects).
 - **v16.85** (2026-12-09): **HELLO WORLD batches 8b and 9: G0D at the WORKBENCH, and the quest wired** (b0y's).
   The quest (engine/quests.js helloStart...; data/quests.js QUEST_INFO.hello): once you've beaten G0D and THE BOARD is
   at SYSOP, b0y calls from the pier (CUTSCENE 1); G0D'S EYE on the 10th G0D win (or one more than you had), counted on

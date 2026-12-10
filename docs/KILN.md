@@ -10,8 +10,7 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   you can't leave it until you've crafted the NPU.
 - **TH3 K1LN** (the solo seed, opened when HELLO WORLD is done): just THE KILN, at the sector's top. Leaving it jacks
   you out.
-- Both use the same screen, for now. The code is engine/wall.js (the plain version: three 3x3 letters you fill with
-  your G, 0 and D, then FIRE IT).
+- Both use the same screen, for now: THE WHEEL (below, "As built").
 
 ## The screen
 - **Decided (Greg, 2026-12-09):** it's like the WORKBENCH, but more interactive: a timing game or a puzzle, more than
@@ -175,6 +174,32 @@ docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
   is `setMsg`; a miss is the game's shake and `Sound.deny`; `[LEAVE >]` is `wayOutBtn`; the recipe box is the box in a
   screen (`deckBox`); its helpers are `hh`, `mulberry32`, `ease3`, `mixHex`; the reveal is the craft flow
   (`npuCraft`, `helloKiln`). The line drawing and the mesh are THE KILN's own (nothing in the game draws lines yet).
+
+## As built (v16.86, 2026-12-10)
+- **Code:** engine/kiln.js (the rules: the wheel, its spots, the spin, where a letter goes; no drawing, no game state),
+  engine/kiln_view.js (the screen, st.mode 'kiln', in the game's cells and the player's palette; input layer 'kiln'),
+  data/kiln.js (`KILN`: the numbers, the shape, the lasers, the colors; `KILN_RECIPES`: the recipes), engine/wall.js
+  (the node, the save's fill, FIRE's start and the craft). The mockup, docs/mockups/kiln_wheel_v1.html, is done with.
+- **The screen:** row 0 NeoN+1 (the menu) and `[LEAVE >]` (once the part's made, or always in TH3 K1LN); the message
+  line on row 2; the machine rows 4-22 (the wheel's base row 17, two lasers a side); the recipe row 24 (`NPU`, each
+  letter's chip and count, gold once they're all in, `[RECIPE]`); the bench keyboard from row 26, its SPECIAL row the
+  recipe's DIVINE keys, ringed while a spot you can see wants them.
+- **Playing it:** a letter (its DIVINE key, a plain key, or the real keyboard) flies off its key to the spot most
+  facing you that wants it (one the screen shows first); it lands, a laser welds it in with sparks, its patch lights,
+  and the clay thud climbs. Nothing facing you wants it: "spin it", a shake, nothing spent. Drag to spin (a flick
+  whirls it and it settles), or ← →. Letters never overlap: the nearest are drawn first, and one that would cover a
+  nearer one shrinks to 1x1 or waits round the back. All lit, ENTER (FIRE) fires it.
+- **The save:** `save.kiln` keeps a count a letter and `at`, the spots they're in. A save from the plain KILN (counts
+  only) fills spots to match.
+- **FIRE:** the base fills with melt (the library's MELT), the wheel spins faster, heats and sinks; what's in the melt
+  is drawn dark on it; the part rises and cools, with the SOFT GLOW under it; EMBERS a level up. Then the craft
+  (npuCraft; HELLO WORLD's CUTSCENE 4).
+- **THE TAKE screen:** the pool fades; under the part its name and three lines about it (made, or charged); the big
+  TAKE box (ENTER too) puts it away and empties the wheel; `[ BUILD G0D.exe ]` on the recipe row once the NPU's in
+  your deck.
+- **Recipes:** one line each in data/kiln.js (only the NPU). A recipe may ask for any letter: DIVINE ones come from
+  your DIVINE letters, others from your comps. `[RECIPE]` opens a box in the screen; you can't switch with letters in
+  the wheel.
 
 ## Later recipes (Greg, 2026-12-10, a brainstorm, not for now)
 - A next-level CPU, exotic or DIVINE.

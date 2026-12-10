@@ -3,7 +3,7 @@
 // page's knob defaults (dist/lab/cultfight.html, where they were tuned, retired with batch 7b: _trash/; Greg, 2026-12-09:
 // "defaults are fine"). A number to tune now: change it here.
 'use strict';
-NEON_FILES.push(['data/cultfight.js', 'v16.85']);
+NEON_FILES.push(['data/cultfight.js', 'v16.86']);
 
 const CULT = {
   // The fight's palette, fixed (Greg, 2026-12-09: "lock in a palette for the fight for now like basic"): its colors

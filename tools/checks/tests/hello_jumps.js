@@ -13,7 +13,7 @@ module.exports = { name: 'hello_jumps', query: 'editor=1&nointro=1', body: `
   await go({ where: 'limbo' }, () => st.run && st.run.quest === 'limbo' && st.mode === 'map', 'LIMBO: a LIMBO run, on its map');
   await go({ where: 'wall' }, () => st.run && st.run.quest === 'wall' && st.mode === 'map', 'TH3 W4LL: on its map');
   save.divine = null; save.kiln = null;
-  await go({ where: 'kiln' }, () => st.run && st.run.quest === 'wall' && st.kiln && st.mode === 'panel', 'THE KILN: its screen');
+  await go({ where: 'kiln' }, () => st.run && st.run.quest === 'wall' && st.kiln && st.mode === 'kiln', 'THE KILN: its screen');
   check(DIVINE_LETTERS.every(k => divineHave(k) === 9), 'with no DIVINE letters, 9 of each');
   for (const n of [0, 1, 2]) await go({ where: 'cult', stage: n }, () => st.mode === 'cultf' && st.cf && st.cf.S.stage === n && !st.kiln, 'the cult fight, stage ' + n);
   cfStop(); save.divine = null;

@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.85']);
+NEON_FILES.push(['data/fx.js', 'v16.86']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -312,4 +312,16 @@ const FX_LOOKS = {
   // DANGER PULSE: a throb past `from` of the way to losing that quickens as it climbs (its beat `ms`, `quicken` less
   // at the end): stage 2's keyboard, every key pulsing red.
   danger: { from: 0.5, ms: 180, quicken: 100 },
+  // LASER: a bright stream from a source into a cell as something is set there (a weld), or now and then as a
+  // machine's busywork: `flicker` of its cells a dot, re-rolled every flickMs; it fades `fade` of the way over its
+  // life; `hit` where it lands (in hitCol), `src` at the source.
+  laser: { flicker: 0.2, flickMs: 25, fade: 0.5, hit: '✱', hitCol: '#fff3c4', src: '◆' },
+  // SOFT GLOW: a small soft round glow under a key letter or part (round 2 SKY's, not cell blocks; sparingly): `r`
+  // cells out, `a` strong, pulsing between `low` and full every pulseMs. A big group gets fainter ones, so it never
+  // blooms.
+  softglow: { r: 2.7, a: 0.4, low: 0.7, pulseMs: 2100 },
+  // MELT: a molten pool's cells (THE KILN's FIRE): each a mark of `set` on a color between lo and hi, its mark between
+  // hi and glint, re-rolled every ms (each column on its own clock, so it rolls); up to `back` brighter toward the
+  // back, where you see into it.
+  melt: { set: '▓▒░▄', ms: 125, back: 0.5, lo: '#ff3b3b', hi: '#ff8a4a', glint: '#ffd84a' },
 };

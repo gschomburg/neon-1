@@ -59,6 +59,9 @@ bottom; it doesn't squeeze, so a panel that runs over spills onto the tray. Coun
     (name, text, its line, the BUY box). It was a row short, and SYSOP moved the header (fixed 2026-11-23).
   - A page that doesn't scroll keeps the scroll's rows: HOW TO PLAY starts a short page one row down, where a long
     page's `[ ^ ^ ^ more ]` row is, so every page's title is on the same row.
+- **A screen with its own rows** (THE KILN, engine/kiln_view.js; Greg, 2026-12-10): row 0 NeoN+1 and `[LEAVE >]`,
+  rows 1-3 kept open (tabs one day; the message line sits on row 2 till then: scene.js `msgBand`), its own area,
+  then a row for what it's making over the bench keyboard.
 - Full-screen screens today: the title, the end screen, HOW TO PLAY, THE CODEX, THE BOARD and its tabs, YOUR DECK,
   SETTINGS, INFO, POPS's log, the LEADERBOARD, MULTIPLAYER, the WORKBENCH and the UPLINK (no [< TITLE] on the last two:
   they have their own ways on).

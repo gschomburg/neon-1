@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.85']);
+NEON_FILES.push(['engine/scene.js', 'v16.86']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -58,6 +58,17 @@ function wayOutBtn(ctx, x, y, label, id, onTap, now) {
   }
   if (hov) ctx.bg(x, y, label.length, C.accent, 0.2);
   ctx.addHit(x, y, label.length, 1, { kind: 'btn', id, onTap, noFocus: true });
+}
+// The message line (setMsg): inverted, on a band of its color across the whole row, so it reads as its own thing
+// (players missed it under the HUD). It types in. Row 6 in a run; THE KILN's is in its open rows (engine/kiln_view.js).
+function msgBand(ctx, y, now) {
+  if (!st.msg) return;
+  const col = (st.msgSlot && C[st.msgSlot]) || st.msgCol || C.text;
+  ctx.bg(0, y, L.wc, col, 1);
+  // the text: the palette's background, unless the band is about as light (POPS's yellow on a light palette): then its text color
+  const lum = c => /^#[0-9a-f]{6}$/i.test(c) ? hexLum(c) : 0.5;
+  const dBg = Math.abs(lum(col) - lum(C.bg)), ink = st.msgInk ? st.msgInk : dBg < 0.25 && Math.abs(lum(col) - lum(C.text)) > dBg ? C.text : C.bg;   // (only when it can't be read: every other band stays as it was)
+  ctx.put(0, y, st.msg.slice(0, Math.min(L.wc, Math.floor((now - st.msgT) / 16))), ink, 'hud', true);
 }
 function buildScene(now, collectHits, raw = false) {
   const cells = [];
@@ -134,6 +145,8 @@ function buildScene(now, collectHits, raw = false) {
     addHit(0, 0, 6, 1, { kind: 'btn', id: 'menu', onTap: togglePause, noFocus: true });
   } else if (st.snk && !st.dev) {
     st.snkDrew = true;   // SNEAKERNET is open: no screen of the game's; it paints its own in render (engine/snk_host.js)
+  } else if (st.mode === 'kiln' && st.kiln && !st.dev) {
+    st.kilnDrew = true; buildKiln(ctx, now);   // THE KILN (engine/kiln_view.js): its own screen, in the game's cells
   } else if (st.mode === 'cultf' && st.cf && !st.dev) {
     st.cfDrew = true;   // the cult fight: it paints its own screen in render, the same way (engine/cultfight_view.js)
   } else if (fullScreen() || st.dev) {
@@ -212,14 +225,7 @@ function buildScene(now, collectHits, raw = false) {
     const w = st.msgChat.was; st.msgChat = null;
     if (w.lv === st.lv) { if (w.msg) { setMsg(w.msg, w.col, w.ink); st.msgT = now - 1e5; } else st.msg = ''; }
   }
-  if (st.msg) {
-    const col = (st.msgSlot && C[st.msgSlot]) || st.msgCol || C.text;
-    bg(0, 6, L.wc, col, 1);
-    // the text: the palette's background, unless the band is about as light (POPS's yellow on a light palette): then its text color
-    const lum = c => /^#[0-9a-f]{6}$/i.test(c) ? hexLum(c) : 0.5;
-    const dBg = Math.abs(lum(col) - lum(C.bg)), ink = st.msgInk ? st.msgInk : dBg < 0.25 && Math.abs(lum(col) - lum(C.text)) > dBg ? C.text : C.bg;   // (only when it can't be read: every other band stays as it was)
-    put(0, 6, st.msg.slice(0, Math.min(L.wc, Math.floor((now - st.msgT) / 16))), ink, 'hud', true);
-  }
+  msgBand(ctx, 6, now);
 
   // Row 7: clock or boss warning
   if (st.mode === 'play' && st.lv) {
