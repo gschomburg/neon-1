@@ -30,6 +30,13 @@ lists them).
     (engine/deck_screen.js) for a chip's power (five places) and a list's group header (two); benchDel / benchEnter for
     the bench's real and drawn DEL and ENTER; kbSpecialX (engine/keyboard.js) for where a SPECIAL key sits (kbDraw and
     THE KILN's flights); the CHIP DEALER's two BOSS checks dropped (deckRollChip never gives one).
+  - **D3, the sneaks:** every way between SNEAKERNET's floors goes through one toFloor (11 copies: stairs, THE ROOF,
+    the chute, ROPE, GRAPPLE, SOCK PUPPET, the dev jumps); leaving a floor now always drops a duct, a peek, an aim,
+    PHONE RING's pick and a slide. One snkPayOut (engine/snk_nodes.js) for the sneak's win from the map and from
+    inside a corp. The trees' shape and "which tree unlocks this tool" in sneakernet/data/trees.js (SNK.treeIds,
+    treeNodes, toolTreeIx, treeNodeCount) for the game, THE DRUM, THE LOADOUT, THE SHELL and the editor's TREE tab.
+    setPal builds its colors with look.js SNK.palOf, as the editor does. **Fixed:** SOCK PUPPET from THE ROOF left you
+    on the roof (snk_check). Left for F11: SNEAKERNET's own shake and the DEV panel's floor viewer.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

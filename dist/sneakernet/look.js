@@ -9,10 +9,10 @@ NEON_FILES.push(['sneakernet/look.js', 'v16.97']);
 var SNK = window.SNK = window.SNK || {};
 
 // SNEAKERNET's colors from one of the game's palettes (data/palettes.js: p) and its rarity chips (chips): what
-// drawFloorCard's C wants, made outside the game (the neon editor). In the game, sneakernet.js setPal makes the same from
-// the game's live C: change both together.
+// drawFloorCard's C wants: the neon editor's (from a palette's data), and the game's (sneakernet.js setPal: from the
+// game's live C and CHIPS). Its mix is the game's mixHex (engine/core.js), so both come out the same.
 SNK.palOf = (p, chips) => {
-  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i => (v => Math.round(v + (parseInt(b.slice(i, i + 2), 16) - v) * t))(parseInt(a.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('');
   return { bg: p.bg, dim: p.dim, mid: p.mid, text: p.text, bright: p.bright, accent: p.accent, danger: p.danger, money: p.money, rep: p.rep || p.accent,
     rare: p.rare || chips.rare.bg, green: p.common || chips.common.bg, leg: chips.legendary.bg, seen: mix(p.bg, p.dim, 0.45) };
 };

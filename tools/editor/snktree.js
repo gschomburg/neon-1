@@ -11,18 +11,13 @@
   const col = k => PAL[(SNK.TREE_COLS || [])[k]] || '#a9bdb7';
   const ROW = ['ROOT', 'ROW 1', 'ROW 2', 'ROW 3', 'CAPSTONE'];
   // a node: its tree, row, needs, kind (skill, augment, TERMINAL commands), cost, name and text
-  const NODE = {};
-  TREES.forEach((t, k) => {
-    NODE[t.root] = { k, tier: 0, needs: [] };
-    for (const B of [t.L, t.R]) B.forEach((id, i) => { NODE[id] = { k, tier: i + 1, needs: [i ? B[i - 1] : t.root] }; });
-    NODE[t.cap] = { k, tier: 4, needs: [t.L[2], t.R[2]] };
-  });
+  const NODE = SNK.treeNodes();   // (sneakernet/data/trees.js: the shape)
   for (const [id, n] of Object.entries(NODE)) {
     n.id = id; n.pack = !!PK[id]; n.kind = n.pack ? 'term' : n.tier === 2 || n.tier === 4 ? 'aug' : 'skill';   // (as sneakernet.js NODES: rows 2 and the capstone are augments)
     n.cost = COST[n.tier]; n.name = n.pack ? PK[id][0] : CH[id][0]; n.text = n.pack ? PK[id][1] : CH[id][4]; n.short = n.pack ? '' : CH[id][6];
   }
   const KIND = { skill: ['SKILL', 'always on, in every run.', '[]'], aug: ['AUGMENT', 'goes in a loadout: a kit lends one, CUSTOM takes two.', '{}'], term: ['COMMANDS', 'unlocks TERMINAL commands: they show at a TERMINAL.', '()'] };
-  const treeOfTool = key => TREES.findIndex(t => t.tools.includes(key) || t.tools2.includes(key));
+  const treeOfTool = SNK.toolTreeIx;
   const nm = key => IT[key] ? IT[key].name : key;
   let pick = null;
   // ---------- the trees ----------
@@ -31,7 +26,7 @@
   const tool = key => `<button class="tt${pick === 'tool:' + key ? ' on' : ''}" data-tool="${esc(key)}">${esc(nm(key))}${IT[key] && IT[key].loud ? ' <em>LOUD</em>' : ''}</button>`;
   function render() {
     $('#tTrees').innerHTML = TREES.map((t, k) => {
-      const ids = [t.root, ...t.L, ...t.R, t.cap], total = ids.reduce((a, id) => a + NODE[id].cost, 0);
+      const ids = SNK.treeIds(t), total = ids.reduce((a, id) => a + NODE[id].cost, 0);
       return `<div class="tcard" style="--c:${col(k)}">
         <div class="thead"><pre>${esc((t.icon || []).join('\n'))}</pre><div><b>${esc(t.name)}</b><span>${esc(t.about || '')}</span><span class="dim">8 nodes · ${total} REP for all</span></div></div>
         <div class="tgrid">${chip(t.root)}${[0, 1, 2].map(i => chip(t.L[i]) + chip(t.R[i])).join('')}${chip(t.cap)}</div>

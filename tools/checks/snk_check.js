@@ -35,6 +35,14 @@ const driver = `
     D.newRun('LABDEV'); D.goFloor(2); if (D.S.fi !== 2 || D.S.x !== D.S.floors[2].up.x) out.fails.push('dev floor: to F3 at its stairs up');
     document.getElementById('dev-up').click(); if (D.S.fi !== 1 || D.S.x !== D.S.floors[1].down.x) out.fails.push('dev UP: to F2 at its stairs down');
     document.getElementById('dev-down').click(); if (D.S.fi !== 2) out.fails.push('dev DOWN: to F3');
+    // SOCK PUPPET from THE ROOF (code review 2026-12-11 D3): you land where the KO lay, on its floor, off the roof (F1
+    // too: S.fi is 0 up there)
+    for (const fi of [0, 1]) {
+      D.newRun('LABEDGE'); D.pickLoadout(); const p = D.S.floors[fi].pats.find(q => !q.dead);
+      if (!p) { out.fails.push('sock puppet: no patrol on F' + (fi + 1) + ' of LABEDGE'); continue; }
+      const px = p.x, py = p.y; p.ko = 5; D.goRoof(); D.S.lastKO = { fi, p }; D.sockPuppet();
+      if (D.S.onRoof || D.S.fi !== fi || D.S.x !== px || D.S.y !== py) out.fails.push('sock puppet from the roof to F' + (fi + 1) + ': ' + (D.S.onRoof ? 'still on the roof' : 'F' + (D.S.fi + 1) + ' at ' + D.S.x + ',' + D.S.y));
+    }
     D.setReveal(true); if (!D.S.vis.flat().every(Boolean)) out.fails.push('dev show all: not every cell'); D.setReveal(false);
     // low cover: a desk hides you from a CAM only if you're right behind it; you see over it either way
     { const L = D.sight, fl = L.newFloor('T'); for (let x = 0; x < 12; x++) L.set(fl, x, 5, '.'); L.set(fl, 5, 5, 'd');

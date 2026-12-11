@@ -50,7 +50,7 @@ SNK.makeDrum = (env) => {
   const kindOf = id => id.startsWith('pk:') ? 'term' : env.NODES[id].aug ? 'aug' : 'skill';
   const abOf = id => env.PACK_INFO[id] ? (SNK.PACK_AB[id] || env.PACK_INFO[id][0].slice(0, 3)) : env.CHIPS[id][5][1];
   const sideOf = id => { const t = env.NODES[id].tree; return t.L.includes(id) ? 'L' : t.R.includes(id) ? 'R' : null; };
-  const treeIds = t => [t.root, ...t.L, ...t.R, t.cap];
+  const treeIds = SNK.treeIds;   // (data/trees.js)
   const tk = id => TREES.indexOf(env.NODES[id].tree);
   const stateOf = id => env.owns(id) ? 'own' : env.canBuy(id) ? 'can' : 'lock';
   const ownedIn = t => treeIds(t).filter(env.owns).length;

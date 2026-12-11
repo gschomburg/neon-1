@@ -37,8 +37,7 @@ if (GAME.palKey && PALS.includes(GAME.palKey)) pal = PALS.indexOf(GAME.palKey); 
 function setPal(i) {
   pal = (i + PALS.length) % PALS.length; GAME.applyPalette(PALS[pal], true);
   const P = GAME.C, was = Object.assign({}, C);
-  Object.assign(C, { bg: P.bg, dim: P.dim, mid: P.mid, text: P.text, bright: P.bright, accent: P.accent, danger: P.danger, money: P.money, rep: P.rep,
-    rare: P.rare, green: P.common, leg: GAME.CHIPS.legendary.bg, seen: GAME.mixHex(P.bg, P.dim, 0.45) });   // (the editor makes the same: look.js SNK.palOf. Change both together)
+  Object.assign(C, SNK.palOf(P, GAME.CHIPS));   // (look.js: the editor's floor cards make theirs the same way)
   // (the message keeps a color, not a slot: move it to the same slot in the new palette)
   try { if (S && S.msgCol) { const k = Object.keys(was).find(k => was[k] === S.msgCol); if (k) S.msgCol = C[k]; } } catch (e) { /* (the first call: S isn't there yet) */ }
   try { localStorage.setItem('neon.sneakernet.pal', PALS[pal]); } catch (e) { /* private mode */ }
@@ -685,15 +684,10 @@ function wreck(f, a) {
 // root, LOOP in its old spot; SECURITY is HACK; HEAD START is QUICK; the TERM: packs lost their TERM:.)
 const SKILL_TREES = SNK.TREES;   // (data/trees.js)
 const EVERYONE_TOOLS = SNK.EVERYONE_TOOLS;   // (data/trees.js)
-const toolTree = (key) => { const t = SKILL_TREES.find(t => t.tools.includes(key) || t.tools2.includes(key)); return t ? t.key : 'basic'; };   // (S.lvl2's key for a tool)
+const toolTree = (key) => { const t = SKILL_TREES[SNK.toolTreeIx(key)]; return t ? t.key : 'basic'; };   // (S.lvl2's key for a tool)
 const PACK_INFO = SNK.PACK_INFO;   // (data/trees.js)
 const TIER_COST = SNK.TIER_COST;   // (data/trees.js)
-const NODES = {};
-for (const t of SKILL_TREES) {
-  NODES[t.root] = { tree: t, tier: 0, needs: [] };
-  for (const B of [t.L, t.R]) B.forEach((id, k) => { NODES[id] = { tree: t, tier: k + 1, needs: [k ? B[k - 1] : t.root] }; });
-  NODES[t.cap] = { tree: t, tier: 4, needs: [t.L[2], t.R[2]] };
-}
+const NODES = SNK.treeNodes();   // (data/trees.js: the shape)
 for (const [id, n] of Object.entries(NODES)) { n.id = id; n.aug = n.tier === 2 || n.tier === 4; n.cost = TIER_COST[n.tier]; n.name = PACK_INFO[id] ? PACK_INFO[id][0] : SNK_CHIPS[id][0]; n.text = PACK_INFO[id] ? PACK_INFO[id][1] : SNK_CHIPS[id][4]; }
 // In the game (the merge, step 5): the tree, the kit and the custom loadout live in the game's save (host.store: one
 // key, save.snk), bought with the game's REP (host.rep). The demo keeps its own, in this browser.
@@ -708,7 +702,7 @@ const owns = id => TREE.owned.includes(id);
 const canBuy = id => !owns(id) && NODES[id].needs.every(owns);
 const ownedSkills = () => TREE.owned.filter(k => !NODES[k].aug && !k.startsWith('pk:'));
 const ownedAugs = () => TREE.owned.filter(k => NODES[k].aug);
-const treeCount = t => [t.root, ...t.L, ...t.R, t.cap].filter(owns).length;
+const treeCount = t => SNK.treeIds(t).filter(owns).length;
 const toolsUnlocked = () => EVERYONE_TOOLS.concat(...SKILL_TREES.map(t => [...(treeCount(t) >= 1 ? t.tools : []), ...(treeCount(t) >= 2 ? t.tools2 : [])]));
 const lvl2Now = () => { const o = {}; for (const t of SKILL_TREES) if (owns(t.L[2]) || owns(t.R[2])) o[t.key] = o.basic = true; return o; };   // (each tree with a row 3 buy; basic: any)
 function buyNode(id) {
@@ -959,7 +953,7 @@ function stationsBeside(f) {
 // what it does, shown over the list. p.mine: boxRows and boxDraw draw it so)
 function openKit() {
   const NT = SKILL_TREES.length, treeOf = k => NODES[k] ? SKILL_TREES.indexOf(NODES[k].tree) : NT;
-  const toolOf = k => { const i = SKILL_TREES.findIndex(t => t.tools.includes(k) || t.tools2.includes(k)); return i < 0 ? NT : i; };
+  const toolOf = k => { const i = SNK.toolTreeIx(k); return i < 0 ? NT : i; };
   const tcol = i => i < NT ? C[SNK.TREE_COLS[i]] || C.text : C.text, byTree = fn => (a, b) => fn(a) - fn(b);
   const augs = kitAugs().sort(byTree(treeOf)), skills = S.passives.filter(k => !augs.includes(k)).sort(byTree(treeOf));
   const items = augs.map(k => ['AUG', SNK_CHIPS[k][0], tcol(treeOf(k)), SNK_CHIPS[k][4]])
@@ -1213,11 +1207,11 @@ function spam(f) {
 // it lands dazed (stunned 3, so it doesn't see you as you go).
 function sockPuppet() {
   const { fi, p } = S.lastKO, here = F(), there = S.floors[fi], mx = S.x, my = S.y, up = !(p.ko > 0);
-  if (fi === S.fi) { S.x = p.x; S.y = p.y; p.x = mx; p.y = my; }
+  if (fi === S.fi && !S.onRoof) { S.x = p.x; S.y = p.y; p.x = mx; p.y = my; }   // (on THE ROOF S.fi is still 0: F1 is another floor. Code review D3)
   else {
     there.pats = there.pats.filter(q => q !== p); here.pats.push(p);
     if (!p.guard && p.homeFi == null) p.homeFi = fi;
-    S.x = p.x; S.y = p.y; p.x = mx; p.y = my; S.fi = fi; S.floorT = performance.now(); floorWipe(); floorClock(there);
+    toFloor(fi, false, { x: p.x, y: p.y }); p.x = mx; p.y = my;
   }
   if (p.homeFi != null && S.floors.indexOf(here) === p.homeFi) p.homeFi = null;   // (back on its own floor: no walk home)
   if (p.guard) { p.path = [[p.x, p.y]]; p.i = 0; }   // (a guard's post: where it lies now)
@@ -1334,6 +1328,17 @@ function newRun(seed, opts = {}) {
   draw();
 }
 const F = () => S.onRoof ? S.roof : S.floors[S.fi];   // (THE ROOF isn't in S.floors: up the stairs from F1, S.onRoof)
+// To another floor (roof: THE ROOF; fi stays 0 there), standing at `at` ({ x, y }, [x, y], or a function of the new
+// floor giving one): the wipe, its TIMED clock, and nothing carried over from the floor you left (a duct, a peek, an
+// aim, PHONE RING's pick, a slide). Every way between floors comes through here (code review 2026-12-11 D3: there were
+// 11 copies, and one had lost its clock, S6). Returns the new floor.
+function toFloor(fi, roof, at) {
+  S.fi = fi; S.onRoof = !!roof; S.inDuct = false; S.peek = null; S.aim = null; S.ring = false; S.slide = null;
+  const n = F(), p = typeof at === 'function' ? at(n) : at;
+  S.x = Array.isArray(p) ? p[0] : p.x; S.y = Array.isArray(p) ? p[1] : p.y;
+  S.floorT = performance.now(); floorWipe(); floorClock(n);
+  return n;
+}
 function say(text, col = C.text) { S.msg = text; S.msgCol = col; S.msgT = performance.now(); }
 function hurt(text) {
   if (S.training) return trainingCaught(text.replace(/^> /, '').replace(/ -1 INT\.?/, ''));   // (training: nothing's lost)
@@ -1619,21 +1624,21 @@ function use() {
   if (S.inDuct) { say('in a duct: climb out at a vent.', C.mid); return draw(); }
   // THE ROOF: up from F1's roof stairs; down from the roof's hut, back to them. The pad: call the hover, then board it.
   if (S.crash && ((c === '<' && !S.onRoof && S.fi === 0) || c === 'F')) return deny("SAFE MODE: it won't open. your own door, F1.");   // (SAFE MODE: only your own door)
-  if (c === '<' && !S.onRoof && S.fi === 0) { S.onRoof = true; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up and out: THE ROOF.', C.accent); tick(); look(); return draw(); }
-  if (c === '>' && S.onRoof) { S.onRoof = false; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.roofAt.x; S.y = n.roofAt.y; floorClock(n); say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
+  if (c === '<' && !S.onRoof && S.fi === 0) { toFloor(0, true, n => n.down); say('up and out: THE ROOF.', C.accent); tick(); look(); return draw(); }
+  if (c === '>' && S.onRoof) { const n = toFloor(0, false, n => n.roofAt); say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'H' && S.onRoof) {
     if (S.hoverReady) return leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? 'the hover lifts you off the roof, with it.' + (S.alerts ? '' : ' nobody saw a thing.') : 'off the roof by hover, empty handed.');
     if (!(S.hover > 0)) return callHover(f);
     say('the hover\'s coming: ' + S.hover + ' turns. hold out.', C.money); return draw();
   }
   if (c === '>' && S.tut && !tutDone('chips')) return tutNo('not yet.', 'the skill book first.');   // (the training: the stairs wait for the SKILL BOOK)
-  if (c === '>') { S.fi++; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
-  if (c === '<') { S.fi--; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
+  if (c === '>') { const n = toFloor(S.fi + 1, false, n => n.up); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
+  if (c === '<') { const n = toFloor(S.fi - 1, false, n => n.down); say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'E') return leaveBy('door', S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
   if (c === 'F') return leaveBy('fire', 'L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
   if (aim0 === 'GRAPPLE' && canClimb(f)) { return grappleUp(); }   // (GRAPPLE LVL 2: up the chute, from anywhere in THE TRASH)
-  if (c === 'K' && S.fi + 1 < S.floors.length) { tally('chute'); S.fi++; S.floorT = performance.now(); floorWipe(); const n = F(), at0 = n.trash || n.up; S.x = at0.x; S.y = at0.y; floorClock(n); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
+  if (c === 'K' && S.fi + 1 < S.floors.length) { tally('chute'); toFloor(S.fi + 1, false, n => n.trash || n.up); say('down the chute. you land in THE TRASH.', C.accent); tick(); look(); return draw(); }
   { const sb = stationBeside(f); if (sb) return openStation(f, sb.key, sb.st); }
   { const d = doorBeside(f); if (d) { f.open.delete(d + ''); say('you close the door.', C.text); tick(); look(); return draw(); } }
   say('nothing to USE here. (stairs, a way out, a station)', C.mid); draw();
@@ -1813,7 +1818,7 @@ const GEAR_USE = {
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(n, x, y) === '.' && !n.pats.some(p => p.x === x && p.y === y)) { const d = Math.hypot(x - S.x, (y - S.y) * 2); if (!best || d < best[2]) best = [x, y, d]; }
     if (!best) { say('nowhere clear below.', C.mid); return false; }
     (n.ropes = n.ropes || []).push({ x: best[0], y: best[1], up: [S.x, S.y] });   // (it hangs there: LVL 2 climbs it, ACTIONS)
-    S.fi++; S.x = best[0]; S.y = best[1]; S.floorT = performance.now(); floorWipe(); S.slide = null; floorClock(F());
+    toFloor(S.fi + 1, false, best);
     say('ROPE: through the floor, down to F' + (S.fi + 1) + '.' + (lv(it, 'climb') ? ' it stays: climb back up it.' : ''), C.accent);
   },
   lag(f, it) { S.lag = lv(it, 'turns'); say('LAG SPIKE: they\'re moving at half speed. ' + S.lag + ' turns.', C.rare); },   // (LVL 2: 10)
@@ -1839,7 +1844,7 @@ function layMine(f) {
 // ROPE, LVL 2: the rope you came down hangs where you landed; ACTIONS: CLIMB ROPE, back up through the hole (a turn,
 // any number of times: a chute you carry, both ways)
 function climbRope(r) {
-  S.fi--; S.x = r.up[0]; S.y = r.up[1]; S.slide = null; S.floorT = performance.now(); floorWipe(); floorClock(F());
+  toFloor(S.fi - 1, false, r.up);
   say('ROPE: back up, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
 // BOX, LVL 2: in any CARDBOARD BOX (yours, or one you found), ACTIONS: PICK UP. It folds back into your tools (room
@@ -1916,7 +1921,7 @@ function grapple(dx, dy, max = Infinity) {   // (max: stop after that many cells
 function grappleUp() {
   const up = S.floors[S.fi - 1], k = up && (() => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(up, x, y) === 'K') return [x, y]; })();
   if (!k || !spend('grapple')) return draw();
-  S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); floorWipe(); floorClock(F()); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
+  toFloor(S.fi - 1, false, k); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
 // (Greg, 2026-11-26) A hall has no walls of its own: it's floor cut through the empty space (' '), and that space is
 // what reads as its wall. So the DRILL cuts wall and empty space alike. It runs its whole range (5 cells), across a
@@ -2823,15 +2828,13 @@ const $ = id => document.getElementById(id);
 function goFloor(i) {   // to another floor, at the stairs you'd come in by (down: its stairs up; up: its stairs down)
   if ((i === S.fi && !S.onRoof) || S.over) return;   // (on the roof, S.fi is still 0: F1 is somewhere to go)
   const n = S.floors[i], at0 = S.onRoof && n.roofAt ? n.roofAt : S.onRoof || i > S.fi ? n.up : n.down;
-  S.fi = i; S.onRoof = false; S.inDuct = false; S.peek = null; S.aim = null; S.ring = false; S.floorT = performance.now(); floorWipe(); floorClock(n);
-  if (at0) { S.x = at0.x; S.y = at0.y; } else { S.x = n.start.x; S.y = n.start.y; }
+  toFloor(i, false, at0 || n.start);
   say('F' + (i + 1) + ': ' + n.name + '. (dev)', C.money); look(); draw();
 }
 // (dev) straight up to THE ROOF, at its stairs down
 function goRoof() {
   if (S.onRoof || S.over || !S.roof) return;
-  S.onRoof = true; S.inDuct = false; S.peek = null; S.aim = null; S.ring = false; S.floorT = performance.now(); floorWipe();
-  const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n);
+  const n = toFloor(0, true, n => n.down);
   say('RF: ' + n.name + '. (dev)', C.money); look(); draw();
 }
 let devFloorList = '';   // (the floor dropdown's options, as last written)
@@ -3070,5 +3073,5 @@ SNK.dev = {
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
 };
-window.__demo = { get hits() { return hits; }, grapple: (dx, dy) => grapple(dx, dy), wakeMimic: (x, y) => { const f = F(); f.stations.set(x + ',' + y, { kind: 'L', mimic: true }); set(f, x, y, 'L'); wakeMimic(f, x + ',' + y); }, meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get hits() { return hits; }, sockPuppet: () => sockPuppet(), grapple: (dx, dy) => grapple(dx, dy), wakeMimic: (x, y) => { const f = F(); f.stations.set(x + ',' + y, { kind: 'L', mimic: true }); set(f, x, y, 'L'); wakeMimic(f, x + ',' + y); }, meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return TREE; }, set TREE(v) { TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };

@@ -20,4 +20,20 @@ SNK.TREES = [
 ];
 SNK.EVERYONE_TOOLS = ['flare', 'noise', 'medkit'];
 SNK.PACK_INFO = { 'pk:sec': ['HACK', 'unlocks TERMINAL commands: CAMS OFF, FRIENDLY CAMS, TILES OFF.'], 'pk:fac': ['FACILITIES', 'unlocks TERMINAL commands: LIGHTS OUT, FIRE DRILL, REVERSE BELTS, FRIENDLY BEAMS.'], 'pk:admin': ['ADMIN', 'unlocks TERMINAL commands: LOCKDOWN, RECALL, ALARM OFF.'] };
-SNK.TIER_COST = [10, 15, 70, 25, 100];   // (root, first skill, augment, last skill, capstone: the mockup's prices)
+SNK.TIER_COST = [10, 15, 70, 25, 100];
+// ---- a tree's shape, for everyone who reads the trees (sneakernet.js, THE DRUM, THE LOADOUT, the game's THE SHELL and
+// snk_host.js, the neon editor's SNEAKERNET TREE tab): change the shape here, not in them (code review 2026-12-11 D3)
+SNK.treeIds = t => [t.root, ...t.L, ...t.R, t.cap];   // a tree's nodes: its root, two branches of three, its capstone
+SNK.treeNodeCount = () => SNK.TREES.reduce((a, t) => a + SNK.treeIds(t).length, 0);
+// which tree a tool comes from (its index in SNK.TREES; -1: everyone's, SNK.EVERYONE_TOOLS)
+SNK.toolTreeIx = key => SNK.TREES.findIndex(t => t.tools.includes(key) || t.tools2.includes(key));
+// every node by id: { tree, k (its tree's index), tier (0 root, 1-3 a branch's row, 4 the capstone), needs }
+SNK.treeNodes = () => {
+  const out = {};
+  SNK.TREES.forEach((t, k) => {
+    out[t.root] = { tree: t, k, tier: 0, needs: [] };
+    for (const B of [t.L, t.R]) B.forEach((id, i) => { out[id] = { tree: t, k, tier: i + 1, needs: [i ? B[i - 1] : t.root] }; });
+    out[t.cap] = { tree: t, k, tier: 4, needs: [t.L[2], t.R[2]] };
+  });
+  return out;
+};   // (root, first skill, augment, last skill, capstone: the mockup's prices)

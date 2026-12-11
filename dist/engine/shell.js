@@ -331,7 +331,7 @@ const SHELL_CMDS = shellGroups([
     for (const id of availableNodes()) { const x = run.map[id]; if (x.type === 'corp' && !x.bbs) { x.snk = true; n++; } }
     if (!n) throw new Error('no corp next on the map'); return n + ' marked.'; } },
   { name: 'snk.tree', args: [{ name: 'all|none', of: fixed(['all', 'every skill'], ['none', 'no skills']) }], help: 'THE DRUM: own every skill, or none (no REP)', safe: true, run: a => {
-    save.snk = save.snk || {}; save.snk.owned = a[0] === 'all' ? [].concat(...SNK.TREES.map(t => [t.root, ...t.L, ...t.R, t.cap])) : []; persist(); return snkOwned() + '/' + snkNodeCount() + ' owned'; } },
+    save.snk = save.snk || {}; save.snk.owned = a[0] === 'all' ? [].concat(...SNK.TREES.map(SNK.treeIds)) : []; persist(); return snkOwned() + '/' + snkNodeCount() + ' owned'; } },
   { name: 'snk.help', help: 'its help opens on its own again (the next run)', safe: true, run: () => { if (save.snk) { delete save.snk.help; persist(); } } },
   { name: 'dialup.step', args: [{ name: 'step', of: fixed(['none', 'no quest'], ...QUEST_INFO.dialup.steps.map(x => [x.key, x.name])) }], help: "NEW USER: set DIALUP's quest step", safe: true, run: a => {
     save.quests = save.quests || {}; save.legacy = save.legacy || {};

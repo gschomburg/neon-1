@@ -56,11 +56,12 @@ const snkHard = () => chipOn('HL1');
 const snkPayCr = r => (r && r.out && r.cr ? r.cr * SNK_NODE.cr * (snkHard() ? 2 : 1) : 0);
 // the payload out: loot into the bag (SNK_NODE.loot), its names for the message
 const snkWinLoot = node => { const got = dropLoot(rngFor(st.run.seed, 'snkloot', node.id), SNK_NODE.loot, SNK_NODE.lootRare); return got.length ? ' loot: ' + got.join(', ') + '.' : ''; };
-function snkCorpDone(node, r) {
+// What a sneak brings out, the same from the map (snkCorpDone) or from inside a corp (snkInsideDone): caught on
+// HARDLINE is a real death; the CR you carried out; a win: REP, THE RECORD's job, the loot, the corp beaten (from: the
+// corp you sneaked out of). Returns { done, end } when that's the end of it (return end), else { cr }.
+function snkPayOut(node, r, from) {
   const run = st.run;
-  if (!run) return;
-  run.pending = null;
-  if (snkCaught(r) && snkHard()) return snkRealDeath(node);
+  if (snkCaught(r) && snkHard()) return { done: true, end: snkRealDeath(node) };
   const cr = snkPayCr(r);
   if (cr) earn(cr, run);   // (the loot you carried out, as CR: Greg, 2026-11-28, for now)
   if (r && r.out && r.win) {
@@ -68,8 +69,17 @@ function snkCorpDone(node, r) {
     run.repBonus = (run.repBonus || 0) + rep;
     tally('snkJobs');   // (THE RECORD)
     setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.') + snkWinLoot(node), C.rep);
-    return snkCorpWon(node);
+    return { done: true, end: snkCorpWon(node, from) };
   }
+  return { done: false, cr };
+}
+function snkCorpDone(node, r) {
+  const run = st.run;
+  if (!run) return;
+  run.pending = null;
+  const pay = snkPayOut(node, r);
+  if (pay.done) return pay.end;
+  const cr = pay.cr;
   if (r && r.over && !r.out) (run.snkWary = run.snkWary || []).push(node.id);   // caught: they're awake
   saveRun();
   startCorp(node);
@@ -120,15 +130,9 @@ function snkInsideDone(c, r) {
   const run = st.run;
   if (!run || st.corp !== c) return;
   c.snkHeld = false;
-  if (snkCaught(r) && snkHard()) return snkRealDeath(c.node);
-  const cr = snkPayCr(r);
-  if (cr) earn(cr, run);
-  if (r && r.out && r.win) {
-    const rep = snkRep(r) * (snkHard() ? 2 : 1);
-    run.repBonus = (run.repBonus || 0) + rep; tally('snkJobs');
-    setMsg(`> SNEAKERNET: out with it. +${rep} REP` + (cr ? `, +${cr} CR.` : '.') + snkWinLoot(c.node), C.rep);
-    return snkCorpWon(c.node, c);
-  }
+  const pay = snkPayOut(c.node, r, c);
+  if (pay.done) return pay.end;
+  const cr = pay.cr;
   if (snkCaught(r)) for (let i = c.idx; i < c.counts.length; i++) c.counts[i] = Math.min(CONFIG.maxNodes, c.counts[i] + 1);
   enterLayer();   // (this layer again: the same one, the seed's; its door gone, c.skelUsed)
   setMsg(snkCaught(r) ? "> SNEAKERNET: caught. they're awake: +1 ICE a layer." : r && r.out ? `> SNEAKERNET: out, empty handed${cr ? `. +${cr} CR` : ''}. back to the layer.` : '> SNEAKERNET: left. back to the layer.', snkCaught(r) ? C.danger : C.dim);

@@ -49,7 +49,7 @@ SNK.makeLoadout = (env) => {
   const P = SNK.TREE_PAL, W = 36, CARD_Y = 28, SEP = '- '.repeat(18).trim(), TCOL = SNK.TREE_COLS.map(k => P[k]), wrap = SNK.wrap;
   const TREES = env.TREES, NT = TREES.length;
   const treeOf = id => env.NODES[id] ? TREES.indexOf(env.NODES[id].tree) : -1;
-  const toolTree = key => TREES.findIndex(t => t.tools.includes(key) || t.tools2.includes(key));   // (-1: everyone's)
+  const toolTree = SNK.toolTreeIx;   // (-1: everyone's. data/trees.js)
   // a tab per tree, its kit (the one whose augment is that tree's), then CUSTOM
   const kitFor = TREES.map((t, k) => env.KITS.find(K => treeOf(env.CHIPS[K][7].aug || env.CHIPS[K][7].passive) === k) || null);
   const LITE = env.lite || null;

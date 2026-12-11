@@ -108,7 +108,7 @@ function snkTree() { if (typeof SNK === 'undefined' || !SNK.boot) return; if (!S
   SNK.openDrum(st.tut && st.tut.snkDeck ? { train: { line: id => { const l = tutLine(id); return { text: l.text || '', act: l.act || '' }; } } } : {}); }
 // what THE DECK's slot shows: skills owned (save.snk), of all the tree's
 const snkOwned = () => ((save.snk && save.snk.owned) || []).length;
-const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.TREES ? SNK.TREES.length * 8 : 40;   // (a tree: a root, 2 branches of 3, a capstone)
+const snkNodeCount = () => typeof SNK !== 'undefined' && SNK.treeNodeCount ? SNK.treeNodeCount() : 40;   // (sneakernet/data/trees.js: the shape)
 // Its feats (sneakernet/data/feats.js) join the game's, in their own group on THE BOARD (engine/menus.js FEAT_GROUPS 'snk'),
 // counting its stats as 'snk:' + stat (host.tally). Shown once SNEAKERNET's open (or one's done).
 (function snkFeatsIn() {
