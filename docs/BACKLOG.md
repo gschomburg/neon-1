@@ -22,8 +22,9 @@ Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
 - [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
   Add it to playtest.js TIMING if it happens again.
 - [~] 5. Structure, one file at a time, the suite between (F8, D1-D7, F1-F4 done, v16.98; F6 started):
-  F6 sneakernet.js (INFO is out; the training, the floor viewer, THE DRUM's tour, input, the box and the dev panel are out: training.js, viewer.js,
-  tour.js, input.js, box.js, dev.js, on a shared K, parts.js. Left: drawing and the HUD, the skill tree and stations, the rules (newRun last); then training/viewer/tour onto K, which share a dozen reassigned variables). (T5, the flaky map waits, done too: watch
+  F6 sneakernet.js (INFO is out; the training, the floor viewer, THE DRUM's tour, drawing, input, the box and the dev panel are out:
+  training.js, viewer.js, tour.js, draw.js, input.js, box.js, dev.js, on a shared K, parts.js. Left: the skill tree and
+  stations, the rules (newRun last); then training/viewer/tour onto K). (T5, the flaky map waits, done too: watch
   test-history for flakes that are left.)
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):
   pick from the note when a file is next touched.
