@@ -12,6 +12,12 @@ doesn't look at any of the new data.
 
 Marks: **(checked)** Claude read the code path and confirmed it; the rest were confirmed by the reviewer only.
 
+**Newer: the code review of 2026-12-11 (v16.96), docs/notes/2026-12-11-code-review.md.** It rechecked the items
+below. Fixed since: popup cards (all popupBox), POPS's flicker causes 1-3, popups get keys, DECK_NO_DROP (a `noDrop`
+flag a chip), deck.js's size (split into deck_shell / deck_screen / chips.js). Worse: CORP_SAVE (seven fields
+missing), one finishRun (real bugs now), chipOn leaks (17 files), `st.mode` checks (33 / 28), hover tints (34).
+CHECKPOINT: confirmed for locked mods; quest gear is safe.
+
 ## Bugs
 
 ### The deck and chips
