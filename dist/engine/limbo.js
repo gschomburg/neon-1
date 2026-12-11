@@ -24,7 +24,7 @@ const limboRun = (run = st.run) => !!(run && run.quest === 'limbo');
 // menu's [ G0D'S EYE ] turns it on for the run, without the chip.
 const limboEye = (run = st.run) => !!(run && (run.devEye || chipOn('EYE', run)));
 // The chip: on the 10th G0D win, or the next one if you had 10 already when HELLO WORLD started (q.need: engine/
-// hello.js helloStart), while the quest is on its 'eye' step. engine/heaven.js g0dEndCall calls it on each win.
+// hello.js helloStart), while the quest is on its 'eye' step. engine/heaven_end.js g0dEndCall calls it on each win.
 const G0D_EYE_WINS = 10;
 function g0dEyeEarn() {
   const q = save.quests && save.quests.hello;   // (not questOf: that would start the quest)

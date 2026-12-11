@@ -69,6 +69,9 @@ lists them).
     tools/editor/standins.js.
   - **F1, engine/quests.js split:** the scene player went to engine/cutscene.js and HELLO WORLD to engine/hello.js (both load
     right after it). quests.js keeps the steps, POPS's and ROOT's quests and the CALL box (1002 lines down to about 400).
+  - **F2, engine/heaven.js split:** THE MOLD IN THE CORPS to engine/heaven_mold.js, CERBERUS to engine/cerberus.js, the
+    fake win, G0D dying and the collapse to engine/heaven_end.js. heaven.js keeps the sector, the seed, G0D MAZE, the
+    wake-up and fight, and the music (1407 lines down to 500).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

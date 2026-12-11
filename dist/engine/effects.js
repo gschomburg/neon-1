@@ -236,7 +236,7 @@ const LIT_HOLD = 220; // wipe-time the real node stays lit after the front passe
 const charJitter = (cx, cy, salt) => (hash2(Math.round(cx * 2) + salt, Math.round(cy)) % 1000) / 1000;
 
 // MOLD IN THE TRANSITION (data/fx.js moldwipe): how much mold the wipes carry, 0-1. The editor's G0D tab's slider
-// (st.moldDev) wins while it's on; in the game it's the M0LD events (engine/heaven.js moldLevel(): light / heavy).
+// (st.moldDev) wins while it's on; in the game it's the M0LD events (engine/heaven_mold.js moldLevel(): light / heavy).
 // A wipe takes the most of it at its start and when the new screen comes in (so going into a mold corp counts too).
 function wipeMold() {
   if (st.moldDev != null) return st.moldDev;

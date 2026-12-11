@@ -1236,5 +1236,5 @@ function g0dfOverlay(cells, now, bgs) {
       if (at.v) drawHkPoint(put, bg, at.v.x, at.v.y, 'b0y', now);
     }
   }
-  return out;   // (b0y resting: the [b] button shows him, engine/heaven.js buildBoyBtn)
+  return out;   // (b0y resting: the [b] button shows him, engine/heaven_mold.js buildBoyBtn)
 }

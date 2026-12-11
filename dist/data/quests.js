@@ -129,7 +129,7 @@ const QUEST_LINES = {
   // OMNI RAID: b0y, once he's on your crew (each run while the step is on: you start with his CALL)
   raid: ["it's me. b0y.", "OMNI was the first corp it took. from there it was only a matter of time before it spread through the rest.",
     "i'm riding with you till we get there: tap [b] in a corp and i'm in."],
-  // ...and right after that call, a popup like the training's, in his blue, its arrow on his [b] (engine/heaven.js boyTrayHint)
+  // ...and right after that call, a popup like the training's, in his blue, its arrow on his [b] (engine/heaven_mold.js boyTrayHint)
   // H3AV3N: the first time you walk into G0D MAZE, b0y explains the pattern (engine/heaven.js HEAVEN.maze onEnter; Greg's
   // batch 7, 2026-11-29: make the pattern more of a thing)
   mazeIntro: ["G0D's maze. i've been in here before. in my head.", "every layer, one node is the way on. the rest go nowhere.",
