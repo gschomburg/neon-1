@@ -155,6 +155,7 @@ neon-1/
 │   │   ├── loadout.js      THE LOADOUT: the start of a run (a kit, or CUSTOM)
 │   │   ├── sound.js        its sounds, on the game's voices (what changed in the run)
 │   │   ├── parts.js        how sneakernet.js and its parts share names: K, PARTS.late, PARTS.setRun (SNK.makeParts)
+│   │   ├── tree.js         THE SKILL TREE, the save it lives in, the kits and CUSTOM, YOUR KIT (SNK.makeTree)
 │   │   ├── draw.js         its drawing: put / btn, the HUD, the board, the tray, the stick (SNK.makeDraw)
 │   │   ├── input.js        its taps and keys: the walking UIs and the stick, a tap on the board, infoAt (SNK.makeInput)
 │   │   ├── box.js          its boxes in the frame: the [?] help, DIALUP's lines, every popup (SNK.makeBox)
