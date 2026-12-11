@@ -458,7 +458,7 @@ const MODS = {
   // BOX OF WIRES (Greg, 2026-10-26 / 2026-11-07): scrap that does nothing, all the way up, until you've found enough of
   // it. Each box you find sorts it a step (and while you carry one, offers pull it in more: engine/panels.js WIRES_PULL).
   // Exotic, the top: every node in every sector is open, any order, the boss too, for the rest of the run
-  // (engine/render.js availableNodes, wiresOpen). The only mod that upgrades past legendary.
+  // (engine/map.js availableNodes, wiresOpen). The only mod that upgrades past legendary.
   wires:    { name: 'BOX OF WIRES', short: 'BOX', kind: 'gen', rarity: 'scrap', icon: '{~&}', anim: 'wave', price: 8, tip: 'a tangle. does nothing.', desc: "a box of tangled wires. it does nothing. find more: each box sorts it a step.",
     codex: "does nothing until it's sorted. each box you find sorts it a step.",
     tiers: [{}, { rarity: 'common', tip: 'still a tangle. nothing.', desc: 'still a tangle. it does nothing yet. find more.' },

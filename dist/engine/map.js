@@ -278,3 +278,37 @@ const mapTop = map => Math.max(...Object.values(map).map(n => n.step));
 const blinded = n => n.mod === 'blinders' && !(st.run && (st.run.visited.includes(n.id) || st.run.scanned === (n.sector || 0)));   // (scanned: THE SHELL's scan)
 const nodeLabel = n => n.type === 'shop' ? '[$]' : n.type === 'cache' ? '[?]' : n.type === 'repair' ? '[+]' : n.type === 'pier' ? '[~]' : n.type === 'fence' ? '[&]' : wallArtOf(n) ? wallLabel(n)   // (TH3 W4LL's art nodes: engine/wall.js)
   : blinded(n) ? (n.type === 'final' ? '???' : '??' + (corpDef(n.corp).level || 1)) : corpCode(corpDef(n.corp));
+
+// ---------------- Where you can go next (moved from engine/render.js, 2026-12-11) ----------------
+// BOX OF WIRES (data/mods.js wires): nothing at all until exotic (Greg, 2026-11-07: "you go from scrap all the way up to
+// exotic to get it to function"). Exotic: every node in every sector is open for the rest of the run, the boss too.
+const WIRES_EXO = 5;   // (its tiers: scrap, common, rare, epic, legendary, exotic)
+const wiresOpen = () => !!st.run && has('wires') && modTier('wires') >= WIRES_EXO;
+function wiresUp(was) {   // it went up a step (engine/panels.js addMod)
+  if (modTier('wires') >= WIRES_EXO && was < WIRES_EXO) setTimeout(() => setMsg('> box of wires: it all connects. the whole net is wired: any node, any order.', C.accent), 400);
+}
+function availableNodes(noCar = false) {   // (noCar: without the C.A.R.: the move that would spend it)
+  const run = st.run;
+  if (!run) return [];
+  // Dev "free travel": every node except the one you're on.
+  if (st.freeTravel) return Object.keys(run.map).filter(id => id !== run.at && id !== '0:1');
+  // Links out of where you are, minus stops you've been to (sideways links go both ways).
+  if (!run.at) return ['0:1'];
+  const cur = run.map[run.at], out = new Set(cur.next);
+  if (run.at === '0:1' && run.visited.length === 1 && chipOn('HS1')) for (const n of Object.values(run.map)) if ((n.sector || 0) === 0 && (n.step === 1 || n.step === 2)) out.add(n.id);   // HEADSTART (a chip): any node in the first 2 rows
+  // map gear: TUNNEL (any node in your row), MESH (every node in the next row, all sector), aimed WARP (anything ahead)
+  if (run.tunnel) for (const n of rowMates()) out.add(n.id);
+  if (run.mesh === run.sector) for (const n of Object.values(run.map)) if (n.step === cur.step + 1 && (n.sector || 0) === run.sector) out.add(n.id);
+  if (run.mesh === run.sector) for (const n of meshSides()) out.add(n.id);   // the row under the boss: the nodes beside you too
+  if (run.warpAim) for (const n of warpTargets()) out.add(n.id);
+  if (run.backAim) for (const n of backTargets()) out.add(n.id);   // cd .. (THE SHELL)
+  if (!noCar && carOn()) for (const n of carTargets()) out.add(n.id);   // the C.A.R. (MONTY's): until it's used this sector   // (anywhere you haven't been, behind you too)
+  if (run.skipAim) for (const n of skipTargets()) out.add(n.id);   // SKIP: two rows ahead
+  if (wiresOpen() || run.freeSector === run.sector) for (const n of Object.values(run.map)) if ((n.sector || 0) === (run.sector || 0) && n.id !== run.at) out.add(n.id);   // BOX OF WIRES; mode.free (THE SHELL: engine/deck.js)
+  let ids = [...out].filter(id => !run.visited.includes(id));
+  // a pocket (WARP landed you where every way on is explored): any of the ways up, the next row with somewhere new
+  if (!ids.length && cur.type !== 'final') for (let s = cur.step + 1; s < SECTOR_STEPS * (run.sector + 1) + 1 && !ids.length; s++)
+    ids = Object.values(run.map).filter(n => n.step === s && (n.sector || 0) === (run.sector || 0) && !run.visited.includes(n.id)).map(n => n.id);
+  return ids;
+}
+

@@ -92,7 +92,7 @@ SNK.makeLoadout = (env) => {
   // CUSTOM's picker (Greg, 2026-12-06; as YOU's color picker): a tap on a row opens a list of what goes there, over the
   // rows. A tap picks it and the card under shows it, the list still up; a second tap on it, [X], or a tap off the
   // box closes it. Up / Down (or Left / Right) step it, Enter or Esc close it. lo.pick = { row, top, seen, lastK, lastT }.
-  // Its frame is the game's (env.box: engine/render.js popupBox), and what's behind it dims (Greg, 2026-12-10: the
+  // Its frame is the game's (env.box: engine/popup.js popupBox), and what's behind it dims (Greg, 2026-12-10: the
   // game's box rules). PK_DOUBLE_MS: the game's POPUP_DOUBLE_MS (engine/render.js), kept the same by hand.
   const PK_Y = 11, PK_H = 16, PK_ROWS = PK_H - 3, PK_DOUBLE_MS = 450, PK_DIM = 0.6;   // (PK_DIM: the game's POPUP_DIM)
   const dimHex = c => /^#[0-9a-f]{6}$/i.test(c || '') && /^#[0-9a-f]{6}$/i.test(P.bg) ? '#' + [1, 3, 5].map(i => { const a = parseInt(P.bg.slice(i, i + 2), 16), b = parseInt(c.slice(i, i + 2), 16); return Math.round(a + (b - a) * (1 - PK_DIM)).toString(16).padStart(2, '0'); }).join('') : c;   // (rows 11-26: over the rows and the big button; the card stays seen)
@@ -104,7 +104,7 @@ SNK.makeLoadout = (env) => {
   };
   function drawPick() {
     const p = lo.pick, r = p.row, opts = pickOpts(r), cur = pickCur(r), i = Math.max(0, opts.indexOf(cur)), bc = P.accent;
-    // a long list: the game's "more" rows top and bottom (engine/codex.js scrollArea), the list between. The pick is
+    // a long list: the game's "more" rows top and bottom (engine/textboard.js scrollArea), the list between. The pick is
     // kept in view when it changes; a "more" tap scrolls past it.
     const more = opts.length > PK_ROWS, shown = more ? PK_ROWS - 1 : PK_ROWS, ly = PK_Y + (more ? 2 : 1), max = Math.max(0, opts.length - shown);
     if (p.seen !== cur) { p.seen = cur; if (i < p.top) p.top = i; if (i >= p.top + shown) p.top = i - shown + 1; }

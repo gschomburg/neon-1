@@ -183,7 +183,7 @@ const DECK_ART_SKIP = ['cpu label', 'readouts', 'snk socket V2', 'GODexe'];
 const DECK_ART_W = 36;
 const DECK_BOARD_STEP = 5;   // rows a "more" tap moves the board (it's 64 rows)
 const DECK_CARD_H = 5;       // the bar (rule / messages / NO POWER) and the 4-row card
-const DECK_MORE_UP = '[ ^ ^ ^  more  ^ ^ ^ ]', DECK_MORE_DN = '[ v v v  more  v v v ]';   // engine/codex.js scrollArea's rows
+const DECK_MORE_UP = '[ ^ ^ ^  more  ^ ^ ^ ]', DECK_MORE_DN = '[ v v v  more  v v v ]';   // engine/textboard.js scrollArea's rows
 const DECK_OFF = { fg: '#5f7470', bg: '#141b1a' };   // an unpowered chip: grey
 const deckBand = by => by >= 41 ? 4 : by >= 32 ? 3 : 2;
 

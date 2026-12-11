@@ -110,8 +110,8 @@ draws a few pixel layers on top.
 - The quest scene sits under the CALL box on purpose: a CALL comes up only once the scene has gone dark.
 - The training popup isn't an overlay: it lets the taps it asks for through to the game (`tutAllows`).
 - **A new popup:** add it to `OVERLAYS` at the height it belongs (`on`, `shown`, `build`, `tap`, `key`, maybe `tick`),
-  give it a `POPUP_LOOK` kind (render.js) and a row in "Popup looks" (the end of this doc), and draw its box with
-  `popupBox` (render.js: it clears under it, fills it by its kind through `popupBg`, and draws the frame).
+  give it a `POPUP_LOOK` kind (popup.js) and a row in "Popup looks" (the end of this doc), and draw its box with
+  `popupBox` (popup.js: it clears under it, fills it by its kind through `popupBg`, and draws the frame).
 - **A screen's own popup** (THE KILN's recipe box) is an overlay too, low in the list: its `on` reads the screen's
   state (`st.kiln.pick`), so it takes the taps and keys while it's up and an ad or a card still comes up over it. Keep
   one in the screen only when the screen under it has to stay live (the PIER's LANDED card: you drag gear to the trash
@@ -142,7 +142,7 @@ draws a few pixel layers on top.
 - **Popup looks:** the CALL box, FEAT box and quest scenes are the dark purple *quest* look (the palette's REP color
   16% into its background); cards and ads are *plain* (the palette's background). A framed box keeps its frame on the
   palette's background ("Popup looks", the end of this doc).
-- **Every popup's frame is `popupBox`** (render.js, Greg 2026-12-10: one popup system): the overlays, the boxes in a
+- **Every popup's frame is `popupBox`** (popup.js, Greg 2026-12-10: one popup system): the overlays, the boxes in a
   screen and the cult fight's box. It takes a pen (how it draws: `popupPen(ctx)` for the game's cells; the deck and
   the cult fight bring their own) and draws the border *around* the title, the text at its right and `[X]`, never under
   them: two marks in one cell both show (COLORS, 2026-11-30; THE KILN's recipe box, 2026-12-10). Don't draw a frame
@@ -197,7 +197,7 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   A screen that draws its details first can move them: note `lines.length` before and after, then
   `lines.push(...lines.splice(d0, d1 - d0))` after the list (codex.js, bench.js `benchBookLines`).
 - **Pickers** (the deck's chip picker, CREW JACKS, MODBOX / GEARBOX, COLORS): a tap picks, a second tap on the same one
-  soon after (450 ms, `POPUP_DOUBLE_MS`; count it with engine/render.js `popupDouble`) takes it and closes. The deck's
+  soon after (450 ms, `POPUP_DOUBLE_MS`; count it with engine/popup.js `popupDouble`) takes it and closes. The deck's
   three list pickers are one window, `deckListPicker` (engine/deck_screen.js): a new one passes its rows and its info. What's picked shows under the list or grid, with its action
   button. **A locked choice** shows its name and buttons to where you open it (its feat on FEATS, its post on REP:
   COLORS), not a long message: a message that names the way runs long and wraps (Greg, 2026-11-30).
@@ -311,7 +311,7 @@ All 182 glyphs, faces, logos and pictures fit their budgets (checked 2026-11-23)
 9. A check in `tools/checks/tests/` that opens it (screenshots: a test's `#shots` hash, see tests/benchtut.js).
 
 ### Popup looks (UI rule, 2026-10-31)
-Every popup-style box fills its background through popupBg(kind) (engine/render.js); POPUP_LOOK sets each kind's look in
+Every popup-style box fills its background through popupBg(kind) (engine/popup.js); POPUP_LOOK sets each kind's look in
 one place. A new popup type: add its kind to POPUP_LOOK and a row in this table. Both looks follow the palette: **plain** is the
 palette's background color (not black: brown on PARCELNET, pink on MOCHI); **quest** is a dark purple, the palette's REP
 color POPUP_TINT (16%) of the way into that background. A framed box keeps its frame on the palette's background, the look inside it (the user, 2026-10-31); the quest scenes have no frame and fill the whole screen.

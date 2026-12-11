@@ -368,7 +368,7 @@ function featColorRow(ctx, y, name) {
 function drawColorPick(ctx, y0, prof, done, go) {
   const { put, bg, addHit } = ctx, hl = ctx.hl || (() => {});
   const gw = CP_COLS * (CP_W + 1) - 1, bw = gw + 4, bx = Math.floor((L.wc - bw) / 2), x0 = bx + 2, h = colorPickRows();
-  // the box (like the deck's popups): a frame, the title on its top, [X] at the right (engine/render.js popupBox). It
+  // the box (like the deck's popups): a frame, the title on its top, [X] at the right (engine/popup.js popupBox). It
   // takes your card's place, so nothing's behind it to dim; a tap off it (beside it, under it) closes it. (The hit goes
   // first: the swatches and buttons, added after, win.)
   addHit(0, y0, L.wc, L.hc - y0, { kind: 'btn', id: 'cpoff', onTap: done, noFocus: true });

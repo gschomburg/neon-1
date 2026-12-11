@@ -237,14 +237,14 @@ function deckBtn(ctx, g, x, y, label, col, id, fn, off = false) {
   if (!off && !g.dim) { ctx.hl(x, y, label.length, 1, id, false); ctx.addHit(x, y, label.length, 1, { kind: 'btn', id, onTap: fn }); }
   return x + label.length + 1;
 }
-// the "more" rows (engine/codex.js scrollArea): an inverted bar, blank when there's nothing more that way
+// the "more" rows (engine/textboard.js scrollArea): an inverted bar, blank when there's nothing more that way
 function deckMore(ctx, g, x0, w, y, up, can, fn, id) {
   if (!can || g.dim) return;
   const s = up ? DECK_MORE_UP : DECK_MORE_DN, x = x0 + Math.floor((w - s.length) / 2);
   g.bg(x, y, s.length, 1, st.hoverBtn === id ? C.accent : C.text, 1); g.put(x, y, s, C.bg, true);
   ctx.addHit(x, y, s.length, 1, { kind: 'btn', id, onTap: () => { fn(); Sound.tick(); } });
 }
-// A scroll area by rows, with the "more" rows (engine/codex.js scrollArea). items: { h, stop, draw(g, ctx, y) }: a chip is
+// A scroll area by rows, with the "more" rows (engine/textboard.js scrollArea). items: { h, stop, draw(g, ctx, y) }: a chip is
 // 2 rows (stop: true), with a dim dashed row between (deckSep). The wheel and a drag move it a row at a time and can
 // leave an item cut at the edge; a "more" tap or the keys step to the next whole item (Greg, 2026-11-15). s: { top }
 // (a row). Returns { line, step, show(i) }.

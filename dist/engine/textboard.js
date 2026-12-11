@@ -370,3 +370,62 @@ function popFx(ln, y) {
     }));
   }
 }
+
+// ---- Word wrap and scroll areas (every list uses them; moved from engine/codex.js, 2026-12-11). listWindow's
+// default height is the codex's CODEX_ROWS (engine/codex.js, read at call time).
+function wrapText(str, w) {
+  const lines = [];
+  let cur = '';
+  for (const word of str.split(' ')) {
+    if (cur && (cur + ' ' + word).length > w) { lines.push(cur); cur = word; }
+    else cur = cur ? cur + ' ' + word : word;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// Which entries fit in the list window when it starts at `top`.
+// A "more" row takes a slot at the top/bottom when there are entries that way.
+// A list that doesn't fit keeps both "more" rows (the user, 2026-10-30: a step is always one line): hasUp / hasDown say
+// the rows are there; canUp / canDown say there's more that way (a row with nothing more is drawn blank).
+// pad: the top "more" row is always there, blank when the list fits, so every list starts a row under what's above it,
+// scrolling or not (Greg, 2026-12-01: a short list sat right under the sub-tabs, a long one a row lower). scrollArea,
+// scrollFollow and the codex's list pass it; the help page and the end screen's map don't.
+function listWindow(top, n, rows = CODEX_ROWS, pad = false) {
+  if (n <= rows - (pad ? 1 : 0)) return { hasUp: pad, hasDown: false, canUp: false, canDown: false, shown: n };
+  const shown = Math.min(rows - 2, n - top);
+  return { hasUp: true, hasDown: true, canUp: top > 0, canDown: top + rows - 2 < n, shown };
+}
+const maxTop = (n, rows = CODEX_ROWS, pad = false) => n <= rows - (pad ? 1 : 0) ? 0 : n - (rows - 2);
+const nextTop = (top, d, max) => clamp(top + d, 0, max);
+
+// The scroll area every list uses (THE BOARD's tabs; the codex draws the same thing by hand): `rows` lines high,
+// with the "more" rows at the top / bottom when there's more that way, the wheel and swipes scroll it.
+// s: { top } (the caller keeps it). items: X specs, one per line. Always draws exactly `rows` lines.
+function scrollArea(X, T, s, items, rows, idp = 'sa') {
+  const n = items.length, max = maxTop(n, rows, true);
+  s.top = clamp(s.top || 0, 0, max);
+  const by = d => { const t = nextTop(s.top, d, max); if (t !== s.top) { s.top = t; Sound.tick(); } };
+  const w = listWindow(s.top, n, rows, true);
+  let used = 0;
+  // (a "more" row with nothing more that way is a plain blank line, not a button the keys could land on)
+  if (w.hasUp) { if (w.canUp) X({ text: '[ ^ ^ ^  more  ^ ^ ^ ]', invert: true, id: idp + 'up', onTap: () => by(-1) }); else T(''); used++; }
+  for (let i = s.top; i < s.top + w.shown; i++) { X(items[i]); used++; }
+  if (w.hasDown) { if (w.canDown) X({ text: '[ v v v  more  v v v ]', invert: true, id: idp + 'dn', onTap: () => by(1) }); else T(''); used++; }
+  for (; used < rows; used++) T('');
+  st.scroll = by;
+  return w;
+}
+// Keep line idx inside a scroll area's window.
+function scrollFollow(s, idx, n, rows) {
+  if (s.fIdx === idx && s.fN === n) return;   // only when the selection moves (else it fights a scroll by hand)
+  s.fIdx = idx; s.fN = n;
+  for (let i = 0; i < 4; i++) {
+    const w = listWindow(s.top, n, rows, true);
+    if (idx < s.top) s.top = idx;
+    else if (idx >= s.top + w.shown) s.top = idx - w.shown + 1;
+    else break;
+    s.top = clamp(s.top, 0, maxTop(n, rows, true));
+  }
+}
+

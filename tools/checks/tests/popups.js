@@ -1,5 +1,5 @@
 // tools/checks/tests/popups.js: one popup system (Greg, 2026-12-10; docs/LAYOUT.md "Popups and messages"). Opens the
-// popups and checks their frames (engine/render.js popupBox): the border drawn around the title and [X], never two
+// popups and checks their frames (engine/popup.js popupBox): the border drawn around the title and [X], never two
 // marks in one cell (COLORS showed dashes through its title, 2026-11-30; THE KILN's recipe box did, 2026-12-10).
 // Run by tools/test.js.
 module.exports = { name: 'popups', body: `
@@ -27,7 +27,7 @@ module.exports = { name: 'popups', body: `
   st.kiln.pick = true; await sleep(100);
   look('THE KILN recipe box', 'kilnbox', '+- RECIPE -');
   check(frame().top.includes('[X]+'), 'THE KILN recipe box: [X] at the top right');
-  { const n = buildScene(performance.now(), true).find(c => c.cx === 0 && c.cy === 0 && c.ch === 'N');   // (what's behind it dims: engine/render.js popupDim)
+  { const n = buildScene(performance.now(), true).find(c => c.cx === 0 && c.cy === 0 && c.ch === 'N');   // (what's behind it dims: engine/popup.js popupDim)
     check(n && n.col !== C.accent && n.col === mixHex(C.bg, C.accent, 1 - POPUP_DIM), 'THE KILN recipe box: the screen behind it dims (' + (n && n.col) + ')'); }
   st.kiln.pick = false;
 

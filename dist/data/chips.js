@@ -109,7 +109,7 @@ const DECK_CHIPS = {
   RG6: ['ROGUE', 'boot', 'epic', 2, 'a KIT (a class): start with PICKPOCKET, a SPLIT and a SHAKE.', ['-/-', 'RGE'], 'PICKPOCKET, SPLIT, SHAKE.', { tags: ['you'], kit: 1 }],
   KN8: ['KNIGHT', 'boot', 'rare', 2, 'a KIT (a class): start with BURNER, 2 FWALLs and a FRAG.', ['[#]', 'KNT'], 'BURNER, 2 FWALLs, a FRAG.', { tags: ['you'], kit: 1 }],
   CL3: ['CLERIC', 'boot', 'legendary', 3, 'a KIT (a class): start with FAILSAFE and 2 PATCHes.', ['(+)', 'CLR'], 'FAILSAFE, 2 PATCHes.', { tags: ['you'], kit: 1 }],
-  HS1: ['HEADSTART', 'boot', 'rare', 2, 'your first move can be any node in the first 2 rows.', ['>>|', 'HS1'], 'jump in, up to 2 rows.', { tags: ['map'] }],   // (engine/render.js availableNodes)
+  HS1: ['HEADSTART', 'boot', 'rare', 2, 'your first move can be any node in the first 2 rows.', ['>>|', 'HS1'], 'jump in, up to 2 rows.', { tags: ['map'] }],   // (engine/map.js availableNodes)
   // BIOS
   LU6: ['LOUD', 'bios', 'rare', 1, 'rival hackers turn up more (1 corp in 4 that had none), and each one you beat pays double.', ['!!!', 'LUD'], 'more rivals, double pay.', { tags: ['map', 'rules'] }],
   LY1: ['+1 LAYER', 'bios', 'rare', 1, 'every corp has one more layer before its boss. more REP, more risk. (THE BOARD: +1 LAYER)', ['+1 ', '[=]'], 'every corp: one more layer.', { tags: ['map'], noDrop: 1 }],   // (engine/run.js corpPlan)

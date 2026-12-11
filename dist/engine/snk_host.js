@@ -41,7 +41,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // the training played for DIALUP's quest (its EPISODE 1 step), not as practice after (Greg, 2026-12-02: its last line
   // only names the next job then: sneakernet.js TUT_END)
   onQuest: () => fortyStep() === 'ep1',
-  // the game's box frame (engine/render.js popupBox: the title on the border, [X] at the top right), so SNEAKERNET's
+  // the game's box frame (engine/popup.js popupBox: the title on the border, [X] at the top right), so SNEAKERNET's
   // boxes look the game's way (Greg, 2026-12-10); it draws through SNEAKERNET's own pen, in its colors
   box: (pen, x0, y0, w, h, o) => popupBox(pen, x0, y0, w, h, o),
   callout: { layout: (p, rect) => p.mini ? tutMiniLayout(p, rect, []) : tutLayout(p, rect), draw: (holder, p, now, te) => drawTutPop(holder, p, now, te),

@@ -1961,7 +1961,7 @@ function throwNoise(dx, dy) {
 // start of a run in the game (newRun). The demo's forms (the kit form, the tree form) stay for the DEV panel and Node.
 let SCREEN = null, SCR = null, SG = null;
 const screenEnv = () => ({
-  box: GAME.box || null,   // (the game's box frame, engine/render.js popupBox: THE LOADOUT's picker)
+  box: GAME.box || null,   // (the game's box frame, engine/popup.js popupBox: THE LOADOUT's picker)
   put: (x, y, s, col, bold) => put(x, y, s, col, bold),
   fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
   TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS, breathe: GAME.FX.breathe,   // (the game's BREATHE: THE LOADOUT's title)
@@ -2504,7 +2504,7 @@ function boxDraw(now) {
   // (YOUR KIT: the picked one's text, always 6 rows so the box holds still)
   const W = BOX.w - 4, X = BOX.x + 2, rows = boxRows(p), head = p.mine ? [...wrap(String(p.opts[p.sel][1] || ''), W).slice(0, 6), '', '', '', '', '', ''].slice(0, 6) : wrap(String(p.line || ''), W).slice(0, 5);
   // the box's height: the frame, a gap, the head, the rows (as many as fit: then it scrolls), a gap. Its title is on
-  // its top border and [X] at its top right (the game's boxes: engine/render.js popupBox, lent as GAME.box; Greg,
+  // its top border and [X] at its top right (the game's boxes: engine/popup.js popupBox, lent as GAME.box; Greg,
   // 2026-12-10: SNEAKERNET's boxes look the game's way). Your question has no [X]: you pick one.
   // (scrolling: its "more" row under the title is the gap)
   const fixed0 = 2 + (head.length ? head.length + 1 : 0) + 1, avail = BOX.y1 - BOX.y0 + 1 - fixed0, scroll = rows.length > avail - 1;
@@ -2522,7 +2522,7 @@ function boxDraw(now) {
   const hit = (yy, i) => { if (i == null || i < 0) return; const on = POP.focus === i, hv = hovI === i;
     if (on || hv) { g.fillStyle = rgba(C.accent, on ? 0.3 : 0.14); g.fillRect(L.ox + (x0 + 1) * L.cw, L.oy + yy * L.ch, (w - 2) * L.cw, L.ch); }
     hits.push({ x: x0 + 1, y: yy, w: w - 2, h: 1, id: 'pop' + i, fn: () => chooseStation(i) }); };
-  // (the more rows: the game's own, engine/codex.js scrollArea, a dark label on a chip)
+  // (the more rows: the game's own, engine/textboard.js scrollArea, a dark label on a chip)
   const more = (t, id, fn) => { if (!t) return; put(X, y, t, C.bg, true, C.mid); hits.push({ x: X, y, w: t.length, h: 1, id, fn }); };
   if (scroll) { more(POP.top > 0 ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', 'popup', () => { POP.top = Math.max(0, POP.top - 3); draw(); }); y++; }
   for (const r of rows.slice(POP.top, POP.top + shown)) { hit(y, r.i); for (const [x, t, col, bold, bg] of r.parts) put(x, y, t, col, !!bold, bg || null); y++; }
@@ -2533,7 +2533,7 @@ function boxDraw(now) {
   hits.push({ x: x0, y: y0, w, h, id: 'popbox', fn: () => { if (p.help || p.read || p.info) closeIt(); } });
   hits.push({ x: 0, y: BOX.y0, w: SW, h: BOX.y1 - BOX.y0 + 1, id: 'popback', fn: () => { if (!p.ask && !p.must) closeIt(); } });
 }
-// A box's frame: the game's (GAME.box: engine/render.js popupBox), drawn here in pixels, in SNEAKERNET's colors. Its
+// A box's frame: the game's (GAME.box: engine/popup.js popupBox), drawn here in pixels, in SNEAKERNET's colors. Its
 // fill is the palette's ground. Without a host (the Node build): a plain frame, no title on it.
 function snkBox(x0, y0, w, h, o) {
   const pen = { put: (x, y, s, col, bold, bg) => put(x, y, s, col, !!bold, bg || null), clear: () => {},

@@ -437,7 +437,7 @@ function cfPaint(now) {
   kbDraw(o);
   if (S.stage === 2) { g.save(); g.translate(L.ox, L.oy); cfDraw2Over(S); g.restore(); }
   // the box (between stages, a password solved): over it all, what's behind it dimmed (the game's box rules, Greg
-  // 2026-12-10: engine/render.js POPUP_DIM)
+  // 2026-12-10: engine/popup.js POPUP_DIM)
   if (box) {
     const B = cfGrid();
     g.save(); g.globalAlpha = POPUP_DIM; g.fillStyle = P.bg; g.fillRect(-W, -H, 3 * W, 3 * H); g.restore();

@@ -286,7 +286,7 @@ const DECK_SHELL_PLAY = {
   'mode.free': { chip: 'FT3', safe: true, cost: 3, args: [], help: 'any node in this sector is open, the boss too, till it ends', run: () => {
     const run = shellNeedRun();
     if (run.freeSector === run.sector) throw new Error('already on, till this sector ends.');
-    run.freeSector = run.sector; run.hacked = true; st.mapSel = null;   // (engine/render.js availableNodes)
+    run.freeSector = run.sector; run.hacked = true; st.mapSel = null;   // (engine/map.js availableNodes)
     return `mode.free: go anywhere in sector ${run.sector + 1}, the boss too.`; } },
   'corp.jump': { chip: 'JM4', safe: true, cost: 4, args: [], help: "skip this corp's layers, straight to its boss", run: () => {
     const run = shellNeedRun(), lv = deckShellLayer();

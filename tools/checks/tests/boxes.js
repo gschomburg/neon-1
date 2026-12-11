@@ -33,7 +33,7 @@ module.exports = { name: 'boxes', body: `
   sc = screen();
   check(/PICK/.test(sc.text), 'the MODBOX card has PICK');
   deckBoxOpen('mod'); await sleep(200);
-  // a double tap on its row assigns it (engine/deck_screen.js deckListPicker, engine/render.js popupDouble)
+  // a double tap on its row assigns it (engine/deck_screen.js deckListPicker, engine/popup.js popupDouble)
   render(performance.now()); const row = hits.find(h => h.id === 'dkbx_tracer');
   row.onTap(); check(DECK.pick && DECK.pick.sel === 'tracer' && !save.archive, 'MODBOX: one tap on tracer picks it');
   row.onTap(); await sleep(200);
