@@ -535,7 +535,7 @@ async function enterLayer() {
 // Clock for this layer: the corp's own, or one added by OVERCLOCK.
 function makeTimer() {
   const c = st.corp, lv = st.lv;
-  let max = c.timer || ((has('overclock') || has('surge')) && c.hasBoss ? CONFIG.overclockClock : 0) || (c.mod === 'rush' ? 10 : 0);
+  let max = c.timer || ((has('overclock') || has('surge')) && c.hasBoss ? CONFIG.overclockClock : 0) || (c.mod === 'rush' ? ANOMALY_NUM.rushClock : 0);   // (data/events.js)
   if (!max) return null;
   if (lv && lv.boss && c.def.bossShrink) max = Math.max(3, max - 3 * lv.misses);
   if (c.def.shot) max = Math.max(5, max - c.idx);   // COLDBREW: another shot
@@ -794,7 +794,7 @@ function payFor(lv) {
   if (has('supersize')) mult *= ECON.modx.supersize;
   if (c.def.surge) mult *= 1 + 0.8 * (lv.surgeF || 0);   // RYDR: pays more the later you pick
   if (has('onbeat') && lv.onBeat) mult *= ECON.modx.onbeat;
-  if (c.mod === 'loaded') mult *= 1.2;
+  if (c.mod === 'loaded') mult *= ANOMALY_NUM.loadedPay;   // (data/events.js)
   if (c.hasBoss && c.def.faith && !lv.tithed) mult *= 2;   // THE CHOIR: on faith
   if (lv.dd) mult *= 2;                                    // LUCKEEZ: double down
   if (st.run && st.run.favB === 'golden' && deckFavIs(lv.tiles[lv.safe])) mult *= 2;   // GOLDEN (your deck's GLYPH: engine/deck.js)

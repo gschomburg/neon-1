@@ -977,10 +977,9 @@ function boyTrayCall() {
   hkSpawn('b0y', 'call');
 }
 // The OMNI RAID's first call puts away to a hint (Greg, 2026-11-06): the training's popup, in his blue, its arrow on [b].
-const BOY_HINT_COL = { tag: '#4aa8ff', ink: '#06162e', hint: '#1d4f8a', shadow: 'rgba(0,0,0,0.55)' };   // (his colors: data/hackers.js b0y style)
 function boyTrayHint() {
   if (!boyTrayOn()) return;
-  showHint({ target: { btn: 'b0y' }, col: BOY_HINT_COL, face: 'b0y', name: 'b0y', text: QUEST_LINES.raidHint.join(' '), at: 'above' });
+  showHint({ target: { btn: 'b0y' }, col: B0Y_HINT_COL, face: 'b0y', name: 'b0y', text: QUEST_LINES.raidHint.join(' '), at: 'above' });
 }
 function buildBoyBtn(ctx, y) {
   if (!(boyOn() || boyTrayOn()) || st.mode === 'title' || st.mode === 'over' || st.mp) return;

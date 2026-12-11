@@ -79,7 +79,7 @@ for (const [key, p] of Object.entries(PALETTE_DATA.palettes)) PALETTES[key] = Ob
 const CHIPS = Object.assign({
   scrap: { fg: '#1d2326', bg: '#d4dad9' }, common: { fg: '#0c3318', bg: '#6fdc84' }, rare: { fg: '#0b2a55', bg: '#7fb6ff' },
   epic: { fg: '#2d0a4e', bg: '#c99bff' }, legendary: { fg: '#4a1300', bg: '#ff8a4a' }, exotic: { fg: '#3a2800', bg: '#ffd84a' },
-  divine: { fg: '#2a070a', bg: '#ff3b3b' },   // G0D's red (G0DF_RED / G0DF_SAY_BG in engine/g0dfight.js; G0D.exe's style in data/hackers.js)
+  divine: { fg: '#2a070a', bg: '#ff3b3b' },   // G0D's red: the one place (engine/g0dfight.js reads it; G0D.exe's style in data/hackers.js is a copy: the editor loads that file without this one)
 }, PALETTE_DATA.chips || {});
 const setChipKeys = () => { for (const r of Object.keys(CHIPS)) C[r] = CHIPS[r].bg; };
 setChipKeys();

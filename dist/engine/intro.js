@@ -14,12 +14,6 @@ NEON_FILES.push(['engine/intro.js', 'v16.97']);
 const INTRO_ALWAYS = false;
 const introForced = () => { try { return new URLSearchParams(location.search).has('intro'); } catch (e) { return false; } };
 
-// The music from the title card on (the NEWB / LEET pick too): WATCHPOINT's ON CAMERA, at level 2 (the user's pick).
-// The intro's music (the user, 2026-10-31: TERMINAL VELOCITY, with some adjustments): it fades up on stage 1 (A) at
-// level 0 when the map appears; the NEON card is stage 2 (B) at level 2; NEWB / LEET drops back to about level 0 and
-// bounces a little between stages and levels (pick: a step every 'step' ms); then it powers down into the title.
-const INTRO_MUSIC = { song: 'terminalvelocity', net: { level: 0, section: 'A' }, card: { level: 2, section: 'B' }, step: 3600,
-  pick: [{ level: 0, section: 'A' }, { level: 1, section: 'A' }, { level: 0, section: 'B' }, { level: 1, section: 'C' }] };
 function introMusic(b, now) {
   const t = now - b.t0, at = b.stage === 'pick' ? INTRO_MUSIC.pick[Math.floor(t / INTRO_MUSIC.step) % INTRO_MUSIC.pick.length] : INTRO_MUSIC[b.stage] || INTRO_MUSIC.card;
   return { song: INTRO_MUSIC.song, level: at.level, section: at.section, urgency: 0, low: false, tempo: 1, pitch: 1 };

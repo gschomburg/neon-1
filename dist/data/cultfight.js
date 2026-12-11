@@ -10,7 +10,7 @@ const CULT = {
   // mean things (quest purple locks, cyan typed, red G0D.exe's), so it looks the same whatever yours is. ASHLAR, its own
   // (data/palettes.js; a copy of BASIC to tune on the editor's PALETTE tab, never offered to the player: Greg, 2026-12-09).
   pal: 'ashlar',
-  boy: '#4aa8ff',              // b0y's blue (engine/g0dfight.js G0DF_BLUE)
+  boy: HACKERS.b0y.style.fg,   // b0y's blue (data/hackers.js)
   // ---- both stages ----
   introOutro: true,            // each stage's intro and outro (placeholders: the vault door, the altar opening wait)
   autoSwitch: true,            // a word's first letter moves the cursor to it
@@ -165,7 +165,7 @@ const cultFace = (shut, open, hurt) => [
 // Who talks: b0y explains, on the call (he's out fishing with POPS); HIRAM talks in caps, corpo scripture; POPS chimes
 // in once. Each is a game callout (engine/callouts.js) in their colors, with a face (5 x 3, a callout's size).
 const CULT_WHO = {
-  B0Y: { name: 'b0y', face: 'b0y', col: { tag: '#4aa8ff', ink: '#06162e', hint: '#1d4f8a', shadow: 'rgba(0,0,0,0.55)' } },   // (engine/heaven.js BOY_HINT_COL)
+  B0Y: { name: 'b0y', face: 'b0y', col: B0Y_HINT_COL },   // (data/hackers.js)
   POPS: { name: 'POPS', face: 'pops' },   // (the callouts' own yellow)
   PRIEST: { name: 'HIRAM', face: [' /^\\ ', '(◉▲◉)', '/|✝|\\'], col: { tag: '#a27ef5', ink: '#140a26', hint: '#4a3478', shadow: 'rgba(0,0,0,0.55)' } },   // (quest purple, the fight's rep)
 };

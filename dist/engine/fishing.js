@@ -20,8 +20,6 @@ const FISH_BIG_MAX = 3;
 // Lanes run both ways (random each visit). A fish going right is drawn mirrored (<')>< becomes ><('>), head first.
 const fishMirror = t => [...t].reverse().map(c => ({ '<': '>', '>': '<', '(': ')', ')': '(' })[c] || c).join('');
 const fishHead = s => s.dir > 0 ? s.x + s.look.length - 1 : s.x;   // the head's column (it noses the hook)
-// The PIER's music: one of these at random each visit, level 3 while you reel (engine/boot.js)
-const FISH_TRACKS = ['lowpressure', 'plusone', 'sealegs'];
 const fishCost = () => Math.max(1, Math.round(costInt(ECON.fish.cast) * (legacyLv('bait') ? 0.5 : 1)));   // (BAIT SHOP: THE BOARD, half)
 // DANGEROUS CATCH (a chip, engine/deck.js): a PHISH you land bites 1 in 5 (-1 INT, and it can kill you: FISH FOOD); catches
 // run rarer (like DEEP WATER) and PHISH sells for more (ECON.fish.danger, dangerPay).

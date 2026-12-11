@@ -51,6 +51,12 @@ lists them).
     cult fight's chips and big letters. kiln.js uses the game's clamp; FX.smooth is shared (THE KILN's easing). Left:
     LIMBO's chimeras aren't chimNode's (made with the map, before a run's layer count; its boss level is its own), and
     the fight's button frame is drawn in its own grid (drawBox draws the game's).
+  - **D6, data:** b0y's blue comes from his style (data/hackers.js), and his callout colors are one B0Y_HINT_COL there
+    (the raid's hint, the cult fight's story beats). G0D's red comes from CHIPS.divine (engine/core.js) in the G0D fight.
+    data/quests.js and G0D.exe's own style keep their literals (the tools read those files without the game).
+    RUSH's clock and LOADED's pay are one ANOMALY_NUM (data/events.js), and their words are made from it. A new check,
+    tests/chipnums.js: the chips whose text says a number (TRUST FUND, FRESH INSTALL, LIFTED WALLET, HAZARD PAY, LOOT
+    TABLE) say the one the game plays. The intro's, the bench's and the PIER's music tables moved to data/music.js.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

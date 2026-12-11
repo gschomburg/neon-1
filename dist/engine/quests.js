@@ -504,7 +504,7 @@ const stripArtMs = fr => fr.pic ? Math.max(...picLayers(fr.pic).map(layerEnd)) +
 // line types, then a tap starts the fill. The mold pushes it back twice (back: [time, fill] points, 0-1), then it's
 // in. Its own tap to go on after. in / ms: how long the bar takes to draw in / to fill.
 const UPLOAD = { w: 26, rows: 3, in: 900, ms: 4200, back: [[0, 0], [0.28, 0.4], [0.36, 0.22], [0.6, 0.68], [0.68, 0.5], [1, 1]],
-  col: '#4aa8ff', moldCh: '%&#*@;' };
+  col: HACKERS.b0y.style.fg, moldCh: '%&#*@;' };   // (b0y's blue)
 const uploadFill = u => { const b = UPLOAD.back; for (let i = 1; i < b.length; i++) if (u <= b[i][0]) { const [t0, f0] = b[i - 1], [t1, f1] = b[i]; return f0 + (f1 - f0) * (u - t0) / (t1 - t0); } return 1; };
 const uploadU = (sc, now) => sc.upI === sc.i ? Math.min(1, (now - sc.up) / UPLOAD.ms) : -1;   // -1: not started
 // Its top row on the page: its own rows, or (with a pic) under the art, or inside it (upload.at, a canvas row).

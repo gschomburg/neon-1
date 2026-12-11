@@ -387,3 +387,6 @@ Object.assign(HACKERS, {
     counter: '',
   },
 });
+// b0y's callouts (a hint, a story beat: engine/callouts.js col), in his style's colors: the raid's hint (engine/heaven.js)
+// and the cult fight's story beats (data/cultfight.js CULT_STORY's B0Y)
+const B0Y_HINT_COL = { tag: HACKERS.b0y.style.fg, ink: HACKERS.b0y.style.bg, hint: '#1d4f8a', shadow: 'rgba(0,0,0,0.55)' };

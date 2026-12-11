@@ -4,10 +4,12 @@
 NEON_FILES.push(['data/events.js', 'v16.97']);
 
 // Anomalies: a tag on a corp node on the map. It changes how that corp plays. tag: the mark next to the node.
+// The anomalies' numbers: engine/run.js plays them, the words below say them (code review 2026-12-11 D6)
+const ANOMALY_NUM = { rushClock: 10, loadedPay: 1.2 };   // RUSH: a clock on every layer (s); LOADED: the pay x
 const ANOMALIES = {
   cursed:   { name: 'CURSED',   tag: '!', desc: 'no perfect heals here.' },
-  rush:     { name: 'RUSH',     tag: '>', desc: 'every layer has a 10s clock.' },
-  loaded:   { name: 'LOADED',   tag: '$', desc: 'more $ nodes. pays x1.2' },
+  rush:     { name: 'RUSH',     tag: '>', desc: `every layer has a ${ANOMALY_NUM.rushClock}s clock.` },
+  loaded:   { name: 'LOADED',   tag: '$', desc: `more $ nodes. pays x${ANOMALY_NUM.loadedPay}` },
   branded:  { name: 'BRANDED',  tag: 's', desc: 'some ICE wear a sigil.' },
   thief:    { name: 'THIEF',    tag: '&', desc: 'hits steal mods. THE FENCE has them.' },
   armored:  { name: 'ARMORED',  tag: '#', desc: 'hits point at the real.' },
@@ -56,7 +58,7 @@ const SECTOR_EVENTS = {
     lines: ['{pct} of the corps here are', 'cursed: no perfect heals.'] },
   payday:      { name: 'PAYDAY', kind: 'anomaly', anomaly: 'loaded', share: 0.4, feel: 'good',
     art: ['$ $ $', ' $$$ ', '$ $ $'],
-    lines: ['{pct} of the corps here are', 'loaded: more $ nodes,', 'and they pay x1.2.'] },
+    lines: ['{pct} of the corps here are', 'loaded: more $ nodes,', `and they pay x${ANOMALY_NUM.loadedPay}.`] },
   brand:       { name: 'BRAND SAFETY', kind: 'anomaly', anomaly: 'branded', share: 0.5, feel: 'good',
     art: ['/\\ /\\', '\\ X /', '\\/ \\/'],
     lines: ['sigils on the ICE in {pct}', 'of the corps here.', 'SIGSCAN works there.'] },

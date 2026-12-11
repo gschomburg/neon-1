@@ -38,6 +38,18 @@ const MUSIC_FOR = {
 // GRAVE ROBBER (BONEYARD's mod): while you hold it, this plays instead of the map track (engine/boot.js).
 const GRAVE_TRACK = 'graverobber';
 
+// The intro's music (engine/intro.js introMusic; the user, 2026-10-31: TERMINAL VELOCITY, with some adjustments): it
+// fades up on stage 1 (A) at level 0 when the map appears; the NEON card is stage 2 (B) at level 2; NEWB / LEET drops back to about level 0 and
+// bounces a little between stages and levels (pick: a step every 'step' ms); then it powers down into the title.
+const INTRO_MUSIC = { song: 'terminalvelocity', net: { level: 0, section: 'A' }, card: { level: 2, section: 'B' }, step: 3600,
+  pick: [{ level: 0, section: 'A' }, { level: 1, section: 'A' }, { level: 0, section: 'B' }, { level: 1, section: 'C' }] };
+
+// The workbench's music (engine/boot.js gameMusicState): AUGMENT's stages by time, one letter per 20s (Greg, 2026-11-21).
+const BENCH_MUSIC = { song: 'augment', level: 1, every: 20000, sections: 'AABABBAACCAB' };
+
+// The PIER's music: one of these at random each visit, level 3 while you reel (engine/boot.js; picked in engine/fishing.js)
+const FISH_TRACKS = ['lowpressure', 'plusone', 'sealegs'];
+
 // ---------------- New tracks (2026-10-24), not playing anywhere yet ----------------
 // One per artist the user named as an inspiration (docs/MUSIC.md), each with its own melody, bass riff and beat
 // (the written parts: see the top of engine/music.js). To use one, point a MUSIC_FOR line at it.
@@ -176,7 +188,7 @@ Object.assign(SONGS, {
     melodyAt: 2, leadVoice: 'saw', arpLine: '0 0 . 0 0 . 0 . 0 0 . 0 0 . 0 .' },
 });
 
-// SEA LEGS (from the music tool's demo_shanty): one of the PIER tracks (engine/boot.js, FISH_TRACKS in engine/fishing.js)
+// SEA LEGS (from the music tool's demo_shanty): one of the PIER tracks (engine/boot.js, FISH_TRACKS below)
 SONGS.sealegs = { name: 'SEA LEGS', bpm: 66, root: 50, scale: 'dorian', prog: [0, 6, 0, 4], meter: 6, bass: 'jig', bassVoice: 'picked', drums: 'shanty', kit: 'break', padVoice: 'organ', arp: 'updown', arpVoice: 'bell', leadVoice: 'brass', pump: 0, echo: 0.3 };
 
 // ---------------- The G0D fights (2026-10-31) ----------------

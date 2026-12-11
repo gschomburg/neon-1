@@ -5,8 +5,6 @@ NEON_FILES.push(['engine/boot.js', 'v16.97']);
 // ---------------- Music state ----------------
 // Which song and how intense, from what's on screen. Read by the music scheduler.
 // The editor's music tab (tools/neon_editor.html, engine/editor.js) can pick the track and level itself.
-// The workbench's music (gameMusicState): AUGMENT's stages by time, one letter per 20s (Greg, 2026-11-21).
-const BENCH_MUSIC = { song: 'augment', level: 1, every: 20000, sections: 'AABABBAACCAB' };
 function musicState() {
   const s = gameMusicState(), m = EDITOR && st.editorMusic;
   if (!m) return s;
@@ -25,7 +23,7 @@ function gameMusicState() {
   }
   const run = st.run;
   let song = 'theme', level = 1, urgency = 0;
-  // the intro, from the title card on: its own track (engine/intro.js INTRO_MUSIC)
+  // the intro, from the title card on: its own track (data/music.js INTRO_MUSIC)
   if (st.boot && st.boot.music && SONGS[INTRO_MUSIC.song]) return introMusic(st.boot, performance.now());   // (engine/intro.js: by stage)
   if (st.qScene && st.qScene.out && sceneOutMusic(performance.now())) return sceneOutMusic(performance.now());   // the beat after a scene: silent
   if (st.qScene && typeof SCENE_MUSIC !== 'undefined' && SCENE_MUSIC[st.qScene.id] && SONGS[SCENE_MUSIC[st.qScene.id].song]) return sceneMusic(st.qScene, performance.now());   // a cutscene's own track (engine/quests.js)
@@ -54,7 +52,7 @@ function gameMusicState() {
     if (song !== 'chronos') urgency *= 0.3;
     if (st.corp.def.musicMax != null) level = Math.min(level, st.corp.def.musicMax);   // (SIMON: its tones over a quiet track)
   } else if (st.corp) level = 0;                         // public net
-  // the PIER: its own track (one of FISH_TRACKS, picked when you arrive), amped up while you reel one in
+  // the PIER: its own track (one of data/music.js FISH_TRACKS, picked when you arrive), amped up while you reel one in
   if (st.mode === 'fish' && st.fish && SONGS[st.fish.track] && song !== 'none') return { song: st.fish.track, level: st.fish.reel ? 3 : 1, urgency: 0, low: false, tempo: 1, pitch: 1 };
   const g0dm = g0dMusic(); if (g0dm) return g0dm;   // H3AV3N: the G0D fights (engine/heaven.js)
   const low = !!(run && st.mode === 'play' && (zombie() ? (run.rot || 0) >= rotMax() - 30 : bloodMoney() ? run.credits < bloodCost(1) : run.integrity <= 1) && !st.dying);

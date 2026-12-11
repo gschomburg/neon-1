@@ -33,7 +33,7 @@ const G0DF = {
   standEyes: 6, standTime: 15, red: 0.7, blue: 0.7,   // eyes, the clock (s), an eye's red and blue (s; red gets shorter as you win) (round 20: 10s, it all burns)
   standBurn: 5.5,            // s into the final stand until the traces are at full danger
 };
-const G0DF_BLUE = '#4aa8ff', G0DF_RED = '#ff3b3b', G0DF_FRESH = MOLD.fresh;   // (the mold's colors: MOLD, engine/g0d.js)
+const G0DF_BLUE = HACKERS.b0y.style.fg, G0DF_RED = CHIPS.divine.bg, G0DF_FRESH = MOLD.fresh;   // (b0y's blue: data/hackers.js; G0D's red: engine/core.js CHIPS.divine)   // (the mold's colors: MOLD, engine/g0d.js)
 
 // ---------------- Lines ----------------
 // (the terminal fits about 37 characters after "> b0y: ": keep them short)
@@ -68,7 +68,7 @@ const G0DF_LINES = {
 const G0DF_CLUE = ['b0y: prompt. diamond. cross.', '     st#%age. upl@#k. wa%#...'];
 // where each answer's word sits in the clue: [line, column, length] (path step 0-5)
 const G0DF_CLUE_AT = [[0, 5, 6], [0, 13, 7], [0, 22, 5], [1, 5, 7], [1, 14, 6], [1, 22, 4]];
-const G0DF_SAY_BG = '#2a070a';   // G0D's terminal lines: dark red with red text, apart from his bar (round 17)
+const G0DF_SAY_BG = CHIPS.divine.fg;   // G0D's terminal lines: dark red with red text, apart from his bar (round 17)
 const g0dSay = text => g0dfMsg('> G0D: ' + text, G0DF_SAY_BG, G0DF_RED);
 // G0D's line for its stage (G0DF_LINES g0d / hit / hands / flat / first). Before the fight (the maze) and after it (the
 // final stand): stage 0 / 2. The corp-copy glitch lines (g0dLow) cut in as it comes apart: some in stage 1 when it's
@@ -671,7 +671,7 @@ function g0dfScrapeHud(p, x, now) {
   if (!reduced()) { const cells = []; for (let k = 0; k < 2 + Math.round(5 * reach); k++) cells.push({ ch: pickR(['%', ';', '&', ':'], Math.random), x: pxX(x + rand(-2, 2)), y: pxY(2 + Math.floor(Math.random() * 2)), col: pickR([moldCol(2.6, f.stage), moldCol(1, f.stage)], Math.random) }); explode(cells, pxX(x), pxY(2), { power: 0.4, grav: 1.3, life: [0.3, 0.6] }); }
 }
 const G0DF_MOLD_CH = ' .:;%&#';
-const G0DF_CORP_RED = ['#ff3b3b', '#e02c2c', '#c21f26', '#ff5a4a', '#9e1a22'];   // a corp node's red shades (round 23)
+const G0DF_CORP_RED = [G0DF_RED, '#e02c2c', '#c21f26', '#ff5a4a', '#9e1a22'];   // a corp node's red shades (round 23)
 // The flowing mold (round 10, the user): each thickness has its own ramp of characters, and a slow 3D noise (x, y, and
 // time as z) picks one per cell. It only changes the look: how thick the mold is (how many taps) never moves.
 const G0DF_RAMP = [null,
