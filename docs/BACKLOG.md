@@ -14,6 +14,21 @@ G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batche
 kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive. Then every item was
 checked against the code (2026-12-04, v16.74): built ones out, half-built ones cut to what's left, stale facts fixed.
 
+## Code review fixes (2026-12-11, docs/notes/2026-12-11-code-review.md; ids are that note's)
+Greg's order: 1 first, in a fresh session. His calls on the review's questions are in the note's "Decided" section.
+- [ ] 1. Resume and run end: R1-R5, E1, H8. One `finishRun` + `runTeardown` for every way a run ends; `run.pending`
+  kinds for THE KILN, ASHLAR's fight and panel, the G0D fight and MAZE CLEARED; the missing CORP_SAVE fields plus a
+  check that diffs `st.corp`'s keys against CORP_SAVE.
+- [ ] 2. HELLO WORLD, before Greg's play pass: H1-H4, H6, H7, plus tests for the paths the note lists as uncovered.
+- [ ] 3. Quick fixes: B1, B2, B5, B7, S1, S2, S4, S6, I1-I5 (I5: a tap off THE SHELL closes it), A1-A5 (A5: RYDR
+  x1.3, SIMON x1.3, FOSSIL x1.2), T1-T4, T7 (if Greg OKs it).
+- [ ] 4. Tools print a usage line (the note's "Small things"): `--help` / `-h` anywhere in the arguments, on every
+  script.
+- [ ] 5. Structure, one file at a time, the suite between: F8 and the D merges first, then F1 quests.js, F2
+  heaven.js, F6 sneakernet.js, F3 deck_screen.js, F4 bench.js; T5 (the flaky waits) any time.
+- [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):
+  pick from the note when a file is next touched.
+
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_2026-12-04.md`. What's left from them:
 - [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (it reads THE DISC; or MEDIX

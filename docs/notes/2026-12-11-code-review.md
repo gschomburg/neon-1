@@ -274,6 +274,21 @@ a missing report. Popup cards all draw through popupBox.
 - Still open as written: run kinds, startTraining (four trainings now), check.js loads the game twice, palettes_v1.js,
   playScene's CALL.
 
+## Decided (Greg, 2026-12-11)
+- **B3:** CHECKPOINT keeps taking everything, locked mods included. It's a once-a-run chip, so it's spent too.
+- **B4:** the bench uses the real save in practice runs: letters from shredding and the locker are kept. Fine.
+- **H5:** stage 1's "G0D.exe IS BOUND TO YOU" stays. It's flavor, as you grab the exe from the cult; HIRAM still has
+  to be beaten.
+- **I5:** a tap off THE SHELL closes it and goes no further (the NeoN+1 button too). Taps never reach the game while
+  it's open.
+- **A5:** not on purpose. RYDR, SIMON and FOSSIL get the clock pay bump like the others (Claude's numbers: RYDR x1.3,
+  SIMON x1.3, FOSSIL x1.2, matched to the corps with like clocks).
+- **T7:** open. Greg asked what it means; Claude recommends the one-line fix (take messages only from the editor
+  page that opened the game).
+- **Tools' usage line:** fix them. Claude's suggestion: `--help` / `-h` works anywhere in the arguments, on every
+  script. The check runners and data writers keep running with no arguments, since that's how they're used; that
+  part is this project's exception to web.md (to go in CLAUDE.md's "Differences from web.md").
+
 ## A suggested order
 1. **Resume and run end** (R1-R5, E1, H8): the finishRun / teardown step, the pending kinds for the HELLO WORLD
    screens, the CORP_SAVE fields plus a check. One batch; it fixes the most.
