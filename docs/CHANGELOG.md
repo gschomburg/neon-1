@@ -76,6 +76,8 @@ lists them).
     and b0y's market lines to a new data/heaven.js; TH3 W4LL's map art to data/kiln.js. Left: the H3AV3N corps (G0D
     MAZE, CERBERUS, MYCONET) stay in the engine: they register on HEAVEN and carry engine code, and corps/ files are
     loaded by the tool pages and listed by tools/bump.js.
+  - **F6, SNEAKERNET's data (a start):** the tiles' names and words (INFO) moved to sneakernet/data/tiles.js
+    (SNK.TILE_INFO). snk_check reads SNEAKERNET's file list from index.html instead of typing it.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

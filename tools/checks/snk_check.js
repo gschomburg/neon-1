@@ -196,7 +196,7 @@ ${H.pageBase}
 // SNEAKERNET's code (dist/sneakernet/, booted with a small host) run in Node, with stand-ins for the screen, to build
 // the same seeds.
 function nodeFloors() {
-  const snk = path.join(DIST, 'sneakernet'), js = ['data/items.js', 'data/chips.js', 'data/trees.js', 'data/feats.js', 'gen.js', 'look.js', 'dom.js', 'drum.js', 'loadout.js', 'sound.js', 'sneakernet.js'].map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
+  const snk = path.join(DIST, 'sneakernet'), js = [...fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').matchAll(/<script src="sneakernet\/([^"?]+)/g)].map(m => m[1]).map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
