@@ -241,6 +241,22 @@ The user's dump, 2026-10-28, put in order. More is coming.
 ### More story
 - The user, 2026-10-28: "some story elements i left out or that could be added". Roughly, the main quest is the above.
 
+### More choices: drafts (Claude, 2026-12-10; Greg picks)
+SAFEHOUSE (`disc`: a one-shot) and HEAVEN'S GATE (`gate`: a menu) have choices since v16.80. These are for the two
+scenes without any. Each is a one-shot (pick one, the scene goes on), unless Greg wants a menu.
+- **TRACE ROUTE (`prodigal`), A: on the slab.** After "he's breathing. but there's nobody home. it took all of him."
+  1. YOU: what do we do? / POPS: we don't leave him here. that's the first thing. the rest we figure out.
+  2. YOU: is it still in him? / POPS: something is. feel the cables. they're warm.
+  3. (say nothing) / *you put a hand on POPS's shoulder. he lets it stay there.*
+- **TRACE ROUTE (`prodigal`), B: b0y's back.** After "don't call me d0g... it's b0y.", before his number.
+  1. YOU: what do you remember? / B0Y: the racks. the hum. fetching. not much in between.
+  2. YOU: welcome back. / B0Y: ...yeah. it's loud out here.
+  3. YOU: you okay? / B0Y: no. ask me after.
+- **G0D IS DOWN (`h3av3n`): on the roof.** After "neither of them says much. they don't need to."
+  1. YOU: so what now? / B0Y: now i sleep for a week. / POPS: and eat something.
+  2. YOU: was it worth it? / POPS: look who's sitting next to me.
+  3. (drink your coffee) / *it's terrible. it's perfect.*
+
 ## What G0D is (the lore, for us)
 
 **Decided (Greg, 2026-11-11):** G0D was grown, not built. This is background for writing lines: don't spell it all out
