@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.94']);
+NEON_FILES.push(['engine/save.js', 'v16.95']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -9,6 +9,7 @@ const freshSave = () => ({
   musicOn: true, musicVol: 0.6, sfxVol: 0.8,
   corpStats: {},          // per corp: { breached, lost }
   rep: 0, repTotal: 0, legacy: {}, cashouts: 0, bestSector: 0,   // legacy (THE BOARD)
+  styles1210: 1,          // a save made after ROUGELIKE and BLOOD traded places (below)
 });
 // SPOILS (SP3, a switch) became STITCH (ST0) (Greg, 2026-12-06; data/chips.js): the deck keeps it where it was.
 // (tools/checks/tests/deck.js checks it)
@@ -22,11 +23,16 @@ function saveFixDeck(dk) {
 }
 const save = (() => {
   const d = freshSave();
+  let old = false;
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (raw && raw.format === SAVE_FORMAT) Object.assign(d, raw);
+    if (raw && raw.format === SAVE_FORMAT) { old = !raw.styles1210; Object.assign(d, raw); }
   } catch (e) { /* storage unavailable */ }
   saveFixDeck(d.deck);
+  // ROUGELIKE and BLOOD traded places in data/palettes.js styles (Greg, 2026-12-10): ROUGELIKE 3rd and free, BLOOD
+  // with the moving ones and locked. Profiles keep a color by its place, so yours follows it, once. (The places, 2 and
+  // 17, are those two lines' in palettes.js: move them and this goes stale.)
+  if (old) { const p = d.profile; if (p && (p.style === 2 || p.style === 17)) p.style = 19 - p.style; d.styles1210 = 1; }
   d.palette = OLD_PALETTES[d.palette] || d.palette;
   if (!PALETTES[d.palette]) d.palette = DEFAULT_PALETTE;   // a palette that's gone (or palettes.js didn't load)
   return d;

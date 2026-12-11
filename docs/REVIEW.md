@@ -28,7 +28,7 @@ runs (batch 4).
 - [ ] **BLOOD's drips** (THE BOARD > YOU, pick BLOOD): drops now form on a letter and fall to the card's bottom over
   the letters, replacing them as they pass (the trail too, most cells). Claude kept ROUGE's drip colors
   (`#e0103a`, trail `#7a0a24`); on BLOOD's red they may read too close to its letters (the FX tab tunes `bleed`).
-- [ ] **ROUGELIKE** (was ROUGE) is open from the start and doesn't move. Want it to get an effect of its own?
+- [ ] **ROUGELIKE** (was ROUGE) is 3rd and free, and still; BLOOD (the drips) sits with the moving ones, locked (CHROMATOPHORE), since v16.95. Want ROUGELIKE to get an effect of its own?
 - [ ] **THE FUSE's `6)(2`** on the deck: power in use on the left, what's left on the right.
 
 ## New (2026-12-10, one popup system, v16.87)

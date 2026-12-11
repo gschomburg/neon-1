@@ -24,9 +24,9 @@ module.exports = { name: 'cardfx', body: `
     for (let t = 0; t < 12000; t += 97) for (let row = 0; row < 4; row++) FX.card('bleed', t, card[row], row, 4, 3, { rowText: r => card[r] || '',
       bg: () => {}, put: () => {}, set: (i, ch) => { if (card[row][i] !== ' ' && ch) onLetter++; }, shift: () => {} });
     check(onLetter > 20, 'BLOOD: its drops land over letters (' + onLetter + ')'); }
-  // what's open (Greg, 2026-11-30): the first 12 (NEON to PLASMA) and ROUGELIKE (2026-12-10) from the start; a feat opens most of the rest; CHROMATOPHORE all
+  // what's open (Greg, 2026-11-30): the first 12 (NEON to PLASMA; ROUGELIKE 3rd since 2026-12-10) from the start; a feat opens most of the rest; CHROMATOPHORE all
   { const l0 = save.legacy, f0 = save.feats; save.legacy = {}; save.feats = {};
-    const open = PLAYER_STYLES.map((s, i) => styleOpen(i)), rl = names.indexOf('ROUGELIKE'); check(open.slice(0, 12).every(Boolean) && open[rl] && !open.some((o, i) => o && i >= 12 && i !== rl), 'with nothing: the first 12 and ROUGELIKE are open, the rest locked');
+    const open = PLAYER_STYLES.map((s, i) => styleOpen(i)); check(open.slice(0, 12).every(Boolean) && !open.slice(12).some(Boolean) && names[2] === 'ROUGELIKE' && PLAYER_STYLES[names.indexOf('BLOOD')].locked, 'with nothing: the first 12 (ROUGELIKE 3rd) are open, the rest (BLOOD) locked');
     const lag = names.indexOf('LAGOON'); save.feats.castaway = Date.now(); check(styleOpen(lag) && featColors('castaway')[0] === 'LAGOON', 'CAST AWAY opens LAGOON');
     check(featColors('beat_d0g')[0] === 'CORRUPT' && featColors('g0dslayer')[0] === 'BLOOM', 'd0g x5 opens CORRUPT, G0D SLAYER opens BLOOM');
     check(featPage({ feat: 'castaway' }).some(r => /unlocked color: LAGOON/.test(r.t)), 'the feat box says: unlocked color: LAGOON');
@@ -62,6 +62,8 @@ module.exports = { name: 'cardfx', body: `
   check(/cast 250 times/.test(txt()) && !hit('cpk0'), 'CAST AWAY: the FEATS page, on that feat');
   openBoard('you'); await sleep(300); hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('LILAC')).onTap(); await sleep(200);
   check(!hit('cpfeat') && !!hit('cpchroma'), 'LILAC: CHROMATOPHORE only');
+  hit('cpk' + names.indexOf('BLOOD')).onTap(); await sleep(200);
+  check(!hit('cpfeat') && !!hit('cpchroma'), 'BLOOD: CHROMATOPHORE only (as ROUGE was)');
   hit('cpchroma').onTap(); await sleep(FX_LOOKS.tabslide.ms + 300);
   { const tx = txt(); say(tx); check((/CHROMATOPHORE/.test(tx) || /SYSOP/.test(tx)) && !hit('cpk0'), 'CHROMATOPHORE: the REP page, on its post (or SYSOP, still locked)'); }
   prof.style = 0; persist();

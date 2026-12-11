@@ -11,7 +11,7 @@
 // fight: a screen's own palette (ASHLAR: the cult fight), never offered to the player, even with CHROMATOPHORE.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.94']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.95']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -115,7 +115,7 @@ window.NEON_PALETTES = {
   styles: [
     { name: 'NEON',   fg: '#3cf0ff', bg: '#06303a' },
     { name: 'TOXIC',  fg: '#9dff3c', bg: '#16300a' },
-    { name: 'BLOOD',  fg: '#ff4d5e', bg: '#3a0a10', fx: 'bleed' },
+    { name: 'ROUGELIKE', fg: '#ff5c8f', bg: '#3a0a1e' },
     { name: 'GOLD',   fg: '#ffd84a', bg: '#3a2c06' },
     { name: 'ULTRA',  fg: '#c07bff', bg: '#24103a' },
     { name: 'VAPOR',  fg: '#ff79c6', bg: '#1a1030' },
@@ -130,7 +130,7 @@ window.NEON_PALETTES = {
     { name: 'RUST',   fg: '#ffcfa8', bg: '#7a2e12', locked: true, fx: 'patina', feat: 'shredder' },
     { name: 'SUNSET', fg: '#2a0a24', bg: '#ff8a5c', locked: true, fx: 'shift', feat: 'runs100' },
     { name: 'MINT',   fg: '#063a2a', bg: '#7dffc8', locked: true, fx: 'sparkle', feat: 'loaded' },
-    { name: 'ROUGELIKE', fg: '#ff5c8f', bg: '#3a0a1e' },
+    { name: 'BLOOD',  fg: '#ff4d5e', bg: '#3a0a10', locked: true, fx: 'bleed' },
     { name: 'COBALT', fg: '#9cc8ff', bg: '#0b1f5c', locked: true, fx: 'scan', feat: 'mk4' },
     { name: 'LAVA',   fg: '#ffe14a', bg: '#8a1206', locked: true, fx: 'magma', feat: 'speedrun' },
     { name: 'BUBBLEGUM', fg: '#5a0a3a', bg: '#ff9ad5', locked: true, fx: 'bubbles', feat: 'petpet' },

@@ -5,6 +5,10 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.95** (2026-12-10): **ROUGELIKE and BLOOD trade places** (Greg's meat note). ROUGELIKE is 3rd in the card
+  colors and free; BLOOD, with its drips, is with the moving ones and locked, opened the way ROUGE was (CHROMATOPHORE).
+  Saves from before keep the color they had, once (engine/save.js `styles1210`: a profile on 2 or 17 swaps).
+  Check: tests/cardfx.js.
 - **v16.94** (2026-12-10): **PENNY** (batch 12f, the last of batch 12; Greg's design). A legendary HEAT chip
   (data/chips.js PN1, at the end): a penny across the fuse, +3 power for mk IV (engine/deck.js `DECK_PENNY_PWR`,
   `deckPenny`, `deckPower`), -2 starting INT, no REP. It drops like any chip. With FUSE II the FUSE is 15 (F), all of

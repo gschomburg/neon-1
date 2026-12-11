@@ -16,7 +16,7 @@
 //   sector(run) makes the next sector's map itself: true if it did (H3AV3N: sector 2 is heaven)
 //   open()    the seed works only once this is true (a quest's: HELLO WORLD's); dev: only with ?dev=1
 'use strict';
-NEON_FILES.push(['engine/seeds.js', 'v16.94']);
+NEON_FILES.push(['engine/seeds.js', 'v16.95']);
 
 const SEED_DEFS = {
   // DOG DAYS (POPS's quest, step 5: engine/quests.js, engine/had3s.js): two sectors of THE HUNT, only the dog
