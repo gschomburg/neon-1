@@ -29,18 +29,6 @@ function openLoot() {
 }
 const closeLoot = () => { if (st.pause === 'loot') togglePause(); };
 
-// Word-wrap for the info box.
-function lootWrap(text, w) {
-  const out = [];
-  let line = '';
-  for (const word of String(text).split(' ')) {
-    if (line && (line + ' ' + word).length > w) { out.push(line); line = word; }
-    else line = line ? line + ' ' + word : word;
-  }
-  if (line) out.push(line);
-  return out;
-}
-
 // The LOOT screen (drawn on the board, like the pause menu): the total, the list (scrolls), the info box, CLOSE.
 const LOOT_INFO_W = 34, LOOT_INFO_ROWS = 3;
 function lootLines() {
@@ -72,7 +60,7 @@ function lootLines() {
   if (s) {
     const v = itemView(s.key, s.tier);
     X({ text: v.name, chip: v.rarity, bold: true });
-    const info = lootWrap(v.desc || v.tip || '', LOOT_INFO_W).slice(0, LOOT_INFO_ROWS);
+    const info = wrapText(v.desc || v.tip || '', LOOT_INFO_W).slice(0, LOOT_INFO_ROWS);
     for (let i = 0; i < LOOT_INFO_ROWS; i++) T(info[i] || '', C.text);
   } else for (let i = 0; i <= LOOT_INFO_ROWS; i++) T('');
   T(SEP, C.dim);

@@ -6,12 +6,17 @@ NEON_FILES.push(['engine/menus.js', 'v16.97']);
 // One look for every setting (Greg, 2026-12-10: batch 12d): a choice is `name  [ < ] VALUE [ > ]` (THE BOARD > YOU's
 // pick rows), a tap on the value steps it or opens its list; an on/off is `[x] name`. Settings, the pause menu and
 // SNEAKERNET's pause menu (engine/menus.js pauseLines, engine/snk_host.js snkPauseLines) share them. The music and
-// sound lines are audioLines' own (engine/input.js; Greg: "the vol controls are ok").
+// sound lines are audioLines' own (below, from engine/input.js; Greg: "the vol controls are ok").
 const SET_W = 33;   // a pick row's width: the label 7, [ < ], the value 13, [ > ], a space between each
 const setMid = (s, w) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
-function setPick(X, label, value, id, step, open) {
-  X({ gap: 1, row: [{ text: label.padEnd(7) }, { text: '[ < ]', id: id + 'L', onTap: () => step(-1) },
-    { text: setMid(value, 13), id: id + 'N', onTap: open || (() => step(1)) }, { text: '[ > ]', id, onTap: () => step(1) }] });
+// o: lw, vw (the label's and the value's widths: 7 and 13), left (the value at its left, not centered), rid (the [ > ]'s
+// id, else id). label null: no label (THE BOARD's NEMESIS). Every [ < ] VALUE [ > ] row is this one (YOU's too).
+function setPick(X, label, value, id, step, open, o = {}) {
+  const vw = o.vw || 13, row = label == null ? [] : [{ text: label.padEnd(o.lw || 7) }];
+  row.push({ text: '[ < ]', id: id + 'L', onTap: () => step(-1) },
+    { text: o.left ? value.slice(0, vw).padEnd(vw) : setMid(value, vw), id: id + 'N', onTap: open || (() => step(1)) },
+    { text: '[ > ]', id: o.rid || id, onTap: () => step(1) });
+  X({ gap: 1, row });
 }
 function setCheck(X, label, on, id, flip) {   // (padded to a pick row's width, so the boxes line up under the labels)
   const t = (on ? '[x] ' : '[ ] ') + label;
@@ -461,7 +466,7 @@ function openBoard(tab) {
     else if (tab === 'you') {
       // your card, all in your player color: logo, name, title, record
       const prof = profile(), sty = styleOf(st.cardTry != null && st.cardTry >= 0 ? st.cardTry : prof.style), W = 32;   // (cardTry: the editor's FX tab showing a card color)
-      const mid = (s, w = W) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
+      const mid = (s, w = W) => setMid(s, w);
       if (colorPick) { x({ h: colorPickRows(), draw: (ctx, y) => drawColorPick(ctx, y, prof, () => { colorPick = false; Sound.tick(); }, colorGo) }); used += colorPickRows() - 1; for (; used < BOARD_BODY; used++) T(''); T(''); return; }   // (the board's own padding, as at its end)
       const cardRows = hackerArt(prof.logo).length + 6;
       let cr = 0; const cardAll = [];   // (every row's text: an effect can cross rows, BLOOD's drips)
@@ -476,8 +481,7 @@ function openBoard(tab) {
       card(`best ${pad2(save.best)}   runs ${save.runs}   wins ${save.wins}`);
       card('');
       t('');
-      const pick = (label, name, idp, step, open) => x({ gap: 1, row: [{ text: label.padEnd(5) },
-        { text: '[ < ]', id: idp + 'L', onTap: () => step(-1) }, { text: mid(name, 15), id: idp + 'N', onTap: open || (() => step(1)) }, { text: '[ > ]', id: idp, onTap: () => step(1) }] });
+      const pick = (label, name, idp, step, open) => setPick(x, label, name, idp, step, open, { lw: 5, vw: 15 });
       pick('logo', logoOf(prof.logo).name, 'plogo', d => stepBoardLogo(prof, d));
       pick('title', ttl || 'none yet', 'ptitle', d => stepTitle(prof, d));
       pick('color', sty.name, 'pcolor', d => { prof.style = stepStyle(prof.style, d); persist(); Sound.tick(); }, () => { colorPick = true; CP_PEEK.i = -1; Sound.ui(); });   // (locked colors: CHROMATOPHORE; a tap on the name: the picker)
@@ -521,7 +525,7 @@ function openBoard(tab) {
       else if (u.key === 'nemesis' && lv) {
         const pool = nemesisPool();
         if (!pool.length) t('breach a corp first.', C.mid);
-        else x({ gap: 1, row: [{ text: '[ < ]', id: 'nemL', onTap: () => stepNemesis(-1) }, { text: (CORPS[save.nemesis] ? CORPS[save.nemesis].name : '?').slice(0, 16).padEnd(16), id: 'nemN', onTap: () => stepNemesis(1) }, { text: '[ > ]', id: 'nemR', onTap: () => stepNemesis(1) }] });
+        else setPick(x, null, CORPS[save.nemesis] ? CORPS[save.nemesis].name : '?', 'nem', stepNemesis, null, { vw: 16, left: true, rid: 'nemR' });
       } else if (postNeeds(u)) t(`needs ${(LEGACY.find(p => p.key === u.needs) || {}).name} first.`, C.mid);
       else t(u.costs.length > 1 ? `level ${lv} of ${u.costs.length}` : '', C.mid);
       if (!open) { t(''); t('a private message. not yet.', C.dim); t(''); }

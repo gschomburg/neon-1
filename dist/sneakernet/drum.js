@@ -18,7 +18,8 @@ SNK.TREE_COLS = ['accent', 'money', 'rep', 'danger', 'green'];
 // a chip's brackets say its kind (round 6): [SKILL], {AUGMENT}, (COMMANDS: a TERMINAL pack)
 SNK.KIND_BR = { skill: '[]', aug: '{}', term: '()' };
 SNK.alpha = (hex, a) => 'rgba(' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
-SNK.wrap = (s, w) => { const out = []; let line = ''; for (const word of String(s).split(' ')) { if ((line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
+// word wrap, the game's rule (engine/textboard.js wrapText: change both together); SNEAKERNET can't reach the game's
+SNK.wrap = (s, w) => { const out = []; let line = ''; for (const word of String(s).split(' ')) { if (line && (line + ' ' + word).trim().length > w) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };
 
 // ---------- hover and keyboard focus, for THE DRUM and THE LOADOUT ----------
 // nav: { mouse: the cell under a mouse (none on a phone), focus: the focused button's cell }. A screen marks them after

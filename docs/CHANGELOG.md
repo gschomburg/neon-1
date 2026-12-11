@@ -37,6 +37,13 @@ lists them).
     treeNodes, toolTreeIx, treeNodeCount) for the game, THE DRUM, THE LOADOUT, THE SHELL and the editor's TREE tab.
     setPal builds its colors with look.js SNK.palOf, as the editor does. **Fixed:** SOCK PUPPET from THE ROOF left you
     on the roof (snk_check). Left for F11: SNEAKERNET's own shake and the DEV panel's floor viewer.
+  - **D4, the screens:** one word wrap in the game (wrapText; lootWrap gone) and one in SNEAKERNET (drum.js SNK.wrap,
+    the same rule; a word longer than the line no longer leaves a blank line before it); FX.tickerFor (engine/fx.js) for
+    a ticker that starts over when its text does (the tray's two tips, the map's node card, tipLine); one setPick in
+    menus.js for every  row (THE BOARD's YOU and NEMESIS too), and its centring (setMid). Left as
+    they are, on purpose: the codex's list (building a row starts its decode, so it builds only what shows), HOW TO PLAY's
+    and the end screen's (no top row, Greg 2026-12-01), the dev menu's (scrollArea would take the game's st.scroll), the
+    deck's rows (heights of their own); the title's sparks and FX.pulse are two different effects, not one copied.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

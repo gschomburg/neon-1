@@ -57,8 +57,7 @@ function tipLine(T, str, key, col = C.text) {
   const w = L.wc - 2, now = performance.now();
   str = str || '';
   if (str.length <= w) return T(str, col);
-  if (st.tipLineKey !== key) { st.tipLineKey = key; st.tipLineT0 = now; }
-  T(FX.ticker(str, w, st.tipLineT0, now), col);
+  T(FX.tickerFor('tipLine', key, str, w, now), col);
 }
 
 async function leavePanel() {

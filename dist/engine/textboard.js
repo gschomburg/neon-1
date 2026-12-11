@@ -373,10 +373,11 @@ function popFx(ln, y) {
 
 // ---- Word wrap and scroll areas (every list uses them; moved from engine/codex.js, 2026-12-11). listWindow's
 // default height is the codex's CODEX_ROWS (engine/codex.js, read at call time).
+// (the game's one word wrap; SNEAKERNET's, which can't reach the game, is sneakernet/drum.js SNK.wrap: the same rule)
 function wrapText(str, w) {
   const lines = [];
   let cur = '';
-  for (const word of str.split(' ')) {
+  for (const word of String(str).split(' ')) {
     if (cur && (cur + ' ' + word).length > w) { lines.push(cur); cur = word; }
     else cur = cur ? cur + ' ' + word : word;
   }

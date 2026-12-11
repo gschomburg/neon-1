@@ -203,8 +203,7 @@ function buildMap(ctx) {
   // meat notes 2026-11-23: it ran off both sides). t0: when this node's card came up.
   const cardLine = (cy, ln, key) => {
     if (ln.text.length <= L.wc) return putC(cy, ln.text, ln.col, 'map');
-    const tk = st.cardTick && st.cardTick.key === key ? st.cardTick : (st.cardTick = { key, t0: now });
-    put(1, cy, FX.ticker(ln.text, L.wc - 2, tk.t0, now, 6), ln.col, 'map');
+    put(1, cy, FX.tickerFor('mapCard', key, ln.text, L.wc - 2, now, 6), ln.col, 'map');
   };
   const id = st.mapSel || (avail.has(st.hoverNode) ? st.hoverNode : null);
   const peek = !id && (st.hoverNode && map[st.hoverNode] && !avail.has(st.hoverNode) ? st.hoverNode : st.mapPeek && map[st.mapPeek] ? st.mapPeek : null);

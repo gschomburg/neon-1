@@ -130,7 +130,7 @@ function g0dfHurt(p, n, why, cause) {
   if (run.integrity === 1 && c && c.warn && !p.card) boySay(c.warn);   // one left: b0y warns you (round 16)
   if (run.integrity <= 0 && !p.card) {
     g0dSay(g0dfVoice('flat', p));
-    const stage = p.stage, tip = c ? lootWrap(c.tip, 34) : [], back = p.real && stage === 'stand' ? 'fight' : stage;   // (the run: failing the final stand starts the G0D fight over; the user, 2026-10-31)
+    const stage = p.stage, tip = c ? wrapText(c.tip, 34) : [], back = p.real && stage === 'stand' ? 'fight' : stage;   // (the run: failing the final stand starts the G0D fight over; the user, 2026-10-31)
     g0dfFlatline(p, stage === 'stand' ? 'HE GOT AWAY' : 'FLATLINED', tip, back === 'maze' ? 'the maze starts over.' : back === 'fight' ? 'the fight starts over.' : 'the final stand starts over.', () => {
       const again = g0dfAgain(p);
       if (back !== stage) { again.startInt = p.fightInt; again.startCr = p.fightCr; }

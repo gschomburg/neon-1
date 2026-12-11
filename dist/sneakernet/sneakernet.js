@@ -2557,7 +2557,7 @@ function boxKey(k) {
   if ((k === 'enter' || k === ' ') && POP.focus >= 0) { chooseStation(POP.focus); return true; }
   return false;
 }
-const wrap = (s, w) => { const out = []; let l = ''; for (const word of s.split(' ')) { if ((l + ' ' + word).trim().length > w) { out.push(l); l = word; } else l = (l + ' ' + word).trim(); } if (l) out.push(l); return out; };
+const wrap = SNK.wrap;   // (drum.js)
 
 // ---------- input ----------
 function cellAt(ev) { return { x: Math.floor((ev.clientX - L.ox) / L.cw), y: Math.floor((ev.clientY - L.oy) / L.ch) }; }

@@ -238,7 +238,8 @@ function openCodex(want) {
     T(SEP, C.dim);
     const d1 = lines.length;
 
-    // The list window, with "more" rows when there are entries above/below.
+    // The list window, with "more" rows when there are entries above/below. Hand-made, not scrollArea: only the rows it
+    // shows are built, and building one starts its decode (cx: "the first time the codex shows it"). Code review D4.
     const w = listWindow(top, n, rows, true);
     let used = 0;
     if (w.hasUp) { X({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: 'moreup', onTap: () => scrollBy(-1) }); used++; }

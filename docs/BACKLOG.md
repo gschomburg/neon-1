@@ -21,7 +21,7 @@ Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
   story on (tests call cfEnd); abandoning during the cult fight.
 - [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
   Add it to playtest.js TIMING if it happens again.
-- [~] 5. Structure, one file at a time, the suite between (F8, D1-D3 done, v16.98): the D merges (D4-D7) first, then F1 quests.js, F2
+- [~] 5. Structure, one file at a time, the suite between (F8, D1-D4 done, v16.98): the D merges (D5-D7) first, then F1 quests.js, F2
   heaven.js, F6 sneakernet.js, F3 deck_screen.js, F4 bench.js. (T5, the flaky map waits, done too: watch
   test-history for flakes that are left.)
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):

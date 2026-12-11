@@ -121,7 +121,7 @@ function cfDone0() {
 function cfLost() {
   const c = st.cf; if (!c) return;
   const ix = c.S.stage, tips = CULT_TIPS[ix] || [];
-  const tip = tips.length ? lootWrap('b0y: ' + pickR(tips, Math.random), 34) : [];
+  const tip = tips.length ? wrapText('b0y: ' + pickR(tips, Math.random), 34) : [];
   g0dfFlatline(c, ix === 2 ? 'YOUR KEYS FELL APART' : 'THEY BUILT G0D', tip, 'stage ' + ix + ' starts over.', () => { if (st.cf) cfStage(ix); }, () => cfCells());
 }
 // Stage 1 won: G0D.exe is bound to you, what you did, then HIRAM himself (stage 2). Stage 2 won: the end (cfEnd).

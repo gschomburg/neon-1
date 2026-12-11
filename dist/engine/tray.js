@@ -110,8 +110,7 @@ function buildTray(ctx, y) {
     let line = offTip || tip;
     const room = L.wc - 6 - (status ? status[0].length + 1 : 0);
     if (line.length > room) {   // too long (LEVERAGE, MUTATE ran off the board): it scrolls, as the gear tip below. Code review I3
-      if (st.modTipTick !== mi + ':' + key) { st.modTipTick = mi + ':' + key; st.modTipT0 = now; }
-      line = FX.ticker(line, room, st.modTipT0, now);
+      line = FX.tickerFor('modTip', mi + ':' + key, line, room, now);
     }
     put(6, y + 1, line, offTip ? C.dangerDim : C.text);
     if (status) put(7 + line.length, y + 1, status[0], status[1]);
@@ -175,8 +174,7 @@ function buildTray(ctx, y) {
       const act = onOff || (usable ? '>tap' : ITEMS[stack.key].chip ? '(chip)' : '(not now)'), x0 = 3 + it.name.length, room = L.wc - x0 - act.length - 1;
       let tip = (stack.n > 1 ? `x${stack.n} ` : '') + it.tip;
       if (tip.length > room) {   // too long: it scrolls (a beat first), like the UPLINK's ticker
-        if (st.tipTick !== ii + ':' + stack.key) { st.tipTick = ii + ':' + stack.key; st.tipT0 = now; }
-        tip = FX.ticker(tip, room, st.tipT0, now);   // (engine/fx.js)
+        tip = FX.tickerFor('gearTip', ii + ':' + stack.key, tip, room, now);   // (engine/fx.js)
       }
       put(x0, y + 3, tip, C.text);
       put(x0 + Math.min(room, tip.length) + 1, y + 3, act, usable ? C.accent : C.dim);

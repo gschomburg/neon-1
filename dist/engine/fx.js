@@ -31,6 +31,13 @@ const FX = (() => {
     const full = text + ' '.repeat(gap), o = Math.max(0, Math.floor((now - t0 - TICK.beat) / TICK.ms)) % full.length;
     return (full + full).slice(o, o + w);
   }
+  // A ticker that starts over when its text does: slot names the place on screen (one ticker each), key what it shows
+  // there now (a new key: a beat, then it scrolls from the start). The tray's tips, the map's node card, a panel's tipLine.
+  const TICK_AT = {};
+  function tickerFor(slot, key, text, w, now, gap = 5) {
+    const t = TICK_AT[slot] && TICK_AT[slot].key === key ? TICK_AT[slot] : (TICK_AT[slot] = { key, t0: now });
+    return ticker(text, w, t.t0, now, gap);
+  }
   // Lines that take turns on one row: each up for `hold` ms, or until its ticker has gone round once (a long one).
   // Says { text, k } for now (k: which line).
   function swapLines(lines, w, t0, now, hold = 2600) {
@@ -1089,7 +1096,7 @@ const FX = (() => {
   }
 
   return { lineCells, laser, softGlow, meltCell, hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
-    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, shimmer, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, shimmer, pick, step, cycle, clamp01, easeOut, col, look, ticker, tickerFor, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();
