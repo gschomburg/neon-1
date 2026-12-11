@@ -24,6 +24,7 @@ async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
   const run0 = st.run;
   if (run0 && (run0.ended || st.dieRun === run0)) return;   // (already dying: once per death. st.dieRun: not saved)
+  if (run0 && run0.tutorial) { run0.integrity = Math.max(1, run0.integrity); st.busy = false; return; }   // no dying in the training (Greg, 2026-12-11; engine/damage.js loseInt)
   st.dieRun = run0;
   // A death clears the saved run now (code review 2026-12-11 R1): the last save was up to 2s before the hit, so a tab
   // closed during CONTINUE? came back alive. Each way out below that saves you writes the run again.

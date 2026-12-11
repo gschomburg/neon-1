@@ -20,7 +20,11 @@ lists them).
   - **D1, the run end:** one askPanel (engine/panels.js) for the three yes / no panels (CONTINUE?, SKIPJACK, THE 1UP);
     one backOnLayer for the three ways die() keeps you on the layer (CONTINUE, ROOTKIT, CHECKPOINT); one failsafeCatch
     (engine/damage.js) for FAILSAFE's three catches (BLOOD MONEY, ICE EATER's bite, an ICE hit). Left as it was: only
-    hurt keeps the training run above 0 (a rule change, not a merge).
+    hurt kept the training run above 0: see the next line.
+  - **No dying in the training** (**Decided (Greg, 2026-12-11):** an ICE hit doesn't kill you in the training, and no
+    training kills you). Every integrity loss goes through engine/damage.js loseInt (hurt, the clock, an ICE hit),
+    which stops the training run at 1, and die() turns a training death away. SNEAKERNET's training (caught: back to
+    the beat) and the cult fight's stage 0 already couldn't be lost. tests/trainnodie.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

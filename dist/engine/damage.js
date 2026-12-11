@@ -14,8 +14,14 @@ function hurt(n) {
   const run = st.run;
   if (zombie()) return addRot(n * ROT.ice);
   if (bloodMoney()) return payBlood(n);
+  loseInt(n);
+}
+// Integrity lost, whatever took it (hurt, the clock, an ICE hit: engine/hits.js). The training run can't be lost: it
+// stops at 1 (Greg, 2026-12-11: no dying in any training; die() turns one away too).
+function loseInt(n) {
+  const run = st.run;
   run.integrity -= n; corpLost(n);
-  if (run.tutorial) run.integrity = Math.max(1, run.integrity);   // the training run can't be lost
+  if (run.tutorial) run.integrity = Math.max(1, run.integrity);
 }
 function heal(n) {
   const run = st.run;
@@ -101,7 +107,7 @@ function clockHurts() {
   Sound.trap(); shake(6); flash(C.danger, 0.15, 0.3);
   if (zombie()) { addRot(ROT.timeout); setMsg(`> clock ran out. rot +${ROT.timeout}.`, C.danger); }
   else if (bloodMoney()) { const cost = payBlood(1); setMsg(`> clock ran out. -${cost}cr.`, C.danger); }
-  else { run.integrity -= 1; corpLost(1); setMsg('> clock ran out. integrity -1.', C.danger); }
+  else { loseInt(1); setMsg('> clock ran out. integrity -1.', C.danger); }
   if (run.integrity <= 0) { st.busy = true; die(); }
 }
 // ---- COIN FLIP (docs/EXOTICS.md). Hold a node: st.coin opens over it (two faces); drag to a side

@@ -132,7 +132,7 @@ function blockHit(t, i) {
       msg = run.integrity > 0 ? `> ICE. -${cost}cr. blood money.` : '> ICE. you can\x27t pay.';
       return msg;
     }
-    run.integrity -= dmg; corpLost(dmg);   // (BRUTE FORCE: engine/damage.js)
+    loseInt(dmg);   // (the training stops at 1; BRUTE FORCE counts it: engine/damage.js)
     if (dmg > 0) st.lastHit = { lv, dmg };   // THE SHELL's undo (engine/deck.js)
     Sound.trap();
     shake(9);
