@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 // Now (code review F6) it's the boot: its root and canvas, the palette and the grid, the screens (THE DRUM, THE
-// LOADOUT), then K and the parts (sneakernet/parts.js: the rules, the tree, the tools, the stations, the drawing,
+// LOADOUT), then K and the parts (sneakernet/parts.js: the rules, FLOOR SECURITY, the tree, the tools, the stations, the drawing,
 // input, the box, the dev panel, the viewer, the tour, the training), and SNK.start / stop / result / mood / dev.
 'use strict';
 NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.98']);
@@ -144,9 +144,11 @@ PARTS.add({ setRun: s => { S = s; } });   // (main's own S: the screens, SNK.res
 // ---------- the rules (sneakernet/rules.js) ----------
 // (first: every other part takes its verbs as it's made)
 const RULES = PARTS.add(SNK.makeRules(K));
-const { newSeed, wakeMimic, itemName, itemTip, itemDesc, SNK_ITEMS, SNK_CHIPS, KITS, setPassives, youDark, tagUnit, unitLook,
-  camLook, meLook, MAX_INT, toggleClock, toggleTimed, outTurns, trip, sockPuppet, newRun, F, say, deny, look, act,
-  peek, takePayload, tick, use, actions, doAction, leaveBy, leave } = RULES;
+const { newSeed, itemName, itemTip, itemDesc, SNK_ITEMS, SNK_CHIPS, KITS, setPassives, youDark, MAX_INT, toggleClock, toggleTimed,
+  outTurns, newRun, F, say, deny, look, act, peek, takePayload, tick, use, actions, doAction, leaveBy, leave } = RULES;
+// ---------- FLOOR SECURITY and the floor's moving parts (sneakernet/security.js) ----------
+// (right after the rules: the parts after it take its names as they're made; rules.js calls it through K.late)
+const { wakeMimic, tagUnit, unitLook, camLook, meLook, trip, sockPuppet } = PARTS.add(SNK.makeSecurity(K));
 // ---------- THE SKILL TREE, the save, the kits (sneakernet/tree.js) ----------
 // (next: it loads the save, and the parts after it take its verbs as they're made)
 const { SKILL_TREES, NODES, PACK_INFO, toolTree, storeSave, saveTree, storeReload, owns, canBuy, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, buyNode, runRep,

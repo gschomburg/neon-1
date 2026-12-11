@@ -76,8 +76,11 @@ lists them).
     and b0y's market lines to a new data/heaven.js; TH3 W4LL's map art to data/kiln.js. Left: the H3AV3N corps (G0D
     MAZE, CERBERUS, MYCONET) stay in the engine: they register on HEAVEN and carry engine code, and corps/ files are
     loaded by the tool pages and listed by tools/bump.js.
-  - **F6, SNEAKERNET's data (a start):** the tiles' names and words (INFO) moved to sneakernet/data/tiles.js
-    (SNK.TILE_INFO). snk_check reads SNEAKERNET's file list from index.html instead of typing it.
+  - **F6, sneakernet.js split:** the tiles' names and words (INFO) moved to sneakernet/data/tiles.js (SNK.TILE_INFO);
+    snk_check reads SNEAKERNET's file list from index.html instead of typing it. sneakernet.js is the boot now (about
+    210 lines, from 3057): its parts are SNK.makeX(K) files on one shared K (sneakernet/parts.js): rules.js (the run,
+    the turn, ACTIONS, the ways out), security.js (FLOOR SECURITY and the floor's moving parts), tree.js, gear.js,
+    stations.js, draw.js, input.js, box.js, dev.js, training.js, viewer.js, tour.js.
   - **F3, engine/deck_screen.js split:** the show to engine/deck_fx.js, the five popups (the chip picker, CREW JACKS,
     MODBOX / GEARBOX, the CPU, the NPU's settings) to engine/deck_popups.js, THE BYTE's codes to engine/deck_byte.js
     (1286 lines down to 675). The golden was re-accepted: MONO's note in data/palettes.js names the new file.
