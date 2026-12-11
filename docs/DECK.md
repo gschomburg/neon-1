@@ -461,7 +461,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
 - **MODBOX:** start with any mod you've found. (Was THE ARCHIVE, a SYSOP post that was a CPU setting like
   NEMESIS, not a chip; a chip now.) **GEARBOX**: the same for a stack of gear,
   by its rarity (4 common, 3 rare, 2 epic, 1 legendary). **Decided (Greg, 2026-11-30):** two chips, not one with a
-  LVL II. Both pick in a popup (engine/deck_screen.js deckBoxPicker: a list by rarity, ASSIGN), from the chip's card or
+  LVL II. Both pick in a popup (engine/deck_popups.js deckBoxPicker: a list by rarity, ASSIGN), from the chip's card or
   the CPU, which lists them once you own the post, slotted or not.
 - **PET:** (the [P] button in a run picks the little pet that's out, in place of a chip.) pick which pet comes along: the chick, STRAY's bug, CATPHISH's fish. **Greg (2026-11-16):** COMPANION is a mod that
   does something, so it isn't a PET pick: either COMPANION's pet always comes when the mod is on, or it comes along
@@ -779,7 +779,7 @@ art (the `GODexe` layer) is hidden till you unlock it; till then the game draws 
 there (engine/deck.js DECK_GOD_EMPTY, deckGodOpen; the dev deck shows it open). It opens once the NPU is slotted
 (engine/npu.js; HELLO WORLD batch 8): the GODexe art in DIVINE red, fading toward grey with its clicks, grey at 0. A
 bound NPU waiting to go in makes the empty socket breathe red. Its second tap opens G0D.exe's tuning popup
-(engine/deck_screen.js deckGodTune).
+(engine/deck_popups.js deckGodTune).
 - **Greg's idea (2026-12-06):** once it's open, G0D at x3 size fills the socket's middle, a 3 x 3 block a letter:
   ```
      .-----.

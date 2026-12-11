@@ -1,4 +1,4 @@
-// tools/checks/tests/bytecall.js: THE BYTE's calls (v16.42, engine/deck_screen.js byteCall, engine/deck.js BYTE_CALLS):
+// tools/checks/tests/bytecall.js: THE BYTE's calls (v16.42, engine/deck_byte.js byteCall, engine/deck.js BYTE_CALLS):
 // a code that rings someone brings their lines up one at a time, training-style tags in their colors; a tap puts one
 // away and the next comes after its pause; anything else in a pause hangs up. Run by tools/test.js.
 module.exports = { name: 'bytecall', body: `

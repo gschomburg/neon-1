@@ -814,7 +814,7 @@ const FX = (() => {
         if (crest > 0.03) o.bg(i, L.col, crest);
       }
     },
-    // AMBER: the deck's tech blobs (engine/deck_screen.js DECK_TECH) popping up on the blank cells: `count` at a time
+    // AMBER: the deck's tech blobs (engine/deck_fx.js DECK_TECH) popping up on the blank cells: `count` at a time
     // in a row, each lasting `life` (its first `flash` in col2), then `gap`, then somewhere else
     tech(L, now, text, row, rows, seed, o) {
       const set = L.set.split('|'), per = L.life + L.gap;

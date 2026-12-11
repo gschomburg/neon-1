@@ -1,5 +1,5 @@
 // tools/checks/tests/boxes.js: MODBOX (was THE ARCHIVE) and GEARBOX (Greg's batch 11, 2026-11-30). Their picker popup
-// (engine/deck_screen.js deckBoxPicker: a list by rarity, the one picked under it, ASSIGN), opened from the chip's card
+// (engine/deck_popups.js deckBoxPicker: a list by rarity, the one picked under it, ASSIGN), opened from the chip's card
 // and from the CPU, which lists both once you own the post and says when the chip isn't slotted. GEARBOX starts a run
 // with a stack of the gear you picked, by its rarity (engine/deck.js GEARBOX_STACK). Run by tools/test.js.
 module.exports = { name: 'boxes', body: `
@@ -33,7 +33,7 @@ module.exports = { name: 'boxes', body: `
   sc = screen();
   check(/PICK/.test(sc.text), 'the MODBOX card has PICK');
   deckBoxOpen('mod'); await sleep(200);
-  // a double tap on its row assigns it (engine/deck_screen.js deckListPicker, engine/popup.js popupDouble)
+  // a double tap on its row assigns it (engine/deck_popups.js deckListPicker, engine/popup.js popupDouble)
   render(performance.now()); const row = hits.find(h => h.id === 'dkbx_tracer');
   row.onTap(); check(DECK.pick && DECK.pick.sel === 'tracer' && !save.archive, 'MODBOX: one tap on tracer picks it');
   row.onTap(); await sleep(200);

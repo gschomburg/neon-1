@@ -84,7 +84,7 @@ const CHIPS = Object.assign({
 const setChipKeys = () => { for (const r of Object.keys(CHIPS)) C[r] = CHIPS[r].bg; };
 setChipKeys();
 // (CHROMATOPHORE, a SYSOP post on THE BOARD: every palette. engine/save.js; legacyLv isn't loaded yet for DEFAULT_PALETTE)
-// (save.palsFound: hidden ones you've found on your own: MONO, THE BYTE's 00000001, engine/deck_screen.js byteMono)
+// (save.palsFound: hidden ones you've found on your own: MONO, THE BYTE's 00000001, engine/deck_byte.js byteMono)
 const playerPalettes = () => { const all = typeof legacyLv === 'function' && typeof save !== 'undefined' && legacyLv('chroma') > 0;
   const found = (typeof save !== 'undefined' && save && save.palsFound) || [];
   return Object.keys(PALETTES).filter(k => !PALETTES[k].fight && (all || !PALETTES[k].hidden || found.includes(k))); };   // (fight: a screen's own, ASHLAR's)

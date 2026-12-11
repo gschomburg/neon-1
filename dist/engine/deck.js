@@ -108,7 +108,7 @@ const gearTiers = ks => ks.flatMap(k => (ITEMS[k].tiers || [{}]).map((_, t) => t
 const gearboxOk = k => !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic';
 const gearboxPool = () => shopGear().filter(k => save.seen[k] && gearboxOk(k))
   .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
-// The box chips (the picker popup, engine/deck_screen.js deckBoxPicker): what each one picks from, and its pick. The
+// The box chips (the picker popup, engine/deck_popups.js deckBoxPicker): what each one picks from, and its pick. The
 // dev deck picks from everything.
 const DECK_BOXES = { mod: { chip: 'AR1', post: 'archive', field: 'archive', name: 'MODBOX' }, gear: { chip: 'GB1', post: 'gearbox', field: 'gearbox', name: 'GEARBOX' } };
 const deckBoxDef = kind => kind === 'mod' ? MODS : ITEMS;
@@ -160,10 +160,10 @@ const DECK_CODES = {
   '10110000': '0xB0: ringing b0y...',
   '01111111': 'DEL: access denied.',
   '10000000': '0x80: the high bit. DOUBLE TIME... the clock won\'t take it yet.',
-  '00000001': '0x01: MONO.',   // (engine/deck_screen.js byteMono says the rest)
+  '00000001': '0x01: MONO.',   // (engine/deck_byte.js byteMono says the rest)
   '11010100': '0xD4: dialing (212) 1101-0100...',   // (212 in binary: the number on DIALUP's OFFICEVERSE ad, data/ads.js)
 };
-// A code that rings someone (engine/deck_screen.js byteCall; Greg, 2026-12-01). Their lines come up one at a time,
+// A code that rings someone (engine/deck_byte.js byteCall; Greg, 2026-12-01). Their lines come up one at a time,
 // training-style tags in their colors; each one [the pause before it, in ms, the line]. Do anything else during a
 // pause and they've hung up.
 const BYTE_CALLS = {

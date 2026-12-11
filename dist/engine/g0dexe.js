@@ -34,7 +34,7 @@ const G0DX_MS = { think: 1000, screen: 500, out: 220, back: 260, gap: 300 };
 // phish: "phish it all away" (Greg, for laughs): it heads for every pier and casts till it's out of clicks or credits
 // (off: it skips the pier). handoff: low, nothing to heal, and every way on is a corp it doesn't know: it stops.
 // cashout: at the first UPLINK it cashes out (batch 8, Greg's "cash out after sector 1"). The player sets speed, popups,
-// phish, handoff, cashout and build in the NPU's popup (engine/deck_screen.js deckGodTune); the rest are the dev menu's.
+// phish, handoff, cashout and build in the NPU's popup (engine/deck_popups.js deckGodTune); the rest are the dev menu's.
 function g0dxCfg() {
   save.g0dx = Object.assign({ clicks: 500, speed: 1, beaten: 1, popups: true, countWins: true, build: false, phish: false, handoff: false, cashout: false }, save.g0dx || {});
   return save.g0dx;

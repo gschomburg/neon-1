@@ -70,7 +70,7 @@ function popupBox(pen, x0, y0, w, h, o = {}) {
 // keeps its own copy of the number: sneakernet/loadout.js PK_DOUBLE_MS).
 const POPUP_DOUBLE_MS = 450;
 // A tap on a box's row: true when it's the second tap on the same one (k) within POPUP_DOUBLE_MS, the take. mem: an
-// object the box keeps ({ k, t }), so the deck's pickers (engine/deck_screen.js deckListPicker) and COLORS
+// object the box keeps ({ k, t }), so the deck's pickers (engine/deck_popups.js deckListPicker) and COLORS
 // (engine/menus.js CP_TAP) count the same way.
 function popupDouble(mem, k) {
   const t = performance.now(), dbl = mem.k === k && t - mem.t < POPUP_DOUBLE_MS;

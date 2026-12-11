@@ -152,7 +152,7 @@ const LEGACY = [
   // ---- 4 SYSOP: the FUSE (your deck's mk IV, after mk III), and placeholders
   { key: 'fuse', tier: 4, name: 'THE FUSE', needs: 'deck3', desc: "mk IV for your deck: the bottom board, on the fuse's own power. SUDO, BOSS, HEAT.", costs: [1500] },
   // MODBOX (THE ARCHIVE till v16.19; its key stays 'archive' for saves): a BOOT chip (v15.38, Greg: mods and gear at the
-  // start are chips); you pick its mod in a popup, from its card or the CPU (engine/deck_screen.js deckBoxPicker).
+  // start are chips); you pick its mod in a popup, from its card or the CPU (engine/deck_popups.js deckBoxPicker).
   // GEARBOX (Greg, 2026-11-30): the same for a stack of gear.
   { key: 'archive', tier: 4, name: 'MODBOX', chip: 'AR1', desc: "gives you the MODBOX chip (BOOT) for your deck: pick a mod you've found, and every run starts with it.", costs: [800] },
   { key: 'gearbox', tier: 4, name: 'GEARBOX', chip: 'GB1', desc: "gives you the GEARBOX chip (BOOT) for your deck: pick a gear you've found, and every run starts with a stack of it.", costs: [600] },
