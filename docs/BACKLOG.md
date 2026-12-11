@@ -523,6 +523,13 @@ unlocked by REP, and some quests unlock REP.
   to think about: a second screen showing the map or a trace, a crew member "on the line" in the other window, a
   rival's window you hack into. Same limits as TWIN (same browser; a hidden tab barely runs). One terminal could do
   both: the dev-menu terminal above, popped out to its own window.
+- **A hidden editor launch, as a hack** (Greg, 2026-12-11, from the code review's T7). The game already takes orders
+  by message under `?editor=1` (dist/engine/editor.js): give gear and mods, jump to scenes, change the ECON numbers
+  (make everything cost nothing). A layer above THE SHELL. Idea: a secret launch value you find in the game (an ad,
+  a hacker, a quest) instead of `?editor=1`; launch with it and an outside window pops up with editor-style
+  controls. Like the second window above. The editor's own link stays open on purpose for this (T7: no sender check).
+  Today an editor game keeps its own save slot and sends scores only to the test boards; a hack mode would need its
+  own rules for both (likely "rooted", like THE SHELL).
 
 ### 11. THE DECK (your own ICE)
 Built v15 (mk II to mk IV, the chips, crew jacks, THE FUSE): the plan and its open parts are `docs/DECK.md`; the first
