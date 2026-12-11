@@ -30,7 +30,7 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
 ### Batch 12: meat notes, 2026-12-10 (Claude grouped them; small to medium, in this order)
 - [ ] **12e. SYSTEM FAILURE: more choices** (SAFEHOUSE and HEAVEN'S GATE have theirs since v16.80; this is TRACE
   ROUTE and the ending, H3AV3N). Claude's drafts: docs/QUESTS.md "More choices: drafts". Greg picks, then they go in
-  data/quests.js as scene choices (the same as ), and docs/QUEST_DIALOG.md written..
+  data/quests.js as scene choices (like SAFEHOUSE's, `disc`), then `node tools/data/quest_dialog.js`.
 - [ ] **12f. More FUSE power** (an idea to design first; THE BOARD's FUSE II already gives +4): a chip or a BOSS chip
   that only adds power, maybe a heat chip with a cost (-2 INT). Fits "More chips from docs/DECK.md" below.
 
