@@ -15,8 +15,8 @@ SNK.makeParts = (K) => {
   return {
     // late.x(...a): K.x(...a), looked up at the call (a part made later is there by then)
     late: new Proxy({}, { get: (o, n) => (...a) => K[n](...a) }),
-    // a part's names onto K; its setRun into the list newRun tells
-    add(p) { const { setRun, ...rest } = p; if (setRun) runs.push(setRun); Object.assign(K, rest); return p; },
+    // a part's names onto K (a getter it gives stays a getter: input.js's K.ui, K.G); its setRun into the list newRun tells
+    add(p) { const d = Object.getOwnPropertyDescriptors(p); if (d.setRun) runs.push(p.setRun); delete d.setRun; Object.defineProperties(K, d); return p; },
     setRun(s) { for (const f of runs) f(s); },
   };
 };
