@@ -16,13 +16,12 @@ checked against the code (2026-12-04, v16.74): built ones out, half-built ones c
 
 ## Code review fixes (2026-12-11, docs/notes/2026-12-11-code-review.md; ids are that note's)
 Greg's order: 1 first, in a fresh session. His calls on the review's questions are in the note's "Decided" section.
-Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
+Groups 1 to 5 are done (v16.97, v16.98: CHANGELOG). What's left:
 - [ ] 2's tests still missing: THE BOARD's HELLO WORLD seed buttons; the cult fight won through real play with the
   story on (tests call cfEnd); abandoning during the cult fight.
 - [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
   Add it to playtest.js TIMING if it happens again.
-- [~] 5. Structure, one file at a time, the suite between (F8, D1-D7, F1-F4, F6, F11 done, v16.98). (T5, the flaky map
-  waits, done too: watch test-history for flakes that are left.)
+- [ ] Watch tools/checks/out/test-history.txt for flakes left after T5 (the flaky map waits).
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9, F10, F12, the small things):
   pick from the note when a file is next touched.
 
