@@ -10,9 +10,9 @@ module.exports = { name: 'benchtrade', body: `
   save.bench = { letters: { A: 5, B: 1, '7': 2 }, locker: [null, null, null, null, null], pins: [], popsSeen: true, blankSeen: true, bpSeen: true };
   B.startRun('BTRADE', false); await settle('start');
   const run = st.run; run.practice = false;
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   openBench({ id: 'bt', type: 'repair' }); await sleep(800);
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   const b = st.bench, L0 = () => benchSave().letters;
 
   // three of a kind

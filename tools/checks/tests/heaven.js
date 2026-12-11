@@ -1,7 +1,7 @@
 // tools/checks/tests/heaven.js: H3AV3N's G0D fight and final stand start and run without errors (engine/g0dfight.js, heaven.js).
 module.exports = { name: 'heaven', body: `
   G0DF.skipCine = true;
-  B.startRun('HEAVTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('HEAVTEST');
   heavenSetup(); toMap(); await settle('heaven map');
   const node = Object.values(st.run.map).find(o => o.heaven === 'g0d');
   check(!!node, 'heaven has a G0D node');

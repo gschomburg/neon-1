@@ -4,14 +4,13 @@ module.exports = { name: 'eater', body: `
   await settle();
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });
-  const ready = async () => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) { if (st.intro) st.intro.skip = true; if (st.hkCard) hkCardClose(); await sleep(100); } };
   check(EAT_CHOMP.length >= 3 && EAT_CHOMP.every(f => f.length === TILE_H && f.every(r => r.length === TILE_W)), 'the chomp frames are a tile each');
   B.startRun('EATER1', false); await settle('start');
   if (st.mode !== 'map') { await goMap(); }
   st.run.mods.push('iceeater'); st.run.modTier.iceeater = 0;
   const id = availableNodes().find(i => st.run.map[i].type === 'corp' && !modOffIn('iceeater', CORPS[st.run.map[i].corp]));
   if (id == null) check(false, 'a corp ICE EATER works in'); else {
-    await B.enterNode(st.run.map[id]); await ready();
+    await B.enterNode(st.run.map[id]); await waitLayer(true);
     const lv = st.lv;
     check(lv && lv.eater, 'ICE EATER is on in the layer');
     let n = 0; const was = Sound.crunch; Sound.crunch = () => { n++; };

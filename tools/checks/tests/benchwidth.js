@@ -10,7 +10,7 @@ module.exports = { name: 'benchwidth', body: `
   run.items = gear.map(k => ({ key: k, tier: 0, n: 2 })); run.beltSlots = run.items.length + 1;
   run.mods = Object.keys(MODS).filter(k => !MODS[k].hidden).slice(0, 60);
   run.loot = Object.keys(ITEMS).filter(k => ITEMS[k].value && !ITEMS[k].quest).map(k => ({ key: k, tier: 0, n: 1 }));
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null; if (save.bench) save.bench.popsSeen = true;
+  quiet(); if (save.bench) save.bench.popsSeen = true;
   openBench({ id: 'bw', type: 'repair' }); await sleep(700);
   CALL_QUEUE.length = 0; st.callBox = null;
   // a phone is 36 cells wide (docs/LAYOUT.md): what's drawn outside the middle 36 would be off a phone's sides

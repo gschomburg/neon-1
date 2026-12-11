@@ -109,17 +109,7 @@
   #modeSel { font-size: 14px; padding: 4px 8px; min-width: 170px; }
   #modes #helpBtn { margin-left: auto; }
   #right > .mode { display: none; flex: 1; min-height: 0; }
-  body.mode-pal #panel { display: flex; }
-  body.mode-music #music { display: flex; }
-  body.mode-items #items { display: flex; }
-  body.mode-snk #snk { display: flex; }
-  body.mode-snkt #snkt { display: flex; }
-  body.mode-art #art { display: flex; }
-  body.mode-tut #tut { display: flex; }
-  body.mode-econ #econ { display: flex; }
-  body.mode-test #test { display: flex; }
-  body.mode-g0d #g0d { display: flex; }
-  body.mode-fx #fx { display: flex; }
+  #right > .mode.on { display: flex; }   /* (the tab you're on: editor/nav.js, from common.js TABS) */
   #g0d { --surface: #14181d; --line-2: var(--line); --accent: var(--acc); --accent-soft: rgba(92, 200, 255, 0.15); --muted: var(--mid); }   /* (the scrub field's tokens) */
   #g0d #gMoldF { width: 130px; display: inline-flex; vertical-align: middle; }
   /* the FX tab: the scrub fields' tokens (scrub-field.css) in the editor's colors */
@@ -128,7 +118,6 @@
   #fxFile.dirty { color: var(--warn); }
   #fxList { flex: 1; min-height: 0; overflow: auto; padding: 4px 16px 40px; }
   /* the SOUND tab (tools/editor/sound.js) */
-  body.mode-sound #sound { display: flex; }
   #sound { flex-direction: column; }
   #soBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
   #soBar #soAll.on { background: var(--warn); color: #000; }
@@ -164,10 +153,7 @@
   #fx #fxSets .fields { grid-template-columns: 1fr 1fr; }
   #fx canvas.fxmask { display: block; margin: 8px 0 0; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
   #fx .garble { font: 13px "JetBrains Mono", Consolas, monospace; color: var(--warn); margin: 6px 0 0; }
-  body.mode-ads #ads { display: flex; }
-  body.mode-hack #hack { display: flex; }
   /* shell: THE SHELL's commands (read from the game). Its colours match the game's shell (engine/shell.js) */
-  body.mode-shell #shell { display: flex; }
   #shell { flex-direction: column; }
   #shBar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
   #shCount { color: var(--mid); font-size: 12px; }

@@ -2,7 +2,7 @@
 // (engine/scene_floor.js), the CAM dying, the wires' pulses, the face pinned with the upload on it, the mold going.
 // Run by tools/test.js; with --log it prints the frames as text.
 module.exports = { name: 'prodigal', body: `
-  B.startRun('PRODTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('PRODTEST');
   const frames = QUEST_SCENES.prodigal;
   const grid = cells => { const rows = Array.from({ length: L.hc }, () => Array(L.wc).fill(' ')); for (const c of cells) { const x = Math.round(c.cx), y = Math.round(c.cy); if (y >= 0 && y < L.hc && x >= 0 && x < L.wc) rows[y][x] = c.ch; } return rows.map(r => r.join('').replace(/\\s+$/, '')); };
   const at = (i, ms, up) => { const sc = st.qScene; sc.i = i; sc.t0 = performance.now() - ms; if (up != null) { sc.up = performance.now() - up; sc.upI = i; } sc.cam = null; return grid(buildScene(performance.now())); };

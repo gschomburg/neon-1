@@ -5,7 +5,7 @@ module.exports = { name: 'batch1450', body: `
   // b0y's first OMNI RAID call puts away to the hint: its arrow on [b]; a tap on [b] puts it away and goes through
   {
     Object.assign(questOf('pops'), { step: 'raid', seen: true, raidCalled: false }); save.legacy = save.legacy || {}; save.legacy.crew_b0y = 1; persist();
-    B.startRun('B1450TEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+    await startMap('B1450TEST');
     if (st.evCard) closeEventCard();
     for (let i = 0; i < 100 && !st.callBox; i++) await sleep(100);
     check(st.callBox && st.callBox.who === 'b0y', 'b0y calls on the raid');

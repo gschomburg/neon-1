@@ -38,7 +38,7 @@ module.exports = { name: 'shell', body: `
   check(!!save.muted === muted, 'm does not mute while the shell is open');
 
   // commands on a run
-  B.startRun('TERMTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TERMTEST');
   check(!st.run.practice, 'a fresh run counts');
   type('hea'); key('Enter'); await sleep(50);
   check(st.run.integrity === st.run.maxInt && SHELL.log.some(l => l.cls === 'cmd' && l.s === 'heal'), 'hea + Enter runs heal');

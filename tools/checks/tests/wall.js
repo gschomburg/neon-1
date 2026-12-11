@@ -8,7 +8,7 @@ module.exports = { name: 'wall', body: `
   check(questSeed('TH3W4LL') === 'wall' && questSeed(cleanSeed('th3 w4ll')) === 'wall', 'with it, the TH3 W4LL quest seed (typed with a space too)');
 
   save.npu = null; save.kiln = null; save.divine = { G: 9, '0': 10, D: 4 };
-  B.startRun('TH3W4LL', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3W4LL');
   const run = st.run, map = run.map;
   check(run.quest === 'wall' && run.practice, 'a TH3 W4LL run, practice');
   check(Object.keys(map).sort().join(' ') === '0:1 2:1 5:1' && map['2:1'].type === 'kiln' && map['5:1'].type === 'ashlar', 'three nodes: the public net, THE KILN, ASHLAR: ' + Object.keys(map).join(' '));

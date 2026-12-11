@@ -16,7 +16,7 @@ const floorsOf = D => SAME.map(sd => { D.newRun(sd); return D.S.floors.slice(1).
 const driver = `
 (async () => {
   const out = { fails: [], log: [] };
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+${H.pageBase}
   // the game boots, then SNEAKERNET opens in it (no run of the game's needed)
   for (let i = 0; i < 200 && !(window.__br && typeof snkOpen === 'function'); i++) await sleep(50);
   await sleep(600);
@@ -189,7 +189,7 @@ const driver = `
     out.log.push(D.PALS.length + ' palettes');
   } catch (e) { out.fails.push('threw: ' + (e.stack || e.message)); }
   out.errors = (window.__errs || []).slice(0, 10);
-  const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
+  report(out);
 })();
 `;
 

@@ -28,10 +28,7 @@
     if (m.type === 'test-done' && m.act === 'g0df') log(m.ok ? (gpStage || 'playing: tap on the game board') : m.error, !m.ok);
     if (m.type === 'test-done' && m.act === 'g0d') log(m.ok ? (cur ? 'showing' : 'off') : m.error, !m.ok);
   });
-  for (const d of document.querySelectorAll('#g0d details.xgrp')) {   // open / closed is remembered
-    try { const v = localStorage.getItem('neonEditor.g0d.' + d.dataset.g); if (v != null) d.open = v === '1'; } catch (e) { /* no storage */ }   // (none saved: as the HTML has it)
-    d.addEventListener('toggle', () => { try { localStorage.setItem('neonEditor.g0d.' + d.dataset.g, d.open ? '1' : '0'); } catch (e) { /* no storage */ } });
-  }
+  NEON_ED.rememberFolds('#g0d details.xgrp', 'g0d');   // open / closed is remembered (editor/common.js)
   // ---- the prototype: stages, b0y, the numbers (G0DF in engine/g0dfight.js)
   const GP_NUMS = [['mazeLost', 'maze: lost layers'], ['hp', 'G0D hits'], ['hitsPerEye', 'hits per eye'], ['eyeOpen', 'eye open s'], ['eyeBonusTime', '2nd eye: + s'], ['eyeBonusHits', '2nd eye: + hits'], ['corpHeal', 'corp node heals G0D'], ['stageDecoys', 'stage: + corp nodes'], ['stageSpew', 'stage: + spew x'], ['stageHands', 'stage: HANDS OFF sooner x'],
     ['decoys', 'corp nodes'], ['spew', 'mold spew'], ['creep', 'mold creep'], ['handsEvery', 'HANDS OFF every s'], ['charge', 'charge s'], ['burn', 'burn s'],

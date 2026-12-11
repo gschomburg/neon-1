@@ -6,7 +6,7 @@ module.exports = { name: 'endgame', body: `
   deckGift(); check(save.deck.chips['1UP'] === 1, 'only once');
   { const s0 = save.deck.slots.CRS; delete save.deck.slots.CRS; const k = deckRunChips().keys; save.deck.slots.CRS = s0;
     check(!k.includes('1UP') && !oneUpOpen({ chips: k }), 'not slotted: no 1UP'); }
-  B.startRun('ONEUPTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('ONEUPTEST');
   check(st.run.oneUp === 1, 'a run starts with a 1UP after G0D');
   const id = availableNodes().find(i => st.run.map[i].type === 'corp');
   await B.enterNode(st.run.map[id]); await settle('enter'); await sleep(300);

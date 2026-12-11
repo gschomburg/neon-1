@@ -3,7 +3,7 @@
 // a rival that takes the boss layer takes one back (v15.31: not any layer); POPS's two calls; their effects. Run by tools/test.js (tools/checks/harness.js).
 module.exports = { name: 'ripped', body: `
   save.deck = save.deck || deckFreshSave();
-  B.startRun('RIPTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('RIPTEST');
   if (st.evCard) closeEventCard();
   const run = st.run;
   const r = rngFor('RIPTEST', 'check');

@@ -15,9 +15,9 @@ module.exports = { name: 'npu', body: `
 
   // the socket: locked, then waiting, then in
   save.deck = save.deck || deckFreshSave(); save.deck.popsSeen = true; persist();
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   openDeck(); await sleep(300);
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   check(DECK.real && !deckGodOpen(), 'the real deck: the socket is shut while the NPU waits');
   deckTapPart('god'); await sleep(200);
   check(hits.some(h => h.id === 'dkgods'), 'its card offers SLOT THE NPU');
@@ -60,7 +60,7 @@ module.exports = { name: 'npu', body: `
   // TH3 K1LN: just THE KILN; a firing charges the NPU
   check(questSeed('TH3K1LN') === 'kiln', 'TH3 K1LN is a quest seed (dev)');
   save.divine = { G: 9, '0': 9, D: 9 };
-  B.startRun('TH3K1LN', false); await settle('kstart'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3K1LN', 'kstart');
   const map = st.run.map;
   check(Object.keys(map).sort().join(' ') === '0:1 5:1' && map['5:1'].type === 'kiln' && JSON.stringify(availableNodes()) === '["5:1"]', 'two nodes: the public net, THE KILN at the top');
   await enterNode(map['5:1']); await settle('kiln');

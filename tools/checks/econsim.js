@@ -19,7 +19,7 @@
 //     you leave; stagefeeNNpct = NN% of your credits (short: it pushes on anyway, counted: in the game you'd cash out);
 //     stagemodNN = pushing on costs NN per mod you hold x the sector you leave (short: how many mods you'd have to drop)
 if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log("usage: node tools/checks/econsim.js | save <name> | diff <a> <b>   (env: SEEDS SECTORS SKILLS PARALLEL CHROME WHATIF; see the top of the file)"); process.exit(0); }
-const fs = require('fs'), path = require('path'), os = require('os'), { execFile } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), { execFile } = require('child_process'), H = require('./harness.js');
 const ROOT = path.join(__dirname, '..', '..'), DIR = path.join(__dirname, 'out');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const SEEDS = +(process.env.SEEDS || 5), SECTORS = +(process.env.SECTORS || 3);
@@ -27,16 +27,8 @@ const SKILLS = (process.env.SKILLS || '0,0.5,0.9').split(',').map(Number);
 const PARALLEL = +(process.env.PARALLEL || 6);
 const WHATIF = (process.env.WHATIF || '').split(',').filter(Boolean);
 
-// the game page with every local script inlined (like tools/checks/playtest.js), plus the bot
-function testPage(file, bot) {
-  const base = path.dirname(file);
-  let html = fs.readFileSync(file, 'utf8');
-  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => /^https?:/.test(src) ? m :
-    '<script>' + fs.readFileSync(path.join(base, src.split('?')[0]), 'utf8').replace(/<\/script>/g, '<\\/script>') + '</script>');
-  html = html.replace(/<head>/, '<head><script>window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 100);</script>');
-  html = html.replace(/beta_runner\.v\d+\.save/g, 'beta_runner.econsim.save');
-  return html.replace('</body>', '<script>' + bot + '</script></body>');
-}
+// the game page with every local script inlined, plus the bot (tools/checks/harness.js testPage)
+const testPage = (file, bot) => H.testPage(file, bot, { key: 'econsim', raf: 100 });
 
 const BOT = `(async () => {
   const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1)));

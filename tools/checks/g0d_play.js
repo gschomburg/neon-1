@@ -17,17 +17,8 @@ const PLAYER = `(async () => {
   const out = { corps: {}, errors: [] };
   window.addEventListener('error', e => out.errors.push(e.message));
   window.addEventListener('unhandledrejection', e => out.errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const B = window.__br, st = B.state;
-  const settle = async (what) => {
-    for (let i = 0; i < 1500; i++) {
-      if (st.intro) st.intro.skip = true;
-      if (st.bossIntro) st.bossIntro.skip = true;
-      if (!st.busy && !st.transitioning && !st.wipe && !st.intro && !st.bossIntro) return;
-      await sleep(40);
-    }
-    throw new Error('stuck: ' + what + ' mode=' + st.mode);
-  };
+${H.pageBase}
+  const settle = what => settleBy(what, 1500, 40);   // (a whole run: longer than a test's)
   const [from, to, only] = location.hash.slice(1).split(':');
   const keys = only ? only.split(',') : Object.keys(B.CORPS).slice(Number(from), Number(to));
   save.g0dx = { clicks: 9999, speed: 4, beaten: 1 };
@@ -67,7 +58,7 @@ const PLAYER = `(async () => {
       run.g0dx.on = false;
     } catch (e) { rec.error = e.message; }
   }
-  const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
+  report(out);
 })();`;
 
 async function play(only) {

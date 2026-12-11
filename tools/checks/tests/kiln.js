@@ -4,7 +4,7 @@
 module.exports = { name: 'kiln', body: `
   st.devAccess = true;
   save.npu = null; save.kiln = null; save.divine = { G: 9, '0': 9, D: 9 };
-  B.startRun('TH3W4LL', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3W4LL');
   await enterNode(st.run.map[WALL.kiln]); await settle('kiln');
   const k = st.kiln, W = k.W;
   check(st.mode === 'kiln' && W.spots.length === kwNeed(KILN_RECIPES.NPU) && W.mesh.gear, 'THE WHEEL: 27 spots on geared BELTS');

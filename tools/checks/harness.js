@@ -7,7 +7,8 @@
 //                              on a timer (headless Chrome doesn't run them), a save slot of its own, then `script`.
 //   runPage(html, { hash, ms, size })  runs a page in headless Chrome and returns what it put in <pre id="out">
 //                              (JSON), or { error }. The page must write that pre when it's done.
-//   pageKit                    page-side helpers for a test script: sleep, settle, goMap, say, check, done (see below).
+//   pageKit                    page-side helpers for a test script: sleep, settle, goMap, startMap, quiet, waitLayer, say,
+//                              check, done (see below). A test can't declare those names again.
 //
 // Used by tools/checks/check.js, tools/checks/playtest.js and tools/test.js (tools/checks/tests/*.js). Needs Chrome for pages
 // (Windows default path, or set CHROME=...).
@@ -74,7 +75,7 @@ function testPage(file = GAME, script = '', opts = {}) {
   // inline every local script ('</script>' inside one, e.g. in a comment, would end the tag early)
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => /^https?:/.test(src) ? m :
     '<script>' + fs.readFileSync(path.join(base, src.split('?')[0]), 'utf8').replace(/<\/script>/g, '<\\/script>') + '</script>');
-  html = html.replace(/<head>/, '<head><script>window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16); window.__errs = [];' +
+  html = html.replace(/<head>/, '<head><script>window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), ' + (opts.raf || 16) + '); window.__errs = [];' +
     ' window.addEventListener("error", e => window.__errs.push(e.message)); window.addEventListener("unhandledrejection", e => window.__errs.push("rejection: " + ((e.reason && e.reason.message) || e.reason)));</script>');
   html = html.replace(/beta_runner\.v\d+\.save/g, 'beta_runner.' + (opts.key || 'test') + '.save');
   return html.replace('</body>', '<script>' + script.replace(/<\/script>/g, '<\\/script>') + '</script></body>');
@@ -103,14 +104,22 @@ function runPage(html, opts = {}) {
 //   check(cond, what)         a pass / fail line
 //   done()                    (called for you after the body) writes the report
 //   B = window.__br, st = B.state
-const pageKit = `
-const out = { log: [], fails: [], passes: 0 };
+// What every page script needs (the tests through pageKit, and the drivers: playtest.js, g0d_play.js, snk_check.js,
+// editor_check.js, econsim.js put ${H.pageBase} at the top of theirs). B / st: the game's test door (none on the editor's
+// page). settleBy: wait out the intro, a boss's intro, a wipe and anything busy, tries times every ms. report: the
+// result, where runPage reads it (id: econsim's own).
+const pageBase = `
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const B = window.__br, st = B.state;
+const B = window.__br, st = B && B.state;
+const settleBy = async (what, tries, ms) => { for (let i = 0; i < tries; i++) { if (st.intro) st.intro.skip = true; if (st.bossIntro) st.bossIntro.skip = true;
+  if (!st.busy && !st.transitioning && !st.wipe && !st.intro && !st.bossIntro) return; await sleep(ms); } throw new Error('stuck: ' + what + ' mode=' + st.mode); };
+const report = (out, id = 'out') => { const p = document.createElement('pre'); p.id = id; p.textContent = JSON.stringify(out); document.body.appendChild(p); };
+`;
+const pageKit = pageBase + `
+const out = { log: [], fails: [], passes: 0 };
 const say = s => out.log.push(String(s));
 const check = (cond, what) => { if (cond) out.passes++; else out.fails.push(String(what)); };
-const settle = async (what = '') => { for (let i = 0; i < 600; i++) { if (st.intro) st.intro.skip = true; if (st.bossIntro) st.bossIntro.skip = true;
-  if (!st.busy && !st.transitioning && !st.wipe && !st.intro && !st.bossIntro) return; await sleep(30); } throw new Error('stuck: ' + what + ' mode=' + st.mode); };
+const settle = (what = '') => settleBy(what, 600, 30);
 // To the map, then wait till it has settled: no wipe, nothing busy, the map view done climbing to its sector. A slow
 // run waits longer instead of going on early (code review T5: a fixed sleep here was what made tests flaky). Not named
 // toMap: that would hide the game's own toMap (engine/run.js) inside every test.
@@ -119,9 +128,18 @@ const goMap = async (what = '') => { B.toMap();
     if (st.mode === 'map' && !st.busy && !st.transitioning && !st.wipe && (!mv || mv.row === mv.target)) { await sleep(300); return; }
     await sleep(30); }
   throw new Error('stuck going to the map: ' + what + ' mode=' + st.mode); };
-const done = () => { out.errors = (window.__errs || []).slice(0, 10); const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p); };
+// A run from a seed, out of its public net, on the map (what the tests used to type out each time). what: settle's
+// name for the start (a stuck one says it).
+const startMap = async (seed, what = 'start') => { B.startRun(seed, false); await settle(what); await B.pick(st.lv.safe); await settle('public');
+  if (st.mode !== 'map') { B.toMap(); await settle('map'); } };
+// No calls and no feat cards waiting: they'd cover what a test taps next.
+const quiet = () => { CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null; };
+// Wait till a layer is ready to play (its readyAt set, nothing busy, no wipe). cards: put a hacker's card away too.
+const waitLayer = async (cards = false) => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) {
+  if (st.intro) st.intro.skip = true; if (cards && st.hkCard) hkCardClose(); await sleep(100); } };
+const done = () => { out.errors = (window.__errs || []).slice(0, 10); report(out); };
 `;
 const wrapTest = body => '(async () => {' + pageKit + 'await sleep(500); try { localStorage.clear(); st.boot = null;\n' + body +
   '\n} catch (e) { out.fails.push("threw: " + (e.stack || e.message)); } done(); })();';
 
-module.exports = { GAME, gameScripts, loadGame, testPage, runPage, pageKit, wrapTest };
+module.exports = { GAME, gameScripts, loadGame, testPage, runPage, pageBase, pageKit, wrapTest };

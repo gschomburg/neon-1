@@ -16,8 +16,7 @@ module.exports = { name: 'g0dexe', body: `
   // a corp you've beaten: the real node every time
   corpStat('basic').breached = 1;
   node.corp = 'basic'; node.tier = 1; startCorp(node, 0);
-  const ready = async () => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) { if (st.intro) st.intro.skip = true; await sleep(100); } };
-  await ready();
+  await waitLayer();
   useItem(slot());
   check(g0dxOn() && holds('g0dexe'), 'a tap switches it on (and it stays on the belt)');
   await sleep(300);
@@ -30,7 +29,7 @@ module.exports = { name: 'g0dexe', body: `
   say('log: ' + (st.run.g0dx.log || []).join(' / '));
   // a corp you haven't beaten: it guesses (more clicks than layers, most of the time)
   corpStat('basic').breached = 0;
-  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; for (let i = 0; i < 40 && (st.hkCard || st.busy); i++) { if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); } await sleep(50); } await settle('leave');   /* (a hand-off card that came up as it stopped held the layer: the flake, 2026-11-08) */ st.run.ended = false; st.corp = null; await goMap(); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await ready(); st.run.g0dx.on = was; };
+  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; for (let i = 0; i < 40 && (st.hkCard || st.busy); i++) { if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); } await sleep(50); } await settle('leave');   /* (a hand-off card that came up as it stopped held the layer: the flake, 2026-11-08) */ st.run.ended = false; st.corp = null; await goMap(); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await waitLayer(); st.run.g0dx.on = was; };
   const at = () => 'mode ' + st.mode + ' busy ' + !!st.busy + ' trans ' + !!st.transitioning + ' on ' + g0dxOn() + ' left ' + st.run.g0dx.left + ' lv ' + !!st.lv;
   await fresh(3);
   const used0 = st.run.g0dx.used;

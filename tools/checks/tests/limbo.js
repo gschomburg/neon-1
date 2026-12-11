@@ -8,7 +8,7 @@ module.exports = { name: 'limbo', body: `
   st.devAccess = true;
   check(questSeed('LIMBO') === 'limbo', 'with it, the LIMBO quest seed');
 
-  B.startRun('LIMBO', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('LIMBO');
   if (st.evCard) closeEventCard();
   const run = st.run, map = run.map;
   check(run.quest === 'limbo' && run.practice, 'a LIMBO run, practice');

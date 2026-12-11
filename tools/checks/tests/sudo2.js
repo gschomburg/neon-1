@@ -3,7 +3,7 @@
 module.exports = { name: 'sudo2', body: `
   const out = () => (SHELL.log[SHELL.log.length - 1] || {}).s || '';
   st.devAccess = false;
-  B.startRun('SUDO2TEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('SUDO2TEST');
   if (st.evCard) closeEventCard();
   const run = st.run;
   save.legacy = save.legacy || {}; save.legacy.crew_root = 1; save.shellHi = true;

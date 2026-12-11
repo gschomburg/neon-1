@@ -7,16 +7,13 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
-  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* private mode */ } return null; };
+  const { store } = NEON_ED;   // (editor/common.js)
 
   // ---------- the tab picker ----------
-  // [key, label]: groups in the dropdown. The keys match the <section id>s (pal is #panel) and help.js's HELP.
-  const GROUPS = [
-    ['on the running game', [['test', 'testing'], ['g0d', 'g0d prototypes']]],
-    ['edit a data file', [['pal', 'palette'], ['art', 'art'], ['tut', 'training'], ['econ', 'economy'], ['fx', 'fx'], ['sound', 'sound']]],
-    ['look up', [['music', 'music'], ['items', 'gear & mods'], ['ads', 'ads'], ['hack', 'hackers'], ['shell', 'shell'], ['snk', 'sneakernet floors'], ['snkt', 'sneakernet tree']]],
-  ];
+  // the groups in the dropdown: editor/common.js TABS (the one list)
+  const GROUPS = NEON_ED.TABS;
   const KEYS = GROUPS.flatMap(g => g[1].map(t => t[0]));
+  const SECTION = Object.fromEntries(GROUPS.flatMap(g => g[1].map(t => [t[0], t[2] || t[0]])));
   const sel = $('#modeSel');
   for (const [name, tabs] of GROUPS) {
     const og = document.createElement('optgroup'); og.label = name;
@@ -25,7 +22,7 @@
   }
   const setMode = m => {
     if (!KEYS.includes(m)) m = 'music';
-    for (const k of KEYS) document.body.classList.toggle('mode-' + k, m === k);
+    for (const k of KEYS) { document.body.classList.toggle('mode-' + k, m === k); const sec = document.getElementById(SECTION[k]); if (sec) sec.classList.toggle('on', m === k); }
     sel.value = m;
     store('neon.editor.mode', m);
     document.dispatchEvent(new CustomEvent('neon-mode', { detail: m }));

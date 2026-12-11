@@ -3,7 +3,7 @@
 module.exports = { name: 'devstop', body: `
   const out = () => (SHELL.log[SHELL.log.length - 1] || {}).s || '';
   st.devAccess = false;
-  B.startRun('DEVSTOP', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('DEVSTOP');
   if (st.evCard) closeEventCard();
   shellOpen(); await sleep(150);
   await shellRun('dev.start'); await shellRun('heal'); await shellRun('mode.god on');

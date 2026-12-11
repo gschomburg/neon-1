@@ -8,7 +8,6 @@ module.exports = { name: 'review1211', body: `
   await settle();
   st.devAccess = true; CULT.story = false; save.ads = false;
   save.deck = save.deck || deckFreshSave(); save.deck.popsSeen = true;
-  const quiet = () => { CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null; };
   const saved = () => !!localStorage.getItem(RUN_KEY);
   const said = lines => CALL_QUEUE.some(c => c.lines === lines) || !!(st.callBox && st.callBox.lines === lines);
   // a reload: the run as saved, the game back on the title, then CONTINUE
@@ -27,7 +26,7 @@ module.exports = { name: 'review1211', body: `
 
   // ---- R2 / H2 / H7: THE KILN
   save.npu = null; save.kiln = null; save.divine = { G: 9, '0': 9, D: 9 }; save.quests = {};
-  B.startRun('TH3W4LL', false); await settle('wall'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3W4LL', 'wall');
   let map = st.run.map;
   await enterNode(map['2:1']); await settle('kiln'); quiet();
   check(st.run.pending && st.run.pending.kind === 'kiln', "R2: THE KILN is the run's pending screen");

@@ -16,7 +16,7 @@
 <h2>The first save</h2>
 <ol>
 <li>Chrome (or Edge) asks you to pick the file or folder. The hint at the top right of each tab names it:
-  <ul><li>palette: the file ${F('dist/data/palettes.js')}</li><li>art: the folder ${F('dist/data/art')}</li><li>training, economy and fx: the folder ${F('dist/data')} (one pick for all three)</li></ul></li>
+  <ul><li>art: the folder ${F('dist/data/art')}</li><li>palette, training, economy, fx and sound: the folder ${F('dist/data')} (one pick for all of them)</li></ul></li>
 <li>Allow it to edit files. The editor remembers the choice, so later saves just save.</li>
 </ol>
 <p>Another browser can't write files: save downloads the file instead. Put it in that folder by hand, over the old one.</p>
@@ -73,7 +73,7 @@
 <li><b>player styles</b>: name and logo colors. New ones go at the end; none can be removed (saved profiles point at them by place).</li>
 </ul>
 <h2>Saving</h2>
-<p><b>undo</b> / <b>redo</b> (Ctrl Z / Ctrl Shift Z). <b>save palettes.js</b> writes the file (the first time, pick ${F('dist/data/palettes.js')}). <b>export</b> copies the whole file and downloads it. More: ${go('saving', 'how saving works')}.</p>` },
+<p><b>undo</b> / <b>redo</b> (Ctrl Z / Ctrl Shift Z). <b>save palettes.js</b> writes the file (the first time, pick the ${F('dist/data')} folder, if no other tab has). <b>export</b> copies the whole file and downloads it. More: ${go('saving', 'how saving works')}.</p>` },
 
     items: { name: 'gear & mods', html: `
 <h1>Gear &amp; mods</h1>
@@ -244,7 +244,7 @@
 </ul>
 <p>The plan for new sounds: docs/FX_AUDIO.md.</p>` },
   };
-  const ORDER = ['saving', null, 'music', 'pal', 'items', 'art', 'tut', 'econ', 'ads', 'hack', 'shell', 'test', 'g0d', 'fx', 'sound'];
+  const ORDER = ['saving', null, ...NEON_ED.TABS.flatMap(g => g[1].map(t => t[0])).filter(k => HELP[k])];   // (the picker's order: editor/common.js TABS)
   let open = false, at = 'saving';
   const modeNow = () => (document.body.className.match(/mode-(\w+)/) || [])[1] || 'music';
   const nav = $('#helpNav');

@@ -3,7 +3,7 @@
 // time draw (engine/ads.js adRows); after a run, the next one's seed is new (engine/runend.js endRun). Run by
 // tools/test.js.
 module.exports = { name: 'fixes1129', body: `
-  B.startRun('FIX1129A', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('FIX1129A');
   save.deck = save.deck || deckFreshSave(); persist();
   const off = cells => cells.filter(c => c.own !== 'fx' && (c.cx < 0 || c.cx >= L.wc)).length;
   const rowsOf = cells => { const rows = {}; for (const c of cells) { const y = Math.round(c.cy), x = Math.round(c.cx); if (x < 0 || x >= L.wc) continue; (rows[y] = rows[y] || Array(L.wc).fill(' '))[x] = c.ch; } return rows; };

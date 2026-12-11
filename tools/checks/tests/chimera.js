@@ -2,7 +2,7 @@
 // as another corp. What it's made of, each layer swapping its corp in (and its clock, pay and tell), the carry not
 // crossing corps (GENCORP after SPECTRA crashed), its name on the HUD and the rewards. Run by tools/test.js.
 module.exports = { name: 'chimera', body: `
-  B.startRun('CHIMTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('CHIMTEST');
   if (st.evCard) closeEventCard();
   const run = st.run;
 

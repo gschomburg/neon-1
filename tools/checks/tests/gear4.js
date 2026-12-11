@@ -6,7 +6,6 @@ module.exports = { name: 'gear4', body: `
   await settle();
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });
-  const ready = async () => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) { if (st.intro) st.intro.skip = true; if (st.hkCard) hkCardClose(); await sleep(100); } };
   const slotOf = k => st.run.items.findIndex(s => s.key === k);
   const iceHit = async () => { const lv = st.lv, i = lv.tiles.findIndex(t => !t.safe && t.state === 'closed' && !t.loaded); pick(i); for (let k = 0; k < 40 && st.busy; k++) await sleep(100); await sleep(300); };
   B.startRun('GEAR4', false); await settle('start');
@@ -14,9 +13,9 @@ module.exports = { name: 'gear4', body: `
   const run = st.run; run.practice = false;
   const node = Object.values(run.map).find(n => n.type === 'corp');
   node.corp = 'basic'; node.tier = 2; delete node.mod;
-  startCorp(node, 1); await ready();
+  startCorp(node, 1); await waitLayer(true);
   // (past the public node: layer gear needs a layer of the corp)
-  for (let i = 0; i < 30 && st.lv.n < 2; i++) { pick(st.lv.safe); await sleep(400); await ready(); }
+  for (let i = 0; i < 30 && st.lv.n < 2; i++) { pick(st.lv.safe); await sleep(400); await waitLayer(true); }
   check(st.lv && st.lv.n >= 2, 'in a corp layer');
 
   // TAUNT: a rival comes in
@@ -42,7 +41,7 @@ module.exports = { name: 'gear4', body: `
   run.chips = (run.chips || []).concat('MS7');
   const crew = hkSpawn('nana', 'call'); await sleep(200); if (st.hkCard) hkCardClose();
   crew.hp = crew.max = 3; run.integrity = run.maxInt;
-  await ready(); await iceHit();
+  await waitLayer(true); await iceHit();
   check(run.integrity === run.maxInt && crew.hp === 2, 'MEAT SHIELD: NANA took it (' + crew.hp + ')');
   run.heaven = true; crew.hp = 3;
   check(hkMeatHit() === null && crew.hp === 3, 'MEAT SHIELD: off in H3AV3N');

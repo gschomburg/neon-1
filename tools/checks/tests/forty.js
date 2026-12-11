@@ -24,7 +24,7 @@ module.exports = { name: 'forty', body: `
   // THE NUMBER: the ad is never a random one; on the map it comes up (no CALL needed: Greg, 2026-12-01), and DIALUP pops
   // in over it, a tag that takes no taps
   check(ADS.officeverse && ADS.officeverse.secret && ADS.officeverse.screens[0].some(l => l.quest === 'number'), 'the ad: secret, with the number');
-  B.startRun('FORTYTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('FORTYTEST');
   const r0 = Math.random; Math.random = () => 0.1;
   check(fortyAdNow('map') && !fortyAdNow('layer'), 'the ad, on the map only, no CALL in your gear');
   Math.random = r0;

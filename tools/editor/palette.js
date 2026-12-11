@@ -401,30 +401,18 @@
     else { if (tab === 'pal') renderReadouts(); renderFileState(); }
   }
 
-  let handle = null;   // the palettes.js file on disk (Chrome / Edge)
+  // palettes.js in the linked dist/data folder, the one the TRAINING, ECONOMY, FX and SOUND tabs share (editor/common.js
+  // dataFile; the tab had its own file handle before: code review D7)
+  const file = NEON_ED.dataFile('palettes.js');
+  NEON_ED.dataDir.on(() => renderFileState());
   function renderFileState() {
     const d = dirty();
-    $('#filestate').innerHTML = (handle ? `file: <span class="mono">${handle.name}</span>` : 'file: not linked yet (save asks for dist/data/palettes.js)') + (d ? ' · <b>unsaved changes</b>' : ' · saved');
+    $('#filestate').innerHTML = (NEON_ED.dataDir.dir ? `file: <span class="mono">${file.where()}</span>` : 'file: not linked yet (save asks for the dist/data folder)') + (d ? ' · <b>unsaved changes</b>' : ' · saved');
     $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
     document.title = (d ? '* ' : '') + 'NeoN+1 editor';
   }
   const toast = t => NEON_ED.toast(t, 2200);
 
-  // remember the linked file between sessions (IndexedDB can store file handles)
-  const idb = NEON_ED.idb('neon-palette-editor', 1);
-  const rememberHandle = h => idb('readwrite', s => s.put(h, 'palettes-data')).catch(() => {});
-  idb('readonly', s => s.get('palettes-data')).then(h => { if (h) { handle = h; renderFileState(); } }).catch(() => {});
-
-  async function ensureHandle() {
-    if (handle) {
-      if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted' || (await handle.requestPermission({ mode: 'readwrite' })) === 'granted') return handle;
-    }
-    const [h] = await window.showOpenFilePicker({ id: 'neon-palettes', types: [{ description: 'palettes.js', accept: { 'text/javascript': ['.js'] } }] });
-    if (h.name !== 'palettes.js' && !confirm(`That file is ${h.name}, not palettes.js. Use it anyway?`)) throw new Error('cancelled');
-    if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('no permission to write the file');
-    handle = h; rememberHandle(h);
-    return h;
-  }
   const download = text => NEON_ED.download('palettes.js', text);
   // what the writer would drop: a part of the file, or a palette's field, the reader doesn't get back (code review T3: it
   // saved anyway, with a console warning)
@@ -441,24 +429,16 @@
     const text = fileText();
     { let lost; try { lost = dropped(text); } catch (e) { lost = ['(the writer: ' + e.message + ')']; }
       if (lost.length) return toast('not saved: the writer would drop ' + lost.join(', ') + '. teach tools/data/palette_file.js first.'); }
-    if (!window.showOpenFilePicker) { download(text); saved = JSON.stringify(data); renderFileState(); toast('downloaded palettes.js (this browser cannot write files directly)'); return; }
-    try {
-      const h = await ensureHandle();
-      const w = await h.createWritable();
-      await w.write(text); await w.close();
-      saved = JSON.stringify(data); renderFileState();
-      toast('saved ' + h.name);
-    } catch (e) { NEON_ED.failed('save', e); }
+    if (await file.save(text)) { saved = JSON.stringify(data); renderFileState(); }
   }
   async function reloadFile() {
     if (dirty() && !confirm('Drop your unsaved changes and load the file again?')) return;
+    const text = await file.load();
+    if (text == null) return;
     try {
-      let text;
-      if (window.showOpenFilePicker) { const h = await ensureHandle(); text = await (await h.getFile()).text(); }
-      else { location.reload(); return; }
       data = clone(parseFile(text)); saved = JSON.stringify(data); undo = []; redo = [];
       if (!data.palettes[sel]) sel = Object.keys(data.palettes)[0];
-      renderAll(); sendAll(); toast('loaded ' + handle.name);
+      renderAll(); sendAll(); toast('loaded palettes.js');
     } catch (e) { NEON_ED.failed('reload', e); }
   }
   async function exportText() {

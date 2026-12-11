@@ -7,10 +7,9 @@ module.exports = { name: 'hello', body: `
   st.devAccess = false; CULT.story = false;
   save.quests = {}; save.legacy = {}; save.beatG0D = false; save.g0dWins = 0; save.divine = null; save.npu = null; save.kiln = null; save.cfTold = null;
   save.deck = save.deck || deckFreshSave(); save.deck.popsSeen = true;
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   const said = lines => CALL_QUEUE.some(c => c.lines === lines) || !!(st.callBox && st.callBox.lines === lines);
   const callOf = lines => CALL_QUEUE.find(c => c.lines === lines) || (st.callBox && st.callBox.lines === lines ? st.callBox : null);
-  const quiet = () => { CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null; };
   // a cutscene: played to its end (the step moves on), then gone
   const watch = async id => { const ok = st.qScene && st.qScene.id === id; sceneEnd(); st.qScene = null; await sleep(50); return ok; };
 
@@ -65,7 +64,7 @@ module.exports = { name: 'hello', body: `
 
   // ---- TH3 W4LL: THE KILN makes the NPU, CUTSCENE 4 right there
   quiet();
-  B.startRun('TH3W4LL', false); await settle('wall'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3W4LL', 'wall');
   await enterNode(st.run.map[WALL.kiln]); await settle('kiln');
   kilnFillAll(); check(helloLetterLine() === 'G 9/9   0 9/9   D 9/9', 'in the clay, they still count');
   kilnFire(); await sleep(kilnFireMs() + 1700);

@@ -1,6 +1,6 @@
 // tools/checks/tests/overlays.js: the boxes over the game (OVERLAYS, engine/scene.js) take input in the same order they draw.
 module.exports = { name: 'overlays', body: `
-  B.startRun('OVERTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('OVERTEST');
   check(overlayTop() === null, 'nothing up at the start');
   queueCall('pops', ['one', 'two']); for (let i = 0; i < 60 && !st.callBox; i++) await sleep(100);
   const up = overlayTop();

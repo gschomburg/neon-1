@@ -8,11 +8,22 @@ const path = require('path'), H = require('./harness.js');
 const TOOLS = path.join(__dirname, '..');
 const page = path.join(TOOLS, 'neon_editor.html');
 const script = `(async () => {
-  const sleep = ms => new Promise(r => setTimeout(r, ms)), out = { log: [], fails: [] }, check = (c, w) => { if (!c) out.fails.push(w); };
+${H.pageBase}
+  const out = { log: [], fails: [] }, check = (c, w) => { if (!c) out.fails.push(w); };
   try {
     for (let i = 0; i < 100 && !(window.NEON_ED && NEON_ED.snk && NEON_ED.setMode); i++) await sleep(50);
     check(window.NEON_ED && NEON_ED.snk, 'the sneakernet tab never started');
     check(!(window.LOAD_ERRORS || []).length, 'load errors: ' + JSON.stringify(window.LOAD_ERRORS));
+    // the one tab list (editor/common.js TABS): each tab shows its own section, alone, and has a help button
+    const tabs = NEON_ED.TABS.flatMap(g => g[1]);
+    for (const [k, , sec] of tabs) {
+      NEON_ED.setMode(k);
+      const shown = [...document.querySelectorAll('#right > .mode')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.id);
+      check(shown.length === 1 && shown[0] === (sec || k), 'tab ' + k + ' shows ' + (shown.join(', ') || 'nothing'));
+    }
+    const helpKeys = [...document.querySelectorAll('#helpNav button')].map(b => b.dataset.k);
+    check(tabs.every(t => helpKeys.includes(t[0])), 'help has no button for ' + tabs.filter(t => !helpKeys.includes(t[0])).map(t => t[0]).join(', '));
+    out.log.push(tabs.length + ' tabs');
     NEON_ED.setMode('snk'); await sleep(200);
     const T = NEON_ED.snk, picks = [...document.querySelectorAll('#sPick option')].map(o => o.value);
     check(picks.length > 40 && document.querySelectorAll('#sBld option').length > 3 && document.querySelectorAll('#sPal option').length > 10, 'its lists: ' + picks.length + ' picks');
@@ -67,7 +78,7 @@ const script = `(async () => {
     check(w.eval('CULT_SOUNDS.key') === 'ui' && SO.cult.key === 'ui', 'a swap in the fight\\'s table is live in the game (' + w.eval('CULT_SOUNDS.key') + ')');
     out.log.push(rows.length + ' sounds on the sound tab');
   } catch (e) { out.fails.push(String(e.stack || e)); }
-  const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p);
+  report(out);
 })();`;
 // (runPage writes the page to a temp folder: a <base> points its links, the CSS and the game frame, back at tools/)
 const html = H.testPage(page, script).replace('<head>', '<head><base href="file:///' + TOOLS.replace(/\\/g, '/') + '/">');

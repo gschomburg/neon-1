@@ -5,7 +5,7 @@
 module.exports = { name: 'fixes1211', body: `
   await settle();
   save.ads = false;
-  const clear = () => { CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null; };
+  const clear = () => { quiet(); };
   save.deck = deckFreshSave(); save.deck.popsSeen = true; save.deck.off = [];
   save.legacy = save.legacy || {}; save.legacy.bench = 1;
   save.bench = { letters: { A: 2 }, locker: [null, null, null, null, null], pins: [], popsSeen: true, blankSeen: true, bpSeen: true };

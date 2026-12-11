@@ -1,7 +1,7 @@
 // tools/checks/tests/batch1448.js: the v14.48 fixes (the H3AV3N playtest, 2026-11-06) stay put. Run by tools/test.js (a
 // headless page).
 module.exports = { name: 'batch1448', body: `
-  B.startRun('B1448TEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('B1448TEST');
 
   // CERBERUS: with only the real node free (the rest burned, the other eyes on what's left), an eye rests; it never
   // sits on the real node past its red

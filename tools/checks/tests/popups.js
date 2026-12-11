@@ -22,7 +22,7 @@ module.exports = { name: 'popups', body: `
 
   // THE KILN's recipe box (an overlay since 2026-12-10)
   save.npu = null; save.kiln = null; save.divine = { G: 9, '0': 9, D: 9 };
-  B.startRun('TH3W4LL', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TH3W4LL');
   await enterNode(st.run.map[WALL.kiln]); await settle('kiln');
   st.kiln.pick = true; await sleep(100);
   look('THE KILN recipe box', 'kilnbox', '+- RECIPE -');

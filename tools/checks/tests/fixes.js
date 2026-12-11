@@ -11,7 +11,7 @@ module.exports = { name: 'fixes', body: `
   }
   check(stuck === 0, 'UPSIDE: ' + stuck + ' closed nodes nobody can reach');
 
-  B.startRun('FIXTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('FIXTEST');
   // POPS joins on the first CALL; MEDIX's boss drops the DISC on that step
   save.stats = save.stats || {}; save.stats.sectors = 1;
   check(!hkCrewOn('pops'), 'POPS not crew on a fresh save');

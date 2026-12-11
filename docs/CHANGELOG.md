@@ -57,6 +57,16 @@ lists them).
     RUSH's clock and LOADED's pay are one ANOMALY_NUM (data/events.js), and their words are made from it. A new check,
     tests/chipnums.js: the chips whose text says a number (TRUST FUND, FRESH INSTALL, LIFTED WALLET, HAZARD PAY, LOOT
     TABLE) say the one the game plays. The intro's, the bench's and the PIER's music tables moved to data/music.js.
+  - **D7, tools:** the tests' copied setup is pageKit's now: startMap (a run from a seed, out of its public net, on
+    the map: 26 tests), quiet (no calls or feat cards waiting) and waitLayer (four tests' own copies). The page drivers
+    (playtest, g0d_play, snk_check, editor_check) start from one H.pageBase (sleep, settleBy, report), and econsim uses
+    the harness's testPage. The neon editor's tab list is one TABS (tools/editor/common.js): the picker, the sections
+    shown (one CSS rule, not 15) and help's buttons, which had left out the two SNEAKERNET tabs. editor_check checks
+    every tab shows its section and has help. The palette tab saves through the shared dist/data folder like the other
+    data tabs (no file handle of its own; pick the folder once). One NEON_ED.store and rememberFolds (the TESTING and G0D
+    tabs' folds; their keys are neon.editor.* now, the old ones read once). The data writers' list is read, not typed:
+    test.js from tools/data/*_file.js, deploy_editor.js from the pages' scripts. Both tool pages load one
+    tools/editor/standins.js.
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

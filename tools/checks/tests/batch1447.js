@@ -1,7 +1,7 @@
 // tools/checks/tests/batch1447.js: the v14.47 batch (SYSTEM FAILURE's playtest decisions, 2026-11-06) stays put. Run by
 // tools/test.js (a headless page).
 module.exports = { name: 'batch1447', body: `
-  B.startRun('B1447TEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('B1447TEST');
   const info = QUEST_INFO.pops, q = questOf('pops'), run = st.run;
 
   // the scene titles' step numbers match the steps (step 3: SAFEHOUSE ...)

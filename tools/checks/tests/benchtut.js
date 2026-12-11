@@ -83,7 +83,7 @@ module.exports = { name: 'benchtut', body: `
   // ---- in a run: your first bench offers it; END TRAINING puts your things back
   B.startRun('BENCHTUT', true); await settle('start');
   st.run.items = [{ key: 'patch', tier: 0, n: 2 }]; st.run.mods = []; st.run.loot = [];
-  save.bench.popsSeen = false; CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;   // (APPRENTICE's box would come first)
+  save.bench.popsSeen = false; quiet();   // (APPRENTICE's box would come first)
   const node = { id: 'x', type: 'repair' };
   openBench(node); await sleep(600);
   await until(() => st.callBox && st.callBox.btns, 'POPS offers the training');

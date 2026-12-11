@@ -72,7 +72,7 @@ module.exports = { name: 'lostloot', body: `
   // the WORKBENCH: LOCKER > LOST, TAKE
   fill(); run.items.pop();
   openBench({ id: 'll', type: 'repair' }); await sleep(800);
-  FEAT_QUEUE.length = 0; st.featBox = null; CALL_QUEUE.length = 0; st.callBox = null;
+  quiet();
   benchTab('locker'); await sleep(300);
   check(tb('lvlost'), 'LOCKER: a LOST sub-tab');
   tb('lvlost').onTap(); await sleep(300);

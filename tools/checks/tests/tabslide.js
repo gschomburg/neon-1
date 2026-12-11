@@ -32,7 +32,7 @@ module.exports = { name: 'tabslide', body: `
   st.keyHandler('arrowright'); check(!!st.slide, 'THE CODEX slides');
   await sleep(FX_LOOKS.tabslide.ms + 220);
   // THE BOARD
-  openBoard(); await sleep(800); CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  openBoard(); await sleep(800); quiet();
   st.keyHandler('arrowright'); check(!!st.slide, 'THE BOARD slides');
   // another screen while it slides: it stops
   openHelp('intro'); await frames(3);
@@ -50,7 +50,7 @@ module.exports = { name: 'tabslide', body: `
   await key('arrowright'); check(HELP_PAGES[HELP_LAST.page].id === 'board' && !st.kbFocus, 'right in the page: the next sub-tab');
   await key('arrowleft'); await key('arrowleft'); check(HELP_PAGES[HELP_LAST.page].id === 'pier', 'left round its own group: ' + HELP_PAGES[HELP_LAST.page].id);
   // THE BOARD: REP's levels are its sub-tabs
-  openBoard('rep'); await sleep(800); CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  openBoard('rep'); await sleep(800); quiet();
   st.kbFocus = st.hoverBtn = null;
   for (let i = 0; i < 30; i++) st.keyHandler('arrowup');
   check(st.kbFocus === 'tbr', 'THE BOARD: up and up from REP\\'s list reaches the main tabs: ' + st.kbFocus);

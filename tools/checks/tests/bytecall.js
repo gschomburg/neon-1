@@ -4,9 +4,9 @@
 module.exports = { name: 'bytecall', body: `
   await settle();
   save.deck = save.deck || deckFreshSave(); save.deck.popsSeen = true; persist();
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   openDeck(); await sleep(600);
-  CALL_QUEUE.length = 0; st.callBox = null; FEAT_QUEUE.length = 0; st.featBox = null;
+  quiet();
   check(st.panelTitle === 'THE DECK' && st.mode === 'panel', 'THE DECK is open: ' + st.panelTitle + ' ' + st.mode);
   const up = () => st.hint && st.hint.pop;
   const putAway = async () => { await sleep(900); hintTap(null); hintTap(null); await sleep(150); };

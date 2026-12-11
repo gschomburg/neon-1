@@ -12,10 +12,9 @@ module.exports = { name: 'g0dstep4', body: `
   save.g0dx = { clicks: 9999, speed: 16, beaten: 1, popups: true, countWins: true, build: false, phish: false, handoff: false };
   g0dxGive(); st.run.g0dx.card = false;
   const node = Object.values(st.run.map).find(n => n.type === 'corp');
-  const ready = async () => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) { if (st.intro) st.intro.skip = true; await sleep(100); } };
   // $ nodes, in a corp it knows
   corpStat('basic').breached = 1;
-  node.corp = 'basic'; node.tier = 2; startCorp(node, 1); await ready();
+  node.corp = 'basic'; node.tier = 2; startCorp(node, 1); await waitLayer();
   let lv = st.lv; const ice = lv.tiles.find(t => !t.safe && t.state === 'closed'); ice.loaded = true;
   st.run.credits = 0; st.run.integrity = st.run.maxInt;
   check(g0dxChoose(lv) === ice, 'a $ node first: full health, the uplink short of money');

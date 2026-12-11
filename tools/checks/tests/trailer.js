@@ -4,7 +4,7 @@
 module.exports = { name: 'trailer', body: `
   G0DF.skipCine = true;
   save.trailerMode = false;
-  B.startRun('TRAILTST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('TRAILTST');
   heavenSetup(); toMap(); await settle('heaven map');
   const node = Object.values(st.run.map).find(o => o.heaven === 'g0d');
   const real = () => ({ real: true, node, startInt: st.run.integrity, startCr: st.run.credits });

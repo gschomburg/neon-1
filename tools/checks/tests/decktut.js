@@ -47,7 +47,7 @@ module.exports = { name: 'decktut', body: `
   check(save.feats && save.feats.deckhand, 'DECKHAND');
 
   // your deck, the first time: the offer; SHOW ME, Esc out, back on your deck with ROOT's card next
-  FEAT_QUEUE.length = 0; st.featBox = null; CALL_QUEUE.length = 0; st.callBox = null;
+  quiet();
   save.deck.popsSeen = false;
   openDeck(); await sleep(500);
   await until(() => st.callBox && st.callBox.btns, 'POPS offers it');

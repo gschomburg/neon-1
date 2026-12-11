@@ -7,7 +7,7 @@ module.exports = { name: 'sudo', body: `
   const all = () => SHELL.log.slice(-12).map(l => l.s).join('\\n');
   const key = (k, o = {}) => window.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, o)));
   st.devAccess = false;
-  B.startRun('SUDOTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('SUDOTEST');
   if (st.evCard) closeEventCard();
   const run = st.run;
   save.legacy = save.legacy || {}; save.legacy.crew_root = 1; save.shellHi = true;

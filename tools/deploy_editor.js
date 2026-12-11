@@ -19,7 +19,8 @@ const build = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'version.json')
 
 const FILES = ['neon_editor.html', 'music_view.html',
   ...fs.readdirSync(path.join(TOOLS, 'editor')).map(f => 'editor/' + f),
-  ...['data_file_core', 'palette_file', 'art_file', 'tutorial_file', 'economy_file', 'fx_file', 'sound_file'].map(f => `data/${f}.js`)];
+  // the data file writers: the ones the pages load (their <script src="data/...">), so a new one is one line in the page
+  ...new Set(['neon_editor.html', 'music_view.html'].flatMap(p => [...fs.readFileSync(path.join(TOOLS, p), 'utf8').matchAll(/<script src="(data\/[^"?]+)"/g)].map(m => m[1])))];
 
 const page = t => t
   .replace(/(<(?:script|link)\b[^>]*?(?:src|href)=")(?!https?:|\/\/)([^"?#]+\.(?:js|css))"/g, (m, a, src) => `${a}${src.replace(/^\.\.\/dist\//, '../')}?v=${build}"`)

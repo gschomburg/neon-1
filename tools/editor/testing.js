@@ -36,10 +36,7 @@
     if (m.type === 'test-done' && !(m.act === 'lootview' && m.ok)) log(m.ok ? m.act + ': done' : m.act + ': ' + m.error, !m.ok);   // (the loot report shows itself)
     if (m.type === 'mod-set' && m.ok === false) log('give: ' + m.error, true);
   });
-  for (const d of document.querySelectorAll('#test details.xgrp')) {   // open / closed is remembered
-    try { const v = localStorage.getItem('neonEditor.test.' + d.dataset.g); if (v != null) d.open = v === '1'; } catch (e) { /* no storage */ }   // (none saved: as the HTML has it)
-    d.addEventListener('toggle', () => { try { localStorage.setItem('neonEditor.test.' + d.dataset.g, d.open ? '1' : '0'); } catch (e) { /* no storage */ } });
-  }
+  NEON_ED.rememberFolds('#test details.xgrp', 'test');   // open / closed is remembered (editor/common.js)
   $('#test').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-x]'); if (!b) return;
     const act = b.dataset.x;

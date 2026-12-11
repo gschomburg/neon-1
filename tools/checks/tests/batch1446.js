@@ -1,6 +1,6 @@
 // tools/checks/tests/batch1446.js: the v14.46 batch (meat notes 2026-11-06) stays fixed. Run by tools/test.js (a headless page).
 module.exports = { name: 'batch1446', body: `
-  B.startRun('BATCHTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('BATCHTEST');
 
   // a CALL box up: nothing under it lights up (engine/input.js hitAt from overlayHits)
   queueCall('pops', ['hover test']); for (let i = 0; i < 60 && !st.callBox; i++) await sleep(100);

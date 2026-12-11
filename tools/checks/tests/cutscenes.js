@@ -12,7 +12,7 @@ module.exports = { name: 'cutscenes', body: `
   { const s = { said: {} }; let n = 0; Seq.cue(s, 100)('x', 200, () => n++); Seq.cue(s, 300)('x', 200, () => n++); Seq.cue(s, 400)('x', 200, () => n++);
     check(n === 1 && s.said.x, 'Seq.cue: fires once, the first time it is due'); }
 
-  B.startRun('CUTTEST', false); await settle('start'); await B.pick(st.lv.safe); await settle('public'); if (st.mode !== 'map') { B.toMap(); await settle('map'); }
+  await startMap('CUTTEST');
   heavenSetup(); toMap(); await settle('heaven map');
   const node = Object.values(st.run.map).find(o => o.heaven === 'g0d');
   const real = () => ({ real: true, node, startInt: st.run.integrity, startCr: st.run.credits });

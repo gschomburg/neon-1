@@ -7,15 +7,7 @@
 <!-- Music View: one track's parts as a piano roll, laid out the way the engine builds them (passes, sections,
      form, levels). The game's own music files, so what plays here is what plays in the game.
      A few stand-ins first, for the bits of the game these files expect to exist. -->
-<script>
-  window.NEON_FILES = [];
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const save = { musicOn: true, musicVol: 0.8, muted: false, sfxVol: 0.8 };
-  const CORPS = {}, CORP_TELL = {}, CORP_ART = {};
-  const normMotif = m => m;   // (some corps shape their glyphs at the top of the file)
-  const defineModFx = () => {};   // (a corp can define its mod's look: engine/corpkit.js)
-  window.addEventListener('error', e => { (window.LOAD_ERRORS = window.LOAD_ERRORS || []).push(e.filename + ': ' + e.message); });
-</script>
+<script src="editor/standins.js"></script>   <!-- (stand-ins for the game: editor/standins.js) -->
 <script src="../dist/data/economy.js"></script>
 <script src="../dist/data/music.js"></script>
 <script src="../dist/engine/music.js"></script>
