@@ -41,12 +41,11 @@ for (const k of Object.keys(CORP_ART)) {
   CORP_ART[k] = rows.map(l => l.slice(lead).trimEnd());
 }
 
-// Corp numbers by tier: deeper corps get harder versions.
-function corpTimer(def, tier) { return def.timer ? def.timer - (def.key === 'chronos' && tier >= 2 ? 2 : 0) : 0; }
-function corpPay(def, tier) { return (def.pay || 1) + (def.key === 'chronos' && tier >= 2 ? 0.2 : 0); }
+// Corp numbers by tier: deeper corps get harder versions (a corp's own tierTimer / tierPay hooks: CHRONOS's).
+function corpTimer(def, tier) { return def.timer ? (def.tierTimer ? def.tierTimer(tier) : def.timer) : 0; }
+function corpPay(def, tier) { return def.tierPay ? def.tierPay(tier) : (def.pay || 1); }
 function corpRules(def, tier) {
   if (def.rules) return def.rules(tier);
-  if (def.key === 'chronos') return `${corpTimer(def, tier)}s clock per pick. pays x${corpPay(def, tier).toFixed(1)}`;
   if (def.key === 'omni') return '12s clock. tell unknown. pays x2';   // (a copying OMNI has its own rules)
   return '';
 }

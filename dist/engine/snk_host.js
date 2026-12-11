@@ -59,7 +59,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // canvas's), in col: SNEAKERNET's INT lost (the same as the game's INT bar), a HONEYPOT shedding its disguise
   burst: (px, py, chars, col, power = 0.35) => { if (reduced()) return; explode(chars.map(ch => ({ ch, x: px + rand(-0.3, 0.3) * L.cw, y: py + rand(-0.3, 0.3) * L.chh, col })), px, py + L.chh * 0.8, { col, power, grav: 1, life: [0.55, 0.95] }); },
 });
-// The game's menu while SNEAKERNET is open (engine/input.js pauseLines): its settings, and LEAVE in place of ABANDON RUN
+// The game's menu while SNEAKERNET is open (engine/menus.js pauseLines): its settings, and LEAVE in place of ABANDON RUN
 // (the NEON run underneath isn't what you're leaving). Leaving is SNK.stop partway (SNK.result over: false), which each
 // job already takes: a corp's sneak, its breach; THE BBS, the corp itself; the training, nothing (dial in again).
 function snkPauseLines() {

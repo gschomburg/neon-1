@@ -27,6 +27,7 @@ new hook: add it here, in the right section, with where the engine calls it.
 | `counts(tier)` | its own node counts per layer (default: tier + 1 + layer) |
 | `nodes` | more (or fewer) nodes per layer than the default |
 | `timer`, `pay` | a clock per layer (seconds) and a pay multiplier |
+| `tierTimer(t)`, `tierPay(t)` | the clock and the pay at a tier, when they change with it (CHRONOS: shorter and richer from tier 2) |
 | `bossDmg` | how much its boss hits for |
 | `noLoot` | no $ nodes |
 | `dress(lv, k)` | sets up a layer: glyphs, state on `lv` (k: rng, tiles, real, tellTile, tier, boss, carry, seed...) |

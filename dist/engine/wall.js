@@ -104,6 +104,20 @@ function wallInfo(n, T) {
 // the letters in THE KILN so far, a count a letter, and at: the wheel's spots they're in (kept in the save: they've
 // left your stock, and a reload mustn't lose them). Reading it doesn't make save.kiln; kilnPut does.
 const kilnFill = () => save.kiln || { G: 0, '0': 0, D: 0 };
+const kilnRec = () => (st.kiln && st.kiln.rec) || KILN_RECIPES.NPU;
+// what you hold of a recipe's letter: DIVINE ones are save.divine (engine/limbo.js); any other is a comp (engine/bench.js)
+const kilnHave = ch => DIVINE_LETTERS.includes(ch) ? divineHave(ch) : benchSave().letters[ch] || 0;
+function kilnSpend(ch) {
+  if (DIVINE_LETTERS.includes(ch)) divineSave()[ch] = divineHave(ch) - 1;
+  else { const l = benchSave().letters; l[ch] = Math.max(0, (l[ch] || 0) - 1); }
+}
+// a letter goes in (engine/kiln_view.js kilnPut, which checked it can): out of your stock, into the fill at wheel spot i
+function kilnStore(ch, i) {
+  const f = save.kiln || (save.kiln = { G: 0, '0': 0, D: 0, at: [] });
+  kilnSpend(ch);
+  f[ch] = (f[ch] || 0) + 1; (f.at || (f.at = [])).push(i);
+  persist();
+}
 const kilnFull = () => Object.entries(kilnRec().counts).every(([ch, n]) => (kilnFill()[ch] || 0) >= n);
 // You can leave once you've made the NPU (this run, or one you already have). TH3 K1LN: whenever (it's not firing).
 const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && !st.kiln.scene && (st.kiln.done || npuMade() || kilnRun()));   // (scene: CUTSCENE 4 on its way: engine/quests.js helloKiln. Code review H6)

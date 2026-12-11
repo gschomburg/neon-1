@@ -5,6 +5,15 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.98** (2026-12-11): **The code review's group 5, structure** (docs/notes/2026-12-11-code-review.md). Nothing on
+  screen changes.
+  - **F8, the small moves:** wrapText / listWindow / scrollArea / scrollFollow from codex.js to textboard.js;
+    availableNodes and BOX OF WIRES from render.js to map.js; the popup block (POPUP_LOOK, popupBg, popupBox,
+    popupDouble, popupDim, popupPen) to a new engine/popup.js; the pause menu and abandonRun from input.js to menus.js;
+    the swap screen from screens.js to panels.js; THE KILN's save rules (kilnRec, kilnHave, kilnSpend, a new kilnStore
+    that kilnPut calls) from kiln_view.js to wall.js; cfKnownTags from cultfight.js to cultfight_view.js; CHRONOS's tier
+    rules into corps/chronos.js as hooks (tierTimer, tierPay, rules; docs/CORP_HOOKS.md). Golden re-accepted (CORPS:
+    the new keys; layers and maps the same).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

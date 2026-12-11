@@ -22,13 +22,7 @@ function kilnRows() {
 }
 // a weld comes from the laser on the letter's side nearest its row
 const kilnGun = (R, p) => R.guns.filter(g => (g[0] < R.cx) === (p[0] < R.cx)).sort((a, b) => Math.abs(a[1] - p[1]) - Math.abs(b[1] - p[1]))[0];
-const kilnRec = () => (st.kiln && st.kiln.rec) || KILN_RECIPES.NPU;
-// what you hold of a recipe's letter: DIVINE ones are save.divine (engine/limbo.js); any other is a comp (engine/bench.js)
-const kilnHave = ch => DIVINE_LETTERS.includes(ch) ? divineHave(ch) : benchSave().letters[ch] || 0;
-function kilnSpend(ch) {
-  if (DIVINE_LETTERS.includes(ch)) divineSave()[ch] = divineHave(ch) - 1;
-  else { const l = benchSave().letters; l[ch] = Math.max(0, (l[ch] || 0) - 1); }
-}
+// (the save's side, kilnRec / kilnHave / kilnStore: engine/wall.js)
 
 // ---------- open ----------
 // st.kiln: { node, rec, W (the wheel: engine/kiln.js), fire (when FIRE started, ms), done (when the part came out),
@@ -69,11 +63,9 @@ function kilnPut(ch, force = false) {
   let p = kwPick(W, ch);
   if (force && p.why === 'spin') p = { spot: W.spots.find(s => !s.got && s.want === ch) };
   if (!p.spot) { kilnNo(p.why === 'full' ? "> it's all lit. FIRE it." : p.why === 'spin' ? `> no ${ch} facing you. spin it.` : `> no ${ch} spots left.`); return false; }
-  const s = p.spot, f = save.kiln || (save.kiln = { G: 0, '0': 0, D: 0, at: [] }), now = performance.now();
-  kilnSpend(ch);
-  f[ch] = (f[ch] || 0) + 1; (f.at || (f.at = [])).push(s.i);
+  const s = p.spot, now = performance.now();
   s.got = true; s.at = force ? now : now + KILN.fly;
-  persist();
+  kilnStore(ch, s.i);
   if (force) kilnLanded(s, true);
   else { k.flies.push({ ch, s, n: kwSize(kwFace(W, s)), t0: now, from: kilnKeyAt(ch) }); Sound.benchKey(); }
   return true;

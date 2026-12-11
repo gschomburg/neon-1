@@ -29,8 +29,6 @@ function cfTagMap() {
   return CF_TAGS;
 }
 const cfTags = () => Object.keys(cfTagMap()).sort();
-// What G0D.exe knows going in: the tags of the corps you've beaten (engine/g0dexe.js g0dxKnows).
-const cfKnownTags = () => cfTags().filter(t => g0dxKnows(cfTagMap()[t]));
 
 // ======================= STAGE 0: THE PASSWORD =======================
 // A password stands down a channel, its letters blank. Cross words come across it, one letter on a blank: type the word

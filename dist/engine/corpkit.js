@@ -58,6 +58,7 @@ NEON_FILES.push(['engine/corpkit.js', 'v16.97']);
 //   auto(lv, g)   G0D.exe (engine/g0dexe.js): what it taps next in this corp; only for corps where tapping the real
 //                 node isn't enough (LAGRANGE, SIMON). A tile, null (wait), or undefined (the usual).
 //   nodes         + / - nodes per layer. pay, timer: as before. rules(tier): the rules line.
+//   tierTimer(t), tierPay(t)  the clock and pay at a tier, when they change with it (CHRONOS; engine/corps.js corpTimer).
 const CORPS = {};   // filled by the corps/ files
 
 // ---- Corp kit helpers for glyph tells.

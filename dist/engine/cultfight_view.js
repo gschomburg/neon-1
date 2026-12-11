@@ -35,6 +35,9 @@ function cfOpen(stage = 0, opts = {}) {
   st.wipe = null;   // (each stage's intro brings it on)
   Sound.bossDrop();
 }
+// (moved from engine/cultfight.js, which keeps no game state; the tags themselves, cfTags / cfTagMap, stay there)
+// What G0D.exe knows going in: the tags of the corps you've beaten (engine/g0dexe.js g0dxKnows).
+const cfKnownTags = () => cfTags().filter(t => g0dxKnows(cfTagMap()[t]));
 function cfStage(ix, known = null) {
   const c = st.cf;
   c.tries++; c.box = null; c.fx = [];
