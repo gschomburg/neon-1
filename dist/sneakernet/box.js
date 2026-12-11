@@ -2,17 +2,17 @@
 // DIALUP's training lines and his task (the game's callouts), and the box every other popup is (a station's, ACTIONS,
 // YOUR KIT...). Split out of sneakernet.js (code review F6).
 // SNK.makeBox(K) (sneakernet/parts.js): from K, the palette and grid (GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH,
-// rgba), main's verbs (F, put, btn, draw, storeSave, chooseStation, popClose), the controls (UIS), and its changing
-// lets, read as K.x: helpOpen, MOUSE, STORE, hits, g, L, ui, SCREEN; the training's (tutBeat, taskOn, SCREEN_CO_ROW).
-// Gives { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, BOX, POP, boxDraw, boxKey, setRun }.
+// rgba), main's verbs (F, put, btn, draw, storeSave, chooseStation), the controls (UIS), and its changing
+// lets, read as K.x: helpOpen, MOUSE, STORE, hits, g, L, ui, SCREEN; the training's (tutBeat, taskOn, tutNo, tutCheck, SCREEN_CO_ROW).
+// Gives { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, BOX, POP, boxDraw, boxKey, popClose, setRun }.
 // Loads before sneakernet.js.
 'use strict';
 NEON_FILES.push(['sneakernet/box.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeBox = (K) => {
-const { GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH, rgba, F, put, btn, draw, storeSave, chooseStation, popClose, UIS } = K;
-const { tutBeat, taskOn } = K.late;
+const { GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH, rgba, F, put, btn, draw, storeSave, chooseStation, UIS } = K;
+const { tutBeat, taskOn, tutNo, tutCheck } = K.late;
 const wrap = SNK.wrap;   // (drum.js)
 let S = null;   // (the run: setRun)
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
@@ -153,6 +153,15 @@ function snkBox(x0, y0, w, h, o) {
   put(x0, y0, '+' + '-'.repeat(w - 2) + '+', o.col); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', o.col);
   for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', o.col); put(x0 + w - 1, y, '|', o.col); }
 }
+// CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
+// RE-UP, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
+function popClose() {
+  const p = S.popup;
+  if (p && S.tut && isLine(p)) return chooseStation(0);
+  if (p && S.tut && p.ask) return tutNo('', 'go on. ask me something.');   // (your question: pick one)
+  if (p && S.tut && (p.kit || ['RE-UP', 'SKILL BOOK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return tutNo('', 'take it. go on.');
+  S.popup = null; if (S.tut) tutCheck(); draw();   // (the training: a sign read and put away, the next beat's due)
+}
 // up / down: the focus through its rows; Enter: that one
 function boxKey(k) {
   const p = S.popup; if (!p || isLine(p) || p.info) return false;
@@ -161,5 +170,5 @@ function boxKey(k) {
   if ((k === 'enter' || k === ' ') && POP.focus >= 0) { chooseStation(POP.focus); return true; }
   return false;
 }
-return { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, BOX, POP, boxDraw, boxKey, setRun: s => { S = s; } };
+return { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, BOX, POP, boxDraw, boxKey, popClose, setRun: s => { S = s; } };
 };

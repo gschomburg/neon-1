@@ -19,6 +19,7 @@ const { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM
 SNK.booted = true;
 { const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
 const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
+const $ = id => document.getElementById(id);
 if (GAME.canvas) ROOT.classList.add('hosted');
 // the DEV button and panel: hidden unless you're a dev (no host: the Node build's, always). Off till this says so, on every
 // screen (THE DRUM, THE LOADOUT too: their own draws skip devSync. Code review 2026-12-11 S1)
@@ -2352,92 +2353,13 @@ else {
   IN.addEventListener('pointercancel', onCancel); IN.addEventListener('wheel', onWheel); addEventListener('keydown', onKey);
 }
 
-// ---------- the dev panel ----------
-const $ = id => document.getElementById(id);
-function goFloor(i) {   // to another floor, at the stairs you'd come in by (down: its stairs up; up: its stairs down)
-  if ((i === S.fi && !S.onRoof) || S.over) return;   // (on the roof, S.fi is still 0: F1 is somewhere to go)
-  const n = S.floors[i], at0 = S.onRoof && n.roofAt ? n.roofAt : S.onRoof || i > S.fi ? n.up : n.down;
-  toFloor(i, false, at0 || n.start);
-  say('F' + (i + 1) + ': ' + n.name + '. (dev)', C.money); look(); draw();
-}
-// (dev) straight up to THE ROOF, at its stairs down
-function goRoof() {
-  if (S.onRoof || S.over || !S.roof) return;
-  const n = toFloor(0, true, n => n.down);
-  say('RF: ' + n.name + '. (dev)', C.money); look(); draw();
-}
-let devFloorList = '';   // (the floor dropdown's options, as last written)
-function devSync() {   // the controls show the game as it is (keys and the game change things too)
-  ROOT.classList.toggle('dev-job', !!SNK.job); devClass();   // (dom.js: a player's, not a dev's)
-  const set = (id, k, v) => { if ($(id)[k] !== v) $(id)[k] = v; };   // (only on a change: an open dropdown stays open)
-  set('dev-pal', 'value', String(pal)); set('dev-ui', 'value', String(ui)); set('dev-clock', 'checked', clockOff); set('dev-timed', 'checked', timed); set('dev-reveal', 'checked', devReveal);
-  const fl = $('dev-floor'), want = S && S.floors.map((n, i) => '<option value="' + i + '">F' + (i + 1) + ' ' + n.name + '</option>').join('') + (S.roof ? '<option value="roof">RF THE ROOF</option>' : '');   // (THE ROOF too: goRoof. A set run has none)
-  if (S && devFloorList !== want) { fl.innerHTML = want; devFloorList = want; }
-  if (S) { set('dev-floor', 'value', S.onRoof ? 'roof' : String(S.fi)); set('dev-up', 'disabled', S.fi === 0); set('dev-down', 'disabled', S.fi === S.floors.length - 1); }
-}
-function devPlace() {
-  const side = L.ox >= 260, b = $('dev-btn'), p = $('dev');   // (room for the panel beside the game?)
-  ROOT.classList.toggle('dev-side', side);
-  for (const k of ['left', 'right', 'top', 'width', 'height']) { b.style[k] = ''; p.style[k] = ''; }
-  if (side) return;   // (the CSS places them)
-  const right = L.ox + SW * L.cw;
-  b.style.right = (innerWidth - right) + 'px'; b.style.top = (L.oy + 37 * L.ch) + 'px'; b.style.height = L.ch + 'px';   // the footer's right end (free)
-  p.style.left = L.ox + 'px'; p.style.width = (SW * L.cw) + 'px'; p.style.top = (L.oy + MAP_Y * L.ch) + 'px';             // across the map
-}
-function devColors() { const d = ROOT.style; for (const k of ['bg', 'dim', 'mid', 'text', 'accent', 'money', 'bright']) d.setProperty('--' + k, C[k]); }
-$('dev-pal').innerHTML = PALS.map((k, i) => '<option value="' + i + '">' + GAME.PALETTES[k].name + '</option>').join('');
-$('dev-ui').innerHTML = UIS.map((u, i) => '<option value="' + i + '">' + (i + 1) + ' ' + u.name + '</option>').join('');
-$('dev-btn').addEventListener('click', () => { const p = $('dev'); p.hidden = !p.hidden; try { localStorage.setItem('neon.sneakernet.dev', p.hidden ? '0' : '1'); } catch (e) { /* private mode */ } devSync(); });
-$('dev-pal').addEventListener('change', e => { setPal(+e.target.value); devColors(); draw(); });
-$('dev-ui').addEventListener('change', e => { ui = +e.target.value - 1; nextUI(); });
-$('dev-clock').addEventListener('change', () => toggleClock());
-$('dev-timed').addEventListener('change', () => toggleTimed());
-$('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[data-kit]'); if (b) closeLoadouts(b.dataset.kit); });
-$('kit-close').addEventListener('click', () => closeLoadouts());
-// CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
-// RE-UP, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.
-function popClose() {
-  const p = S.popup;
-  if (p && S.tut && isLine(p)) return chooseStation(0);
-  if (p && S.tut && p.ask) return tutNo('', 'go on. ask me something.');   // (your question: pick one)
-  if (p && S.tut && (p.kit || ['RE-UP', 'SKILL BOOK', 'TERMINAL', 'PICK A KIT'].includes(p.title))) return tutNo('', 'take it. go on.');
-  S.popup = null; if (S.tut) tutCheck(); draw();   // (the training: a sign read and put away, the next beat's due)
-}
-for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));
-for (const [w, i] of [['p', 0], ['p', 1], ['g', 0], ['g', 1]]) $('kc-' + w + i).addEventListener('change', e => customPick(w, i, e.target.value));
-$('kc-use').addEventListener('click', () => closeLoadouts('CUSTOM'));
-$('dev-floor').addEventListener('change', e => e.target.value === 'roof' ? goRoof() : goFloor(+e.target.value));
-$('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
-$('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
-$('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; devCheat(); look(); draw(); });
-// the SKILL TREE (batch J)
-$('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (!b) return;
-  if (GAME.rep) { treeMsg = b.checked ? buyNode(b.dataset.node) : 'bought is bought.'; openTree(); return; }   // (in the game: a tick buys, with REP; no taking back)
-  tickNode(b.dataset.node, b.checked); openTree(); });
-$('tree-close').addEventListener('click', closeTree);
-$('dev-tree').addEventListener('click', openTree);
-$('kit-tree').addEventListener('click', openTree);
-$('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (REP back to 0, nothing owned)')) return; TREE = { rep: 0, owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
-$('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?seed=TRAINING, ?seed=BBS)
-$('dev-bbs').addEventListener('click', () => newRun('BBS'));
-$('dev-exit').hidden = !GAME.done; $('dev-exit').addEventListener('click', () => SNK.stop());   // (in the game: back to it)
-
-// ---------- the floor viewer (sneakernet/viewer.js) ----------
-const { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding } = SNK.makeViewer({ GEN, LOOK, C, $, run: () => S, newSeed, newRun, goFloor, goRoof, say });
-try { if (localStorage.getItem('neon.sneakernet.dev') === '1') $('dev').hidden = false; } catch (e) { /* private mode */ }
-addEventListener('resize', devPlace);
+// ---------- the dev panel: sneakernet/dev.js; the floor viewer: sneakernet/viewer.js (made at the end of boot) ----------
 
 // start and stop (the merge, step 2): start shows SNEAKERNET (its own root, over the page) and starts a run (opts.seed,
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-// The dev switches (show all, the stopped clock, TIMED, a forced building) are off in the game's own runs (a job), and a
-// run without one that has them on counts for nothing (S.cheat). Code review 2026-12-11 S2.
-function devSwitches(job) {
-  if (job) { clockOff = false; devReveal = false; timed = false; if (GEN.setBuilding) { GEN.setBuilding('auto'); GEN.setRingPick(false); } }
-  else try { timed = localStorage.getItem('neon.sneakernet.timed') === '1'; } catch (e) { /* private mode */ }
-}
-function devCheat() { if (S && (clockOff || devReveal)) S.cheat = true; }
+
 SNK.start = (opts = {}) => { devClass(); devSwitches(opts.job); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash, layer: opts.layer || null }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
@@ -2449,16 +2371,24 @@ SNK.openDrum = (opts = {}) => { devClass(); storeReload(); ROOT.hidden = false; 
 // ---------- the parts (sneakernet/parts.js): K, the names they share ----------
 // (made here, at the end: every const above is set. A let a part changes or reads as it changes is a get / set pair.)
 const K = {
-  GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH, rgba, UIS,
-  F, put, btn, draw, storeSave, chooseStation, popClose,
-  get STORE() { return STORE; }, get hits() { return hits; }, get g() { return g; }, get L() { return L; }, get ui() { return ui; }, get SCREEN() { return SCREEN; },
-  get helpOpen() { return helpOpen; }, set helpOpen(v) { helpOpen = v; }, get MOUSE() { return MOUSE; },
+  GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH, rgba, UIS, PALS, ROOT, GEN, $,
+  F, put, btn, draw, storeSave, chooseStation, toFloor, say, look, devClass, setPal, nextUI, toggleClock, toggleTimed, newRun,
+  closeLoadouts, kitTab, customPick, buyNode, tickNode, openTree, closeTree, saveTree, setLoadout,
+  get STORE() { return STORE; }, get hits() { return hits; }, get g() { return g; }, get L() { return L; }, get SCREEN() { return SCREEN; }, get pal() { return pal; },
+  get ui() { return ui; }, set ui(v) { ui = v; }, get helpOpen() { return helpOpen; }, set helpOpen(v) { helpOpen = v; }, get MOUSE() { return MOUSE; },
+  get clockOff() { return clockOff; }, set clockOff(v) { clockOff = v; }, get devReveal() { return devReveal; }, set devReveal(v) { devReveal = v; },
+  get timed() { return timed; }, set timed(v) { timed = v; }, get treeMsg() { return treeMsg; }, set treeMsg(v) { treeMsg = v; },
+  get TREE() { return TREE; }, set TREE(v) { TREE = v; },
 };
 const PARTS = SNK.makeParts(K);
 K.late = PARTS.late;
 // ---------- the [?] help and the popups (sneakernet/box.js) ----------
 // (before THE DRUM's tour and THE TRAINING: they take DIALUP_CALLOUT, CO and isLine as they're made)
-const { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, POP, boxDraw, boxKey } = PARTS.add(SNK.makeBox(K));
+const { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, POP, boxDraw, boxKey, popClose } = PARTS.add(SNK.makeBox(K));
+// ---------- the dev panel (sneakernet/dev.js) ----------
+const { goFloor, goRoof, devSync, devPlace, devColors, devSwitches, devCheat } = PARTS.add(SNK.makeDev(K));
+// ---------- the floor viewer (sneakernet/viewer.js) ----------
+const { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding } = SNK.makeViewer({ GEN, LOOK, C, $, run: () => S, newSeed, newRun, goFloor, goRoof, say });
 // ---------- THE DRUM's tour (sneakernet/tour.js) ----------
 const TOUR = SNK.makeTour({ get callout() { return GAME.callout; }, style: DIALUP_CALLOUT, scr: () => SCR });
 SNK.drumTour = () => TOUR.step() ? { step: TOUR.step().id, line: TOUR.lineUp() } : null;   // (for a check)
