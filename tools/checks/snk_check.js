@@ -208,7 +208,7 @@ function nodeFloors() {
   const dist = DIST;
   for (const p of ['data/palettes.js', 'engine/core.js', 'data/fx.js', 'engine/fx.js']) vm.runInThisContext(fs.readFileSync(path.join(dist, p), 'utf8'));
   global.__hostStubs = { canvas: el(), layout: () => ({ fs: 16, cw: 9.6, chh: 20, ox: 0, oy: 0 }), font: () => '16px monospace', input: noop,
-    store: { load: () => ({ help: 1 }), save: noop }, rep: { have: () => 0, spend: () => false }, tally: noop, deny: noop };
+    store: { load: () => ({ help: 1 }), save: noop }, rep: { have: () => 0, spend: () => false }, tally: noop, deny: noop, shake: noop, box: noop, menu: noop, done: noop };
   vm.runInThisContext('var HOST = Object.assign({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX }, __hostStubs); window.hkInk = () => C.text;');
   vm.runInThisContext(js);
   return floorsOf(global.__demo);

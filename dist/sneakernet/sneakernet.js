@@ -22,7 +22,7 @@ SNK.booted = true;
 { const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
 const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
 const $ = id => document.getElementById(id);
-// the DEV button and panel: hidden unless you're a dev (no host: the Node build's, always). Off till this says so, on every
+// the DEV button and panel: hidden unless you're a dev (a host with no dev test, as the Node build's: always). Off till this says so, on every
 // screen (THE DRUM, THE LOADOUT too: their own draws skip devSync. Code review 2026-12-11 S1)
 const devClass = () => ROOT.classList.toggle('dev-ok', !GAME.dev || !!GAME.dev());
 devClass();   // (the root lets taps through to the game's canvas; its forms don't: dom.js)
@@ -60,7 +60,7 @@ let S;   // (the run: rules.js newRun makes it, and tells main as it tells the p
 // start of a run (newRun). The DEV panel's SKILL TREE form is the one HTML form left (tree.js openTree).
 let SCREEN = null, SCR = null, SG = null;
 const screenEnv = () => ({
-  box: GAME.box || null,   // (the game's box frame, engine/popup.js popupBox: THE LOADOUT's picker)
+  box: GAME.box,   // (the game's box frame, engine/popup.js popupBox: THE LOADOUT's picker)
   put: (x, y, s, col, bold) => put(x, y, s, col, bold),
   fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
   TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS, breathe: GAME.FX.breathe,   // (the game's BREATHE: THE LOADOUT's title)
@@ -165,7 +165,7 @@ SNK.drumTour = () => TOUR.step() ? { step: TOUR.step().id, line: TOUR.lineUp() }
 // (made last: it takes the closure's verbs as they are. Nothing in boot calls its names before this line.)
 const TRAIN = PARTS.add(SNK.makeTraining(K));
 const { TRAIN_LITE, SCREEN_CO_ROW, tutNo, tutDone, tutLocked, tutBeat, tutGlimpse, glimpseDraw, dialupSay, TUT_END_OPEN, tutEnd, tutCheck, taskOn, PULSE_MS, PULSE_WIDE, tutPulseRects, trainingCaught } = TRAIN;
-SNK.stop = () => { closeScreen(); TOUR.stop(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
+SNK.stop = () => { closeScreen(); TOUR.stop(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
 // partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE
 // BBS: the envelope's in the tray); seen (times you were seen); training, bbs (the set runs).

@@ -6,7 +6,7 @@
 // SNK.makeRules(K) (sneakernet/parts.js): made first of the parts; everything it takes from the others is looked up at
 // a call (K.late, or K.CO, K.TUT_END_OPEN, K.helpOpen, K.STORE, K.TREE). From K: GAME, C, SND, openScreen, GEN, LOOK.
 // It owns the run, S: newRun assigns it and tells every part (K.tellRun: PARTS.setRun). Its other lets, on K as get /
-// set: clockOff, devReveal, timed, flashT, shakeT.
+// set: clockOff, devReveal, timed, flashT.
 // Gives every name it declares (see the return).
 // Loads before sneakernet.js.
 'use strict';
@@ -247,12 +247,10 @@ function hurt(text) {
 }
 let flashT = -1e9;   // (the last hit: long ago)
 // DENY (Greg, 2026-11-25, the training): something you tried isn't allowed. The screen (or a popup's box) shakes, the
-// message line flashes red, and it says why. For the demo's training; the game will use its error lines its own way.
-const SHAKE_MS = 300, SHAKE_CELLS = 0.6;   // (how long, and how far: drawFrame's own, or the game's shake through the host)
-let shakeT = -1e9;
+// message line flashes red, and it says why. The shake is the game's (host.deny: data/fx.js deny).
 function deny(text) {
   flashT = performance.now(); if (text) say(text, C.danger);
-  if (GAME.deny) GAME.deny(); else if (GAME.shake) GAME.shake(SHAKE_CELLS, SHAKE_MS, 'no'); else shakeT = flashT;   // (in the game: its one wrong-move shake, data/fx.js deny; on its own, its own)
+  GAME.deny();   // (the game's one wrong-move shake)
   K.CO.nudge = performance.now();   // (DIALUP's callout shakes too: the game's T.nudge)
   if (GAME.sound) GAME.sound('deny');   // (in the game: its deny)
   draw();
@@ -656,9 +654,9 @@ return { newSeed, INFO, banned, CEO_FINDS, readNote, readSign, tryCaptcha, TRASH
   gearList, GEAR_SLOTS, setPassives, youDark, seenRange, HOVER_TURNS, MAX_INT, FLOOR_PACE, OUT_PACE, OUT_SPARE,
   TRIP_TURNS, TRIP_MAX, HEAT_MAX, HEAT_FADE, STEP_MS, DECRYPT_MS, PAT_HALF, PAT_RANGE, PAT_PACE, KO_TURNS,
   toggleClock, toggleTimed, floorClock, outTurns, REINF_EVERY, REINF_MAX, KNOCK_ON, knockable, KNOCK_RANGE,
-  tally, LAYER_FROM, newRun, F, toFloor, say, hurt, SHAKE_MS, SHAKE_CELLS, deny, PEEK_MORE,
+  tally, LAYER_FROM, newRun, F, toFloor, say, hurt, deny, PEEK_MORE,
   look, act, peek, takePayload, tick, GUARD_TURN, canUse, use, STATION_NAME, ARROW, actions, takeDown,
   actLabel, doAction, edgeTool, roofOut, roofLeave, leaveBy, fellNow, fellBefore, leave,
   get clockOff() { return clockOff; }, set clockOff(v) { clockOff = v; }, get devReveal() { return devReveal; }, set devReveal(v) { devReveal = v; },
-  get timed() { return timed; }, set timed(v) { timed = v; }, get flashT() { return flashT; }, set flashT(v) { flashT = v; }, get shakeT() { return shakeT; } };
+  get timed() { return timed; }, set timed(v) { timed = v; }, get flashT() { return flashT; }, set flashT(v) { flashT = v; } };
 };

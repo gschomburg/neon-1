@@ -17,8 +17,8 @@ const wrap = SNK.wrap;   // (drum.js)
 let S = null;   // (the run: setRun)
 // ---------- help: the [?] popup (Greg, 2026-11-23: the legend and the how-to don't need to be on screen all the time) ----------
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
-// Seen once, kept: in the game, in its save (host.store: save.snk.help, Greg 2026-11-28: a new save shows it again;
-// it was this browser's); the demo, this browser's. Asked at each run's start (newRun), not the training's.
+// Seen once, kept: in the game's save (host.store: save.snk.help, Greg 2026-11-28: a new save shows it again;
+// it was this browser's). Asked at each run's start (newRun), not the training's.
 const helpSeen = () => !!K.STORE.help;   // (in the game's save: host.store)
 function markHelp() { if (!K.STORE.help) { K.STORE.help = 1; storeSave(); } }
 function toggleHelp() { K.helpOpen = !K.helpOpen; markHelp(); draw(); }
@@ -148,10 +148,7 @@ function snkBox(x0, y0, w, h, o) {
   const pen = { put: (x, y, s, col, bold, bg) => put(x, y, s, col, !!bold, bg || null), clear: () => {},
     fill: (x, y, ww, hh) => { g.fillStyle = C.bg; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, ww * L.cw, hh * L.ch); },
     btn: (x, y, label, col, id, fn) => btn(x, y, label, id, fn, col) };
-  if (GAME.box) return GAME.box(pen, x0, y0, w, h, o);
-  pen.fill(x0, y0, w, h);
-  put(x0, y0, '+' + '-'.repeat(w - 2) + '+', o.col); put(x0, y0 + h - 1, '+' + '-'.repeat(w - 2) + '+', o.col);
-  for (let y = y0 + 1; y < y0 + h - 1; y++) { put(x0, y, '|', o.col); put(x0 + w - 1, y, '|', o.col); }
+  return GAME.box(pen, x0, y0, w, h, o);   // (the game's frame: engine/popup.js popupBox)
 }
 // CLOSE: in the training (Greg, 2026-11-25), DIALUP's popup closes as its OK does, and a station's (the task: the
 // RE-UP, the chip rack, the terminal) won't close: a wrong move (deny). The ACTIONS menu closes as ever.

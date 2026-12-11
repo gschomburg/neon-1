@@ -272,7 +272,7 @@ const onKey = ev => {
   if (k === 'p' && !SNK.job) return toggleClock();   // (the demo's aids: not on a job from the game, a quest's or a corp's)
   if (k === 't' && !SNK.job) return toggleTimed();
   if (k === 'g') { S.mode = S.mode === 'pad' ? 'gear' : 'pad'; return draw(); }
-  if (k === 'escape') { if (GAME.menu && !S.ring && !S.info && !S.aim) return GAME.menu();   // (nothing to put away: the game's menu, as Esc in a run)
+  if (k === 'escape') { if (!S.ring && !S.info && !S.aim) return GAME.menu();   // (nothing to put away: the game's menu, as Esc in a run)
     if (S.ring) say('no call.', C.mid); S.info = null; S.aim = null; S.ring = false; return draw(); }
 };
 // a layer in the game's input router (host.input: engine/input.js inputLayer), so the game's menu, overlays and THE

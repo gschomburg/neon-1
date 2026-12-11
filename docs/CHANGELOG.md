@@ -87,6 +87,8 @@ lists them).
     panel keeps its own settings there). Its CSS is all under `#snk` (the global `[hidden]` rule too). The neon
     editor's PLAY IT and SNEAKERNET FX shows use `SNK.dev` (state, screen, building, pastLoadout, passives,
     replayLoad, boom), not the checks' `window.__demo`. sneakernet.js takes back 13 generator names, not about 150.
+    Then the fallbacks behind the host's must-haves went too: its own DENY shake (shakeT), the font, its plain box
+    frames (the popups' and THE LOADOUT picker's), and the tests round host.menu / host.done / host.shake.
   - **F3, engine/deck_screen.js split:** the show to engine/deck_fx.js, the five popups (the chip picker, CREW JACKS,
     MODBOX / GEARBOX, the CPU, the NPU's settings) to engine/deck_popups.js, THE BYTE's codes to engine/deck_byte.js
     (1286 lines down to 675). The golden was re-accepted: MONO's note in data/palettes.js names the new file.

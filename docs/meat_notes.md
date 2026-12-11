@@ -17,6 +17,12 @@ misc notes
 ***********************
 - asteroids type game mode?
     - bullet hell
+- map maker
+    - build a sector
+- configurators/build
+    - make a circuit board
+
+- hex based game, like chess or checkers
 
 chips
 **********

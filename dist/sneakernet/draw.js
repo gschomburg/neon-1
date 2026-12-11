@@ -4,7 +4,7 @@
 // sneakernet.js (code review F6).
 // SNK.makeDraw(K) (sneakernet/parts.js): made first of the parts (the rest draw with its put and btn). From K: GAME,
 // C, GEN, LOOK, main's numbers and verbs, and its changing lets as K.x: g, L (at each function's top), SCREEN, SCR,
-// clockOff, devReveal, timed, helpOpen, shakeT, flashT; the later parts' names at a call (K.late, K.POP, K.UIS,
+// clockOff, devReveal, timed, helpOpen, flashT; the later parts' names at a call (K.late, K.POP, K.UIS,
 // K.STICK_LOOKS, K.G, K.ui). Its own: hits and PULSE (K.hits; K.PULSE for drawScreen).
 // Gives { put, putR, putSmall, btn, draw, floorWipe, burstAt, hits, PULSE, setRun }.
 // Loads before sneakernet.js.
@@ -13,7 +13,7 @@ NEON_FILES.push(['sneakernet/draw.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeDraw = (K) => {
-const { GAME, C, F, SND, SNK_ITEMS, STATION_NAME, ARROW, DECRYPT_MS, GEAR_SLOTS, PAT_HALF, PAT_RANGE, SHAKE_CELLS, SHAKE_MS, STEP_MS, booms, wrap,
+const { GAME, C, F, SND, SNK_ITEMS, STATION_NAME, ARROW, DECRYPT_MS, GEAR_SLOTS, PAT_HALF, PAT_RANGE, STEP_MS, booms, wrap,
   atLv2, itemName, itemTip, kitName, knockable, lv, pass, newSeed, newRun, act, actLabel, actions, camLook, canClimb, coverOf, doAction, drawScreen, drill,
   grapple, grappleCells, knock, look, meLook, openKit, openStation, say, tagUnit, takePayload, tick, trip, unitLook, useGear, wreck } = K;
 const { D4, MAP_Y, MH, MW, SW, T, at, box, cover, doorOpen, inCone, inb, litAt, phoneAt, phoneRooms, wreckAt, wscanBeam } = K.GEN;
@@ -49,7 +49,7 @@ const burstAt = (x, y, chars, col, power) => { if (GAME.burst) GAME.burst(K.L.ox
 function putSmall(x, y, ch, col, sc, a) {
   const g = K.g, L = K.L;
   if (a <= 0) return;
-  g.save(); g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.font = GAME.font ? GAME.font(false) : `400 ${L.fs}px "JetBrains Mono", Consolas, monospace`;
+  g.save(); g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.font = GAME.font(false);
   g.translate(L.ox + x * L.cw + L.cw / 2, L.oy + y * L.ch + L.ch / 2 + L.fs * 0.06); g.scale(sc, sc); g.fillText(ch, 0, 0); g.restore();
 }
 // (bold, as in the game: headings and names. The map's marks, buttons, the HUD and messages are plain. Greg, 2026-11-24:
@@ -126,13 +126,11 @@ function drawFrame() {
   const lastHits = hits; hits = [];
   PULSE = S.tut ? tutPulseRects(F(), lastHits, now) : [];   // (what DIALUP points at: put() draws it pulsing)
   g.fillStyle = C.bg; g.fillRect(0, 0, innerWidth, innerHeight);
-  // (DENY: the whole screen shakes side to side, dying away over SHAKE_MS)
-  const shk = now - K.shakeT < SHAKE_MS && !(GAME.reduced && GAME.reduced()) ? Math.sin((now - K.shakeT) / 22) * (1 - (now - K.shakeT) / SHAKE_MS) * L.cw * SHAKE_CELLS : 0;   // (the same as the game's 'no' shake, engine/render.js: change both together)
-  g.save(); g.translate(shk, 0);
+  g.save();
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const f = F();
   // header and HUD (rows 0-4)
-  put(0, 0, 'NeoN+1', C.accent, true); if (GAME.menu) hits.push({ x: 0, y: 0, w: 6, h: 1, id: 'menu', fn: () => GAME.menu() });   // (in the game: its menu, as in a run: engine/snk_host.js snkPauseLines)
+  put(0, 0, 'NeoN+1', C.accent, true); hits.push({ x: 0, y: 0, w: 6, h: 1, id: 'menu', fn: () => GAME.menu() });   // (the game's menu, as in a run: engine/snk_host.js snkPauseLines)
   if (!SNK.job) btn(SW - 7, 0, '[ NEW ]', 'new', () => newRun(newSeed()));   // (a quest's job: this run, no other) if (!['swipe', 'stick'].includes(K.UIS[ui].key)) btn(SW - 11, 0, '[?]', 'help', toggleHelp);   // (SWIPE, the sticks: down in the tray)
   // THE ALARM (Greg, 2026-12-04: the palette's danger color): the rules go danger, breathing; the clock blinks
   const A = GAME.FX.look('alarm'), alarmOn = !K.clockOff && (S.have || f.trip > 0), alarmBlink = alarmOn && Math.floor(now / A.blink) % 2 === 1;
@@ -142,7 +140,7 @@ function drawFrame() {
   put(5, 2, nk < 1 ? GAME.FX.decrypt(f.name, nk, S.fi, now, true) : f.name, C.bright, true);
   // INT lost: the #s it took fall off, as the game's INT bar's do (host.burst), and the screen jumps a little
   if (S.intShown == null) S.intShown = S.int;
-  if (S.int < S.intShown) { for (let i = Math.max(0, S.int); i < S.intShown && i < S.intMax; i++) burstAt(SW - 5 + i, 2, ['#', '+', '=', '.', "'"], C.danger); if (GAME.shake) GAME.shake(0.35, 220); }
+  if (S.int < S.intShown) { for (let i = Math.max(0, S.int); i < S.intShown && i < S.intMax; i++) burstAt(SW - 5 + i, 2, ['#', '+', '=', '.', "'"], C.danger); GAME.shake(0.35, 220); }
   S.intShown = S.int;
   put(SW - 9, 2, 'INT ', C.mid); put(SW - 5, 2, '#'.repeat(Math.max(0, S.int)) + '-'.repeat(Math.max(0, S.intMax - Math.max(0, S.int))), S.int <= 1 ? C.danger : C.accent);
   btn(0, 3, kitName(), 'kit', openKit, C.accent);   // (tap: YOUR KIT, your passives and gear)
@@ -418,7 +416,7 @@ function drawFrame() {
     if (SNK.job) btn(9, y0 + 8, '[ CONTINUE  ]', 'leave', () => SNK.stop());   // (a job from the game, a quest's: one go, then back with the result)
     else {
       btn(9, y0 + 8, '[ SAME SEED ]', 'again', () => newRun(S.seed)); btn(9, y0 + 10, '[ NEW  SEED ]', 'again2', () => newRun(newSeed()));
-      if (GAME.done) btn(9, y0 + 12, '[ BACK  OUT ]', 'leave', () => SNK.stop());   // (in the game: back to NEON)
+      btn(9, y0 + 12, '[ BACK  OUT ]', 'leave', () => SNK.stop());   // (back to NEON)
     }
   }
   // a finger on the trackpad, or the stick's ring and knob
@@ -432,7 +430,7 @@ function drawFrame() {
     }
   }
   boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
-  g.restore();   // (the shake)
+  g.restore();   // (the save at the top of the frame)
   PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
 }

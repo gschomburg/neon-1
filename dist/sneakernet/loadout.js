@@ -116,11 +116,7 @@ SNK.makeLoadout = (env) => {
     fill(0, PK_Y, W, PK_H, P.bg);   // (the whole width: a row's highlight under it showed at the sides)
     const close = () => { lo.pick = null; }, title = r < 2 ? ' AUG ' : ' TOOL ';
     const pen = { put: (x, y, s, col, bold) => put(x, y, s, col, bold), clear: () => {}, fill: () => {}, btn: (x, y, s, col, id, fn) => btn(x, y, s, col, fn) };
-    if (env.box) env.box(pen, 1, PK_Y, W - 2, PK_H, { kind: false, col: bc, title, close, closeId: 'pkx', closeCol: P.bright });
-    else {   // (no host: a plain frame)
-      put(1, PK_Y, '+' + '-'.repeat(W - 4) + '+', bc); put(1, PK_Y + PK_H - 1, '+' + '-'.repeat(W - 4) + '+', bc);
-      for (let y = PK_Y + 1; y < PK_Y + PK_H - 1; y++) { put(1, y, '|', bc); put(W - 2, y, '|', bc); }
-    }
+    env.box(pen, 1, PK_Y, W - 2, PK_H, { kind: false, col: bc, title, close, closeId: 'pkx', closeCol: P.bright });
     for (let j = 0; j < shown; j++) {
       const k = opts[p.top + j]; if (k == null) break;
       const y = ly + j, sel = k === cur, [s, col] = pickLabel(r, k);

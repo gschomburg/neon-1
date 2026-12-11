@@ -44,7 +44,7 @@ function wakeMimic(f, key) {
   f.stations.delete(key); set(f, x, y, '.');
   const m = pat([[x, y]], true); Object.assign(m, { mimic: true, fx: Math.sign(S.x - x), fy: Math.sign(S.y - y), wakeT: performance.now() }); f.pats.push(m);
   // (the jump scare: it sheds the loot it was dressed as, the screen jumps; its look: unitLook, its sound: sound.js honeypot)
-  { const H = GAME.FX.look('honeypot'); burstAt(x, MAP_Y + y, ['L', 'L', '$', '#', ':', '.', ',', "'"], C.money, 0.7); if (GAME.shake && H.shake > 0) GAME.shake(H.shake, 300); }
+  { const H = GAME.FX.look('honeypot'); burstAt(x, MAP_Y + y, ['L', 'L', '$', '#', ':', '.', ',', "'"], C.money, 0.7); if (H.shake > 0) GAME.shake(H.shake, 300); }
   heatUp(f, 'the LOOT CACHE was a HONEYPOT. it\'s awake.');
   tick(); look(); draw();
 }

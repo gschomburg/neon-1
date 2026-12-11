@@ -206,7 +206,7 @@ function drill(dx, dy) {
   const D = GAME.FX.look('drill'), cells = [];
   for (let i = 1; i < last; i++) { const cx = S.x + dx * i, cy = S.y + dy * i, c0 = at(f, cx, cy); cells.push({ x: cx, y: cy, was: c0 === '#' ? wallGlyph(f, cx, cy) : c0 === ' ' ? ' ' : null }); }
   S.drillFx = { t: performance.now(), fi: S.fi, cells, across: dx !== 0 };
-  if (D.shake > 0 && GAME.shake) setTimeout(() => GAME.shake(D.shake, 220), cells.length * D.step);
+  if (D.shake > 0) setTimeout(() => GAME.shake(D.shake, 220), cells.length * D.step);
   let n = 0; for (let i = 1; i < last; i++) if (cut(S.x + dx * i, S.y + dy * i)) { set(f, S.x + dx * i, S.y + dy * i, '.'); n++; }
   const x = S.x + dx * last, y = S.y + dy * last;   // (the noise is where it comes out, the far end)
   for (const p of f.pats) if (!p.dead && !(p.ko > 0) && !p.sysop && Math.hypot(p.x - x, (p.y - y) * 2) <= lv(it, 'heard')) { p.chase = 6; p.lx = x; p.ly = y; }   // (LVL 2: quieter, 4: Greg, 2026-11-28)
