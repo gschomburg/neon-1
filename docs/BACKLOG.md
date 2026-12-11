@@ -21,7 +21,7 @@ Greg's order: 1 first, in a fresh session. His calls on the review's questions a
   check that diffs `st.corp`'s keys against CORP_SAVE.
 - [ ] 2. HELLO WORLD, before Greg's play pass: H1-H4, H6, H7, plus tests for the paths the note lists as uncovered.
 - [ ] 3. Quick fixes: B1, B2, B5, B7, S1, S2, S4, S6, I1-I5 (I5: a tap off THE SHELL closes it), A1-A5 (A5: RYDR
-  x1.3, SIMON x1.3, FOSSIL x1.2), T1-T4, T7 (if Greg OKs it).
+  x1.3, SIMON x1.3, FOSSIL x1.2), T1-T4 (T7: Greg leaves it open).
 - [ ] 4. Tools print a usage line (the note's "Small things"): `--help` / `-h` anywhere in the arguments, on every
   script.
 - [ ] 5. Structure, one file at a time, the suite between: F8 and the D merges first, then F1 quests.js, F2

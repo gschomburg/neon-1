@@ -283,8 +283,8 @@ a missing report. Popup cards all draw through popupBox.
   it's open.
 - **A5:** not on purpose. RYDR, SIMON and FOSSIL get the clock pay bump like the others (Claude's numbers: RYDR x1.3,
   SIMON x1.3, FOSSIL x1.2, matched to the corps with like clocks).
-- **T7:** open. Greg asked what it means; Claude recommends the one-line fix (take messages only from the editor
-  page that opened the game).
+- **T7:** leave it open (maybe a fun hacky thing later). It's safe enough: with `?editor=1` the game keeps its own
+  save slot (core.js `STORE_KEY`, `beta_runner.editor.save`) and its scores go only to the test boards (leaders.js).
 - **Tools' usage line:** fix them. Claude's suggestion: `--help` / `-h` works anywhere in the arguments, on every
   script. The check runners and data writers keep running with no arguments, since that's how they're used; that
   part is this project's exception to web.md (to go in CLAUDE.md's "Differences from web.md").
