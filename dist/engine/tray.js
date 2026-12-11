@@ -1,7 +1,7 @@
 // NeoN+1 engine/tray.js: the mod tray and mod badges (drawBadge, putChip, buildTray). Moved out of engine/scene.js
 // (2026-11-05). buildScene (engine/scene.js) calls buildTray each frame.
 'use strict';
-NEON_FILES.push(['engine/tray.js', 'v16.96']);
+NEON_FILES.push(['engine/tray.js', 'v16.97']);
 
 // A mod's key color (its rarity chip's background).
 const modColor = m => rarityCol(m.rarity);
@@ -106,9 +106,15 @@ function buildTray(ctx, y) {
       : key === 'leverage' ? (run.credits < 0 ? `debt shield ${Math.round(debtShield() * 100)}%. limit ${creditFloor()}.` : `no debt. limit ${creditFloor()}.`) + ` loan ${DEBT.payment + DEBT.paymentSector * (run.sector || 0)}cr/layer.`
       : key === 'zombie' ? `rot ${run.rot || 0}/${rotMax()}. ${tapsToBreak()} taps a node.` : m.tip;
     const offTip = modOffHere(key) ? 'off in this corp.' : null;   // this corp switches it off
-    put(6, y + 1, offTip || tip, offTip ? C.dangerDim : C.text);
     const status = modSpent(key) ? ['(spent)', C.danger] : m.active ? (modUsable(key) ? ['>tap', C.accent] : ['(not now)', C.dim]) : null;
-    if (status) put(7 + tip.length, y + 1, status[0], status[1]);
+    let line = offTip || tip;
+    const room = L.wc - 6 - (status ? status[0].length + 1 : 0);
+    if (line.length > room) {   // too long (LEVERAGE, MUTATE ran off the board): it scrolls, as the gear tip below. Code review I3
+      if (st.modTipTick !== mi + ':' + key) { st.modTipTick = mi + ':' + key; st.modTipT0 = now; }
+      line = FX.ticker(line, room, st.modTipT0, now);
+    }
+    put(6, y + 1, line, offTip ? C.dangerDim : C.text);
+    if (status) put(7 + line.length, y + 1, status[0], status[1]);
   }
 
   if (has('ramdoubler')) return;   // RAM DOUBLER: no belt (its row holds mods 7-12)

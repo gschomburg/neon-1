@@ -6,7 +6,7 @@
 // (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
 // snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.96']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.97']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), its names here as they were
@@ -21,7 +21,11 @@ const drawFloorCard = (cvs, f, fs) => LOOK.drawFloorCard(cvs, f, fs, C, V.labels
 SNK.booted = true;
 { const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
 const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
-if (GAME.canvas) ROOT.classList.add('hosted');   // (hosted: its own canvas hidden; the root lets taps through to the game's, its forms don't)
+if (GAME.canvas) ROOT.classList.add('hosted');
+// the DEV button and panel: hidden unless you're a dev (no host: the Node build's, always). Off till this says so, on every
+// screen (THE DRUM, THE LOADOUT too: their own draws skip devSync. Code review 2026-12-11 S1)
+const devClass = () => ROOT.classList.toggle('dev-ok', !GAME.dev || !!GAME.dev());
+devClass();   // (hosted: its own canvas hidden; the root lets taps through to the game's, its forms don't)
 // ---------- the screen: the game's grid (docs/LAYOUT.md) ----------
 // The colors: the game's palette (GAME.C, set by applyPalette), plus a few of the demo's own made from it.
 const C = {};
@@ -1090,7 +1094,7 @@ let S;
 // Cams and patrols still move. It stays as you set it across new runs.
 let clockOff = false;
 let devReveal = false;   // the dev panel's "show all"
-function toggleClock() { clockOff = !clockOff; say(clockOff ? 'the clock is paused: no trace, no alarm countdown.' : 'the clock is running.', C.money); draw(); }
+function toggleClock() { clockOff = !clockOff; devCheat(); say(clockOff ? 'the clock is paused: no trace, no alarm countdown.' : 'the clock is running.', C.money); draw(); }
 // TIMED (a mode, remembered): the way in has a clock per floor
 let timed = false; try { timed = localStorage.getItem('neon.sneakernet.timed') === '1'; } catch (e) { /* private mode */ }
 function toggleTimed() {
@@ -1325,6 +1329,7 @@ function newRun(seed, opts = {}) {
     setLoadout(kit); if (GAME.canvas) openScreen('loadout'); else openLoadouts();   // (in the game: THE LOADOUT; the demo's form in Node)
   }
   floorClock(F());
+  devCheat();   // (show all or the stopped clock on: the run counts for nothing)
   look();
   draw();
 }
@@ -1615,7 +1620,7 @@ function use() {
   // THE ROOF: up from F1's roof stairs; down from the roof's hut, back to them. The pad: call the hover, then board it.
   if (S.crash && ((c === '<' && !S.onRoof && S.fi === 0) || c === 'F')) return deny("SAFE MODE: it won't open. your own door, F1.");   // (SAFE MODE: only your own door)
   if (c === '<' && !S.onRoof && S.fi === 0) { S.onRoof = true; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up and out: THE ROOF.', C.accent); tick(); look(); return draw(); }
-  if (c === '>' && S.onRoof) { S.onRoof = false; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.roofAt.x; S.y = n.roofAt.y; say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
+  if (c === '>' && S.onRoof) { S.onRoof = false; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.roofAt.x; S.y = n.roofAt.y; floorClock(n); say('back down to F1: ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'H' && S.onRoof) {
     if (S.hoverReady) return leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' : 'C L E A N   J O B', S.have ? 'the hover lifts you off the roof, with it.' + (S.alerts ? '' : ' nobody saw a thing.') : 'off the roof by hover, empty handed.');
     if (!(S.hover > 0)) return callHover(f);
@@ -1623,7 +1628,7 @@ function use() {
   }
   if (c === '>' && S.tut && !tutDone('chips')) return tutNo('not yet.', 'the skill book first.');   // (the training: the stairs wait for the SKILL BOOK)
   if (c === '>') { S.fi++; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.up.x; S.y = n.up.y; floorClock(n); say('down to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
-  if (c === '<') { S.fi--; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.down.x; S.y = n.down.y; say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
+  if (c === '<') { S.fi--; S.floorT = performance.now(); floorWipe(); const n = F(); S.x = n.down.x; S.y = n.down.y; floorClock(n); say('up to F' + (S.fi + 1) + ': ' + n.name + '.', C.accent); tick(); look(); return draw(); }
   if (c === 'E') return leaveBy('door', S.have ? (S.alerts ? 'O U T' : 'C L E A N   J O B') : 'O U T', S.have ? (S.alerts ? 'out the way you came, with it. they saw you, though.' : 'in and out the same door, with it. nobody saw a thing.') : 'out, empty handed.');
   if (c === 'F') return leaveBy('fire', 'L O U D   E X I T', S.have ? 'out the fire exit, with it. every daemon heard.' : 'out the fire exit, empty handed. loud.');
   // THE CHUTE: down into THE TRASH, a floor below (no trash room: the stairs up there). Not a way out any more.
@@ -1834,7 +1839,7 @@ function layMine(f) {
 // ROPE, LVL 2: the rope you came down hangs where you landed; ACTIONS: CLIMB ROPE, back up through the hole (a turn,
 // any number of times: a chute you carry, both ways)
 function climbRope(r) {
-  S.fi--; S.x = r.up[0]; S.y = r.up[1]; S.slide = null; S.floorT = performance.now(); floorWipe();
+  S.fi--; S.x = r.up[0]; S.y = r.up[1]; S.slide = null; S.floorT = performance.now(); floorWipe(); floorClock(F());
   say('ROPE: back up, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
 // BOX, LVL 2: in any CARDBOARD BOX (yours, or one you found), ACTIONS: PICK UP. It folds back into your tools (room
@@ -1911,7 +1916,7 @@ function grapple(dx, dy, max = Infinity) {   // (max: stop after that many cells
 function grappleUp() {
   const up = S.floors[S.fi - 1], k = up && (() => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(up, x, y) === 'K') return [x, y]; })();
   if (!k || !spend('grapple')) return draw();
-  S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); floorWipe(); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
+  S.fi--; S.x = k[0]; S.y = k[1]; S.slide = null; S.floorT = performance.now(); floorWipe(); floorClock(F()); say('GRAPPLE: up the chute, F' + (S.fi + 1) + '.', C.accent); tick(); look(); draw();
 }
 // (Greg, 2026-11-26) A hall has no walls of its own: it's floor cut through the empty space (' '), and that space is
 // what reads as its wall. So the DRILL cuts wall and empty space alike. It runs its whole range (5 cells), across a
@@ -2831,7 +2836,7 @@ function goRoof() {
 }
 let devFloorList = '';   // (the floor dropdown's options, as last written)
 function devSync() {   // the controls show the game as it is (keys and the game change things too)
-  ROOT.classList.toggle('dev-job', !!SNK.job); ROOT.classList.toggle('dev-none', !!(GAME.dev && !GAME.dev()));   // (dom.js: a quest's run, not a dev)
+  ROOT.classList.toggle('dev-job', !!SNK.job); devClass();   // (dom.js: a player's, not a dev's)
   const set = (id, k, v) => { if ($(id)[k] !== v) $(id)[k] = v; };   // (only on a change: an open dropdown stays open)
   set('dev-pal', 'value', String(pal)); set('dev-ui', 'value', String(ui)); set('dev-clock', 'checked', clockOff); set('dev-timed', 'checked', timed); set('dev-reveal', 'checked', devReveal);
   const fl = $('dev-floor'), want = S && S.floors.map((n, i) => '<option value="' + i + '">F' + (i + 1) + ' ' + n.name + '</option>').join('') + (S.roof ? '<option value="roof">RF THE ROOF</option>' : '');   // (THE ROOF too: goRoof. A set run has none)
@@ -2872,7 +2877,7 @@ $('kc-use').addEventListener('click', () => closeLoadouts('CUSTOM'));
 $('dev-floor').addEventListener('change', e => e.target.value === 'roof' ? goRoof() : goFloor(+e.target.value));
 $('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
 $('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
-$('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; look(); draw(); });
+$('dev-reveal').addEventListener('change', e => { devReveal = e.target.checked; devCheat(); look(); draw(); });
 // the SKILL TREE (batch J)
 $('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (!b) return;
   if (GAME.rep) { treeMsg = b.checked ? buyNode(b.dataset.node) : 'bought is bought.'; openTree(); return; }   // (in the game: a tick buys, with REP; no taking back)
@@ -2972,14 +2977,21 @@ addEventListener('resize', devPlace);
 // or a new one); stop hides it and tells the host (host.done). The demo starts it once and never stops it.
 // opts.job: the game's reason for the run (a quest's: 'ep1', 'bbs'): its end screen has only [ CONTINUE ], back with the
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
-SNK.start = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash, layer: opts.layer || null }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
+// The dev switches (show all, the stopped clock, TIMED, a forced building) are off in the game's own runs (a job), and a
+// run without one that has them on counts for nothing (S.cheat). Code review 2026-12-11 S2.
+function devSwitches(job) {
+  if (job) { clockOff = false; devReveal = false; timed = false; if (GEN.setBuilding) { GEN.setBuilding('auto'); GEN.setRingPick(false); } }
+  else try { timed = localStorage.getItem('neon.sneakernet.timed') === '1'; } catch (e) { /* private mode */ }
+}
+function devCheat() { if (S && (clockOff || devReveal)) S.cheat = true; }
+SNK.start = (opts = {}) => { devClass(); devSwitches(opts.job); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash, layer: opts.layer || null }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
 // SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
 SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }
   const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 // SNK.openDrum(opts): THE DRUM by itself (THE DECK's SNEAKERNET jack: engine/snk_host.js snkTree). Its BACK stops it.
 // opts.train: DIALUP's tour of it (below).
-SNK.openDrum = (opts = {}) => { storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); DT = opts.train ? { line: opts.train.line, i: -1 } : null; if (DT) dtNext(); };
+SNK.openDrum = (opts = {}) => { devClass(); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); DT = opts.train ? { line: opts.train.line, i: -1 } : null; if (DT) dtNext(); };
 // ---------- THE DRUM's tour (Greg, 2026-12-06) ----------
 // The deck's SNEAKERNET tour (engine/tutorial.js snkDeckTutScript) has you tap SKILL TREE, and DIALUP carries on in here:
 // turn the drum, the trees' themes, skills, augments, then TOOLS, then BACK to the deck (where he signs off). The words

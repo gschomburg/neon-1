@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.96']);
+NEON_FILES.push(['engine/quests.js', 'v16.97']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -27,7 +27,14 @@ const questOpen = () => statOf('sectors') >= 1 && hkCrewOn('pops');   // a secto
 // Quests move in real runs (and in the neon editor, which has its own save); never in the training or multiplayer.
 const questRun = () => !!(st.run && !st.run.tutorial && !st.mp && (!st.run.practice || EDITOR));   // (run kinds: engine/save.js)
 const holdingDisc = () => hasLoot('disc');   // (in the LOOT bag)
-function questStep(id, step) { const q = questOf(id); q.step = step; q.news = true; persist(); }
+function questStep(id, step) { const q = questOf(id); q.step = step; q.news = true; persist(); if (id === 'hello' && step === 'eye') helloEyeStep(); }
+// HELLO WORLD's 'eye' step: the G0D wins so far count (a win while b0y's call waited did nothing: code review H4), and
+// if they're already enough, the chip now (engine/limbo.js g0dEyeEarn)
+function helloEyeStep() {
+  const q = questOf('hello');
+  q.wins = save.g0dWins || 0; persist();
+  if (q.wins >= (q.need || G0D_EYE_WINS)) { g0dEyeEarn(); if (!st.run) helloRunEnd(); }
+}
 // The steps and how each ends are data (QUEST_INFO in data/quests.js): the step you're on, and the one after it.
 const questStepInfo = id => QUEST_INFO[id].steps.find(s => s.key === questOf(id).step) || {};
 const questStepAfter = id => { const s = QUEST_INFO[id].steps; return s[s.findIndex(x => x.key === questOf(id).step) + 1] || null; };
@@ -151,7 +158,7 @@ function questD0g(h) {
 const runHad3s = () => startRun('HAD3S', false);
 // THE BOARD > QUESTS: the seed's big button on a step with one (HAD3S, H3AV3N): set it like a typed seed and start
 function questPlaySeed(seed) {
-  if (st.transitioning || st.run) return;
+  if (st.transitioning || st.run || !dropSaveOk('q' + seed)) return;
   st.seed = seed; st.practice = false; st.seeded = false;
   startRun(seed, false);
 }
@@ -289,10 +296,14 @@ function helloRunEnd() {
 // LIMBO's start: b0y's briefing (once), or, with no eye slotted, how to see (every run till you slot it)
 function helloRunStart(run) {
   if (run.quest !== 'limbo' || helloStep() !== 'limbo' || !helloRun()) return;
-  const q = questOf('hello'), eye = limboEye(run);
-  if (eye && q.limboTold) return;
-  if (eye) { q.limboTold = true; persist(); }
-  setTimeout(() => queueCall('b0y', eye ? QUEST_LINES.helloLimbo : QUEST_LINES.helloBlind), 2500);
+  // (the eye is worked out when he calls: the run's chips are set after this, by deckRunStart. Code review H1)
+  setTimeout(() => {
+    if (st.run !== run || run.ended) return;
+    const q = questOf('hello'), eye = limboEye(run);
+    if (eye && q.limboTold) return;
+    if (eye) { q.limboTold = true; persist(); }
+    queueCall('b0y', eye ? QUEST_LINES.helloLimbo : QUEST_LINES.helloBlind);
+  }, 2500);
 }
 // A DIVINE letter given (engine/limbo.js divineGive): at 9 of each, b0y calls (on that rewards screen): CUTSCENE 3.
 function helloLetters() {
@@ -304,7 +315,8 @@ function helloLetters() {
 function helloKiln(made) {
   if (made !== 'new' || helloStep() !== 'kiln') return;
   questStep('hello', 'npu');
-  setTimeout(() => { if (st.kiln && !st.qScene) playScene('hello4'); }, 1400);
+  const k = st.kiln; if (k) k.scene = true;   // (LEAVE waits for it: engine/wall.js kilnCanLeave)
+  setTimeout(() => { if (k) k.scene = false; if (st.kiln && !st.qScene) playScene('hello4'); }, 1400);
 }
 // HIRAM beaten at ASHLAR's node (engine/cultfight_view.js cfEnd): b0y calls, CUTSCENE 5. (From 'npu' too: CUTSCENE 4
 // cut off by a reload, and the fight won before it played.)
@@ -315,9 +327,13 @@ function helloBound() {
   queueCall('b0y', QUEST_LINES.helloBound, { text: '[ GO TO THE PIER ]', onTap: () => playScene('hello5') });
 }
 // Done (QUEST_INFO.hello.onDone, after CUTSCENE 5): a G0D.exe gear in your LOCKER (b0y: "on the house"; a full locker
-// and belt: none), the feat (engine/feats.js featSweep). TH3 K1LN opens with the step (engine/seeds.js).
+// and belt: the DIVINE letters to build one instead, and it says so. It gave nothing before: code review 2026-12-11), the
+// feat (engine/feats.js featSweep). TH3 K1LN opens with the step (engine/seeds.js).
 function helloDone() {
-  benchGive({ kind: 'gear', key: 'g0dexe', code: 'G0D' });
+  if (!benchGive({ kind: 'gear', key: 'g0dexe', code: 'G0D' })) {
+    for (const ch of DIVINE_LETTERS) divineSave()[ch] = divineHave(ch) + NPU.gear[ch];
+    setMsg(`> no room for G0D.exe: b0y left you the letters to build one (${DIVINE_LETTERS.map(ch => NPU.gear[ch] + ' ' + ch).join(', ')}).`, C.money);
+  }
   markSeen('g0dexe');
   persist();
   featSweep();

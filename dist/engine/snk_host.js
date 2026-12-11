@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.96']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.97']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -76,7 +76,7 @@ function snkPauseLines() {
   audioLines(ln => lines.push(ln), 'p_');
   T('');
   B(st.abandonArmed ? '[ TAP AGAIN TO LEAVE ]' : '[ LEAVE SNEAKERNET ]', 'abandon', snkLeave);
-  T(!st.abandonArmed ? (job === 'corp' ? (st.corp && st.corp.held ? 'leave now: back to the layer.' : 'leave now: you breach the corp instead.') : job === 'crash' ? 'leave now: you die.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? (snkPractice ? 'leave now: back to HOW TO PLAY.' : 'leave now: dial in again from THE BOARD.') : 'back to NEON.')
+  T(!st.abandonArmed ? (job === 'corp' ? (st.corp && st.corp.snkHeld ? 'leave now: back to the layer.' : 'leave now: you breach the corp instead.') : job === 'crash' ? 'leave now: you die.' : job === 'bbs' ? 'leave now: the corp itself, no account.' : job === 'ep1' ? (snkPractice ? 'leave now: back to HOW TO PLAY.' : 'leave now: dial in again from THE BOARD.') : 'back to NEON.')
     : 'gone. nothing you carried comes out.', st.abandonArmed ? C.danger : C.dim);
   return lines;
 }
@@ -92,6 +92,7 @@ let snkDone = null, snkT0 = 0;   // (snkT0: when it opened, for the stats' secs)
 function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floors, name: a corp's building, engine/snk_nodes.js)
   if (typeof SNK === 'undefined' || !SNK.boot) return false;
   if (!SNK.booted) SNK.boot(snkHost());
+  if (st.snk) snkQuiet();   // (one already up: shut, its job dropped. Its onDone never came before: code review 2026-12-11 S4)
   st.snk = true; snkDone = onDone; snkT0 = Date.now();
   SNK.start(Object.assign({ seed, job }, opts));
   return true;

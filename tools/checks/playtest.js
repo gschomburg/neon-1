@@ -11,7 +11,7 @@
 //   node tools/checks/playtest.js diff <a> <b>               compare two recordings
 // Needs Chrome (Windows default path, or set CHROME=...). Runs 4 Chromes side by side (tools/checks/harness.js).
 
-if (['-h', '--help'].includes(process.argv[2])) { console.log("usage: node tools/checks/playtest.js [--accept] | save <name> [game.html] | diff <a> <b>   (plays every corp in headless Chrome)"); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log("usage: node tools/checks/playtest.js [--accept] | save <name> [game.html] | diff <a> <b>   (plays every corp in headless Chrome)"); process.exit(0); }
 const fs = require('fs'), path = require('path'), H = require('./harness.js');
 const ROOT = path.join(__dirname, '..', '..'), DIR = path.join(__dirname, 'out'), GOLDEN = path.join(__dirname, 'golden-play.json');
 const PARTS = 4;
@@ -119,6 +119,8 @@ function diff(a, b) {
   const broken = Object.entries(r.corps).filter(([, c]) => c.error);
   if (broken.length) { console.log('stuck / failed: ' + broken.map(([k, c]) => `${k}: ${c.error}`).join(' | ')); process.exitCode = 1; }
   if (cmd === 'save') return;
+  // (a run with page errors, a stuck corp or a part that didn't report isn't a golden: code review T4)
+  if ((accept || !fs.existsSync(GOLDEN)) && (r.errors.length || broken.length)) { console.log('not written: this run had errors (above). fix them, then --accept.'); process.exitCode = 1; return; }
   if (accept || !fs.existsSync(GOLDEN)) { fs.writeFileSync(GOLDEN, JSON.stringify(r, null, 1) + '\n'); return console.log('wrote tools/checks/golden-play.json.'); }
   const d = diff(JSON.parse(fs.readFileSync(GOLDEN, 'utf8')), r);
   console.log(d.join('\n'));

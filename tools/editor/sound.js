@@ -9,6 +9,10 @@
   if (typeof CULT_SOUNDS === 'undefined' || !F) { $('#soList').textContent = "Couldn't load ../dist/data/sounds.js or sound_file.js."; return; }
   const build = NEON_ED.buildOf('data/sounds.js'), file = NEON_ED.dataFile('sounds.js');
   let cult = clone(CULT_SOUNDS), saved = clone(cult);
+  // events the file has and the writer doesn't know (tools/data/sound_file.js EVENTS): saving would drop them, so it won't
+  // save (as the CLI, the ECONOMY and FX tabs. Code review T2)
+  const unknown = c => Object.keys(c).filter(k => !F.EVENTS.some(e => e[0] === k));
+  let lost = unknown(cult);
   const dirty = () => JSON.stringify(cult) !== JSON.stringify(saved);
   const mark = () => { document.title = document.title.replace(/^\* /, ''); if (dirty()) document.title = '* ' + document.title; $('#soFile').textContent = file.where() + (dirty() ? ' (unsaved)' : ''); };
 
@@ -109,12 +113,13 @@
 
   // ---------- save / reload (the cult fight's table) ----------
   async function save() {
+    if (lost.length) return toast('not saved: sounds.js has events this tab doesn\'t know (' + lost.join(', ') + '). add them to tools/data/sound_file.js EVENTS first.');
     if (await file.save(F.text({ cult }, build))) { saved = clone(cult); render(); }
   }
   async function reload() {
     if (dirty() && !confirm('Drop the unsaved changes to the cult fight\'s sounds?')) return;
     const src = await file.load(); if (src == null) return;
-    try { cult = F.parse(src).cult; saved = clone(cult); send(); render(); toast('reloaded sounds.js'); } catch (e) { toast('reload failed: ' + e.message); }
+    try { cult = F.parse(src).cult; saved = clone(cult); lost = unknown(cult); send(); render(); toast(lost.length ? 'the file has events this tab doesn\'t know (it won\'t save): ' + lost.join(', ') : 'reloaded sounds.js'); } catch (e) { toast('reload failed: ' + e.message); }
   }
   $('#soSave').onclick = save;
   $('#soReload').onclick = reload;

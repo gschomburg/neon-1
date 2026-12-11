@@ -6,7 +6,7 @@
 // (Was lab_check.js, on the demo page dist/lab/sneakernet.html, till the merge retired it: step 6, 2026-11-28.)
 // Run by tools/test.js; on its own: node tools/checks/snk_check.js
 'use strict';
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/snk_check.js   (SNEAKERNET in the game, headless; prints "snk ok" or what failed)'); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log('usage: node tools/checks/snk_check.js   (SNEAKERNET in the game, headless; prints "snk ok" or what failed)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), vm = require('vm'), H = require('./harness.js');
 const DIST = path.join(__dirname, '..', '..', 'dist');
 // the seeds built in both Chrome and Node, and compared: their F2 and F3, as text

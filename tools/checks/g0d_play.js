@@ -9,7 +9,7 @@
 //   node tools/checks/g0d_play.js [corp ...]   play (all corps, or just these), print the list, save tools/checks/out/g0d-play.json
 // Needs Chrome (Windows default path, or set CHROME=...). Runs 4 Chromes side by side (tools/checks/harness.js).
 
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/g0d_play.js [corp ...]   (G0D.exe plays every corp headless; lists where it gets stuck)'); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log('usage: node tools/checks/g0d_play.js [corp ...]   (G0D.exe plays every corp headless; lists where it gets stuck)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), H = require('./harness.js');
 const DIR = path.join(__dirname, 'out'), PARTS = 4;
 

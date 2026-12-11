@@ -3,7 +3,7 @@
 // opens that seed in SNEAKERNET in the game frame (engine/editor.js TEST.snk). Headless Chrome.
 // Run by tools/test.js; on its own: node tools/checks/editor_check.js
 'use strict';
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/checks/editor_check.js   (the editor headless: its sneakernet floors tab; prints "editor ok" or what failed)'); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log('usage: node tools/checks/editor_check.js   (the editor headless: its sneakernet floors tab; prints "editor ok" or what failed)'); process.exit(0); }
 const path = require('path'), H = require('./harness.js');
 const TOOLS = path.join(__dirname, '..');
 const page = path.join(TOOLS, 'neon_editor.html');

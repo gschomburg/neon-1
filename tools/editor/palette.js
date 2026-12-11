@@ -426,9 +426,21 @@
     return h;
   }
   const download = text => NEON_ED.download('palettes.js', text);
+  // what the writer would drop: a part of the file, or a palette's field, the reader doesn't get back (code review T3: it
+  // saved anyway, with a console warning)
+  function dropped(text) {
+    const back = parseFile(text), out = Object.keys(data).filter(k => !(k in back));
+    for (const [k, p] of Object.entries(data.palettes || {})) {
+      const b = (back.palettes || {})[k];
+      if (!b) out.push(k); else for (const f of Object.keys(p)) if (!(f in b)) out.push(k + '.' + f);
+    }
+    return out;
+  }
   async function save() {
     reorder();
     const text = fileText();
+    { let lost; try { lost = dropped(text); } catch (e) { lost = ['(the writer: ' + e.message + ')']; }
+      if (lost.length) return toast('not saved: the writer would drop ' + lost.join(', ') + '. teach tools/data/palette_file.js first.'); }
     if (!window.showOpenFilePicker) { download(text); saved = JSON.stringify(data); renderFileState(); toast('downloaded palettes.js (this browser cannot write files directly)'); return; }
     try {
       const h = await ensureHandle();
@@ -459,7 +471,7 @@
   $('#undo').onclick = () => stepHistory(undo, redo); $('#redo').onclick = () => stepHistory(redo, undo);
   document.addEventListener('keydown', e => {
     const mod = e.ctrlKey || e.metaKey;
-    if (document.body.classList.contains('mode-art') || document.body.classList.contains('mode-tut') || document.body.classList.contains('mode-econ') || document.body.classList.contains('mode-fx')) return;   // the art, training, economy and fx tabs have their own keys
+    if (!document.body.classList.contains('mode-pal')) return;   // (only on the PALETTE tab: it fired on SOUND, MUSIC... too, before. Code review T1)
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
     else if (mod && e.key.toLowerCase() === 'z' && !(e.target.matches && e.target.matches('input[type=text]'))) { e.preventDefault(); e.shiftKey ? stepHistory(redo, undo) : stepHistory(undo, redo); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); stepHistory(redo, undo); }

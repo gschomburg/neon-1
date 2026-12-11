@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.96']);
+NEON_FILES.push(['engine/save.js', 'v16.97']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -267,7 +267,14 @@ const CORP_SAVE = ['prevSafe', 'bulwarkUsed', 'burnerUsed', 'contUsed', 'wallAll
   'hypeRow', 'kludgeHealed', 'zd', 'magnet',
   'leash', 'muzzleTo', 'honeyTo', 'express', 'invUsed', 'held', 'realShown', 'forked',
   'lost', 'flatlined', 'brickJack', 'boyTrayUsed',
-  'maze'];   // (G0D MAZE's place in it: depth, path, lost. A reload rebuilt it from the start before v16.96: engine/heaven.js HEAVEN.maze)   // (BRUTE FORCE's count, THE SHELL's flatline, BRICK's block, b0y's tray: once a corp. Audit 2026-11-23)   // (held, realShown, forked: THE SHELL's mode.hold, show.real, fork)   // (these five were lost on a reload before v14.45)
+  'maze',
+  'counts', 'skelUsed', 'possess', 'zonk', 'cipherSalt', 'taunts', 'cbTaught', 'adShown'];   // (code review 2026-12-11 R3: counts (caught in a sneak: +1 ICE a layer; G0D MAZE's 9-12), SKELETON KEY's door used, POSSESS, MONTY's zonk, CIPHER's reshuffles, the taunts, CERBERUS's lesson, the corp's ad)   // (G0D MAZE's place in it: depth, path, lost. A reload rebuilt it from the start before v16.96: engine/heaven.js HEAVEN.maze)   // (BRUTE FORCE's count, THE SHELL's flatline, BRICK's block, b0y's tray: once a corp. Audit 2026-11-23)   // (held, realShown, forked: THE SHELL's mode.hold, show.real, fork)   // (these five were lost on a reload before v14.45)
+// What st.corp holds that isn't saved, on purpose: startCorp builds it again (the plan, the seed's picks), it's a layer's
+// or a moment's, or it's saved another way (idx, depthAt). tools/checks/corp_save_check.js (run by test.js) fails on a
+// key written to st.corp that's in neither list: a new one has to be put in one or the other.
+const CORP_FRESH = ['def', 'node', 'tier', 'idx', 'hasBoss', 'tell', 'mark', 'mod', 'stageBoss', 'timer', 'pay', 'sector', 'tellStr',
+  'depthAt', 'luckyIdx', 'jackIdx', 'petIdx', 'skelIdx', 'mutateNew', 'bossSkipped', 'nuked', 'chimAt',
+  'boy', 'boyCall', 'boyLast', 'boyLv', 'cipherMap', 'cipherMapSalt', 'cipherShiftAt', 'snkHeld'];
 // A run's line in save.history (the last 20 runs): every way a run ends writes the same shape.
 function noteHistory(run, extra) {
   if (run.tutorial) return;   // (the training run leaves no history)

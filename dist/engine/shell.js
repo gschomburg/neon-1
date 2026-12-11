@@ -4,7 +4,7 @@
 // It's plain HTML over the canvas (a black field, white text, its own colours: the palettes don't touch it), so a
 // phone's keyboard, autocorrect and the browser's own text box all just work.
 'use strict';
-NEON_FILES.push(['engine/shell.js', 'v16.96']);
+NEON_FILES.push(['engine/shell.js', 'v16.97']);
 
 // ---------- helpers the commands share ----------
 // The editor's TESTING tab calls these too (engine/editor.js TEST), so the two can't drift. The ones that end a run
@@ -321,7 +321,7 @@ const SHELL_CMDS = shellGroups([
   // Its own run's cheats go through SNK.dev (sneakernet.js), and make that run count for nothing (no feats, no stats).
   'sneakernet',
   { name: 'snk', args: [{ name: 'seed', of: 's', opt: true }], help: 'a SNEAKERNET run: a seed (TRAINING, BBS: the set ones), or a new one', safe: true, run: a => {
-    if (st.snk) snkQuiet(); shellClose(); if (st.dev) toggleDev(); snkOpen(!a[0] || a[0] === 'new' ? undefined : String(a[0]).toUpperCase()); } },
+    shellClose(); if (st.dev) toggleDev(); snkOpen(!a[0] || a[0] === 'new' ? undefined : String(a[0]).toUpperCase()); } },
   { name: 'snk.drum', help: 'THE DRUM, its skill tree', safe: true, run: () => { if (st.snk) snkQuiet(); shellClose(); snkTree(); } },
   { name: 'snk.leave', help: 'leave SNEAKERNET partway (as its menu LEAVE: its job goes on)', safe: true, run: () => { if (!st.snk) throw new Error('SNEAKERNET is not open'); shellClose(); SNK.stop(); } },
   { name: 'snk.all', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'every corp has SNEAK (not sector bosses), for testing: the map you are on too', safe: true, run: a => { save.snkAll = shellFlip(!!save.snkAll, a[0]); persist(); return 'SNEAK on every corp: ' + onOff(save.snkAll); } },

@@ -2,7 +2,7 @@
 // floor viewer), moved out of the demo page (the merge, step 2a). SNK.boot puts them in a <div id="snk"> of its own;
 // every rule is scoped to it (#snk), so none of it reaches the game. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/dom.js', 'v16.96']);
+NEON_FILES.push(['sneakernet/dom.js', 'v16.97']);
 var SNK = window.SNK = window.SNK || {};
 SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Lives in dist/lab/ (uploaded with the game, not linked
    from it) so it can load the game's palettes (data/palettes.js, engine/core.js) and effects (engine/fx.js); nothing else. The real screen: the
@@ -45,7 +45,7 @@ SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Live
 /* (Greg, 2026-12-02) a quest's run (SNK.job): only what still works there, clock off and show all; the rest would start
    another run under it. Not a dev in the game (host.dev): no DEV at all. */
 #snk.dev-job #dev [data-free] { display: none; }
-#snk.dev-none #dev-btn, #snk.dev-none #dev { display: none; }
+#snk:not(.dev-ok) #dev-btn, #snk:not(.dev-ok) #dev { display: none; }
 /* the floor viewer: a dozen generated floors at once (to see what the generator gets wrong). Over everything. */
 #viewer { position: fixed; inset: 0; z-index: 3; background: var(--bg); color: var(--text); overflow: auto; font: 14px "JetBrains Mono", Consolas, monospace; }
 #viewer .v-bar { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--dim); padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }

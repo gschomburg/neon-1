@@ -13,7 +13,7 @@
 // "edit in asXii" (the ART tab) opens the live asXii (gregschomburg.com/asxii/), so it works online too.
 'use strict';
 const fs = require('fs'), path = require('path');
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/deploy_editor.js   (writes dist/tools/: the editor, uploaded with dist/ to /neon/tools/)'); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log('usage: node tools/deploy_editor.js   (writes dist/tools/: the editor, uploaded with dist/ to /neon/tools/)'); process.exit(0); }
 const TOOLS = __dirname, ROOT = path.join(TOOLS, '..'), OUT = path.join(ROOT, 'dist', 'tools');
 const build = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'version.json'), 'utf8')).version.replace(/^v/, '');
 

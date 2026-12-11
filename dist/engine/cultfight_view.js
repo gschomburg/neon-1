@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (retired; git history has it).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.96']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.97']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;
@@ -135,20 +135,27 @@ function cfEnd() {
   const c = st.cf, s = c.S.stats, dev = c.dev, t = cfMmss(c.S.elapsed);
   const bound = !!c.node && npuBind();
   if (c.node && !dev) helloBound();   // HELLO WORLD: b0y calls, CUTSCENE 5 (engine/quests.js)
+  if (c.node && !dev && st.run) { st.run.pending = { kind: 'ashlarDone', id: c.node.id }; saveRun(); }   // (a reload brings this panel back, without the numbers: engine/menus.js resumeRun)
   cfStop();
+  cfEndPanel(s, t, bound, dev);
+}
+// The panel after HIRAM (s: the fight's stats; null: back from a reload, the numbers are gone)
+function cfEndPanel(s, t, bound, dev = false) {
   openPanel('ASHLAR', (T, B) => {
     T('HIRAM FALLS SILENT', C.rep);
     T('G0D.exe is yours', C.text);
     if (bound) { T(`the NPU is bound: ${NPU.clicks} clicks.`, LIMBO.red); T('it goes in your deck: the G0D socket.', C.mid); }
     T('');
-    T('attacks you typed: ' + s.atk, C.mid);
-    T('walls you raised: ' + s.def, C.mid);
-    T('G0D.exe typed: ' + s.g0d, C.mid);
-    T('his letters you shot down: ' + s.cancel, C.mid);
-    T('keys knocked loose: ' + s.knocked, C.mid);
-    T('wrong keys: ' + s.wrong, C.mid);
-    T('time: ' + t, C.mid);
-    T('');
+    if (s) {
+      T('attacks you typed: ' + s.atk, C.mid);
+      T('walls you raised: ' + s.def, C.mid);
+      T('G0D.exe typed: ' + s.g0d, C.mid);
+      T('his letters you shot down: ' + s.cancel, C.mid);
+      T('keys knocked loose: ' + s.knocked, C.mid);
+      T('wrong keys: ' + s.wrong, C.mid);
+      T('time: ' + t, C.mid);
+      T('');
+    }
     if (dev && !st.run) B('[ BACK ]', 'ashout', () => showTitle());
     else if (dev) B('[ BACK ]', 'ashout', () => toMap());
     else B('[ JACK OUT ]', 'ashout', cashOut);

@@ -476,7 +476,7 @@ Each chip: what it does, then where it comes from. The first ideas are listed fi
   - **FRESH INSTALL:** no starter mod, +2 INT and 100cr. MEGAMART. (Greg likes it. Claude: a run starts with no
     mods, and the starter perk offers one; this skips the perk.)
   - **LOADOUT** (Greg, 2026-11-16; name to pick): start with about 3 firewall shields and some frags. A battle chip.
-  - **FREE PRESS** (was BLUEPRINT, renamed: Greg, 2026-11-21, a blueprint is knowing how to craft something; also up: SPARE PARTS, ALPHABET SOUP) (Greg's version): your first workbench build in a run costs nothing. PURLWISE. Dropped: starting
+  - **FREE PRESS** (was BLUEPRINT, renamed: Greg, 2026-11-21, a blueprint is knowing how to craft something; also up: SPARE PARTS, ALPHABET SOUP) (Greg's version): your first workbench build in a run costs nothing (one that makes something: a fizzle burns its letters and FREE PRESS waits. Claude, 2026-12-11, code review B5). PURLWISE. Dropped: starting
     with a recipe's letters, because components only go when you use them, so the letters could be farmed.
   - **BOX OF WIRES** (Greg, 2026-11-16): start with every mod slot full of low mods, a set list. Dropped: CLONE
     (your best mod a step lower), because not every mod has a step lower.

@@ -9,7 +9,7 @@
 // LASER, SOFT GLOW, MELT, SPARKS, LINE).
 // Loads after engine/kiln.js, engine/wall.js, engine/keyboard.js and engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/kiln_view.js', 'v16.96']);
+NEON_FILES.push(['engine/kiln_view.js', 'v16.97']);
 
 // ---------- the layout ----------
 // rows: msg (the message line), y0 / y1 (the machine), foot (the recipe row), kb (the keyboard's first row); cx: the
@@ -37,6 +37,7 @@ function kilnSpend(ch) {
 function openKiln(node) {
   st.kiln = { node, rec: KILN_RECIPES.NPU, W: null, fire: 0, done: 0, made: null, flies: [], zaps: [], sparks: [], drag: null, gunT: 0, pick: false };
   kilnFresh();
+  if (st.run && node && st.run.map[node.id]) { st.run.pending = { kind: 'kiln', id: node.id }; saveRun(); }   // (a reload comes back in here: engine/menus.js resumeRun. toMap clears it)
   showBoard('kiln');
   setMsg(npuBound() ? `> THE KILN. a charge for the NPU: +${NPU.clicks} clicks.` : '> THE KILN. it runs hot.', C.text);
 }
@@ -46,11 +47,11 @@ function kilnFresh() {
   const k = st.kiln, W = k.W = kwMake(k.rec), f = save.kiln;
   k.flies = []; k.zaps = []; k.sparks = [];
   if (!f) return;
-  for (const i of Array.isArray(f.at) ? f.at : []) if (W.spots[i]) W.spots[i].got = true;
+  for (const i of Array.isArray(f.at) ? f.at : []) if (W.spots[i]) { W.spots[i].got = true; W.spots[i].at = 0; }   // (at: when its flight lands; 0: already in. The draw tests now >= at)
   // (a save from the plain KILN has counts only, or it's out of step: fill spots to match the counts)
   for (const ch of kwKeys(k.rec)) {
     let n = W.spots.filter(s => s.got && s.want === ch).length;
-    for (const s of W.spots) { if (n >= (f[ch] || 0)) break; if (!s.got && s.want === ch) { s.got = true; n++; } }
+    for (const s of W.spots) { if (n >= (f[ch] || 0)) break; if (!s.got && s.want === ch) { s.got = true; s.at = 0; n++; } }
   }
   f.at = W.spots.filter(s => s.got).map(s => s.i);
 }
@@ -63,6 +64,7 @@ function kilnPut(ch, force = false) {
   if (!k || k.fire || k.done || st.transitioning) return false;
   const W = k.W, rec = k.rec;
   if (!(ch in rec.counts)) { kilnNo(`> the ${rec.name} doesn't take ${ch}.`, C.mid); return false; }
+  if (npuWaiting()) { kilnNo("> you have an NPU. it isn't bound yet."); return false; }   // (FIRE would refuse: the letters stay in your stock. Code review H7)
   if (kilnHave(ch) <= 0) { kilnNo(`> no ${ch} left.${DIVINE_LETTERS.includes(ch) ? ' LIMBO has more.' : ''}`); return false; }
   let p = kwPick(W, ch);
   if (force && p.why === 'spin') p = { spot: W.spots.find(s => !s.got && s.want === ch) };
@@ -413,8 +415,8 @@ function kilnGlowPaint(now) {
 function kilnPaint(now) {
   const k = st.kiln;
   if (!st.kilnDrew || !k || !k.W) return;
-  const R = kilnRows(), W = k.W, ready = k.done ? now - k.done > KILN.takeIn * 1000 : kwFull(W) && !k.fire;
-  const wanted = k.fire || k.done ? [] : kwWanted(W);
+  const R = kilnRows(), wh = k.W, ready = k.done ? now - k.done > KILN.takeIn * 1000 : kwFull(wh) && !k.fire;   // (wh: the wheel. W is the canvas's width, below: code review H3)
+  const wanted = k.fire || k.done ? [] : kwWanted(wh);
   kbDraw({
     top: R.G.top, live: !st.transitioning && !st.qScene && !overlayTop(), dark: true,
     special: kilnSpecial().map(ch => { const n = kilnHave(ch); return { ch, n, look: CHIPS.divine, onTap: n > 0 ? () => kilnPut(ch) : null }; }),
@@ -425,7 +427,7 @@ function kilnPaint(now) {
   if (kilnBoxUp() && !menuCover()) { g.save(); g.globalAlpha = POPUP_DIM; g.fillStyle = C.bg; g.fillRect(-W, R.G.top, 3 * W, 3 * H); g.restore(); }   // (the recipe box is up: the keyboard dims with the rest, popupDim)
   // the letters in flight, off their keys to their spots (pixels: a letter a fraction of a cell at a time)
   for (const f of k.flies) {
-    const p = Math.min(1, (now - f.t0) / KILN.fly), e = p * p * (3 - 2 * p), to = kwChipAt(W, f.s, f.n);
+    const p = Math.min(1, (now - f.t0) / KILN.fly), e = p * p * (3 - 2 * p), to = kwChipAt(wh, f.s, f.n);
     const fx = (f.from[0] - L.ox) / L.cw - f.n / 2, fy = (f.from[1] - L.oy) / L.chh - f.n / 2;
     const x = fx + (to[0] - fx) * e, y = fy + (to[1] - fy) * e - 2.5 * Math.sin(Math.PI * p);
     g.fillStyle = CHIPS.divine.bg; g.fillRect(L.ox + x * L.cw, L.oy + y * L.chh, f.n * L.cw, f.n * L.chh);

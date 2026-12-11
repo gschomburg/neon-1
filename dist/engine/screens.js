@@ -1,6 +1,6 @@
 // NeoN+1 engine/screens.js: Screens made of lines: the title, results, reveals.
 'use strict';
-NEON_FILES.push(['engine/screens.js', 'v16.96']);
+NEON_FILES.push(['engine/screens.js', 'v16.97']);
 
 // ---------- circuit traces (the title's, and the intro card's wires: engine/intro.js) ----------
 // Which way each trace char connects (n e s w). Two cells link when each has a port facing the other.
@@ -467,12 +467,13 @@ function swapLines() {
   const DESC_ROWS = 2;
   // (stacked where it fits; longer than its rows, one scrolling line: engine/panels.js tipLine)
   const desc = str => { const dl = wrapText(str || '', 34); if (dl.length > DESC_ROWS) { tipLine(T, str, 'swap' + sw.sel); for (let r = 1; r < DESC_ROWS; r++) T(''); return; } for (let r = 0; r < DESC_ROWS; r++) T(dl[r] || '', C.text); };
-  let go = null, outName = '';
+  let go = null, outName = '', at = 0, items = [];   // (at, items: your list, put in last: fitList)
   if (sw.kind === 'mod') {
     const v = modView(sw.key, sw.tier);
     T('to take', C.mid);
     lines.push({ badge: sw.key, badgeTier: sw.tier });
     T(`pick one of your ${modSlots()} mods to replace:`, C.mid);
+    at = lines.length;
     run.mods.forEach((k, i) => {
       const o = modView(k);
       if (modLocked(k)) {   // locked in: can't be swapped out
@@ -483,6 +484,7 @@ function swapLines() {
       lines.push({ list: true, id: 'sw' + i, badge: k, badgeTier: o.tier, name: o.name, col: C.bright, right: tierLabel(o), rightCol: C.mid, rightChips: true,
         sel: sw.sel === i, onTap: pick(i) });
     });
+    items = lines.splice(at);
     T(SEP, C.dim);
     const k = sw.sel != null && run.mods[sw.sel], o = k && !modLocked(k) ? modView(k) : null;
     if (o) {
@@ -496,11 +498,13 @@ function swapLines() {
     T('to take', C.mid);
     lines.push({ gearHead: sw.key, gearTier: sw.tier, text: v.name });
     T('pick the gear to replace:', C.mid);
+    at = lines.length;
     run.items.forEach((s, i) => {
       const o = itemView(s.key, s.tier);
       lines.push({ list: true, id: 'sw' + i, name: o.name + (s.n > 1 ? ' x' + s.n : ''), gear: s.key, gearTier: s.tier, right: s.n > 1 ? `all ${s.n}` : ITEMS[s.key].chip ? 'chip' : 'gear', rightCol: C.mid,
         sel: sw.sel === i, onTap: pick(i) });
     });
+    items = lines.splice(at);
     T(SEP, C.dim);
     const s = sw.sel != null && run.items[sw.sel], o = s ? itemView(s.key, s.tier) : null;
     if (o) {
@@ -516,6 +520,15 @@ function swapLines() {
     disabled: !go, onTap: () => { if (go) go(); else Sound.deny(); } });
   lines.push({ text: '[ KEEP WHAT I HAVE ]', id: 'swkeep', onTap: () => { st.swap = null; Sound.ui();
     const lost = sw.kind === 'item' && deckItemChip(sw.key) ? lostLoot(sw.key) : null; if (lost) setMsg('> ' + lost, C.rep); } });   // (the chip you didn't take: LOST LOOT)
+  // your list in the rows left: all of it where it fits, else a scroll area (12 mods with RAM DOUBLER ran 3 rows onto
+  // the tray: code review I2)
+  const room = L.gh - lines.reduce((n, ln) => n + lineRows(ln), 0);
+  if (items.length <= room) lines.splice(at, 0, ...items);
+  else {
+    const part = [];
+    scrollArea(ln => part.push(ln), (text, col = C.text) => part.push({ text, col }), sw.scroll || (sw.scroll = {}), items, Math.max(3, room), 'swl');
+    lines.splice(at, 0, ...part);
+  }
   return lines;
 }
 

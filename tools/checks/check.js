@@ -18,7 +18,7 @@
 //   node tools/checks/check.js diff <a> <b> [--code]      compare two full fingerprints in detail
 // game.html defaults to dist/index.html.
 
-if (['-h', '--help'].includes(process.argv[2])) { console.log("usage: node tools/checks/check.js [--accept] | save <name> [game.html] | diff <a> <b> [--code]   (fingerprint the game, compare to tools/checks/golden.json)"); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log("usage: node tools/checks/check.js [--accept] | save <name> [game.html] | diff <a> <b> [--code]   (fingerprint the game, compare to tools/checks/golden.json)"); process.exit(0); }
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const DIR = path.join(__dirname, 'out');
@@ -157,7 +157,8 @@ if (cmd === 'save') {
   const { G } = load(gameFile(cmd)), odd = [];
   for (const [k, d] of Object.entries(G.CORPS)) for (const key of Object.keys(d)) if (!known.has(key)) odd.push(`${k}.${key}`);
   if (odd.length) { console.log('corp keys not in docs/CORP_HOOKS.md (typo, or document the new hook): ' + odd.join(', ')); process.exitCode = 1; }
-  if (flags.includes('--accept') || !fs.existsSync(GOLDEN)) {
+  if ((flags.includes('--accept') || !fs.existsSync(GOLDEN)) && (fp.loadErrors.length || odd.length)) console.log('not written: the game had errors (above). fix them, then --accept.');   // (code review T4)
+  else if (flags.includes('--accept') || !fs.existsSync(GOLDEN)) {
     fs.writeFileSync(GOLDEN, JSON.stringify(g, null, 1) + '\n');
     console.log(`wrote tools/checks/golden.json: ${Object.keys(g.layers).length} layers, ${Object.keys(g.maps).length} maps, ${Object.keys(g.data).length} tables.`);
   } else {

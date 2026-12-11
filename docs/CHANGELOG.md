@@ -5,6 +5,36 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
+  are its).
+  - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT
+    save it again), so closing the tab while dying no longer brings you back alive. A reload in THE KILN, ASHLAR's
+    fight, the panel after HIRAM, the G0D fight or MAZE CLEARED comes back to it (new `run.pending` kinds; engine/menus.js
+    `resumeRun`). Eight more corp fields are saved (`counts`, `skelUsed`, `possess`, `zonk`, `cipherSalt`, `taunts`,
+    `cbTaught`, `adShown`); SKELETON KEY's sneak holds the clock with its own flag (`snkHeld`, not saved), so a reload
+    mid-sneak no longer freezes it. A new check, `tools/checks/corp_save_check.js`, fails on any `st.corp` key in
+    neither `CORP_SAVE` nor the new `CORP_FRESH`. REPLAYS, the leaderboard's seeds and a quest's seed button ask before
+    dropping a saved run (`dropSaveOk`), and the CORP TRAINING leaves it alone. One `runTeardown` (showTitle, endRun)
+    clears what a run leaves up: the G0D fight, THE KILN (a FIRE abandoned crafts nothing), the cult fight, its
+    flatline, the PIER, the bench, the cards; endRun shuts SNEAKERNET. ABANDON RUN and NEW RUN over a save share
+    `dropRun` (a carried DISC is lost either way).
+  - **HELLO WORLD** (H1-H4, H6, H7): b0y's LIMBO briefing plays with G0D'S EYE really slotted; letters already in THE
+    KILN draw after a reload; the recipe box dims the keyboard (it never drew); G0D wins while b0y's call waited count (enough
+    already: the eye at once); LEAVE waits for CUTSCENE 4; no letters go in while an NPU waits to be bound. HELLO
+    WORLD's G0D.exe with no room gives the letters to build one (it gave nothing, and threw off a run).
+  - **Quick fixes:** the WORKBENCH won't build a chip you own (B1); STORE refuses bound mods (B2); a failed build keeps
+    FREE PRESS (B5); SAFE MODE and HARDLINE are out of the BOOK till SNEAKERNET opens (B7). SNEAKERNET: the DEV button
+    only for devs, on every screen (S1); its dev switches are off in the game's runs, and a dev run with them on is a
+    cheat (S2); opening it over an open one shuts the old one (S4); every way up a floor starts its TIMED clock (S6).
+    Input: no typing into the bench under the menu (I1); MOD SLOTS FULL scrolls its list when it doesn't fit (I2); the
+    tray's mod tip scrolls (I3); PH1SH takes nothing when you're in debt (I4); a tap off THE SHELL closes it and goes
+    no further, and Esc closes it with the prompt unfocused (I5, Greg's call). Data: H3AV3N's market stocks FWALL (A1);
+    16 chip texts cut to fit the picker, with a check (A2, tests/chiptext.js); palettes for SIMON, MONTY and FOSSIL
+    (A3); FENCELINE's locked tiles say FNC (A4); the clock pay bump for RYDR x1.3, SIMON x1.3, FOSSIL x1.2 (A5, Greg's
+    call). Tools: the palette tab's keys only on its tab (T1); the SOUND and PALETTE tabs refuse a save that would drop
+    something (T2, T3); `--accept` refuses a broken run (T4).
+  - **Every tool script** takes `--help` / `-h` anywhere in its arguments (Greg's call; CLAUDE.md).
+  Checks: tests/review1211.js, tests/chiptext.js, tools/checks/corp_save_check.js.
 - **v16.96** (2026-12-11): **A batch of small things** (Greg: "that batch of small things looks good").
   - **Arrow keys on the bench's lists:** SHRED, the BOOK and the LOCKER follow tabKeys, like THE BOARD and the codex.
     Left / right switch the sub-tab, up / down move the list's pick and then step through the buttons under it, and up

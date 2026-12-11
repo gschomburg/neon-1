@@ -1,7 +1,7 @@
 // NeoN+1 engine/editor.js: The editor bridge (tools/neon_editor.html; only with
 // ?editor=1), and the debug hook for tests.
 'use strict';
-NEON_FILES.push(['engine/editor.js', 'v16.96']);
+NEON_FILES.push(['engine/editor.js', 'v16.97']);
 
 // The editor's loot viewer (the user, 2026-10-31): what a map node could give, read off the seed, nothing taken.
 // The node picked on the map (or peeked, or the one you're on). The editor's TESTING tab asks for it (loot here).
@@ -372,7 +372,7 @@ if (EDITOR) {
     sfx: () => { save.muted = !save.muted; Sound.init(); Sound.levels(); if (!save.muted) Sound.ui(); },
     ad: m => { if (!ADS[m.key]) return; if (st.ad) closeAd(); st.dev = false; showAd(m.key); },   // the ADS tab: put that ad up now
     // the SNEAKERNET floors tab's PLAY IT: that seed in SNEAKERNET (its building forced, when one's picked)
-    snk: m => { st.dev = false; if (st.snk && typeof SNK !== 'undefined' && SNK.on) SNK.stop(); snkOpen(m.seed); if (m.bld && m.bld !== 'auto' && window.__demo) __demo.setBuilding(m.bld, true); },
+    snk: m => { st.dev = false; snkOpen(m.seed); if (m.bld && m.bld !== 'auto' && window.__demo) __demo.setBuilding(m.bld, true); },
     credits: m => { st.run.credits = Math.round(+m.n || 0); },
     int: m => { const n = Math.max(1, Math.round(+m.n || 1)); st.run.maxInt = Math.max(st.run.maxInt, n); st.run.integrity = n; },
     heal: () => { st.run.integrity = st.run.maxInt; },

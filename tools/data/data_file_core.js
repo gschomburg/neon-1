@@ -20,7 +20,7 @@
   // fn gets { fs, path, dist } (dist = the repo's dist/ folder).
   const main = (mod, usage, fn) => {
     if (typeof require === 'undefined' || !mod || require.main !== mod) return;
-    if (['-h', '--help'].includes(process.argv[2])) { console.log(usage); process.exit(0); }
+    if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log(usage); process.exit(0); }
     const fs = require('fs'), path = require('path');
     // --check: the same, but nothing is written (tools/test.js: a failing round trip used to rewrite the file, so the
     // next run passed. Audit 2026-11-23)

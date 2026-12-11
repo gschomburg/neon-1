@@ -14,6 +14,17 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-11, the code review's fixes, v16.97)
+- [ ] **Three new corp palettes** (Claude's colors, data/palettes.js): SIMON, its four tones on black; MONTY, velvet
+  curtain and gold doors; FOSSIL, sandstone, bone and amber. The PALETTE tab tunes them.
+- [ ] **16 chip texts shortened** to fit the picker's 4 rows (data/chips.js: GEARBOX, 1UP, SACRIFICE, DANGEROUS CATCH,
+  SAFE MODE and 11 SHELL / SUDO chips). The meaning is kept; GEARBOX and SACRIFICE lost their "(THE BOARD: ...)" tail.
+- [ ] **The pay bump's rules lines:** RYDR "14s clock. pays x1.3, more late.", SIMON "play it back. last real. pays
+  x1.3", FOSSIL "brush the nodes. 1s each. pays x1.2" (36 characters is a phone's limit).
+- [ ] **Claude's calls on the open ends:** a failed build leaves FREE PRESS for the next one (its letters burn, as the
+  log says). With no room for HELLO WORLD's G0D.exe, b0y leaves the letters to build one. A seed over a saved run
+  (REPLAYS, the leaderboard, a quest's button) says "you have a run going. tap again to drop it."
+
 ## New (2026-12-11, the small batch, v16.96)
 - [ ] **The main quest's shimmer** (THE BOARD > QUESTS, SYSTEM FAILURE): a soft light runs along its name about
   every 3 seconds. Claude's numbers: a light 3 cells wide, 1.1s to cross, 75% of the way to bright. The FX tab has

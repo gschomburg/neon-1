@@ -13,6 +13,8 @@ The code: `dist/engine/shell.js`, checked by `tools/checks/tests/shell.js`.
   its keyboard for free.
 - As you type, a list of matching commands pops up above the prompt. **Up / Down** pick one, **Tab** fills it in,
   **Enter** runs it, **Esc** closes the list (a second Esc closes the shell).
+- **Decided (Greg, 2026-12-11):** a tap off THE SHELL closes it and goes no further (the NeoN+1 button too). Taps never
+  reach the game while it's open. Esc closes it with the prompt unfocused too (engine/input.js, the `shell` layer).
 - **Up** on an empty prompt walks back through the commands you ran this session (not saved; see Decided).
 - Arguments autocomplete too: after `give.mod ` the list is mod codes and names; after `corp.jump ` it's corps.
 - `help` lists what you know. `help give.mod` prints its help line and arguments.

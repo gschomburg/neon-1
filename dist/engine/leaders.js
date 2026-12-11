@@ -11,7 +11,7 @@
 // never on TODAY / ALL TIME: memorizing a map shouldn't win those. Other runs go on TODAY / ALL TIME and their seed's
 // board (so a replay has the first run to beat). Every score says if you'd beaten G0D (data.g0d: tracked, not shown).
 'use strict';
-NEON_FILES.push(['engine/leaders.js', 'v16.96']);
+NEON_FILES.push(['engine/leaders.js', 'v16.97']);
 
 const LB_ENDPOINT = 'https://s3iz.com/glx/api/';
 const LB_TABS = [{ key: 'day', label: 'TODAY' }, { key: 'all', label: 'ALL TIME' }, { key: 'seeds', label: 'SEEDS' }];
@@ -246,7 +246,7 @@ function openLeaders() {
   const go = d => { const i = LB_TABS.indexOf(tab()); show(LB_TABS[(i + d + LB_TABS.length) % LB_TABS.length].key, d); };
   const openSeed = seed => { st.lbSeed = seed; st.lbPick = null; Sound.ui(); load(); };
   const back = () => { if (seedsTab() && st.lbSeed) { st.lbSeed = null; Sound.tick(); load(); } else swapTo(showTitle); };
-  const playSeed = seed => { if (st.transitioning) return; st.seed = seed; st.practice = false; st.seeded = true; startRun(seed, false, { seeded: true }); };
+  const playSeed = seed => { if (st.transitioning || !dropSaveOk('lb' + seed)) return; st.seed = seed; st.practice = false; st.seeded = true; startRun(seed, false, { seeded: true }); };
 
   // one row, 32 wide: rank, mark, initials, hacker name (the SEEDS front page: the seed), layers, mods
   const row = (e, X, opts = {}) => {

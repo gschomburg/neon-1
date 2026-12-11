@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: Pause, the keyboard cursor, pointer and keyboard input.
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.96']);
+NEON_FILES.push(['engine/input.js', 'v16.97']);
 
 // ---------------- Pause menu ----------------
 // the NeoN+1 name in the header or Esc during a run. Stops clocks. Abandon goes to the title.
@@ -61,12 +61,7 @@ function pauseLines() {
 
 function abandonRun() {
   if (!st.abandonArmed) { st.abandonArmed = true; Sound.deny(); return; }
-  const run = st.run;
-  statQuit(run);
-  run.ended = true; clearRun();
-  questRunEnd(run, false);   // walked away with the DISC: it's lost, like dying with it (engine/quests.js)
-  noteHistory(run, { win: false, abandoned: true });
-  persist();
+  dropRun(st.run);   // (engine/runend.js: the quest's DISC lost, the history line)
   st.pause = false; st.abandonArmed = false; st.timer = null;
   swapTo(showTitle);
 }
@@ -189,9 +184,13 @@ function inputRoute(kind, e) {
   }
 }
 // the layers above the game's: another tab has the game (a tap or Enter takes it back: engine/save.js), THE SHELL (its
-// keys are its own: engine/shell.js; its prompt is HTML, so it has no taps here)
+// keys are its own: engine/shell.js; its prompt is HTML, so a tap on the canvas is off it: it closes THE SHELL and goes
+// no further, the NeoN+1 button too. Nothing under it gets a tap, a drag or a wheel. Esc closes it with the prompt
+// unfocused. Greg, 2026-12-11: code review I5)
 inputLayer({ name: 'away', z: 100, on: () => TABS.away, down: () => tabsTake(), key: (e, k) => { if (k === 'enter' || k === ' ') tabsTake(); } });
-inputLayer({ name: 'shell', z: 90, on: () => st.shell, key: () => {} });
+let shellTap = false;   // (the tap that closed it: its lift goes no further either)
+inputLayer({ name: 'shell', z: 90, on: () => st.shell || shellTap, down: () => { shellTap = true; shellClose(); }, move: () => {}, up: () => { shellTap = false; }, cancel: () => { shellTap = false; },
+  wheel: e => e.preventDefault(), key: (e, k) => { if (k === 'escape' && st.shell) shellClose(); else if (!st.shell) return 'pass'; } });
 // the game's own chain, at the bottom
 inputLayer({ name: 'game', z: 0, down: e => gameDown(e), move: e => gameMove(e), up: e => gameUp(e), cancel: e => gameCancel(e), wheel: e => gameWheel(e), key: e => gameKey(e) });
 cv.addEventListener('pointerdown', e => inputRoute('down', e));
@@ -364,7 +363,7 @@ function gameKey(e) {
     st.run.practice = true; st.run.integrity = 0;
     return g0dfHurt(st.g0df, 0, 'flatlined.', null);
   }
-  if (st.keyHandler && st.keyHandler.typing && !st.dev && k.length === 1 && st.keyHandler(k)) return;   // typing (leaderboard initials)
+  if (st.keyHandler && st.keyHandler.typing && !st.dev && !st.pause && k.length === 1 && st.keyHandler(k)) return;   // typing (leaderboard initials, the WORKBENCH: not under the menu. Code review I1)
   if (k === 'm' && !st.dev) return toggleMusic();   // M music, N sound effects (Greg, 2026-11-24; was the other way; engine/snk_host.js too)
   if (k === 'n' && !st.dev) return toggleMute();
   if (k === 'escape') {

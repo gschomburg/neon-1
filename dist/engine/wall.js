@@ -10,7 +10,7 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.96']);
+NEON_FILES.push(['engine/wall.js', 'v16.97']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)
@@ -106,7 +106,7 @@ function wallInfo(n, T) {
 const kilnFill = () => save.kiln || { G: 0, '0': 0, D: 0 };
 const kilnFull = () => Object.entries(kilnRec().counts).every(([ch, n]) => (kilnFill()[ch] || 0) >= n);
 // You can leave once you've made the NPU (this run, or one you already have). TH3 K1LN: whenever (it's not firing).
-const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && (st.kiln.done || npuMade() || kilnRun()));
+const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && !st.kiln.scene && (st.kiln.done || npuMade() || kilnRun()));   // (scene: CUTSCENE 4 on its way: engine/quests.js helloKiln. Code review H6)
 
 // FIRE: the shape melts down and the part rises (engine/kiln_view.js draws it), then it's the NPU
 function kilnFire() {
@@ -150,5 +150,6 @@ function openAshlar(node) {
     setMsg('> the door wants the NPU. back to THE KILN.', C.danger);
     return openKiln(run.map[WALL.kiln]);
   }
+  st.run.pending = { kind: 'ashlar', id: node.id }; saveRun();   // (a reload starts the fight again: engine/menus.js resumeRun)
   cfOpen(0, { node });   // stage 0, THE PASSWORD, then stage 1, THE REAPING, then stage 2, HIRAM; beating him ends on JACK OUT
 }

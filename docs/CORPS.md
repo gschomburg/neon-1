@@ -298,6 +298,7 @@ made up, not real brands.
   glyph; the third uncovers it all and resolves it: a fossil is the real node (the layer clears), anything else is
   ICE and hits you. Every brush costs a second off the dig clock, so you can't brush everything. Deeper tiers: only
   one free brush.
+- **Pay:** x1.2 for its 15s clock (Greg, 2026-12-11).
 - **Boss:** one big skeleton spread across several nodes: find the skull.
 
 ### A32. MONTY (16 doors, the Monty Hall problem) (the user, meat notes 2026-10-30; designed 2026-11-07)
@@ -311,7 +312,8 @@ made up, not real brands.
 
 ### A33. SIMON (the pattern toy) (the user, meat notes 2026-11-06; designed 2026-11-07)
 - **Special:** SIMON plays a pattern: nodes light up one at a time, each with its own tone. You tap it back. The last
-  node of the pattern is the real one: finish the pattern and the layer clears. Its ICE never breaks.
+  node of the pattern is the real one: finish the pattern and the layer clears. Its ICE never breaks. Pays x1.3 for
+  its 12s clock (Greg, 2026-12-11).
 - **The nodes** (Greg, 2026-11-07): single-character glyphs, `[g]` `[X]` `[x]` `[#]`; upper and lower case are
   different nodes. Deeper: look-alikes (`[x]` `[X]` `[%]` `[*]`).
 - **The terminal:** as SIMON plays, it types the pattern, `> simon: g-X-X-x-g`. On your turn the line clears and fills
@@ -418,6 +420,7 @@ made up, not real brands.
 
 ### 13. RYDR (rideshare)
 - **Special:** surge pricing. A layer pays more the less time is left on its clock.
+- **Pay:** x1.3, the clock corps' bump (Greg, 2026-12-11: SIMON x1.3 and FOSSIL x1.2 too, matched to the corps with like clocks).
 - **Tell:** nodes have star ratings, and the real one is the odd 4.9 among 5.0s (fakes rate
   perfectly).
 - **Mod:** SURGE (ALWAYS ON): every corp layer has a clock (15s if the corp has none); a real pick in its last 3 seconds heals 1 (was x1.5 pay until v13.24).

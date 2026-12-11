@@ -1,7 +1,7 @@
 // NeoN+1 engine/board.js: the layer's board (buildBoard) and COIN FLIP's coin box and multiplier pop.
 // Moved out of engine/scene.js (2026-11-05). buildScene (engine/scene.js) calls buildBoard each frame.
 'use strict';
-NEON_FILES.push(['engine/board.js', 'v16.96']);
+NEON_FILES.push(['engine/board.js', 'v16.97']);
 
 // ICE EATER's chomp on a node you eat (7x5, a tile): the jaws close, then NOM, then it's crumbs
 const EAT_CHOMP_MS = 80;
@@ -126,6 +126,7 @@ function buildBoard({ now, put, addHit, bg, cells }) {
       // Switched off by an item or mod: the whole tile in dim red, with a label
       // saying what did it (and the mod's code, for mods).
       let [word, code] = LOCK_LABEL[t.lockedBy] || ['INERT', ''];
+      if (code && MODS[t.lockedBy] && MODS[t.lockedBy].short) code = MODS[t.lockedBy].short;   // (the tray's code: FENCELINE said CNR, its old one. Code review A4)
       if (t.lockedBy === 'demo') { word = lv.boss && now - t.hitAt > 1200 ? '?' : String(t.demoN); code = ''; }   // DEMOLITION
       const mid5 = str => { const l = Math.floor((5 - str.length) / 2); return (' '.repeat(l) + str).padEnd(5); };
       const rows = ['+-----+', '|' + t.glyph[0] + '|', '|' + mid5(word) + '|', '|' + (code ? mid5(code) : t.glyph[2]) + '|', '+-----+'];

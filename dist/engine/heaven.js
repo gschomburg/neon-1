@@ -6,7 +6,7 @@
 //   3+. (next) the fight as the boss, the fake win, the final stand, the collapse.
 // The heaven corps aren't in CORPS (so they never come up in a normal run): corpDef looks here too (engine/corps.js).
 'use strict';
-NEON_FILES.push(['engine/heaven.js', 'v16.96']);
+NEON_FILES.push(['engine/heaven.js', 'v16.97']);
 
 const HEAVEN = {};
 
@@ -45,7 +45,7 @@ function addHeavenSector(nodes, seed, s) {
 // beaten G0D once (save.beatG0D): then every seed replay counts. Its death retry starts the seed over, still QUEST.
 // (the quest seeds, H3AV3N's rules among them: engine/seeds.js SEED_DEFS)
 // Sector 1's market on the H3AV3N seed (the user's list): PATCH always (a few), BUFFER always, two of the rest
-const QUEST_STOCK = { patches: 3, gear: ['shoe', 'frag', 'fwall', 'warp', 'call', 'stim', 'zeroday', 'swap'], mods: ['buffer'] };
+const QUEST_STOCK = { patches: 3, gear: ['shoe', 'frag', 'wall', 'warp', 'call', 'stim', 'zeroday', 'swap'], mods: ['buffer'] };
 // Sector 1's M0LD on the H3AV3N seed (data/events.js 'mold'): its share of the corps, and the event (its card)
 function questMold(run) {
   questLayout(run);
@@ -227,6 +227,7 @@ function g0dWakeStart(node) {
   const snap = G0DF.skipCine ? null : g0dWakeSnap(node);   // (before the map changes: what it showed)
   run.at = node.id; if (!run.visited.includes(node.id)) run.visited.push(node.id);   // (you're at G0D now)
   st.mapSel = null;
+  run.pending = { kind: 'g0d', id: node.id }; saveRun();   // (a reload comes back to the fight: engine/menus.js resumeRun. toMap clears it)
   g0dfStart('fight', { real: true, node, startInt: run.integrity, startCr: run.credits, wake: snap, noWipe: !!snap });
 }
 // The sector map as it is on screen: its nodes (board cells) and the link dots between them.

@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.96']);
+NEON_FILES.push(['engine/menus.js', 'v16.97']);
 
 // ---------------- Settings ----------------
 // One look for every setting (Greg, 2026-12-10: batch 12d): a choice is `name  [ < ] VALUE [ > ]` (THE BOARD > YOU's
@@ -110,7 +110,7 @@ function bestSeeds() {   // (the first time: built from the run history)
   return save.bestSeeds;
 }
 function openReplays() {
-  const play = seed => { if (st.transitioning) return; st.seed = seed; st.practice = false; st.seeded = true; startRun(seed, false, { seeded: true }); };
+  const play = seed => { if (st.transitioning || !dropSaveOk('rp' + seed)) return; st.seed = seed; st.practice = false; st.seeded = true; startRun(seed, false, { seeded: true }); };
   openPanel('REPLAYS', (T, B, X) => {
     T('REPLAYS', C.accent);
     T("POPS's log. tap a seed to run it again.", C.mid);
@@ -621,6 +621,13 @@ async function resumeRun() {
   if (p && p.kind === 'omni') return openOmniReward(p.from);
   if (p && p.kind === 'reward' && run.map[p.id]) { st.breachReveal = false; return openReward(run.map[p.id], p.skipped); }
   if (p && p.kind === 'start') return openStartReward(run.map['0:1']);
+  // the screens that aren't a corp's layers, where the map has no way back in (code review 2026-12-11 R2, R4)
+  const pn = p && p.id && run.map[p.id];
+  if (pn && p.kind === 'kiln') return openKiln(pn);   // THE KILN (engine/kiln_view.js)
+  if (pn && p.kind === 'ashlar') return openAshlar(pn);   // ASHLAR's fight: from the start (engine/wall.js)
+  if (pn && p.kind === 'ashlarDone') return cfEndPanel(null, '', npuBound());   // HIRAM beaten: JACK OUT (engine/cultfight_view.js)
+  if (pn && p.kind === 'g0d') return g0dWakeStart(pn);   // the G0D fight (engine/heaven.js)
+  if (pn && p.kind === 'corpReward') return corpDef(pn.corp).reward({ node: pn });   // a corp's own reward screen (G0D MAZE's MAZE CLEARED)
   // closed mid-sneak (SNEAKERNET: engine/snk_nodes.js, engine/forty.js): into the corp, as it is (as out empty handed,
   // so a closed game can't undo a sneak going badly)
   if (p && p.kind === 'snk' && run.map[p.id]) { run.pending = null; await startCorp(run.map[p.id]); setMsg('> SNEAKERNET: the line dropped. now the corp.', C.dim); return; }
@@ -634,7 +641,8 @@ async function resumeRun() {
 function newOverSave() {
   if (!st.newArmed) { st.newArmed = true; Sound.deny(); return; }
   st.newArmed = false;
-  clearRun(); st.savedRun = null;
+  { const d = savedRun(); if (d) dropRun(d.run); }   // (its bookkeeping: a DISC carried is lost. engine/runend.js)
+  st.savedRun = null;
   st.seed = newSeed(); st.practice = false; st.seeded = false;   // (a new run, not the one you left: its seed was still here)
   jackIn();
 }

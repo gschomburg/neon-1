@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.96']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.97']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
@@ -109,17 +109,17 @@ async function snkInside(how, doorTile = null) {
   if (!snkInsideOk()) return false;
   const run = st.run, c = st.corp, node = c.node, idx = c.idx, layer = snkLayerOf(st.lv, doorTile);
   if (how === 'key') c.skelUsed = true;
-  st.busy = true; c.held = true;
+  st.busy = true; c.snkHeld = true;
   await lineWipeOut();   // (SNEAKERNET's own wipe, in and out: engine/effects.js THE LINE WIPE)
   const ok = snkOpen(`${run.seed}-${node.id}-L${idx}`, 'corp', r => snkInsideDone(c, r), { floors: Math.min(4, snkLeft(c)), name: c.def.name, layer });
-  if (!ok) { st.busy = false; c.held = false; enterLayer(); lineWipeGo(); return false; }
+  if (!ok) { st.busy = false; c.snkHeld = false; enterLayer(); lineWipeGo(); return false; }
   lineWipeGo();
   return true;
 }
 function snkInsideDone(c, r) {
   const run = st.run;
   if (!run || st.corp !== c) return;
-  c.held = false;
+  c.snkHeld = false;
   if (snkCaught(r) && snkHard()) return snkRealDeath(c.node);
   const cr = snkPayCr(r);
   if (cr) earn(cr, run);
@@ -142,7 +142,7 @@ const snkCrashOk = run => !!(run && chipOn('SM0', run) && run.safeModeSec !== (r
 async function snkCrash() {
   const run = st.run, c = st.corp, node = c.node, layer = snkLayerOf(st.lv);
   run.safeModeSec = run.sector || 0;
-  st.busy = true; st.timer = null; c.held = true;
+  st.busy = true; st.timer = null; c.snkHeld = true;
   Sound.death(); setMsg('> traced... SAFE MODE.', C.danger);
   await wait(900);
   await lineWipeOut();

@@ -18,6 +18,7 @@ version by version. docs/REVIEW.md is what Greg still has to look at. docs/meat_
 - `dist/` is the hand-edited source and the deployed folder (there is no build). Don't rename it to `public/`.
 - Versions are `vMAJOR.MINOR` (minor zero-padded, +.01 per handoff; major only when the user says). Use `node tools/bump.js minor|major|vNN.NN`. It also updates the `NEON_FILES` stamps, the `?v=` busters, `version.json` and the corp lists in the tool HTML files. A new major needs a new save slot (`STORE_KEY`).
 - Release commits read "Version v15.01: summary" (or "Version v15.01-v15.04: summary" for a batch), with a bulleted body.
+- Every script in `tools/` prints its usage line for `--help` or `-h`, anywhere in its arguments. The check runners and the data writers still run with no arguments (that's how test.js uses them); the rest print usage then (Greg, 2026-12-11).
 - Never reindent files here. ASCII art lives in string and template literals, where leading spaces are part of the art, and `tools/data/*_file.js` writes the data files with spaces in a fixed format.
 
 ## Checks
@@ -28,6 +29,14 @@ version by version. docs/REVIEW.md is what Greg still has to look at. docs/meat_
   run) and `test-history.txt` (a line a run: when, what, how long, the fails). Read those instead of running it again.
 - New behavior worth keeping gets a check in `tools/checks/tests/` (a page script; see tools/checks/harness.js `pageKit`).
 - A test page's helpers live inside its function: the game's globals (`st`, `save`...) can't be redeclared.
+- Run state, so a reload and a run's end stay right (code review, 2026-12-11):
+  - A new key on `st.corp` goes in engine/save.js `CORP_SAVE` (a reload keeps it) or `CORP_FRESH` (startCorp makes it
+    again). `tools/checks/corp_save_check.js` fails on one in neither.
+  - A screen in a run that isn't a corp's layer, with no way back in from the map, sets a `run.pending` kind that
+    engine/menus.js `resumeRun` reopens (THE KILN, ASHLAR, the G0D fight...). toMap clears it.
+  - A screen's state on `st` that a run can leave up gets cleared in engine/runend.js `runTeardown` (showTitle and
+    endRun call it). A run that ends with no end screen goes through `dropRun` (its quest and history bookkeeping).
+  - A chip's long text fits the picker: 4 rows at 32, with the words the game adds (tests/chiptext.js).
 - `tools/` layout: `bump.js`, `test.js` and the HTML tools at the top; `checks/` (the checks, goldens, tests, `out/` for
   saved fingerprints), `data/` (data file readers and writers, generators), `editor/` (the editor's code). Old
   snapshots and other removed files go to `_trash/` (gitignored).

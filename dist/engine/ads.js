@@ -1,6 +1,6 @@
 // NeoN+1 engine/ads.js: the fake ads: when they show up, the ad box, and its two-screen turn.
 'use strict';
-NEON_FILES.push(['engine/ads.js', 'v16.96']);
+NEON_FILES.push(['engine/ads.js', 'v16.97']);
 
 // An ad comes up over whatever is on screen, in a bordered box nearly the screen's width, and
 // blocks everything under it until you close it. [x] (top right) shows up after a few seconds
@@ -164,7 +164,7 @@ function phishTick(now) {
   const t = now - (p.at || 0);
   if (p.phase === 'keep' && t >= PHISH.keepMs) phishEnd();
   if (p.phase === 'eat' && t >= PHISH.laughAt && p.took == null) {   // he laughs, and takes his cut
-    const run = st.run; p.took = run ? Math.min(run.credits, PHISH.take) : 0; p.was = run ? run.credits : 0;
+    const run = st.run; p.took = run ? Math.max(0, Math.min(run.credits, PHISH.take)) : 0;   // (in debt: he takes nothing. It paid you before: code review I4) p.was = run ? run.credits : 0;
     if (run) run.credits -= p.took;
     Sound.trap();
   }

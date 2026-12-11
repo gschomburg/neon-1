@@ -1,6 +1,6 @@
 // NeoN+1 corps/fossil.js
 'use strict';
-NEON_FILES.push(['corps/fossil.js', 'v16.96']);
+NEON_FILES.push(['corps/fossil.js', 'v16.97']);
 // Its boss gear: SHOVEL x3 (shovel), defined with the gear in data/mods.js (ITEMS), its effect in engine/active.js
 // (BOSS_GEAR). Design: docs/CORPS.md A28 (Greg, 2026-11-07).
 
@@ -35,9 +35,9 @@ MUSIC_FOR.fossil = 'hollow';   // HOLLOW (in data/music.js): a quiet dig
 CORPS.fossil = {
   key: 'fossil', name: 'FOSSIL', code: 'FS', level: 3,
   intel: '"we\'ve been around a long time."',
-  tell: null, timer: 15,
+  tell: null, timer: 15, pay: 1.2,   // (the clock corps' bump: Greg, 2026-12-11)
   bossDesc: 'boss: a whole skeleton. find the skull.',
-  rules: () => 'brush the nodes. each brush costs a second.',
+  rules: () => 'brush the nodes. 1s each. pays x1.2',
   gear: { key: 'shovel', n: 3 },   // its boss reward: a stack of gear
   dress(lv, k) {
     const r = k.r, real = k.real, ice = shuffle(lv.tiles.filter(t => !t.safe), r);

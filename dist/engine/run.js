@@ -1,9 +1,10 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.96']);
+NEON_FILES.push(['engine/run.js', 'v16.97']);
 
 // ---------------- Run flow ----------------
 function showTitle() {
+  runTeardown();   // (what a run left up: engine/runend.js)
   st.run = null; st.corp = null; st.lv = null; st.timer = null; st.dying = false;
   st.savedRun = savedRun(); st.newArmed = false;
   st.panelFn = null;
@@ -61,7 +62,7 @@ async function startRun(seed, practice, opts = {}) {
   featRunStart(st.run);   // engine/feats.js: the run's starting credits; NEWB if you skipped the training
   for (const x of st.run.items) markSeen(x.key);
   statRunStart(); statNodeStart(st.run.map['0:1']);   // play stats (engine/stats.js)
-  clearRun();
+  if (!opts.tutorial) clearRun();   // (the training leaves your saved run alone: it never saves. Code review 2026-12-11 R5)
   st.result = null;
   st.transitioning = false;
   // Straight into the public net; the map comes after.
@@ -223,6 +224,7 @@ async function startCorp(node, startIdx = 0, restore = null) {
   if (!restore && st.corp.hasBoss && has('failsafe') && modTier('failsafe') >= 1 && !has('zombie')) st.run.failsafeUsed = false;
   if (restore) {   // a resumed save: what this corp had used up so far
     for (const k of CORP_SAVE) if (restore[k] != null) st.corp[k] = restore[k];   // (engine/save.js)
+    st.corp.idx = Math.min(startIdx, st.corp.counts.length - 1);   // (counts is saved: a sneak's +1 ICE, the MAZE's)
   }
   if (!restore && (st.corp.mod === 'rival' || deckRivalComes(node))) st.corp.hkRival = chipOn('QT0') ? null : hkRivalFor(node);   // (QUIET, a chip: nobody comes; LOUD, HUNTED and a RIPPED chip bring one: engine/deck.js)
   if (!restore && st.corp.hasBoss && has('reload')) reloadGear();   // RELOAD: singles get a second (engine/active.js)   // RIVAL: one of the cast (engine/hackers.js)
@@ -563,7 +565,7 @@ function lockTile(t, col, source = 'purge') {
 
 function updateTimer(dt) {
   const tm = st.timer;
-  if (!tm || st.mode !== 'play' || st.busy || st.transitioning || st.dev || st.shell || st.pause || st.editorHold || (st.corp && st.corp.held) || (st.callBox && st.callBox.hold)) return;   // the shell is open; mode.hold / the editor's; a call that holds the clock (b0y's in the maze) TESTING tab (stop clocks) holds them still
+  if (!tm || st.mode !== 'play' || st.busy || st.transitioning || st.dev || st.shell || st.pause || st.editorHold || (st.corp && (st.corp.held || st.corp.snkHeld)) || (st.callBox && st.callBox.hold)) return;   // the shell is open; mode.hold / the editor's; a call that holds the clock (b0y's in the maze) TESTING tab (stop clocks) holds them still
   if (st.lv && st.lv.holdUntil && performance.now() < st.lv.holdUntil) return;   // ESPRESSO, FREEZE FRAME
   tm.left -= dt * ((st.lv && st.lv.clockRate) || 1);   // TIMEWARP
   const sec = Math.ceil(tm.left);
@@ -900,7 +902,7 @@ function finishCorp() {
   }
   if (c.node.type === 'final') return sectorClear(!!c.bossSkipped);
   if (c.def.noReward) { saveRun(); return swapTo(() => toMap()); }   // (a corp with no reward screen)
-  if (c.def.reward) { saveRun(); return c.def.reward(c); }   // (its own: G0D MAZE's MAZE CLEARED)
+  if (c.def.reward) { run.pending = { kind: 'corpReward', id: c.node.id }; saveRun(); return c.def.reward(c); }   // (its own: G0D MAZE's MAZE CLEARED. A reload brings it back: engine/menus.js resumeRun)
   run.pending = { kind: 'reward', id: c.node.id, skipped: !!c.bossSkipped };
   saveRun();
   openReward(c.node, !!c.bossSkipped);

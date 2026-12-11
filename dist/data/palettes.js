@@ -11,7 +11,7 @@
 // fight: a screen's own palette (ASHLAR: the cult fight), never offered to the player, even with CHROMATOPHORE.
 // Rarity colors aren't in the palettes: every mod and item shows its rarity as a chip (chips, below),
 // the same in every palette.
-(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.96']);   // the build it's from (see index.html)
+(window.NEON_FILES = window.NEON_FILES || []).push(['data/palettes.js', 'v16.97']);   // the build it's from (see index.html)
 window.NEON_PALETTES = {
   // Rarity chips: a text color on its own background, for each rarity (bg = the rarity's key color).
   chips: {
@@ -105,6 +105,9 @@ window.NEON_PALETTES = {
     c_hydra:        { name: 'HYDRA', hidden: true, bg: '#06120d', dim: '#1b3a2c', mid: '#3f7a5c', text: '#bfe8cf', bright: '#eafff2', accent: '#c06bff', danger: '#ff4b5c', dangerDim: '#5c1c26', money: '#e6d36a', rep: '#9a87f5', note: 'swamp green + venom violet' },
     c_blackout:     { name: 'BLACKOUT', hidden: true, bg: '#000000', dim: '#2a2a2a', mid: '#7a7a7a', text: '#d8d8d8', bright: '#ffffff', accent: '#ffe600', danger: '#ff2a2a', dangerDim: '#5a1010', money: '#ffb000', rep: '#9e7af4', note: 'pitch black + emergency yellow' },
     c_omni:         { name: 'OMNI', hidden: true, bg: '#080203', dim: '#3a0f14', mid: '#7a2a33', text: '#d79a9f', bright: '#ffe1e3', accent: '#ffb3c0', danger: '#ff1f3a', dangerDim: '#5e1018', money: '#ffc36e', rep: '#a07bf4', font: { weight: 700, bold: 800 }, note: 'red on black, heavy' },
+    c_simon:        { name: 'SIMON', hidden: true, bg: '#08080c', dim: '#2a2a36', mid: '#5e5e74', text: '#cfd0e0', bright: '#ffffff', accent: '#3cd65a', danger: '#ff3b3b', dangerDim: '#5a1818', money: '#ffd93b', rep: '#4a8cff', note: 'the four tones: green, red, yellow, blue on black' },
+    c_monty:        { name: 'MONTY', hidden: true, bg: '#1a0609', dim: '#4a1620', mid: '#8a4450', text: '#f0d9c0', bright: '#fff4e0', accent: '#ffc83d', danger: '#ff4f5e', dangerDim: '#5e1a24', money: '#ffe27a', rep: '#b48af5', note: 'game show: velvet curtain + gold doors' },
+    c_fossil:       { name: 'FOSSIL', hidden: true, bg: '#14100a', dim: '#3a3022', mid: '#7a6a4e', text: '#e0d2b4', bright: '#fff6e4', accent: '#e8a23c', danger: '#ff5a3c', dangerDim: '#5a2414', money: '#ffd27a', rep: '#a68af0', note: 'dig site: sandstone, bone + amber' },
     c_mono:         { name: 'MONO', hidden: true, bg: '#080808', dim: '#2c2c2c', mid: '#6c6c6c', text: '#b8b8b8', bright: '#f2f2f2', accent: '#ffffff', danger: '#9a9a9a', dangerDim: '#3a3a3a', money: '#d6d6d6', rep: '#8c8c8c', note: 'greyscale: THE BYTE\'s code 00000001 (engine/deck_screen.js byteMono)' },
     ashlar:         { name: 'ASHLAR', hidden: true, fight: true, bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', danger: '#ff3b4e', dangerDim: '#7a2630', money: '#e8c66a', rep: '#a27ef5', note: 'the cult fight\'s own (data/cultfight.js CULT.pal), a copy of BASIC to tune: accent your typed letters, danger G0D.exe\'s, money the letter a word locks, rep a locked letter' },
   },

@@ -16,14 +16,11 @@ checked against the code (2026-12-04, v16.74): built ones out, half-built ones c
 
 ## Code review fixes (2026-12-11, docs/notes/2026-12-11-code-review.md; ids are that note's)
 Greg's order: 1 first, in a fresh session. His calls on the review's questions are in the note's "Decided" section.
-- [ ] 1. Resume and run end: R1-R5, E1, H8. One `finishRun` + `runTeardown` for every way a run ends; `run.pending`
-  kinds for THE KILN, ASHLAR's fight and panel, the G0D fight and MAZE CLEARED; the missing CORP_SAVE fields plus a
-  check that diffs `st.corp`'s keys against CORP_SAVE.
-- [ ] 2. HELLO WORLD, before Greg's play pass: H1-H4, H6, H7, plus tests for the paths the note lists as uncovered.
-- [ ] 3. Quick fixes: B1, B2, B5, B7, S1, S2, S4, S6, I1-I5 (I5: a tap off THE SHELL closes it), A1-A5 (A5: RYDR
-  x1.3, SIMON x1.3, FOSSIL x1.2), T1-T4 (T7: Greg leaves it open).
-- [ ] 4. Tools print a usage line (the note's "Small things"): `--help` / `-h` anywhere in the arguments, on every
-  script.
+Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
+- [ ] 2's tests still missing: THE BOARD's HELLO WORLD seed buttons; the cult fight won through real play with the
+  story on (tests call cfEnd); abandoning during the cult fight.
+- [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
+  Add it to playtest.js TIMING if it happens again.
 - [ ] 5. Structure, one file at a time, the suite between: F8 and the D merges first, then F1 quests.js, F2
   heaven.js, F6 sneakernet.js, F3 deck_screen.js, F4 bench.js; T5 (the flaky waits) any time.
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):

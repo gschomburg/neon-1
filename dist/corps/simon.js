@@ -1,6 +1,6 @@
 // NeoN+1 corps/simon.js
 'use strict';
-NEON_FILES.push(['corps/simon.js', 'v16.96']);
+NEON_FILES.push(['corps/simon.js', 'v16.97']);
 // Its boss gear: REPEAT x3 (repeat), defined with the gear in data/mods.js (ITEMS), its effect in engine/active.js
 // (BOSS_GEAR). Design: docs/CORPS.md A33 (Greg, 2026-11-07).
 
@@ -100,9 +100,9 @@ MUSIC_FOR.simon = 'tracker';   // TRACKER (in data/music.js)
 CORPS.simon = {
   key: 'simon', name: 'SIMON', code: 'SM', level: 2, pattern: true, musicMax: 0,   // (the music stays low, pad and bass: the tones lead; Greg 2026-11-08)
   intel: '"simon says: watch."',
-  tell: null, timer: 12, noLoot: true, noOdds: true,   // (no $ nodes: a wrong tap doesn't break a node, so its loot would pay again and again)
+  tell: null, timer: 12, pay: 1.3, noLoot: true, noOdds: true,   // (no $ nodes: a wrong tap doesn't break a node, so its loot would pay again and again)
   bossDesc: "boss: a long pattern. deeper, the white ones don't count.",
-  rules: () => 'play it back. the last one is real.',
+  rules: () => 'play it back. last real. pays x1.3',
   gear: { key: 'repeat', n: 3 },   // its boss reward: a stack of gear
   // Every node gets one character ([g] [X] [x]) and a tone. The pattern is made once the START mods have locked their
   // ICE (intro).

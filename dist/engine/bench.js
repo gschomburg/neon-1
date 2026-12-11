@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.96']);
+NEON_FILES.push(['engine/bench.js', 'v16.97']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -140,7 +140,9 @@ function bookPickKind(k) {
   const codes = bookList(), R = benchRecipes(), i = codes.findIndex(c => save.seen[R[c].key] && recipeKnown(R[c]));
   if (i > 0) b.bkSel = i;
 }
-const bookCodes = () => Object.values(benchRecipes()).sort((a, b) => BOOK_KIND[a.kind] - BOOK_KIND[b.kind]
+// (SNEAKERNET's chips, SAFE MODE and HARDLINE, aren't there till it's open: engine/deck.js deckHidden. Code review B7)
+const benchHiddenRc = rc => rc.kind === 'chip' && deckHidden(rc.chip);
+const bookCodes = () => Object.values(benchRecipes()).filter(rc => !benchHiddenRc(rc)).sort((a, b) => BOOK_KIND[a.kind] - BOOK_KIND[b.kind]
   || RARITY_ORDER.indexOf(recipeDef(a).rarity) - RARITY_ORDER.indexOf(recipeDef(b).rarity)).map(rc => rc.code);
 
 function benchSave() {
@@ -180,7 +182,9 @@ const benchWordMode = () => (st.bench && BENCH_WORDS.find(w => st.bench.slots.so
 // A BLANK in its slot: the three slots spell a chip (the chip recipes only; digits go in the letter slots).
 const benchChipMode = () => !!st.bench && isBlank(st.bench.slots[4]);
 // The recipes the slots can spell now: chips with a BLANK in, everything else without (and only chips you've had).
-const benchPool = () => { const chip = benchChipMode(); return Object.values(benchRecipes()).filter(rc => (rc.kind === 'chip') === chip && recipeKnown(rc)); };
+const benchPool = () => { const chip = benchChipMode(); return Object.values(benchRecipes()).filter(rc => (rc.kind === 'chip') === chip && recipeKnown(rc) && !benchHiddenRc(rc)); };
+// a chip recipe for a chip already in your deck (the deck holds one of each: benchGive)
+const benchOwned = rc => !!(rc && rc.kind === 'chip' && deckHave(rc.chip));
 function benchJudge() {
   const wm = benchWordMode();
   if (wm) {
@@ -193,13 +197,14 @@ function benchJudge() {
   const w = s.join(''), R = benchRecipes(), pool = benchPool();
   if (!benchChipMode() && s[0] === s[1] && s[1] === s[2] && /[A-Z0-9]/.test(s[0]) && !R[w]) return { kind: 'trade', w, ch: s[0] };   // three of a kind (benchTrade; ZZZ is SNOOZE's)
   if (w.includes('*')) {
-    const fit = pool.filter(rc => !recipeLocked(rc) && [0, 1, 2].every(i => w[i] === '*' || rc.code[i] === w[i])).map(rc => rc.code);
+    const fit = pool.filter(rc => !recipeLocked(rc) && !benchOwned(rc) && [0, 1, 2].every(i => w[i] === '*' || rc.code[i] === w[i])).map(rc => rc.code);
     return fit.length === 1 ? { kind: 'ok', code: fit[0], wild: true } : fit.length ? { kind: 'pick', fit, w } : { kind: 'bad', w };
   }
+  if (R[w] && pool.includes(R[w]) && benchOwned(R[w])) return { kind: 'owned', w };   // (a chip you have: one's all a deck holds. Code review B1)
   if (R[w] && pool.includes(R[w])) return recipeLocked(R[w]) ? { kind: 'lock', w, chip: R[w].kind === 'chip' } : { kind: 'ok', code: w };
   if (R[w] && R[w].kind === 'chip' && recipeKnown(R[w])) return { kind: 'blank', w };   // a chip's code, no BLANK in
   if (benchChipMode() && R[w] && R[w].kind !== 'chip') return { kind: 'notchip', w };
-  const near = pool.find(rc => !recipeLocked(rc) && [0, 1, 2].filter(i => rc.code[i] === w[i]).length === 2);
+  const near = pool.find(rc => !recipeLocked(rc) && !benchOwned(rc) && [0, 1, 2].filter(i => rc.code[i] === w[i]).length === 2);
   return near ? { kind: 'near', code: near.code, w } : { kind: 'bad', w };
 }
 // THREE OF A KIND (Greg, 2026-11-30: digits and some letters are hard to come by): three of one component in the slots
@@ -359,6 +364,7 @@ function benchGive(rc, n = 1) {
   }
   const e = lk.findIndex(x => !x);
   if (e >= 0) { lk[e] = { kind: rc.kind, key: rc.key, tier: 0, n: rc.kind === 'gear' ? n : 1 }; return 'locker'; }
+  if (!st.run) return null;   // (no run: no belt or tray to put it on. HELLO WORLD's gift from the title threw here)
   if (rc.kind === 'gear') { let k = 0; while (k < n && itemRoom(rc.key, 0) && addItem(rc.key, 0)) k++; return k ? 'belt' : null; }
   if (clashWith(rc.key) || !modRoom(rc.key)) return null;
   addMod(rc.key, 0);
@@ -396,6 +402,7 @@ function benchBuild(code = null, force = false) {
   }
   const word = benchWord(), letters = benchSave().letters, mult = b.slots[3];
   let rc = code === '?' ? null : benchRecipes()[code];
+  if (benchOwned(rc)) { benchSay(`> ${code}: you have that chip.`); return Sound.deny(); }   // (code review B1)
   if (code === '?') {   // RUN ANYWAY: a near miss might come out as its recipe; nonsense, rarely, as something (or loot)
     const luck = Math.random() < (j.kind === 'near' ? BENCH.near : BENCH.unknown);
     if (luck && j.kind === 'near') rc = benchRecipes()[j.code];
@@ -415,7 +422,7 @@ function benchBuild(code = null, force = false) {
   }
   const view = rc ? (rc.kind === 'mod' ? modView(rc.key, 0) : itemView(rc.key, 0)) : null;
   const spent = b.slots.slice(0, 3).concat(rc && rc.kind === 'mod' ? [] : [mult], [b.slots[4]]).filter(Boolean);   // (slot 4: the BLANK, spent on a chip)
-  const free = !!(st.run && st.run.freeBuild) && !benchTutOn(); if (free) st.run.freeBuild = false;   // FREE PRESS (a chip: engine/deck.js): the first build uses no letters
+  const free = !!(rc && st.run && st.run.freeBuild) && !benchTutOn(); if (free) st.run.freeBuild = false;   // FREE PRESS (a chip: engine/deck.js): the first build uses no letters (one that makes something: a fizzle burns its letters, and FREE PRESS waits. Code review B5)
   const kludge = !rc && !free && !benchTutOn() && jackLv('kludge') > 0 && !b.kludged; if (kludge) b.kludged = true;   // KLUDGE (a CREW JACK: engine/deck.js): a failed build gives its letters back, once a WORKBENCH
   if (!free && !kludge) for (const ch of spent) { letters[ch]--; if (letters[ch] <= 0) delete letters[ch]; }
   b.anim = { t0: performance.now(), word, slots: b.slots.slice(0, 3), x: b.slotX.slice(), y: b.slotY, rc, view, n, where, lucky: code === '?', mult, kludge };
@@ -602,6 +609,7 @@ function benchStoreList() {
 function benchStore(e) {
   if (!e || benchBusy()) return;
   const lk = benchSave().locker, name = shredView(e).name;
+  if (benchBound(e)) { benchSay(`> ${name} is bound to you. it stays.`); return Sound.deny(); }   // (ZOMBIE, BLOOD MONEY: out of the run and into the next one, before. Code review B2)
   const same = e.kind === 'gear' && lk.find(x => x && x.kind === 'gear' && x.key === e.key && (x.tier || 0) === e.tier && x.n + e.n <= STACK_MAX);
   const free = lk.findIndex(x => !x);
   if (!same && free < 0) { benchSay('> the locker is full.'); return Sound.deny(); }
@@ -906,8 +914,8 @@ function benchBuildLines(T, B, X) {
       benchBtn(ctx, x, y + 2, r1, C.money, 'bkforce', () => benchBuild(null, true));
       benchBtn(ctx, x + r1.length + 2, y + 2, r2, C.bright, 'bkcancel', () => [0, 1, 2, 3].forEach(i => benchUnplace(i)));
     } else {
-      const l = j.kind === 'lock' ? `${j.w}: needs a blueprint.` : j.kind === 'blank' ? `${j.w}: a chip. it needs a BLANK.` : j.kind === 'notchip' ? `${j.w}: a BLANK only makes chips.` : '';
-      const l2 = j.kind === 'lock' ? 'shred one and you learn it.' : j.kind === 'blank' ? 'shred chips for BLANKs.' : j.kind === 'notchip' ? 'take the BLANK out to build it.' : '';
+      const l = j.kind === 'owned' ? `${j.w}: you have that chip.` : j.kind === 'lock' ? `${j.w}: needs a blueprint.` : j.kind === 'blank' ? `${j.w}: a chip. it needs a BLANK.` : j.kind === 'notchip' ? `${j.w}: a BLANK only makes chips.` : '';
+      const l2 = j.kind === 'owned' ? 'one of each is all a deck holds.' : j.kind === 'lock' ? 'shred one and you learn it.' : j.kind === 'blank' ? 'shred chips for BLANKs.' : j.kind === 'notchip' ? 'take the BLANK out to build it.' : '';
       put(Math.floor((L.wc - l.length) / 2), y, l, j.kind === 'lock' ? C.danger : C.money, 'board');
       if (l2) put(Math.floor((L.wc - l2.length) / 2), y + 1, l2, C.mid, 'board');
     }
@@ -1119,7 +1127,7 @@ function benchBookLines(T, B, X, lines) {
       else { for (let r = 0; r < 3; r++) ctx.bg(12 + i * 4, y + r, 3, C.dim, 0.3); ctx.put(13 + i * 4, y + 1, '?', C.dim, 'ui'); } });
   } });
   T(!seen ? '' : lock ? 'needs a blueprint: shred one.' : miss ? 'missing: ' + (miss.replace(BENCH_BLANK, '').split('').join(' ') + (miss.includes(BENCH_BLANK) ? ' +BLANK' : '')).trim() : rc.kind === 'chip' ? 'you have the components and a BLANK.' : 'you have the components.', lock ? C.danger : miss ? BENCH_MISS.fg : C.accent);
-  const pins = benchSave().pins, pinned = pins.includes(code), canBuild = seen && !lock && !miss;
+  const pins = benchSave().pins, pinned = pins.includes(code), canBuild = seen && !lock && !miss && !benchOwned(rc);   // (OWNED: nothing to build. Code review B1)
   X({ gap: 2, row: [
     { text: pinned ? '[ UNPIN ]' : '[ PIN ]', id: 'bkpin', disabled: !seen, onTap: () => { const p = benchSave(); p.pins = pinned ? p.pins.filter(x => x !== code) : [code].concat(p.pins.filter(x => x !== code)).slice(0, BENCH.pins); persist(); Sound.tick(); } },
     { text: '[ BUILD ]', id: 'bkbook', disabled: !canBuild, onTap: () => { if (!canBuild) return; if (!benchTutOn()) b.pending = code; benchTab('build'); } },   // (the training: you type it yourself)

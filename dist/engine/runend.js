@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.96']);
+NEON_FILES.push(['engine/runend.js', 'v16.97']);
 
 // A death in a corp, for the codex: the corp's loss on its record, and the CODEX chip's piece of its tell. die() calls
 // it, and so do the deaths that skip die()'s saves (CONTINUE, 1UP, ROOTKIT...): kill -9 (engine/deck_shell.js) and
@@ -17,13 +17,16 @@ async function die() {
   const run0 = st.run;
   if (run0 && (run0.ended || st.dieRun === run0)) return;   // (already dying: once per death. st.dieRun: not saved)
   st.dieRun = run0;
+  // A death clears the saved run now (code review 2026-12-11 R1): the last save was up to 2s before the hit, so a tab
+  // closed during CONTINUE? came back alive. Each way out below that saves you writes the run again.
+  if (run0 && !run0.tutorial && !st.mp) { clearRun(); st.savedRun = null; }
   const contPrice = costInt(ECON.continue) * ((run0 && run0.continues || 0) + 1);
   if (run0 && has('continue') && !zombie() && st.corp && !st.corp.contUsed && canSpend(contPrice) && st.lv && !st.mp) {
     st.corp.contUsed = true;
     modFired('continue');
     const go = await askContinue(contPrice);
     if (go) {
-      run0.credits -= contPrice; run0.integrity = 1; run0.continues = (run0.continues || 0) + 1; st.dieRun = null;
+      run0.credits -= contPrice; run0.integrity = 1; run0.continues = (run0.continues || 0) + 1; st.dieRun = null; saveRun();
       await wipeOut(0);
       showBoard('play');
       resetTimer();
@@ -38,13 +41,13 @@ async function die() {
   if (snkCrashOk(run0)) { st.dieRun = null; return snkCrash(); }   // SAFE MODE (a chip): one last sneak, out by your own door (engine/snk_nodes.js)
   const rk = run0 ? deckRootkit(run0) : 0;
   if (rk) {   // ROOTKIT (a chip): THE SHELL's charges burn, and you live (engine/deck.js)
-    st.dieRun = null;
+    st.dieRun = null; saveRun();
     await wipeOut(0); showBoard('play'); resetTimer(); layerReady(st.lv);
     setMsg(`> ROOTKIT: ${rk} charge${rk > 1 ? 's' : ''} burned. 1 integrity left.`, C.accent);
     return;
   }
   if (run0 && deckCheckpoint(run0)) {   // CHECKPOINT (a chip): once a run, back with nothing but full INT (engine/deck.js)
-    st.dieRun = null;
+    st.dieRun = null; saveRun();
     if (run0.diedPier) {   // (at the PIER: back on the map, broke)
       run0.diedPier = false; st.fish = null; st.busy = false;
       return swapTo(() => { toMap(); setMsg('> CHECKPOINT. you came back with nothing.', C.accent); });
@@ -69,15 +72,49 @@ async function die() {
   await endRun(false);
 }
 
+// ---------------- Every way a run ends (code review 2026-12-11 E1) ----------------
+// The screens and states a run leaves behind. showTitle and endRun call it (so every end that goes back to the title or
+// to the end screen gets it): the G0D fight, THE KILN (a FIRE's timer still waiting crafts nothing once it's gone), the
+// cult fight, the PIER, the WORKBENCH, the cards. Not SNEAKERNET: endRun shuts it itself (kill -9, run.die under it:
+// its end screen was hidden, and its job ran on the dead run), and the title can sit under it with no run (THE DRUM).
+function runTeardown() {
+  st.g0df = null; st.g0dEnd = null; st.kiln = null; st.cf = null; st.flatline = null; st.fish = null; st.bench = null;
+  st.swap = null; st.evCard = null; st.hkCards = null;
+  if (st.hkCard && st.hkCard.id !== 'g0dexe') st.hkCard = null;   // (G0D.exe's first card waits for you anywhere)
+}
+// A run that ends with no end screen (ABANDON RUN, a new run over a saved one): endRun's bookkeeping for a death that
+// banks nothing. run: st.run, or the saved one (savedRun().run).
+function dropRun(run) {
+  if (!run || run.ended) return;
+  run.ended = true;
+  if (run.tutorial) return;   // (the training never saved: the run you had saved stays)
+  clearRun(); st.savedRun = null;
+  if (run === st.run) statQuit(run);
+  questRunEnd(run, false);   // walked away with the DISC: it's lost, like dying with it (engine/quests.js)
+  noteHistory(run, { win: false, abandoned: true });
+  persist();
+}
+// A new run would drop the saved one: the first tap says so, the second drops it (NEW RUN's DROP SAVE?, for every
+// other way in: REPLAYS, the leaderboard's seeds, a quest's seed. Code review 2026-12-11 R5). key: which button.
+function dropSaveOk(key) {
+  const d = st.run && !st.run.ended ? null : savedRun(), run = st.run && !st.run.ended ? st.run : d && d.run;
+  if (!run || run.tutorial) return true;
+  if (st.dropArmed !== key) { st.dropArmed = key; Sound.deny(); setMsg('> you have a run going. tap again to drop it.', C.danger); return false; }
+  st.dropArmed = null;
+  dropRun(run);
+  return true;
+}
+
 // win = cashed out after a sector clear.
 async function endRun(win) {
   const run = st.run;
+  if (st.snk) snkQuiet();   // (SNEAKERNET up: shut, its job dropped with the run)
   st.busy = true;
   st.timer = null;
   run.ended = true;
   statRunEnd(run, win);
   questRunEnd(run, win);   // died with the DISC: it drops again (engine/quests.js)
-  clearRun();
+  if (!run.tutorial) clearRun();   // (the training never saves: the run you had saved stays)
   if (!win) {
     // Losing: the whole screen glitches out.
     const cells = snapshot(() => true);
@@ -131,6 +168,7 @@ async function endRun(win) {
   st.overReveal = win ? null : { t0: performance.now() + 200, shown: 0, typed: 0, y: null, lt: 0, trailer: !!save.trailerMode };   // (trailer: TRAILER MODE's hold, engine/screens.js)
   st.overMap = null;
   if (!win) st.boardStart = -1e9;
+  runTeardown();
   {
     const scrollMap = d => {
       const om = st.overMap; if (!om || om.view == null) return;

@@ -8,7 +8,7 @@
 // At the end it repeats what failed, so you don't scroll for it. Each run is saved (tools/checks/out/, gitignored):
 // test-last.txt is the whole of the last run, and test-history.txt gets a line a run (when, what, how long, the fails).
 'use strict';
-if (['-h', '--help'].includes(process.argv[2])) { console.log('usage: node tools/test.js [--quick] [--log] [test names]   (data round-trips, check.js, tools/checks/tests/*.js, playtest.js)'); process.exit(0); }
+if (process.argv.slice(2).some(a => a === '-h' || a === '--help')) { console.log('usage: node tools/test.js [--quick] [--log] [test names]   (data round-trips, check.js, tools/checks/tests/*.js, playtest.js)'); process.exit(0); }
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), H = require('./checks/harness.js');
 const args = process.argv.slice(2), quick = args.includes('--quick'), showLog = args.includes('--log'), only = args.filter(a => !a.startsWith('--'));
 let failed = 0;
@@ -36,6 +36,8 @@ const timed = name => { const now = Date.now(); times.push(`${name} ${Math.round
     // the generators are up to date (their --check writes nothing), and the music view matches the game's music
     for (const f of ['data/scene_art.js', 'data/quest_dialog.js']) { const r = node(f, ['--check']); ok(r.ok, `${f}: ${last(r.out)}`); }
     timed('data');
+    // every key written to st.corp is saved with the run or listed as not (engine/save.js CORP_SAVE / CORP_FRESH)
+    { const r = node('checks/corp_save_check.js'); ok(r.ok, 'corp_save_check.js: ' + (r.ok ? last(r.out) : r.out.split('\n').join(' / '))); }
     { const r = node('checks/music_view_check.js'); ok(r.ok && /all match/.test(r.out), 'music_view_check.js: ' + last(r.out)); timed('music'); }
     // SNEAKERNET's own checks, in the game (and its floors the same in Node)
     { const r = node('checks/snk_check.js'); ok(r.ok, 'snk_check.js: ' + last(r.out)); timed('snk'); }

@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.96']);
+NEON_FILES.push(['data/chips.js', 'v16.97']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -34,7 +34,7 @@ const DECK_CHIPS = {
   // BOOT: what a run starts with (engine/deck.js deckRunStart)
   PG0: ['PURGE', 'boot', 'common', 0, 'start every run with a PURGE. it comes with your deck. swap it out for something better.', ['PRG', '<x>'], 'start with a PURGE.', { tags: ['you'], noDrop: 1 }],   // (before the deck everyone starts with one: CONFIG.startItems)
   AR1: ['MODBOX', 'boot', 'legendary', 2, "start every run with a mod you've found: tap PICK on this chip's card (or in the CPU). no exotics. (THE BOARD: MODBOX)", ['[M]', 'MBX'], 'start with the mod you picked.', { tags: ['you'], noDrop: 1 }],   // (THE ARCHIVE till v16.19)
-  GB1: ['GEARBOX', 'boot', 'legendary', 2, "start every run with a stack of gear you've found: tap PICK on this chip's card (or in the CPU). 4 of a common, 3 rare, 2 epic, 1 legendary. (THE BOARD: GEARBOX)", ['[G]', 'GBX'], 'a stack of the gear you picked.', { tags: ['you'], noDrop: 1 }],   // (Greg, 2026-11-30; engine/deck.js GEARBOX_STACK)
+  GB1: ['GEARBOX', 'boot', 'legendary', 2, "start every run with a stack of gear you've found: PICK it here or in the CPU. 4 common, 3 rare, 2 epic, 1 legendary.", ['[G]', 'GBX'], 'a stack of the gear you picked.', { tags: ['you'], noDrop: 1 }],   // (Greg, 2026-11-30; engine/deck.js GEARBOX_STACK)
   FA1: ['FIRST AID', 'boot', 'common', 1, 'start every run with a PATCH. (THE BOARD: FIRST AID)', ['[+]', 'AID'], 'start with a PATCH.', { tags: ['you'], noDrop: 1 }],
   LS1: ['LUCKY START', 'boot', 'common', 1, 'start every run with a random common gear. (THE BOARD: LUCKY START)', ['7?7', 'LCK'], 'start with a common gear.', { tags: ['you'], noDrop: 1 }],
   TF1: ['TRUST FUND', 'boot', 'common', 1, 'start every run with +60cr.', ['$$$', '+60'], 'start with +60cr.', { tags: ['you'] }],
@@ -45,7 +45,7 @@ const DECK_CHIPS = {
   QT0: ['QUIET', 'bios', 'rare', 1, 'no rival hackers turn up. (a corp with the RIVAL anomaly has nobody.)', ['shh', '...'], 'no rival hackers.', { tags: ['map'] }],
   // CRASH: when you die
   DM5: ['DEADMAN', 'crash', 'epic', 1, "dying keeps 50% more of the REP you would have banked, on top of THE BOARD's LAST WILL (all of it at most).", ['DED', 'MAN'], 'die: keep 50% more REP.', { tags: ['you'] }],
-  '1UP': ['1UP', 'crash', 'exotic', 3, "b0y's crash unit, from beating G0D: die in a corp and CONTINUE? from its start, the way you went in. it charges again every sector.", ['1UP', 'b0y'], "die: back to the corp's start.", { tags: ['you'], noDrop: 1 }],   // (engine/oneup.js oneUpOpen; never drops: deckGift)
+  '1UP': ['1UP', 'crash', 'exotic', 3, "b0y's crash unit, for beating G0D: die in a corp and go again from its start, as you went in. it recharges every sector.", ['1UP', 'b0y'], "die: back to the corp's start.", { tags: ['you'], noDrop: 1 }],   // (engine/oneup.js oneUpOpen; never drops: deckGift)
   SD6: ['SELF DESTRUCT', 'crash', 'rare', 1, 'when you die, it shreds every mod and gear on you (not loot or chips). the letters land at your WORKBENCH.', ['*!*', 'SDX'], 'die: your mods and gear shred.', { tags: ['you'] }],   // (deckSelfDestruct)
   BB7: ['BLACK BOX', 'crash', 'rare', 2, "when you die, your best mod goes into your WORKBENCH's LOCKER, a step lower (if there's room).", ['[#]', 'BOX'], 'a mod survives your death.', { tags: ['you'] }],
   // SPOILS: what corp bosses give. No switches on a chip (Greg, 2026-12-06): each choice is its own chip. STITCH comes
@@ -64,17 +64,17 @@ const DECK_CHIPS = {
   FM2: ['FAME', 'ov', 'rare', 2, '-1 starting INT. +20% REP.', ['FME', '*-1'], '-1 INT, +20% REP.', { tags: ['you', 'rules'], int: -1 }],
   SK1: ['SPIKE', 'ov', 'common', 0, '-1 starting INT. +2 power for your deck.', ['/\\/', '+2P'], '-1 INT, +2 power.', { tags: ['you'], int: -1 }],
   // SHELL: one command each, in THE SHELL (` opens it). a stand-in pair until THE SHELL is sorted out (Greg)
-  WH0: ['whoami', 'shell', 'common', 1, "THE SHELL learns whoami: your run so far, and the REP you'd bank if you cashed out now. (` opens THE SHELL.)", ['who', '?_?'], 'whoami: your run so far.', { tags: ['you'], charges: 3 }],
+  WH0: ['whoami', 'shell', 'common', 1, "THE SHELL learns whoami: your run so far, and the REP you'd bank now. (` opens THE SHELL.)", ['who', '?_?'], 'whoami: your run so far.', { tags: ['you'], charges: 3 }],
   CA4: ['CAPACITOR', 'shell', 'common', 1, 'no command: just charges for THE SHELL. pair it with a strong one.', ['|||', '+4 '], 'just charges.', { tags: ['you'], charges: 4 }],
-  MN1: ['man', 'shell', 'rare', 1, "ROOT's chip, from its quest: THE SHELL learns man: this corp's codex entry, mid-layer (its tell once you've beaten it). (` opens THE SHELL.)", ['man', '[?]'], "man: this corp's codex entry.", { tags: ['you'], charges: 2, noDrop: 1 }],
+  MN1: ['man', 'shell', 'rare', 1, "ROOT's chip. THE SHELL learns man: this corp's codex entry, its tell once beaten. (` opens THE SHELL.)", ['man', '[?]'], "man: this corp's codex entry.", { tags: ['you'], charges: 2, noDrop: 1 }],
   PS4: ['ps', 'shell', 'rare', 1, 'THE SHELL learns ps: the rival hackers in this corp, by name, and how hurt they are. (` opens THE SHELL.)', ['ps ', '@ @'], 'ps: name the rivals.', { tags: ['you'], charges: 2 }],
   // (v15.03, docs/DECK.md SHELL: the rest of the list)
-  CD2: ['cd ..', 'shell', 'rare', 1, 'THE SHELL learns cd ..: on the map, your next move can go back a row (somewhere you skipped). (` opens THE SHELL.)', ['cd ', '..^'], 'cd ..: go back a row.', { tags: ['you'], charges: 2 }],
-  SN5: ['scan', 'shell', 'common', 1, "THE SHELL learns scan: the corps ahead in this sector, with their tiers and anomalies, and BLINDERS and FOG lifted for the sector. (` opens THE SHELL.)", ['(((', 'SCN'], 'scan: the corps ahead.', { tags: ['you'], charges: 3 }],
+  CD2: ['cd ..', 'shell', 'rare', 1, 'THE SHELL learns cd ..: your next move on the map can go back a row. (` opens THE SHELL.)', ['cd ', '..^'], 'cd ..: go back a row.', { tags: ['you'], charges: 2 }],
+  SN5: ['scan', 'shell', 'common', 1, "THE SHELL learns scan: this sector's corps and anomalies; BLINDERS and FOG lift. (` opens THE SHELL.)", ['(((', 'SCN'], 'scan: the corps ahead.', { tags: ['you'], charges: 3 }],
   RM1: ['rm', 'shell', 'rare', 1, 'THE SHELL learns rm: one ICE on this layer is deleted. (` opens THE SHELL.)', ['rm ', '[x]'], 'rm: delete one ICE.', { tags: ['you'], charges: 2 }],
   KL9: ['kill', 'shell', 'common', 1, 'THE SHELL learns kill -9: you flatline yourself. the run ends now, as a death. (` opens THE SHELL.)', ['-9 ', 'x_x'], 'kill -9: end the run.', { tags: ['you'], charges: 2 }],
-  CT1: ['cat', 'shell', 'common', 1, "THE SHELL learns cat: what a DATA CACHE holds (its loot and its picks) before you open it. (` opens THE SHELL.)", ['cat', '=^.'], 'cat: see inside a cache.', { tags: ['you'], charges: 3 }],
-  ZZ3: ['sleep', 'shell', 'rare', 1, 'THE SHELL learns sleep: the layer clock stops for 5 seconds once you close THE SHELL. once a layer. (` opens THE SHELL.)', ['zzz', '5s '], 'sleep: the clock stops 5s.', { tags: ['you'], charges: 2 }],
+  CT1: ['cat', 'shell', 'common', 1, "THE SHELL learns cat: what a DATA CACHE holds before you open it. (` opens THE SHELL.)", ['cat', '=^.'], 'cat: see inside a cache.', { tags: ['you'], charges: 3 }],
+  ZZ3: ['sleep', 'shell', 'rare', 1, 'THE SHELL learns sleep: the clock stops 5s after you close it. once a layer. (` opens THE SHELL.)', ['zzz', '5s '], 'sleep: the clock stops 5s.', { tags: ['you'], charges: 2 }],
   WI5: ['whois', 'shell', 'epic', 1, "THE SHELL learns whois: this corp's tell, beaten or not. (` opens THE SHELL.)", ['who', 'is?'], "whois: this corp's tell.", { tags: ['you'], charges: 1 }],
   UD2: ['undo', 'shell', 'epic', 2, 'THE SHELL learns undo: take back your last ICE hit on this layer. (` opens THE SHELL.)', ['<-z', 'UND'], 'undo: take back an ICE hit.', { tags: ['you'], charges: 1 }],
   // SUDO (mk IV): the strong commands
@@ -84,12 +84,12 @@ const DECK_CHIPS = {
   HD4: ['mode.hold', 'sudo', 'epic', 2, "THE SHELL learns mode.hold: the layer clocks stop for the rest of this corp. (` opens THE SHELL.)", ['|| ', 'HLD'], 'mode.hold: no clocks, a corp.', { tags: ['you'], charges: 3 }],
   RL2: ['show.real', 'sudo', 'epic', 2, 'THE SHELL learns show.real: the real node is marked on this layer. once a corp. (` opens THE SHELL.)', ['[*]', 'RL!'], 'show.real: mark the real node.', { tags: ['you'], charges: 2 }],
   BR3: ['breach', 'sudo', 'legendary', 3, 'THE SHELL learns breach: you win this layer outright, full pay. once a run. (` opens THE SHELL.)', ['>>>', 'BRC'], 'breach: win a layer.', { tags: ['you'], charges: 4 }],
-  GM1: ['give.mod', 'sudo', 'epic', 2, 'THE SHELL learns give.mod: name a mod you have found and it is yours. epic and up: only ones you have shredded. it costs more the rarer it is. (` opens THE SHELL.)', ['+M ', 'GVE'], 'give.mod: name a mod.', { tags: ['you'], charges: 4 }],
-  GC4: ['give.chip', 'sudo', 'legendary', 3, 'THE SHELL learns give.chip: name a chip you have shredded at a WORKBENCH and it is on your belt. it costs more the rarer it is. (` opens THE SHELL.)', ['+C ', 'GVE'], 'give.chip: name a chip.', { tags: ['you'], charges: 4 }],   // (deckGiveChip)
-  GG1: ['give.gear', 'sudo', 'epic', 2, 'THE SHELL learns give.gear: name gear you have found and it is on your belt. epic and up: only what you have shredded. it costs more the rarer it is. (` opens THE SHELL.)', ['+G ', 'GVE'], 'give.gear: name your gear.', { tags: ['you'], charges: 4 }],
+  GM1: ['give.mod', 'sudo', 'epic', 2, 'THE SHELL learns give.mod: a found mod (epic up: shredded). rarer costs more. (` opens THE SHELL.)', ['+M ', 'GVE'], 'give.mod: name a mod.', { tags: ['you'], charges: 4 }],
+  GC4: ['give.chip', 'sudo', 'legendary', 3, 'THE SHELL learns give.chip: a chip you\'ve shredded, on your belt. rarer costs more. (` opens THE SHELL.)', ['+C ', 'GVE'], 'give.chip: name a chip.', { tags: ['you'], charges: 4 }],   // (deckGiveChip)
+  GG1: ['give.gear', 'sudo', 'epic', 2, 'THE SHELL learns give.gear: found gear (epic up: shredded). rarer costs more. (` opens THE SHELL.)', ['+G ', 'GVE'], 'give.gear: name your gear.', { tags: ['you'], charges: 4 }],
   // (v15.06: the rest of the SUDO list, docs/DECK.md)
-  FK2: ['fork', 'sudo', 'legendary', 3, 'THE SHELL learns fork: the real node forks. every layer of this corp has two, with the same glyph, and the pay stays whole. (` opens THE SHELL.)', ['fk<', '(*)'], 'fork: two real nodes, a corp.', { tags: ['you'], charges: 4 }],
-  FT3: ['mode.free', 'sudo', 'epic', 2, 'THE SHELL learns mode.free: any node in this sector is open to you, the boss too, till the sector ends. (` opens THE SHELL.)', ['<->', 'FRE'], 'mode.free: go anywhere, a sector.', { tags: ['you'], charges: 3 }],
+  FK2: ['fork', 'sudo', 'legendary', 3, 'THE SHELL learns fork: two real nodes a layer in this corp, one glyph, full pay. (` opens THE SHELL.)', ['fk<', '(*)'], 'fork: two real nodes, a corp.', { tags: ['you'], charges: 4 }],
+  FT3: ['mode.free', 'sudo', 'epic', 2, 'THE SHELL learns mode.free: every node in this sector is open, the boss too. (` opens THE SHELL.)', ['<->', 'FRE'], 'mode.free: go anywhere, a sector.', { tags: ['you'], charges: 3 }],
   JM4: ['corp.jump', 'sudo', 'legendary', 3, "THE SHELL learns corp.jump: skip the rest of this corp's layers, straight to its boss. (` opens THE SHELL.)", ['>>|', 'JMP'], "corp.jump: straight to the boss.", { tags: ['you'], charges: 4 }],
   RF4: ['rm -rf', 'sudo', 'legendary', 3, 'THE SHELL learns rm -rf: every ICE on this layer is deleted. not on a sector boss. (` opens THE SHELL.)', ['rm*', '-rf'], 'rm -rf: delete all the ICE.', { tags: ['you'], charges: 4 }],
   CM3: ['chmod', 'sudo', 'epic', 2, 'THE SHELL learns chmod: one of your mods goes up a rarity till the sector ends. (` opens THE SHELL.)', ['+x ', 'CHM'], 'chmod: a mod up a rarity.', { tags: ['you'], charges: 3 }],
@@ -148,14 +148,14 @@ const DECK_CHIPS = {
   // OVERVOLT
   DN1: ['DONOR', 'ov', 'rare', 2, '-1 starting INT. one more mod to pick from at the start. (this might sting.)', ['+1M', 'v-1'], '-1 INT, a bigger starter pick.', { tags: ['you'], int: -1 }],
   GL2: ['GLASS', 'ov', 'epic', 2, '-2 starting INT. every ICE hit pays 8cr.', ['/ /', '$-2'], '-2 INT, ICE pays 8cr.', { tags: ['you', 'rules'], int: -2 }],
-  SX1: ['SACRIFICE', 'ov', 'epic', 1, "the UPLINK takes INT instead: give all but 1 (a ZOMBIE: rot, to one hit from falling apart) and there's no fee. a choice there, not a must. (THE BOARD: SACRIFICE)", ['-^-', 'SAC'], 'pay the UPLINK in INT.', { tags: ['you'], noDrop: 1 }],   // (engine/runend.js openUplink; Greg, 2026-11-22. BRUTE FORCE: a name kept for later)
+  SX1: ['SACRIFICE', 'ov', 'epic', 1, "the UPLINK can take INT for its fee: all but 1 (a ZOMBIE: rot, one hit from falling apart). a choice there, not a must.", ['-^-', 'SAC'], 'pay the UPLINK in INT.', { tags: ['you'], noDrop: 1 }],   // (engine/runend.js openUplink; Greg, 2026-11-22. BRUTE FORCE: a name kept for later)
   CH1: ['CHEAPSKATE', 'ov', 'rare', 2, '-1 starting INT. markets are 20% cheaper.', ['%-%', 'v-1'], '-1 INT, markets -20%.', { tags: ['you', 'rules'], int: -1 }],
   TP1: ['TOLL PASS', 'ov', 'rare', 2, '-1 starting INT. UPLINKs cost 25% less. (exact change only.)', ['=|=', 'v-1'], '-1 INT, UPLINKs -25%.', { tags: ['you', 'rules'], int: -1 }],
   RE1: ['RED EYE', 'ov', 'epic', 2, '-1 starting INT. one ICE node on every layer is marked. (another shot?)', ['(x)', 'v-1'], '-1 INT, one ICE marked.', { tags: ['you'], int: -1 }],
   LG2: ['LAG', 'ov', 'rare', 2, '-1 starting INT. layer clocks get 2 more seconds.', ['~~>', 'v-1'], '-1 INT, clocks +2s.', { tags: ['you'], int: -1 }],
   UV1: ['UNDERVOLT', 'ov', 'common', 1, '+1 starting INT. -25% credits.', ['^+1', '$-%'], '+1 INT, -25% credits.', { tags: ['you', 'rules'], int: 1 }],
   PD2: ['PADDING', 'ov', 'rare', 1, '+2 starting INT. perfect layers pay no REP.', ['[=]', '^+2'], '+2 INT, perfects: no REP.', { tags: ['you', 'rules'], int: 2 }],
-  DG3: ['DANGEROUS CATCH', 'ov', 'rare', 1, 'at the PIER, 1 PHISH in 5 bites you when you land it: -1 INT. in return, catches run rarer and PHISH sells for half again as much.', ['<!<', 'BIT'], 'the pier bites. rarer, pricier.', { tags: ['you', 'rules'] }],   // (Greg, meat notes 2026-11-22; engine/fishing.js fishDanger)
+  DG3: ['DANGEROUS CATCH', 'ov', 'rare', 1, 'at the PIER, 1 PHISH in 5 bites as you land it: -1 INT. catches run rarer, and PHISH sell for half again.', ['<!<', 'BIT'], 'the pier bites. rarer, pricier.', { tags: ['you', 'rules'] }],   // (Greg, meat notes 2026-11-22; engine/fishing.js fishDanger)
   // HEAT (free: they cost you, and pay REP)
   HN1: ['HUNTED', 'heat', 'rare', 0, 'rivals turn up in half the corps that had none. +25% REP.', ['>@<', 'HNT'], 'more rivals, +25% REP.', { tags: ['map', 'rules'], rep: 0.25 }],
   SF2: ['SHORT FUSE', 'heat', 'common', 0, 'layer clocks lose 2 seconds. +20% REP.', ['-2s', 'SFZ'], 'clocks -2s, +20% REP.', { tags: ['rules'], rep: 0.2 }],
@@ -177,7 +177,7 @@ const DECK_CHIPS = {
   MS7: ['MEAT SHIELD', 'bios', 'rare', 2, 'the crew you call into a corp take your ICE hits first, the one with the most bars. never b0y, and not in H3AV3N.', ['[#]', 'MTS'], 'crew take your hits.', { tags: ['you'] }],   // (engine/hackers.js hkMeatHit)
   // SNEAKERNET's (Greg, 2026-12-04; docs/notes/2026-12-04-sneakernet-items.md). snk: hidden till SNEAKERNET is open
   // (save.snkOpen): they don't drop, sell, build or show in the codex before it. Hooks: engine/snk_nodes.js.
-  SM0: ['SAFE MODE', 'crash', 'epic', 2, "die in a corp: one last sneak, up from its bottom floor. only your own door is out. make it: the corp's beaten, full INT. caught: dead. once a sector.", ['[v]', 'SFM'], 'die: one last sneak, out.', { tags: ['you'], snk: 1 }],
+  SM0: ['SAFE MODE', 'crash', 'epic', 2, "die in a corp: a last sneak from its bottom floor. out your own door: corp beaten, full INT. caught: dead. once a sector.", ['[v]', 'SFM'], 'die: one last sneak, out.', { tags: ['you'], snk: 1 }],
   HL1: ['HARDLINE', 'heat', 'epic', 0, 'you sneak in with no stand-in: a sneak pays twice the CR and REP, but caught is a real death.', ['-|-', 'HLN'], 'sneaks pay x2. caught: dead.', { tags: ['rules', 'you'], snk: 1 }],
   PN1: ['PENNY', 'heat', 'legendary', 0, 'a penny across the fuse: +3 power for mk IV (the FUSE). -2 starting INT. no REP: the power is the pay.', ['(c)', '+3F'], '+3 FUSE power, -2 INT.', { tags: ['you'], int: -2 }],   // (Greg, 2026-12-10: batch 12f. engine/deck.js deckPower; the FUSE shows () for it, deck_screen.js. 8 + FUSE II 4 + 3 = 15, F: the most one hex digit shows)
 };

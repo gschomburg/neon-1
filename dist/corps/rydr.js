@@ -1,6 +1,6 @@
 // NeoN+1 corps/rydr.js
 'use strict';
-NEON_FILES.push(['corps/rydr.js', 'v16.96']);
+NEON_FILES.push(['corps/rydr.js', 'v16.97']);
 // Its boss mod: SURGE (surge), defined with the others in data/mods.js (their order there
 // decides reward rolls), its effect in engine/run.js or engine/active.js.
 
@@ -11,9 +11,9 @@ MUSIC_FOR.rydr = 'nightdrive';   // NIGHT DRIVE (in data/music.js)
 CORPS.rydr = {
   key: 'rydr', name: 'RYDR', code: 'RY', level: 2,
   intel: '"your driver is 2 minutes away."',
-  tell: null, timer: 14, surge: true,
+  tell: null, timer: 14, pay: 1.3, surge: true,   // (pay: the clock corps' bump, as CHANNEL9's: Greg, 2026-12-11)
   bossDesc: 'boss: everyone rates 5.0.',
-  rules: () => '14s clock. surge: pays more late.',
+  rules: () => '14s clock. pays x1.3, more late.',
   mods: ['surge'],
   // Star ratings. Fakes rate a perfect 5.0; the real driver is the 4.9. Deeper, some
   // fakes are 4.8 too.
