@@ -3,65 +3,53 @@
 // apart from the game's code: one global, SNK, and nothing runs till SNK.boot(host) is called. host: what it takes from
 // the game (engine/snk_host.js snkHost: the palette, the effects, the canvas and grid, its save, REP, the record). Needs
 // the game's data/palettes.js, engine/core.js, data/fx.js and engine/fx.js loaded first, its own sneakernet/data/
-// (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). Without a canvas from the host (tools/checks/
-// snk_check.js's Node build) it draws on its own and keeps its own save in this browser, as the demo did.
-// Now (code review F6) it's the boot: its root and canvas, the palette and the grid, the screens (THE DRUM, THE
+// (items, chips, trees, feats: SNK.ITEMS...) and dom.js (its HTML). It always has a host: the game's, or the stub
+// tools/checks/snk_check.js boots it with in Node (code review F11: the demo's own canvas, listeners and save are gone).
+// Now (code review F6) it's the boot: its root, the palette and the grid, the screens (THE DRUM, THE
 // LOADOUT), then K and the parts (sneakernet/parts.js: the rules, FLOOR SECURITY, the tree, the tools, the stations, the drawing,
 // input, the box, the dev panel, the viewer, the tour, the training), and SNK.start / stop / result / mood / dev.
 'use strict';
 NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
-// the floor generator (sneakernet/gen.js), its names here as they were
+// the floor generator (sneakernet/gen.js), the names this file uses (the parts take theirs from K.GEN)
 const GEN = SNK.makeGen({ state: () => S });
-const { wscanBeam, room, passable, wscanCells, wscanAt, wscanOver, captchaAt, doorOpen, phoneRooms, exitNear, ductLink, nearestTrail, unlock, wreckAt, SET_BLD, VIEW_PICKS, viewFloor, inCone, SET_FLOORS, LINE_H, CHAR_W, VIEW_SHAPES, SW, hashStr, rngFrom, T, newFloor, inb, at, set, box, opaque, DARK_SEE, litAt, RING_CHANCE, floorOne, PAY2_CHANCE, secondPayload, floorRing, EP1, inRect, runCells, setFloor, floorEp1a, floorEp1b, floorMall, floorBackOffice, SET_RUNS, camAt, SHAPES, SHAPE_FITS, shapeRoom, drawRoom, D4, shuffled, ROOM_TYPES, roomDoors, roomRoles, vaultRoom, vaultSpot, pruneHalls, serverFarm, cubicles, closets, factory, restroom, lab, wallStation, ROOM_ODDS, BIG_ROOMS, fillRoom, bigRoomsFor, moreRooms, JBOX_CHANCE, bay, slots, mazeRoom, SET_ROOMS, SET_ROOM_CHANCE, placeSetRoom, stampSetRoom, SCAN_ODDS, cover, placeScanners, WSCAN_TWO, jboxIn, roomFor, putIn, ROOM_FILL, breakRoom, ceoOffice, placeHoneypot, placeTiles, CAPTCHA_GLYPHS, placeCaptcha, trashRoom, ceoCam, atrium, warehouse, SORTING_CHANCE, sortingHub, beltRoute, roomJoined, decor, LIT_TYPES, lightRooms, wallSpots, placeStations, CHIP_CHANCE, phoneAt, unitName, camSweeps, placeCams, placePats, watched, ORDER, BUILDINGS, pickBuilding, BSP, bspRooms, LAYER_CHANCE, LAYER_TILE, floorLayer, ROOF_KINDS, floorRoof, floorGen, hall, doorOn, routeHall, corner, outerWall, VAULT_DUCT, ducts, junctions, bfs, route, cam, pat, losLow, los, CROWD_ODDS, placeCrowd, placeLocks, placeBoxes, placeGuard, CRATE_LETTERS, putCrate, viewOne, viewFill, VIEW_ROOMS, VIEW_GRIDS, roomSheet, SH, MAP_Y, MW, MH, DARK_SEE_YOU } = GEN;
+const { SW, MAP_Y, MH, newFloor, set, los, losLow, phoneRooms, phoneAt, floorRing, roomSheet, VIEW_ROOMS, VIEW_SHAPES } = GEN;
 const LOOK = SNK.makeLook(GEN);   // (how floors look: sneakernet/look.js)
-const { pipeGlyph, JUNC_GLYPH, HALL_GLYPH, rgba, WALLISH, wsHead, unitGlyph, ARM_DIRS, ARM_GLYPH, armBeam, armCells, lockAt, wallGlyph, CAM_GLYPH, beltGlyph, crateLetter, machineGlyph, GLYPH, TCOL } = LOOK;
-'use strict';
+const { rgba, CAM_GLYPH, ARM_GLYPH } = LOOK;
 // its own root (dom.js): the markup and CSS, in a <div id="snk"> on the page, hidden till SNK.start
 SNK.booted = true;
 { const css = document.createElement('style'); css.textContent = SNK.CSS; (document.head || document.body).appendChild(css); }
 const ROOT = document.createElement('div'); ROOT.id = 'snk'; ROOT.hidden = true; ROOT.innerHTML = SNK.HTML; document.body.appendChild(ROOT);
 const $ = id => document.getElementById(id);
-if (GAME.canvas) ROOT.classList.add('hosted');
 // the DEV button and panel: hidden unless you're a dev (no host: the Node build's, always). Off till this says so, on every
 // screen (THE DRUM, THE LOADOUT too: their own draws skip devSync. Code review 2026-12-11 S1)
 const devClass = () => ROOT.classList.toggle('dev-ok', !GAME.dev || !!GAME.dev());
-devClass();   // (hosted: its own canvas hidden; the root lets taps through to the game's, its forms don't)
+devClass();   // (the root lets taps through to the game's canvas; its forms don't: dom.js)
 // ---------- the screen: the game's grid (docs/LAYOUT.md) ----------
 // The colors: the game's palette (GAME.C, set by applyPalette), plus a few of the demo's own made from it.
 const C = {};
 const PALS = Object.keys(GAME.PALETTES);
 let pal = 0;
-try { pal = Math.max(0, PALS.indexOf(localStorage.getItem('neon.sneakernet.pal'))); } catch (e) { /* private mode */ }
-{ const q = (GAME.query || new URLSearchParams('')).get('pal'); if (q && PALS.includes(q)) pal = PALS.indexOf(q); }
-if (GAME.palKey && PALS.includes(GAME.palKey)) pal = PALS.indexOf(GAME.palKey);   // (in the game: the player's palette)
+if (GAME.palKey && PALS.includes(GAME.palKey)) pal = PALS.indexOf(GAME.palKey);   // (the player's palette)
 function setPal(i) {
   pal = (i + PALS.length) % PALS.length; GAME.applyPalette(PALS[pal], true);
   const P = GAME.C, was = Object.assign({}, C);
   Object.assign(C, SNK.palOf(P, GAME.CHIPS));   // (look.js: the editor's floor cards make theirs the same way)
   // (the message keeps a color, not a slot: move it to the same slot in the new palette)
   try { if (S && S.msgCol) { const k = Object.keys(was).find(k => was[k] === S.msgCol); if (k) S.msgCol = C[k]; } } catch (e) { /* (the first call: S isn't there yet) */ }
-  try { localStorage.setItem('neon.sneakernet.pal', PALS[pal]); } catch (e) { /* private mode */ }
 }
 setPal(pal);
-// Where it draws: its own canvas (the demo page), or, hosted (in the game: host.canvas), the game's canvas, painted
-// inside the game's frame (SNK.paint, below): the game's layout and font, and the game's overlays on top of it.
-const cv = document.getElementById('cv'); let g = cv.getContext('2d');
-const IN = GAME.canvas || cv;   // (where its taps come from)
-const mine = () => SNK.on && !(GAME.blocked && GAME.blocked());   // (hosted: not while the game's menu or an overlay is up)
+// Where it draws: the game's canvas (host.canvas), painted inside the game's frame (SNK.paint, below): the game's layout
+// and font, and the game's overlays on top of it. g is the game's pen while SNK.paint runs; a scratch one otherwise
+// (so nothing outside a paint touches the game's).
+let g = document.createElement('canvas').getContext('2d');
+const IN = GAME.canvas;   // (where its taps come from)
+const mine = () => SNK.on && !(GAME.blocked && GAME.blocked());   // (not while the game's menu or an overlay is up)
 // its sounds (sneakernet/sound.js: on the game's voices, host.synth; none without them). draw() hands it snkSnap.
 const SND = SNK.makeSound ? SNK.makeSound(GAME) : { watch() {}, play() {}, reset() {} };
 let L = {};
-function layout() {
-  if (GAME.layout) { const G0 = GAME.layout(); L = { fs: G0.fs, cw: G0.cw, ch: G0.chh, ox: G0.ox, oy: G0.oy }; return; }   // (hosted: the game's grid)
-  const dpr = window.devicePixelRatio || 1, w = innerWidth, h = innerHeight;
-  const fs = Math.min(w / (SW * CHAR_W), h / (SH * LINE_H));
-  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  L = { fs, cw: fs * CHAR_W, ch: fs * LINE_H, ox: (w - SW * fs * CHAR_W) / 2, oy: (h - SH * fs * LINE_H) / 2 };
-}
-addEventListener('resize', () => { layout(); draw(); });
+function layout() { const G0 = GAME.layout(); L = { fs: G0.fs, cw: G0.cw, ch: G0.chh, ox: G0.ox, oy: G0.oy }; }   // (the game's grid)
 
 // ---------- the rules: sneakernet/rules.js (made at the end of boot, first of the parts) ----------
 let S;   // (the run: rules.js newRun makes it, and tells main as it tells the parts: PARTS.setRun)
@@ -69,14 +57,14 @@ let S;   // (the run: rules.js newRun makes it, and tells main as it tells the p
 // ---------- the screens (the merge's step 7): THE DRUM and THE LOADOUT ----------
 // A screen takes the whole frame in the skill tree's own palette (SNK.TREE_PAL), and the taps, drags and keys, in place
 // of the run: THE DRUM (sneakernet/drum.js) from THE DECK (SNK.openDrum), THE LOADOUT (sneakernet/loadout.js) at the
-// start of a run in the game (newRun). The demo's forms (the kit form, the tree form) stay for the DEV panel and Node.
+// start of a run (newRun). The DEV panel's SKILL TREE form is the one HTML form left (tree.js openTree).
 let SCREEN = null, SCR = null, SG = null;
 const screenEnv = () => ({
   box: GAME.box || null,   // (the game's box frame, engine/popup.js popupBox: THE LOADOUT's picker)
   put: (x, y, s, col, bold) => put(x, y, s, col, bold),
   fill: (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(L.ox + x * L.cw, L.oy + y * L.ch, w * L.cw + 0.5, h * L.ch + 0.5); g.globalAlpha = 1; },
   TREES: SKILL_TREES, NODES, CHIPS: SNK_CHIPS, ITEMS: SNK_ITEMS, PACK_INFO, KITS, breathe: GAME.FX.breathe,   // (the game's BREATHE: THE LOADOUT's title)
-  owns, canBuy, buy: buyNode, rep: () => GAME.rep ? GAME.rep.have() : K.TREE.rep,
+  owns, canBuy, buy: buyNode, rep: () => GAME.rep.have(),
   ownedAugs, ownedSkills, tools: customTools, custom: K.custom, itemDesc: it => itemDesc(it),
   sound: ok => { if (GAME.sound) GAME.sound(ok ? 'buy' : 'deny'); },
 });
@@ -96,7 +84,6 @@ function drawScreen() {
   K.PULSE = [];   // (the callouts draw plain)
   if (tut) coDraw(now);
   if (SCREEN === 'drum' && TOUR.busy()) TOUR.draw(now);   // (DIALUP's tour of THE DRUM)
-  if (!GAME.canvas) requestAnimationFrame(draw);   // (hosted, the game paints every frame)
 }
 // its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
 function screenDown(ev) { if (S && S.tut && isLine(S.popup)) { coOn(); return draw(); }   // (the training: his line over it, a tap is NEXT / OK)
@@ -121,7 +108,7 @@ const wrap = SNK.wrap;   // (drum.js)
 // result (SNK.result). No job (the dev menu, ?snk=): SAME SEED / NEW SEED / BACK OUT, as the demo.
 
 SNK.start = (opts = {}) => { devClass(); devSwitches(opts.job); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = opts.job || null; SNK.runOpts = { floors: opts.floors, name: opts.name, account: opts.account, crash: !!opts.crash, layer: opts.layer || null }; if (GAME.palKey && PALS.includes(GAME.palKey)) setPal(PALS.indexOf(GAME.palKey)); layout(); devPlace(); devColors(); newRun(String(opts.seed || newSeed()).toUpperCase(), SNK.runOpts); if (document.fonts) document.fonts.ready.then(draw); };
-// SNK.paint(g): hosted, the game calls it inside its frame (engine/render.js), with its own canvas context
+// SNK.paint(g): the game calls it inside its frame (engine/render.js), with its own canvas context
 let palSeen = null;   // (the game's palette, last seen: changed in its menu, SNEAKERNET follows)
 SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== palSeen) { palSeen = GAME.palKey; if (PALS.includes(palSeen) && PALS[pal] !== palSeen) setPal(PALS.indexOf(palSeen)); }
   const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
@@ -152,7 +139,7 @@ const { wakeMimic, tagUnit, unitLook, camLook, meLook, trip, sockPuppet } = PART
 // ---------- THE SKILL TREE, the save, the kits (sneakernet/tree.js) ----------
 // (next: it loads the save, and the parts after it take its verbs as they're made)
 const { SKILL_TREES, NODES, PACK_INFO, toolTree, storeSave, saveTree, storeReload, owns, canBuy, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, buyNode, runRep,
-  tickNode, openTree, closeTree, kitName, kitLine, setLoadout, setCustom, customTools, openLoadouts, customPick, kitTab, closeLoadouts, openKit } = PARTS.add(SNK.makeTree(K));
+  tickNode, openTree, closeTree, kitName, kitLine, setLoadout, setCustom, customTools, openKit } = PARTS.add(SNK.makeTree(K));
 // ---------- your tools (sneakernet/gear.js) ----------
 const { useGear, booms, pop, boom, spend, throwHolo, grappleCells, grappleTap, grapple, grappleUp, drill, throwNoise, layMine, climbRope, pickUpBox, mineCheck } = PARTS.add(SNK.makeGear(K));
 // ---------- the terminal and the stations (sneakernet/stations.js) ----------
@@ -208,6 +195,15 @@ SNK.dev = {
     if (g) g.n += c; else if (S.gear.length < 4) S.gear.push({ key: k, n: c }); else S.gear[3] = { key: k, n: c };   // (the tray is four across)
     draw(); return itemName(it) + ' x' + (g ? g.n : c); },
   tools: () => Object.keys(SNK_ITEMS).map(k => [k, itemName(SNK_ITEMS[k])]),
+  // the neon editor's (dist/engine/editor.js: PLAY IT on the SNEAKERNET FLOORS tab, the FX tab's SNEAKERNET shows). No run
+  // check: THE LOADOUT may be up. They don't mark the run a cheat (the editor's runs are a dev's anyway).
+  state: () => S || null,   // (the run, to read)
+  screen: () => SCREEN,   // ('loadout', 'drum' or null)
+  building: bld => setBuilding(bld, true),   // (force the building type: the next floors are built as it)
+  pastLoadout: () => { if (SCREEN === 'loadout') SCR.go(); },   // (onto the floor with the kit it shows)
+  passives: ks => { S.passives = ks; setPassives(); look(); },
+  replayLoad: () => { S.floorKey = null; draw(); },   // (the floor's load-in again: LOADING's sweep)
+  boom: (x, y) => { boom(x, y); draw(); },
 };
-window.__demo = { get hits() { return K.hits; }, sockPuppet: () => sockPuppet(), grapple: (dx, dy) => grapple(dx, dy), wakeMimic: (x, y) => { const f = F(); f.stations.set(x + ',' + y, { kind: 'L', mimic: true }); set(f, x, y, 'L'); wakeMimic(f, x + ',' + y); }, meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { K.devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return K.timed; }, peek, actions, doAction, pickLoadout: k => SCREEN === 'loadout' ? SCR.go() : closeLoadouts(k), get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { K.ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return K.TREE; }, set TREE(v) { K.TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), K.hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
+window.__demo = { get hits() { return K.hits; }, sockPuppet: () => sockPuppet(), grapple: (dx, dy) => grapple(dx, dy), wakeMimic: (x, y) => { const f = F(); f.stations.set(x + ',' + y, { kind: 'L', mimic: true }); set(f, x, y, 'L'); wakeMimic(f, x + ',' + y); }, meLook: now => meLook(F(), now), unitLook, camLook: (c, now) => camLook(F(), c, now), get booms() { return booms; }, get co() { return CO; }, coOn, toggleHelp, get helpOpen() { return helpOpen; }, get pop() { return POP; }, boxKey, goRoof, itemText: k => [itemName(SNK_ITEMS[k]), itemTip(SNK_ITEMS[k]), itemDesc(SNK_ITEMS[k])], chooseStation, setBuilding, sight: { los, losLow, newFloor, set }, openViewer, viewerShow, roomSheet, floorRing, VIEW_ROOMS, VIEW_SHAPES, V,get S() { return S; }, deny, boom: (x, y) => { boom(x, y); draw(); }, replayLoad: () => { S.floorKey = null; draw(); }, act, use, useGear, newRun, setPal, PALS, draw, goFloor, setReveal: v => { K.devReveal = v; look(); draw(); }, outTurns, toggleTimed, get timed() { return K.timed; }, peek, actions, doAction, pickLoadout: () => { if (SCREEN === 'loadout') SCR.go(); }, get screen() { return SCREEN; }, get scr() { return SCR; }, givePassives: ks => { S.passives = ks; setPassives(); look(); }, youDark, TERM: TERM_CMDS, phoneRooms, phoneAt, mapTap, grabPayload: () => { takePayload(F()); tick(); look(); draw(); }, setUi: lk => { K.ui = UIS.findIndex(u => u.look === lk); draw(); }, openKit, openStation, snapTap, tapWorth, trip: () => trip(F()), get L() { return L; }, SNK_CHIPS, tagUnit, tree: { get TREE() { return K.TREE; }, set TREE(v) { K.TREE = v; }, NODES, buyNode, ownedSkills, ownedAugs, toolsUnlocked, lvl2Now, setLoadout, KITS, ownedPacks, leave, openTree, tickNode }, taskOn: () => taskOn(), glimpse: (x, y) => tutGlimpse(F(), [x, y]), tutHl: () => { const b = tutBeat(); return b && b.hl ? b.hl(F()) : null; }, pulseNow: () => tutPulseRects(F(), K.hits, performance.now()), tutBeat: () => tutBeat() };   // (for tools/checks/snk_check.js and the game's tests)
 };

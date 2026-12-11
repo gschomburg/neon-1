@@ -15,6 +15,8 @@ sneakernet
 
 misc notes
 ***********************
+- asteroids type game mode?
+    - bullet hell
 
 chips
 **********

@@ -15,10 +15,10 @@ module.exports = { name: 'sneakernet', body: `
   if (__demo.helpOpen) __demo.toggleHelp();   // (a first run opens the help)
   { const t0 = __demo.S.turn, f0 = st.kbFocus, m0 = st.mode; document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));   // (space: a wait, SNEAKERNET's; the game's would press its focus)
     check(__demo.S.turn === t0 + 1 && st.kbFocus === f0 && st.mode === m0 && !st.pause, 'open: its keys, not the game\\'s'); }
-  // it paints inside the game's frame (render: snkPaint), on the game's canvas; its own canvas stays hidden
+  // it paints inside the game's frame (render: snkPaint), on the game's canvas; it has none of its own (code review F11)
   { const p0 = SNK.paint; let n = 0; SNK.paint = gg => { n++; p0(gg); }; await sleep(400); SNK.paint = p0;
     check(n > 3 && st.snkDrew, 'it paints in the game frames (' + n + ' in 0.4s)');
-    check(root.classList.contains('hosted') && getComputedStyle(document.getElementById('cv')).display === 'none', 'its own canvas hidden: the game canvas only'); }
+    check(!root.querySelector('canvas:not(#v-cvs)') && !document.getElementById('cv'), 'no canvas of its own: the game canvas only'); }
   // a tap on its [ NEW ] (top right: a new run) takes; with the game's menu up, the tap waits and the menu draws
   const tapAt = (cx, cy) => { const x = L.ox + (cx + 0.5) * L.cw, y = L.oy + (cy + 0.5) * L.chh;
     for (const t of ['pointerdown', 'pointerup']) cv.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, pointerId: 7, pointerType: 'mouse', bubbles: true })); };

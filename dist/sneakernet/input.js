@@ -1,12 +1,12 @@
 // NeoN+1 sneakernet/input.js: SNEAKERNET's taps and keys: the UIs to walk with (CLASSIC PAD, SWIPE, TRACKPAD, ZONE PAD,
 // the STICK and its looks), a tap on the board (what's this? TAP SNAP, a double tap), the hover on a box's rows, the
 // wheel, the keys, and what a cell is (infoAt, the info card's). Split out of sneakernet.js (code review F6).
-// SNK.makeInput(K) (sneakernet/parts.js): from K, GAME, C, IN, GEN, LOOK, SNK_ITEMS, INFO, KITS, $, main's verbs
+// SNK.makeInput(K) (sneakernet/parts.js): from K, GAME, C, IN, GEN, LOOK, SNK_ITEMS, INFO, $, main's verbs
 // (F, draw, say, deny, act, actions, doAction, useGear, mine, lv, pass...), and its changing lets as K.x: L, S's screens
-// (SCREEN, SCR), hits, helpOpen, MOUSE, kitTabNow; the parts made after it (the box's POP and verbs, TOUR, V and the
+// (SCREEN, SCR), hits, helpOpen, MOUSE; the parts made after it (the box's POP and verbs, TOUR, V and the
 // viewer's, the training's) at a call: it's made first, as the box and the dev panel read UIS as they're made.
 // Owns the walking UI (ui) and the finger that's down (G): K.ui, K.G for the drawing (and K.ui = n for the dev panel).
-// Hooks itself up when made: the game's input router (host.input), or its own listeners (the Node build).
+// Hooks itself up when made: the game's input router (host.input).
 // Gives { ui, G, UIS, nextUI, cellAt, dirOf, stickDead, STICK_LOOKS, infoAt, mapTap, snapTap, tapWorth, setRun }.
 // Loads before sneakernet.js.
 'use strict';
@@ -14,8 +14,8 @@ NEON_FILES.push(['sneakernet/input.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeInput = (K) => {
-const { GAME, C, IN, SNK_ITEMS, INFO, KITS, $, F, draw, say, deny, act, actions, doAction, useGear, mine, lv, pass, grappleTap, ringRoom,
-  readNote, readSign, screenDown, screenMove, screenUp, chooseStation, closeLoadouts, newSeed,
+const { GAME, C, IN, SNK_ITEMS, INFO, $, F, draw, say, deny, act, actions, doAction, useGear, mine, lv, pass, grappleTap, ringRoom,
+  readNote, readSign, screenDown, screenMove, screenUp, chooseStation, closeTree, newSeed,
   toggleClock, toggleTimed } = K;
 const { at, inb, MAP_Y, ROOM_TYPES, doorOpen, captchaAt, phoneRooms, unitName, wscanAt, wscanOver } = K.GEN;
 const { rgba, GLYPH, CAM_GLYPH, ARM_GLYPH, crateLetter, unitGlyph, wsHead, armCells, armBeam, pipeGlyph, lockAt, wallGlyph, machineGlyph, beltGlyph } = K.LOOK;
@@ -44,7 +44,6 @@ let ui = 0, G = null;   // G: the finger that's down
 // Drawn as STICK 12, Greg 2026-11-24)
 ui = UIS.findIndex(u => u.look === 12);
 try { const v = localStorage.getItem('neon.sneakernet.ui'); if (v != null) ui = Math.max(0, Math.min(UIS.length - 1, +v || 0)); } catch (e) { /* private mode */ }
-{ const q = (GAME.query || new URLSearchParams('')).get('ui'); if (q && +q >= 1 && +q <= UIS.length) ui = +q - 1; }
 function nextUI() {
   ui = (ui + 1) % UIS.length; S.mode = 'pad';
   try { localStorage.setItem('neon.sneakernet.ui', ui); } catch (e) { /* private mode */ }
@@ -166,7 +165,7 @@ const onDown = ev => { if (!mine()) return;
   if (S.popup) return;   // (a tap off its buttons: nothing)
   if (S.over || G) return;
   if (S.aim === 'GRAPPLE') return grappleTap(c);   // (GRAPPLE aiming: a tap picks a lit cell, or puts it away; no stick)
-  // (IN, not cv: hosted, cv is SNEAKERNET's own hidden canvas, and a capture there sent a mouse's release away from us:
+  // (IN, the game's canvas: a capture on SNEAKERNET's old hidden one sent a mouse's release away from us:
   // the stick stayed up and kept steering. Greg, 2026-12-02)
   try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
   const u = UIS[ui].key;
@@ -259,7 +258,7 @@ const onKey = ev => {
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { K.V.seeds[K.V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
   const k = ev.key.toLowerCase();
   if (k === '?' || k === '/') return toggleHelp();
-  if (S.form) { if (k === 'escape') closeLoadouts(); else if (K.kitTabNow === 'pre' && ev.target.tagName !== 'SELECT' && /^[1-9]$/.test(k) && KITS[+k - 1]) closeLoadouts(KITS[+k - 1]); return; }   // (the loadout form: its own keys)
+  if (S.form) { if (k === 'escape') closeTree(); return; }   // (the DEV panel's SKILL TREE form: Esc closes it)
   if (K.helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
   if (S.popup && isLine(S.popup)) { ev.preventDefault(); if (k === 'escape' || k === 'enter' || k === ' ' || k.length === 1) coOn(); return draw(); }   // (DIALUP's line: on)
   if (S.popup && boxKey(k)) { ev.preventDefault(); return; }
@@ -276,13 +275,9 @@ const onKey = ev => {
   if (k === 'escape') { if (GAME.menu && !S.ring && !S.info && !S.aim) return GAME.menu();   // (nothing to put away: the game's menu, as Esc in a run)
     if (S.ring) say('no call.', C.mid); S.info = null; S.aim = null; S.ring = false; return draw(); }
 };
-// In the game: a layer in its input router (host.input: engine/input.js inputLayer), so the game's menu, overlays and
-// THE SHELL come first with no listener order to get right. On its own (the Node build): its own listeners, as the demo.
-if (GAME.input) GAME.input({ down: onDown, move: onMove, up: onUp, cancel: onCancel, wheel: onWheel, key: onKey });
-else {
-  IN.addEventListener('pointerdown', onDown); IN.addEventListener('pointermove', onMove); IN.addEventListener('pointerup', onUp);
-  IN.addEventListener('pointercancel', onCancel); IN.addEventListener('wheel', onWheel); addEventListener('keydown', onKey);
-}
+// a layer in the game's input router (host.input: engine/input.js inputLayer), so the game's menu, overlays and THE
+// SHELL come first with no listener order to get right
+GAME.input({ down: onDown, move: onMove, up: onUp, cancel: onCancel, wheel: onWheel, key: onKey });
 return { get ui() { return ui; }, set ui(v) { ui = v; }, get G() { return G; }, UIS, nextUI, cellAt, dirOf, stickDead, STICK_LOOKS, infoAt, mapTap, snapTap, tapWorth,
   setRun: s => { S = s; } };
 };

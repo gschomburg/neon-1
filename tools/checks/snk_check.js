@@ -193,20 +193,23 @@ ${H.pageBase}
 })();
 `;
 
-// SNEAKERNET's code (dist/sneakernet/, booted with a small host) run in Node, with stand-ins for the screen, to build
-// the same seeds.
+// SNEAKERNET's code (dist/sneakernet/) run in Node, with stand-ins for the page, to build the same seeds. It's booted
+// with a stub host: the game's palette and effects, and the rest of engine/snk_host.js snkHost's fields as stand-ins
+// (a canvas, the grid, the input router, the save, REP, the record). SNEAKERNET always has a host (code review F11).
 function nodeFloors() {
-  const snk = path.join(DIST, 'sneakernet'), js = [...fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').matchAll(/<script src="sneakernet\/([^"?]+)/g)].map(m => m[1]).map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(GAME);';   // (the order the pages load them)
+  const snk = path.join(DIST, 'sneakernet'), js = [...fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').matchAll(/<script src="sneakernet\/([^"?]+)/g)].map(m => m[1]).map(p => fs.readFileSync(path.join(snk, p), 'utf8')).join('\n') + '\nSNK.boot(HOST);';   // (the order the pages load them)
   const noop = () => {}, g = new Proxy({}, { get: (t, k) => k in t ? t[k] : noop, set: (t, k, v) => (t[k] = v, true) });
   const el = () => ({ getContext: () => g, style: {}, addEventListener: noop, classList: { toggle: noop }, closest: () => null, options: [], set innerHTML(v) {}, hidden: true });
   Object.assign(global, {
     document: { getElementById: el, querySelector: el, fonts: null, documentElement: { style: { setProperty: noop } }, body: { style: {}, classList: { toggle: noop }, appendChild: noop }, createElement: el },
     window: global, innerWidth: 390, innerHeight: 844, addEventListener: noop, location: { search: '' },
-    localStorage: { getItem: () => 'seen', setItem: noop }, requestAnimationFrame: noop, NEON_FILES: [],
+    localStorage: { getItem: () => null, setItem: noop }, requestAnimationFrame: noop, NEON_FILES: [],   // (its dev panel's own settings)
   });
   const dist = DIST;
   for (const p of ['data/palettes.js', 'engine/core.js', 'data/fx.js', 'engine/fx.js']) vm.runInThisContext(fs.readFileSync(path.join(dist, p), 'utf8'));
-  vm.runInThisContext('var GAME = { get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX }; window.hkInk = () => C.text;');
+  global.__hostStubs = { canvas: el(), layout: () => ({ fs: 16, cw: 9.6, chh: 20, ox: 0, oy: 0 }), font: () => '16px monospace', input: noop,
+    store: { load: () => ({ help: 1 }), save: noop }, rep: { have: () => 0, spend: () => false }, tally: noop, deny: noop };
+  vm.runInThisContext('var HOST = Object.assign({ get C() { return C; }, PALETTES, CHIPS, applyPalette, mixHex, FX }, __hostStubs); window.hkInk = () => C.text;');
   vm.runInThisContext(js);
   return floorsOf(global.__demo);
 }

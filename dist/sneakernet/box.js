@@ -19,8 +19,8 @@ let S = null;   // (the run: setRun)
 // Over the map: every mark and what it is, then how the controls you're on work. Opens on its own the first time.
 // Seen once, kept: in the game, in its save (host.store: save.snk.help, Greg 2026-11-28: a new save shows it again;
 // it was this browser's); the demo, this browser's. Asked at each run's start (newRun), not the training's.
-const helpSeen = () => { const STORE = K.STORE; if (STORE) return !!STORE.help; try { return localStorage.getItem('neon.sneakernet.help') === 'seen'; } catch (e) { return false; } };
-function markHelp() { const STORE = K.STORE; if (STORE) { if (!STORE.help) { STORE.help = 1; storeSave(); } return; } try { localStorage.setItem('neon.sneakernet.help', 'seen'); } catch (e) { /* private mode */ } }
+const helpSeen = () => !!K.STORE.help;   // (in the game's save: host.store)
+function markHelp() { if (!K.STORE.help) { K.STORE.help = 1; storeSave(); } }
 function toggleHelp() { K.helpOpen = !K.helpOpen; markHelp(); draw(); }
 const LEGEND = () => [   // (a name 9 at most; the grid reads across, so this order is the reading order)
   // Sorted by kind, no headings (Greg, 2026-11-26): you, then the ways through, then units and other enemy things,

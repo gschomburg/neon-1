@@ -1,9 +1,9 @@
 // NeoN+1 sneakernet/dev.js: SNEAKERNET's dev side: the DEV panel (dom.js's HTML) wired up and kept in step with the
 // game (devSync, devPlace, devColors), the dev's floor jumps (goFloor, goRoof), the dev switches (show all, the stopped
-// clock, TIMED: devSwitches, devCheat), and the HTML kit and SKILL TREE forms. Split out of sneakernet.js (code review F6).
+// clock, TIMED: devSwitches, devCheat), and the HTML SKILL TREE form. Split out of sneakernet.js (code review F6).
 // SNK.makeDev(K) (sneakernet/parts.js): from K, GAME, C, SW, MAP_Y, PALS, UIS, ROOT, GEN, $, main's verbs (toFloor, say,
-// look, draw, devClass, setPal, nextUI, toggleClock, toggleTimed, newRun, the kit and tree forms' closeLoadouts, kitTab,
-// customPick, buyNode, tickNode, openTree, closeTree, saveTree, setLoadout), and its changing lets as K.x: L, pal, ui,
+// look, draw, devClass, setPal, nextUI, toggleClock, toggleTimed, newRun, the tree form's buyNode, openTree,
+// closeTree, saveTree, setLoadout), and its changing lets as K.x: L, pal, ui,
 // clockOff, devReveal, timed, treeMsg, TREE. Wires the panel up when made.
 // Gives { goFloor, goRoof, devSync, devPlace, devColors, devSwitches, devCheat, setRun }.
 // Loads before sneakernet.js.
@@ -13,7 +13,7 @@ var SNK = window.SNK = window.SNK || {};
 
 SNK.makeDev = (K) => {
 const { GAME, C, SW, MAP_Y, PALS, UIS, ROOT, GEN, $, toFloor, say, look, draw, devClass, setPal, nextUI, toggleClock, toggleTimed, newRun,
-  closeLoadouts, kitTab, customPick, buyNode, tickNode, openTree, closeTree, saveTree, setLoadout } = K;
+  buyNode, openTree, closeTree, saveTree, setLoadout } = K;
 let S = null;   // (the run: setRun)
 function goFloor(i) {   // to another floor, at the stairs you'd come in by (down: its stairs up; up: its stairs down)
   if ((i === S.fi && !S.onRoof) || S.over) return;   // (on the roof, S.fi is still 0: F1 is somewhere to go)
@@ -54,26 +54,19 @@ $('dev-pal').addEventListener('change', e => { setPal(+e.target.value); devColor
 $('dev-ui').addEventListener('change', e => { K.ui = +e.target.value - 1; nextUI(); });
 $('dev-clock').addEventListener('change', () => toggleClock());
 $('dev-timed').addEventListener('change', () => toggleTimed());
-$('kit-list').addEventListener('click', ev => { const b = ev.target.closest('[data-kit]'); if (b) closeLoadouts(b.dataset.kit); });
-$('kit-close').addEventListener('click', () => closeLoadouts());
-for (const k of ['pre', 'custom']) $('kt-' + k).addEventListener('click', () => kitTab(k));
-for (const [w, i] of [['p', 0], ['p', 1], ['g', 0], ['g', 1]]) $('kc-' + w + i).addEventListener('change', e => customPick(w, i, e.target.value));
-$('kc-use').addEventListener('click', () => closeLoadouts('CUSTOM'));
 $('dev-floor').addEventListener('change', e => e.target.value === 'roof' ? goRoof() : goFloor(+e.target.value));
 $('dev-up').addEventListener('click', () => goFloor(S.fi - 1));
 $('dev-down').addEventListener('click', () => goFloor(S.fi + 1));
 $('dev-reveal').addEventListener('change', e => { K.devReveal = e.target.checked; devCheat(); look(); draw(); });
 // the SKILL TREE (batch J)
 $('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[data-node]'); if (!b) return;
-  if (GAME.rep) { K.treeMsg = b.checked ? buyNode(b.dataset.node) : 'bought is bought.'; openTree(); return; }   // (in the game: a tick buys, with REP; no taking back)
-  tickNode(b.dataset.node, b.checked); openTree(); });
+  K.treeMsg = b.checked ? buyNode(b.dataset.node) : 'bought is bought.'; openTree(); });   // (a tick buys, with REP; no taking back)
 $('tree-close').addEventListener('click', closeTree);
 $('dev-tree').addEventListener('click', openTree);
-$('kit-tree').addEventListener('click', openTree);
-$('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (REP back to 0, nothing owned)')) return; K.TREE = { rep: 0, owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
+$('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (nothing owned. your REP stays)')) return; K.TREE = { owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
 $('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?seed=TRAINING, ?seed=BBS)
 $('dev-bbs').addEventListener('click', () => newRun('BBS'));
-$('dev-exit').hidden = !GAME.done; $('dev-exit').addEventListener('click', () => SNK.stop());   // (in the game: back to it)
+$('dev-exit').addEventListener('click', () => SNK.stop());   // (back to the game)
 try { if (localStorage.getItem('neon.sneakernet.dev') === '1') $('dev').hidden = false; } catch (e) { /* private mode */ }
 addEventListener('resize', devPlace);
 // The dev switches (show all, the stopped clock, TIMED, a forced building) are off in the game's own runs (a job), and a

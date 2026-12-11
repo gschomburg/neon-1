@@ -192,7 +192,7 @@ stop you.
 
 ## Controls
 - **Moving:** the STICK is the default (drawn as STICK 12: `dist/lab/stick_mockups.html`; Greg, 2026-11-24), plus
-  SWIPE, TRACKPAD, ZONE PAD and CLASSIC PAD (`?ui=3` picks one); or the keyboard.
+  SWIPE, TRACKPAD, ZONE PAD and CLASSIC PAD (the DEV panel's "controls" picks one); or the keyboard.
 - **Taps** (decided, Greg, 2026-11-25): no tap-to-step. A tap is always that cell's info card. A double tap (350 ms)
   on nothing useful is WAIT; on yourself it's ACTIONS. On a touch screen a tap snaps to the nearest thing worth
   tapping within 1.5 rows (`TAP_SNAP`).

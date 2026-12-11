@@ -81,6 +81,12 @@ lists them).
     210 lines, from 3057): its parts are SNK.makeX(K) files on one shared K (sneakernet/parts.js): rules.js (the run,
     the turn, ACTIONS, the ways out), security.js (FLOOR SECURITY and the floor's moving parts), tree.js, gear.js,
     stations.js, draw.js, input.js, box.js, dev.js, training.js, viewer.js, tour.js.
+  - **F11, SNEAKERNET's standalone leftovers:** it always has a host now. snk_check's Node build boots it with a stub
+    host, so the demo's own canvas, its listeners and rAF loops, the HTML kit form, `GAME.query` (`?pal=`, `?ui=`)
+    and its localStorage copies of the tree, the kit, the custom loadout, the record and the help went (its DEV
+    panel keeps its own settings there). Its CSS is all under `#snk` (the global `[hidden]` rule too). The neon
+    editor's PLAY IT and SNEAKERNET FX shows use `SNK.dev` (state, screen, building, pastLoadout, passives,
+    replayLoad, boom), not the checks' `window.__demo`. sneakernet.js takes back 13 generator names, not about 150.
   - **F3, engine/deck_screen.js split:** the show to engine/deck_fx.js, the five popups (the chip picker, CREW JACKS,
     MODBOX / GEARBOX, the CPU, the NPU's settings) to engine/deck_popups.js, THE BYTE's codes to engine/deck_byte.js
     (1286 lines down to 675). The golden was re-accepted: MONO's note in data/palettes.js names the new file.

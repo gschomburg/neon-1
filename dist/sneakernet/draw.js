@@ -26,7 +26,7 @@ let hits = [];   // (what a tap can hit, this frame: drawFrame starts it, put / 
 let PULSE = [];
 function put(x, y, s, col = C.text, bold = false, bg = null) {
   const g = K.g, L = K.L;
-  g.font = GAME.font ? GAME.font(bold) : `${bold ? 800 : 400} ${L.fs}px "JetBrains Mono", Consolas, monospace`;   // (hosted: the game's font, the palette's)
+  g.font = GAME.font(bold);   // (the game's font, the palette's)
   [...s].forEach((c, i) => {
     const px = L.ox + (x + i) * L.cw, py = L.oy + y * L.ch;
     if (bg) { g.fillStyle = bg; g.fillRect(px, py, L.cw + 0.5, L.ch + 0.5); }
@@ -106,9 +106,9 @@ function snkSnap() {
     line: S.popup && isLine(S.popup) ? S.popup.line : null, box, focus: box ? K.POP.focus : null };
 }
 function draw() {
-  if (K.SCREEN && K.SCR) { if (GAME.canvas && !SNK.painting) return; return drawScreen(); }   // (THE DRUM, THE LOADOUT)
+  if (K.SCREEN && K.SCR) { if (!SNK.painting) return; return drawScreen(); }   // (THE DRUM, THE LOADOUT)
   if (!S) return;
-  if (GAME.canvas && !SNK.painting) return;   // (hosted: it draws when the game paints its frame, SNK.paint)
+  if (!SNK.painting) return;   // (it draws when the game paints its frame, SNK.paint)
   SND.watch(snkSnap());   // (a sound for what changed since the last frame: sneakernet/sound.js)
   const now = performance.now(), fk = S.fi + (S.onRoof ? 'r' : '');
   if (S.floorKey !== fk) { S.floorKey = fk; S.loadT = now; }
@@ -118,7 +118,6 @@ function draw() {
   S.vis = keep.map((row, y) => row.map((v, x) => v || GAME.FX.sweepOn(k, x, MW)));
   S.loadNear = x => GAME.FX.sweepNear(k, x, MW); S.loadKeep = keep;   // (its edge churns the floor you haven't seen: drawFrame)
   try { drawFrame(); } finally { S.vis = keep; S.loadNear = null; S.loadKeep = null; }
-  requestAnimationFrame(draw);
 }
 function drawFrame() {
   const g = K.g, L = K.L;
@@ -408,7 +407,7 @@ function drawFrame() {
   }
   // the footer (row 37)
   put(0, 37, 'seed ' + S.seed, C.dim);   // (the DEV button sits at the right of this row)
-  const glimpsing = glimpseDraw(now);   // (the training's GLIMPSE fading out)
+  glimpseDraw(now);   // (the training's GLIMPSE fading out)
   // over: the result over the floor
   if (S.over) {
     g.fillStyle = rgba(C.bg, 0.82); g.fillRect(L.ox, L.oy + MAP_Y * L.ch, SW * L.cw, MH * L.ch);
@@ -434,9 +433,8 @@ function drawFrame() {
   }
   boxDraw(now);   // (a station's popup, ACTIONS, YOUR KIT, the help: drawn)
   g.restore();   // (the shake)
-  const pulsing = PULSE.length > 0; PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
+  PULSE = [];   // (not past this frame: the callouts and the screens draw plain)
   coDraw(now);   // (DIALUP's callouts: over everything, as the game's)
-  if (glimpsing || sk < 1 || nk < 1 || (S.over && now - S.over.t0 < DECRYPT_MS * 1.5) || booms.some(b => now - b.t < GAME.FX.look('boom').ms) || S.drillFx || S.empFx || S.grappleFx || S.dartFx || (f.crateSlide && f.crateSlide.size) || (f.smoke && f.smoke.size) || pass('NPM') || alarmOn || f.pats.some(p => !p.dead && p.ko > 0 && S.vis[p.y][p.x]) || now - S.msgT < 1200 || now - K.flashT < 300 || now - K.shakeT < SHAKE_MS || pulsing) requestAnimationFrame(draw);   // (pulsing: what DIALUP points at)
 }
 return { put, putR, putSmall, btn, draw, floorWipe, burstAt, get hits() { return hits; }, get PULSE() { return PULSE; }, set PULSE(v) { PULSE = v; },
   setRun: s => { S = s; } };

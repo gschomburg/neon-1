@@ -372,7 +372,7 @@ if (EDITOR) {
     sfx: () => { save.muted = !save.muted; Sound.init(); Sound.levels(); if (!save.muted) Sound.ui(); },
     ad: m => { if (!ADS[m.key]) return; if (st.ad) closeAd(); st.dev = false; showAd(m.key); },   // the ADS tab: put that ad up now
     // the SNEAKERNET floors tab's PLAY IT: that seed in SNEAKERNET (its building forced, when one's picked)
-    snk: m => { st.dev = false; snkOpen(m.seed); if (m.bld && m.bld !== 'auto' && window.__demo) __demo.setBuilding(m.bld, true); },
+    snk: m => { st.dev = false; snkOpen(m.seed); if (m.bld && m.bld !== 'auto' && st.snk) SNK.dev.building(m.bld); },   // (sneakernet.js SNK.dev)
     credits: m => { st.run.credits = Math.round(+m.n || 0); },
     int: m => { const n = Math.max(1, Math.round(+m.n || 1)); st.run.maxInt = Math.max(st.run.maxInt, n); st.run.integrity = n; },
     heal: () => { st.run.integrity = st.run.maxInt; },
@@ -407,11 +407,11 @@ if (EDITOR) {
       fxShowOff();
       if (m.key === 'training') { snkOpen('TRAINING'); return; }
       if (!st.snk) snkOpen();
-      const D = window.__demo; if (!D || !D.S) throw new Error('SNEAKERNET did not start');
-      if (D.screen === 'loadout') D.pickLoadout();   // (a new run opens on THE LOADOUT: past it, onto the floor)
-      if (m.key === 'echo') D.givePassives(['NPM']);
-      else if (m.key === 'loading') { D.givePassives(['NPW']); D.replayLoad(); }
-      else if (m.key === 'boom') D.boom(D.S.x + 3, D.S.y);
+      const D = SNK.dev, S = D.state(); if (!st.snk || !S) throw new Error('SNEAKERNET did not start');   // (sneakernet.js SNK.dev)
+      D.pastLoadout();   // (a new run opens on THE LOADOUT: past it, onto the floor)
+      if (m.key === 'echo') D.passives(['NPM']);
+      else if (m.key === 'loading') { D.passives(['NPW']); D.replayLoad(); }
+      else if (m.key === 'boom') D.boom(S.x + 3, S.y);
     },
     // THE DECK's slot burst (the FX tab's TRAILS and trail ends: tools/data/fx_file.js DECK_SLOT): the deck (the dev one if
     // none is up), a chip going into its CRASH socket again and again; m.end tries that trail end (DECK.endTry), else

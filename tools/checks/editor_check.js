@@ -41,7 +41,7 @@ ${H.pageBase}
     for (let i = 0; i < 200 && !(fr.contentWindow && fr.contentWindow.__br); i++) await sleep(50);
     await sleep(1500); document.getElementById('sPlay').click(); await sleep(1500);
     const w = fr.contentWindow;
-    check(w.eval('st.snk') && w.__demo && w.__demo.S.seed === 'EDCHECK1', 'play it: SNEAKERNET at EDCHECK1 in the game (' + (w.__demo && w.__demo.S && w.__demo.S.seed) + ')');
+    { const S = w.eval('st.snk') && w.SNK.dev.state(); check(S && S.seed === 'EDCHECK1', 'play it: SNEAKERNET at EDCHECK1 in the game (' + (S && S.seed) + ')'); }
     // the sneakernet tree tab: every tree's 8 nodes and its tools; a click on each says what it does
     NEON_ED.setMode('snkt'); await sleep(200);
     const nodes = [...document.querySelectorAll('#tTrees [data-node]')], tools = [...document.querySelectorAll('#tTrees [data-tool]')];

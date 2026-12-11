@@ -4,7 +4,7 @@
 // moving parts (the units' steps, the ALERT meter and the ALARM, belts, fleas, mimics, crowds, knocks and locks) are
 // sneakernet/security.js: tick and act call them through K.late; its numbers (PAT_PACE, TRIP_TURNS...) stay here.
 // SNK.makeRules(K) (sneakernet/parts.js): made first of the parts; everything it takes from the others is looked up at
-// a call (K.late, or K.CO, K.TUT_END_OPEN, K.helpOpen, K.STORE, K.TREE). From K: GAME, C, $, SND, openScreen, GEN, LOOK.
+// a call (K.late, or K.CO, K.TUT_END_OPEN, K.helpOpen, K.STORE, K.TREE). From K: GAME, C, SND, openScreen, GEN, LOOK.
 // It owns the run, S: newRun assigns it and tells every part (K.tellRun: PARTS.setRun). Its other lets, on K as get /
 // set: clockOff, devReveal, timed, flashT, shakeT.
 // Gives every name it declares (see the return).
@@ -14,10 +14,10 @@ NEON_FILES.push(['sneakernet/rules.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeRules = (K) => {
-const { GAME, C, $, SND, openScreen } = K;
+const { GAME, C, SND, openScreen } = K;
 const { D4, DARK_SEE, DARK_SEE_YOU, EP1, MH, MW, SET_RUNS, T, at, bfs, captchaAt, doorOpen, ductLink, exitNear, floorGen, floorLayer, floorOne, floorRoof, hashStr, inCone, litAt, los, opaque, pat, rngFrom, route, secondPayload, set, shuffled, unitName, unlock, wscanBeam } = K.GEN;
 const { armCells, lockAt } = K.LOOK;
-const { backup, beamStun, beltsStep, boom, burstAt, callHover, climbRope, coverNote, crowdStep, devCheat, dialupSay, dirOf, dodged, doorBeside, draw, drill, fleasStep, floorWipe, grapple, grappleUp, heatUp, helpSeen, infoAt, knock, knockedOut, layMine, lvl2Now, mimicStep, mineCheck, openLoadouts, openStation, patStep, pickLock, pickUpBox, pop, reinforce, reverseBelt, sabotageTargets, secUnit, setLoadout, shadowStep, sockPuppet, spam, spend, spotTiles, spotted, stationBeside, stationsBeside, stepTile, storeSave, throwHolo, throwNoise, toolTree, trainingCaught, tutCheck, tutDone, tutEnd, tutLocked, tutNo, walkHome, wreck } = K.late;
+const { backup, beamStun, beltsStep, boom, burstAt, callHover, climbRope, coverNote, crowdStep, devCheat, dialupSay, dirOf, dodged, doorBeside, draw, drill, fleasStep, floorWipe, grapple, grappleUp, heatUp, helpSeen, infoAt, knock, knockedOut, layMine, lvl2Now, mimicStep, mineCheck, openStation, patStep, pickLock, pickUpBox, pop, reinforce, reverseBelt, sabotageTargets, secUnit, setLoadout, shadowStep, sockPuppet, spam, spend, spotTiles, spotted, stationBeside, stationsBeside, stepTile, storeSave, throwHolo, throwNoise, toolTree, trainingCaught, tutCheck, tutDone, tutEnd, tutLocked, tutNo, walkHome, wreck } = K.late;
 // ---------- the seed ----------
 const newSeed = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -172,26 +172,14 @@ const REINF_EVERY = 10, REINF_MAX = 6;
 const KNOCK_ON = new Set(['#', 'r', 'p', 'u', 'm', 'q', 'h', 'd', '=', 'j', '[', ']', 'x', 'w', 'V', 'C', 'T', '7', 'Z', 'J']);
 const knockable = c => KNOCK_ON.has(c);
 const KNOCK_RANGE = 8;   // (as the cones measure: across, rows count double. LOUD KNOCK: 14, a NOISE's)
-// In the game's shape (data/feats.js: id, name, text, stat, n, title, say), so they port as lines. In the game they stay
-// hidden till SNEAKERNET is unlocked. Here: a record of its own (neon.sneakernet.record: the numbers, and the feats done),
-// kept in this browser; the training counts only for its own feat (as the game's practice runs don't count).
-// The CARDBOARD feat (hide in a box: sneakernet/data/feats.js) counts here.
-const SNK_FEATS = SNK.FEATS;   // (data/feats.js)
-const REC = (() => { try { return JSON.parse(localStorage.getItem('neon.sneakernet.record')) || {}; } catch (e) { return {}; } })();
-REC.stats = REC.stats || {}; REC.done = REC.done || [];
-// add to a number (or, best: keep the higher), then any feat it finishes: done, and said
+// Its record is the game's (host.tally: stats 'snk:...', its feats on THE BOARD; their lines: sneakernet/data/feats.js).
+// The training counts only for its own feat (as the game's practice runs don't count). (The demo's own record in this
+// browser is gone: code review F11.)
+// add to a number (or, best: keep the higher)
 function tally(stat, v = 1, best = false) {
   if (S && S.training && stat !== 'infTrained') return;
   if (S && S.cheat) return;   // (THE SHELL's cheats, SNK.dev: the run counts for nothing)
-  if (GAME.tally) return GAME.tally(stat, v, best);   // (in the game: its record and its feats, THE BOARD's: engine/snk_host.js)
-  const was = REC.stats[stat] || 0, now = best ? Math.max(was, v) : was + v;
-  if (now === was) return;
-  REC.stats[stat] = now;
-  for (const ft of SNK_FEATS) if (ft.stat === stat && now >= ft.n && !REC.done.includes(ft.id)) {
-    REC.done.push(ft.id); flashT = performance.now();
-    say('FEAT: ' + ft.name + '.' + (ft.title ? ' title: ' + ft.title + '.' : ''), C.money);
-  }
-  try { localStorage.setItem('neon.sneakernet.record', JSON.stringify(REC)); } catch (e) { /* private mode */ }
+  GAME.tally(stat, v, best);   // (engine/snk_host.js)
 }
 let runCount = 0;
 const LAYER_FROM = 0.75;   // (how often a sneak from inside a corp gets the layer you left as a floor: Greg, 2026-12-04)
@@ -228,11 +216,10 @@ function newRun(seed, opts = {}) {
     S.kit = 'NK1'; S.passives = []; setPassives(); S.gear = [];   // (round 2: nothing to start; a FLARE, a passive and DARTS come on the way)
     S.tut = { i: 0, said: false, done: new Set() }; S.cp = { fi: 0, x: S.x, y: S.y };
     K.helpOpen = false;   // (DIALUP does the telling here: the help doesn't open on its own)
-    $('kit-form').hidden = true;   // (a loadout form still open from the run before: gone)
   } else {
     K.helpOpen = !helpSeen();   // (the first run that isn't the training: the help, once it's dived into)
-    let kit = KITS[0]; try { const k = K.STORE ? K.STORE.kit : localStorage.getItem('neon.sneakernet.kit'); if (KITS.includes(k) || k === 'CUSTOM') kit = k; } catch (e) { /* private mode */ }
-    setLoadout(kit); if (GAME.canvas) openScreen('loadout'); else openLoadouts();   // (in the game: THE LOADOUT; the demo's form in Node)
+    const k = K.STORE.kit, kit = KITS.includes(k) || k === 'CUSTOM' ? k : KITS[0];   // (your last pick)
+    setLoadout(kit); openScreen('loadout');   // (THE LOADOUT: sneakernet/loadout.js)
   }
   floorClock(F());
   devCheat();   // (show all or the stopped clock on: the run counts for nothing)
@@ -648,7 +635,7 @@ const roofLeave = (how) => leaveBy('roof', S.alerts ? 'O F F   T H E   R O O F' 
 const leaveBy = (by, head, line) => { S.exitBy = by; if (by === 'door' && S.have && !S.alerts && !S.training) tally('ghostDoor'); return leave(head, line); };   // (ghostDoor: I CAN ONLY SHOW YOU THE DOOR)
 // a fall off THE ROOF (NOBODY MAKES THE FIRST JUMP), remembered for BEGINNING TO BELIEVE (the game's save: save.snk.fell)
 function fellNow() { tally('fell'); if (K.STORE) { K.STORE.fell = true; storeSave(); } }
-const fellBefore = () => K.STORE ? !!K.STORE.fell : (REC.stats.fell || 0) > 0;
+const fellBefore = () => !!K.STORE.fell;
 function leave(head, line) {
   // EPISODE 1 ends on the shareware screen; THE BBS on whether the envelope's in, and whether anyone saw you
   // (the end screen: 3 lines at most, 32 wide each, or they run into each other and the buttons)
@@ -669,7 +656,7 @@ return { newSeed, INFO, banned, CEO_FINDS, readNote, readSign, tryCaptcha, TRASH
   gearList, GEAR_SLOTS, setPassives, youDark, seenRange, HOVER_TURNS, MAX_INT, FLOOR_PACE, OUT_PACE, OUT_SPARE,
   TRIP_TURNS, TRIP_MAX, HEAT_MAX, HEAT_FADE, STEP_MS, DECRYPT_MS, PAT_HALF, PAT_RANGE, PAT_PACE, KO_TURNS,
   toggleClock, toggleTimed, floorClock, outTurns, REINF_EVERY, REINF_MAX, KNOCK_ON, knockable, KNOCK_RANGE,
-  SNK_FEATS, REC, tally, LAYER_FROM, newRun, F, toFloor, say, hurt, SHAKE_MS, SHAKE_CELLS, deny, PEEK_MORE,
+  tally, LAYER_FROM, newRun, F, toFloor, say, hurt, SHAKE_MS, SHAKE_CELLS, deny, PEEK_MORE,
   look, act, peek, takePayload, tick, GUARD_TURN, canUse, use, STATION_NAME, ARROW, actions, takeDown,
   actLabel, doAction, edgeTool, roofOut, roofLeave, leaveBy, fellNow, fellBefore, leave,
   get clockOff() { return clockOff; }, set clockOff(v) { clockOff = v; }, get devReveal() { return devReveal; }, set devReveal(v) { devReveal = v; },
