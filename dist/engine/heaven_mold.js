@@ -153,9 +153,7 @@ function heavenExotic(r) {
   const got = pickMods(r, modsOfKind('exotic').filter(ok), 1);
   return got.length ? got[0].key : null;
 }
-// b0y in a market ([b]): his shopping list
-const BOY_SHOP = ['patches. lots of patches.', 'a BUFFER keeps you up.', 'reroll here. trust me.', 'shoes. he hates shoes.', 'FWALL. the eye bites.', 'buy now. no refunds later.'];
-const BOY_TIPS = ['the mold comes and goes.', 'tap [b] when you need me.', 'keep your INT up. patches.', 'the corps up here are his.'];   // (the terminal fits ~30 after b0y:)
+// (his shopping list and tips: data/heaven.js BOY_SHOP, BOY_TIPS)
 function boyCall() {
   if (boyTrayOn() && !boyOn()) return boyTrayCall();
   const now = performance.now(), c = st.corp, p = st.g0df;

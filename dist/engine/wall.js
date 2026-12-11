@@ -34,23 +34,7 @@ function kilnSector(nodes, seed, s) {
   nodes['0:1'].next.push(WALL.ashlar);
   return nodes;
 }
-// The art nodes (placeholders: Greg draws them in asXii when he likes). top: the art's first row, from the node's row.
-// name: the row the node's name is on (the > < marks go there).
-const WALL_ART = {
-  kiln: { top: -3, name: 2, lines: [
-    '  )  (  )  ',
-    ' _|_____|_ ',
-    '|  .:::.  |',
-    '| [KILN ] |',
-    "'========='",
-  ] },
-  ashlar: { top: 0, name: 3, lines: [
-    '|__|__/\\__|__|',
-    '__|__/  \\__|__',
-    '|__|/____\\|__|',
-    '  A S H L A R ',
-  ] },
-};
+// (the art nodes: data/kiln.js WALL_ART)
 const wallArtOf = n => (n && (n.type === 'kiln' || n.type === 'ashlar') && WALL_ART[n.type]) || null;
 // Its box on the map: x (left), the row it starts on, w, h.
 function wallArtBox(n) {

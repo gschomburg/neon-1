@@ -46,8 +46,7 @@ function addHeavenSector(nodes, seed, s) {
 // is heaven (addHeavenSector: the corps, the maze, the shop, G0D). A QUEST run isn't scored (like practice) until you've
 // beaten G0D once (save.beatG0D): then every seed replay counts. Its death retry starts the seed over, still QUEST.
 // (the quest seeds, H3AV3N's rules among them: engine/seeds.js SEED_DEFS)
-// Sector 1's market on the H3AV3N seed (the user's list): PATCH always (a few), BUFFER always, two of the rest
-const QUEST_STOCK = { patches: 3, gear: ['shoe', 'frag', 'wall', 'warp', 'call', 'stim', 'zeroday', 'swap'], mods: ['buffer'] };
+// (sector 1's market: data/heaven.js QUEST_STOCK)
 // Sector 1's M0LD on the H3AV3N seed (data/events.js 'mold'): its share of the corps, and the event (its card)
 function questMold(run) {
   questLayout(run);

@@ -52,3 +52,23 @@ const KILN_RECIPES = {
     ],
   },
 };
+
+// ---------------- TH3 W4LL's map art ----------------
+// (engine/wall.js draws them: wallArtOf, wallArtBox)
+// The art nodes (placeholders: Greg draws them in asXii when he likes). top: the art's first row, from the node's row.
+// name: the row the node's name is on (the > < marks go there).
+const WALL_ART = {
+  kiln: { top: -3, name: 2, lines: [
+    '  )  (  )  ',
+    ' _|_____|_ ',
+    '|  .:::.  |',
+    '| [KILN ] |',
+    "'========='",
+  ] },
+  ashlar: { top: 0, name: 3, lines: [
+    '|__|__/\\__|__|',
+    '__|__/  \\__|__',
+    '|__|/____\\|__|',
+    '  A S H L A R ',
+  ] },
+};
