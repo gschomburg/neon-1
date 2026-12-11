@@ -16,12 +16,11 @@ function oneUpSavePoint(node) {
 }
 const oneUpReady = run => !!run && run.oneUp > 0 && !!run.oneUpSave && !!st.corp && st.corp.node && st.corp.node.id === run.oneUpAt && !st.mp;
 function askOneUp() {
-  return new Promise(res => {
-    let done = false;
-    const choose = v => { if (done) return; done = true; Sound.ui(); res(v); };
-    const name = st.corp.def.name;
-    openPanel('1UP', (T, B, X) => {
-      X({ text: 'C O N T I N U E ?', col: Math.floor(performance.now() / 300) % 2 ? C.money : C.bright, bold: true });
+  const name = st.corp.def.name;
+  return askPanel({ title: '1UP', msg: { text: '> flatlined. the crash unit hums.', col: C.money },
+    yes: { text: 'U S E   1 U P', id: 'oneup', minW: 20 }, no: { text: '[ GAME OVER ]', id: 'giveup' },
+    body: (T, B, X) => {
+      X({ text: 'C O N T I N U E ?', col: askBlink(C.money), bold: true });
       T('');
       T("b0y's crash unit is charged.", C.mid);
       T('');
@@ -30,11 +29,7 @@ function askOneUp() {
       T('with what you had going in.', C.text);
       T('it charges again next sector.', C.mid);
       T('');
-      X({ box: true, text: 'U S E   1 U P', id: 'oneup', onTap: () => choose(true), minW: 20 });
-      T('');
-      B('[ GAME OVER ]', 'giveup', () => choose(false));
-    }, { text: '> flatlined. the crash unit hums.', col: C.money });
-  });
+    } });
 }
 async function useOneUp(run0) {
   const c = st.corp, back = JSON.parse(JSON.stringify(run0.oneUpSave));

@@ -31,6 +31,25 @@ function openPanel(title, fn, msg, opts = {}) {
   else if (m) setMsg(m.text, m.col);
 }
 
+// A yes / no panel that waits for its answer (a Promise of true / false): CONTINUE? (engine/run.js askContinue), SKIPJACK
+// (askSkip), THE 1UP (engine/oneup.js askOneUp). body(T, B, X, t0) draws the lines; under them the big yes box, a gap,
+// the no button. ms: it answers no by itself after that long. guard(): true while a tap mustn't answer yet.
+function askPanel({ title, msg, body, yes, no, ms = 0, guard = null }) {
+  return new Promise(res => {
+    let done = false;
+    const t0 = performance.now();
+    const choose = v => { if (done || (guard && guard())) return; done = true; Sound.ui(); res(v); };
+    if (ms) { const tick = () => { if (done) return; if (performance.now() - t0 > ms) return choose(false); setTimeout(tick, 200); }; tick(); }
+    openPanel(title, (T, B, X) => {
+      body(T, B, X, t0);
+      X({ box: true, text: yes.text, id: yes.id, onTap: () => choose(true), minW: yes.minW });
+      T('');
+      B(no.text, no.id, () => choose(false));
+    }, msg);
+  });
+}
+const askBlink = col => Math.floor(performance.now() / 300) % 2 ? col : C.bright;   // (an ask panel's blinking line)
+
 // A card's tip (a gear's or a chip's short text) on its one row: as it is if it fits, else it scrolls (FX.ticker: a
 // beat on its start). Greg, 2026-11-29: a chip's tip ran off both sides (rm -rf's, GREED's: the chip's text and "cash
 // out to keep it"). key: what it's the tip of, so the scroll starts over on another pick.

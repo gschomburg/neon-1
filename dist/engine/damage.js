@@ -40,7 +40,7 @@ function payBlood(n) {
   modFired('bloodmoney');
   if (canSpend(cost)) { run.credits -= cost; return cost; }   // (LEVERAGE: into debt)
   run.credits = Math.min(run.credits, Math.max(creditFloor(), 0));
-  if (has('failsafe') && !run.failsafeUsed) { run.failsafeUsed = true; st.fsAt = performance.now(); if (st.lv) st.lv.failsafeNow = true; return cost; }
+  if (failsafeCatch(st.lv)) return cost;
   run.integrity = 0;
   return cost;
 }
@@ -72,7 +72,7 @@ async function eaterBit(t) {
   setMsg(`> that was the real one. -${EATER_BITE}.`, C.danger);
   if (godOn()) { /* dev: no death */ }
   else if (zombie()) addRot(ROT.realTap);
-  else if (has('failsafe') && !run.failsafeUsed && !bloodMoney() && run.integrity <= EATER_BITE) { run.failsafeUsed = true; run.integrity = 1; st.fsAt = performance.now(); lv.failsafeNow = true; }
+  else if (!bloodMoney() && run.integrity <= EATER_BITE && failsafeCatch(lv)) run.integrity = 1;
   else hurt(EATER_BITE);
   await failsafeBeat(lv);
   await wait(600);
@@ -243,6 +243,14 @@ function eaterWatch() {
 // FAILSAFE (after blockHit caught a killing hit): the hit reads as the end first (the HUD
 // shows 0 for FAILSAFE_BEAT), then it catches you.
 const FAILSAFE_BEAT = 650;
+// FAILSAFE catches a killing hit, if it's yours and not spent: true when it did (the caller sets what you're left with:
+// 1 integrity, or broke under BLOOD MONEY). Every catch goes through here: payBlood, eaterBit, an ICE hit (engine/hits.js).
+function failsafeCatch(lv) {
+  const run = st.run;
+  if (!has('failsafe') || run.failsafeUsed) return false;
+  run.failsafeUsed = true; st.fsAt = performance.now(); if (lv) lv.failsafeNow = true;
+  return true;
+}
 async function failsafeBeat(lv) {
   if (!lv.failsafeNow) return;
   lv.failsafeNow = false;

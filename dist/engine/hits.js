@@ -141,10 +141,7 @@ function blockHit(t, i) {
       : run.integrity > 0 ? `> ICE. integrity -${dmg}.` : '> ICE. integrity gone.';
     // FAILSAFE: a killing hit (once, then it recharges each stage / legendary each corp) leaves you at 1 (failsafeBeat plays it out: the HUD
     // shows 0 until st.fsAt + FAILSAFE_BEAT, then the save)
-    if (run.integrity <= 0 && has('failsafe') && !run.failsafeUsed) {
-      run.failsafeUsed = true; run.integrity = 1;
-      st.fsAt = performance.now(); lv.failsafeNow = true;
-    }
+    if (run.integrity <= 0 && failsafeCatch(lv)) run.integrity = 1;
   }
   return msg;
 }

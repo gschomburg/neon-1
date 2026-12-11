@@ -942,53 +942,41 @@ const END_FX = {
 
 // CONTINUE?: a 10 second countdown.
 function askContinue(price = 100) {
-  return new Promise(res => {
-    let done = false;
-    const t0 = performance.now();
-    const choose = v => { if (done) return; done = true; Sound.ui(); res(v); };
-    const tick = () => { if (done) return; if (performance.now() - t0 > 10000) return choose(false); setTimeout(tick, 200); };
-    tick();
-    openPanel('CONTINUE?', (T, B, X) => {
+  return askPanel({ title: 'CONTINUE?', msg: { text: '> integrity gone. or is it?', col: C.danger }, ms: 10000,
+    yes: { text: `PAY ${price}cr`, id: 'cont', minW: 18 }, no: { text: '[ GAME OVER ]', id: 'giveup' },
+    body: (T, B, X, t0) => {
       const left = Math.max(0, Math.ceil(10 - (performance.now() - t0) / 1000));
-      X({ text: 'CONTINUE?', col: Math.floor(performance.now() / 300) % 2 ? C.danger : C.bright, bold: true });
+      X({ text: 'CONTINUE?', col: askBlink(C.danger), bold: true });
       T('');
       X({ text: String(left), col: C.bright, bold: true });
       T('');
       T(`insert ${price}cr to keep going.`, C.text);
       T('you come back at 1 integrity.', C.mid);
       T('');
-      X({ box: true, text: `PAY ${price}cr`, id: 'cont', onTap: () => choose(true), minW: 18 });
-      T('');
-      B('[ GAME OVER ]', 'giveup', () => choose(false));
-    }, { text: '> integrity gone. or is it?', col: C.danger });
-  });
+    } });
 }
 
 // SKIPJACK's question: skip the next layer (or the boss), or play it.
 const SKIP_BOSS = true; // switch: false = bosses can never be skipped
 function askSkip(boss) {
-  return new Promise(res => {
-    let done = false;
-    const choose = v => { if (done || st.transitioning) return; done = true; Sound.ui(); res(v); };
-    const final = st.corp.node.type === 'final';
-    openPanel('SKIPJACK', (T, B, X) => {
+  const final = st.corp.node.type === 'final';
+  return askPanel({ title: 'SKIPJACK', guard: () => st.transitioning,
+    msg: boss ? { text: '> skipjack: the boss is in reach.', col: C.danger } : { text: '> skipjack: skip ready.', col: C.accent },
+    yes: { text: boss ? 'SKIP BOSS: NO REWARD' : 'S K I P', id: 'skip', minW: boss ? 24 : 18 }, no: { text: '[ PLAY IT ]', id: 'play' },
+    body: (T, B, X) => {
       T('SKIPJACK', C.accent);
       T('');
       T('perfect pick. a way past opens.', C.text);
       if (boss) {
         T('');
-        X({ text: '!! SKIP THE BOSS? !!', col: Math.floor(performance.now() / 300) % 2 ? C.danger : C.bright, bold: true });
+        X({ text: '!! SKIP THE BOSS? !!', col: askBlink(C.danger), bold: true });
         T(final ? 'no reward. the sector still clears.' : 'no reward: no mod, no credits.', C.dangerDim);
       }
       T('');
       T('skip: +1 layer of depth, no pay.', C.mid);
       T('play: keep its pay and perfect.', C.mid);
       T('');
-      X({ box: true, text: boss ? 'SKIP BOSS: NO REWARD' : 'S K I P', id: 'skip', onTap: () => choose(true), minW: boss ? 24 : 18 });
-      T('');
-      B('[ PLAY IT ]', 'play', () => choose(false));
-    }, boss ? { text: '> skipjack: the boss is in reach.', col: C.danger } : { text: '> skipjack: skip ready.', col: C.accent });
-  });
+    } });
 }
 
 async function onTrap(t, i) {

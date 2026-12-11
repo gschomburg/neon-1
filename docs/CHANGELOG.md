@@ -17,6 +17,10 @@ lists them).
   - **T5, the flaky waits:** pageKit's `goMap()` (tools/checks/harness.js) goes to the map and waits till it has
     settled (no wipe, the map view done climbing), or fails as stuck. It replaces `B.toMap()` plus a fixed sleep in 15
     tests (22 places).
+  - **D1, the run end:** one askPanel (engine/panels.js) for the three yes / no panels (CONTINUE?, SKIPJACK, THE 1UP);
+    one backOnLayer for the three ways die() keeps you on the layer (CONTINUE, ROOTKIT, CHECKPOINT); one failsafeCatch
+    (engine/damage.js) for FAILSAFE's three catches (BLOOD MONEY, ICE EATER's bite, an ICE hit). Left as it was: only
+    hurt keeps the training run above 0 (a rule change, not a merge).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

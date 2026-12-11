@@ -12,6 +12,14 @@ function dieCodex(run0) {
   const cxd = run0 ? deckCodexDeath(run0, st.corp.def.key) : null;   // CODEX (a chip): a piece of its tell
   if (cxd) FEAT_QUEUE.push({ head: 'CODEX', lines: [`${cxd}: a piece of its tell decoded.`, `${save.codexBits[st.corp.def.key]}/3. it's in the codex.`] });
 }
+// A way out of a death that keeps you on the layer (CONTINUE, ROOTKIT, CHECKPOINT): wipe, the layer back, its clock new.
+async function backOnLayer(msg) {
+  await wipeOut(0);
+  showBoard('play');
+  resetTimer();
+  layerReady(st.lv);
+  setMsg(msg, C.accent);
+}
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
   const run0 = st.run;
@@ -27,12 +35,7 @@ async function die() {
     const go = await askContinue(contPrice);
     if (go) {
       run0.credits -= contPrice; run0.integrity = 1; run0.continues = (run0.continues || 0) + 1; st.dieRun = null; saveRun();
-      await wipeOut(0);
-      showBoard('play');
-      resetTimer();
-      layerReady(st.lv);
-      setMsg('> CONTINUE! 1 integrity left.', C.accent);
-      return;
+      return backOnLayer('> CONTINUE! 1 integrity left.');
     }
     await wipeOut(0);
     showBoard('play');
@@ -42,9 +45,7 @@ async function die() {
   const rk = run0 ? deckRootkit(run0) : 0;
   if (rk) {   // ROOTKIT (a chip): THE SHELL's charges burn, and you live (engine/deck.js)
     st.dieRun = null; saveRun();
-    await wipeOut(0); showBoard('play'); resetTimer(); layerReady(st.lv);
-    setMsg(`> ROOTKIT: ${rk} charge${rk > 1 ? 's' : ''} burned. 1 integrity left.`, C.accent);
-    return;
+    return backOnLayer(`> ROOTKIT: ${rk} charge${rk > 1 ? 's' : ''} burned. 1 integrity left.`);
   }
   if (run0 && deckCheckpoint(run0)) {   // CHECKPOINT (a chip): once a run, back with nothing but full INT (engine/deck.js)
     st.dieRun = null; saveRun();
@@ -52,9 +53,7 @@ async function die() {
       run0.diedPier = false; st.fish = null; st.busy = false;
       return swapTo(() => { toMap(); setMsg('> CHECKPOINT. you came back with nothing.', C.accent); });
     }
-    await wipeOut(0); showBoard('play'); resetTimer(); layerReady(st.lv);
-    setMsg('> CHECKPOINT. you came back with nothing.', C.accent);
-    return;
+    return backOnLayer('> CHECKPOINT. you came back with nothing.');
   }
   dieCodex(run0);
   lightsOn();
