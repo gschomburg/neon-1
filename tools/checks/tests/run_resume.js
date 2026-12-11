@@ -1,10 +1,10 @@
-// tools/checks/tests/review1211.js: the code review's fixes (docs/notes/2026-12-11-code-review.md), groups 1 and 2: a
+// tools/checks/tests/run_resume.js: the code review's fixes (docs/notes/2026-12-11-code-review.md), groups 1 and 2: a
 // death clears the saved run (R1); a reload in THE KILN, ASHLAR's fight and its panel, the G0D fight and a corp's own
 // reward comes back to it (R2, R4); a new run over a saved one asks first, and the training leaves it alone (R5);
 // abandoning mid-FIRE crafts nothing (E1); the letters already in THE KILN draw (H2), none go in while an NPU waits to
 // be bound (H7), LEAVE waits for CUTSCENE 4 (H6); LIMBO's briefing with the eye really slotted (H1); G0D wins while
 // b0y's call waited count (H4). Run by tools/test.js.
-module.exports = { name: 'review1211', body: `
+module.exports = { name: 'run_resume', body: `
   await settle();
   st.devAccess = true; CULT.story = false; save.ads = false;
   save.deck = save.deck || deckFreshSave(); save.deck.popsSeen = true;

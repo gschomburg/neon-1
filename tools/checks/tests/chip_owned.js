@@ -1,8 +1,8 @@
-// tools/checks/tests/fixes1129b.js: Greg's meat notes, 2026-11-29 (second batch). A timer doesn't hide a corp's tell
+// tools/checks/tests/chip_owned.js: Greg's meat notes, 2026-11-29 (second batch). A timer doesn't hide a corp's tell
 // (engine/scene.js row 7: DIALTONE's beeps beside the clock); a chip in a rewards list says chip; the BOOK says OWNED
 // on a chip your deck has; the deck's REP buttons show have/cost; the end screen's gear wraps onto more rows. Run by
 // tools/test.js.
-module.exports = { name: 'fixes1129b', body: `
+module.exports = { name: 'chip_owned', body: `
   B.startRun('FIX1129B', false); await settle('start');
   save.deck = save.deck || deckFreshSave(); save.deck.chips = save.deck.chips || {}; persist();
   const off = cells => cells.filter(c => c.own !== 'fx' && (c.cx < 0 || c.cx >= L.wc)).length;

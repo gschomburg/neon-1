@@ -1,8 +1,8 @@
-// tools/checks/tests/snk_fixes1202.js: Greg's SNEAKERNET notes, 2026-12-02. The stick with a mouse lets go when the
+// tools/checks/tests/snk_stick.js: Greg's SNEAKERNET notes, 2026-12-02. The stick with a mouse lets go when the
 // button comes up (it caught the pointer on SNEAKERNET's own hidden canvas, so the release never came back), and a
 // mouse's click is only a click; the payload from beside it; a STICKY NOTE read in a box; the CAPTCHA door, opened
 // and walked through; the training's lines point only where they mean to. Run by tools/test.js.
-module.exports = { name: 'snk_fixes1202', body: `
+module.exports = { name: 'snk_stick', body: `
   await settle();
   const D = () => __demo, kd = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   const px = (cx, cy) => [L.ox + (cx + 0.5) * L.cw, L.oy + (cy + 0.5) * L.chh];

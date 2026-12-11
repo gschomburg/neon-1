@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1488.js: meat notes 2026-11-12 (v14.88). SIMON's shorter text and its white steps only
+// tools/checks/tests/simon_locker.js: meat notes 2026-11-12 (v14.88). SIMON's shorter text and its white steps only
 // deep; b0y's split as a v and one letter over each node; the WORKBENCH LOCKER's upgrade; MONTE is SH3LL.
 // Run by tools/test.js (a headless page, tools/checks/harness.js).
-module.exports = { name: 'batch1488', body: `
+module.exports = { name: 'simon_locker', body: `
   // SIMON: the tell fits the FIRST BREACH box, the rules fit a phone, the white steps start at tier 3
   check(CORP_TELL.simon.length < 220, 'SIMON tell is short: ' + CORP_TELL.simon.length);
   check(CORPS.simon.rules().length <= 36, 'SIMON rules fit: ' + CORPS.simon.rules());

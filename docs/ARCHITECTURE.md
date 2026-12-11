@@ -79,7 +79,7 @@ CHECKPOINT: confirmed for locked mods; quest gear is safe.
 - **Test setup copied:** start-a-run-and-get-to-the-map in ~29 tests; until / popIs / closeCalls / ready copied. Into
   pageKit.
   Medium.
-- Small: check.js loads the game twice; batch1446-1489 test files are named by version, not feature;
+- Small: check.js loads the game twice;
   data/palettes_v1.js is dead and still stamped (to _trash/); stale tool comments.
 
 ## POPS's popup flicker

@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1489.js: the INT row (v14.89, engine/hud.js). The life slot (INT / ROT / LIFE) on row 2's
+// tools/checks/tests/int_row.js: the INT row (v14.89, engine/hud.js). The life slot (INT / ROT / LIFE) on row 2's
 // right; the status chip (FW in hex to F, 1UP, COIN FLIP's $xN) one space left of its label, taking turns;
 // n/max past 10 max INT, counting; row 3 without the sector. Run by tools/test.js (a headless page, harness.js).
-module.exports = { name: 'batch1489', body: `
+module.exports = { name: 'int_row', body: `
   const row = y => { const a = Array(L.wc).fill(' '); for (const c of buildScene(performance.now(), false)) if (Math.round(c.cy) === y && c.cx >= 0 && c.cx < L.wc) a[Math.round(c.cx)] = c.ch; return a.join(''); };
   const at = (y, s) => row(y).indexOf(s);
   await shellOnMap();

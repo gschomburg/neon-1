@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1453.js: BOX OF WIRES (v14.53, Greg 2026-11-07): a scrap mod that does nothing until you've found
+// tools/checks/tests/box_of_wires.js: BOX OF WIRES (v14.53, Greg 2026-11-07): a scrap mod that does nothing until you've found
 // enough of it; only exotic does anything: every node in every sector open (any order, the boss too); while you carry
 // it, offers pull it in more. Run by tools/test.js (a headless page).
-module.exports = { name: 'batch1453', body: `
+module.exports = { name: 'box_of_wires', body: `
   await settle();
   B.startRun('WIRES1453', false); await settle('start');
   if (st.mode !== 'map') { await goMap(); }

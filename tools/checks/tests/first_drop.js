@@ -1,8 +1,8 @@
-// tools/checks/tests/fixes1211.js: the small batch of 2026-12-11. POPS's line on your first chip drop (engine/deck.js
+// tools/checks/tests/first_drop.js: the small batch of 2026-12-11. POPS's line on your first chip drop (engine/deck.js
 // deckFirstDrop), arrow keys on the bench's lists (engine/bench.js benchListKey), the main quest's shimmer
 // (engine/fx.js shimmer), the deaths that skip die() still counting for the codex (engine/runend.js dieCodex), and G0D
 // MAZE's place saved with the run (engine/save.js CORP_SAVE). Run by tools/test.js.
-module.exports = { name: 'fixes1211', body: `
+module.exports = { name: 'first_drop', body: `
   await settle();
   save.ads = false;
   const clear = () => { quiet(); };

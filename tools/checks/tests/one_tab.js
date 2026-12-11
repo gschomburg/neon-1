@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1452.js: the v14.52 batch (Greg 2026-11-07): one tab at a time, REWIND's legendary (COLDBREW's boss
+// tools/checks/tests/one_tab.js: the v14.52 batch (Greg 2026-11-07): one tab at a time, REWIND's legendary (COLDBREW's boss
 // gear), the board's tab row fits with its *s and a scene covers the page past its edges, the bottom of HAD3S says JACK
 // OUT, the map's node card fits over the tray (its extra lines take turns), FX.ticker. Run by tools/test.js.
-module.exports = { name: 'batch1452', body: `
+module.exports = { name: 'one_tab', body: `
   await settle();
   // one tab at a time: another tab (a second channel here) says hello, then takes the game
   {

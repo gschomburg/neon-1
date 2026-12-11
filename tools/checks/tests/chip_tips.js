@@ -1,8 +1,8 @@
-// tools/checks/tests/fixes1129.js: Greg's bugs from the meat notes, 2026-11-29. A chip's tip on a card stays on the
+// tools/checks/tests/chip_tips.js: Greg's bugs from the meat notes, 2026-11-29. A chip's tip on a card stays on the
 // screen (it scrolls: engine/panels.js tipLine); one chip offered says chip found; the ad bars with a width and a
 // time draw (engine/ads.js adRows); after a run, the next one's seed is new (engine/runend.js endRun). Run by
 // tools/test.js.
-module.exports = { name: 'fixes1129', body: `
+module.exports = { name: 'chip_tips', body: `
   await startMap('FIX1129A');
   save.deck = save.deck || deckFreshSave(); persist();
   const off = cells => cells.filter(c => c.own !== 'fx' && (c.cx < 0 || c.cx >= L.wc)).length;

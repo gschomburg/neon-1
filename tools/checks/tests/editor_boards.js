@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1454.js: the editor's game posts to the test boards (v14.54, Greg 2026-11-07: "tag the editor runs
+// tools/checks/tests/editor_boards.js: the editor's game posts to the test boards (v14.54, Greg 2026-11-07: "tag the editor runs
 // with dev"), practice runs too, so its end screen (ranks, initials, UPLOAD) works there. Run by tools/test.js, as
 // the editor's page (?editor=1).
-module.exports = { name: 'batch1454', query: 'editor=1&nointro=1', body: `
+module.exports = { name: 'editor_boards', query: 'editor=1&nointro=1', body: `
   await settle();
   window.LB_TEST = true;
   check(EDITOR, 'the page is the editor game');

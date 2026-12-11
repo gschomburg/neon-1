@@ -1,5 +1,5 @@
-// tools/checks/tests/batch1446.js: the v14.46 batch (meat notes 2026-11-06) stays fixed. Run by tools/test.js (a headless page).
-module.exports = { name: 'batch1446', body: `
+// tools/checks/tests/had3s_bugs.js: the v14.46 batch (meat notes 2026-11-06) stays fixed. Run by tools/test.js (a headless page).
+module.exports = { name: 'had3s_bugs', body: `
   await startMap('BATCHTEST');
 
   // a CALL box up: nothing under it lights up (engine/input.js hitAt from overlayHits)

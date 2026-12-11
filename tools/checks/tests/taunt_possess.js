@@ -1,8 +1,8 @@
-// tools/checks/tests/gear4.js: four ideas from the meat notes (2026-11-22), built v16.01: TAUNT (gear: a rival comes
+// tools/checks/tests/taunt_possess.js: four ideas from the meat notes (2026-11-22), built v16.01: TAUNT (gear: a rival comes
 // in), POSSESS (gear: the rival you ride takes your ICE hits, and stops playing), MEAT SHIELD (a chip: the crew you
 // called take your ICE hits; never b0y, off in H3AV3N), FRAG at the PIER (every fish on screen; PHISH a rarity lower
 // now and then, gear as corrupted software). Run by tools/test.js (tools/checks/harness.js).
-module.exports = { name: 'gear4', body: `
+module.exports = { name: 'taunt_possess', body: `
   await settle();
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });

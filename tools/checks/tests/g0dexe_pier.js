@@ -1,8 +1,8 @@
-// tools/checks/tests/g0dstep4.js: G0D.exe, step 4 (engine/g0dexe.js; docs/BACKLOG.md, Greg 2026-11-08). $ nodes in a corp
+// tools/checks/tests/g0dexe_pier.js: G0D.exe, step 4 (engine/g0dexe.js; docs/BACKLOG.md, Greg 2026-11-08). $ nodes in a corp
 // it knows (full health, the UPLINK short, not a boss); MAGNET on a $ node; the pier: it leaves (phishing off), or
 // with "phish it all away" it casts till it can't and keeps what it lands; the hand-off flag stops it when every way
 // on is a guess and you're low with nothing to heal.
-module.exports = { name: 'g0dstep4', body: `
+module.exports = { name: 'g0dexe_pier', body: `
   await settle();
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });

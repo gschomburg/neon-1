@@ -1,7 +1,7 @@
-// tools/checks/tests/snk_fixes1206.js: SNEAKERNET fixes from Greg's 2026-12-06 notes. A SCANNER's beam in view drew
+// tools/checks/tests/snk_scanner.js: SNEAKERNET fixes from Greg's 2026-12-06 notes. A SCANNER's beam in view drew
 // with armBeam, which stayed in sneakernet/look.js when floors' look moved there: the frame threw, and everything under
 // that row (you, the buttons) went undrawn till the beam swung away (Greg saw it with friendly CAMs on). Run by tools/test.js.
-module.exports = { name: 'snk_fixes1206', body: `
+module.exports = { name: 'snk_scanner', body: `
   await settle();
   save.ads = false; save.snkOpen = true;
   snkOpen('ARM1'); await sleep(600); if (__demo.screen === 'loadout') { __demo.scr.go(); await sleep(800); }

@@ -1,6 +1,6 @@
-// tools/checks/tests/sudo2.js: the v15.06 SUDO commands (engine/deck.js): mode.free (FT3) and corp.jump (JM4), the
+// tools/checks/tests/sudo_cmds.js: the v15.06 SUDO commands (engine/deck.js): mode.free (FT3) and corp.jump (JM4), the
 // player versions of dev commands; rm -rf (RF4) and chmod (CM3). Run by tools/test.js (tools/checks/harness.js).
-module.exports = { name: 'sudo2', body: `
+module.exports = { name: 'sudo_cmds', body: `
   const out = () => (SHELL.log[SHELL.log.length - 1] || {}).s || '';
   st.devAccess = false;
   await startMap('SUDO2TEST');

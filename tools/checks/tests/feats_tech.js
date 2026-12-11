@@ -1,8 +1,8 @@
-// tools/checks/tests/feats2.js: the v15.54 feats. The TECH group (WORKBENCH builds and shreds, the deck: slotting, a
+// tools/checks/tests/feats_tech.js: the v15.54 feats. The TECH group (WORKBENCH builds and shreds, the deck: slotting, a
 // full board, a run with a chip that has no power, chips home; SUDO), BRUTE FORCE, CONFERENCE CALL, ONE MORE TRY,
 // PHISH MONGER, and the standing ones featSweep reads (SYSOP, MK IV, COLLECTOR, MOVED IN). Practice runs and the
 // WORKBENCH training don't count. Run by tools/test.js (tools/checks/harness.js).
-module.exports = { name: 'feats2', body: `
+module.exports = { name: 'feats_tech', body: `
   const done = id => !!(save.feats && save.feats[id]);
   save.feats = {}; save.stats = {}; FEAT_QUEUE.length = 0;
   check(FEAT_GROUPS.some(g => g[0] === 'tech') && FEATS.filter(f => f.group === 'tech').length === 15, 'the TECH group: 15 feats');

@@ -1,9 +1,9 @@
-// tools/checks/tests/audit2.js: the bugs from the second architecture audit (docs/ARCHITECTURE.md, 2026-11-23), v15.58:
+// tools/checks/tests/boss_chips.js: the bugs from the second architecture audit (docs/ARCHITECTURE.md, 2026-11-23), v15.58:
 // BOSS chips never drop; OVERCLOCK never lowers a cell; power past F fits one character; a CALL's own buttons by key
 // (Esc presses the last); the PIER takes no taps while you die; cheats at the title make the next run practice; ROOT's
 // quest finishes when the scene was cut off, and a progress wipe starts it over (the other quests' crew stays).
 // Run by tools/test.js (tools/checks/harness.js).
-module.exports = { name: 'audit2', body: `
+module.exports = { name: 'boss_chips', body: `
   await settle();
   save.ads = false;
 

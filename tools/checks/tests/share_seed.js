@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1451.js: sharing a seed (v14.51, Greg 2026-11-07). The page opens as a shared link (?seed=SHARE7):
+// tools/checks/tests/share_seed.js: sharing a seed (v14.51, Greg 2026-11-07). The page opens as a shared link (?seed=SHARE7):
 // it plays like a seed picked in game (the seed boards, not practice), the seed leaves the address bar, and [SHARE]
 // builds the link and puts it on the title and the results. Run by tools/test.js (a headless page).
-module.exports = { name: 'batch1451', query: 'seed=SHARE7&nointro=1', body: `
+module.exports = { name: 'share_seed', query: 'seed=SHARE7&nointro=1', body: `
   await settle();
   check(st.seed === 'SHARE7' && st.seeded && !st.practice, 'a link seed: on the seed boards, not practice');
   check(!/seed=/.test(location.search) && /nointro=1/.test(location.search), 'the seed left the address bar (other params stay)');

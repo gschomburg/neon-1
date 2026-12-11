@@ -1,7 +1,7 @@
-// tools/checks/tests/playerbugs1211.js: the code review's small player bugs (docs/notes/2026-12-11-code-review.md):
+// tools/checks/tests/god_esc.js: the code review's small player bugs (docs/notes/2026-12-11-code-review.md):
 // Esc opens the menu in the G0D fight (I6); OMNI's "copies one of" line keeps whole corp codes (A6); THE DECK says a
 // dark band's chips are dark, not short of power (B9); the PIER stays drawn while you leave it (I10). Run by tools/test.js.
-module.exports = { name: 'playerbugs1211', body: `
+module.exports = { name: 'god_esc', body: `
   await settle();
   const kd = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 

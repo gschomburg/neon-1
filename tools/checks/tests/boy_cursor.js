@@ -1,7 +1,7 @@
-// tools/checks/tests/batch1450.js: the v14.50 changes stay put (Greg's meat notes 2026-11-06): b0y's one cursor everywhere,
+// tools/checks/tests/boy_cursor.js: the v14.50 changes stay put (Greg's meat notes 2026-11-06): b0y's one cursor everywhere,
 // his [b] hint on the OMNI RAID, short hacker chat in the cursor tag, the initials in the workbench's letters. Run by
 // tools/test.js (a headless page).
-module.exports = { name: 'batch1450', body: `
+module.exports = { name: 'boy_cursor', body: `
   // b0y's first OMNI RAID call puts away to the hint: its arrow on [b]; a tap on [b] puts it away and goes through
   {
     Object.assign(questOf('pops'), { step: 'raid', seen: true, raidCalled: false }); save.legacy = save.legacy || {}; save.legacy.crew_b0y = 1; persist();

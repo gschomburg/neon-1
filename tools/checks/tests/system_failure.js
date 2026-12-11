@@ -1,6 +1,6 @@
-// tools/checks/tests/batch1447.js: the v14.47 batch (SYSTEM FAILURE's playtest decisions, 2026-11-06) stays put. Run by
+// tools/checks/tests/system_failure.js: the v14.47 batch (SYSTEM FAILURE's playtest decisions, 2026-11-06) stays put. Run by
 // tools/test.js (a headless page).
-module.exports = { name: 'batch1447', body: `
+module.exports = { name: 'system_failure', body: `
   await startMap('B1447TEST');
   const info = QUEST_INFO.pops, q = questOf('pops'), run = st.run;
 
