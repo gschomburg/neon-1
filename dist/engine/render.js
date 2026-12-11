@@ -1,6 +1,6 @@
 // NeoN+1 engine/render.js: The render loop and small helpers.
 'use strict';
-NEON_FILES.push(['engine/render.js', 'v16.88']);
+NEON_FILES.push(['engine/render.js', 'v16.89']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup
@@ -68,6 +68,14 @@ function popupBox(pen, x0, y0, w, h, o = {}) {
 // needs an answer; two taps on a row within POPUP_DOUBLE_MS pick it and close (the deck, COLORS; SNEAKERNET's LOADOUT
 // keeps its own copy of the number: sneakernet/loadout.js PK_DOUBLE_MS).
 const POPUP_DOUBLE_MS = 450;
+// A tap on a box's row: true when it's the second tap on the same one (k) within POPUP_DOUBLE_MS, the take. mem: an
+// object the box keeps ({ k, t }), so the deck's pickers (engine/deck_screen.js deckListPicker) and COLORS
+// (engine/menus.js CP_TAP) count the same way.
+function popupDouble(mem, k) {
+  const t = performance.now(), dbl = mem.k === k && t - mem.t < POPUP_DOUBLE_MS;
+  mem.k = dbl ? null : k; mem.t = t;
+  return dbl;
+}
 const POPUP_DIM = 0.6;   // how far what's behind a box goes toward the background (SNEAKERNET's box: the same 0.6)
 // Dim what's behind a box, in the game's cells: the cells already drawn in R ({ x, y, w, h }) but not in box go toward
 // the background, and a veil goes over R's backgrounds. Call it before popupBox, so the box's fill covers the veil.

@@ -7,7 +7,7 @@
 //   4. A first run: NEWB or LEET, under your logo and name (tap them to shuffle). NEWB starts the training, LEET the title.
 // Screens change with the game's wipe. A tap skips ahead.
 'use strict';
-NEON_FILES.push(['engine/intro.js', 'v16.88']);
+NEON_FILES.push(['engine/intro.js', 'v16.89']);
 
 // NEWB / LEET only on a fresh save (Greg, 2026-11-30; it played every launch while we worked on it, 2026-10-26): the
 // first time (save.bootSeen), and not on a save that has runs already. ?intro in the URL brings it back, for testing.

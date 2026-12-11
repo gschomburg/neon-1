@@ -192,7 +192,8 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
   A screen that draws its details first can move them: note `lines.length` before and after, then
   `lines.push(...lines.splice(d0, d1 - d0))` after the list (codex.js, bench.js `benchBookLines`).
 - **Pickers** (the deck's chip picker, CREW JACKS, MODBOX / GEARBOX, COLORS): a tap picks, a second tap on the same one
-  soon after (450 ms, `DECK_DOUBLE_MS`) takes it and closes. What's picked shows under the list or grid, with its action
+  soon after (450 ms, `POPUP_DOUBLE_MS`; count it with engine/render.js `popupDouble`) takes it and closes. The deck's
+  three list pickers are one window, `deckListPicker` (engine/deck_screen.js): a new one passes its rows and its info. What's picked shows under the list or grid, with its action
   button. **A locked choice** shows its name and buttons to where you open it (its feat on FEATS, its post on REP:
   COLORS), not a long message: a message that names the way runs long and wraps (Greg, 2026-11-30).
 - **What a thing gives, a row each:** "gives", then `title: "..."`, then `color:` and the color's swatch (the FEATS

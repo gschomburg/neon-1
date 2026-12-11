@@ -58,4 +58,18 @@ module.exports = { name: 'snk_fixes1206', body: `
     L.tap(20, 14); await sleep(150); L.tap(10, 13); await sleep(150); L.tap(20, 0); await sleep(150);   // (the second AUG row; its list leaves SHADOW out: FADE is second; then a tap off the box)
     check(!L.pick && L.name === 'PHANTOM', 'SHADOW and FADE: PHANTOM; a tap off the box closes it (' + L.name + ')');
     SNK.stop(); await sleep(300); }
+
+  // a long list in CUSTOM's picker: the game's "more" rows (2026-12-10, the deck's windows de-duplicated). A "more" tap
+  // scrolls it, past the pick, and the picker stays up. (Two nodes in every tree: every tree's tools.)
+  { save.snk = { help: 1, owned: ['NP5', 'NPB', 'NPM', 'NPL', 'pk:sec', 'NP2', 'NPU', 'NP3', 'NPN', 'NP8'], kit: 'CUSTOM', custom: { p: ['-', '-'], g: ['flare', 'noise'] } }; persist();
+    snkOpen('PICK2'); await sleep(400);
+    const L = __demo.scr; L.tab = 5; await sleep(150);
+    L.tap(20, 16); await sleep(150);   // (the first TOOL row)
+    check(!!L.pick && L.pick.row === 2, 'a tap on a TOOL row opens its picker');
+    const top0 = L.pick.top;
+    L.tap(20, 25); await sleep(150);   // (the "more" row at the bottom: the box's rows 11-26)
+    check(!!L.pick && L.pick.top === top0 + 3, 'the bottom "more" scrolls it down 3 (' + top0 + ' to ' + L.pick.top + ')');
+    L.tap(20, 12); await sleep(150);
+    check(!!L.pick && L.pick.top === top0, 'the top "more" scrolls it back (' + L.pick.top + ')');
+    SNK.stop(); await sleep(300); }
 ` };

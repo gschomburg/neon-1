@@ -34,22 +34,8 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
 - **One popup system** (Greg, 2026-12-10; docs/LAYOUT.md "Popups and messages"): done (v16.87, v16.88). Left, maybe
   later: the deck's windows as overlays (they scroll in the deck's area, in its own grid, and already follow the rules).
-- [ ] **The deck's windows, de-duplicated** (Greg, 2026-12-10: "all 4 need to happen"; next session). Nothing on screen
-  changes; tests/deck* cover them. In engine/deck_screen.js unless it says otherwise:
-  1. One list picker: `deckPicker`, `deckCrewPicker` and `deckBoxPicker` are the same window (layout math, status
-     line, empty message, `deckRows` list, `p.sel` / `p.shown` / `p.keys` code, the `|---|` divider, the info
-     panel with its button at y + 6). Make one builder, e.g. `deckListPicker({ title, col, status, keys, row, info,
-     go, empty })`; each keeps only its row and info drawing.
-  2. One "tap picks, a second tap within `POPUP_DOUBLE_MS` takes it" helper (engine/render.js), for `deckPickRow`,
-     `deckCrewRow`, `deckBoxRow` and COLORS (engine/menus.js `CP_TAP`). sneakernet/loadout.js keeps its own copy
-     (SNEAKERNET stays apart).
-  3. One panel for the CPU (`deckCpu`) and THE NPU (`deckGodTune`): real clipping in place of swapping `g.put`, and
-     one helper for the name / [toggle] / ticker-description row (the CPU's switches, the NPU's HOW IT PLAYS).
-  4. THE LOADOUT's picker (sneakernet/loadout.js `drawPick`): its `^ more` / `more v` become the game's "more"
-     rows (`[ ^ ^ ^  more  ^ ^ ^ ]` inverted, as engine/codex.js scrollArea, the deck's `DECK_MORE_*` and
-     SNEAKERNET's box).
-  Left as is: the three `[<] NAME [>]` steppers (the CPU's NEMESIS, the glyph bonus, THE BOARD's NEMESIS) unless a
-  fourth turns up.
+- [ ] Maybe: one `[<] NAME [>]` stepper, if a fourth turns up (now three: the CPU's NEMESIS, the glyph bonus, THE
+  BOARD's NEMESIS; left as is when the deck's windows were de-duplicated, v16.89).
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK

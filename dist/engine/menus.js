@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.88']);
+NEON_FILES.push(['engine/menus.js', 'v16.89']);
 
 // ---------------- Settings ----------------
 function openSettings() {
@@ -301,7 +301,7 @@ const boardStar = k => (k === 'feats' && Object.keys(save.unseen || {}).length >
 // moves), yours in brackets, the locked ones dim (CHROMATOPHORE opens them). A tap makes it yours; DONE, [X] or Esc
 // closes it (or a double tap on a swatch: take it and close). A locked one, tapped: its name, a button to the feat
 // that opens it (FEATS) and one to CHROMATOPHORE (REP) (Greg, 2026-11-30: not a long message). Under the grid: the one you're on, and if it moves.
-const CP_COLS = 4, CP_W = 7, CP_TAP = { i: -1, t: 0 }, CP_PEEK = { i: -1 };   // (PEEK: the locked one tapped, shown under the grid)
+const CP_COLS = 4, CP_W = 7, CP_TAP = { k: -1, t: 0 }, CP_PEEK = { i: -1 };   // (PEEK: the locked one tapped, shown under the grid)
 const cpGridRows = () => Math.ceil(PLAYER_STYLES.length / CP_COLS) * 2 - 1;
 const colorPickRows = () => cpGridRows() + 9;   // the top, a gap, the grid (a row and a gap each), a gap, the name, 2 rows (a locked one's buttons), a gap, DONE, the bottom
 const cpLabel = n => { const t = n.length > CP_W ? n.slice(0, CP_W - 1) + '.' : n, l = Math.floor((CP_W - t.length) / 2); return (' '.repeat(l) + t).padEnd(CP_W); };
@@ -337,8 +337,7 @@ function drawColorPick(ctx, y0, prof, done, go) {
     addHit(x, y, CP_W, 1, { kind: 'btn', id: 'cpk' + i, onTap: () => {
       if (!open) { CP_PEEK.i = i; Sound.deny(); return; }   // (locked: under the grid, its name and the ways to it)
       CP_PEEK.i = -1;
-      const t = performance.now(), dbl = CP_TAP.i === i && t - CP_TAP.t < POPUP_DOUBLE_MS;   // a double tap: take it and close (Greg, 2026-11-30)
-      CP_TAP.i = dbl ? -1 : i; CP_TAP.t = t;
+      const dbl = popupDouble(CP_TAP, i);   // a double tap: take it and close (Greg, 2026-11-30; engine/render.js)
       if (prof.style !== i) { prof.style = i; persist(); Sound.tick(); }
       if (dbl) done();
     } });

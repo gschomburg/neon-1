@@ -4,7 +4,7 @@
 // the save's fill and the craft engine/wall.js, the numbers data/kiln.js. Positions come out in the game's cells.
 // Loads after data/kiln.js and engine/core.js (mulberry32).
 'use strict';
-NEON_FILES.push(['engine/kiln.js', 'v16.88']);
+NEON_FILES.push(['engine/kiln.js', 'v16.89']);
 
 const KW_TAU = Math.PI * 2;
 const kwLerp = (a, b, t) => a + (b - a) * t;

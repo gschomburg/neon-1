@@ -10,7 +10,7 @@
 // env.lite (the training's kit pick, Greg 2026-12-02: the same screen, fewer kits): { [kit]: { name, about, lend } }:
 // only those kits (env.KITS), their LITE versions (no augment, no tools: found on the way), no CUSTOM, no BACK.
 'use strict';
-NEON_FILES.push(['sneakernet/loadout.js', 'v16.88']);
+NEON_FILES.push(['sneakernet/loadout.js', 'v16.89']);
 var SNK = window.SNK = window.SNK || {};
 
 // each kit's line on its tab (by its key: sneakernet/data/chips.js NK1-NK5)
@@ -91,7 +91,7 @@ SNK.makeLoadout = (env) => {
   const nm = id => env.NODES[id] ? env.NODES[id].name : id;
   // CUSTOM's picker (Greg, 2026-12-06; as YOU's color picker): a tap on a row opens a list of what goes there, over the
   // rows. A tap picks it and the card under shows it, the list still up; a second tap on it, [X], or a tap off the
-  // box closes it. Up / Down (or Left / Right) step it, Enter or Esc close it. lo.pick = { row, top, lastK, lastT }.
+  // box closes it. Up / Down (or Left / Right) step it, Enter or Esc close it. lo.pick = { row, top, seen, lastK, lastT }.
   // Its frame is the game's (env.box: engine/render.js popupBox), and what's behind it dims (Greg, 2026-12-10: the
   // game's box rules). PK_DOUBLE_MS: the game's POPUP_DOUBLE_MS (engine/render.js), kept the same by hand.
   const PK_Y = 11, PK_H = 16, PK_ROWS = PK_H - 3, PK_DOUBLE_MS = 450, PK_DIM = 0.6;   // (PK_DIM: the game's POPUP_DIM)
@@ -104,8 +104,11 @@ SNK.makeLoadout = (env) => {
   };
   function drawPick() {
     const p = lo.pick, r = p.row, opts = pickOpts(r), cur = pickCur(r), i = Math.max(0, opts.indexOf(cur)), bc = P.accent;
-    if (i < p.top) p.top = i; if (i >= p.top + PK_ROWS) p.top = i - PK_ROWS + 1;
-    p.top = Math.max(0, Math.min(p.top, opts.length - PK_ROWS));
+    // a long list: the game's "more" rows top and bottom (engine/codex.js scrollArea), the list between. The pick is
+    // kept in view when it changes; a "more" tap scrolls past it.
+    const more = opts.length > PK_ROWS, shown = more ? PK_ROWS - 1 : PK_ROWS, ly = PK_Y + (more ? 2 : 1), max = Math.max(0, opts.length - shown);
+    if (p.seen !== cur) { p.seen = cur; if (i < p.top) p.top = i; if (i >= p.top + shown) p.top = i - shown + 1; }
+    p.top = Math.max(0, Math.min(p.top, max));
     cells = cells.filter(([x, y]) => !(y >= PK_Y && y < PK_Y + PK_H)).map(c => [c[0], c[1], c[2], dimHex(c[3]), c[4]]);   // (the rows under it go: every fill paints before every glyph; the rest dims)
     fill(0, 0, W, 38, P.bg, PK_DIM);   // (the fills behind it dim too)
     hit(0, 0, W, 38, () => { lo.pick = null; });   // (a tap off the box closes it)
@@ -118,16 +121,21 @@ SNK.makeLoadout = (env) => {
       put(1, PK_Y, '+' + '-'.repeat(W - 4) + '+', bc); put(1, PK_Y + PK_H - 1, '+' + '-'.repeat(W - 4) + '+', bc);
       for (let y = PK_Y + 1; y < PK_Y + PK_H - 1; y++) { put(1, y, '|', bc); put(W - 2, y, '|', bc); }
     }
-    for (let j = 0; j < PK_ROWS; j++) {
+    for (let j = 0; j < shown; j++) {
       const k = opts[p.top + j]; if (k == null) break;
-      const y = PK_Y + 1 + j, sel = k === cur, [s, col] = pickLabel(r, k);
+      const y = ly + j, sel = k === cur, [s, col] = pickLabel(r, k);
       if (sel) fill(2, y, W - 4, 1, P.money, 0.18);
       put(3, y, (sel ? '> ' : '  ') + s, col, sel);
       hit(2, y, W - 4, 1, () => { const now = performance.now(), dbl = p.lastK === k && now - p.lastT < PK_DOUBLE_MS;
         step(r, 0); if (r < 2) C.p[r] = k; else C.g[r - 2] = k; p.lastK = k; p.lastT = now; if (dbl) lo.pick = null; });
     }
-    const by = PK_Y + PK_H - 2;
-    if (opts.length > PK_ROWS) { if (p.top > 0) put(3, by, '^ more', P.mid); if (p.top + PK_ROWS < opts.length) put(W - 10, by, 'more v', P.mid); }
+    // (the more rows: a dark label on a chip, blank when there's no more that way; as SNEAKERNET's box)
+    const moreRow = (y, t, can, dd) => { if (!can) return; const x = Math.floor((W - t.length) / 2);
+      fill(x, y, t.length, 1, P.mid); put(x, y, t, P.bg, true); hit(x, y, t.length, 1, () => { p.top = Math.max(0, Math.min(max, p.top + dd)); }); };
+    if (more) {
+      moreRow(PK_Y + 1, '[ ^ ^ ^  more  ^ ^ ^ ]', p.top > 0, -3);
+      moreRow(PK_Y + PK_H - 2, '[ v v v  more  v v v ]', p.top < max, 3);
+    }
   }
   function go() { const t = lo.tab; lo.t0 = performance.now(); env.go(t === CU ? 'CUSTOM' : kitFor[t]); }
   function draw(now) {

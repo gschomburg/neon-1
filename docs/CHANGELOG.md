@@ -5,6 +5,14 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.89** (2026-12-10): **The deck's windows, de-duplicated** (Greg: "all 4 need to happen"). Nothing on the deck's
+  screens changes. The chip picker, CREW JACKS and MODBOX / GEARBOX are one window, `deckListPicker`
+  (engine/deck_screen.js): each passes its title, status line, rows and info, and the builder does the box, the list,
+  the divider, the keys and the button. One double-tap counter, `popupDouble` (engine/render.js), for those three and
+  COLORS. The CPU and THE NPU are one panel, `deckPanel` (it clips at the box's right side, in place of swapping
+  `g.put`), with one row helper for a setting's name, toggle and scrolling words (`deckSetRow`). THE LOADOUT's picker
+  has the game's inverted "more" rows, top and bottom, in place of `^ more` / `more v`; a "more" tap scrolls 3 rows,
+  past the pick. Checks: tests/snk_fixes1206.js (the "more" rows), tests/boxes.js (a double tap assigns).
 - **v16.88** (2026-12-10): **Every box follows the same rules** (Greg's calls; docs/LAYOUT.md "Popups and messages"):
   `[X]` at the top right, what's behind it dims, a tap off closes it unless it needs an answer, one double-tap time.
   New in engine/render.js: `popupDim` (`POPUP_DIM` 0.6) and `POPUP_DOUBLE_MS` (450; the deck and COLORS use it,

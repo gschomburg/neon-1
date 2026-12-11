@@ -32,8 +32,12 @@ module.exports = { name: 'boxes', body: `
   DECK.cpu = null; deckSelect({ kind: 'socket', id: 'BT2' }); await sleep(200);
   sc = screen();
   check(/PICK/.test(sc.text), 'the MODBOX card has PICK');
-  deckBoxOpen('mod'); await sleep(200); DECK.pick.sel = 'tracer'; DECK.pick.keys.go(); await sleep(200);
-  check(save.archive === 'tracer' && !DECK.pick, 'MODBOX: picked tracer');
+  deckBoxOpen('mod'); await sleep(200);
+  // a double tap on its row assigns it (engine/deck_screen.js deckListPicker, engine/render.js popupDouble)
+  render(performance.now()); const row = hits.find(h => h.id === 'dkbx_tracer');
+  row.onTap(); check(DECK.pick && DECK.pick.sel === 'tracer' && !save.archive, 'MODBOX: one tap on tracer picks it');
+  row.onTap(); await sleep(200);
+  check(save.archive === 'tracer' && !DECK.pick, 'MODBOX: a second tap assigns tracer and closes');
   deckLeave(); await sleep(300);
   // a run: GEARBOX slotted too, the stack comes
   save.deck.slots.BT1 = 'GB1'; save.deck.order.push('BT1'); persist();
