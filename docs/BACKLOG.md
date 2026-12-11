@@ -53,8 +53,14 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   picked quest under it (v16.38), so no pinning; the INT bar's fold is fine as it is; the C.A.R.'s drive-only nodes: not needed.
 - **One popup system** (Greg, 2026-12-10; docs/LAYOUT.md "Popups and messages"): done (v16.87, v16.88). Left, maybe
   later: the deck's windows as overlays (they scroll in the deck's area, in its own grid, and already follow the rules).
-- [ ] Maybe: one `[<] NAME [>]` stepper, if a fourth turns up (now three: the CPU's NEMESIS, the glyph bonus, THE
-  BOARD's NEMESIS; left as is when the deck's windows were de-duplicated, v16.89).
+- [ ] **A list popup for the steppers** (Greg, 2026-12-11). Every `[ < ] VALUE [ > ]` row in the menus is one
+  `setPick` now (engine/menus.js, v16.98), and it takes an `open`: a tap on the value opens something. But each list
+  is its own code: the palette's (SETTINGS only: menus.js `palOpen`, the pause menu has none), the deck's
+  `deckListPicker` (chips, CREW JACKS, MODBOX / GEARBOX). No corp row opens a list: THE BOARD's NEMESIS, the CPU's
+  NEMESIS and the glyph bonus only step, slow with 81 corps. Logo and title only step too. The idea: one "pick from a
+  list" popup in the game's popup system (engine/popup.js), that any setPick row hands its options to. The palette's
+  list moves onto it; NEMESIS, logo and title get one. The COLORS grid stays its own (a grid, not a list). Also bring
+  the deck's two steppers (the CPU's NEMESIS, the glyph bonus: engine/deck_screen.js) onto the same row look.
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
