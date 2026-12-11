@@ -529,7 +529,7 @@ unlocked by REP, and some quests unlock REP.
   a hacker, a quest) instead of `?editor=1`; launch with it and an outside window pops up with editor-style
   controls. Like the second window above. The editor's own link stays open on purpose for this (T7: no sender check).
   Today an editor game keeps its own save slot and sends scores only to the test boards; a hack mode would need its
-  own rules for both (likely "rooted", like THE SHELL).
+  own rules for both (Greg: "rooted", like THE SHELL, might be enough, or a new mark).
 
 ### 11. THE DECK (your own ICE)
 Built v15 (mk II to mk IV, the chips, crew jacks, THE FUSE): the plan and its open parts are `docs/DECK.md`; the first
