@@ -27,6 +27,25 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
 - [ ] SNEAKERNET's SMOKE: a veil over the cell now (marks hazed); maybe a background color under the marks instead,
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
+### Batch 12: meat notes, 2026-12-10 (Claude grouped them; small to medium, in this order)
+- [ ] **12a. The editor: UNLOCK SNEAKERNET** on the TESTING tab (tools/editor/testing.js), so you can open its skill
+  tree on THE DECK. It's the SHELL's `snk.open on` (engine/shell.js), sent the way the other SHELL buttons are.
+- [ ] **12b. BLOOD and ROUGE swap** (palettes.js `styles`, engine/fx.js CARD_FX `bleed`). ROUGE's drips are blood, so:
+  - BLOOD (free) gets the `bleed` effect. ROUGE becomes **ROUGELIKE** (if it fits the picker) and opens for free too,
+    with its own effect or none. Swapping their colors too is fine (Greg: "whichever is easier").
+  - Saved profiles keep a style by its position: swap names, colors and fx in place, don't reorder.
+  - The drips go **over** the letters and replace them, not under them.
+- [ ] **12c. THE FUSE shows its draw:** the FUSE part on the deck shows its total in use as well as its `)(` and power,
+  like `6)(7` (engine/deck.js `deckPool` has used and budget).
+- [ ] **12d. Settings, a refresh** (engine/menus.js `openSettings`; part of the UI pass):
+  - Palette: tap the active one for a scrolling list of every corp palette (the deck's `deckListPicker`, or the same
+    look), instead of cycling.
+  - Every line is `[ ... ]` now: on/off ones could be checkboxes, cycling ones `< >`. The volume controls stay.
+- [ ] **12e. SYSTEM FAILURE: a few choices** in a couple of its cutscenes (multi-choice lines, on the cutscene choices
+  built in HELLO WORLD's batch 6). Which cutscenes and what the choices do: Claude drafts, Greg picks.
+- [ ] **12f. More FUSE power** (an idea to design first; THE BOARD's FUSE II already gives +4): a chip or a BOSS chip
+  that only adds power, maybe a heat chip with a cost (-2 INT). Fits "More chips from docs/DECK.md" below.
+
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Greg's calls (decided 2026-11-30):** (SACRIFICE beside PAY and NEWB / LEET only on a fresh save are built.)
   **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
@@ -752,6 +771,12 @@ A word or a rough idea, kept in case it fits something later. Not planned work. 
 - **Base building: expanding the safe house?** (Greg, meat notes 2026-11-29: an idea, a question mark.)
 - **BOOTLEG** (Greg, 2026-11-21: "good for something later"): a name to use. It was up for the ripped chips (a
   pirated copy fits the fence), but RIPPED won.
+- (Greg, meat notes 2026-12-10, "just ideas":)
+  - "I'm Bobbin Threadbare, are you my mother?" (Loom). Loom also had musical puzzles: an audio puzzle somewhere.
+  - **Real-time things:** "come back in an hour"; farming (the farm sim in "Other game modes"; CRON's real-time idea in
+    section 4).
+  - **A fake news ticker,** or things that move the world, maybe hackable.
+  - **Ads:** hackable ads; an ad that opens a portal mid-run (ADS.md "Secret ads").
 
 ## Parked (later, when the user says)
 - **THE DEAL** (a mod, parked 2026-11-07 when MONTY's prize became the C.A.R. / GOAT): once a layer, after your first ICE hit,
