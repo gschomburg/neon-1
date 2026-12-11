@@ -14,6 +14,10 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-11, the small player bugs, v16.99)
+- [ ] **NANO CELL's face is `NbB`** (data/chips.js; was `Nb`, 2 wide): niobium, plus its power 11 as one hex digit, like
+  LI-ION's `Li9`. Claude's guess at the pattern.
+
 ## New (2026-12-11, the code review's fixes, v16.97)
 - [ ] **Three new corp palettes** (Claude's colors, data/palettes.js): SIMON, its four tones on black; MONTY, velvet
   curtain and gold doors; FOSSIL, sandstone, bone and amber. The PALETTE tab tunes them.
