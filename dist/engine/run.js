@@ -1,6 +1,6 @@
 // NeoN+1 engine/run.js: The run: corps, layers, picks, hits, mod effects by stage, sector clear.
 'use strict';
-NEON_FILES.push(['engine/run.js', 'v16.92']);
+NEON_FILES.push(['engine/run.js', 'v16.93']);
 
 // ---------------- Run flow ----------------
 function showTitle() {

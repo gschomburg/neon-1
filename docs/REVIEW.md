@@ -14,7 +14,10 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
-## New (2026-12-10, batch 12, v16.90-v16.92)
+## New (2026-12-10, batch 12, v16.90-v16.93)
+- [ ] **TRACE ROUTE's name choice** (v16.93): play it (dev menu, or the editor's quest scenes) and see if b0y's name
+  lands now. "doc's boy" is Claude's; "welcome back" came from the dropped choice B. The roof's `...` has POPS slide
+  his mug over (two mugs in the art, so you don't have your own).
 - [ ] **SETTINGS** (v16.92): `[ < ] VALUE [ > ]` for palette, effects and gear; `[x]` for corp colors and ads. Tap the
   palette's name for the list (a swatch each: text, mid, accent, danger, money). Claude's calls: effects and gear
   got `< >` (two values each, but they're modes, not on/off); the pause menu's palette name steps instead of opening

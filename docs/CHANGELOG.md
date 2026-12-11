@@ -5,6 +5,12 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.93** (2026-12-10): **SYSTEM FAILURE: three more choices** (batch 12e, Greg's picks; data/quests.js, words in
+  docs/QUEST_DIALOG.md). TRACE ROUTE: one at the slab (`slab`), and one that leads b0y to his name (`name`: call him
+  d0g and he corrects you, ask who he is, or welcome him back), in place of "don't call me d0g... it's b0y" out of
+  nowhere; each way, his first line carries the look that takes the mold off his face. G0D IS DOWN: one on the roof
+  (`roof`). All flavor. docs/QUESTS.md "SYSTEM FAILURE's choices"; docs/G0D_QUEST_COPY.md kept in step. Check:
+  tests/scenemenu.js (each name pick draws, takes the mold off, says b0y once).
 - **v16.92** (2026-12-10): **SETTINGS, refreshed** (batch 12d, Greg's meat notes). Choices are
   `label [ < ] VALUE [ > ]` (palette, effects, gear), on/offs are `[x] label` (corp colors, ads), all in
   engine/menus.js (`setPick`, `setCheck`, `settingRows`); the pause menu and SNEAKERNET's use the same rows. A tap on

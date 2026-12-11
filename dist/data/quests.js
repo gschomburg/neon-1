@@ -28,7 +28,7 @@
 //   art:  (optional) a few lines of ASCII over the text
 //   title: (optional) a title card: big text, no face
 'use strict';
-NEON_FILES.push(['data/quests.js', 'v16.92']);
+NEON_FILES.push(['data/quests.js', 'v16.93']);
 
 const QUEST_INFO = {
   pops: {
@@ -249,6 +249,12 @@ const QUEST_SCENES = {
     { who: 'b0y', text: 'doc.' },
     { who: 'pops', text: 'kid.' },
     { text: "neither of them says much. they don't need to." },
+    // you say something (Greg, 2026-12-10: batch 12e; flavor only)
+    { ask: 'roof', opts: [
+      { say: 'so what now?', then: [{ who: 'b0y', text: 'now i sleep for a week.' }, { who: 'pops', text: 'and eat something.' }] },
+      { say: 'was it worth it?', then: [{ who: 'pops', text: "look who's sitting next to me." }] },
+      { say: '...', then: [{ text: "POPS slides his mug over. it's terrible. it's perfect." }] },
+    ] },
     { pic: { art: 'ending', rows: [30, 39], layers: [
       { n: 'cable', col: 'dim' },
       { n: 'unit', col: 'text', glitch: true, dur: 900, lights: { ch: '*', col: 'danger', rate: 600, off: 0.4, pulse: 1, period: 900 },
@@ -396,6 +402,12 @@ const QUEST_SCENES = {
     { who: 'pops', text: "kid. kid, it's me." },
     { text: "nothing. POPS checks his pulse, his eyes, the cables. his hands remember what to do, even if he doesn't." },
     { who: 'pops', text: "he's breathing. but there's nobody home. it took all of him." },
+    // you say something (Greg, 2026-12-10: batch 12e; flavor only)
+    { ask: 'slab', opts: [
+      { say: 'what do we do?', then: [{ who: 'pops', text: "we don't leave him here. that's the first thing. the rest we figure out." }] },
+      { say: 'is it still in him?', then: [{ who: 'pops', text: "something is. feel the cables. they're warm." }] },
+      { say: '...', then: [{ text: "you put a hand on POPS's shoulder. he lets it stay there." }] },
+    ] },
     { who: 'pops', text: "...not all of him. the DISC. it was never a trail. it's him. a backup. he got it out before it took the rest.", mood: { levels: [1], stages: 'AB' } },
     { who: 'pops', text: "i'll keep him breathing. i need you to run the restore protocols." },
     // his face, pinned: the upload on his chest (blue in as it fills, red out as the mold pushes back; the 000 counts it)
@@ -426,8 +438,13 @@ const QUEST_SCENES = {
     { look: { mmold: { fade: 0.8 }, 'hood+face2': { sub: [['b', 'd', 0.06]] } }, who: 'd0g', text: "it walked through my ICE like it wasn't there. it made me its dog. i built it a gate down here. CERBERUS. so nothing gets in. so nothing gets out." },
     { look: { mmold: { fade: 0.87 } }, who: 'd0g', text: 'while it paved me over, i dumped its garbage buffers onto that DISC. a copy of me, hidden where somebody would find it.' },
     { look: { mmold: { fade: 0.93 }, wires: { pulse: null } }, text: "POPS doesn't say anything. he just holds on to him.", mood: { levels: [0], stages: 'A' } },
-    { look: { mmold: { fade: 1 }, 'hood+face2': { sub: null }, 'eyes 2': { tics: null } },
-      who: 'b0y', text: "don't call me d0g. that was its name for me. it's b0y." },
+    // what you call him (Greg, 2026-12-10: batch 12e; "it's b0y" came out of nowhere, so you lead him to it). Each
+    // way, his first line is where the mold's gone and he's b0y (the look).
+    { ask: 'name', opts: [
+      { say: 'd0g?', then: [{ look: { mmold: { fade: 1 }, 'hood+face2': { sub: null }, 'eyes 2': { tics: null } }, who: 'b0y', text: "don't call me that. that was its name for me." }, { who: 'b0y', text: "it's b0y." }] },
+      { say: 'who are you?', then: [{ look: { mmold: { fade: 1 }, 'hood+face2': { sub: null }, 'eyes 2': { tics: null } }, who: 'b0y', text: 'not d0g. that was its name for me.' }, { who: 'b0y', text: "it's b0y. doc's boy." }] },
+      { say: 'welcome back.', then: [{ look: { mmold: { fade: 1 }, 'hood+face2': { sub: null }, 'eyes 2': { tics: null } }, who: 'b0y', text: "...yeah. it's loud out here." }, { who: 'b0y', text: "and it's b0y. not d0g. that was its name for me." }] },
+    ] },
     { who: 'b0y', text: "it's still out there, and it knows your face now. here's my number. when you're ready, we go get it.", mood: { levels: [1], stages: 'AB' } },
   ],
   // HEAVEN'S GATE (steps 9-10): breaking OMNI with b0y there; he finds where it went. Placeholder art: n_cutscene_03_gate.

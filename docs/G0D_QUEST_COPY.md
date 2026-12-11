@@ -211,6 +211,11 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 
 **POPS:** he's breathing. but there's nobody home. it took all of him.
 
+*You say something (a choice; flavor only):*
+- **[ what do we do? ]** **POPS:** we don't leave him here. that's the first thing. the rest we figure out.
+- **[ is it still in him? ]** **POPS:** something is. feel the cables. they're warm.
+- **[ ... ]** *you put a hand on POPS's shoulder. he lets it stay there.*
+
 **POPS:** ...not all of him. the DISC. it was never a trail. it's him. a backup. he got it out before it took the rest.
 
 **POPS:** i'll keep him breathing. i need you to run the restore protocols.
@@ -247,7 +252,10 @@ End of the seed: `> the bottom of HAD3S. nowhere deeper to go.`
 
 *POPS doesn't say anything. he just holds on to him.*
 
-**B0Y:** don't call me d0g. that was its name for me. it's b0y.
+*You say something (a choice; each way he tells you his name):*
+- **[ d0g? ]** **B0Y:** don't call me that. that was its name for me. / **B0Y:** it's b0y.
+- **[ who are you? ]** **B0Y:** not d0g. that was its name for me. / **B0Y:** it's b0y. doc's boy.
+- **[ welcome back. ]** **B0Y:** ...yeah. it's loud out here. / **B0Y:** and it's b0y. not d0g. that was its name for me.
 
 **B0Y:** it's still out there, and it knows your face now. here's my number. when you're ready, we go get it.
 
@@ -458,6 +466,11 @@ Terminal: `> G0D is down. the network goes quiet.`
 **POPS:** kid.
 
 *neither of them says much. they don't need to.*
+
+*You say something (a choice; flavor only):*
+- **[ so what now? ]** **B0Y:** now i sleep for a week. / **POPS:** and eat something.
+- **[ was it worth it? ]** **POPS:** look who's sitting next to me.
+- **[ ... ]** *POPS slides his mug over. it's terrible. it's perfect.*
 
 **B0Y:** here. i pulled this out of MEDIX on my way out of sub-basement three. the autotechs brought me back with it more times than i can count.
 

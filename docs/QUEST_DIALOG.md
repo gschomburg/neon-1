@@ -162,6 +162,16 @@ From POPS.
 
 *neither of them says much. they don't need to.*
 
+Your roof, a choice:
+
+1. **YOU:** so what now?
+   - **B0Y:** now i sleep for a week.
+   - **POPS:** and eat something.
+2. **YOU:** was it worth it?
+   - **POPS:** look who's sitting next to me.
+3. **YOU:** ...
+   - *POPS slides his mug over. it's terrible. it's perfect.*
+
 **B0Y:** here. i pulled this out of MEDIX on my way out of sub-basement three. the autotechs brought me back with it more times than i can count.
 
 **B0Y:** a 1UP. it's a chip now: slot it in your deck, in CRASH. go down with it and it brings you back to the start of the corp, the way you went in. it charges up again every sector.
@@ -247,6 +257,15 @@ Your son, a choice:
 
 **POPS:** he's breathing. but there's nobody home. it took all of him.
 
+Your slab, a choice:
+
+1. **YOU:** what do we do?
+   - **POPS:** we don't leave him here. that's the first thing. the rest we figure out.
+2. **YOU:** is it still in him?
+   - **POPS:** something is. feel the cables. they're warm.
+3. **YOU:** ...
+   - *you put a hand on POPS's shoulder. he lets it stay there.*
+
 **POPS:** ...not all of him. the DISC. it was never a trail. it's him. a backup. he got it out before it took the rest.
 
 **POPS:** i'll keep him breathing. i need you to run the restore protocols.
@@ -283,7 +302,17 @@ Your son, a choice:
 
 *POPS doesn't say anything. he just holds on to him.*
 
-**B0Y:** don't call me d0g. that was its name for me. it's b0y.
+Your name, a choice:
+
+1. **YOU:** d0g?
+   - **B0Y:** don't call me that. that was its name for me.
+   - **B0Y:** it's b0y.
+2. **YOU:** who are you?
+   - **B0Y:** not d0g. that was its name for me.
+   - **B0Y:** it's b0y. doc's boy.
+3. **YOU:** welcome back.
+   - **B0Y:** ...yeah. it's loud out here.
+   - **B0Y:** and it's b0y. not d0g. that was its name for me.
 
 **B0Y:** it's still out there, and it knows your face now. here's my number. when you're ready, we go get it.
 
