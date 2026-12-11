@@ -8,7 +8,7 @@
 // in pixels over the bottom of the screen (render.js calls benchKeys); it slides up on BUILD and drops away elsewhere.
 // A digit after a code (the x slot) is a chance to build that many (gear).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.95']);
+NEON_FILES.push(['engine/bench.js', 'v16.96']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)
@@ -618,7 +618,7 @@ function benchKey(k) {
   if (!b || st.callBox || st.phish) return false;
   if (benchBusy()) return k.length === 1;   // (swallow typing during a build / shred)
   if (k === 'escape') { if (!tutAllows('btn', 'bkleave')) return true; benchLeave(); return true; }
-  if (b.tab !== 'build') return false;
+  if (b.tab !== 'build') return benchListKey(k);
   // (the WORKBENCH training: only the keys it asks for. engine/tutorial.js)
   const tk = k.length === 1 ? k.toUpperCase() : k === 'backspace' ? 'DEL' : k === 'enter' ? 'ENTER' : null;
   if (tk && !tutAllows('key', tk)) { tutNo(); return true; }
@@ -630,6 +630,51 @@ function benchKey(k) {
   if (k === 'backspace') { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); return true; }
   if (k === 'enter') { Sound.benchKey(); benchBuild(); return true; }
   return false;
+}
+
+// Arrow keys on SHRED, the BOOK and the LOCKER (meat notes, Greg 2026-11-29): left / right switch the sub-tab, up / down
+// move the list's pick, then on through the buttons under it; up past the list goes to the tabs. The rules are tabKeys's
+// (engine/textboard.js), as THE BOARD's and the codex's. Not in the training: it says which keys.
+const BENCH_ROW_ID = /^(sh|bk)\d+$|^lk(take|store|empty|lost|lostempty)\d+$|^(sha|bka)(up|dn)$/;
+function benchListKey(k) {
+  const b = st.bench;
+  if (benchTutOn() || !/^arrow/.test(k)) return false;
+  const now = performance.now();
+  // the sub-tabs: [ids, pick(key), the one that's on]; the list: its length, and its pick to read and set
+  let subs, n = 0, get = () => 0, set = () => {};
+  if (b.tab === 'book') {
+    subs = [BOOK_TABS.map(t => t[0]), bookPickKind, bookKind(), 'bks_'];
+    n = bookList().length; get = () => b.bkSel; set = i => { b.bkSel = i; b.bkT = now; };
+  } else if (b.tab === 'shred') {
+    subs = [SHRED_TABS.map(t => t[0]), shredPickKind, shredKind(), 'shs_'];
+    n = benchShredShown().length; get = () => b.shSel; set = i => { b.shSel = i; };
+  } else {
+    subs = [LOCKER_VIEWS.filter(v => v !== 'lost' || lostOn()), benchLockerView, b.lkView, 'lv'];
+    if (b.lkView === 'take') { n = benchSave().locker.length; get = () => b.lkSel; set = i => { b.lkSel = i; b.lkT = now; }; }
+    else if (b.lkView === 'store') { n = benchStoreList().length; get = () => b.stSel; set = i => { b.stSel = i; }; }
+    else if (b.lkView === 'lost') { n = lostList().length; get = () => b.lsSel || 0; set = i => { b.lsSel = i; b.lsT = now; }; }
+  }
+  const [keys, pick, on, pre] = subs, tabIds = BENCH_TABS.map(t => 'bt_' + t), subIds = keys.map(x => pre + x);
+  const btns = (st.focusables || []).map(f => f.id).filter(id => id && id !== 'bkleave' && !tabIds.includes(id) && !subIds.includes(id) && !BENCH_ROW_ID.test(id));
+  const focus = id => { st.kbFocus = st.hoverBtn = id; Sound.tick(); };
+  const move = d => {
+    const i = btns.indexOf(st.kbFocus);
+    if (i >= 0) {   // in the buttons under the list
+      if (i + d >= 0 && i + d < btns.length) focus(btns[i + d]);
+      else if (d < 0) { st.kbFocus = st.hoverBtn = null; Sound.tick(); }   // back up into the list
+      return true;
+    }
+    const s = get() + d;
+    if (s < 0) return false;   // over the top: the sub-tabs
+    if (s >= n) { if (btns.length) focus(btns[0]); return true; }
+    set(s); Sound.tick();
+    return true;
+  };
+  return tabKeys(k, {
+    main: { ids: tabIds, on: BENCH_TABS.indexOf(b.tab), go: i => benchTab(BENCH_TABS[i]) },
+    sub: { ids: subIds, on: Math.max(0, keys.indexOf(on)), go: i => pick(keys[i]) },
+    move,
+  });
 }
 
 // ---------------- the screen (panel lines; the grid) ----------------

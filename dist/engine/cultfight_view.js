@@ -6,10 +6,10 @@
 // Like SNEAKERNET it paints its own screen in the game's frame (engine/render.js cfPaint, where a screen draws), so the
 // game's menu and overlays land on top. It paints in its own palette (CULT.pal), not the player's. Its keys and taps
 // are a layer in the game's input router ('cultfight'). Its rules: engine/cultfight.js; numbers and words:
-// data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
+// data/cultfight.js. Drawing ported from the lab page (retired; git history has it).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.95']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.96']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;

@@ -4,7 +4,7 @@
 // It's plain HTML over the canvas (a black field, white text, its own colours: the palettes don't touch it), so a
 // phone's keyboard, autocorrect and the browser's own text box all just work.
 'use strict';
-NEON_FILES.push(['engine/shell.js', 'v16.95']);
+NEON_FILES.push(['engine/shell.js', 'v16.96']);
 
 // ---------- helpers the commands share ----------
 // The editor's TESTING tab calls these too (engine/editor.js TEST), so the two can't drift. The ones that end a run
@@ -191,7 +191,7 @@ const SHELL_CMDS = shellGroups([
   { name: 'run.all', args: [{ name: 'corp', of: 'corps' }], help: 'a practice run where every corp is this one', run: a => devTestRun(a[0].toUpperCase()) },
   { name: 'run.new', help: 'a fresh practice run, on the map', run: () => shellFreshRun() },
   { name: 'run.end', help: 'throw the run away, back to the title', safe: true, run: () => shellEndRun() },
-  { name: 'run.die', help: 'flatline: the run ends as a death', run: () => { shellNeedRun(); return endRun(false); } },
+  { name: 'run.die', help: 'flatline: the run ends as a death', run: () => { const run = shellNeedRun(); dieCodex(run); return endRun(false); } },   // (the codex counts it: engine/runend.js)
   // ----- corps and sectors -----
   'corps and sectors',
   { name: 'breach', args: [{ name: 'corp', of: 'corps' }, { name: 'tier', of: fixed('1', '2', '3'), opt: true }], help: 'breach a corp now (from the map)', run: a => { const n = shellCorpNode(a[0], +a[1] || 1); enterNode(n, true); } },
@@ -395,7 +395,7 @@ const SHELL_CMDS = shellGroups([
   { name: 'deck.run', help: "the deck's slotted, powered chips onto this run now", run: () => DECK_TEST.run() },
   { name: 'deck.drops', args: [{ name: 'on|off', of: fixed('on', 'off'), opt: true }], help: 'every DATA CACHE and PIER gear catch drops a chip', run: a => DECK_TEST.drops(a[0] == null ? null : a[0] === 'on') },
   { name: 'deck.open', help: 'your deck (the dev one if you have none)', safe: true, run: () => { shellClose(); openDeck(); } },
-  { name: 'deck.pops', help: "POPS's deck training again (the first time you open your deck)", safe: true, run: () => { if (save.deck) save.deck.popsSeen = false; shellClose(); openDeck(); } },
+  { name: 'deck.pops', help: "POPS's deck training again (the first time you open your deck)", safe: true, run: () => { if (save.deck) save.deck.popsSeen = save.deck.dropSeen = false; shellClose(); openDeck(); } },   // (dropSeen: his line on your next chip drop too, engine/deck.js deckFirstDrop)
   { name: 'deck.dialup', help: "DIALUP's SNEAKERNET tour again (the first time you open your deck with it unlocked)", safe: true, run: () => { if (save.deck) save.deck.snkSeen = false; save.snkOpen = true; shellClose(); openDeck(); } },
   { name: 'deck.intro', help: "POPS's call about the deck", safe: true, run: () => DECK_TEST.intro() },
   { name: 'deck.upshow', help: "the mk upgrade's fanfare (on your open deck)", safe: true, run: () => { shellClose(); return DECK_TEST.upshow(); } },

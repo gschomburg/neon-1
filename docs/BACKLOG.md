@@ -57,9 +57,6 @@ chimeras, how they work". HELLO WORLD's own choices get written with its cutscen
   "Stage 2: next to talk over"), in place of the placeholders and the done boxes between stages; HIRAM's face (THE
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
-- [ ] **The cult fight's merge, tidied** (found 2026-12-09; docs/LAB.md "What the cult fight's merge taught"):
-  - `cfBox` draws its own NEON box (the architecture pass: the NEON box into core).
-  - Comments still point at `dist/lab/cultfight.html` (engine/cultfight.js, cultfight_view.js): it's in `_trash/`.
 - [ ] **HELLO WORLD's cutscenes, for real** (data/quests.js hello1 to hello5): they're plain frames with placeholder
   ASCII (the pier, the eye, the NPU) and Claude's first words. Greg draws the art in asXii (strip scenes, like
   SAFEHOUSE's) and does a words pass. b0y's stage 0 card in the fight (data/cultfight.js CULT_STORY s0_call) says
@@ -120,7 +117,6 @@ chips at the workbench and SELF DESTRUCT are built.)
 - **More chips from docs/DECK.md:** the BIOS chips SPRAWL (one more row each sector) and SHORTCUT (one fewer row, less
   REP); SUDO's `run.seed` as a chip (pick your next run's seed); `fork` duplicating the cursor (a maybe); **SLAG**, a
   failed workbench craft now and then fuses its burnt parts into a junk chip with a small random effect.
-- **The deck's training:** one POPS line on your first chip drop in a run.
 - **The deck's G0D socket** (Greg, 2026-12-06; docs/DECK.md "The G0D socket"): how you unlock it (engine/deck.js
   deckGodOpen is false on a real deck for now), and its label going from DIV to G0D once G0D.exe works. Open, it could
   show G0D at x3 size across its middle (Greg's sketch is in DECK.md). Ideas there too: charging it (letters and a
@@ -140,13 +136,8 @@ chips at the workbench and SELF DESTRUCT are built.)
 ### UI
 - **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
   many more palettes and their names are longer: maybe a list, each with a chip of its background color.
-- **Sub-tabs: arrow keys on the bench's lists** (Greg, meat notes 2026-11-29). The slide (`tabSlide`) is on every
-  sub-tab list, and THE BOARD, REP, the codex and help take arrow keys (`tabKeys`, engine/textboard.js). Left: the
-  BOOK, SHRED and the LOCKER (engine/bench.js) have no `tabKeys`. (The UI pass, at the top.)
 - **THE BOARD's name:** "BBS board"? Or a better name for the whole section (it was up for a rename once). BBS = bulletin
   board system. More names (Greg, meat notes 2026-11-24): LEGACY, CLOUT.
-- **The quest list: highlight the main quest** while it's active (SYSTEM FAILURE) (Greg, meat notes 2026-11-24). The
-  list itself is built (v16.38); every quest is drawn in the REP color today (engine/quests.js).
 
 ### Quests and story
 - **The MEDIX basement scene** should foreshadow the NetHack / SNEAKERNET stuff: maybe a second panel of sneaking through
@@ -681,8 +672,8 @@ corp (its sub-basement).
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How
   `node tools/test.js` runs now: data round-trips, then check.js, then snk_check, editor_check and music_view_check one
-  after another, then the 80 test pages (6 at a time, `POOL`), then the playtest (split over several Chromes). Ideas:
-  time each stage; start check.js, the pages and the playtest together (they don't depend on each other); a bigger
+  after another, then the 80 test pages (6 at a time, `POOL`), then the playtest (split over several Chromes). Each
+  run prints its stage times and its 5 slowest pages now (v16.96; test-history.txt keeps them). Ideas: start check.js, the pages and the playtest together (they don't depend on each other); a bigger
   pool (32 threads here; ~55 at once was too many).
 - Dropped (Greg, 2026-11-30: it lights every node you haven't been to, that's enough): **If the C.A.R. confuses** (Greg, 2026-11-07: "i think it'll be fine", keep it as a potential fix): with the C.A.R.
   every node in the sector looks reachable, so the map doesn't show which moves are a drive. Fix if it comes up: draw the
@@ -701,8 +692,6 @@ corp (its sub-basement).
   - **Pass the deck in:** deckPower / deckOpen read the global DECK, and `deckRunChips` swaps it with no try/finally.
   - **`startTraining({ on, setup, script, end })`** for the trainings' copied start and end code.
   - **`engine/runkind.js` and `finishRun`**, and test setup into pageKit (ARCHITECTURE.md Structure 3 and 5).
-- **Two bugs from the arch audit:** `kill -9` / `run.die` skip die() (no codex loss, no CODEX chip); a reload rebuilds
-  G0D MAZE's maze from the start (save it with the run, CORP_SAVE).
 - **Music View: editing and export** (docs/MUSIC_VIEW.md 4-6): edit notes, sections, bar lists, form, chords and track
   settings; undo; play live; remember edits; copy a track; reset. And show swing in the roll.
 - **Hacker logo pass** (the user, 2026-11-04, looking at them now): the game always adds the name under a logo (logoBlock: mark + name; the hacker card's NAME // RIVAL line), so logos don't need the name in their art: 24 x 7 is all picture. 11 hacker logos still spell their name in the art and show it twice: pops, hcf, brick, null, nana, dialup, baud, mother, root, kludge, hype (iceman, turbo, sysop, vulture, phish and leech are redrawn). Redraw them (art only, no code). Also carrying letters of their names: g0d, g0dexe, ggez, doppel.

@@ -14,6 +14,15 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
+## New (2026-12-11, the small batch, v16.96)
+- [ ] **The main quest's shimmer** (THE BOARD > QUESTS, SYSTEM FAILURE): a soft light runs along its name about
+  every 3 seconds. Claude's numbers: a light 3 cells wide, 1.1s to cross, 75% of the way to bright. The FX tab has
+  SHIMMER to tune it.
+- [ ] **POPS's line on your first chip drop:** "a chip. that's for your deck." / "it rides on your belt. cash out and
+  it goes in your deck. flatline and it's gone." An old save gets it once too, on its next chip drop.
+- [ ] **Arrow keys at the bench** (SHRED, BOOK, LOCKER): left / right switch the sub-tab, up / down move the pick,
+  then on through the buttons under it.
+
 ## New (2026-12-10, batch 12, v16.90-v16.94)
 - [ ] **PENNY** (v16.94): Claude made it legendary (SUDO chips, what it powers, are epic and legendary). Its face is
   `(c)` / `+3F`; on the board the FUSE's `)(` turns to `()`. The editor's deck row gives it (chip: PENNY, add to deck).

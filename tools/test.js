@@ -20,6 +20,10 @@ const node = (file, extra = []) => {
   catch (e) { return { ok: false, out: String((e.stdout || '') + (e.stderr || '')).trim() }; }
 };
 const last = s => s.split('\n').filter(Boolean).pop() || '';
+// How long each stage took (BACKLOG: talk about the test run's speed): printed at the end and saved in the history line.
+const times = [];
+let lap = Date.now();
+const timed = name => { const now = Date.now(); times.push(`${name} ${Math.round((now - lap) / 1000)}s`); lap = now; };
 
 (async () => {
   if (!only.length) {
@@ -31,26 +35,29 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
     }
     // the generators are up to date (their --check writes nothing), and the music view matches the game's music
     for (const f of ['data/scene_art.js', 'data/quest_dialog.js']) { const r = node(f, ['--check']); ok(r.ok, `${f}: ${last(r.out)}`); }
-    { const r = node('checks/music_view_check.js'); ok(r.ok && /all match/.test(r.out), 'music_view_check.js: ' + last(r.out)); }
+    timed('data');
+    { const r = node('checks/music_view_check.js'); ok(r.ok && /all match/.test(r.out), 'music_view_check.js: ' + last(r.out)); timed('music'); }
     // SNEAKERNET's own checks, in the game (and its floors the same in Node)
-    { const r = node('checks/snk_check.js'); ok(r.ok, 'snk_check.js: ' + last(r.out)); }
+    { const r = node('checks/snk_check.js'); ok(r.ok, 'snk_check.js: ' + last(r.out)); timed('snk'); }
     // the neon editor: its sneakernet floors tab (the generator and the look, with no game running), PLAY IT
-    { const r = node('checks/editor_check.js'); ok(r.ok, 'editor_check.js: ' + last(r.out)); }
+    { const r = node('checks/editor_check.js'); ok(r.ok, 'editor_check.js: ' + last(r.out)); timed('editor'); }
     // 2. the golden fingerprint
     const c = node('checks/check.js');
     ok(c.ok, 'check.js: ' + last(c.out));
     if (!c.ok) say(c.out.split('\n').slice(0, 12).map(l => '        ' + l).join('\n'));
+    timed('check');
   }
   // 3. the test pages
   const dir = path.join(__dirname, 'checks', 'tests');
   const tests = fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => require(path.join(dir, f))).filter(t => !only.length || only.includes(t.name));
   for (const n of only) if (!tests.some(t => t.name === n)) ok(false, `tests/${n}: no test by that name`);   // (a typo ran nothing and said all good)
   // a pool of POOL pages at a time (all ~55 at once loaded the machine: slow, and the likely cause of flaky runs. Audit 2026-11-23)
-  const POOL = 6, results = [];
+  const POOL = 6, results = [], pageMs = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(POOL, tests.length) }, async () => {
-    while (next < tests.length) { const i = next++, t = tests[i]; results[i] = await H.runPage(H.testPage(H.GAME, H.wrapTest(t.body), { key: 'test-' + t.name }), { ms: 240000, query: t.query }); }
+    while (next < tests.length) { const i = next++, t = tests[i], t0 = Date.now(); results[i] = await H.runPage(H.testPage(H.GAME, H.wrapTest(t.body), { key: 'test-' + t.name }), { ms: 240000, query: t.query }); pageMs[i] = Date.now() - t0; }
   }));
+  timed(`pages(${tests.length})`);
   tests.forEach((t, i) => {
     const r = results[i];
     if (r.error) return ok(false, `tests/${t.name}: ${r.error}`);
@@ -64,7 +71,12 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
   if (!quick && !only.length) {
     const p = node('checks/playtest.js');
     ok(p.ok, 'playtest.js: ' + (p.out.match(/corps: .*/) || [last(p.out)])[0]);
+    timed('playtest');
   }
+  // the times: each stage, then the slowest pages (one page holds up its slot in the pool)
+  say('\ntimes: ' + times.join(', '));
+  const slow = tests.map((t, i) => [t.name, pageMs[i] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (slow.length) say('slowest pages: ' + slow.map(([n, ms]) => `${n} ${Math.round(ms / 1000)}s`).join(', '));
   // the fails again, at the end (a long run scrolls them away)
   if (failed) { say('\nfailed:'); for (const f of fails) say('  ' + f); }
   say(failed ? `\n${failed} failed.` : '\nall good.');
@@ -77,6 +89,6 @@ const last = s => s.split('\n').filter(Boolean).pop() || '';
     const out = path.join(__dirname, 'checks', 'out'); fs.mkdirSync(out, { recursive: true });
     fs.writeFileSync(path.join(out, 'test-last.txt'), `node tools/test.js ${args.join(' ')}\n${when}, ${secs}s\n\n${lines.join('\n')}\n`);
     const fl = fails.map(f => f.split(':')[0]).join(', ');
-    fs.appendFileSync(path.join(out, 'test-history.txt'), `${when}  ${what}  ${secs}s  ${failed ? failed + ' failed: ' + fl : 'all good'}\n`);
+    fs.appendFileSync(path.join(out, 'test-history.txt'), `${when}  ${what}  ${secs}s  ${failed ? failed + ' failed: ' + fl : 'all good'}  (${times.join(', ')})\n`);
   } catch (e) { console.log('(could not save the run: ' + e.message + ')'); }
 })();

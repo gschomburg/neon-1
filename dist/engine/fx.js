@@ -6,7 +6,7 @@
 // openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.95']);
+NEON_FILES.push(['engine/fx.js', 'v16.96']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -663,6 +663,13 @@ const FX = (() => {
     }
     return out;
   };
+  // SHIMMER: a soft light runs along a line of text, once an `every` (the main quest's name on THE BOARD > QUESTS).
+  // How lit letter i of len is now (0 to alpha): mix its color toward FX.col(S.col) by it. seed shifts the clock.
+  const shimmer = (i, len, now, seed = 0, S = FX_LOOKS.shimmer) => {
+    const ph = (now + seed * 131) % S.every; if (ph >= S.ms) return 0;
+    const head = ph / S.ms * (len + 2 * S.size) - S.size;
+    return Math.max(0, 1 - Math.abs(i - head) / S.size) * S.alpha;
+  };
   // ---------- CARD COLORS: a player color that moves (data/palettes.js styles, fx: one of these) ----------
   // (Greg, 2026-11-30: batch 5.) One row of a card at a time: text is the row's text, row / rows where it sits in the
   // card (a one-line name: 0 / 1), seed tells two cards apart. Everything comes from the time and the cell, so a card
@@ -1082,7 +1089,7 @@ const FX = (() => {
   }
 
   return { lineCells, laser, softGlow, meltCell, hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
-    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, shimmer, pick, step, cycle, clamp01, easeOut, col, look, ticker, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

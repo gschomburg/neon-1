@@ -1,7 +1,7 @@
 // NeoN+1 engine/textboard.js: centered text screens (buildTextBoard), the big box button (drawBox), text fields
 // (Field, drawField), info tile rows and offer pops. Moved out of engine/scene.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/textboard.js', 'v16.95']);
+NEON_FILES.push(['engine/textboard.js', 'v16.96']);
 
 // Big boxed primary button. 3 rows, or 4 with a subtitle.
 function drawBox(ctx, y, ln) {
@@ -248,7 +248,10 @@ function buildTextBoard(ctx, lines, area = null) {
       let name = ln.name;
       if (ln.clip) { const room = (ln.right ? x + LW - ln.right.length - 1 : x + LW) - cx; if (name.length > room) name = ln.clip === 'ellipsis' ? name.slice(0, Math.max(0, room - 2)) + '..' : name.slice(0, Math.max(0, room)); }
       if (ln.chip) putChip(put, bg, cx, y, name, ln.chip, 'ui', !!ln.sel);
-      else put(cx, y, name, ln.faded ? C.mid : (ln.col || C.bright), 'ui', !!ln.sel);
+      else if (ln.shimmer && !ln.faded) {   // (the library's SHIMMER, letter by letter: the main quest's name)
+        const base = ln.col || C.bright, to = FX.col(FX_LOOKS.shimmer.col);
+        for (let i = 0; i < name.length; i++) { const a = FX.shimmer(i, name.length, now); put(cx + i, y, name[i], a > 0.02 ? mixHex(base, to, a) : base, 'ui', !!ln.sel); }
+      } else put(cx, y, name, ln.faded ? C.mid : (ln.col || C.bright), 'ui', !!ln.sel);
       if (ln.right) {
         const rx = x + LW - ln.right.length;
         put(rx, y, ln.right, ln.faded ? C.dim : (ln.rightCol || C.mid), 'ui');

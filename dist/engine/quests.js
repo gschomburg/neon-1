@@ -13,7 +13,7 @@
 // The CALL box: a hacker's face, their lines and a button, over everything when things are calm (like the FEAT box).
 // The scene: full screen, a line at a time (QUEST_SCENES).
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.95']);
+NEON_FILES.push(['engine/quests.js', 'v16.96']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)
@@ -922,6 +922,7 @@ function sceneTap(h) {
 const questShown = id => { const q = save.quests && save.quests[id]; return !!(q && QUEST_INFO[id] && (id !== 'pops' || q.seen || hkCrewOn('pops'))); };
 const questsShown = () => Object.keys(QUEST_INFO).filter(questShown);
 const questsNew = () => questsShown().some(id => save.quests[id].news);
+const QUEST_MAIN = 'pops';   // the main quest (SYSTEM FAILURE): its name shimmers in the list while it's on
 const QUEST_LIST_ROWS = 5, QUEST_DONE_SHOWN = 3;   // (the list: 5 quests before it scrolls; the steps done shown under it)
 const questS = { top: 0 };   // the list's scroll
 function questPick(i) { if (i === st.questTab) return; st.questTab = i; Sound.tick(); st.boardStart = performance.now(); }
@@ -949,6 +950,7 @@ function questBoardLines(T, X) {
   const info = QUEST_INFO[id], v = questView(id), at = v.at, step = v.step;
   const items = ids.map(i => { const iv = questView(i), inf = QUEST_INFO[i], done = qDone(i);
     return { list: true, id: 'qpick_' + i, sel: i === id, onTap: () => questPick(i), name: (i !== id && save.quests[i].news ? '*' : '') + inf.name, col: done ? C.mid : C.rep,
+      shimmer: i === QUEST_MAIN && !done,   // (the main quest, while it's on: a shimmer runs along its name. Greg, 2026-12-11)
       right: `${inf.from}  ${done ? 'done' : iv.at + 1 + '/' + inf.steps.length}`, rightCol: done ? C.dim : C.mid }; });
   scrollFollow(questS, ids.indexOf(id), ids.length, QUEST_LIST_ROWS);
   scrollArea(X, T, questS, items, QUEST_LIST_ROWS, 'ql');

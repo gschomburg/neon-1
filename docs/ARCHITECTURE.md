@@ -24,8 +24,8 @@ Marks: **(checked)** Claude read the code path and confirmed it; the rest were c
   FX preview of a scene moves POPS's quest on; [ CANCEL ] on a near-word leaves a BLANK in slot 5.
 
 ### The run, saving, feats
-- **Resume loses G0D MAZE's maze:** G0D MAZE rebuilds its maze from the start on a reload.
-- **`kill -9` / `run.die` skip die()** (endRun directly): no codex loss, no CODEX chip.
+- (Both fixed in v16.96: G0D MAZE's place is saved with the run, CORP_SAVE `maze`; `kill -9` and `run.die` call
+  `dieCodex`, the codex part of die().)
 
 ## Structure
 

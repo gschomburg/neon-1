@@ -172,6 +172,9 @@
     { key: 'twinkle', title: 'TWINKLE', show: [],
       note: 'glints that come and go: each of `count` goes through `ch` (`ms` a step), then waits `gap` ms and comes back at another spot (a quest item: the [£] while you carry one, its row in the LOOT bag).',
       fields: [f('ch', 'chars', 'steps'), f('ms', 'ms', 'a step'), f('gap', 'ms', 'then waits'), f('count', 'num', 'glints'), f('col', 'col', 'color')] },
+    { key: 'shimmer', title: 'SHIMMER', show: [],
+      note: 'a soft light runs along a line of text: `size` cells wide, `ms` to cross, once an `every`, at most `alpha` of the way to col (the main quest\'s name on THE BOARD > QUESTS).',
+      fields: [f('every', 'ms', 'once an'), f('ms', 'ms', 'to cross'), f('size', 'cells', 'width'), f('alpha', 'share', 'strength'), f('col', 'col', 'color')] },
     // the card colors (data/palettes.js styles, fx; engine/fx.js CARD_FX), shown on THE BOARD > YOU
     { key: 'aurora', title: 'CARD: BOREALIS', show: [YOU],
       note: 'card colors are #hex (a card looks the same whatever the palette). Three bands (col, col2, col3) drift across, `size` cells wide, a pass every `ms`, a stripe running through them, at most `alpha`.',

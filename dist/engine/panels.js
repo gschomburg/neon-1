@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.95']);
+NEON_FILES.push(['engine/panels.js', 'v16.96']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.
@@ -98,6 +98,7 @@ function addItem(key, tier = 0) {
   if (stack) { stack.n++; return true; }
   if (run.items.length >= run.beltSlots) return false;
   run.items.push({ key, tier, n: 1 });
+  if (ITEMS[key].chip) deckFirstDrop(key);   // (the first chip ever: POPS's line, engine/deck.js)
   if (ITEMS[key].quest) questGot(key);   // quest gear: its quest moves (engine/quests.js)
   return true;
 }

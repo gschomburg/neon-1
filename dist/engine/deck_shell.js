@@ -1,7 +1,7 @@
 // NeoN+1 engine/deck_shell.js: THE SHELL's charges and the commands the deck's SHELL and SUDO chips give (docs/SHELL.md).
 // Moved out of engine/deck.js (the second audit, 2026-11-23). Loads after engine/deck.js.
 'use strict';
-NEON_FILES.push(['engine/deck_shell.js', 'v16.95']);
+NEON_FILES.push(['engine/deck_shell.js', 'v16.96']);
 
 // ---------- THE SHELL's charges (docs/SHELL.md "Charges", Greg 2026-11-20) ----------
 // SHELL chips give charges (DECK_CHARGES) and their commands cost them (each command's cost: DECK_SHELL_CMDS). One pool:
@@ -98,7 +98,7 @@ const DECK_SHELL_CMDS = [
     if (st.mp) throw new Error('not in a race.');
     if (!shellIdle()) throw new Error('wait for the screen to settle.');
     run.hacked = true; shellClose();
-    setTimeout(() => { if (st.run === run && !run.ended) endRun(false); }, 200);
+    setTimeout(() => { if (st.run === run && !run.ended) { dieCodex(run); endRun(false); } }, 200);   // (the codex counts it: engine/runend.js)
     return 'killed.'; } },
   { name: 'cat', chip: 'CT1', cost: 1, safe: true, help: 'what a DATA CACHE holds: the one picked on the map, or the next in reach', run: () => {
     const run = shellNeedRun();

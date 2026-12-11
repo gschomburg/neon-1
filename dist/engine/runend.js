@@ -1,8 +1,17 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.95']);
+NEON_FILES.push(['engine/runend.js', 'v16.96']);
 
+// A death in a corp, for the codex: the corp's loss on its record, and the CODEX chip's piece of its tell. die() calls
+// it, and so do the deaths that skip die()'s saves (CONTINUE, 1UP, ROOTKIT...): kill -9 (engine/deck_shell.js) and
+// THE SHELL's run.die (engine/shell.js).
+function dieCodex(run0) {
+  if (!st.corp || !st.corp.hasBoss) return;
+  corpStat(st.corp.def.key).lost++; persist();   // codex record
+  const cxd = run0 ? deckCodexDeath(run0, st.corp.def.key) : null;   // CODEX (a chip): a piece of its tell
+  if (cxd) FEAT_QUEUE.push({ head: 'CODEX', lines: [`${cxd}: a piece of its tell decoded.`, `${save.codexBits[st.corp.def.key]}/3. it's in the codex.`] });
+}
 async function die() {
   // CONTINUE?: once per corp, 10 seconds to pay and keep going. 100cr, +100 every time you use it.
   const run0 = st.run;
@@ -44,9 +53,7 @@ async function die() {
     setMsg('> CHECKPOINT. you came back with nothing.', C.accent);
     return;
   }
-  if (st.corp && st.corp.hasBoss) { corpStat(st.corp.def.key).lost++; persist(); }   // codex record
-  const cxd = st.corp && st.corp.hasBoss && run0 ? deckCodexDeath(run0, st.corp.def.key) : null;   // CODEX (a chip): a piece of its tell
-  if (cxd) FEAT_QUEUE.push({ head: 'CODEX', lines: [`${cxd}: a piece of its tell decoded.`, `${save.codexBits[st.corp.def.key]}/3. it's in the codex.`] });
+  dieCodex(run0);
   lightsOn();
   st.busy = true;
   st.timer = null;

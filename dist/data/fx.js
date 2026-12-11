@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.95']);
+NEON_FILES.push(['data/fx.js', 'v16.96']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -158,6 +158,9 @@ const FX_LOOKS = {
   // TWINKLE: glints that come and go: each of `count` goes through `ch` (`ms` a step), then waits `gap` ms and comes
   // back at another spot (a quest item: the [£] while you carry one, its row in the LOOT bag).
   twinkle: { ch: '.+*+.', ms: 110, gap: 900, count: 2, col: 'rep' },
+  // SHIMMER: a soft light runs along a line of text: `size` cells wide, `ms` to cross, once an `every`, at most
+  // `alpha` of the way to col (the main quest's name on THE BOARD > QUESTS).
+  shimmer: { every: 3200, ms: 1100, size: 3, alpha: 0.75, col: 'bright' },
   // CARD: BOREALIS: card colors are #hex (a card looks the same whatever the palette). Three bands (col, col2, col3)
   // drift across, `size` cells wide, a pass every `ms`, a stripe running through them, at most `alpha`.
   aurora: { col: '#3dff9a', col2: '#2ad4ff', col3: '#b45cff', size: 9, ms: 5200, alpha: 0.6 },

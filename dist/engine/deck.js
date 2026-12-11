@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v08, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.95']);
+NEON_FILES.push(['engine/deck.js', 'v16.96']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -294,6 +294,14 @@ function deckFishChip(out, f) {
   if (f.cr() >= DECK_DROP.fish && !DECK_ALWAYS) return out;
   const key = deckRollChip(f.cr);
   return { kind: 'gear', key: deckChipItem(key), tier: 0, rarity: DECK_CHIPS[key][2], chip: true };
+}
+// The deck's training, its last line (docs/DECK.md "The deck's training"): the first chip that lands on your belt in a
+// real run, POPS says how it gets home. Once a save (save.deck.dropSeen). engine/panels.js addItem calls it.
+function deckFirstDrop(key) {
+  const run = st.run;
+  if (!deckItemChip(key) || !save.deck || save.deck.dropSeen || !run || run.practice || run.tutorial || st.mp) return;
+  save.deck.dropSeen = true; persist();
+  queueCall('pops', ["a chip. that's for your deck.", "it rides on your belt. cash out and it goes in your deck. flatline and it's gone."]);
 }
 // Cashing out (engine/runend.js endRun): the chips in your belt go home. Dying: they're gone.
 // The chips cashing out would add to your deck: the ones on your belt you don't own, each once (a second one shreds:

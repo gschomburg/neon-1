@@ -8,7 +8,7 @@
 // save.npu: { at (made), bound, slotted, left (clicks), max (the charge it fades from) }
 // Needs engine/limbo.js (DIVINE_LETTERS, divineHave) loaded first; engine/bench.js (benchGive) is called at run time.
 'use strict';
-NEON_FILES.push(['engine/npu.js', 'v16.95']);
+NEON_FILES.push(['engine/npu.js', 'v16.96']);
 
 const NPU = {
   clicks: 500,   // a charge: what binding gives, and what each KILN firing adds (Greg, 2026-12-09: "about 500")

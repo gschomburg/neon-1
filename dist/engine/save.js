@@ -1,6 +1,6 @@
 // NeoN+1 engine/save.js: Save data, REP (legacy), and the run save for resuming.
 'use strict';
-NEON_FILES.push(['engine/save.js', 'v16.95']);
+NEON_FILES.push(['engine/save.js', 'v16.96']);
 
 // ---------------- Save data ----------------
 const freshSave = () => ({
@@ -266,7 +266,8 @@ const CORP_SAVE = ['prevSafe', 'bulwarkUsed', 'burnerUsed', 'contUsed', 'wallAll
   'friendUsed', 'tapUsed', 'rad', 'ride', 'tickets', 'stolen', 'rival', 'frozen', 'slomo', 'anchored', 'bees', 'hk', 'hkRival',
   'hypeRow', 'kludgeHealed', 'zd', 'magnet',
   'leash', 'muzzleTo', 'honeyTo', 'express', 'invUsed', 'held', 'realShown', 'forked',
-  'lost', 'flatlined', 'brickJack', 'boyTrayUsed'];   // (BRUTE FORCE's count, THE SHELL's flatline, BRICK's block, b0y's tray: once a corp. Audit 2026-11-23)   // (held, realShown, forked: THE SHELL's mode.hold, show.real, fork)   // (these five were lost on a reload before v14.45)
+  'lost', 'flatlined', 'brickJack', 'boyTrayUsed',
+  'maze'];   // (G0D MAZE's place in it: depth, path, lost. A reload rebuilt it from the start before v16.96: engine/heaven.js HEAVEN.maze)   // (BRUTE FORCE's count, THE SHELL's flatline, BRICK's block, b0y's tray: once a corp. Audit 2026-11-23)   // (held, realShown, forked: THE SHELL's mode.hold, show.real, fork)   // (these five were lost on a reload before v14.45)
 // A run's line in save.history (the last 20 runs): every way a run ends writes the same shape.
 function noteHistory(run, extra) {
   if (run.tutorial) return;   // (the training run leaves no history)

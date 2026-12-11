@@ -1,11 +1,11 @@
 // NeoN+1 engine/cultfight.js: the cult fight's rules (HELLO WORLD batches 7a and 7b: stages 0, 1 and 2, moved in from
-// the lab page, dist/lab/cultfight.html, nearly as they were there, with the options Greg picked). Rules only: no drawing, no input, no game state. A stage is a
+// the lab page (retired; git history has it), nearly as they were there, with the options Greg picked). Rules only: no drawing, no input, no game state. A stage is a
 // sim, made with a seed and what G0D.exe knows; its update(ms) moves it on; it tells the screen what happened through
 // S.on(kind, arg) (sounds, shakes: engine/cultfight_view.js). Its numbers and words: data/cultfight.js. Design:
 // docs/QUESTS.md "The fight's stages". Stage 2, HIRAM, came in with batch 7b; the lab page is retired.
 // Loads after data/cultfight.js, before engine/cultfight_view.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight.js', 'v16.95']);
+NEON_FILES.push(['engine/cultfight.js', 'v16.96']);
 
 // The fight's screen: the game's 36 x 38. Stage 0's field is rows 7-27, its channel's middle at 17.
 const CF_W = 36, CF_ROWS = 38, CF_FIELD0 = 7, CF_FIELD1 = 27, CF_MIDX = 17;

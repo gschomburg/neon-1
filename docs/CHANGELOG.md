@@ -5,6 +5,24 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.96** (2026-12-11): **A batch of small things** (Greg: "that batch of small things looks good").
+  - **Arrow keys on the bench's lists:** SHRED, the BOOK and the LOCKER follow tabKeys, like THE BOARD and the codex.
+    Left / right switch the sub-tab, up / down move the list's pick and then step through the buttons under it, and up
+    past the top goes to the tabs (engine/bench.js `benchListKey`). The training keeps its own keys.
+  - **The main quest shimmers:** while SYSTEM FAILURE is on, a soft light runs along its name in THE BOARD > QUESTS
+    now and then (Greg: "maybe a somewhat subtle color change animation. like a shimmer"). It's a new library
+    effect, SHIMMER (engine/fx.js `shimmer`, data/fx.js, the FX tab). A list row takes `shimmer: true`
+    (engine/textboard.js), and engine/quests.js `QUEST_MAIN` says which quest it's for.
+  - **The deck's training, its last line:** the first chip that lands on your belt in a real run, POPS says it goes in
+    your deck if you cash out, and is gone if you flatline. It shows once per save (`save.deck.dropSeen`; `deck.pops`
+    replays it too). engine/deck.js `deckFirstDrop`.
+  - **Two bugs from the architecture audit fixed:** `kill -9` and THE SHELL's `run.die` count for the codex now (the
+    corp's loss, the CODEX chip's piece): engine/runend.js `dieCodex`. G0D MAZE's place (depth, path, lost) is saved
+    with the run (CORP_SAVE `maze`), so a reload no longer starts the maze over.
+  - **The cult fight's comments** don't point at the retired lab page any more.
+  - **`tools/test.js` times itself:** each stage's seconds and the 5 slowest pages, printed at the end and added to
+    the line in test-history.txt.
+  Check: tests/fixes1211.js.
 - **v16.95** (2026-12-10): **ROUGELIKE and BLOOD trade places** (Greg's meat note). ROUGELIKE is 3rd in the card
   colors and free; BLOOD, with its drips, is with the moving ones and locked, opened the way ROUGE was (CHROMATOPHORE).
   Saves from before keep the color they had, once (engine/save.js `styles1210`: a profile on 2 or 17 swaps).
