@@ -154,6 +154,8 @@ neon-1/
 │   │   ├── drum.js         THE DRUM: its skill tree screen (opened from THE DECK)
 │   │   ├── loadout.js      THE LOADOUT: the start of a run (a kit, or CUSTOM)
 │   │   ├── sound.js        its sounds, on the game's voices (what changed in the run)
+│   │   ├── parts.js        how sneakernet.js and its parts share names: K, PARTS.late, PARTS.setRun (SNK.makeParts)
+│   │   ├── box.js          its boxes in the frame: the [?] help, DIALUP's lines, every popup (SNK.makeBox)
 │   │   ├── training.js     THE TRAINING: DIALUP's beats, what he points at, its locks (SNK.makeTraining)
 │   │   ├── viewer.js       the floor viewer, a dev page over it (SNK.makeViewer)
 │   │   ├── tour.js         DIALUP's tour of THE DRUM (SNK.makeTour)
