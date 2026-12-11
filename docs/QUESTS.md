@@ -1011,7 +1011,7 @@ The fight is stages, and the leader (the "little guy") is on top in every one: h
 
 **Stage 0, THE PASSWORD: the training in typing.** The pick: docs/mockups/cultfight_stage0_v5.html (v1-v4 lead up to it).
 - **Decided:** a password stands down a channel in the middle, its letters blank: 2x2 chips, drawn the WORKBENCH's way
-  (engine/bench.js benchBlock + drawPiece). A cross word comes across it, crossword style, one of its letters on a
+  (engine/bench_view.js benchBlock + drawPiece). A cross word comes across it, crossword style, one of its letters on a
   blank. Type the word and that letter locks (quest purple). Too slow: the word goes, no penalty, and another comes. A
   wrong key unlocks one of your letters. Three passwords open the lock.
 - **Decided:** the password is holy and ominous (SACRIFICE, OFFERING, TRIBUTE, DEVOUR, OBEY, WRATH, ATONE...; not
@@ -1485,7 +1485,7 @@ words a data file (so they land in QUEST_DIALOG.md).
     is a board; fight for its soul in THE SHELL). Not kept for this fight but kept: BACKLOG "More boss seeds".
 - **The fight, working draft (Greg, 2026-11-22: "decent for now", still thinking: will it be fun, what is it missing?):**
   Mockups: docs/mockups/cultfight.html (5 directions).
-  - **The keyboard is the WORKBENCH's, at its real size** (engine/bench.js benchKbGeom: keys about 3 columns wide and 2
+  - **The keyboard is the WORKBENCH's, at its real size** (engine/bench_view.js benchKbGeom: keys about 3 columns wide and 2
     rows tall, your count of each letter in the corner, colored by how many you hold). **Decided (Greg, 2026-11-22):**
     in this fight it drops its top SPECIAL row (wildcards, BLANKs, the DIVINE letters). The rest (digits, QWERTY,
     ASDF, ZXCV with DEL, and a G0D.exe key where ENTER is) takes about 10 rows. The whole screen is 38 rows by 36

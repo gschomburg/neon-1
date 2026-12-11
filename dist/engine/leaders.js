@@ -42,7 +42,7 @@ const lbSeedBoard = seed => 'seed-' + seed;   // (seeds are A-Z 0-9, up to 16: t
 
 // ---------------- Initials ----------------
 // The initials are drawn like the WORKBENCH's letters: one letter at 3x size across a 3 x 3 block of cells
-// (engine/bench.js benchBlock; Greg, 2026-11-06: was the Bigfig FIGlet font). # is a letter like the rest.
+// (engine/bench_view.js benchBlock; Greg, 2026-11-06: was the Bigfig FIGlet font). # is a letter like the rest.
 const LB_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*#$!?+';   // up / down cycles through these
 const LB_OK = /^[A-Z0-9*#$!?+]{3}$/;
 const LB_RUDE = ['ASS', 'CUM', 'FAG', 'FUC', 'FUK', 'FCK', 'KKK', 'NIG', 'NGR', 'DIK', 'COK', 'CNT', 'TIT', 'JIZ', 'SHT', 'FKU', 'NAZ', 'HOE', 'WTF'];

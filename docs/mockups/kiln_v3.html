@@ -166,7 +166,7 @@ function kit(g) {
     g.globalAlpha = 1;
   };
   D.fill = (x, y, w, h, col, a = 1) => { if (a <= 0) return; g.globalAlpha = Math.min(1, a); g.fillStyle = col; g.fillRect(x * CW, y * CHH, w * CW, h * CHH + 0.5); g.globalAlpha = 1; };
-  // a letter on the bench's chip, n x n cells (engine/bench.js drawPiece: the letter 0.9 x the font a cell)
+  // a letter on the bench's chip, n x n cells (engine/bench_view.js drawPiece: the letter 0.9 x the font a cell)
   D.chip = (x, y, ch, look = DIV, a = 1, n = 1) => {
     if (a <= 0) return;
     D.fill(x, y, n, n, look.bg, a);

@@ -300,7 +300,7 @@ inputLayer({ name: 'cultfight', z: 40, on: () => cfUp() && !st.dev && !menuCover
 // ---------- the frame: the game's cells, drawn the lab's way ----------
 // A grid of the game's 36 x 38 cells, painted here (not the game's cells: this is the fight's own screen). Each
 // character is centered in its cell (engine/render.js's cell loop); big letters are chips a cell at a time (engine/
-// bench.js drawPiece); what moves is drawn off the grid, a fraction of a cell at a time.
+// bench_view.js drawPiece); what moves is drawn off the grid, a fraction of a cell at a time.
 const CF_KIND = { d: ['dim', 0], m: ['mid', 0], t: ['text', 0], b: ['bright', 1], a: ['accent', 1], r: ['danger', 1], $: ['money', 1], p: ['rep', 1], y: ['boy', 1] };
 const cfGrid = () => ({ ch: Array.from({ length: CF_ROWS }, () => Array(CF_W).fill(' ')), k: Array.from({ length: CF_ROWS }, () => Array(CF_W).fill('')), solid: Array.from({ length: CF_ROWS }, () => Array(CF_W).fill(false)) });
 function cfTxt(G, x, y, s, k = 't', solid = false) {
@@ -329,7 +329,7 @@ function cfDrawGrid(G) {
 }
 // a character off the grid: x a fraction of a cell
 function cfGlyph(x, y, ch, kind) { const [col, b] = CF_KIND[kind]; g.font = cfFont(b); g.fillStyle = cfPal()[col]; g.fillText(ch, cfPx(x), cfPy(y)); }
-// A big letter over n x n cells, a cell at a time (as engine/bench.js drawPiece: the letter 2.7 x n/3 of the font).
+// A big letter over n x n cells, a cell at a time (as engine/bench_view.js drawPiece: the letter 2.7 x n/3 of the font).
 // inset: px kept clear above and below (the password's chips packed a row apart). age: ms since it lit; young, its
 // cells come on one by one and glitch (the library's LIGHT-UP: engine/fx.js lightUp). a: its alpha.
 function cfChip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0, a = 1 } = {}) {

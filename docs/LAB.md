@@ -48,7 +48,7 @@ The frame is drawn on a canvas the way the game draws, so what you see is what t
 - Scale the canvas by `devicePixelRatio`.
 - Colors by the palette's role names (`bg`, `dim`, `mid`, `text`, `bright`, `accent`...), never hex in the drawing, so
   the code ports and every palette works.
-- Code copied from the game gets a comment naming where it came from ("Copy of engine/bench.js drawPiece"), so a change
+- Code copied from the game gets a comment naming where it came from ("Copy of engine/bench_view.js drawPiece"), so a change
   to one can find the other.
 
 ## Knobs

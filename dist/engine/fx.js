@@ -964,7 +964,7 @@ const FX = (() => {
   // LIGHT-UP (data/fx.js lightup): piece p of a block that lit `age` ms ago. on: is it in yet (each piece comes on at
   // its own moment in the first `stagger` ms; 0: all at once). inv: its colors swapped, a glitch (`share` of the time,
   // re-rolled every `glitchStep`, for the first `glitchMs`). h: the hash (the bench keeps its own: its bulbs' order).
-  // Used by the fight's chips (cfChip), the WORKBENCH's bulbs (engine/bench.js benchBlock), THE KILN (engine/wall.js).
+  // Used by the fight's chips (cfChip), the WORKBENCH's bulbs (engine/bench_view.js benchBlock), THE KILN (engine/wall.js).
   function lightUp(p, age, seed = 0, Lk = FX_LOOKS.lightup, h = hs2) {
     return { on: !(Lk.stagger > 0) || age >= h(p, seed) * Lk.stagger, inv: age < Lk.glitchMs && h(p + 11, Math.floor(age / Lk.glitchStep)) < Lk.share };
   }

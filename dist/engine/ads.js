@@ -139,7 +139,7 @@ function buildAd(ctx, now) {
 }
 
 // ---------------- PH1SH's spam ad (ROOT's quest, PAPERWORK: docs/CREW_QUESTS.md, Greg 2026-11-20) ----------------
-// A fake ad over the whole screen, with one of ROOT's letters in it (engine/bench.js benchRootFound). It looks like an
+// A fake ad over the whole screen, with one of ROOT's letters in it (engine/bench_view.js benchRootFound). It looks like an
 // ad, but off: a wavy border in PH1SH's colors, and a sender that gives it away. It comes up even with SETTINGS > ads
 // off (it's the quest). [ close ] keeps the letter; the bait button lets a fish eat it, PH1SH laughs, and your credits
 // go. st.phish = { ch, spam, t0, phase: 'ask' | 'keep' | 'eat', at, took, done(eaten) }.

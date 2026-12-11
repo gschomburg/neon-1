@@ -101,7 +101,7 @@ function kit(g) {
   D.fill = (x, y, w, h, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(x * CW, y * CHH, w * CW, h * CHH + 0.5); g.globalAlpha = 1; };
   // a letter on its own chip, a cell
   D.chip = (x, y, ch, look, a = 1) => { D.fill(x, y, 1, 1, look.bg, a); D.put(x, y, ch, look.fg, true, a); };
-  // a big letter: the bench's chip over n x n cells (engine/bench.js drawPiece: the letter 0.9 x the font a cell)
+  // a big letter: the bench's chip over n x n cells (engine/bench_view.js drawPiece: the letter 0.9 x the font a cell)
   D.big = (x, y, n, ch, look, a = 1) => {
     D.fill(x, y, n, n, look.bg, a);
     g.globalAlpha = a; g.fillStyle = look.fg; g.font = font(800, FS * 0.9 * n); g.textAlign = 'center'; g.textBaseline = 'middle';
