@@ -26,7 +26,7 @@ const tutFill = s => (s || '').replace(/\{name\}/g, () => profile().name || 'run
 function tutAllows(kind, x) {
   if (!tutOn()) return true;
   if (st.pause) return true;                       // the pause menu works (and can end the training)
-  if (kind === 'btn' && ['menu', 'snd', 'dev'].includes(x)) return true;   // header buttons
+  if (kind === 'btn' && ['menu', 'dev'].includes(x)) return true;   // header buttons
   const a = st.tut.allow;
   if (!a || (st.tut.pop && st.tut.pop.ok)) return false;
   const v = a[kind];
@@ -66,7 +66,7 @@ function tutDismiss() {
 // to the game (the gates decide), except on the tag itself, where a tap skips the entrance.
 function tutTap(h) {
   const p = st.tut && st.tut.pop;
-  if (!p || (h && h.kind === 'btn' && ['menu', 'snd'].includes(h.id))) return false;
+  if (!p || (h && h.kind === 'btn' && h.id === 'menu')) return false;
   if (p.ok) { tutDismiss(); return true; }
   if (h && h.kind === 'tutbox') { tutSkip(p); return true; }
   return false;

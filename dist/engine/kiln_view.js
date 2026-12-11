@@ -114,7 +114,7 @@ function kilnTick(now, dt) {
   if (!k.fire && !k.done && now > k.gunT) {
     k.gunT = now + (KILN.touchUp[0] + Math.random() * KILN.touchUp[1]) * 1000;
     const lit = k.W.spots.filter(s => s.got && now >= s.at && kwFace(k.W, s) > 0.4);
-    if (lit.length && k.gunT > 0) {
+    if (lit.length) {
       const s = lit[Math.floor(Math.random() * lit.length)], R = kilnRows();
       k.zaps.push({ from: kilnGun(R, kwChipAt(k.W, s, 1)), s, ink: KILN.look.touch, t0: now, ms: 180 });
     }
@@ -433,7 +433,6 @@ function kilnEnter() {
   const k = st.kiln;
   if (!k) return;
   if (k.done) return kilnTake();
-  if (k.pick) { k.pick = false; return; }
   if (kwFull(k.W)) kilnFire(); else kilnNo(`> not yet: ${k.W.spots.filter(s => !s.got).length} to go.`, C.mid);
 }
 // a letter key: the recipe's, or not

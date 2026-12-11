@@ -57,7 +57,6 @@ const benchFace = ch => DIVINE_FACE[ch] || ch;
 const benchWordOf = ch => (ch && BENCH_WORDS.find(w => w.isCh(ch))) || null;
 const isWordCh = ch => !!benchWordOf(ch);
 const letterChip = ch => DIVINE_FACE[ch] ? BENCH_DIVINE_LOOK : (w => w ? { fg: C.bg, bg: w.col() } : chipOf(letterTier(ch)))(benchWordOf(ch));
-const BENCH_KB = KB_ROWS;   // (the keys: engine/keyboard.js)
 // A BLANK (Greg, 2026-11-21): an empty chip. It goes in the extra slot (the small 2x2 after the letters; inside, slot 4), and then
 // the three slots spell a chip's code (digits too: CD2, LW1). One BLANK, one chip. From shredding chips, now and then.
 const BENCH_BLANK = '#', isBlank = ch => ch === BENCH_BLANK, BENCH_BLANK_X = 23;   // (its x on the BUILD screen: benchBuildLines)

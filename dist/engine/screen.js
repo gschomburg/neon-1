@@ -85,7 +85,6 @@ const st = {
   hideBoard: false, hideAll: false,
   debug: false,           // show the real node (dev menu)
   dev: false,             // dev menu open
-  term: false,            // THE SHELL open (engine/shell.js): the clocks hold, the game takes no keys
   devAccess: params.get('dev') === '1',
   result: null,
   transitioning: false,

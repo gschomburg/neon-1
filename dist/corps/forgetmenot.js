@@ -12,7 +12,7 @@ MUSIC_FOR.forgetmenot = 'forget';
 CORPS.forgetmenot = {
   key: 'forgetmenot', name: 'FORGET-ME-NOT', code: 'FN', level: 3,
   intel: '"you were here before. remember?"',
-  tell: null, maskMs: 2000,
+  tell: null,
   bossDesc: 'boss: one second to look.',
   mods: ['photographic'],
   // The glyphs show for 2 seconds (deeper 1.5, boss 1), then every node turns face down.

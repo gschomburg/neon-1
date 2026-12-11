@@ -158,7 +158,7 @@ function gameDown(e) {
   }
   st.drag = activeScroll() ? { y: e.clientY } : null;
   // Ignore taps during a wipe, except the header buttons.
-  if (st.wipe && !(h && (h.id === 'snd' || h.id === 'dev'))) return;
+  if (st.wipe && !(h && h.id === 'dev')) return;
   // While paused, only buttons respond.
   if (st.pause && h && h.kind !== 'btn') return;
   if (!h) {

@@ -15,11 +15,6 @@ module.exports = { name: 'deck', body: `
   check(buildScene(performance.now(), false).length > 300, 'the board draws during it');
   check(deckLook().blobs.length > 20 && deckWires().size > 200, 'hidden tech blobs and the wire map: ' + deckLook().blobs.length + ' / ' + deckWires().size);
   check(DECK.snakes === undefined || Array.isArray(DECK.snakes), 'snakes');
-  { const U = deckUnder(), ids = DECK_SOCKETS.filter(s => s.g !== 'glyph').map(s => s.id), rects = DECK_SOCKETS.concat(DECK_PARTS);
-    const cells = ids.flatMap(id => (U[id] || []).flat());
-    check(ids.every(id => (U[id] || []).length >= 1), 'every socket has under-traces: ' + ids.filter(id => !(U[id] || []).length).join(' '));
-    check(cells.every(([x, y, ch]) => '─│┌┐└┘'.includes(ch) && !rects.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)), 'they are box lines and never cross a socket or a part');
-    deckUnderMap = null; check(JSON.stringify(deckUnder()) === JSON.stringify(U), 'they are fixed (the same every time)'); }
   check(deckLook().silk.length >= 4 && deckLook().vias.length > 0, 'silkscreen and vias found room: ' + deckLook().silk.map(x => x[2]).join(' '));
   check(['DEAD', 'MAN'].includes(deckStickText('DEADMAN', 1000)) && deckStickText('EJECT', 0) === 'EJECT', 'the CRASH stick: a word at a time');
   deckSlot('PS4', 'SH4');
@@ -28,7 +23,7 @@ module.exports = { name: 'deck', body: `
   DECK.snakes = []; deckSlot('LI2', 'PSU');
   check(DECK.fx && DECK.fx.kind === 'in' && DECK.fx.sid === 'PSU', 'power: the wave and the burst');
   { const rs = (DECK.snakes || []).filter(sn => sn.under);
-    check(reduced() || (rs.length >= 4 && rs.length <= 7 && rs.every(sn => sn.rc === rarityCol(DECK_CHIPS.LI2[2]) && sn.path.length <= 21 && sn.ch.every(c => '─│╭╮╰╯'.includes(c))) && (!DECK_TECH_ON || (DECK.techs && DECK.techs.length >= 5))),
+    check(reduced() || (rs.length >= 4 && rs.length <= 7 && rs.every(sn => sn.rc === rarityCol(DECK_CHIPS.LI2[2]) && sn.path.length <= 21 && sn.ch.every(c => '─│╭╮╰╯'.includes(c)))),
       'a burst of 4 to 7 rounded snakes in its rarity, and tech blobs pop around it: ' + rs.length); }
   check(buildScene(performance.now() + 300, false).length > 300, 'the board draws with them');
   if (!reduced()) { DECK.techs = null; buildScene(performance.now() + 4000, false);

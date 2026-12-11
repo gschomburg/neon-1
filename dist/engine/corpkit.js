@@ -129,7 +129,7 @@ const layerReady = lv => { st.busy = false; if (lv) lv.readyAt = performance.now
 //   onEnter(c)     when the corp starts (SAFEHARBOR's premium)
 //   onPick(t)      every tap, before the reveal (TOLLGATE's toll)
 //   onHit(t)       corp twist after an ICE hit, after your mods (claims, numberwong)
-//   maskMs         glyphs flip face down this long after the layer opens (FORGET-ME-NOT)
+//   lv.maskMs      glyphs flip face down this long after the layer opens (FORGET-ME-NOT sets it in dress)
 //   surge          pay grows as the clock runs down (RYDR)
 const ROW_NAMES = (rows, r) => r === 0 ? 'top row' : r === rows - 1 ? 'bottom row' : `row ${r + 1}`;
 const COL_NAMES = (cols, c) => c === 0 ? 'left column' : c === cols - 1 ? 'right column' : `column ${c + 1}`;

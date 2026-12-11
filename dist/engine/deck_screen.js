@@ -234,13 +234,6 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     for (let tries = 0; tries < 12; tries++) { const k = ks[Math.floor(Math.random() * ks.length)], x = k % 64, y = Math.floor(k / 64);
       if (deckOpen(deckBand(y)) && inView(y)) { d.snakes.push({ path: deckWalk(x, y, 10 + Math.floor(Math.random() * 14)), t0: now, ms: 55, dim: true }); break; } }
   }
-  // ...and out the under-traces of the socket you have selected, if its chip has power, now and then (mostly out,
-  // sometimes back in) (Greg, 2026-11-16: only for the selected socket)
-  if (DECK_UNDER_ON && !under && !still && now > (d.undNext || 0)) {
-    d.undNext = now + (1200 + Math.random() * 3000) * (1.5 - en);   // (Greg, 2026-11-16: a little less often, 2 at a time at most)
-    const live = d.snakes.filter(sn => sn.ch && !sn.under).length >= 2 ? [] : DECK_SOCKETS.filter(s => d.sel.kind === 'socket' && d.sel.id === s.id && deckOpen(s.mk) && d.slots[s.id] && pw.on.has(s.id) && (deckUnder()[s.id] || []).length && inView(s.y + 1));
-    if (live.length) { const s = pickR(live, Math.random), sn = deckUnderSnake(s.id, Math.floor(Math.random() * deckUnder()[s.id].length), now, 50 + Math.random() * 30, Math.random() < 0.25); if (sn) d.snakes.push(sn); }
-  }
   if (fx && !under) {   // the show
     const dm = deckDist(fx.sid);
     if (fx.kind === 'in') {   // a ripple: two rings out of the socket, lighting the lines and showing the hidden blobs as they pass
@@ -269,7 +262,7 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
     const tl = sn.tail || 5;
     if (sn.ch) {   // a trail (FX.trailCells): box lines in the chip's rarity, fading down the tail
       const cells = FX.trailCells(sn, now);
-      if (sn.under && !sn.ended && cells.ended) { sn.ended = true; const e = sn.path[sn.path.length - 1]; if (DECK_TECH_END && deckOpen(deckBand(e[1]))) deckEnd(e[0], e[1], sn.rc, now); }   // (its end where it stops)
+      if (sn.under && !sn.ended && cells.ended) { sn.ended = true; const e = sn.path[sn.path.length - 1]; if (deckOpen(deckBand(e[1]))) deckEnd(e[0], e[1], sn.rc, now); }   // (its end where it stops)
       if (cells.done) { d.snakes.splice(i, 1); continue; }
       for (const [x, y, ch, j] of cells) { if (!deckOpen(deckBand(y)) || (sn.under && deckUnderAt(x, y))) continue;   // (under the chips)
         bput(x, y, ch, FX.trailInk(sn.rc, j, tl), j < 2); }

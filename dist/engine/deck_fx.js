@@ -22,7 +22,6 @@ function deckFx(kind, sid, key) {
   if (kind === 'in' && !reduced()) {
     (d.snakes = d.snakes || []).push(...deckSnakes(sid, 3 + 2 * d.fx.lvl, 12 + 5 * d.fx.lvl, d.fx.t0));   // (snakes along the wires: Greg)
     if (key) d.snakes.push(...deckRoundSnakes(sid, rarityCol(DECK_CHIPS[key][2]), d.fx.t0 + 100));   // ...and a burst of rounded ones out of the chip
-    if (key && DECK_TECH_ON) d.techs = (d.techs || []).concat(deckTechs(sid, d.fx.lvl, rarityCol(DECK_CHIPS[key][2]), d.fx.t0));   // tech blobs around it
   }
   if (kind === 'in') Sound.chipIn(d.fx.lvl); else Sound.chipDead();
 }
@@ -110,58 +109,6 @@ function deckSnakes(sid, n, len, now, delay = 40) {
   if (!starts.length) return [];
   return Array.from({ length: n }, (_, i) => { const [x, y] = starts[Math.floor(Math.random() * starts.length)]; return { path: deckWalk(x, y, len + Math.floor(Math.random() * len / 2), inside), t0: now + i * delay, ms: 26 }; });
 }
-// The under-traces (Greg, 2026-11-16): every socket has a few paths of its own, box-line style, running out from it under
-// the board and around (empty board first, across the art when they must, never through a socket or a part). They're
-// hidden: they only show while a snake runs them, lit in the slot's chip's rarity. Fixed per socket (seeded by its id).
-// deckUnder() = { sid: [ [[x, y, ch], ...], ... ] }
-const DECK_UNDER_N = 3;
-const DECK_UNDER_ON = false;   // (Greg, 2026-11-16: off for now, to see the slot burst on its own)
-let deckUnderMap = null;
-function deckUnder() {
-  if (deckUnderMap) return deckUnderMap;
-  const ART = deckArt(), H = ART.length, rects = DECK_SOCKETS.concat(DECK_PARTS), m = {};
-  const blocked = (x, y) => x < 0 || y < 0 || x >= DECK_ART_W || y >= H || rects.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
-  const empty = (x, y) => (ART[y][x] || ' ') === ' ';
-  for (const s of DECK_SOCKETS) {
-    if (s.g === 'glyph') continue;
-    let seed = [...s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const ring = [];   // the cells around the socket, heading away from it
-    for (let x = s.x; x < s.x + s.w; x++) ring.push([x, s.y - 1, 0, -1], [x, s.y + s.h, 0, 1]);
-    for (let y = s.y; y < s.y + s.h; y++) ring.push([s.x - 1, y, -1, 0], [s.x + s.w, y, 1, 0]);
-    const starts = ring.filter(([x, y]) => !blocked(x, y));
-    m[s.id] = [];
-    for (let i = 0; i < DECK_UNDER_N && starts.length; i++) {
-      let [x, y, hx, hy] = starts[Math.floor(rnd() * starts.length)];
-      const path = [[x, y]], seen = new Set([y * 64 + x]), len = 10 + Math.floor(rnd() * 16);
-      for (let k = 0; k < len; k++) {
-        // straight on mostly, a turn now and then; empty board wins
-        const opts = [[hx, hy, 3], [hy, hx, 1], [-hy, -hx, 1]].filter(([dx, dy]) => !blocked(x + dx, y + dy) && !seen.has((y + dy) * 64 + x + dx));
-        if (!opts.length) break;
-        let best = null, bs = -1;
-        for (const [dx, dy, w] of opts) { const sc = (empty(x + dx, y + dy) ? 2 : 0.35) * w * (0.4 + rnd()); if (sc > bs) { bs = sc; best = [dx, dy]; } }
-        [hx, hy] = best; x += hx; y += hy; seen.add(y * 64 + x); path.push([x, y]);
-      }
-      if (path.length < 5) continue;
-      // box lines: a cell's char from where the path comes in and goes out
-      m[s.id].push(path.map(([x, y], j) => {
-        const nb = [path[j - 1], path[j + 1]].filter(Boolean).map(([a, b]) => [a - x, b - y]);
-        const h = nb.some(([a]) => a), v = nb.some(([, b]) => b);
-        if (!h || !v) return [x, y, h ? '─' : '│'];
-        const l = nb.some(([a]) => a < 0), u = nb.some(([, b]) => b < 0);
-        return [x, y, u ? (l ? '┘' : '└') : (l ? '┐' : '┌')];
-      }));
-    }
-  }
-  return (deckUnderMap = m);
-}
-// snakes on a socket's under-traces, in its chip's rarity (back: run one in toward the socket)
-function deckUnderSnake(sid, i, now, ms = 45, back = false) {
-  const p = (deckUnder()[sid] || [])[i], key = DECK.slots[sid];
-  if (!p || !key || !DECK_CHIPS[key]) return null;
-  const path = back ? p.slice().reverse() : p;
-  return { path: path.map(([x, y]) => [x, y]), ch: path.map(c => c[2]), t0: now, ms, rc: rarityCol(DECK_CHIPS[key][2]), tail: 7 };
-}
 // The slot burst (Greg, 2026-11-16): 4 to 7 snakes in rounded box lines, out of the chip in random directions,
 // gone in about 2 seconds. Their paths are fresh each time and go anywhere on the board, but they run under the
 // sockets and the parts (deckUnderAt: they don't draw there), so they never cover a chip. They're the library's
@@ -171,9 +118,8 @@ function deckRoundSnakes(sid, rc, now) {
   const H = deckArt().length;
   return FX.trails(deckSock(sid), now, (x, y) => x >= 0 && y >= 0 && x < DECK_ART_W && y < H).map(t => Object.assign(t, { rc, under: true }));
 }
-// tech blobs around a chip that just went in: they pop up around the socket, decode, glow in its rarity, then fade
-// (more the rarer). d.techs = [{ x, y, t, t0, life, col }]
-const DECK_TECH_ON = false;   // the ring of them around the chip (Greg, 2026-11-16: off; they come at the slot burst's ends now: DECK_TECH_END)
+// tech blobs around a socket: they pop up, decode, glow in its rarity, then fade (the selected socket gets one now and
+// then: deck_screen.js). d.techs = [{ x, y, t, t0, life, col }]
 const DECK_TECH = ['o', '#', '=o=', '[]', '0x', '::', '<>', '+', '*', '1o', '=#'];
 function deckTechs(sid, lvl, col, now, n = 5 + 3 * lvl) {
   const s = deckSock(sid), ART = deckArt(), rects = DECK_SOCKETS.concat(DECK_PARTS), out = [];
@@ -189,7 +135,6 @@ function deckTechs(sid, lvl, col, now, n = 5 + 3 * lvl) {
 // ...and where a slot burst's snake ends (Greg, 2026-11-16: the wires go out and run around, then a tech blob where
 // each one ends, in the chip's rarity): FX.trailEnd, the kind from data/fx.js trails.end (tech, crumble, mold; the FX
 // tab's show can try one: DECK.endTry). On the end cell or next to it, never on a socket, a part or another one.
-const DECK_TECH_END = true;
 function deckEnd(x, y, col, now) {
   const d = DECK, H = deckArt().length, have = d.ends || [];
   const e = FX.trailEnd(d.endTry || FX_LOOKS.trails.end, x, y, col, now, (a, b) => a >= 0 && a < DECK_ART_W && b >= 0 && b < H && !deckUnderAt(a, b) && deckOpen(deckBand(b)), have);

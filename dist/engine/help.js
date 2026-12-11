@@ -323,7 +323,6 @@ function openHelp(want) {
     page = HELP_LAST.page = to; top = 0; st.boardStart = performance.now(); Sound.tick();
   };
   const CONTENT_ROWS = 29;   // the content window; every tab uses the same height (screen is full height; the sub-tab strip took a row)
-  const rowsOf = ln => ln.box ? (ln.sub ? 4 : 3) : ln.tileInfo ? TILE_H : 1;
 
   // A page's content as lines (built fresh each frame).
   function pageContent(p) {

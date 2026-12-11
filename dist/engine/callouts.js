@@ -377,7 +377,7 @@ function drawHint(now) {
 // A tap (h: what's under it) or Enter / Space while a hint is up. True: the hint used it.
 function hintTap(h) {
   const H = st.hint, p = H && H.pop;
-  if (!p || p.passive || (h && h.kind === 'btn' && ['menu', 'snd'].includes(h.id))) return false;
+  if (!p || p.passive || (h && h.kind === 'btn' && h.id === 'menu')) return false;
   const now = performance.now();
   const onTarget = h && p.target && h.kind === 'btn' && h.id === p.target.btn;
   if (!onTarget && tutSkip(p, now)) return true;
