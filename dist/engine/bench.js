@@ -470,6 +470,8 @@ function shredKind() {
 }
 const benchShredShown = () => { const k = shredKind(); return benchShredList().filter(e => e.kind === k); };
 function shredPickKind(k) { const b = st.bench; if (!b || b.shKind === k || benchBusy()) return; tabSlide(Math.sign(SHRED_TABS.findIndex(t => t[0] === k) - SHRED_TABS.findIndex(t => t[0] === b.shKind)), 'shs_' + b.shKind); b.shKind = k; b.shSel = 0; b.shArea = { top: 0 }; Sound.benchTab(); }
+// the letters a shred gives (its code's letters and digits): the bench's shred, THE DECK's salvage and its stack (engine/deck.js)
+const shredLetters = e => shredCode(e).split('').filter(ch => /[A-Z0-9]/.test(ch));
 const shredCode = e => e.kind === 'mod' ? MODS[e.key].short : ITEMS[e.key].corrupt ? '???' : ITEMS[e.key].chip ? (ITEMS[e.key].chip.replace(/[^A-Z0-9]/g, '') || 'CHP') : itemShort(e.key);   // (a chip: its code's letters, not its face)
 // Corrupted software: random components (any letter, I likelier: no recipe uses it), always a digit or (c.wild of the
 // time) a * instead (meat notes, Greg 2026-11-30: digits are hard to get), and c.digit a second digit.
@@ -520,7 +522,7 @@ function benchTeach(got, learned) {
 // records the shred (give.mod / give.gear) too; the caller banks the components (benchAdd).
 function benchShredRoll(e) {
   const cor = e.kind !== 'mod' && ITEMS[e.key].corrupt, v = shredView(e);
-  const letters = cor ? ['?', '?', '?'] : shredCode(e).split('').filter(ch => /[A-Z0-9]/.test(ch)), got = cor ? corruptShred(cor) : letters.slice();
+  const letters = cor ? ['?', '?', '?'] : shredLetters(e), got = cor ? corruptShred(cor) : letters.slice();
   if (!cor && Math.random() < BENCH.bonus) got.push(benchBonusLetter());
   if (!cor && Math.random() < (BENCH.wild[v.rarity] || 0)) got.push('*');
   if (!cor && Math.random() < (BENCH.digit[v.rarity] || 0)) got.push(benchDigit());
@@ -620,6 +622,9 @@ function benchStore(e) {
   Sound.drawerShut();
 }
 
+// DEL takes the last letter out of the slots; ENTER builds. The real keys (below) and the drawn ones (benchKeys) both.
+function benchDel() { const b = st.bench; Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); }
+function benchEnter() { Sound.benchKey(); benchBuild(); }
 // ---- keys (a real keyboard): letters, digits, * type; backspace, enter; esc leaves
 function benchKey(k) {
   const b = st.bench;
@@ -635,8 +640,8 @@ function benchKey(k) {
     const wm = benchWordMode(), dv = wm && wm.divine && DIVINE_TOK[up];   // (spelling G0D: G 0 D type the DIVINE ones)
     Sound.benchKey(); benchPlace(dv || (lo ? k : up)); return true;
   }
-  if (k === 'backspace') { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); return true; }
-  if (k === 'enter') { Sound.benchKey(); benchBuild(); return true; }
+  if (k === 'backspace') { benchDel(); return true; }
+  if (k === 'enter') { benchEnter(); return true; }
   return false;
 }
 
@@ -1259,8 +1264,8 @@ function benchKeys(now) {
     special: BENCH_SPECIAL.concat(...BENCH_WORDS.filter(w => !w.divine).map(w => w.word.split('').filter((c, i, a) => a.indexOf(c) === i))).filter(ch => benchHave(ch) > 0)   // (the special words' letters: ROOT's; the DIVINE ones are keys of their own)
       .concat(benchDivineKeys()),
     count: benchHave,
-    del: () => { Sound.benchKey(); const i = [4, 3, 2, 1, 0].find(i => b.slots[i]); if (i != null) benchUnplace(i); },
-    enter: { label: 'ENTER', onTap: () => { Sound.benchKey(); benchBuild(); } },
+    del: benchDel,
+    enter: { label: 'ENTER', onTap: benchEnter },
     press: pch ? { ch: benchFace(pch), look: DIVINE_FACE[pch] ? BENCH_DIVINE_LOOK : null, px: press.px, py: press.py } : null,
     gate: (bid, fn) => st.tut && !tutAllows('btn', bid) ? tutNo : fn,   // (the training gates them: engine/tutorial.js)
   });

@@ -104,7 +104,9 @@ const gearId = id => { const [key, t] = String(id).split('|'); return { key, tie
 const gearboxN = id => { const { key, tier } = gearId(id); return GEARBOX_STACK[itemView(key, tier).rarity] || 1; };
 // every tier of the pool's gear, as ids
 const gearTiers = ks => ks.flatMap(k => (ITEMS[k].tiers || [{}]).map((_, t) => t ? k + '|' + t : k));
-const gearboxPool = () => shopGear().filter(k => save.seen[k] && !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic')
+// gear GEARBOX can pick (no chips, no corrupt gear, nothing exotic): the real box (seen only) and the dev deck's
+const gearboxOk = k => !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic';
+const gearboxPool = () => shopGear().filter(k => save.seen[k] && gearboxOk(k))
   .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
 // The box chips (the picker popup, engine/deck_screen.js deckBoxPicker): what each one picks from, and its pick. The
 // dev deck picks from everything.
@@ -114,7 +116,7 @@ const deckBoxDef = kind => kind === 'mod' ? MODS : ITEMS;
 const deckBoxIt = (kind, id) => kind === 'mod' ? MODS[id] : itemView(gearId(id).key, gearId(id).tier);
 function deckBoxPool(kind) {
   const real = !DECK || DECK.real, it = id => deckBoxIt(kind, id);
-  const ks = kind === 'mod' ? (real ? archivePool() : modsFound('minor', 'gen', 'corp')) : gearTiers(real ? gearboxPool() : shopGear().filter(k => !ITEMS[k].chip && !ITEMS[k].corrupt && ITEMS[k].rarity !== 'exotic'));
+  const ks = kind === 'mod' ? (real ? archivePool() : modsFound('minor', 'gen', 'corp')) : gearTiers(real ? gearboxPool() : shopGear().filter(gearboxOk));
   return ks.slice().sort((a, b) => RARITY_ORDER.indexOf(it(a).rarity) - RARITY_ORDER.indexOf(it(b).rarity) || it(a).name.localeCompare(it(b).name));
 }
 function deckBoxSet(kind, key) {
@@ -237,10 +239,10 @@ function deckDealerStock(node) {
   const r = rngFor(run.seed, 'dealer', node.id), n = legacyLv('dealer') >= 2 ? 5 : 3, keys = [];
   for (let tries = 0; keys.length < n && tries < 60; tries++) {
     const k = deckRollChip(r);
-    if (!keys.includes(k) && DECK_CHIPS[k][1] !== 'boss') keys.push(k);
+    if (!keys.includes(k)) keys.push(k);   // (deckRollChip never gives a BOSS chip)
   }
   if (n === 5 && !keys.some(k => RARITY_ORDER.indexOf(DECK_CHIPS[k][2]) >= RARITY_ORDER.indexOf('rare'))) {   // (II: one rare or better)
-    for (let tries = 0; tries < 60; tries++) { const k = deckRollChip(r); if (!keys.includes(k) && DECK_CHIPS[k][1] !== 'boss' && RARITY_ORDER.indexOf(DECK_CHIPS[k][2]) >= RARITY_ORDER.indexOf('rare')) { keys[keys.length - 1] = k; break; } }
+    for (let tries = 0; tries < 60; tries++) { const k = deckRollChip(r); if (!keys.includes(k) && RARITY_ORDER.indexOf(DECK_CHIPS[k][2]) >= RARITY_ORDER.indexOf('rare')) { keys[keys.length - 1] = k; break; } }
   }
   for (const k of keys) markSeen(deckChipItem(k));
   return (run.dealer[node.id] = keys.map(key => ({ key, price: Math.round((DECK_CHIP_PRICE[DECK_CHIPS[key][2]] || 60) * shopMult()), sold: false })));
@@ -457,10 +459,12 @@ function deckRunCarry(run) {
 }
 // dying (engine/runend.js endRun): INSURANCE banks half your credits for next run; DEAD DROP keeps your gear (not chips,
 // not quest gear) for next run's first DATA CACHE
+// a belt stack that's plain gear (not a chip, not quest gear): what DEAD DROP keeps and SELF DESTRUCT shreds
+const deckRealGear = o => !!ITEMS[o.key] && !deckItemChip(o.key) && !ITEMS[o.key].quest;
 function deckDeath(run) {
   if (!save.deck || run.practice || run.tutorial || st.mp) return;
   if (chipOn('IN5', run) && run.credits > 0) save.deck.insured = Math.floor(run.credits / 2);
-  if (chipOn('DD3', run)) { const keep = run.items.filter(o => ITEMS[o.key] && !deckItemChip(o.key) && !ITEMS[o.key].quest).map(o => ({ key: o.key, tier: o.tier || 0, n: o.n || 1 })); if (keep.length) save.deck.deadDrop = keep; }
+  if (chipOn('DD3', run)) { const keep = run.items.filter(deckRealGear).map(o => ({ key: o.key, tier: o.tier || 0, n: o.n || 1 })); if (keep.length) save.deck.deadDrop = keep; }
 }
 // DEAD DROP: the first DATA CACHE of the run (engine/panels.js openCache). Returns its line, or null.
 function deckDeadDrop(run) {
@@ -746,7 +750,7 @@ function deckGambleOption(node, options) {
   return pool.length ? { kind: 'gear', key: pickR(pool, r), tier: 0, n: 1, mystery: true } : null;
 }
 // the letters a pick salvages into (its shred code: engine/bench.js shredCode)
-const deckSalvageLetters = o => shredCode({ kind: o.kind === 'gear' ? 'gear' : 'mod', key: o.key }).split('').filter(ch => /[A-Z0-9]/.test(ch));
+const deckSalvageLetters = o => shredLetters({ kind: o.kind === 'gear' ? 'gear' : 'mod', key: o.key });
 function deckRewardAlts(node) {
   const run = st.run, alts = [];
   if (chipOn('HL2', run)) alts.push({ id: 'heirloom', label: () => 'LOCKER', sub: () => 'keep it',
@@ -820,10 +824,10 @@ function deckBlackBox(run) {
 function deckSelfDestruct(run) {
   if (!chipOn('SD6', run) || run.practice) return;
   const things = run.mods.filter(k => MODS[k]).map(k => ({ kind: 'mod', key: k }))
-    .concat(run.items.filter(o => ITEMS[o.key] && !deckItemChip(o.key) && !ITEMS[o.key].quest).map(o => ({ kind: 'gear', key: o.key })));
+    .concat(run.items.filter(deckRealGear).map(o => ({ kind: 'gear', key: o.key })));
   if (!things.length) return;
   if (!benchOpen()) return FEAT_QUEUE.push({ head: 'SELF DESTRUCT', lines: [`${things.length} things went up.`, 'no WORKBENCH: the letters are lost.'] });
-  const got = things.flatMap(o => shredCode(o).split('').filter(ch => /[A-Z0-9]/.test(ch)));
+  const got = things.flatMap(o => shredLetters(o));
   benchAdd(got); persist();
   FEAT_QUEUE.push({ head: 'SELF DESTRUCT', lines: [`${things.length} things went up: ${got.length} letters.`, 'they landed at your WORKBENCH.'] });
 }

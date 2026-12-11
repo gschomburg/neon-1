@@ -94,7 +94,7 @@ function kilnFillAll() {
 // where a letter's DIVINE key is (pixels: the middle of its key on the SPECIAL row, kbDraw's place for it)
 function kilnKeyAt(ch) {
   const G = kbGeom(true, true), i = Math.max(0, kilnSpecial().findIndex(c => c === ch));
-  return [G.x0 + G.kw * 1.6 + G.gap + i * (G.kw + G.gap) + G.kw / 2, G.top + G.pad + G.kh / 2];
+  return [kbSpecialX(G, i) + G.kw / 2, G.top + G.pad + G.kh / 2];
 }
 // the SPECIAL row: the recipe's DIVINE letters
 const kilnSpecial = () => kwKeys(kilnRec()).filter(ch => DIVINE_LETTERS.includes(ch));

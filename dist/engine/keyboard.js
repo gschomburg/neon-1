@@ -18,6 +18,9 @@ function kbGeom(special = true, numbers = true) {
 }
 // The key rows' keys, in pixels: [{ label, x, y, w, h }] (DEL and ENTER on the last row when there are del / enter).
 // kbDraw draws these; the cult fight's stage 2 reads them to know where its letters land (engine/cultfight_view.js).
+// The left edge of SPECIAL slot i (pixels; the row starts after its SPECIAL label). kbDraw draws there, and THE KILN
+// flies a letter from there (engine/kiln_view.js kilnKeyAt).
+const kbSpecialX = (G, i) => G.x0 + G.kw * 1.6 + G.gap + i * (G.kw + G.gap);
 function kbKeys(o) {
   const G = kbGeom(!!o.special, o.numbers !== false), rows = kbRows(o.numbers !== false), last = rows.length - 1, out = [];
   let y = o.top + G.pad + (o.special ? G.kh + G.gap : 0);
@@ -96,14 +99,12 @@ function kbDraw(o) {
   if (o.special) {   // the SPECIAL row: wildcards, BLANKs (later the DIVINE letters)
     g.fillStyle = P.mid; g.font = font(DRAW_FONT.weight, Math.round(G.kh * 0.24)); g.textAlign = 'left';
     g.fillText('SPECIAL', G.x0, y + G.kh / 2); g.textAlign = 'center';
-    let x = G.x0 + G.kw * 1.6 + G.gap;
     inSpecial = true;
     for (let i = 0; i < (o.specialSlots || 6); i++) {
-      const ch = o.special[i];
+      const ch = o.special[i], x = kbSpecialX(G, i);
       if (ch && typeof ch === 'object') key(x, y, G.kw, ch.ch, ch.n, ch.onTap, null, ch.look);   // a key of its own: { ch, n, look, onTap } (the DIVINE letters: engine/bench.js)
       else if (ch) key(x, y, G.kw, ch, count(ch));
       else { g.setLineDash([3, 3]); g.strokeStyle = P.dim; g.strokeRect(x + 0.5, y + 0.5, G.kw - 1, G.kh - 1); g.setLineDash([]); }
-      x += G.kw + G.gap;
     }
     inSpecial = false;
     y += G.kh + G.gap;

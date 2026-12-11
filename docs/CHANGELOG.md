@@ -25,6 +25,11 @@ lists them).
     training kills you). Every integrity loss goes through engine/damage.js loseInt (hurt, the clock, an ICE hit),
     which stops the training run at 1, and die() turns a training death away. SNEAKERNET's training (caught: back to
     the beat) and the cult fight's stage 0 already couldn't be lost. tests/trainnodie.
+  - **D2, bench and deck:** shredLetters (engine/bench.js) for the shred, THE DECK's salvage and SELF DESTRUCT;
+    gearboxOk and deckRealGear (engine/deck.js) for the two gear filters; deckPwrText and deckListHead
+    (engine/deck_screen.js) for a chip's power (five places) and a list's group header (two); benchDel / benchEnter for
+    the bench's real and drawn DEL and ENTER; kbSpecialX (engine/keyboard.js) for where a SPECIAL key sits (kbDraw and
+    THE KILN's flights); the CHIP DEALER's two BOSS checks dropped (deckRollChip never gives one).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

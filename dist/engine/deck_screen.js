@@ -705,13 +705,19 @@ function deckTabSel(v) {
   if (v === 'on') return first(Object.entries(d.slots).filter(([s, k]) => DECK_CHIPS[k] && (pw.on.has(s) || DECK_CHIPS[k][1] === 'psu')).map(([, k]) => k));
   return { kind: 'part', id: 'cpu' };
 }
+// A chip's power as the lists say it: a cell gives ("+6 PWR"; cell(n) words it another way), any other chip costs ("PWR 2")
+const deckPwrText = (k, cell = n => '+' + n + ' PWR') => DECK_CHIPS[k][1] === 'psu' ? cell(deckCellPower(k)) : 'PWR ' + DECK_CHIPS[k][3];
+// A group's header row in a list ("-- CHIPS RUNNING ------"), a blank row above it unless it's the first: the CHIPS tab, ON
+function deckListHead(items, name, col, W) {
+  if (items.length) items.push({ h: 1, draw: () => {} });
+  items.push({ h: 1, draw: (g, ctx, y) => { g.put(1, y, '-- ' + name + ' ', col); g.put(5 + name.length, y, rule(W - 7 - name.length), C.dim); } });
+}
 // the CHIPS tab: every chip you own, grouped (a chip is 2 rows, a dashed row between)
 function deckChipList(ctx, y0, sa) {
   const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [];
   for (const gk of Object.keys(DECK_GROUPS)) {
     const ks = deckOwned().filter(k => DECK_CHIPS[k][1] === gk); if (!ks.length) continue;
-    if (items.length) items.push({ h: 1, draw: () => {} });
-    items.push({ h: 1, draw: (g, ctx, y) => { const n = DECK_GROUPS[gk][0]; g.put(1, y, `-- ${n} `, deckGroupCol(gk)); g.put(5 + n.length, y, rule(W - 7 - n.length), C.dim); } });
+    deckListHead(items, DECK_GROUPS[gk][0], deckGroupCol(gk), W);
     ks.forEach((key, i) => {
       if (i) items.push(deckSep(0, W));
       items.push({ h: 2, stop: true, draw: (g, ctx, y) => {
@@ -723,7 +729,7 @@ function deckChipList(ctx, y0, sa) {
         if (deckBeta(key) && !where) g.put(W - 5, y, 'BETA', C.danger);   // (DECK_BETA: not all there yet)
         // slotted: inverted, so it stands out in the list (Greg, 2026-11-21: white with black text; red with no power)
         if (where) { const t = ' in ' + where + ' ', tx = W - 1 - t.length; g.bg(tx, y, t.length, 1, off ? C.danger : C.bright, 1); g.put(tx, y, t, C.bg, true); }
-        g.put(9, y + 1, c[1] === 'psu' ? `+${deckCellPower(key)} PWR` : `PWR ${c[3]}`, C.mid);
+        g.put(9, y + 1, deckPwrText(key), C.mid);
         g.put(16, y + 1, c[6].slice(0, W - 17), C.text);
         if (off) { g.clr(W - 10, y + 1, 10); g.put(W - 9, y + 1, 'NO POWER', C.danger, true); }
         ctx.addHit(0, y, W, 2, { kind: 'btn', id, onTap: () => { deckSelect({ kind: 'chip', key }); Sound.tick(); } });
@@ -741,7 +747,7 @@ function deckChipList(ctx, y0, sa) {
 // boardEffects), which lists all of it by what it changes. A long line scrolls (FX.ticker). A chip's row picks it.
 function deckActiveList(ctx, y0, sa) {
   const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [], t0 = d.onT0 || (d.onT0 = performance.now());
-  const head = (name, col) => { if (items.length) items.push({ h: 1, draw: () => {} }); items.push({ h: 1, draw: (g, ctx, y) => { g.put(1, y, `-- ${name} `, col); g.put(5 + name.length, y, rule(W - 7 - name.length), C.dim); } }); };
+  const head = (name, col) => deckListHead(items, name, col, W);
   const line = (name, text, col, key, i, pwr) => items.push({ h: 2, stop: true, draw: (g, ctx, y) => {
     if (key && d.sel.kind === 'chip' && d.sel.key === key) g.bg(0, y, W, 2, C.accent, 0.18);
     g.put(2, y, name.slice(0, W - 4 - (pwr ? pwr.length + 1 : 0)), col, true);
@@ -751,7 +757,7 @@ function deckActiveList(ctx, y0, sa) {
   } });
   let n = 0;
   const slotted = Object.entries(d.slots).filter(([, k]) => DECK_CHIPS[k]), on = slotted.filter(([s]) => pw.on.has(s) || DECK_CHIPS[d.slots[s]][1] === 'psu'), off = slotted.filter(e => !on.includes(e));
-  const pwr = k => DECK_CHIPS[k][1] === 'psu' ? `+${deckCellPower(k)} PWR` : `PWR ${DECK_CHIPS[k][3]}`;   // (as the CHIPS list says it)
+  const pwr = k => deckPwrText(k);   // (as the CHIPS list says it)
   if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], rarityCol(DECK_CHIPS[k][2]), k, n++, pwr(k))); }
   if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++, pwr(k))); }
   const crew = deckOpen(3) ? deckJacked() : [];
@@ -857,7 +863,7 @@ function deckPickRow(g, ctx, y, k, IX, IW, s, cur, pw) {
   deckFace(g, IX + 1, y, k, false);
   g.put(nx, y, c[0], C.bright, true);
   if (where) g.put(IX + 19, y, 'in ' + where, where === s.id ? C.accent : C.mid);
-  const pt = c[1] === 'psu' ? `+${deckCellPower(k)}` : `PWR ${c[3]}`; g.put(IX + IW - pt.length, y, pt, sh ? C.danger : C.money, sh > 0);
+  const pt = deckPwrText(k, n => '+' + n); g.put(IX + IW - pt.length, y, pt, sh ? C.danger : C.money, sh > 0);
   g.put(nx, y + 1, c[6].slice(0, IX + IW - nx), C.text);
 }
 // how much power a chip would be short in this socket: what's left, plus what this socket's chip frees, plus its own
@@ -898,7 +904,7 @@ function deckPickInfo(ctx, g, x, y, w, k, s, cur, pw) {
   }
   const c = DECK_CHIPS[k], ch = chipOf(c[2]), where = deckSlotOf(k), sh = deckPickShort(k, s, cur, pw);
   g.bg(x, y, c[0].length + 2, 1, ch.bg, 1); g.put(x + 1, y, c[0], ch.fg, true);
-  const meta = `${c[2]} · ` + (c[1] === 'psu' ? `power ${deckCellPower(k)}` : `PWR ${c[3]}`) + (deckBeta(k) ? ' · BETA' : ''); g.put(x, y + 1, meta, C.mid);
+  const meta = `${c[2]} · ` + deckPwrText(k, n => 'power ' + n) + (deckBeta(k) ? ' · BETA' : ''); g.put(x, y + 1, meta, C.mid);
   if (sh) g.put(x + meta.length + 1, y + 1, `· needs ${sh} more`, C.danger);
   text(c[4]);
   if (where === s.id) return [`[ IN ${s.id} ]`, C.accent, true];
@@ -1092,7 +1098,7 @@ function deckCard(ctx, y0) {
   const chipRows = (key, sid) => {   // the group and power (dim); the name on its rarity chip; the short text (a ticker)
     const c = DECK_CHIPS[key], x = c[1] === 'boss' ? 10 : 8, off = !!(sid && !pw.on.has(sid) && c[1] !== 'psu'), ch = off ? DECK_OFF : chipOf(c[2]);
     const meta = `${DECK_GROUPS[c[1]][0]} · ${deckBeta(key) ? 'BETA · ' : ''}`; g.put(x, y, meta, C.mid);
-    g.put(x + meta.length, y, c[1] === 'psu' ? `power ${deckCellPower(key)}` : `PWR ${c[3]}`, off ? C.danger : C.mid);
+    g.put(x + meta.length, y, deckPwrText(key, n => 'power ' + n), off ? C.danger : C.mid);
     if (off && Math.floor(now / 500) % 2) g.put(W - 9, y, 'NO POWER', C.danger, true);
     g.bg(x, y + 1, c[0].length + 2, 1, ch.bg, 1); g.put(x + 1, y + 1, c[0], ch.fg, true);
     tick(x + 1, deckBoxKind(key) ? deckBoxLine(deckBoxKind(key)) : sid && deckShellPending(deckSock(sid)) ? 'no shell yet: get ROOT on your crew (THE BOARD > QUESTS).' : c[6]);
