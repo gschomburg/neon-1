@@ -912,7 +912,7 @@ then the cult. Since there are only one or two nodes, they can be bigger and spe
   When b0y tells you about ASHLAR, maybe art of HIRAM at a pulpit, followers below him.
 - **CUTSCENE 5 ends it.** It hints at DIVINE rarity, nothing more. Maybe a DIVINE mod later.
 
-- **How it's wired** (batch 9, v16.85: engine/quests.js helloStart...; data/quests.js QUEST_INFO.hello, hello1 to
+- **How it's wired** (batch 9, v16.85: engine/hello.js helloStart...; data/quests.js QUEST_INFO.hello, hello1 to
   hello5). The steps: THE PIER (b0y's call once you've beaten G0D and THE BOARD is at SYSOP; CUTSCENE 1), G0D'S EYE
   (H3AV3N; G0D wins to 10, or one more than you had when the quest started: THE BOARD counts them), WHAT HE SAW WITH
   (b0y calls once that run's over; CUTSCENE 2), LIMBO (his briefing at the run's start, or, with no eye slotted, how to

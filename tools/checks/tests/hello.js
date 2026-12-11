@@ -1,4 +1,4 @@
-// tools/checks/tests/hello.js: HELLO WORLD wired (engine/quests.js helloStart...; HELLO WORLD batch 9): b0y's call once
+// tools/checks/tests/hello.js: HELLO WORLD wired (engine/hello.js helloStart...; HELLO WORLD batch 9): b0y's call once
 // G0D's beaten and THE BOARD's at SYSOP, the five cutscenes moving the steps, the G0D wins for the eye, LIMBO's
 // briefing, 9 of each letter, THE KILN's NPU, the fight's binding, the rewards (a gear, the feat, TH3 K1LN), the seeds
 // opening as it goes, the fight's story beats told once ever (save.cfTold); and batch 8b, G0D spelled at the WORKBENCH

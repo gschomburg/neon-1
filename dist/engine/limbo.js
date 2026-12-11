@@ -4,7 +4,7 @@
 // ends in a chimera boss with an UPLINK after. Each sector has THE ROADMAP, the cult's route through it: a step from a
 // route node onto another, with G0D'S EYE slotted, gives a DIVINE letter (the one you have fewest of), and its rewards
 // screen can offer another as a pick. Your trail on it goes DIVINE red.
-// The seed's entry: engine/seeds.js SEED_DEFS.limbo (open once HELLO WORLD gets there: engine/quests.js helloAt). engine/map.js addSector calls limboSector for its sectors.
+// The seed's entry: engine/seeds.js SEED_DEFS.limbo (open once HELLO WORLD gets there: engine/hello.js helloAt). engine/map.js addSector calls limboSector for its sectors.
 // Needs engine/seeds.js, engine/map.js and engine/chimera.js first.
 'use strict';
 NEON_FILES.push(['engine/limbo.js', 'v16.97']);
@@ -24,7 +24,7 @@ const limboRun = (run = st.run) => !!(run && run.quest === 'limbo');
 // menu's [ G0D'S EYE ] turns it on for the run, without the chip.
 const limboEye = (run = st.run) => !!(run && (run.devEye || chipOn('EYE', run)));
 // The chip: on the 10th G0D win, or the next one if you had 10 already when HELLO WORLD started (q.need: engine/
-// quests.js helloStart), while the quest is on its 'eye' step. engine/heaven.js g0dEndCall calls it on each win.
+// hello.js helloStart), while the quest is on its 'eye' step. engine/heaven.js g0dEndCall calls it on each win.
 const G0D_EYE_WINS = 10;
 function g0dEyeEarn() {
   const q = save.quests && save.quests.hello;   // (not questOf: that would start the quest)

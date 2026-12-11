@@ -133,7 +133,7 @@ function cfWon() {
     'pieces they added: ' + s.filled, 'wrong keys: ' + s.wrong, 'time: ' + cfMmss(c.S.elapsed)], btn: 'O N   T O   S T A G E   2', go: () => { Sound.ui(); cfStage(2); } };
 }
 // HIRAM beaten: the NPU is bound (engine/npu.js; at ASHLAR's node, not the dev menu's fight), what you did, and JACK
-// OUT. HELLO WORLD's next step (b0y's call, CUTSCENE 5, the feat, TH3 K1LN): engine/quests.js helloBound.
+// OUT. HELLO WORLD's next step (b0y's call, CUTSCENE 5, the feat, TH3 K1LN): engine/hello.js helloBound.
 function cfEnd() {
   const c = st.cf, s = c.S.stats, dev = c.dev, t = cfMmss(c.S.elapsed);
   const bound = !!c.node && npuBind();

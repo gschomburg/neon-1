@@ -1,4 +1,4 @@
-// NeoN+1 engine/scene_floor.js: a layer kind for the cutscene strips (engine/quests.js buildStrip calls it). A FLOOR
+// NeoN+1 engine/scene_floor.js: a layer kind for the cutscene strips (engine/cutscene.js buildStrip calls it). A FLOOR
 // (layer.floor): a floor plan drawn the SNEAKERNET way (PRODIGAL's trace down to d0g, Greg 2026-11-29): its glyphs and
 // colors, fog of war, POPS and you walking a path, a CAM that dies as you near it. (Its wires' pulses are an effect
 // now: FX.pulseAt in engine/fx.js, the look in data/fx.js.)
@@ -87,7 +87,7 @@ function floorPrep(ly, src) {
   floorPreps.set(ly, P);
   return P;
 }
-// How long a floor's walk takes (ms from the layer's start): the frame waits for it (quests.js frameMs).
+// How long a floor's walk takes (ms from the layer's start): the frame waits for it (cutscene.js frameMs).
 const floorMs = (ly, src) => floorPrep(ly, src).steps * FLOOR.step;
 // d: { ly, src, t (ms since the layer started; Infinity once its frame is past), now, put, bg, rowY, inView, x0, r0,
 //   r1, taken, col (the layer's), live (its frame is the one playing: sounds), gone (a later floor is up: with down,

@@ -77,7 +77,7 @@ for (const [id, q] of Object.entries(QUEST_INFO)) {
       if (f.title) continue;
       if (f.art) { P('```'); for (const l of f.art) P(l); P('```'); P(''); }
       if (f.upload) { P(`[ ${f.upload.from} >> ${f.upload.to}: the upload bar. A tap starts it; the mold pushes it back twice. ]`); P(''); }
-      // (you, a choice, a line after a pick: engine/quests.js scenePick)
+      // (you, a choice, a line after a pick: engine/cutscene.js scenePick)
       const said = (who, text) => who ? `**${NAMES[who] || who.toUpperCase()}:** ${text}` : `*${text}*`;
       const pre = f.if ? `(after ${Object.entries(f.if).map(([k, v]) => k + ' ' + [].concat(v).map(n => n + 1).join(' or ')).join(', ')}) ` : '';
       if (f.ask) {

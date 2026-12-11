@@ -89,7 +89,7 @@ An **FX page in the neon editor**, like the g0d tab's mold slider: each effect p
 
 **Decided (Greg, 2026-11-29):** PRODIGAL's trace down to d0g is drawn the SNEAKERNET way, with fog of war, POPS leading and you behind. Red runs along d0g's wires on the slab. His face stays up for the rest of the scene. The upload sits on his chest: blue goes in along the wires as it fills, and red comes out as the mold pushes it back. The 000 on his hood counts the upload, his b flickers to a d, and the mold fades from "...doc?" to "it's b0y."
 
-These are cutscene layer options, in engine/scene_floor.js and engine/quests.js buildStrip. PULSE and DECAY are effects in the library (engine/fx.js `FX.pulseAt`, `FX.decay`; their looks in data/fx.js, on the FX tab), so anything can use them.
+These are cutscene layer options, in engine/scene_floor.js and engine/cutscene.js buildStrip. PULSE and DECAY are effects in the library (engine/fx.js `FX.pulseAt`, `FX.decay`; their looks in data/fx.js, on the FX tab), so anything can use them.
 
 **Decided (Greg, 2026-11-29):** keep the wire pulse, and make it an effect we can reuse. The mold coming off b0y thins down the way the weaker mold does, to `.`, churning as it goes. The full list is in the comment over QUEST_SCENES in data/quests.js.
 

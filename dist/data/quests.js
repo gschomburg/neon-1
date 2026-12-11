@@ -75,7 +75,7 @@ const QUEST_INFO = {
       { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
   },
-  // b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; engine/quests.js helloStart...): how you get
+  // b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; engine/hello.js helloStart...): how you get
   // G0D.exe. It starts once you've beaten G0D and THE BOARD's at SYSOP: b0y calls from the pier. divine: the step shows
   // your DIVINE letters (G n/9  0 n/9  D n/9). The counter's need is the quest's own (q.need: 10 G0D wins, or one more).
   hello: {
@@ -184,7 +184,7 @@ const QUEST_LINES = {
   dialupDone: ["it took. eighteen years, and my door's open again. every copy.", "you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.",
     "your DECK has a SNEAKERNET jack now. go look. skills, bought with REP, and on in every sneak.",
     "own a few and you can build your own kit when you go in: CUSTOM. no more LITE. go earn some REP.", "and me? i'm faster. connects in 4s. don't tell anyone."],
-  // ---- b0y: HELLO WORLD (engine/quests.js helloStart...; docs/QUESTS.md "HELLO WORLD, the outline") ----
+  // ---- b0y: HELLO WORLD (engine/hello.js helloStart...; docs/QUESTS.md "HELLO WORLD, the outline") ----
   // the quest starts: G0D beaten, THE BOARD at SYSOP ([ GO TO THE PIER ]: CUTSCENE 1)
   helloCall: ["it's b0y. you busy?", "i'm out on the pier with POPS. he's teaching me to fish. it's going about how you'd think.", "something's come up. about G0D. come down when you can."],
   // the eye earned (at the end of that H3AV3N run: CUTSCENE 2)
@@ -207,7 +207,7 @@ const PHISH_SPAM = [
 ];
 
 // A scene's music (the user, 2026-11-04): its song, and a new pick of level and stage every step ms from the frame's mood
-// (engine/quests.js sceneMusic). Another one to try for a lighter scene: EVENT HORIZON (eventhorizon).
+// (engine/cutscene.js sceneMusic). Another one to try for a lighter scene: EVENT HORIZON (eventhorizon).
 const SCENE_MUSIC = {
   disc: { song: 'pantheon', step: 6000, mood: { levels: [0, 1], stages: 'A' } },
   prodigal: { song: 'eventhorizon', step: 7000, mood: { levels: [0], stages: 'A' } },   // (the user: EVENT HORIZON, a lighter cutscene track)
@@ -276,7 +276,7 @@ const QUEST_SCENES = {
     { title: ['THANKS TO', 'zer0_c00l    ac1d_burn', 'ph4nt0m      l0rd_n1k0n', 'cr4sh_0verride   r00tk1d', 'n3on_ghost    s1lk_r0ad', 'b1t_r0t      c0ffee_h4x', 'and everyone still out there'] },
   ],
   // SAFEHOUSE: you bring POPS the DISC
-  // A strip scene (the user, 2026-11-04): one tall page that scrolls up (engine/quests.js buildStrip).
+  // A strip scene (the user, 2026-11-04): one tall page that scrolls up (engine/cutscene.js buildStrip).
   // pic: { art: a data/scene_art.js canvas (drawn in asXii, copied by tools/data/scene_art.js), rows: the canvas rows it
   //   takes, hold: ms the page waits on it once it's in, before the text and the scroll, layers }; or { logo: a
   //   hacker's id } for their logo (data/art/logos.js), glitching in.
@@ -372,7 +372,7 @@ const QUEST_SCENES = {
   // Art: n_cutscene_02_prodig_v2al (Greg, 2026-11-29). The trace runs down three floors, drawn the SNEAKERNET way and
   // walked (floor: engine/scene_floor.js; one save layer, split by clip), then d0g on his slab, then his face, pinned:
   // the lines after it play under it, and their look changes it (the wires, his eyes, the mold going).
-  // upload = { from, to, at }: a bar the mold has grown over; a tap fills it (engine/quests.js UPLOAD); at: the canvas
+  // upload = { from, to, at }: a bar the mold has grown over; a tap fills it (engine/cutscene.js UPLOAD); at: the canvas
   // row it sits on inside the pic. Tap again to go on.
   prodigal: [
     { title: ['SYSTEM FAILURE', 'step 5: TRACE ROUTE'], mood: { levels: [0], stages: 'A' } },
@@ -454,7 +454,7 @@ const QUEST_SCENES = {
       text: "OMNI's core comes apart. b0y is already in it, faster than you've ever seen anybody move.", mood: { levels: [2], stages: 'B' } },
     { who: 'b0y', text: 'it was here. for years. the corps were just its body.' },
     { who: 'b0y', text: "it moved. somewhere the corps can't touch. it calls it heaven." },
-    // you ask him things, as many as you like (a menu: engine/quests.js scenePick; Greg's meat note, 2026-12-09)
+    // you ask him things, as many as you like (a menu: engine/cutscene.js scenePick; Greg's meat note, 2026-12-09)
     { ask: 'gate', menu: true, opts: [
       { say: 'what is it, really?', then: [{ who: 'b0y', text: "i was inside it for years and i still don't know." }, { who: 'b0y', text: 'it never talked to me. it just wanted things, and i did them.' }] },
       { say: 'is any of it still in you?', then: [{ who: 'b0y', text: '...some. when it gets quiet i can hear it, like a fridge in another room.' }, { who: 'b0y', text: "that's how i'll find it." }] },
@@ -494,7 +494,7 @@ const QUEST_SCENES = {
     { pic: { art: 'forty', rows: [19, 25], layers: [{ n: 'title', col: 'accent', from: 'top' }] }, mood: { levels: [0, 1], stages: 'A' }, text: 'the screen paints in, a line at a time. OFFICEVERSE 94. UNREGISTERED. day 8,812 of 30.' },
     { who: 'dialup', text: 'day eight thousand. he never put a hard stop in it. soft touch.' },
     { who: 'dialup', text: "...don't tell him i said that." },
-    // you ask, he explains, you answer (a choice: engine/quests.js scenePick; it only colors his line after the sign-up)
+    // you ask, he explains, you answer (a choice: engine/cutscene.js scenePick; it only colors his line after the sign-up)
     { you: 'what are we doing here?', mood: { levels: [0], stages: 'A' } },
     { who: 'dialup', text: 'OFFICEVERSE. the suits thought their people would love it. walk around the office from your couch. never clock out.' },
     { who: 'dialup', text: 'nobody wanted to. it flopped everywhere. except SQUALOR. the stream lords moved in and never left.' },
@@ -510,7 +510,7 @@ const QUEST_SCENES = {
     { text: 'a prompt blinks: LOGIN, or NEW USER?' },
     { who: 'dialup', text: "i can't log in as me. he banned me in '96. leeching. i'd be out before the screen's done drawing." },
     { who: 'dialup', text: "so you sign up. a new user, on a trial account. a sock puppet's enough to get us in." },
-    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, mood: { levels: [1], stages: 'A' }, text: 'NEW USER. the form fills in, a key at a time.\nHANDLE: NEW_USER\nPASSWORD: ********\nACCOUNT CREATED.' },   // (a row each: Greg, 2026-12-02; engine/quests.js sceneWrap)
+    { pic: { art: 'forty', rows: [61, 66], layers: [{ n: 'signup', col: 'text' }, { n: 'signfill', col: 'accent', at: 700 }, { n: 'created', col: 'money', at: 1500, glitch: true }] }, mood: { levels: [1], stages: 'A' }, text: 'NEW USER. the form fills in, a key at a time.\nHANDLE: NEW_USER\nPASSWORD: ********\nACCOUNT CREATED.' },   // (a row each: Greg, 2026-12-02; engine/cutscene.js sceneWrap)
     { who: 'dialup', text: "there. NEW_USER. that's you in there." },
     { who: 'dialup', text: 'if they catch you, they ban the account. not you. never you.' },
     { who: 'dialup', mood: { levels: [0, 1], stages: 'A' }, text: "ok. we're in. new users start in the free demo: EPISODE 1." },

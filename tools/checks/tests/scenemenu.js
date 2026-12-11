@@ -1,4 +1,4 @@
-// tools/checks/tests/scenemenu.js: cutscene choices (HELLO WORLD batch 5, engine/quests.js scenePick): a menu you come
+// tools/checks/tests/scenemenu.js: cutscene choices (HELLO WORLD batch 5, engine/cutscene.js scenePick): a menu you come
 // back to (HEAVEN'S GATE: ask b0y anything, the asked ones dim, the last one goes on; a line after it only if you
 // asked that one), and SAFEHOUSE's one-shot reply with its line at the end. Run by tools/test.js.
 module.exports = { name: 'scenemenu', body: `

@@ -67,6 +67,8 @@ lists them).
     tabs' folds; their keys are neon.editor.* now, the old ones read once). The data writers' list is read, not typed:
     test.js from tools/data/*_file.js, deploy_editor.js from the pages' scripts. Both tool pages load one
     tools/editor/standins.js.
+  - **F1, engine/quests.js split:** the scene player went to engine/cutscene.js and HELLO WORLD to engine/hello.js (both load
+    right after it). quests.js keeps the steps, POPS's and ROOT's quests and the CALL box (1002 lines down to about 400).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

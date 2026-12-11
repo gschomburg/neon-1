@@ -120,7 +120,7 @@ function kilnStore(ch, i) {
 }
 const kilnFull = () => Object.entries(kilnRec().counts).every(([ch, n]) => (kilnFill()[ch] || 0) >= n);
 // You can leave once you've made the NPU (this run, or one you already have). TH3 K1LN: whenever (it's not firing).
-const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && !st.kiln.scene && (st.kiln.done || npuMade() || kilnRun()));   // (scene: CUTSCENE 4 on its way: engine/quests.js helloKiln. Code review H6)
+const kilnCanLeave = () => !!(st.kiln && !st.kiln.fire && !st.kiln.scene && (st.kiln.done || npuMade() || kilnRun()));   // (scene: CUTSCENE 4 on its way: engine/hello.js helloKiln. Code review H6)
 
 // FIRE: the shape melts down and the part rises (engine/kiln_view.js draws it), then it's the NPU
 function kilnFire() {

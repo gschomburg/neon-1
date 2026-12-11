@@ -36,7 +36,7 @@ const snkHost = () => ({ get C() { return C; }, PALETTES, CHIPS, applyPalette, m
   // the game's callouts (engine/callouts.js: POPS's training tags, b0y's hint), lent so DIALUP's training lines and his
   // "do this" pill look the game's way, in his colors (SNEAKERNET keeps their state: holder { pop, leaving, nudge }).
   // rect: the target in cells, or null.
-  // you, for the training's questions (Greg, 2026-12-01): your handle on your card's colors (engine/quests.js sceneYou)
+  // you, for the training's questions (Greg, 2026-12-01): your handle on your card's colors (engine/cutscene.js sceneYou)
   you: () => { const y = sceneYou(); return { name: y.name, fg: y.sty.fg, bg: y.sty.bg }; },
   // the training played for DIALUP's quest (its EPISODE 1 step), not as practice after (Greg, 2026-12-02: its last line
   // only names the next job then: sneakernet.js TUT_END)

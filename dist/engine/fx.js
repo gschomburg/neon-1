@@ -1,6 +1,6 @@
 // NeoN+1 engine/fx.js: the effects library (docs/EFFECTS.md). The shared building blocks (one hash, beats, picking,
 // easing, colors) and the named effects built on them. Their settings are data/fx.js (FX_LOOKS).
-// Needs engine/core.js (mixHex, C) and data/fx.js first. Used by the cutscene strips (engine/quests.js buildStrip),
+// Needs engine/core.js (mixHex, C) and data/fx.js first. Used by the cutscene strips (engine/cutscene.js buildStrip),
 // corrupted loot names (data/mods.js glitchName), G0D's mold glitch (engine/g0d.js), G0D's eyes (the title:
 // engine/scene.js; the eyes transition: engine/effects.js), the chimeras' looks (the dev screen: engine/dev.js
 // openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).

@@ -61,7 +61,7 @@ function npuSpend() {
 
 // ---------- the G0D.exe gear, built from DIVINE letters ----------
 // what the gear is to the bench (its build, its give): the bench's build show (engine/bench.js benchBuild), HELLO WORLD's
-// gift (engine/quests.js helloDone) and npuBuildGear all give this one
+// gift (engine/hello.js helloDone) and npuBuildGear all give this one
 const NPU_GEAR = { kind: 'gear', key: 'g0dexe', code: 'G0D' };
 // give one: to your LOCKER, or your belt (engine/bench.js benchGive). Returns where it went, or null (no room). Seen
 // either way (the codex, the bench's list).
