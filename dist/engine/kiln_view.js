@@ -241,7 +241,7 @@ function kilnMachine(O, k, R, now) {
     // the shape, still spinning, sinks into it and is gone; then the part rises back out of it, cooling. Two layers
     // (Greg, 2026-12-10): the pool's back half behind what sinks, its front half in front; what's in the melt, or
     // just over it, is melt with its character dark on it. THE TAKE screen: the pool fades away.
-    const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    const ease = t => FX.smooth(FX.clamp01(t));
     const heat = Math.min(1, fk / 2), grow = ease(fk / F.grow), sink = ease((fk - F.sink0) / F.sinkT), shift = Math.round(sink * F.drop);
     const fade = k.done ? Math.max(0, 1 - (now - k.done) / 600) : 1;
     const cut = Math.floor(kwProj(W, 0, -0.12, 0)[1]);   // the pool's middle row
@@ -419,7 +419,7 @@ function kilnPaint(now) {
   if (kilnBoxUp() && !menuCover()) { g.save(); g.globalAlpha = POPUP_DIM; g.fillStyle = C.bg; g.fillRect(-W, R.G.top, 3 * W, 3 * H); g.restore(); }   // (the recipe box is up: the keyboard dims with the rest, popupDim)
   // the letters in flight, off their keys to their spots (pixels: a letter a fraction of a cell at a time)
   for (const f of k.flies) {
-    const p = Math.min(1, (now - f.t0) / KILN.fly), e = p * p * (3 - 2 * p), to = kwChipAt(wh, f.s, f.n);
+    const p = Math.min(1, (now - f.t0) / KILN.fly), e = FX.smooth(p), to = kwChipAt(wh, f.s, f.n);
     const fx = (f.from[0] - L.ox) / L.cw - f.n / 2, fy = (f.from[1] - L.oy) / L.chh - f.n / 2;
     const x = fx + (to[0] - fx) * e, y = fy + (to[1] - fy) * e - 2.5 * Math.sin(Math.PI * p);
     g.fillStyle = CHIPS.divine.bg; g.fillRect(L.ox + x * L.cw, L.oy + y * L.chh, f.n * L.cw, f.n * L.chh);

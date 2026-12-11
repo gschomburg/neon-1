@@ -270,7 +270,7 @@ function rootRecover() {
 // helloBound), b0y calls: CUTSCENE 5, and the quest's done (helloDone: a G0D.exe gear, the feat; TH3 K1LN opens).
 // LIMBO, TH3 W4LL and TH3 K1LN open as the quest gets to them (engine/seeds.js SEED_DEFS open: helloAt).
 // save.quests.hello: { step, news, need, wins (G0D wins, for the counter), limboTold, eyeCalled }
-const HELLO_NEED = 9;   // of each DIVINE letter (a chip: docs/QUESTS.md; engine/wall.js THE KILN takes 9 of each too)
+const helloNeed = ch => KILN_RECIPES.NPU.counts[ch] || 0;   // a DIVINE letter: how many the NPU takes (data/kiln.js, the one place the 9 lives)
 const helloStep = () => save.quests && save.quests.hello ? save.quests.hello.step : null;
 // on or past a step
 function helloAt(key) {
@@ -307,7 +307,7 @@ function helloRunStart(run) {
 }
 // A DIVINE letter given (engine/limbo.js divineGive): at 9 of each, b0y calls (on that rewards screen): CUTSCENE 3.
 function helloLetters() {
-  if (helloStep() !== 'limbo' || !DIVINE_LETTERS.every(ch => divineHave(ch) >= HELLO_NEED)) return;
+  if (helloStep() !== 'limbo' || !DIVINE_LETTERS.every(ch => divineHave(ch) >= helloNeed(ch))) return;
   questStep('hello', 'kilncall');
   queueCall('b0y', QUEST_LINES.helloLetters, { text: '[ TALK ]', onTap: () => playScene('hello3') });
 }
@@ -330,16 +330,15 @@ function helloBound() {
 // and belt: the DIVINE letters to build one instead, and it says so. It gave nothing before: code review 2026-12-11), the
 // feat (engine/feats.js featSweep). TH3 K1LN opens with the step (engine/seeds.js).
 function helloDone() {
-  if (!benchGive({ kind: 'gear', key: 'g0dexe', code: 'G0D' })) {
+  if (!npuGearGive()) {   // (engine/npu.js: seen either way)
     for (const ch of DIVINE_LETTERS) divineSave()[ch] = divineHave(ch) + NPU.gear[ch];
     setMsg(`> no room for G0D.exe: b0y left you the letters to build one (${DIVINE_LETTERS.map(ch => NPU.gear[ch] + ' ' + ch).join(', ')}).`, C.money);
   }
-  markSeen('g0dexe');
   persist();
   featSweep();
 }
 // THE BOARD > QUESTS: the letters a step wants (in your stock, and in THE KILN's clay)
-const helloLetterLine = () => DIVINE_LETTERS.map(ch => `${ch} ${Math.min(HELLO_NEED, divineHave(ch) + ((save.kiln || {})[ch] || 0))}/${HELLO_NEED}`).join('   ');
+const helloLetterLine = () => DIVINE_LETTERS.map(ch => `${ch} ${Math.min(helloNeed(ch), divineHave(ch) + ((save.kiln || {})[ch] || 0))}/${helloNeed(ch)}`).join('   ');
 
 // The words (QUEST_INFO, QUEST_LINES, QUEST_SCENES) live in data/quests.js.
 

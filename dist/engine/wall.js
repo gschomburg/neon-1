@@ -92,7 +92,7 @@ function wallInfo(n, T) {
   if (n.type === 'kiln') {
     T('THE KILN', WALL.look.fg);
     T(npuBound() ? 'fire DIVINE letters to charge the NPU.' : 'fire your DIVINE letters into the NPU.');
-    T('9 G, 9 0, 9 D. one recipe.', C.mid);
+    T(kwKeys(KILN_RECIPES.NPU).map(ch => KILN_RECIPES.NPU.counts[ch] + ' ' + ch).join(', ') + '. one recipe.', C.mid);   // (9 G, 9 0, 9 D)
   } else {
     T("ASHLAR // HIRAM'S NODE", C.danger);
     T('the cult, on the wall. their hardline into LIMBO.');

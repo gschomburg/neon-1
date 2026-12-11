@@ -343,8 +343,7 @@ function cfChip(x, y, ch, fg, bg, { n = 2, inset = 0, age = 1e9, seed = 0, a = 1
     g.beginPath(); g.rect(cx, cy + t, L.cw + 0.6, L.chh + 0.6 - t - b); g.clip();
     g.fillStyle = inv ? fg : bg; g.fillRect(cx, cy, L.cw + 0.6, L.chh + 0.6);
     if (ch) {
-      g.fillStyle = inv ? bg : fg; g.font = `700 ${L.fs * 2.7 * n / 3 * (inset ? 0.9 : 1)}px ${FONT}`;
-      g.fillText(ch, cx + (n / 2 - px) * L.cw, cy + (n / 2 + 0.05 - py) * L.chh);
+      g.fillStyle = inv ? bg : fg; bigGlyph(ch, n, px, py, cx, cy, 700, FONT, inset ? 0.9 : 1);   // (engine/bench.js)
     }
     g.restore();
   }
@@ -361,14 +360,13 @@ function cfPlate(x, y, ch, fg, bg) {
 // flash(p): bright.
 function cfBigLetter(x, y, ch, sc, on, fg, bg, flash) {
   const P = cfPal(), w = L.cw * sc, h = L.chh * sc;
-  g.font = '700 ' + (L.fs * 2.7 * sc) + 'px ' + FONT;
   for (let p = 0; p < 9; p++) {
     const px = (x + (p % 3) * sc) * L.cw, py = (y + Math.floor(p / 3) * sc) * L.chh, lit = on(p), fl = flash && flash(p);
     g.save(); g.beginPath(); g.rect(px, py, w + 0.6, h + 0.6); g.clip();
     g.fillStyle = P.bg; g.fillRect(px, py, w + 0.6, h + 0.6);
     g.fillStyle = fl ? P.bright : lit ? bg : FX.rgba(P.dim, 0.3); g.fillRect(px + 0.5, py + 0.5, w - 0.4, h - 0.4);
     g.fillStyle = fl ? P.bg : lit ? fg : FX.rgba(P.mid, 0.4);
-    g.fillText(ch, (x + 1.5 * sc) * L.cw, (y + 1.55 * sc) * L.chh);
+    bigGlyph(ch, 3 * sc, 0, 0, x * L.cw, y * L.chh, 700, FONT);   // (the whole letter, clipped to this piece: engine/bench.js)
     g.restore();
   }
 }

@@ -18,7 +18,7 @@ const LIMBO = {
   trace: 1400,   // ...taking this long, start to boss...
   tail: 9,   // ...this many dots long
 };
-const DIVINE_LETTERS = ['G', '0', 'D'];   // (a chip costs 9 of each: docs/QUESTS.md)
+const DIVINE_LETTERS = ['G', '0', 'D'];   // (a chip costs 9 of each: data/kiln.js KILN_RECIPES.NPU)
 const limboRun = (run = st.run) => !!(run && run.quest === 'limbo');
 // G0D'S EYE slotted (a BOSS chip, data/chips.js EYE): no letters and no ROADMAP without it (Greg, 2026-12-09). The dev
 // menu's [ G0D'S EYE ] turns it on for the run, without the chip.
@@ -45,12 +45,13 @@ function limboSector(nodes, seed, s) {
     const id = `${step}:${lane}`;
     return (nodes[id] = Object.assign({ id, step, lane, sector: s, type, next: [] }, extra));
   };
+  // (not chimera.js chimNode: LIMBO's are made with the map, before any run's layer count, and its boss's level is its own)
   const chim = (n, target) => { n.chim = chimMake(seed, n.id, target, CONFIG.corpLayers); n.corp = n.chim[n.chim.length - 1]; return n; };
   const stops = [null, s === 0 ? 'corp' : r() < 0.5 ? 'shop' : 'repair', r() < 0.5 ? 'cache' : 'repair', 'shop', r() < 0.5 ? 'cache' : 'repair'];
   const keep = new Set([3, ...shuffle([1, 2, 4].filter(ls => stops[ls] !== 'corp'), r).slice(0, REST_STOPS - 1)]);
   for (let ls = 1; ls <= 4; ls++) {
     let types = shuffle(['corp', 'corp', keep.has(ls) ? stops[ls] : 'corp'], r);
-    if (typeof pierOn === 'function' && pierOn()) { const pr = rngFor(seed, 'pier', s, ls); types = types.map(t => t === 'cache' && pr() < 0.5 ? 'pier' : t); }   // PIER: as addSector
+    types = pierSwap(types, seed, s, ls);   // (engine/map.js)
     types.forEach((type, lane) => { const n = add(base + ls, lane, type, type === 'corp' ? { tier: tierAt(s, ls) } : {}); if (type === 'corp') chim(n, targetLevel(s, ls)); });
   }
   chim(add(base + 5, 1, 'final', { tier: 3 + s }), Math.min(5, s + 3));

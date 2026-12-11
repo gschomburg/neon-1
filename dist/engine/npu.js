@@ -60,6 +60,12 @@ function npuSpend() {
 }
 
 // ---------- the G0D.exe gear, built from DIVINE letters ----------
+// what the gear is to the bench (its build, its give): the bench's build show (engine/bench.js benchBuild), HELLO WORLD's
+// gift (engine/quests.js helloDone) and npuBuildGear all give this one
+const NPU_GEAR = { kind: 'gear', key: 'g0dexe', code: 'G0D' };
+// give one: to your LOCKER, or your belt (engine/bench.js benchGive). Returns where it went, or null (no room). Seen
+// either way (the codex, the bench's list).
+function npuGearGive() { const where = benchGive(NPU_GEAR); markSeen(NPU_GEAR.key); return where; }
 const npuGearShort = () => DIVINE_LETTERS.filter(ch => divineHave(ch) < NPU.gear[ch]).map(ch => `${NPU.gear[ch] - divineHave(ch)} ${ch}`);
 // Build one: the letters go, the gear goes to your LOCKER (or your belt; engine/bench.js benchGive). Returns where it
 // went, or why not ({ why }).
@@ -67,10 +73,9 @@ function npuBuildGear() {
   if (!npuSlotted()) return { why: 'the NPU has to be in your deck first.' };
   const short = npuGearShort();
   if (short.length) return { why: `short: ${short.join(', ')}.` };
-  const where = benchGive({ kind: 'gear', key: 'g0dexe', code: 'G0D' });
+  const where = npuGearGive();
   if (!where) return { why: 'no room: the locker and your belt are full.' };
   for (const ch of DIVINE_LETTERS) divineSave()[ch] = divineHave(ch) - NPU.gear[ch];
-  markSeen('g0dexe');
   persist();
   return { where };
 }

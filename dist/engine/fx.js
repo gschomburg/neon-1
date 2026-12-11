@@ -51,7 +51,7 @@ const FX = (() => {
 
   // ---------- smooth noise and the mask ----------
   // Value noise: smooth blobs (0-1) instead of one random number per cell. noise1: the same along one line (time).
-  const smooth = t => t * t * (3 - 2 * t);
+  const smooth = t => t * t * (3 - 2 * t);   // (smoothstep, 0-1: shared as FX.smooth)
   function noise2(x, y, z = 0) {
     const xi = Math.floor(x), yi = Math.floor(y), xf = smooth(x - xi), yf = smooth(y - yi);
     const a = hash(xi, yi, z), b = hash(xi + 1, yi, z), c = hash(xi, yi + 1, z), d = hash(xi + 1, yi + 1, z);
@@ -1096,7 +1096,7 @@ const FX = (() => {
   }
 
   return { lineCells, laser, softGlow, meltCell, hs2, easeInOut, rgba, lightUp, wave, breakOrder, brokenOff, ringSpin, ringPlace, zipStep, sparks, puff, sparkTick, sparkAlpha, tumble, gather, cover, dangerPulse,
-    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, shimmer, pick, step, cycle, clamp01, easeOut, col, look, ticker, tickerFor, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
+    card, CARD_FX, hs, hash, pulseTrains, pulseAt, decay, scramble, sweepOn, sweepNear, scan, zzz, drill, trails, trailChars, trailCells, trailInk, trailEnd, endCells, heartbeat, ring, boom, breathe, twinkle, shimmer, pick, step, cycle, clamp01, easeOut, smooth, col, look, ticker, tickerFor, swapLines, decrypt, seedOf, splice, mash, mixName, iconMix, noise1, noise2, mask, where, glitchOn, flickerOff, tint, apply, order, orderRow, reveal, boxIn, blink, cue, lights, ember, spin,
     glow, glowCone, glowCell, glowWash, tear, swapOn, burst, burstCh, burstCells, tics, putTics, smoke, fogRows, garble,
     EYE_ART, eyeSize, eyeMarks, eyes, eyeCells };
 })();

@@ -156,6 +156,13 @@ function genMap(seed, ev0 = null, fav = null) {
 
 // Add sector s on top of the map (its start node must already be there).
 // force: the sector event to use (the editor's TESTING tab); otherwise it's rolled from the seed (none on test seeds).
+// PIER (engine/fishing.js): with it open, half the caches in a row are PIERs (their own stream: the map stays the same
+// either way). addSector and LIMBO's sectors (engine/limbo.js) both.
+function pierSwap(types, seed, s, ls) {
+  if (!(typeof pierOn === 'function' && pierOn())) return types;
+  const pr = rngFor(seed, 'pier', s, ls);
+  return types.map(t => t === 'cache' && pr() < 0.5 ? 'pier' : t);
+}
 function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap)
   if (questSeed(seed) === 'limbo') return limboSector(nodes, seed, s);   // LIMBO: a mesh of chimeras, no events (engine/limbo.js)
   if (questSeed(seed) === 'wall') return wallSector(nodes, seed, s);   // TH3 W4LL: THE KILN and ASHLAR's node (engine/wall.js)
@@ -194,7 +201,7 @@ function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap
     if (qev && s === 0) specs[ls] = specs[ls].map(t => t === 'repair' ? 'corp' : t);   // HAD3S sector 1: no safehouse, one more corp (the user, 2026-11-06)
     let types = test ? ['corp', 'corp', 'corp'] : shuffle(specs[ls].slice(), r);
     if (has('flush')) types = types.map(t => t === 'repair' ? 'cache' : t);   // ...as caches (the market stays)
-    else if (typeof pierOn === 'function' && pierOn()) { const pr = rngFor(seed, 'pier', s, ls); types = types.map(t => t === 'cache' && pr() < 0.5 ? 'pier' : t); }   // PIER: as common as a cache (engine/fishing.js)
+    else types = pierSwap(types, seed, s, ls);
     let corps = test === 'all' ? [0, 1, 2].map(j => order[(s * 12 + (ls - 1) * 3 + j) % order.length])
       : test ? [test, test, test] : pickCorps(r, targetLevel(s, ls), 3, boost);
     if (same) corps = [same, same, same];

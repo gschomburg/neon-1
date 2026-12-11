@@ -8,7 +8,6 @@ NEON_FILES.push(['engine/kiln.js', 'v16.97']);
 
 const KW_TAU = Math.PI * 2;
 const kwLerp = (a, b, t) => a + (b - a) * t;
-const kwClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // a recipe's letters (any letters: its counts are { letter: n }), the DIVINE ones first, G 0 D (a count's keys come
 // out with 0 first: it looks like a number)
 const kwKeys = rec => Object.keys(rec.counts).sort((a, b) => kwRank(a) - kwRank(b));
@@ -23,7 +22,7 @@ const kwNeed = rec => kwLetters(rec).length;
 function kwMesh(kind, pot, seed) {
   const r = mulberry32(seed), nb = pot.bands.length, M = kind === 'BELTS' ? 8 : 7, R0 = pot.prof.reduce((t, p) => t + p[1], 0) / pot.prof.length;
   const cols = [...Array(M).keys()].map(j => (j + (r() - 0.5) * 0.5) * KW_TAU / M);
-  const vert = (a, rad, y) => ({ a, p: [rad * Math.sin(a), kwClamp(y, -0.02, 1.02), rad * Math.cos(a)] });
+  const vert = (a, rad, y) => ({ a, p: [rad * Math.sin(a), clamp(y, -0.02, 1.02), rad * Math.cos(a)] });
   const rows = [];
   if (kind === 'CRUMPLE') {
     const R = [];
@@ -69,7 +68,7 @@ function kwProj(W, X, Y, Z) {
   const V = KILN.view, c = Math.cos(V.tilt), s = Math.sin(V.tilt), y2 = Y * c - Z * s, z2 = Y * s + Z * c, d = V.d - z2;
   return [W.cx + X * V.kx / d, W.base - y2 * V.ky / d];
 }
-const kwBand = (W, h) => kwClamp(Math.floor(h * W.mesh.rows.length - 1e-9), 0, W.mesh.rows.length - 1);
+const kwBand = (W, h) => clamp(Math.floor(h * W.mesh.rows.length - 1e-9), 0, W.mesh.rows.length - 1);
 // a band's own turn: the wheel's, geared (BELTS), or the same for all
 const kwRot = (W, h) => W.mesh.gear ? W.rot * W.mesh.gear[kwBand(W, h)] : W.rot;
 const kwRotBand = (W, b) => W.mesh.gear ? W.rot * W.mesh.gear[b] : W.rot;
@@ -80,7 +79,7 @@ function kwView(W, p, rot, rs = 1) {
 }
 // a point on the shape at an angle round and a height up: inside its band's quad, between the columns either side
 function kwBody(W, phi, h) {
-  const m = W.mesh, b = kwBand(W, h), t = kwClamp(h * m.rows.length - b, 0, 1), u = ((phi % KW_TAU) + KW_TAU) % KW_TAU;
+  const m = W.mesh, b = kwBand(W, h), t = clamp(h * m.rows.length - b, 0, 1), u = ((phi % KW_TAU) + KW_TAU) % KW_TAU;
   let j = 0, f = 0;
   for (let k = 0; k < m.M; k++) {
     const span = ((m.cols[(k + 1) % m.M] - m.cols[k]) % KW_TAU + KW_TAU) % KW_TAU, du = ((u - m.cols[k]) % KW_TAU + KW_TAU) % KW_TAU;
@@ -123,6 +122,6 @@ function kwTick(W, dt, held, firing) {
 function kwDrag(W, dx, dt) {
   const S = KILN.spin, d = dx * S.drag;
   W.rot += d;
-  W.w = kwClamp(d / Math.max(dt, 1 / 120), -S.flick, S.flick);
+  W.w = clamp(d / Math.max(dt, 1 / 120), -S.flick, S.flick);
 }
 const kwArrow = (W, d) => { W.rot += d * KILN.spin.arrow; };

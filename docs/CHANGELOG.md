@@ -44,6 +44,13 @@ lists them).
     they are, on purpose: the codex's list (building a row starts its decode, so it builds only what shows), HOW TO PLAY's
     and the end screen's (no top row, Greg 2026-12-01), the dev menu's (scrollArea would take the game's st.scroll), the
     deck's rows (heights of their own); the title's sparks and FX.pulse are two different effects, not one copied.
+  - **D5, HELLO WORLD:** the 9 of each DIVINE letter is read from data/kiln.js KILN_RECIPES.NPU (quests.js helloNeed,
+    THE KILN's node card; the quest card's goal text still says it in words). The G0D.exe gear is one NPU_GEAR and one
+    npuGearGive (engine/npu.js) for its build, the bench's build show and HELLO WORLD's gift. One pierSwap
+    (engine/map.js) for addSector and LIMBO. One bigGlyph (engine/bench.js) for a big letter's piece: the bench and the
+    cult fight's chips and big letters. kiln.js uses the game's clamp; FX.smooth is shared (THE KILN's easing). Left:
+    LIMBO's chimeras aren't chimNode's (made with the map, before a run's layer count; its boss level is its own), and
+    the fight's button frame is drawn in its own grid (drawBox draws the game's).
 - **v16.97** (2026-12-11): **The code review's fixes, groups 1 to 4** (docs/notes/2026-12-11-code-review.md; the ids
   are its).
   - **A reload and a run's end** (R1-R5, E1, H8): a death clears the saved run at once (CONTINUE, ROOTKIT, CHECKPOINT

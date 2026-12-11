@@ -378,8 +378,8 @@ function benchBuild(code = null, force = false) {
   if (j.kind === 'word' && j.w.gear) {   // G0D: its gear() spends the DIVINE letters (engine/npu.js), then the build plays like any other
     const r = j.w.gear();
     if (r.why) { benchSay('> build G0D.exe: ' + r.why); return Sound.deny(); }
-    const rc = { kind: 'gear', key: 'g0dexe', code: 'G0D' };
-    b.anim = { t0: performance.now(), word: 'G0D', slots: b.slots.slice(0, 3), x: b.slotX.slice(), y: b.slotY, rc, view: itemView('g0dexe', 0), n: 1, where: r.where };
+    const rc = Object.assign({}, NPU_GEAR);   // (engine/npu.js)
+    b.anim = { t0: performance.now(), word: 'G0D', slots: b.slots.slice(0, 3), x: b.slotX.slice(), y: b.slotY, rc, view: itemView(rc.key, 0), n: 1, where: r.where };
     b.slots = [null, null, null, null, null];
     persist();
     return Sound.charge(BENCH.build.charge / 1000);
@@ -1270,6 +1270,14 @@ function benchKeys(now) {
     gate: (bid, fn) => st.tut && !tutAllows('btn', bid) ? tutNo : fn,   // (the training gates them: engine/tutorial.js)
   });
 }
+// A big letter's glyph, n cells across: its part for cell (px, py) of it, with that cell's corner at pixel (x, y) (clip
+// to the cell first). The font is 2.7 x n/3 of a cell's; bold / family: the player's DRAW_FONT, or the cult fight's own
+// fixed FONT. scale: smaller (the fight's inset chips). The bench's pieces (drawPiece) and the cult fight's chips and big
+// letters (engine/cultfight_view.js cfChip, cfBigLetter) all draw through it.
+function bigGlyph(ch, n, px, py, x, y, bold = DRAW_FONT.bold, family = DRAW_FONT.family, scale = 1) {
+  g.font = `${bold} ${L.fs * 2.7 * n / 3 * scale}px ${family}`;
+  g.fillText(ch, x + (n / 2 - px) * L.cw, y + (n / 2 + 0.05 - py) * L.chh);
+}
 // One piece of a big letter (a cell with its part of a 3x size letter; render.js).
 function drawPiece(c) {
   const p = c.piece, x = L.ox + c.cx * L.cw, y = L.oy + c.cy * L.chh;
@@ -1278,8 +1286,7 @@ function drawPiece(c) {
   g.beginPath(); g.rect(x, y, L.cw + 0.6, L.chh + 0.6); g.clip();
   g.fillStyle = p.bg; g.fillRect(x, y, L.cw + 0.6, L.chh + 0.6);
   const n = p.n || 3;   // (a 3x3 letter, or the extra slot's 2x2)
-  g.fillStyle = c.col; g.font = `${DRAW_FONT.bold} ${L.fs * 2.7 * n / 3}px ${DRAW_FONT.family}`;
-  g.fillText(p.ch, x + (n / 2 - p.px) * L.cw, y + (n / 2 + 0.05 - p.py) * L.chh);
+  g.fillStyle = c.col; bigGlyph(p.ch, n, p.px, p.py, x, y);
   g.restore();
 }
 
