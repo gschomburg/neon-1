@@ -28,11 +28,6 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
 ### Batch 12: meat notes, 2026-12-10 (Claude grouped them; small to medium, in this order)
-- [ ] **12b. BLOOD and ROUGE swap** (palettes.js `styles`, engine/fx.js CARD_FX `bleed`). ROUGE's drips are blood, so:
-  - BLOOD (free) gets the `bleed` effect. ROUGE becomes **ROUGELIKE** (if it fits the picker) and opens for free too,
-    with its own effect or none. Swapping their colors too is fine (Greg: "whichever is easier").
-  - Saved profiles keep a style by its position: swap names, colors and fx in place, don't reorder.
-  - The drips go **over** the letters and replace them, not under them.
 - [ ] **12d. Settings, a refresh** (engine/menus.js `openSettings`; part of the UI pass):
   - Palette: tap the active one for a scrolling list of every corp palette (the deck's `deckListPicker`, or the same
     look), instead of cycling.

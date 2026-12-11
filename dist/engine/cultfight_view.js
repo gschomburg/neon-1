@@ -9,7 +9,7 @@
 // data/cultfight.js. Drawing ported from the lab page (dist/lab/cultfight.html).
 // Loads after engine/cultfight.js, engine/keyboard.js and engine/g0dfight.js.
 'use strict';
-NEON_FILES.push(['engine/cultfight_view.js', 'v16.90']);
+NEON_FILES.push(['engine/cultfight_view.js', 'v16.91']);
 
 // ---------- the fight's palette (Greg, 2026-12-09: fixed, its own: ASHLAR, data/palettes.js) ----------
 let CF_PALC = null;

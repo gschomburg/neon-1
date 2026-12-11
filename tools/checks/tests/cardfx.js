@@ -7,11 +7,11 @@ module.exports = { name: 'cardfx', body: `
   const names = PLAYER_STYLES.map(s => s.name);
   check(PLAYER_STYLES.length === 32, '32 card colors (' + PLAYER_STYLES.length + ')');
   const moving = PLAYER_STYLES.filter(s => s.fx).map(s => s.name + ':' + s.fx).join(' ');
-  check(['BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars', 'SUNSET:shift', 'AMBER:tech', 'LAGOON:ripple'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
+  check(['BLOOD:bleed', 'BOREALIS:aurora', 'CORRUPT:corrupt', 'SIGNAL:signal', 'BLOOM:bloom', 'KABOOM:kaboom', 'CHROME:shine', 'PLASMA:embers', 'MATRIX:rain', 'VOID:stars', 'SUNSET:shift', 'AMBER:tech', 'LAGOON:ripple'].every(k => moving.includes(k)), 'the ones that move: ' + moving);
   check(['BOREALIS', 'CORRUPT', 'SIGNAL', 'BLOOM', 'KABOOM'].every(n => PLAYER_STYLES[names.indexOf(n)].locked), 'the new five are locked (CHROMATOPHORE)');
   // each effect does something over a few seconds, on a 5-row card, and stays in its row
   for (const s of PLAYER_STYLES.filter(s => s.fx)) {
-    let ops = 0, outside = 0; const text = '   ' + 'SOME NAME'.padEnd(20) + '   ', blank = ' '.repeat(text.length), card = [text, blank, text, blank, blank];   // (a card: rows of text and blank rows: ROUGE's drops fall from a letter into the blanks)
+    let ops = 0, outside = 0; const text = '   ' + 'SOME NAME'.padEnd(20) + '   ', blank = ' '.repeat(text.length), card = [text, blank, text, blank, blank];   // (a card: rows of text and blank rows: BLOOD's drops fall from a letter, over the rows under it)
     for (let t = 0; t < 12000; t += 97) for (let row = 0; row < 5; row++) FX.card(s.fx, t, card[row], row, 5, 3, { rowText: r => card[r] || '',
       bg: (i, c, a) => { ops++; if (i < 0 || i >= text.length || !(a >= 0)) outside++; },
       put: (i, ch) => { ops++; if (i < 0 || i >= text.length || !ch) outside++; },
@@ -19,9 +19,14 @@ module.exports = { name: 'cardfx', body: `
       shift: () => { ops++; } });
     check(ops > 20 && outside === 0, s.name + ' (' + s.fx + '): ' + ops + ' marks in 12s, none outside the card');
   }
-  // what's open (Greg, 2026-11-30): the first 12 (NEON to PLASMA) from the start; a feat opens most of the rest; CHROMATOPHORE all
+  // BLOOD's drops go over the letters and take their place (Greg, 2026-12-10): some marks land on a letter's cell
+  { let onLetter = 0; const text = '   ' + 'SOME NAME'.padEnd(20) + '   ', card = [text, text, text, text];
+    for (let t = 0; t < 12000; t += 97) for (let row = 0; row < 4; row++) FX.card('bleed', t, card[row], row, 4, 3, { rowText: r => card[r] || '',
+      bg: () => {}, put: () => {}, set: (i, ch) => { if (card[row][i] !== ' ' && ch) onLetter++; }, shift: () => {} });
+    check(onLetter > 20, 'BLOOD: its drops land over letters (' + onLetter + ')'); }
+  // what's open (Greg, 2026-11-30): the first 12 (NEON to PLASMA) and ROUGELIKE (2026-12-10) from the start; a feat opens most of the rest; CHROMATOPHORE all
   { const l0 = save.legacy, f0 = save.feats; save.legacy = {}; save.feats = {};
-    const open = PLAYER_STYLES.map((s, i) => styleOpen(i)); check(open.slice(0, 12).every(Boolean) && !open.slice(12).some(Boolean), 'with nothing: the first 12 are open, the rest locked');
+    const open = PLAYER_STYLES.map((s, i) => styleOpen(i)), rl = names.indexOf('ROUGELIKE'); check(open.slice(0, 12).every(Boolean) && open[rl] && !open.some((o, i) => o && i >= 12 && i !== rl), 'with nothing: the first 12 and ROUGELIKE are open, the rest locked');
     const lag = names.indexOf('LAGOON'); save.feats.castaway = Date.now(); check(styleOpen(lag) && featColors('castaway')[0] === 'LAGOON', 'CAST AWAY opens LAGOON');
     check(featColors('beat_d0g')[0] === 'CORRUPT' && featColors('g0dslayer')[0] === 'BLOOM', 'd0g x5 opens CORRUPT, G0D SLAYER opens BLOOM');
     check(featPage({ feat: 'castaway' }).some(r => /unlocked color: LAGOON/.test(r.t)), 'the feat box says: unlocked color: LAGOON');
@@ -55,8 +60,8 @@ module.exports = { name: 'cardfx', body: `
   check(/LAGOON  . locked/.test(txt()) && !!hit('cpfeat') && !!hit('cpchroma') && profile().style === 0, 'LAGOON, locked: its name, [ CAST AWAY > ] and [ CHROMATOPHORE > ]');
   hit('cpfeat').onTap(); await sleep(FX_LOOKS.tabslide.ms + 300);   // (past the tab slide)
   check(/cast 250 times/.test(txt()) && !hit('cpk0'), 'CAST AWAY: the FEATS page, on that feat');
-  openBoard('you'); await sleep(300); hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('ROUGE')).onTap(); await sleep(200);
-  check(!hit('cpfeat') && !!hit('cpchroma'), 'ROUGE: CHROMATOPHORE only');
+  openBoard('you'); await sleep(300); hit('pcolorN').onTap(); await sleep(200); hit('cpk' + names.indexOf('LILAC')).onTap(); await sleep(200);
+  check(!hit('cpfeat') && !!hit('cpchroma'), 'LILAC: CHROMATOPHORE only');
   hit('cpchroma').onTap(); await sleep(FX_LOOKS.tabslide.ms + 300);
   { const tx = txt(); say(tx); check((/CHROMATOPHORE/.test(tx) || /SYSOP/.test(tx)) && !hit('cpk0'), 'CHROMATOPHORE: the REP page, on its post (or SYSOP, still locked)'); }
   prof.style = 0; persist();

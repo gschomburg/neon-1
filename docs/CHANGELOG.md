@@ -5,6 +5,12 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.91** (2026-12-10): **BLOOD bleeds, ROUGE is ROUGELIKE** (batch 12b, Greg's meat notes). The card color
+  BLOOD has the drips now (data/palettes.js styles, fx `bleed`), and they go over the letters: a drop forms on a
+  letter and falls to the card's bottom, taking each cell's place as it passes, its trail too (engine/fx.js CARD_FX
+  `bleed`, through `o.set` on a letter's cell). ROUGE is ROUGELIKE, open from the start, with no effect. Both kept
+  their places in the list (profiles save a color by its place). Checks: tests/cardfx.js (BLOOD's drops land on
+  letters; ROUGELIKE open; LILAC is the CHROMATOPHORE-only check now).
 - **v16.90** (2026-12-10): **Batch 12, first two** (Greg's meat notes). THE FUSE on the deck shows its power in use
   left of its `)(` as well as what's left on its right, like `6)(2` (engine/deck_screen.js). The neon editor's TESTING
   tab has **unlock SNEAKERNET** in the deck's row (THE SHELL's `snk.open on`), so its jack opens the SKILL TREE; a

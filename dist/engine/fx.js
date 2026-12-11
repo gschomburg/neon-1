@@ -6,7 +6,7 @@
 // openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.90']);
+NEON_FILES.push(['engine/fx.js', 'v16.91']);
 
 const FX = (() => {
   // ---------- building blocks ----------
@@ -899,24 +899,24 @@ const FX = (() => {
       const a = (d < 0.6 ? L.alpha : L.alpha * 0.5 * (1 - d / L.tail)) * flick;
       for (let i = 0; i < text.length; i++) o.bg(i, L.col, a * (0.85 + 0.15 * hash(i, row, Math.floor(now / 120))));
     },
-    // ROUGE: it bleeds (THE SPILL's drips, engine/g0d.js): a drop forms under a letter (`ch`[0], then [1]), falls
-    // down the blank cells under it a row every `fall`, a trail behind it (`trail`, col2) that fades, till it meets
-    // a letter or the bottom. `count` drops, each its own while, `gap` between (Greg, 2026-11-30)
+    // BLOOD: it bleeds (THE SPILL's drips, engine/g0d.js): a drop forms on a letter, over it (`ch`[0], then [1]),
+    // falls a row every `fall` to the card's bottom, over letters and blanks alike, a trail behind it (`trail`, col2),
+    // and stays `linger`. `count` drops, each its own while, `gap` between (Greg, 2026-11-30; over the letters, not
+    // only the blanks under them, and BLOOD's, not ROUGE's: Greg, 2026-12-10)
     bleed(L, now, text, row, rows, seed, o) {
       const at = r => (o.rowText ? o.rowText(r) : r === row ? text : '');
+      const mark = (x, ch, col) => text[x] === ' ' ? o.put(x, ch, col) : o.set ? o.set(x, ch, col) : o.put(x, ch, col);   // (a letter's cell: the drop takes its place)
       const per = L.form + L.fall * (rows + 1) + L.gap;
       for (let j = 0; j < L.count; j++) {
         const t = now + hash(j, seed, 141) * per, n = Math.floor(t / per), ph = t - n * per;
         const r0 = Math.floor(hash(n, j, seed + 142) * rows), src = at(r0);
         let x = Math.floor(hash(n, j, seed + 143) * text.length);
-        for (let k = 0; k < src.length && (src[x] || ' ') === ' '; k++) x = (x + 1) % Math.max(1, src.length);   // (under the next letter along)
-        if ((src[x] || ' ') === ' ') continue;
-        let end = r0 + 1; while (end < rows && (at(end)[x] || ' ') === ' ') end++;   // it falls till a letter or the bottom
-        if (end === r0 + 1) continue;   // (no room under it)
-        const y = ph < L.form ? r0 + 1 : Math.min(end - 1, r0 + 1 + (ph - L.form) / L.fall), yi = Math.floor(y);
-        if (ph >= L.form + (end - r0 - 1) * L.fall + L.linger) continue;   // landed, and gone
-        if (row === yi && text[x] === ' ') o.put(x, ph < L.form * 0.5 ? L.ch[0] : L.ch[1], L.col);
-        else if (row > r0 && row < yi && text[x] === ' ' && hash(x, row, n) < 0.8) o.put(x, L.trail[(row + n) % L.trail.length], L.col2);
+        for (let k = 0; k < src.length && (src[x] || ' ') === ' '; k++) x = (x + 1) % Math.max(1, src.length);   // (on the next letter along)
+        if ((src[x] || ' ') === ' ' || x >= text.length) continue;
+        const end = rows - 1, y = ph < L.form ? r0 : Math.min(end, r0 + (ph - L.form) / L.fall), yi = Math.floor(y);
+        if (ph >= L.form + (end - r0) * L.fall + L.linger) continue;   // landed, and gone
+        if (row === yi) mark(x, ph < L.form * 0.5 ? L.ch[0] : L.ch[1], L.col);
+        else if (row >= r0 && row < yi && hash(x, row, n) < 0.8) mark(x, L.trail[(row + n) % L.trail.length], L.col2);
       }
     },
     // LILAC: petals (o 0 O) falling through the blank cells, drifting down and to the left on a gentle breeze, a bit

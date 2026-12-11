@@ -4,7 +4,7 @@
 // (a cutscene layer: { n: 'logo', glitch: { col: 'ink:b0y' } }), without becoming its own effect.
 // Times are in ms. "share" = the chance (0-1) per cell or per window. "set" = the characters it swaps in.
 'use strict';
-NEON_FILES.push(['data/fx.js', 'v16.90']);
+NEON_FILES.push(['data/fx.js', 'v16.91']);
 
 const FX_GLITCH = '#%&@$!?*<>/=+';   // the glitch characters (one set everywhere: glitch, cue, garble)
 const FX_NOISE = '%&#*;:';   // the softer noise a burst flashes to (mold, d0g's tics)
@@ -212,9 +212,9 @@ const FX_LOOKS = {
   // CARD: BRUISE BLOTCHES: like PLASMA: blotches (col) `size` cells across, drifting, coming up and fading once an
   // `ms`, at most `alpha`.
   blotch: { size: 5, ms: 5200, alpha: 0.5, col: '#7d2fa0' },
-  // CARD: ROUGE BLEEDS: it bleeds (THE SPILL's drips): a drop forms under a letter (ch: forming, then falling) for
-  // `form`, falls down the blank cells a row every `fall`, a trail (trail, col2) behind it, till a letter or the
-  // bottom; it stays `linger`. `count` drops, `gap` between.
+  // CARD: BLOOD BLEEDS: it bleeds (THE SPILL's drips), over the letters: a drop forms on a letter (ch: forming, then
+  // falling) for `form`, falls a row every `fall` to the card's bottom, over letters and blanks, a trail (trail, col2)
+  // behind it; it stays `linger`. `count` drops, `gap` between.
   bleed: { count: 9, ch: '\'"', trail: ':.', form: 700, fall: 300, linger: 600, gap: 1200, col: '#e0103a', col2: '#7a0a24' },
   // CARD: LILAC PETALS: petals (ch) fall through the blank cells, a row every `fall`, drifting left `drift` cells a
   // row on a breeze, swaying a little; `count` of them, `gap` between, in col or col2.
