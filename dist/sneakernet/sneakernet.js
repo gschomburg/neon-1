@@ -1965,16 +1965,16 @@ function drawScreen() {
   const now = performance.now(), tut = !!(S && S.tut && SCREEN === 'loadout');   // (the training's kit pick: trainLoadout)
   g.fillStyle = SNK.TREE_PAL.bg; g.fillRect(0, 0, innerWidth, innerHeight);
   if (tut) PULSE = tutPulseRects(F(), [], now);
-  { const s = SCREEN === 'drum' && dtStep(); if (s && s.at && DT.said) { const u = 1 - Math.cos(now / PULSE_MS * Math.PI * 2); PULSE = [{ x: s.at.sx, y: s.at.sy, w: s.at.w, h: s.at.h, s: 1 + PULSE_WIDE * u }]; } }   // (THE DRUM's tour: his task's target pulses)
+  { const s = SCREEN === 'drum' && TOUR.step(); if (s && s.at && TOUR.said()) { const u = 1 - Math.cos(now / PULSE_MS * Math.PI * 2); PULSE = [{ x: s.at.sx, y: s.at.sy, w: s.at.w, h: s.at.h, s: 1 + PULSE_WIDE * u }]; } }   // (THE DRUM's tour: his task's target pulses)
   SCR.draw(now);
   PULSE = [];   // (the callouts draw plain)
   if (tut) coDraw(now);
-  if (SCREEN === 'drum' && (DT || DCO.pop || DCO.leaving)) dtDraw(now);   // (DIALUP's tour of THE DRUM)
+  if (SCREEN === 'drum' && TOUR.busy()) TOUR.draw(now);   // (DIALUP's tour of THE DRUM)
   if (!GAME.canvas) requestAnimationFrame(draw);   // (hosted, the game paints every frame)
 }
 // its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
 function screenDown(ev) { if (S && S.tut && isLine(S.popup)) { coOn(); return draw(); }   // (the training: his line over it, a tap is NEXT / OK)
-  if (SCREEN === 'drum' && dtLineUp()) { dtOn(); return draw(); }   // (THE DRUM's tour: the same)
+  if (SCREEN === 'drum' && TOUR.lineUp()) { TOUR.on(); return draw(); }   // (THE DRUM's tour: the same)
   SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
 function screenMove(ev) { if (SCR && SCR.hover) SCR.hover(ev.pointerType === 'mouse' ? cellAt(ev) : null); if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }
 function screenUp(ev) { const s0 = SG; SG = null; if (!SCR) return; if (SCR.dragEnd) SCR.dragEnd(); if (!s0 || s0.moved) return; const c = cellAt(ev); SCR.tap(c.x, c.y); }
@@ -2772,7 +2772,7 @@ function infoAt(f, x, y) {
 const onKey = ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
   if (SCREEN && S && S.tut && isLine(S.popup)) { ev.preventDefault(); coOn(); return draw(); }   // (the training: his line over THE LOADOUT, any key is on)
-  if (SCREEN === 'drum' && dtLineUp() && ev.key !== 'Escape') { ev.preventDefault(); dtOn(); return draw(); }   // (THE DRUM's tour: his line, any key is on; Esc still goes BACK)
+  if (SCREEN === 'drum' && TOUR.lineUp() && ev.key !== 'Escape') { ev.preventDefault(); TOUR.on(); return draw(); }   // (THE DRUM's tour: his line, any key is on; Esc still goes BACK)
   if (SCREEN) { if (SCR && SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { V.seeds[V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
@@ -2974,55 +2974,11 @@ SNK.paint = (gg) => { if (!SNK.on) return; if (GAME.palKey && GAME.palKey !== pa
   const g0 = g; g = gg; SNK.painting = true; try { layout(); draw(); } finally { g = g0; SNK.painting = false; } };
 // SNK.openDrum(opts): THE DRUM by itself (THE DECK's SNEAKERNET jack: engine/snk_host.js snkTree). Its BACK stops it.
 // opts.train: DIALUP's tour of it (below).
-SNK.openDrum = (opts = {}) => { devClass(); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); DT = opts.train ? { line: opts.train.line, i: -1 } : null; if (DT) dtNext(); };
-// ---------- THE DRUM's tour (Greg, 2026-12-06) ----------
-// The deck's SNEAKERNET tour (engine/tutorial.js snkDeckTutScript) has you tap SKILL TREE, and DIALUP carries on in here:
-// turn the drum, the trees' themes, skills, augments, then TOOLS, then BACK to the deck (where he signs off). The words
-// are the game's (data/tutorial.js, the s_ lines: opts.train.line(id) gives { text, act }). A step with text: his line,
-// pointing at `at` (in cells); a tap or a key: on. One with `done`: his "do this" pill (act) on the line over the card,
-// and the drum answers as ever; done: on. Drawn with the game's callouts, as the training's (coDraw).
-const DRUM_TOUR = [
-  { id: 's_drum', at: { sx: 21, sy: 3, w: 14, h: 1 } },   // (the trees' names, up top: the two on the right)
-  { id: 's_turn', done: () => SCR.tree !== DT.tree0 },
-  { id: 's_themes', at: { sx: 1, sy: 28, w: 34, h: 1 } },   // (the tree's card)
-  { id: 's_skills' }, { id: 's_augs' }, { id: 's_term' },
-  { id: 's_totools', done: () => SCR.tab === 'tools', at: { sx: 19, sy: 1, w: 9, h: 1 } },   // (drum.js draw: [ TOOLS ])
-  { id: 's_tools' },
-  { id: 's_back', done: () => false, at: { sx: 0, sy: 0, w: 8, h: 1 } },   // (BACK: SNK.stop ends the tour with the drum)
-];
-let DT = null;   // { line, i, said (its text is done), tree0 }
-const DRUM_CO_ROW = 26;   // (his pill: on THE DRUM's "drag to turn" row (sneakernet/drum.js draw), which says the same; not over the card)
-const DCO = { pop: null, leaving: null, nudge: 0, src: null };   // (its callouts' holder, as CO)
-const dtStep = () => DT && DRUM_TOUR[DT.i];
-const dtLineUp = () => { const s = dtStep(); return !!(s && !DT.said && DT.line(s.id).text); };
-function dtNext() {   // on to the next step (or the next half of this one: its line said, now its task)
-  const s = dtStep();
-  if (s && !DT.said && s.done && DT.line(s.id).text) { DT.said = true; DT.tree0 = SCR && SCR.tree; return; }
-  DT.i++; DT.said = false;
-  if (!dtStep()) { DT = null; return; }
-  DT.tree0 = SCR && SCR.tree;
-  if (!DT.line(dtStep().id).text) DT.said = true;   // (a task with no line: straight to its pill)
-}
-function dtDraw(now) {
-  const CA = GAME.callout; if (!CA) return;
-  if (DT && DT.said && dtStep().done && dtStep().done()) dtNext();
-  const s = dtStep(), line = s && !DT.said, src = s ? s.id + (line ? ':line' : ':task') : null;
-  if (src !== DCO.src) {
-    if (DCO.pop && DCO.pop.lay) DCO.leaving = { pop: DCO.pop, t0: now };
-    const l = s && DT.line(s.id);
-    DCO.pop = !s ? null : line ? Object.assign({ t0: now, ok: true, text: l.text }, DIALUP_CALLOUT) : Object.assign({ t0: now, mini: true, act: l.act || '', row: DRUM_CO_ROW }, DIALUP_CALLOUT);
-    DCO.src = src;
-  }
-  if (DCO.leaving) { const te = now - DCO.leaving.t0; if (te > CA.exitMs(DCO.leaving.pop)) DCO.leaving = null; else CA.draw(DCO, DCO.leaving.pop, now, te); }
-  if (DCO.pop) { const a = s && s.at; DCO.pop.lay = CA.layout(DCO.pop, DCO.pop.mini || !a ? null : { x: a.sx, y: a.sy, w: a.w, h: a.h }); CA.draw(DCO, DCO.pop, now, -1); }
-}
-function dtOn() {   // a tap or a key on his line: the whole line first (still coming in), then on
-  const p = DCO.pop, CA = GAME.callout;
-  if (p && CA && p.lay) { const now = performance.now(); if (CA.skip(p, now)) return; if (now - p.t0 - CA.times(p).done < 250) return; }
-  dtNext();
-}
-SNK.drumTour = () => DT ? { step: dtStep().id, line: dtLineUp() } : null;   // (for a check)
-SNK.stop = () => { closeScreen(); DT = null; DCO.pop = null; DCO.leaving = null; DCO.src = null; if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
+SNK.openDrum = (opts = {}) => { devClass(); storeReload(); ROOT.hidden = false; SNK.on = true; SNK.job = null; layout(); openScreen('drum'); TOUR.start(opts.train && opts.train.line); };
+// ---------- THE DRUM's tour (sneakernet/tour.js) ----------
+const TOUR = SNK.makeTour({ get callout() { return GAME.callout; }, style: DIALUP_CALLOUT, scr: () => SCR });
+SNK.drumTour = () => TOUR.step() ? { step: TOUR.step().id, line: TOUR.lineUp() } : null;   // (for a check)
+SNK.stop = () => { closeScreen(); TOUR.stop(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it
 // partway: the DEV panel's EXIT). win; banned (THE BBS: SYSOP or a bot got you); sysop (SYSOP himself); dropped (THE
 // BBS: the envelope's in the tray); seen (times you were seen); training, bbs (the set runs).
