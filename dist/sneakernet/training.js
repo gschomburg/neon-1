@@ -1,10 +1,10 @@
 // NeoN+1 sneakernet/training.js: THE TRAINING, SNEAKERNET's EPISODE 1 (docs/NEW_USER.md, "The training floors"):
 // DIALUP's beats, his lines and questions, what he points at, the training's locks and checkpoints. Split out of
 // sneakernet.js (code review F6). The floors themselves are gen.js's (EP1).
-// SNK.makeTraining(env) gives the names sneakernet.js takes back (see the return). env (sneakernet.js): the game (GAME),
-// the floor helpers (at, inb, inRect, camAt, route, D4, EP1, SW, MAP_Y), the run's verbs (F, say, deny, look, draw,
-// setPassives, closeScreen, SND), the popups' (CO, isLine, rgba, C), and the main closure's mutable state, read through calls: scr(),
-// screen(), helpOpen(), g(), L(); flash() starts the hit flash; showScreen(kind, scr) and screenEnv() open THE LOADOUT.
+// SNK.makeTraining(K) (sneakernet/parts.js) gives the names sneakernet.js takes back (see the return). From K: the game
+// (GAME), the floor helpers (GEN's at, inb, inRect, camAt, route, D4, EP1; SW, MAP_Y), the run's verbs (F, say, deny,
+// look, draw, setPassives, closeScreen, SND), the popups' (CO, isLine, rgba, C), and main's changing lets, read as K.x:
+// SCR, SCREEN, helpOpen, g, L; K.flashT starts the hit flash; K.showScreen(kind, scr) and K.screenEnv() open THE LOADOUT.
 // The run (S): its own copy, set by setRun. sneakernet.js newRun calls it, the one place S is assigned: a new place that
 // assigns S has to call it too.
 // Loads before sneakernet.js.
@@ -12,8 +12,9 @@
 NEON_FILES.push(['sneakernet/training.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
-SNK.makeTraining = (env) => {
-const { GAME, at, inb, inRect, camAt, route, D4, EP1, SW, MAP_Y, F, say, deny, look, draw, setPassives, closeScreen, SND, CO, isLine, rgba, C } = env;
+SNK.makeTraining = (K) => {
+const { GAME, SW, MAP_Y, F, say, deny, look, draw, setPassives, closeScreen, SND, CO, isLine, rgba, C } = K;
+const { at, inb, inRect, camAt, route, D4, EP1 } = K.GEN;
 let S = null;   // (the run: setRun)
 // THE KIT PICK (Greg, 2026-12-02: "they should really be the same thing... maybe the one in the training only shows 2"):
 // the real kit picker, THE LOADOUT (sneakernet/loadout.js), with two kits: SYSOP's LITE ones (named so they aren't taken
@@ -28,7 +29,7 @@ const TRAIN_LITE = {
 const LO_TABS = { sx: 0, sy: 3, w: 11, h: 3 }, LO_GHOST = { sx: 0, sy: 3, w: 5, h: 3 }, LO_TOOLS = { sx: 0, sy: 16, w: 36, h: 3 }, LO_CARD = { sx: 0, sy: 29, w: 36, h: 1 }, LO_DIVE = { sx: 3, sy: 22, w: 29, h: 4 };
 const SCREEN_CO_ROW = 27;   // (his prompt over THE LOADOUT: on the line between the button and the card, covering neither)
 function trainLoadout() {
-  env.showScreen('loadout', SNK.makeLoadout(Object.assign(env.screenEnv(), { KITS: Object.keys(TRAIN_LITE), lite: TRAIN_LITE, kit: 'NK1', back: () => {}, go: trainGo })));
+  K.showScreen('loadout', SNK.makeLoadout(Object.assign(K.screenEnv(), { KITS: Object.keys(TRAIN_LITE), lite: TRAIN_LITE, kit: 'NK1', back: () => {}, go: trainGo })));
 }
 function trainGo(k) {
   if (k !== 'NK1') return tutNo('not that kit.', 'not that one. BRUTE\'s for walking through people. we\'re not here to punch anybody... yet.');
@@ -81,7 +82,7 @@ const TUT = [
   ] },
   // the kit pick, on THE LOADOUT (trainLoadout: it opens with the beat; his lines point at its parts)
   { id: 'kit', floor: 0, when: () => true, kit: true, act: 'pick GHOST LITE', done: () => S.kitPicked,
-    hl: () => { const s = env.scr(); return s && s.kitFor && s.tab === s.kitFor.indexOf('NK1') ? [LO_DIVE] : [LO_GHOST]; }, lines: [
+    hl: () => { const s = K.SCR; return s && s.kitFor && s.tab === s.kitFor.indexOf('NK1') ? [LO_DIVE] : [LO_GHOST]; }, lines: [
     'first, a kit. this is your LOADOUT. you\'ll see it at the start of every job.',
     'a tab up here for each kit.',
     'every kit is the same rows: an AUGMENT, TOOLS, SKILLS. touch one and the card down here says what it does.',
@@ -234,7 +235,7 @@ function tutGlimpse(f, [tx, ty]) {
 // each frame, after the map: the line's gone? the lit cells fade to the ground, then S.vis goes back. True: draw again.
 function glimpseDraw(now) {
   const G0 = S.glimpse; if (!G0) return false;
-  const g = env.g(), L = env.L();
+  const g = K.g, L = K.L;
   if (S.vis !== G0.lit) { S.glimpse = null; return false; }   // (a turn's look() took over)
   if (S.popup === G0.pop || (G0.pop && G0.pop.beat && isLine(S.popup) && S.popup.beat === G0.pop.beat)) return false;   // (the rest of its beat's lines too)
   if (!G0.out) G0.out = now;
@@ -283,10 +284,10 @@ function tutCheck() {
     if (!S.tut.said) {
       if (S.popup || S.form || !(b.floor == null || b.floor === S.fi) || !b.when(f)) return;
       S.tut.said = true; S.cp = { fi: S.fi, x: S.x, y: S.y }; S.tut.turn0 = S.turn; S.tut.waits = 0;   // (turn0, waits: the walk and WAIT beats count from here)
-      if (b.kit && !env.screen()) trainLoadout();   // (the kit pick: THE LOADOUT first, his lines over it)
+      if (b.kit && !K.SCREEN) trainLoadout();   // (the kit pick: THE LOADOUT first, his lines over it)
       if (b.lines) { tutLines(b, 0); return; }
     }
-    if (b.kit && !b.done(f) && !env.screen()) { trainLoadout(); return; }   // (gone without a pick: again)
+    if (b.kit && !b.done(f) && !K.SCREEN) { trainLoadout(); return; }   // (gone without a pick: again)
     if (S.popup && (isLine(S.popup) || S.popup.ask)) return;   // (still on its popup, or your question)
     if (b.done && !b.done(f)) return;                   // (its task isn't done yet)
     S.tut.done.add(b.id); S.tut.i++; S.tut.said = false;
@@ -302,7 +303,7 @@ const taskOn = () => { const b = tutBeat(); return !!(S && S.tut && !S.over && S
 // (The sizes: engine/callouts.js pulses a tile 0.045 and a pulse target 0.09; a map cell is small, so more.)
 const PULSE_MS = 1100, PULSE_ONE = 0.12, PULSE_WIDE = 0.05;
 function tutTargets(f) {
-  const b = tutBeat(); if (!b || !S.tut.said || S.over || env.helpOpen() || (b.floor != null && b.floor !== S.fi)) return [];
+  const b = tutBeat(); if (!b || !S.tut.said || S.over || K.helpOpen || (b.floor != null && b.floor !== S.fi)) return [];
   if (isLine(S.popup)) return S.popup.at ? S.popup.at(f) || [] : [];
   return !S.popup && b.hl && taskOn() ? b.hl(f) : [];
 }
@@ -323,7 +324,7 @@ function trainingCaught(why) {
   const cp = S.cp || { fi: 0, ...F().start };
   S.fi = cp.fi; S.x = cp.x; S.y = cp.y; S.inDuct = false; S.peek = null; S.heat = 0; S.slide = null;
   for (const f of S.floors) { f.trip = 0; for (const p of f.pats) { p.chase = 0; p.stun = 0; p.back = p.path && route(f, p.x, p.y, p.path[p.i][0], p.path[p.i][1]); } }
-  say(why + ' back you go.', C.danger); env.flash(); SND.play('hurt'); S.caughtN = (S.caughtN || 0) + 1;   // (caughtN: sound.js skips the step back)
+  say(why + ' back you go.', C.danger); K.flashT = performance.now(); SND.play('hurt'); S.caughtN = (S.caughtN || 0) + 1;   // (caughtN: sound.js skips the step back)
 }
 
 return { setRun: s => { S = s; }, TRAIN_LITE, SCREEN_CO_ROW, tutNo, tutDone, tutLocked, tutBeat, tutGlimpse, glimpseDraw, dialupSay,

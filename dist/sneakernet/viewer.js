@@ -4,20 +4,21 @@
 // the arrow keys, or a swipe) slide to the floor before or after; past the last one there's always a new one. To find
 // what the generator gets wrong; each find becomes a check it runs (docs/SNEAKERNET.md). PLAY IT starts that seed on
 // that floor. Its HTML is dom.js's (#viewer); it wires it up when made.
-// SNK.makeViewer(env) gives { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding }.
-// env (sneakernet.js): GEN, LOOK, C (the palette), $, run() (S), newSeed, newRun, goFloor, goRoof, say.
+// SNK.makeViewer(K) (sneakernet/parts.js) gives { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels,
+// setBuilding, setRun }. From K: GEN, LOOK, C (the palette), $, newSeed, newRun, goFloor, goRoof, say. The run (S): setRun.
 // Loads before sneakernet.js.
 'use strict';
 NEON_FILES.push(['sneakernet/viewer.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
-SNK.makeViewer = (env) => {
-  const { GEN, $, newSeed, newRun, goFloor, goRoof, say } = env, C = env.C;
+SNK.makeViewer = (K) => {
+  const { GEN, LOOK, C, $, newSeed, newRun, goFloor, goRoof, say } = K;
+  let S = null;   // (the run: setRun)
   const { VIEW_PICKS, SET_FLOORS, SET_BLD, viewFloor, MW, MH, CHAR_W, LINE_H, ROOM_TYPES, BUILDINGS } = GEN;
   const V = { seeds: [], i: 0, labels: true };
   try { V.labels = localStorage.getItem('neon.sneakernet.vlabels') !== 'off'; } catch (e) { /* private mode */ }
   // the viewer's picture: the game's palette, V.labels, the caption's size
-  const drawFloorCard = (cvs, f, fs) => env.LOOK.drawFloorCard(cvs, f, fs, C, V.labels, parseFloat(getComputedStyle($('v-cap')).fontSize) || 14);
+  const drawFloorCard = (cvs, f, fs) => LOOK.drawFloorCard(cvs, f, fs, C, V.labels, parseFloat(getComputedStyle($('v-cap')).fontSize) || 14);
   function toggleLabels() {
     V.labels = !V.labels; $('v-labels').textContent = V.labels ? 'LABELS ON' : 'LABELS OFF';
     try { localStorage.setItem('neon.sneakernet.vlabels', V.labels ? 'on' : 'off'); } catch (e) { /* private mode */ }
@@ -72,7 +73,6 @@ SNK.makeViewer = (env) => {
   $('dev-bld').innerHTML = bldOpts; $('v-bld').innerHTML = bldOpts;
   function setBuilding(v, rerun) {
     GEN.setBuilding(v); $('dev-bld').value = v; $('v-bld').value = v;
-    const S = env.run();
     if (rerun && S) { const fi = S.fi; newRun(S.seed); if (fi) goFloor(fi); say('building: ' + (v === 'auto' ? 'AUTO (the seed picks)' : BUILDINGS[v].name) + '.', C.money); }
   }
   $('dev-bld').addEventListener('change', e => setBuilding(e.target.value, true));
@@ -91,5 +91,5 @@ SNK.makeViewer = (env) => {
     $('v-cvs').addEventListener('pointerdown', e => { sx = e.clientX; });
     $('v-cvs').addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) viewerStep(dx < 0 ? 1 : -1); }); }
   addEventListener('resize', () => { if (!$('viewer').hidden) viewerShow(); });
-  return { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding };
+  return { setRun: s => { S = s; }, V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding };
 };

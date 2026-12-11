@@ -23,8 +23,8 @@ Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
   Add it to playtest.js TIMING if it happens again.
 - [~] 5. Structure, one file at a time, the suite between (F8, D1-D7, F1-F4 done, v16.98; F6 started):
   F6 sneakernet.js (split up: it's the boot now, 210 lines. The parts: rules.js, tree.js, gear.js, stations.js, draw.js,
-  input.js, box.js, dev.js, on a shared K (parts.js); training.js, viewer.js, tour.js. Left: training/viewer/tour onto
-  K (they still take an env), and maybe rules.js (1085 lines) in two: FLOOR SECURITY and the turn). (T5, the flaky map waits, done too: watch
+  input.js, box.js, dev.js, training.js, viewer.js, tour.js, all on a shared K (parts.js). Left: maybe rules.js (1085
+  lines) in two: FLOOR SECURITY and the turn). (T5, the flaky map waits, done too: watch
   test-history for flakes that are left.)
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):
   pick from the note when a file is next touched.

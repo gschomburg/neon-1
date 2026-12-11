@@ -132,7 +132,8 @@ SNK.openDrum = (opts = {}) => { devClass(); storeReload(); ROOT.hidden = false; 
 // (made here, at the end: every const above is set. A let a part changes or reads as it changes is a get / set pair.)
 const K = {
   GAME, C, SW, MAP_Y, MH, CAM_GLYPH, ARM_GLYPH, rgba, PALS, ROOT, GEN, LOOK, IN, $, SND, wrap,
-  mine, devClass, setPal, drawScreen, openScreen, screenDown, screenMove, screenUp,
+  mine, devClass, setPal, drawScreen, openScreen, closeScreen, screenEnv, screenDown, screenMove, screenUp,
+  showScreen: (kind, scr) => { SCR = scr; SCREEN = kind; SG = null; },   // (training.js: its own THE LOADOUT)
   get g() { return g; }, get L() { return L; }, get pal() { return pal; }, get SCREEN() { return SCREEN; }, get SCR() { return SCR; },
   get helpOpen() { return helpOpen; }, set helpOpen(v) { helpOpen = v; }, get MOUSE() { return MOUSE; }, set MOUSE(v) { MOUSE = v; },
 };
@@ -166,17 +167,14 @@ const { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, POP, box
 // ---------- the dev panel (sneakernet/dev.js) ----------
 const { goFloor, goRoof, devSync, devPlace, devColors, devSwitches, devCheat } = PARTS.add(SNK.makeDev(K));
 // ---------- the floor viewer (sneakernet/viewer.js) ----------
-const { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding } = PARTS.add(SNK.makeViewer({ GEN, LOOK, C, $, run: () => S, newSeed, newRun, goFloor, goRoof, say }));
+const { V, viewerShow, openViewer, closeViewer, viewerStep, toggleLabels, setBuilding } = PARTS.add(SNK.makeViewer(K));
 // ---------- THE DRUM's tour (sneakernet/tour.js) ----------
-const TOUR = SNK.makeTour({ get callout() { return GAME.callout; }, style: DIALUP_CALLOUT, scr: () => SCR });
+const TOUR = SNK.makeTour(K);
 K.TOUR = TOUR;
 SNK.drumTour = () => TOUR.step() ? { step: TOUR.step().id, line: TOUR.lineUp() } : null;   // (for a check)
 // ---------- THE TRAINING (sneakernet/training.js) ----------
 // (made last: it takes the closure's verbs as they are. Nothing in boot calls its names before this line.)
-const TRAIN = SNK.makeTraining({ GAME, at, inb, inRect, camAt, route, D4, EP1, SW, MAP_Y, F, say, deny, look, draw, setPassives, closeScreen, SND, CO, isLine, rgba, C,
-  scr: () => SCR, screen: () => SCREEN, helpOpen: () => helpOpen, g: () => g, L: () => L, flash: () => { K.flashT = performance.now(); },
-  showScreen: (kind, scr) => { SCR = scr; SCREEN = kind; SG = null; }, screenEnv });
-PARTS.add(TRAIN);
+const TRAIN = PARTS.add(SNK.makeTraining(K));
 const { TRAIN_LITE, SCREEN_CO_ROW, tutNo, tutDone, tutLocked, tutBeat, tutGlimpse, glimpseDraw, dialupSay, TUT_END_OPEN, tutEnd, tutCheck, taskOn, PULSE_MS, PULSE_WIDE, tutPulseRects, trainingCaught } = TRAIN;
 SNK.stop = () => { closeScreen(); TOUR.stop(); if (!SNK.on) return; const r = SNK.result(), job = SNK.job; SNK.on = false; SNK.job = null; ROOT.hidden = true; if (GAME.done) GAME.done(r, job); };
 // SNK.result(): how the run went, for the host (host.done gets it on stop). over: it has a result (else you left it

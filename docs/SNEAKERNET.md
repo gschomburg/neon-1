@@ -320,16 +320,14 @@ shouldn't mean testing SNEAKERNET again). What's shared is the plumbing: drawing
   went (`out`, `exit`, `seen`, `cr`...).
 - `gen.js` (`SNK.makeGen(host)`): the floors. A seed in, a floor out, no game state (only `host.state` may look at
   the run). `look.js` (`SNK.makeLook(GEN)`): the glyphs, the tiles' colors, `drawFloorCard`.
-- Parts split out of sneakernet.js (code review F6), each `SNK.makeX(env)`, made in boot and its names taken back:
+- Parts split out of sneakernet.js (code review F6), each `SNK.makeX(K)`, made in boot and its names taken back:
   `rules.js` (the rules: the run `S`, the turn, the units, FLOOR SECURITY, ACTIONS, the ways out; no drawing),
   `tree.js` (THE SKILL TREE, the save, the kits), `gear.js` (what your tools do), `stations.js` (the terminal, the stations' popups), `draw.js` (put / btn and the whole frame: the HUD, the board, the tray), `input.js` (the taps and keys, the walking UIs, what a cell is), `box.js` (the [?] help, DIALUP's lines and task, every popup's box), `dev.js` (the DEV panel, the dev switches), `training.js` (THE TRAINING: DIALUP's beats, what he points at, the locks), `viewer.js` (the floor viewer),
-  `tour.js` (DIALUP's tour of THE DRUM). What they need of the closure's changing state comes as calls (`scr()`,
-  `helpOpen()`...). The run, `S`, is the exception: training.js keeps its own, set by `setRun` from newRun (the one
-  place `S` is assigned). The newer ones take one shared object instead, `K` (`parts.js`): main's values and functions,
+  `tour.js` (DIALUP's tour of THE DRUM). They all take one shared object, `K` (`parts.js`): main's values and functions,
   get / set pairs for its lets (`K.hits`, `K.g`, `K.helpOpen`...), and other parts' functions through `K.late`. A
   part's own let that others read goes on K as a getter (input.js's `K.ui`, `K.G`; draw.js's `K.hits`, `K.PULSE`). A part
   that needs `S` returns `setRun`; rules.js newRun (it owns `S`) calls `K.tellRun(S)` (`PARTS.setRun`), which tells
-  every part, main and training.js too.
+  every part, main too.
 - `drum.js`, `loadout.js`: the two screens. `sound.js`: its sounds on the game's voices (`host.synth`), played from a
   snapshot of the run each draw (`snkSnap`). `dom.js`: its HTML, the dev side only (the DEV panel, the floor viewer,
   the dev forms).
