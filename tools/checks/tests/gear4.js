@@ -10,7 +10,7 @@ module.exports = { name: 'gear4', body: `
   const slotOf = k => st.run.items.findIndex(s => s.key === k);
   const iceHit = async () => { const lv = st.lv, i = lv.tiles.findIndex(t => !t.safe && t.state === 'closed' && !t.loaded); pick(i); for (let k = 0; k < 40 && st.busy; k++) await sleep(100); await sleep(300); };
   B.startRun('GEAR4', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const run = st.run; run.practice = false;
   const node = Object.values(run.map).find(n => n.type === 'corp');
   node.corp = 'basic'; node.tier = 2; delete node.mod;
@@ -51,7 +51,7 @@ module.exports = { name: 'gear4', body: `
   check(hkMeatHit() === null && boy.hp === 3, 'MEAT SHIELD: never b0y');
 
   // FRAG at the PIER
-  st.corp = null; st.lv = null; B.toMap(); await sleep(1500);
+  st.corp = null; st.lv = null; await goMap();
   await swapTo(() => openPier(Object.assign({}, node, { id: 'g4-pier', type: 'pier' })));
   await sleep(300);
   const f = st.fish, key = Object.keys(ITEMS).find(k => ITEMS[k].fish && !ITEMS[k].bag && ITEMS[k].rarity === 'rare');

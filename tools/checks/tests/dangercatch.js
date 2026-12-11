@@ -6,7 +6,7 @@ module.exports = { name: 'dangercatch', body: `
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });
   B.startRun('DGCATCH', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   st.run.practice = false;
   const key = Object.keys(ITEMS).find(k => ITEMS[k].fish && !ITEMS[k].bag && ITEMS[k].rarity === 'rare');
   const plain = fishWorth(key);

@@ -38,7 +38,7 @@ module.exports = { name: 'batch1452', body: `
   {
     B.startRun('HAD3S', true); await settle('start');
     const run = st.run; run.sector = 1; addSector(run.map, run.seed, 1);
-    if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+    if (st.mode !== 'map') { await goMap(); }
     if (st.mapView) st.mapView.sector = 1;
     for (let i = 0; i < 5; i++) { if (st.evCard) closeEventCard(); if (st.callBox) { await sleep(900); callClose(); } await sleep(400); }
     const fin = Object.values(run.map).find(n => n.type === 'final' && n.corp === 'cerberus');

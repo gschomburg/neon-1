@@ -7,7 +7,7 @@ module.exports = { name: 'g0dstep4', body: `
   save.ads = false;
   Object.assign(CONFIG, { wipeSpeed: 8, wipeStagger: 0, revealDelay: 0, revealGap: 0, introHold: 0 });
   B.startRun('G0DST4', true); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   st.god = true;
   save.g0dx = { clicks: 9999, speed: 16, beaten: 1, popups: true, countWins: true, build: false, phish: false, handoff: false };
   g0dxGive(); st.run.g0dx.card = false;
@@ -27,7 +27,7 @@ module.exports = { name: 'g0dstep4', body: `
   addItem('magnet', 0);
   check(g0dxLayerGear(lv, {}) === 'magnet', 'a MAGNET pulls it instead, when it has one');
   // the pier: phishing off, it leaves
-  st.corp = null; st.run.ended = false; B.toMap(); await sleep(1200);
+  st.corp = null; st.run.ended = false; await goMap();
   const pier = Object.assign({}, node, { id: 'g0d-pier', type: 'pier' });
   st.run.credits = 300;
   await swapTo(() => openPier(pier));

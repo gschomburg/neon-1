@@ -12,7 +12,7 @@ module.exports = { name: 'callouts', body: `
   check(calloutArt('nobody') === CALLOUT.face, 'unknown: the stand-in');
 
   B.startRun('CALLOUT', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   showHint({ col: { tag: '#7fe3ff', ink: '#062030', hint: '#0e3a4a', shadow: 'rgba(0,0,0,0.5)' }, face: gl, name: 'A GLYPH', text: 'any face: a glyph works too.', at: 'top' });
   await sleep(900);
   check(st.hint && st.hint.pop && st.hint.pop.lay, 'the hint is laid out and drawn');

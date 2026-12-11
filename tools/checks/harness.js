@@ -7,7 +7,7 @@
 //                              on a timer (headless Chrome doesn't run them), a save slot of its own, then `script`.
 //   runPage(html, { hash, ms, size })  runs a page in headless Chrome and returns what it put in <pre id="out">
 //                              (JSON), or { error }. The page must write that pre when it's done.
-//   pageKit                    page-side helpers for a test script: sleep, settle, say, check, done (see below).
+//   pageKit                    page-side helpers for a test script: sleep, settle, goMap, say, check, done (see below).
 //
 // Used by tools/checks/check.js, tools/checks/playtest.js and tools/test.js (tools/checks/tests/*.js). Needs Chrome for pages
 // (Windows default path, or set CHROME=...).
@@ -111,6 +111,14 @@ const say = s => out.log.push(String(s));
 const check = (cond, what) => { if (cond) out.passes++; else out.fails.push(String(what)); };
 const settle = async (what = '') => { for (let i = 0; i < 600; i++) { if (st.intro) st.intro.skip = true; if (st.bossIntro) st.bossIntro.skip = true;
   if (!st.busy && !st.transitioning && !st.wipe && !st.intro && !st.bossIntro) return; await sleep(30); } throw new Error('stuck: ' + what + ' mode=' + st.mode); };
+// To the map, then wait till it has settled: no wipe, nothing busy, the map view done climbing to its sector. A slow
+// run waits longer instead of going on early (code review T5: a fixed sleep here was what made tests flaky). Not named
+// toMap: that would hide the game's own toMap (engine/run.js) inside every test.
+const goMap = async (what = '') => { B.toMap();
+  for (let i = 0; i < 400; i++) { if (st.intro) st.intro.skip = true; const mv = st.mapView;
+    if (st.mode === 'map' && !st.busy && !st.transitioning && !st.wipe && (!mv || mv.row === mv.target)) { await sleep(300); return; }
+    await sleep(30); }
+  throw new Error('stuck going to the map: ' + what + ' mode=' + st.mode); };
 const done = () => { out.errors = (window.__errs || []).slice(0, 10); const p = document.createElement('pre'); p.id = 'out'; p.textContent = JSON.stringify(out); document.body.appendChild(p); };
 `;
 const wrapTest = body => '(async () => {' + pageKit + 'await sleep(500); try { localStorage.clear(); st.boot = null;\n' + body +

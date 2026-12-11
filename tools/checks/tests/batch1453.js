@@ -4,7 +4,7 @@
 module.exports = { name: 'batch1453', body: `
   await settle();
   B.startRun('WIRES1453', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const run = st.run, before = availableNodes().length;
   addMod('wires', 0);
   check(modTier('wires') === 0 && !wiresOpen() && availableNodes().length === before, 'scrap: it does nothing');

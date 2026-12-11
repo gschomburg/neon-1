@@ -7,7 +7,7 @@ module.exports = { name: 'eater', body: `
   const ready = async () => { for (let i = 0; i < 100 && !(st.lv && st.lv.readyAt != null && !st.busy && !st.transitioning && !st.wipe); i++) { if (st.intro) st.intro.skip = true; if (st.hkCard) hkCardClose(); await sleep(100); } };
   check(EAT_CHOMP.length >= 3 && EAT_CHOMP.every(f => f.length === TILE_H && f.every(r => r.length === TILE_W)), 'the chomp frames are a tile each');
   B.startRun('EATER1', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1200); }
+  if (st.mode !== 'map') { await goMap(); }
   st.run.mods.push('iceeater'); st.run.modTier.iceeater = 0;
   const id = availableNodes().find(i => st.run.map[i].type === 'corp' && !modOffIn('iceeater', CORPS[st.run.map[i].corp]));
   if (id == null) check(false, 'a corp ICE EATER works in'); else {

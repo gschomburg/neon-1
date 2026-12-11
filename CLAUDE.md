@@ -29,6 +29,8 @@ version by version. docs/REVIEW.md is what Greg still has to look at. docs/meat_
   run) and `test-history.txt` (a line a run: when, what, how long, the fails). Read those instead of running it again.
 - New behavior worth keeping gets a check in `tools/checks/tests/` (a page script; see tools/checks/harness.js `pageKit`).
 - A test page's helpers live inside its function: the game's globals (`st`, `save`...) can't be redeclared.
+- To get to the map in a test, `await goMap()` (pageKit): it waits till the map has settled. Never `B.toMap()` and a
+  fixed sleep: those were the flaky tests (code review T5).
 - Run state, so a reload and a run's end stay right (code review, 2026-12-11):
   - A new key on `st.corp` goes in engine/save.js `CORP_SAVE` (a reload keeps it) or `CORP_FRESH` (startCorp makes it
     again). `tools/checks/corp_save_check.js` fails on one in neither.

@@ -39,7 +39,7 @@ module.exports = { name: 'audit2', body: `
   check(!st.run.practice, 'and without it, a real one');
 
   // the PIER while you die: no casts, no LEAVE
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const node = Object.values(st.run.map).find(n => n.type !== 'final');
   await swapTo(() => openPier(Object.assign({}, node, { id: 'a2-pier', type: 'pier' })));
   await sleep(300);

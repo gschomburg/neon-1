@@ -4,7 +4,7 @@
 module.exports = { name: 'simon', body: `
   await settle();
   B.startRun('SIMON1455', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const node = Object.values(st.run.map).find(n => n.type === 'corp'); node.corp = 'simon'; node.tier = 2; save.musicOn = true;
   const layer = async idx => { startCorp(node, idx); for (let i = 0; i < 100 && !(st.lv && st.lv.simon && st.lv.simon.seq && !st.busy); i++) await sleep(100); return st.lv; };
   let lv = await layer(1), S = lv.simon;

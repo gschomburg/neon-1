@@ -4,7 +4,7 @@
 module.exports = { name: 'montyfossil', body: `
   await settle();
   B.startRun('MF1457', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const node = Object.values(st.run.map).find(n => n.type === 'corp');
   const ready = async () => { for (let i = 0; i < 100 && (!st.lv || st.busy); i++) await sleep(100); await sleep(200); };
   // MONTY
@@ -42,7 +42,7 @@ module.exports = { name: 'montyfossil', body: `
   check(rewardOptions(node).some(o => o.key === 'goat'), 'ICE on the boss: the GOAT');
   // the C.A.R.: no tap. every node in the sector is open until you drive off the links; then it's used for the sector
   st.run.mods.push('car'); st.run.modTier.car = 0; st.run.ended = false;
-  st.corp = null; B.toMap(); await sleep(800);
+  st.corp = null; await goMap();
   const all = Object.values(st.run.map).filter(n => (n.sector || 0) === (st.run.sector || 0) && n.id !== st.run.at && !st.run.visited.includes(n.id));
   check(all.every(n => availableNodes().includes(n.id)), 'the C.A.R.: every node in the sector is open');
   const off = all.find(n => !availableNodes(true).includes(n.id) && n.type !== 'final');

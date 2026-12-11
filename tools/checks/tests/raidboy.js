@@ -5,7 +5,7 @@ module.exports = { name: 'raidboy', body: `
   save.quests = save.quests || {}; save.legacy = save.legacy || {}; save.legacy.crew_b0y = 1;
   Object.assign(questOf('pops'), { step: 'raid', seen: true, raidCalled: true }); persist();
   B.startRun('RAIDBOY', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   check(st.run.boyTray && !st.run.practice, 'the raid: b0y in the tray, a real run');
   const node = Object.values(st.run.map).find(n => n.type === 'corp');
   const ready = async () => { for (let i = 0; i < 100 && (!st.lv || st.busy); i++) await sleep(100); await sleep(1200); };

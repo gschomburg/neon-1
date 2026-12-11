@@ -4,7 +4,7 @@
 module.exports = { name: 'g0dexe', body: `
   await settle();
   B.startRun('G0DX1', true); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   st.god = true;
   save.g0dx = { clicks: 500, speed: 4, beaten: 1 };
   save.ads = false;   // (no random ads: fresh() starts corps from the map with no tap, so one could sit under a corp; the ad check below opens its own)
@@ -30,7 +30,7 @@ module.exports = { name: 'g0dexe', body: `
   say('log: ' + (st.run.g0dx.log || []).join(' / '));
   // a corp you haven't beaten: it guesses (more clicks than layers, most of the time)
   corpStat('basic').breached = 0;
-  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; for (let i = 0; i < 40 && (st.hkCard || st.busy); i++) { if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); } await sleep(50); } await settle('leave');   /* (a hand-off card that came up as it stopped held the layer: the flake, 2026-11-08) */ st.run.ended = false; st.corp = null; B.toMap(); await sleep(1200); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await ready(); st.run.g0dx.on = was; };
+  const fresh = async tier => { const was = st.run.g0dx.on; st.run.g0dx.on = false; for (let i = 0; i < 40 && (st.hkCard || st.busy); i++) { if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); } await sleep(50); } await settle('leave');   /* (a hand-off card that came up as it stopped held the layer: the flake, 2026-11-08) */ st.run.ended = false; st.corp = null; await goMap(); node.corp = 'basic'; node.tier = tier; startCorp(node, 0); await ready(); st.run.g0dx.on = was; };
   const at = () => 'mode ' + st.mode + ' busy ' + !!st.busy + ' trans ' + !!st.transitioning + ' on ' + g0dxOn() + ' left ' + st.run.g0dx.left + ' lv ' + !!st.lv;
   await fresh(3);
   const used0 = st.run.g0dx.used;
@@ -75,7 +75,7 @@ module.exports = { name: 'g0dexe', body: `
   // put on the belt some other way (the editor, [fill gear]): its first tap sets it up, on the map too
   await settle('the last tap');
   st.run.items = st.run.items.filter(s => s.key !== 'g0dexe'); st.run.g0dx = null; st.run.ended = false;
-  st.corp = null; B.toMap(); await sleep(1500);
+  st.corp = null; await goMap();
   addItem('g0dexe', 0);
   check(canUse(st.run.items[slot()]), 'added without its setup: it can still be switched on (' + whyNotItem(st.run.items[slot()]) + ')');
   useItem(slot());

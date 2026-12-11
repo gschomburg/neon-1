@@ -29,7 +29,7 @@ module.exports = { name: 'g0dx_quests', body: `
   phase = 'had3s'; goOn(); await watch('HAD3S', 60); await stopIt();
 
   // CERBERUS's digging (a HAD3S corp)
-  if (st.run) { if (st.mode !== 'map') { B.toMap(); await sleep(1200); } const node = Object.values(st.run.map).find(n => n.type === 'corp');
+  if (st.run) { if (st.mode !== 'map') { await goMap(); } const node = Object.values(st.run.map).find(n => n.type === 'corp');
     node.corp = 'cerberus'; node.tier = 2; startCorp(node, 0); await sleep(1500); phase = 'cerberus'; goOn(); await watch('CERBERUS', 45); await stopIt(); }
 
   // H3AV3N: the mold, the maze, the broken UPLINK
@@ -49,7 +49,7 @@ module.exports = { name: 'g0dx_quests', body: `
   { const c = g0dxRoomSlot(calls[0]); check(c < 0 || !st.run.items[c].key.startsWith('call'), 'a CALL never pushes out a CALL'); }
 
   // a game key pauses it, its own number only pauses it
-  if (st.mode !== 'map') { B.toMap(); await sleep(1200); }
+  if (st.mode !== 'map') { await goMap(); }
   st.run.items = [{ key: 'g0dexe', tier: 0, n: 1 }]; useItem(0); if (st.hkCard) { st.hkCard.t0 = 0; hkCardClose(); }
   check(g0dxOn(), 'on');
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await sleep(50);

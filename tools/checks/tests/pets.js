@@ -4,7 +4,7 @@
 // Run by tools/test.js.
 module.exports = { name: 'pets', body: `
   B.startRun('PETS1', true); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1200); }
+  if (st.mode !== 'map') { await goMap(); }
   const run = st.run; run.pets = []; st.petS = null;
   petRoll(run, 'companion'); petRoll(run, 'start', 'bug'); hatchEgg();
   check(petsOf().length === 3 && petsOf().map(p => p.kind).includes('chick'), 'three pets at once: ' + petsOf().map(p => p.kind).join(' '));
@@ -25,7 +25,7 @@ module.exports = { name: 'pets', body: `
   petCompToggle(); check(!/cat|dog/.test(outK()), 'COMPANION tapped again: its pet hides'); petCompToggle(); check(/cat|dog/.test(outK()), 'and comes back');
   save.petPick = null;
   // walking: they keep apart (sampled; now and then one passes)
-  const onMap = async () => { CALL_QUEUE.length = 0; st.callBox = null; st.evCard = null; if (st.mode !== 'map') { B.toMap(); await sleep(900); } };   // (pets only walk on the map or in play: nothing may take the screen meanwhile)
+  const onMap = async () => { CALL_QUEUE.length = 0; st.callBox = null; st.evCard = null; if (st.mode !== 'map') { await goMap(); } };   // (pets only walk on the map or in play: nothing may take the screen meanwhile)
   await onMap();
   run.pets = petsOf().filter(p => p.kind !== 'bug' && p.kind !== 'fish'); run.petOut = 'chick'; st.petS = null; st.lastInput = performance.now();
   let close = 0, samples = 0;

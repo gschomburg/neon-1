@@ -13,7 +13,7 @@ module.exports = { name: 'lostloot', body: `
   save.bench = { letters: {}, locker: [null, null, null, null, null], pins: [], popsSeen: true, blankSeen: true, bpSeen: true };
   save.deck = deckFreshSave(); save.deck.popsSeen = true; save.deck.off = [];
   B.startRun('LOSTLOOT', false); await settle('start');
-  if (st.mode !== 'map') { B.toMap(); await sleep(1500); }
+  if (st.mode !== 'map') { await goMap(); }
   const run = st.run; run.practice = false;
   const plain = r => Object.keys(DECK_CHIPS).filter(k => DECK_CHIPS[k][2] === r && !deckHave(k) && !DECK_RIPPED.includes(k) && DECK_CHIPS[k][1] !== 'boss' && ITEMS[deckChipItem(k)]);
   const com = plain('common'), epic = plain('epic');
