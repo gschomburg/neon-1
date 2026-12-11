@@ -5,6 +5,12 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.92** (2026-12-10): **SETTINGS, refreshed** (batch 12d, Greg's meat notes). Choices are
+  `label [ < ] VALUE [ > ]` (palette, effects, gear), on/offs are `[x] label` (corp colors, ads), all in
+  engine/menus.js (`setPick`, `setCheck`, `settingRows`); the pause menu and SNEAKERNET's use the same rows. A tap on
+  the palette's name opens a list of every palette you have, each with a swatch in its own colors (`palRow`): a tap
+  tries one, a second tap, DONE or Esc keeps it. The music and sound lines are as they were. `cyclePalette` steps
+  either way. Check: tests/settings.js. docs/LAYOUT.md "UI parts" has the rows.
 - **v16.91** (2026-12-10): **BLOOD bleeds, ROUGE is ROUGELIKE** (batch 12b, Greg's meat notes). The card color
   BLOOD has the drips now (data/palettes.js styles, fx `bleed`), and they go over the letters: a drop forms on a
   letter and falls to the card's bottom, taking each cell's place as it passes, its trail too (engine/fx.js CARD_FX

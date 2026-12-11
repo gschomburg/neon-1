@@ -14,7 +14,12 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
-## New (2026-12-10, batch 12, v16.90-v16.91)
+## New (2026-12-10, batch 12, v16.90-v16.92)
+- [ ] **SETTINGS** (v16.92): `[ < ] VALUE [ > ]` for palette, effects and gear; `[x]` for corp colors and ads. Tap the
+  palette's name for the list (a swatch each: text, mid, accent, danger, money). Claude's calls: effects and gear
+  got `< >` (two values each, but they're modes, not on/off); the pause menu's palette name steps instead of opening
+  the list; the music / sound on-offs stay `[ music: ON (M) ]` (audioLines, untouched), so they don't match the
+  `[x]` rows yet. Say if you want those as `[x]` too.
 - [ ] **BLOOD's drips** (THE BOARD > YOU, pick BLOOD): drops now form on a letter and fall to the card's bottom over
   the letters, replacing them as they pass (the trail too, most cells). Claude kept ROUGE's drip colors
   (`#e0103a`, trail `#7a0a24`); on BLOOD's red they may read too close to its letters (the FX tab tunes `bleed`).

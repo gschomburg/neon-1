@@ -175,6 +175,11 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 - **Big buttons side by side:** `X({ boxes: [...] })` (`drawBoxes`): the same size, 16 wide at most, centered as a
   group (TAKE | SALVAGE, ENTER | PIER).
 - **A row of small buttons:** `X({ gap, row: [{ text: '[ PIN ]', id, onTap, sel, disabled }] })`.
+- **Settings rows** (Greg, 2026-12-10; engine/menus.js `setPick`, `setCheck`): a choice is
+  `label  [ < ] VALUE [ > ]` (33 wide; a tap on the value steps it, or opens its list where it has one, like the
+  palette's), an on/off is `[x] label` padded to the same width, so the boxes line up under the labels. SETTINGS
+  and both pause menus use them (`settingRows`); THE BOARD > YOU's logo, title and color rows are the same look.
+  Not the music and sound lines (audioLines): Greg likes those as they are.
 - **Main tabs:** a row of `[NAME]` buttons, the one you're on lit (`sel`). **Sub-tabs:** `drawSubTabs` (textboard.js), a
   strip across the row, no brackets, the one you're on filled in. Use it for any tabs inside tabs. Budget: each tab is
   its name + 2, plus 1 between tabs, inside 36.

@@ -1,6 +1,6 @@
 // NeoN+1 engine/active.js: Mods you tap, and items.
 'use strict';
-NEON_FILES.push(['engine/active.js', 'v16.91']);
+NEON_FILES.push(['engine/active.js', 'v16.92']);
 
 // ---------------- Active mods ----------------
 function nodesAhead() {
@@ -942,9 +942,9 @@ function toggleMute() {
   Sound.ui();
 }
 
-function cyclePalette() {
-  const keys = playerPalettes();
-  save.palette = keys[(keys.indexOf(save.palette) + 1) % keys.length];
+function cyclePalette(d = 1) {
+  const keys = playerPalettes(), n = keys.length;
+  save.palette = keys[((keys.indexOf(save.palette) + (d < 0 ? -1 : 1)) % n + n) % n];
   refreshPalette();
   persist();
   Sound.ui();

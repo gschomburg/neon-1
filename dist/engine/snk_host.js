@@ -5,7 +5,7 @@
 // the game's overlays or its menu is up.
 // Loads after the sneakernet/ files.
 'use strict';
-NEON_FILES.push(['engine/snk_host.js', 'v16.91']);
+NEON_FILES.push(['engine/snk_host.js', 'v16.92']);
 
 // what SNEAKERNET gets: the palette (it draws in the game's colors, the player's palette to start), the effects, and
 // done: called when it closes. It draws into the game's own frame: canvas (its taps come from it too), layout (the
@@ -71,8 +71,7 @@ function snkPauseLines() {
   T('');
   lines.push({ box: true, text: 'R E S U M E', id: 'resume', onTap: togglePause, minW: 22 });
   T('');
-  B(`[ palette: ${PALETTES[save.palette].name.padEnd(11)} ]`, 'ppal', cyclePalette);
-  B(`[ effects: ${save.effects === 'full' ? 'FULL   ' : 'REDUCED'} ]`, 'pfx', toggleEffects);
+  settingRows(ln => lines.push(ln), 'p', null, { corp: false, gear: false });   // (engine/menus.js: the settings' rows)
   if (save.deck || shellDev()) B('[ SHELL ]', 'pshell', () => { togglePause(); shellOpen(); });   // (as the game's menu: how a phone opens it)
   audioLines(ln => lines.push(ln), 'p_');
   T('');

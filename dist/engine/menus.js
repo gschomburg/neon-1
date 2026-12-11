@@ -1,18 +1,68 @@
 // NeoN+1 engine/menus.js: Settings, THE BOARD, resuming a run.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.91']);
+NEON_FILES.push(['engine/menus.js', 'v16.92']);
 
 // ---------------- Settings ----------------
+// One look for every setting (Greg, 2026-12-10: batch 12d): a choice is `name  [ < ] VALUE [ > ]` (THE BOARD > YOU's
+// pick rows), a tap on the value steps it or opens its list; an on/off is `[x] name`. Settings, the pause menu and
+// SNEAKERNET's pause menu (engine/input.js pauseLines, engine/snk_host.js snkPauseLines) share them. The music and
+// sound lines are audioLines' own (engine/input.js; Greg: "the vol controls are ok").
+const SET_W = 33;   // a pick row's width: the label 7, [ < ], the value 13, [ > ], a space between each
+const setMid = (s, w) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
+function setPick(X, label, value, id, step, open) {
+  X({ gap: 1, row: [{ text: label.padEnd(7) }, { text: '[ < ]', id: id + 'L', onTap: () => step(-1) },
+    { text: setMid(value, 13), id: id + 'N', onTap: open || (() => step(1)) }, { text: '[ > ]', id, onTap: () => step(1) }] });
+}
+function setCheck(X, label, on, id, flip) {   // (padded to a pick row's width, so the boxes line up under the labels)
+  const t = (on ? '[x] ' : '[ ] ') + label;
+  X({ gap: 0, row: [{ text: t, id, onTap: flip }, { text: ' '.repeat(Math.max(0, SET_W - t.length)) }] });
+}
+const toggleAds = () => { save.ads = save.ads === false; persist(); Sound.ui(); };   // the fake ads (engine/ads.js)
+// the rows: p, the ids' prefix ('' settings, 'p' the pause menus); openPal: the palette's list (settings), else its
+// name steps it; o.corp / o.gear / o.ads: those rows (SNEAKERNET's pause has neither corps nor gear)
+function settingRows(X, p, openPal, o = {}) {
+  setPick(X, 'palette', PALETTES[save.palette].name, p + 'pal', cyclePalette, openPal);
+  setPick(X, 'effects', save.effects === 'full' ? 'FULL' : 'REDUCED', p + 'fx', toggleEffects);
+  if (o.gear !== false) setPick(X, 'gear', save.tapMode === 'two' ? 'TAP TWICE' : 'TAP ONCE', p + 'tap', toggleTapMode);
+  if (o.corp !== false) setCheck(X, 'corp colors', !!save.corpColors, p + 'ccol', toggleCorpColors);
+  if (o.ads) setCheck(X, 'ads', save.ads !== false, p + 'ads', toggleAds);
+}
+// SETTINGS' palette list (Greg, 2026-12-10: "a list of all the corps/palettes if you click on the active one"): every
+// palette you have, a row each, its name and a swatch in its own colors. A tap tries it (the whole screen takes it);
+// a second tap on it soon after, DONE or Esc keeps it and goes back.
+const PAL_LIST_ROWS = 14, PAL_TAP = { k: null, t: 0 };
+function palRow(ctx, y, k, done) {
+  const P = PALETTES[k], LW = 32, x = Math.floor((L.wc - LW) / 2), id = 'plk' + k, on = save.palette === k;
+  if (on) { ctx.bg(x, y, LW, C.accent, 0.18); ctx.put(x - 2, y, '>', C.accent, 'ui', true); }
+  ctx.put(x + 1, y, P.name, on ? C.bright : C.text, 'ui', on);
+  const sw = ' Aa # ! $ ', sx = x + LW - sw.length;   // (its swatch: text, mid, accent, danger, money, on its own background)
+  ctx.bg(sx, y, sw.length, P.bg, 1);
+  for (const [i, ch, col] of [[1, 'A', P.text], [2, 'a', P.mid], [4, '#', P.accent], [6, '!', P.danger], [8, '$', P.money]]) ctx.put(sx + i, y, ch, col, 'ui', true);
+  if (ctx.hl) ctx.hl(x, y, LW, 1, id, false);
+  ctx.addHit(x, y, LW, 1, { kind: 'btn', id, onTap: () => {
+    const dbl = popupDouble(PAL_TAP, k);   // (engine/render.js: the pickers' double tap)
+    if (!on) { save.palette = k; refreshPalette(); persist(); Sound.tick(); }
+    if (dbl) done();
+  } });
+}
 function openSettings() {
   st.resetArmed = false;
+  let palPick = false; const palS = { top: 0 };
+  const palDone = () => { palPick = false; Sound.ui(); };
+  const palOpen = () => { palPick = true; const ks = playerPalettes(); palS.fIdx = null; scrollFollow(palS, Math.max(0, ks.indexOf(save.palette)), ks.length, PAL_LIST_ROWS); Sound.ui(); };
   openPanel('SETTINGS', (T, B, X) => {
+    if (palPick) {
+      T('PALETTE', C.accent);
+      T('tap one to try it. again: keep it.', C.dim);
+      T('');
+      scrollArea(X, T, palS, playerPalettes().map(k => ({ h: 1, draw: (ctx, y) => palRow(ctx, y, k, palDone) })), PAL_LIST_ROWS, 'pl');
+      T('');
+      B('[ DONE ]', 'pldone', palDone);
+      return;
+    }
     T('SETTINGS', C.accent);
     T('');
-    B(`[ palette: ${PALETTES[save.palette].name.padEnd(11)} ]`, 'pal', cyclePalette);
-    B(`[ corp colors: ${save.corpColors ? 'ON ' : 'OFF'} ]`, 'ccol', toggleCorpColors);
-    B(`[ effects: ${save.effects === 'full' ? 'FULL   ' : 'REDUCED'} ]`, 'fx', toggleEffects);
-    B(`[ gear: ${save.tapMode === 'two' ? 'TAP TWICE' : 'TAP ONCE '} ]`, 'tap', toggleTapMode);
-    B(`[ ads: ${save.ads === false ? 'OFF' : 'ON '} ]`, 'ads', () => { save.ads = save.ads === false; persist(); Sound.ui(); });   // the fake ads
+    settingRows(X, '', palOpen, { ads: true });
     T('');
     audioLines(X, 's_');
     T('');
@@ -27,7 +77,7 @@ function openSettings() {
     if (st.resetArmed) T('erases best, runs, codex.', C.danger);
     T('');
   }, '> settings.', { full: true, top: TO_TITLE });
-  st.keyHandler = k => { if (k === 'escape') { swapTo(showTitle); return true; } return false; };
+  st.keyHandler = k => { if (k === 'escape') { if (palPick) palDone(); else swapTo(showTitle); return true; } return false; };
 }
 
 // A typed seed (from the settings field).
@@ -414,7 +464,7 @@ function openBoard(tab) {
       const mid = (s, w = W) => { const l = Math.max(0, Math.floor((w - s.length) / 2)); return (' '.repeat(l) + s).padEnd(w).slice(0, w); };
       if (colorPick) { x({ h: colorPickRows(), draw: (ctx, y) => drawColorPick(ctx, y, prof, () => { colorPick = false; Sound.tick(); }, colorGo) }); used += colorPickRows() - 1; for (; used < BOARD_BODY; used++) T(''); T(''); return; }   // (the board's own padding, as at its end)
       const cardRows = hackerArt(prof.logo).length + 6;
-      let cr = 0; const cardAll = [];   // (every row's text: an effect can cross rows, ROUGE's drips)
+      let cr = 0; const cardAll = [];   // (every row's text: an effect can cross rows, BLOOD's drips)
       const card = (s, bold = false) => { cardAll[cr] = mid(s); x({ text: mid(s), col: sty.fg, bgCol: sty.bg, bold, sty, fxRow: cr++, fxRows: cardRows, fxAll: cardAll }); };   // (sty: a color that moves: engine/multiplayer.js styleFx)
       const ttl = titleOf(prof);
       card('');

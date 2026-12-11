@@ -28,10 +28,6 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
 ### Batch 12: meat notes, 2026-12-10 (Claude grouped them; small to medium, in this order)
-- [ ] **12d. Settings, a refresh** (engine/menus.js `openSettings`; part of the UI pass):
-  - Palette: tap the active one for a scrolling list of every corp palette (the deck's `deckListPicker`, or the same
-    look), instead of cycling.
-  - Every line is `[ ... ]` now: on/off ones could be checkboxes, cycling ones `< >`. The volume controls stay.
 - [ ] **12e. SYSTEM FAILURE: a few choices** in a couple of its cutscenes (multi-choice lines, on the cutscene choices
   built in HELLO WORLD's batch 6). Which cutscenes and what the choices do: Claude drafts, Greg picks.
 - [ ] **12f. More FUSE power** (an idea to design first; THE BOARD's FUSE II already gives +4): a chip or a BOSS chip

@@ -6,7 +6,7 @@
 // openChimeraFx), and HELLO WORLD's cult fight, the WORKBENCH's bulbs and THE KILN (LIGHT-UP and the rest).
 // (Particles, shakes and flashes are engine/effects.js: they work in pixels, not cells.)
 'use strict';
-NEON_FILES.push(['engine/fx.js', 'v16.91']);
+NEON_FILES.push(['engine/fx.js', 'v16.92']);
 
 const FX = (() => {
   // ---------- building blocks ----------
