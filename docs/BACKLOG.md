@@ -26,6 +26,12 @@ Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):
   pick from the note when a file is next touched.
 
+## Docs cleanup pass (Greg, 2026-12-11)
+- [ ] Some docs have grown bigger than they need to be. QUESTS.md is 1,547 lines with every quest's design in it. Split
+  it: one doc per quest (docs/quests/<name>.md), and QUESTS.md keeps the links plus how quests work in general (steps,
+  QUEST cards, calls and cutscenes, quest seeds, carried items, rewards: the systems they use). Then look at the other
+  big docs the same way (CREW_QUESTS.md, CORPS.md, DECK.md, SNEAKERNET.md).
+
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_2026-12-04.md`. What's left from them:
 - [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (it reads THE DISC; or MEDIX
