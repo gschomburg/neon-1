@@ -22,7 +22,8 @@ Groups 1 to 4 are done (v16.97, CHANGELOG). What's left:
 - [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
   Add it to playtest.js TIMING if it happens again.
 - [~] 5. Structure, one file at a time, the suite between (F8, D1-D7, F1-F4 done, v16.98; F6 started):
-  F6 sneakernet.js (its data: INFO is out; the closure split is left). (T5, the flaky map waits, done too: watch
+  F6 sneakernet.js (INFO is out; the training, the floor viewer and THE DRUM's tour are out: training.js, viewer.js,
+  tour.js. Left: the rules, the HUD, the box, input, the dev panel, which share a dozen reassigned variables). (T5, the flaky map waits, done too: watch
   test-history for flakes that are left.)
 - [ ] Later items in the note (B6, B8, B9, S3, S5, S7, S8, I6-I12, A6, A7, T6, F5, F7, F9-F12, the small things):
   pick from the note when a file is next touched.

@@ -319,6 +319,11 @@ shouldn't mean testing SNEAKERNET again). What's shared is the plumbing: drawing
   went (`out`, `exit`, `seen`, `cr`...).
 - `gen.js` (`SNK.makeGen(host)`): the floors. A seed in, a floor out, no game state (only `host.state` may look at
   the run). `look.js` (`SNK.makeLook(GEN)`): the glyphs, the tiles' colors, `drawFloorCard`.
+- Parts split out of sneakernet.js (code review F6), each `SNK.makeX(env)`, made in boot and its names taken back:
+  `training.js` (THE TRAINING: DIALUP's beats, what he points at, the locks), `viewer.js` (the floor viewer),
+  `tour.js` (DIALUP's tour of THE DRUM). What they need of the closure's changing state comes as calls (`scr()`,
+  `helpOpen()`...). The run, `S`, is the exception: training.js keeps its own, set by `setRun` from newRun (the one
+  place `S` is assigned).
 - `drum.js`, `loadout.js`: the two screens. `sound.js`: its sounds on the game's voices (`host.synth`), played from a
   snapshot of the run each draw (`snkSnap`). `dom.js`: its HTML, the dev side only (the DEV panel, the floor viewer,
   the dev forms).
