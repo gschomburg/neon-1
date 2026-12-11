@@ -40,7 +40,7 @@ lists them).
   - **D4, the screens:** one word wrap in the game (wrapText; lootWrap gone) and one in SNEAKERNET (drum.js SNK.wrap,
     the same rule; a word longer than the line no longer leaves a blank line before it); FX.tickerFor (engine/fx.js) for
     a ticker that starts over when its text does (the tray's two tips, the map's node card, tipLine); one setPick in
-    menus.js for every  row (THE BOARD's YOU and NEMESIS too), and its centring (setMid). Left as
+    menus.js for every `[ < ] VALUE [ > ]` row (THE BOARD's YOU and NEMESIS too), and its centring (setMid). Left as
     they are, on purpose: the codex's list (building a row starts its decode, so it builds only what shows), HOW TO PLAY's
     and the end screen's (no top row, Greg 2026-12-01), the dev menu's (scrollArea would take the game's st.scroll), the
     deck's rows (heights of their own); the title's sparks and FX.pulse are two different effects, not one copied.
