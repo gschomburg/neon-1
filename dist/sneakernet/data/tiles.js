@@ -1,7 +1,7 @@
 // NeoN+1 sneakernet/data/tiles.js: each floor tile's name and what it does (the [?] legend, the look line). Keyed by
 // the tile's character in a floor (sneakernet/gen.js). Moved out of sneakernet.js (code review F6, 2026-12-11).
 'use strict';
-NEON_FILES.push(['sneakernet/data/tiles.js', 'v16.97']);
+NEON_FILES.push(['sneakernet/data/tiles.js', 'v16.98']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.TILE_INFO = {

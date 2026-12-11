@@ -2,7 +2,7 @@
 // in; a tap (or a key) finishes the line, then moves on. Strip scenes, upload frames, your lines and choices. Moved
 // out of engine/quests.js (code review F1, 2026-12-11), which keeps the quests' steps and the CALL box.
 'use strict';
-NEON_FILES.push(['engine/cutscene.js', 'v16.97']);
+NEON_FILES.push(['engine/cutscene.js', 'v16.98']);
 
 
 // ---------------- The scene ----------------

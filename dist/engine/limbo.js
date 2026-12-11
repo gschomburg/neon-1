@@ -7,7 +7,7 @@
 // The seed's entry: engine/seeds.js SEED_DEFS.limbo (open once HELLO WORLD gets there: engine/hello.js helloAt). engine/map.js addSector calls limboSector for its sectors.
 // Needs engine/seeds.js, engine/map.js and engine/chimera.js first.
 'use strict';
-NEON_FILES.push(['engine/limbo.js', 'v16.97']);
+NEON_FILES.push(['engine/limbo.js', 'v16.98']);
 
 const LIMBO = {
   side: 0.35,   // THE ROADMAP: the chance it takes a sideways step in a row, as well as going up

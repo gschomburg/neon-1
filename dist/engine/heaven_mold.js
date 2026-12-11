@@ -1,7 +1,7 @@
 // NeoN+1 engine/heaven_mold.js: THE MOLD IN THE CORPS, the H3AV3N seed's mold (batch 2 of "H3AV3N as a seed"). Moved
 // out of engine/heaven.js (code review F2, 2026-12-11).
 'use strict';
-NEON_FILES.push(['engine/heaven_mold.js', 'v16.97']);
+NEON_FILES.push(['engine/heaven_mold.js', 'v16.98']);
 
 
 // ---------------- THE MOLD IN THE CORPS (batch 2 of H3AV3N as a seed; the user, 2026-10-31) ----------------

@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: the keyboard cursor, pointer and keyboard input, and the input router. (The pause menu: engine/menus.js.)
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.97']);
+NEON_FILES.push(['engine/input.js', 'v16.98']);
 
 // ---------------- Keyboard cursor ----------------
 // Buttons and list rows: move through them in reading order.

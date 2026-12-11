@@ -2,7 +2,7 @@
 // the tech blobs and snakes, how alive the deck is (deckEnergy). Moved out of engine/deck_screen.js (code review F3,
 // 2026-12-11).
 'use strict';
-NEON_FILES.push(['engine/deck_fx.js', 'v16.97']);
+NEON_FILES.push(['engine/deck_fx.js', 'v16.98']);
 
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------

@@ -1,7 +1,7 @@
 // NeoN+1 engine/runend.js: the end of a run (die, endRun), the sector clear, and THE UPLINK between sectors.
 // Moved out of engine/run.js (2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/runend.js', 'v16.97']);
+NEON_FILES.push(['engine/runend.js', 'v16.98']);
 
 // A death in a corp, for the codex: the corp's loss on its record, and the CODEX chip's piece of its tell. die() calls
 // it, and so do the deaths that skip die()'s saves (CONTINUE, 1UP, ROOTKIT...): kill -9 (engine/deck_shell.js) and
