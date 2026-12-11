@@ -3,7 +3,7 @@
 // numbers were in about ten tables). The old tables (DECK_INT, DECK_CHARGES...) are built from the entries, below.
 // Nothing here changes at load: engine/deck.js adds the RIPPED and "+n shell charges" words to the texts.
 'use strict';
-NEON_FILES.push(['data/chips.js', 'v16.93']);
+NEON_FILES.push(['data/chips.js', 'v16.94']);
 
 // groups: [name, palette color key (only GLYPH's is used now: deckGroupCol), what it's for]. Not danger: red is a chip
 // with no power.
@@ -179,6 +179,7 @@ const DECK_CHIPS = {
   // (save.snkOpen): they don't drop, sell, build or show in the codex before it. Hooks: engine/snk_nodes.js.
   SM0: ['SAFE MODE', 'crash', 'epic', 2, "die in a corp: one last sneak, up from its bottom floor. only your own door is out. make it: the corp's beaten, full INT. caught: dead. once a sector.", ['[v]', 'SFM'], 'die: one last sneak, out.', { tags: ['you'], snk: 1 }],
   HL1: ['HARDLINE', 'heat', 'epic', 0, 'you sneak in with no stand-in: a sneak pays twice the CR and REP, but caught is a real death.', ['-|-', 'HLN'], 'sneaks pay x2. caught: dead.', { tags: ['rules', 'you'], snk: 1 }],
+  PN1: ['PENNY', 'heat', 'legendary', 0, 'a penny across the fuse: +3 power for mk IV (the FUSE). -2 starting INT. no REP: the power is the pay.', ['(c)', '+3F'], '+3 FUSE power, -2 INT.', { tags: ['you'], int: -2 }],   // (Greg, 2026-12-10: batch 12f. engine/deck.js deckPower; the FUSE shows () for it, deck_screen.js. 8 + FUSE II 4 + 3 = 15, F: the most one hex digit shows)
 };
 
 // The tables the engine reads, built from the entries

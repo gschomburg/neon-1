@@ -6,7 +6,7 @@
 // The board art: SCENE_ART.deck (asxii_art/deck_board_v08, copied in by tools/data/scene_art.js). The socket and part
 // spots below are read off that art: move them when the art moves.
 'use strict';
-NEON_FILES.push(['engine/deck.js', 'v16.93']);
+NEON_FILES.push(['engine/deck.js', 'v16.94']);
 
 // ---------- data: the chips are in data/chips.js (DECK_GROUPS, DECK_CHIPS, and the tables built from them) ----------
 // Every socket's color is your deck's: it levels up with your mk (mk II rare, III epic, IV gold: the same as the
@@ -25,6 +25,10 @@ const deckHidden = k => DECK_SNK.includes(k) && !save.snkOpen;
 // a cell's power. WIND-UP: 2, +2 a sector you cleared in your last cash-out (save.deck.windup, engine/runend.js endRun), 14 at most
 const deckCellPower = key => key === 'WU3' ? Math.min(14, 2 + 2 * ((save.deck && save.deck.windup) || 0)) : DECK_CELL[key] || 0;
 const DECK_FUSE_PWR = 8;
+// PENNY (a HEAT chip, Greg 2026-12-10): a penny across the fuse, +3 for it. 8 + FUSE II's 4 + 3 = 15 (F), the most one hex
+// character shows: more power for the FUSE has to stay under it. On while it sits in an open HEAT socket.
+const DECK_PENNY_PWR = 3;
+const deckPenny = (d = DECK) => !!d && Object.keys(d.slots || {}).some(id => d.slots[id] === 'PN1' && deckOpen(deckSock(id).mk));
 const deckHex = n => n.toString(36).toUpperCase();   // (past F: G H I..., so HCF'S CORE's 18 and a big budget still fit the PSU's 3 cells: audit 2026-11-23)
 // GLYPH (mk III; Greg, 2026-11-22): no chips. Pick your favourite from the real glyphs you've seen (the codex's), then
 // its bonus. Only where it shows: corps that draw their own symbols replace the glyph, so it's never there (a tile's glyph
@@ -382,7 +386,7 @@ function deckRunChips(run) {
   let keys = [...pw.on].map(id => d.slots[id]).filter(k => DECK_CHIPS[k]);
   let brown = null;   // BROWNOUT (a cell): one of the others is off this run (the run's seed picks it). Before HARDCORE, so a
   // browned-out HARDCORE takes its rule with it; not SPIKE, whose power is already counted (audit 2026-11-23)
-  if (keys.includes('BO1') && run) { const pool = keys.filter(k => DECK_CHIPS[k][1] !== 'psu' && k !== 'SK1'); if (pool.length) { brown = pickR(pool, rngFor(run.seed, 'brownout')); keys = keys.filter(k => k !== brown); } }
+  if (keys.includes('BO1') && run) { const pool = keys.filter(k => DECK_CHIPS[k][1] !== 'psu' && k !== 'SK1' && k !== 'PN1'); if (pool.length) { brown = pickR(pool, rngFor(run.seed, 'brownout')); keys = keys.filter(k => k !== brown); } }
   if (keys.includes('HC1')) keys = keys.filter(k => DECK_CHIPS[k][1] !== 'crash');   // HARDCORE: no CRASH chip works
   const crew = {}, fav = deckOpen(3) && d.glyph != null ? d.glyph : null, favB = deckFavBOpen(d.favB) ? d.favB : 'loot';   // (GLYPH)
   for (const id of pw.crewOn) crew[id] = deckCrewLv(id);   // CREW JACKS
@@ -1017,8 +1021,9 @@ const deckChipCost = key => DECK.slots.PSU === 'PO1' && DECK_CHIPS[key][3] === 1
 function deckPower() {
   const d = DECK, on = new Set(), off = [];
   const spike = Object.keys(d.slots).some(id => d.slots[id] === 'SK1' && deckOpen(deckSock(id).mk)) ? 2 : 0;   // SPIKE (OVERVOLT)
+  const penny = deckPenny() ? DECK_PENNY_PWR : 0;   // PENNY (HEAT): more for the FUSE
   const tap = d.real ? legacyLv('power') : 0;   // POWER TAP (THE BOARD: +1, II +2)
-  const cellB = d.slots.PSU ? (d.overclock ? Math.max(15, deckCellPower(d.slots.PSU)) : deckCellPower(d.slots.PSU)) + spike + tap : 0, fuseB = deckOpen(4) ? DECK_FUSE_PWR + (d.real ? 4 * Math.min(1, legacyLv('fuse2')) : 0) : 0;   // (FUSE II: THE BOARD, +4)
+  const cellB = d.slots.PSU ? (d.overclock ? Math.max(15, deckCellPower(d.slots.PSU)) : deckCellPower(d.slots.PSU)) + spike + tap : 0, fuseB = deckOpen(4) ? DECK_FUSE_PWR + (d.real ? 4 * Math.min(1, legacyLv('fuse2')) : 0) + penny : 0;   // (FUSE II: THE BOARD, +4)
   const left = { cell: cellB, fuse: fuseB };
   for (const id of d.order) {
     const key = d.slots[id], s = deckSock(id); if (!key || !deckOpen(s.mk)) continue;   // a dark band's chips cost nothing

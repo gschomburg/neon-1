@@ -2,7 +2,7 @@
 // power, desc, face, tip, numbers]. Where each passive works: pass(key) in sneakernet.js.
 // Moved out of sneakernet.js (the merge, step 1b). Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/data/chips.js', 'v16.93']);
+NEON_FILES.push(['sneakernet/data/chips.js', 'v16.94']);
 var SNK = window.SNK = window.SNK || {};
 SNK.CHIPS = {
   NP1: ['LOOP', 'snkp', 'rare', 1, 'CAMs are slow to place you: a CAM needs 3 turns on you for a good look, not 2.', ['[~]', 'LOP'], 'CAMs need 3 turns.', { looks: 3 }],

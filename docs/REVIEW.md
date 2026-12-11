@@ -14,7 +14,9 @@ runs (batch 4).
 - [ ] Push / upload: `dist/` to the site; greglytics 1.4 (`api/name.php`, `api/scores.php`, `api/version.php`).
 - [ ] **Play through everything**: the mods, the corps, the rarity ladder, the deck, the bench, SNEAKERNET.
 
-## New (2026-12-10, batch 12, v16.90-v16.93)
+## New (2026-12-10, batch 12, v16.90-v16.94)
+- [ ] **PENNY** (v16.94): Claude made it legendary (SUDO chips, what it powers, are epic and legendary). Its face is
+  `(c)` / `+3F`; on the board the FUSE's `)(` turns to `()`. The editor's deck row gives it (chip: PENNY, add to deck).
 - [ ] **TRACE ROUTE's name choice** (v16.93): play it (dev menu, or the editor's quest scenes) and see if b0y's name
   lands now. "doc's boy" is Claude's; "welcome back" came from the dropped choice B. The roof's `...` has POPS slide
   his mug over (two mugs in the art, so you don't have your own).

@@ -75,7 +75,12 @@ module.exports = { name: 'deck', body: `
   const c0 = deckPower().used; deckSlot('FL3', 'SU1'); deckSlot('OMNI', 'BS1');
   const pf = deckPower();
   check(pf.fuse && pf.fuse.used === 6 && pf.fuse.budget === DECK_FUSE_PWR && pf.used === c0, 'mk IV runs on the fuse, not the cell: ' + JSON.stringify(pf.fuse) + ' cell ' + pf.used);
-  DECK.blown = true; check(deckPower().fuse === null && deckPower().used === c0, 'a blown fuse: mk IV dark, the cell unchanged');
+  // PENNY (HEAT, batch 12f): +3 for the FUSE while it's in an open HEAT socket, -2 starting INT, BROWNOUT leaves it
+  deckSlot('PN1', 'HT1'); const pp = deckPower();
+  check(pp.fuse.budget === DECK_FUSE_PWR + 3 && pp.on.has('HT1') && pp.used === c0 && deckPenny(), 'PENNY: the FUSE gets +3, the cell nothing: ' + JSON.stringify(pp.fuse));
+  check(DECK_INT.PN1 === -2 && !DECK_HEAT_REP.PN1 && DECK_CHIPS.PN1[2] === 'legendary', 'PENNY: -2 INT, no REP, legendary');
+  check(DECK_FUSE_PWR + 4 + DECK_PENNY_PWR <= 15, 'with FUSE II it still fits one hex character (F)');
+  DECK.blown = true; check(deckPower().fuse === null && deckPower().used === c0 && !deckPenny(), 'a blown fuse: mk IV dark, the cell unchanged, PENNY off');
   DECK = null; DECK_DEV = null;
 
   // ---- the real deck

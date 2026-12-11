@@ -166,6 +166,11 @@ Claude's ladder, so the 1UP always has somewhere to go:
   short), REACTOR 14 (endgame, -1 INT: every socket with a 1, and 2 to spare).
 - **The FUSE powers mk IV on its own:** 8, against SUDO and BOSS chips at 2-3 each (15 to run them all). Two BOSS
   chips and a light SUDO, or 3 SUDO and a BOSS, never all of it.
+- **More for the FUSE:** FUSE II (a SYSOP post on THE BOARD) +4, and **PENNY** (Greg, 2026-12-10), a legendary HEAT chip:
+  a penny across the fuse, +3, for -2 starting INT and no REP (the power is its pay). With both it's 15, all of mk IV
+  at once, and F, the most one hex character shows: anything more for the FUSE has to stay under it. In, the FUSE
+  shows `()` for `)(`. Dropped: a FUSE III post (just a number to grind for) and a BOSS chip that only adds power (it
+  would take a BOSS socket a real one uses better).
 - **Every number is one hex character** on the board: a socket's bottom border shows its chip's cost (`+-2-+`), the
   PSU shows used / budget (`+5/E+`), the `]8[` readout the cell's power left, and a digit beside the FUSE its power
   left. The header: `PWR 5/6 F2/8`.

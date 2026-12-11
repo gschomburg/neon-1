@@ -6,7 +6,7 @@
 // (engine/fx.js splice, mash, mixName, iconMix; data/fx.js).
 // Needs engine/fx.js, engine/map.js, engine/corps.js and engine/run.js first.
 'use strict';
-NEON_FILES.push(['engine/chimera.js', 'v16.93']);
+NEON_FILES.push(['engine/chimera.js', 'v16.94']);
 
 // ---------- what a chimera is made of ----------
 // Corps left out of chimeras: what they do spans the whole corp, so as one layer they'd be free or broken (the audit,

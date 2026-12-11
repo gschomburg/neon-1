@@ -27,10 +27,6 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
 - [ ] SNEAKERNET's SMOKE: a veil over the cell now (marks hazed); maybe a background color under the marks instead,
   as the other statuses do (Greg, 2026-12-04: he'll look).
 
-### Batch 12: meat notes, 2026-12-10 (Claude grouped them; small to medium, in this order)
-- [ ] **12f. More FUSE power** (an idea to design first; THE BOARD's FUSE II already gives +4): a chip or a BOSS chip
-  that only adds power, maybe a heat chip with a cost (-2 INT). Fits "More chips from docs/DECK.md" below.
-
 ### The UI pass (Greg, 2026-11-29: "kind of a bigger thing"; gather UI items here as they turn up)
 - **Greg's calls (decided 2026-11-30):** (SACRIFICE beside PAY and NEWB / LEET only on a fresh save are built.)
   **Dropped:** the LOCKER's COMPS letters 3x2, because 2x2 is fine; showing the
