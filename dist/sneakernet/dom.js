@@ -3,7 +3,7 @@
 // own canvas and the kit form are gone). SNK.boot puts them in a <div id="snk"> of its own;
 // every rule is scoped to it (#snk), so none of it reaches the game. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/dom.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/dom.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 SNK.CSS = `/* SNEAKERNET's dev side (docs/SNEAKERNET.md). It paints on the game's canvas; this root lies over it and lets taps
    through, and its dev forms take theirs. */

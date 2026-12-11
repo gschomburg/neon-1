@@ -5,7 +5,7 @@
 // (hold to pull, let go to slack) until the catch bar fills. What bites is a mystery until it's in: PHISH (stolen data:
 // passwords, logins, blackmail; v13.71), gear, or a SHOE. A cast costs credits every time the hook goes in (ECON.fish).
 'use strict';
-NEON_FILES.push(['engine/fishing.js', 'v16.98']);
+NEON_FILES.push(['engine/fishing.js', 'v16.99']);
 
 const FISH_LANES = 7;
 const FISH_KEYS = Object.keys(ITEMS).filter(k => ITEMS[k].fish && !ITEMS[k].bag);   // the catches (not the PHISH you keep)
@@ -50,7 +50,7 @@ function openPier(node) {
   setMsg(`> the pier. hold on the stream to cast (${fishCost()}cr).`, C.accent);
   markSeen('pier');
 }
-function leavePier() { if (st.transitioning || st.busy || st.dying || (st.run && st.run.ended)) return; st.fish = null; swapTo(() => toMap()); }   // (not while a bite kills you: audit 2026-11-23)
+function leavePier() { if (st.transitioning || st.busy || st.dying || (st.run && st.run.ended)) return; swapTo(() => { st.fish = null; toMap(); }); }   // (not while a bite kills you: audit 2026-11-23)   // (the PIER stays drawn under the wipe: code review I10)
 const fishCasts = () => (st.run.pierCasts || {})[st.fish.node.id] || 0;
 
 // ---------------- The stream's shape on screen ----------------

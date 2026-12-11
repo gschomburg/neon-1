@@ -5,6 +5,19 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.99** (2026-12-11): **The code review's small player bugs** (docs/notes/2026-12-11-code-review.md).
+  - **I6:** Esc opens the menu in the G0D fight, as the header's NeoN+1 button does. Both ask engine/scene.js
+    runMenuOk. (Multiplayer keeps its Esc menu.)
+  - **B8:** a HARDLINE or SAFE MODE death in SNEAKERNET goes through dieCodex, so CODEX (CX5) decodes a piece of the
+    corp's tell, as any other death there does.
+  - **B9:** THE DECK's NO POWER list says why: "the FUSE is blown" (or "mk IV is dark: no FUSE", "mk III is dark")
+    for a chip in a dark band, "the power runs out first" only when the pool ran out (deck_screen.js deckOffWhy).
+  - **S5:** a finished training's DIALUP line no longer catches THE DRUM's taps and keys (only THE LOADOUT's, as
+    draw already showed it).
+  - **S7:** SNEAKERNET blocks pinch zoom only while it's up, not on the whole page once it has booted.
+  - **I10:** leaving the PIER keeps it drawn under the wipe (st.fish cleared after it, not before).
+  - **A6:** OMNI's "it copies one of:" line shows whole corp codes and "+N" for the rest, never half a code.
+  - **A7:** NANO CELL's face is 3 wide: `NbB` (niobium, power B = 11, like LI-ION's `Li9`).
 - **v16.98** (2026-12-11): **The code review's group 5, structure** (docs/notes/2026-12-11-code-review.md). Nothing on
   screen changes.
   - **F8, the small moves:** wrapText / listWindow / scrollArea / scrollFollow from codex.js to textboard.js;

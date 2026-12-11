@@ -1,7 +1,7 @@
 // NeoN+1 engine/popup.js: every popup's look and box (popupBg, popupBox, popupDim, popupPen, popupDouble). Moved out of
 // engine/render.js (2026-12-11).
 'use strict';
-NEON_FILES.push(['engine/popup.js', 'v16.98']);
+NEON_FILES.push(['engine/popup.js', 'v16.99']);
 
 // ---------------- Popup looks (the user, 2026-10-31) ----------------
 // Every popup-style box fills its background through popupBg(kind): its look is set here, in one place. A new popup

@@ -9,7 +9,7 @@
 // LOADOUT), then K and the parts (sneakernet/parts.js: the rules, FLOOR SECURITY, the tree, the tools, the stations, the drawing,
 // input, the box, the dev panel, the viewer, the tour, the training), and SNK.start / stop / result / mood / dev.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), the names this file uses (the parts take theirs from K.GEN)
@@ -86,7 +86,7 @@ function drawScreen() {
   if (SCREEN === 'drum' && TOUR.busy()) TOUR.draw(now);   // (DIALUP's tour of THE DRUM)
 }
 // its input: a tap (on the lift, not moved) goes to its buttons; a drag sideways turns THE DRUM
-function screenDown(ev) { if (S && S.tut && isLine(S.popup)) { coOn(); return draw(); }   // (the training: his line over it, a tap is NEXT / OK)
+function screenDown(ev) { if (SCREEN === 'loadout' && S && S.tut && isLine(S.popup)) { coOn(); return draw(); }   // (the training: his line over it, a tap is NEXT / OK. Only THE LOADOUT, as draw shows it: a finished training's line can't take THE DRUM's taps, code review S5)
   if (SCREEN === 'drum' && TOUR.lineUp()) { TOUR.on(); return draw(); }   // (THE DRUM's tour: the same)
   SG = { id: ev.pointerId, x0: ev.clientX, moved: false }; try { IN.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } if (SCR.dragStart) SCR.dragStart(); }
 function screenMove(ev) { if (SCR && SCR.hover) SCR.hover(ev.pointerType === 'mouse' ? cellAt(ev) : null); if (!SG || ev.pointerId !== SG.id) return; const dx = ev.clientX - SG.x0; if (Math.abs(dx) > 6) SG.moved = true; if (SG.moved && SCR.drag) SCR.drag(dx / L.cw); }

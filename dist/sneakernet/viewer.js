@@ -8,7 +8,7 @@
 // setBuilding, setRun }. From K: GEN, LOOK, C (the palette), $, newSeed, newRun, goFloor, goRoof, say. The run (S): setRun.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/viewer.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/viewer.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeViewer = (K) => {

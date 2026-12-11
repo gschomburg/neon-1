@@ -3,7 +3,7 @@
 // Loads after engine/deck_shell.js. Split (code review F3): the show is engine/deck_fx.js, the popups (the picker, CREW
 // JACKS, MODBOX / GEARBOX, the CPU, the NPU) engine/deck_popups.js, THE BYTE's codes engine/deck_byte.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.98']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.99']);
 
 // a smooth scroll of the board (Greg: the NO POWER bar jumped; about half a second)
 const DECK_SCROLL_MS = 450;
@@ -489,6 +489,13 @@ function deckChipList(ctx, y0, sa) {
 // powered; the ones with no power after), then your crew plugged in with their boons. Each name in its color (a chip's
 // rarity) with its power on the right (Greg, 2026-12-06). THE BOARD's posts moved to YOU > EFFECTS (engine/menus.js
 // boardEffects), which lists all of it by what it changes. A long line scrolls (FX.ticker). A chip's row picks it.
+// Why a slotted chip has no power: its band is dark (deckPower skips those), or the pool ran out (code review B9).
+// (The words match the socket's card below: deckCard's mk III / mk IV lines.)
+function deckOffWhy(sid) {
+  const mk = deckSock(sid).mk;
+  if (deckOpen(mk)) return 'the power runs out first';
+  return mk === 4 && DECK.blown ? 'the FUSE is blown' : mk === 4 ? 'mk IV is dark: no FUSE' : 'mk III is dark';
+}
 function deckActiveList(ctx, y0, sa) {
   const d = DECK, g = deckGrid(ctx), pw = deckPower(), W = L.wc, items = [], t0 = d.onT0 || (d.onT0 = performance.now());
   const head = (name, col) => deckListHead(items, name, col, W);
@@ -503,7 +510,7 @@ function deckActiveList(ctx, y0, sa) {
   const slotted = Object.entries(d.slots).filter(([, k]) => DECK_CHIPS[k]), on = slotted.filter(([s]) => pw.on.has(s) || DECK_CHIPS[d.slots[s]][1] === 'psu'), off = slotted.filter(e => !on.includes(e));
   const pwr = k => deckPwrText(k);   // (as the CHIPS list says it)
   if (on.length) { head('CHIPS RUNNING', C.money); on.forEach(([s, k]) => line(DECK_CHIPS[k][0], DECK_CHIPS[k][6], rarityCol(DECK_CHIPS[k][2]), k, n++, pwr(k))); }
-  if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but the power runs out first.', C.danger, k, n++, pwr(k))); }
+  if (off.length) { head('NO POWER', C.danger); off.forEach(([s, k]) => line(DECK_CHIPS[k][0], 'slotted in ' + s + ', but ' + deckOffWhy(s) + '.', C.danger, k, n++, pwr(k))); }
   const crew = deckOpen(3) ? deckJacked() : [];
   if (crew.length) { head('CREW JACKS', C.accent); crew.forEach(c => line(HACKERS[c].name + (deckCrewLv(c) > 1 ? ' LVL 2' : ''), (pw.crewOff.includes(c) ? 'NO POWER. ' : '') + DECK_JACKS[c][deckCrewLv(c) - 1] + '.', pw.crewOff.includes(c) ? C.danger : C.bright, null, n++, 'PWR ' + deckCrewLv(c))); }
   if (!items.length) items.push({ h: 2, draw: (g, ctx, y) => { g.put(2, y, 'nothing on yet.', C.mid); g.put(2, y + 1, 'slot a chip in SLOTS.', C.dim); } });

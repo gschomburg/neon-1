@@ -2,7 +2,7 @@
 // pickers share), CREW JACKS, MODBOX / GEARBOX, the CPU and the NPU's G0D.exe settings. Moved out of
 // engine/deck_screen.js (code review F3, 2026-12-11), which keeps the board, the lists and the card.
 'use strict';
-NEON_FILES.push(['engine/deck_popups.js', 'v16.98']);
+NEON_FILES.push(['engine/deck_popups.js', 'v16.99']);
 
 function deckCpuOpen() { DECK.pick = null; DECK.cpu = { t0: performance.now() }; deckSelect({ kind: 'part', id: 'cpu' }); Sound.ui(); }
 // The NPU into the G0D socket, for good (engine/npu.js npuSlot): a burst, and the socket lights.

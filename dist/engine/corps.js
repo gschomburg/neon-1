@@ -1,6 +1,6 @@
 // NeoN+1 engine/corps.js: After the corps load: OMNI//CORE and the public net, corpDef, RIVAL, the codex corp order, intro art clean-up.
 'use strict';
-NEON_FILES.push(['engine/corps.js', 'v16.98']);
+NEON_FILES.push(['engine/corps.js', 'v16.99']);
 
 const FINAL = {
   key: 'omni', name: 'OMNI//CORE', letter: '!',
@@ -26,10 +26,17 @@ const corpCode = d => d.code ? d.code + (d.level || 1) : `[${d.letter}]`;
 // (RIVAL, the corp modifier, brings in one of the rival hackers now: engine/hackers.js.)
 // OMNI copies one corp you beat in this sector: its tell and its hooks, with OMNI's teeth.
 function omniCopy(key, pool) {
-  const src = CORPS[key], letters = [...new Set(pool)].map(k => corpCode(CORPS[k])).join(' ');
+  const src = CORPS[key], codes = [...new Set(pool)].map(k => corpCode(CORPS[k]));
+  // whole codes only in the line's 36 (code review A6): the ones that don't fit become "+N"
+  let line = 'it copies one of:';
+  for (let i = 0; i < codes.length; i++) {
+    const more = codes.length - i - 1;
+    if ((line + ' ' + codes[i] + (more ? ` +${more}` : '')).length <= 36) { line += ' ' + codes[i]; continue; }
+    line += ` +${codes.length - i}`; break;
+  }
   return Object.assign({}, src, { key: 'omni', name: FINAL.name, code: null, letter: FINAL.letter, intel: FINAL.intel, level: null,
     pay: Math.max(2, src.pay || 1), bossDmg: 2, bossDesc: FINAL.bossDesc, copied: key, timer: src.timer || 0,
-    rules: () => `it copies one of: ${letters}`.slice(0, 36) });
+    rules: () => line });
 }
 // The codex lists corps by level, then OMNI.
 const CODEX_CORPS = [...Object.keys(CORPS).sort((a, b) => (CORPS[a].level || 1) - (CORPS[b].level || 1) || a.localeCompare(b)), 'omni'];

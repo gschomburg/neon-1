@@ -10,7 +10,7 @@
 // run.js enterNode opens them.
 // Needs engine/seeds.js, engine/map.js and engine/limbo.js first.
 'use strict';
-NEON_FILES.push(['engine/wall.js', 'v16.98']);
+NEON_FILES.push(['engine/wall.js', 'v16.99']);
 
 const WALL = {
   kiln: '2:1', ashlar: '5:1',   // the two nodes (step:lane). ASHLAR's is the sector's top: bossIdOf(0)

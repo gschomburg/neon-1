@@ -10,7 +10,7 @@
 // Gives { ui, G, UIS, nextUI, cellAt, dirOf, stickDead, STICK_LOOKS, infoAt, mapTap, snapTap, tapWorth, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/input.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/input.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeInput = (K) => {
@@ -213,7 +213,7 @@ function liftFinger(ev, cancel) {
 }
 // (a phone: no long-press menu on the board, no pinch zoom in iOS Safari, which ignores touch-action for that)
 IN.addEventListener('contextmenu', ev => { if (SNK.on) ev.preventDefault(); });
-for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => ev.preventDefault());
+for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, ev => { if (SNK.on) ev.preventDefault(); });   // (only while it's up: the game's own screens keep pinch zoom. Code review S7)
 const onUp = ev => { if (!mine()) return; if (K.SCREEN) { dropStick(); return screenUp(ev); } liftFinger(ev, false); };
 IN.addEventListener('pointerleave', ev => { if (K.SCREEN && K.SCR && K.SCR.hover) K.SCR.hover(null); });   // (the mouse off the screen: no hover)
 const onWheel = ev => { if (!mine()) return; if (K.SCREEN && K.SCR.wheel) return K.SCR.wheel(ev.deltaY || ev.deltaX); if (S && (S.popup || K.helpOpen) && K.POP.max) { K.POP.top = Math.max(0, Math.min(K.POP.max, K.POP.top + Math.sign(ev.deltaY))); draw(); } };   // (a box that scrolls: a notch, a row)   // (THE DRUM: a notch, a tree)
@@ -251,7 +251,7 @@ function infoAt(f, x, y) {
 }
 const onKey = ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
-  if (K.SCREEN && S && S.tut && isLine(S.popup)) { ev.preventDefault(); coOn(); return draw(); }   // (the training: his line over THE LOADOUT, any key is on)
+  if (K.SCREEN === 'loadout' && S && S.tut && isLine(S.popup)) { ev.preventDefault(); coOn(); return draw(); }   // (the training: his line over THE LOADOUT, any key is on)
   if (K.SCREEN === 'drum' && K.TOUR.lineUp() && ev.key !== 'Escape') { ev.preventDefault(); K.TOUR.on(); return draw(); }   // (THE DRUM's tour: his line, any key is on; Esc still goes BACK)
   if (K.SCREEN) { if (K.SCR && K.SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
   if (ev.target && ev.target.closest && ev.target.closest('#dev, #v-floor')) return;   // (in the viewer, its buttons keep the arrow keys)

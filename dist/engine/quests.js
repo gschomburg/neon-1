@@ -14,7 +14,7 @@
 // The scene player: engine/cutscene.js; HELLO WORLD (b0y's quest): engine/hello.js. The words (QUEST_INFO, QUEST_LINES,
 // QUEST_SCENES) live in data/quests.js.
 'use strict';
-NEON_FILES.push(['engine/quests.js', 'v16.98']);
+NEON_FILES.push(['engine/quests.js', 'v16.99']);
 
 // ---------------- State ----------------
 const QUEST_ODDS = { loot: 0.25, shop: 0.2, fish: 0.08, lost: 2 };   // the DISC's chance at each spot (x2 for a while after you lose one)

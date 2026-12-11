@@ -1,7 +1,7 @@
 // NeoN+1 engine/hello.js: b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"). Moved out of
 // engine/quests.js (code review F1, 2026-12-11): the step machinery (questStep, QUEST_INFO) stays there.
 'use strict';
-NEON_FILES.push(['engine/hello.js', 'v16.98']);
+NEON_FILES.push(['engine/hello.js', 'v16.99']);
 
 
 // ---------------- b0y: HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; docs/BACKLOG.md batch 9) ----------------

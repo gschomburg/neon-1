@@ -7,7 +7,7 @@
 // Gives { helpSeen, toggleHelp, DIALUP_CALLOUT, CO, isLine, coDraw, coOn, BOX, POP, boxDraw, boxKey, popClose, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/box.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/box.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeBox = (K) => {

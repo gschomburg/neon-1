@@ -8,7 +8,7 @@
 // and LOOK's names, and the later parts' (K.late). K.flashT starts the hit flash. The run (S): setRun.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/security.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/security.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeSecurity = (K) => {

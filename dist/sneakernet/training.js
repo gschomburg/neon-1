@@ -9,7 +9,7 @@
 // assigns S has to call it too.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/training.js', 'v16.98']);
+NEON_FILES.push(['sneakernet/training.js', 'v16.99']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeTraining = (K) => {

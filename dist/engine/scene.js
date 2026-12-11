@@ -1,7 +1,7 @@
 // NeoN+1 engine/scene.js: building each frame (buildScene): the HUD, the overlays, and which screen draws. The parts
 // it calls live in engine/board.js, tray.js, mapview.js and textboard.js (split out 2026-11-05).
 'use strict';
-NEON_FILES.push(['engine/scene.js', 'v16.98']);
+NEON_FILES.push(['engine/scene.js', 'v16.99']);
 
 // ---------------- Scene ----------------
 let hits = [];
@@ -71,6 +71,12 @@ function msgBand(ctx, y, now) {
   const lum = c => /^#[0-9a-f]{6}$/i.test(c) ? hexLum(c) : 0.5;
   const dBg = Math.abs(lum(col) - lum(C.bg)), ink = st.msgInk ? st.msgInk : dBg < 0.25 && Math.abs(lum(col) - lum(C.text)) > dBg ? C.text : C.bg;   // (only when it can't be read: every other band stays as it was)
   ctx.put(0, y, st.msg.slice(0, Math.min(L.wc, Math.floor((now - st.msgT) / 16))), ink, 'hud', true);
+}
+// The game's menu can open in a run: the header's NeoN+1 button and Esc (engine/input.js gameKey) both ask this.
+// (G0D's fight: you can still quit, but not while you wake up.)
+function runMenuOk() {
+  const m = st.mode;
+  return !!(!st.mp && st.run && !(st.g0df && st.g0df.wake) && (m === 'map' || m === 'play' || m === 'panel' || m === 'fish' || (m === 'g0df' && st.g0df && st.g0df.real)));
 }
 function buildScene(now, collectHits, raw = false) {
   const cells = [];
@@ -168,7 +174,7 @@ function buildScene(now, collectHits, raw = false) {
     addHit(x, 0, label.length, 1, { kind: 'btn', id, onTap, noFocus: true });
   };
   // The name is the menu button during a run (no [MENU] of its own).
-  const menuOk = !st.mp && run && !(st.g0df && st.g0df.wake) && (st.mode === 'map' || st.mode === 'play' || st.mode === 'panel' || st.mode === 'fish' || (st.mode === 'g0df' && st.g0df && st.g0df.real));   // (G0D's fight: you can still quit)
+  const menuOk = runMenuOk();   // (one rule with Esc: code review I6)
   put(0, 0, 'NeoN+1', C.accent, menuOk ? 'ui' : undefined, menuOk && st.pause === true);
   if (menuOk) {
     if (st.hoverBtn === 'menu' || st.pause === true) bg(0, 0, 6, C.accent, 0.2);

@@ -9,7 +9,7 @@
 // What goes in is a stand-in (a sock puppet): its INT isn't yours, and getting caught never ends your run.
 // Loads after engine/snk_host.js.
 'use strict';
-NEON_FILES.push(['engine/snk_nodes.js', 'v16.98']);
+NEON_FILES.push(['engine/snk_nodes.js', 'v16.99']);
 
 // odds: a corp's chance of a way in (never a sector boss); floors: by corp level (LV1-5; Greg, 2026-11-28);
 // rep: the bonus for the payload out (door: your own door or THE ROOF, else another way out; ghost: never seen; quiet:
@@ -171,7 +171,7 @@ async function snkRealDeath(node) {
   const run = st.run;
   if (!run || run.ended) return;
   run.integrity = 0; st.busy = true; st.timer = null; st.dieRun = run;
-  if (node && node.corp && CORPS[node.corp]) { corpStat(corpDef(node.corp).key).lost++; persist(); }
+  if (node && node.corp && CORPS[node.corp]) dieCodex(run, corpDef(node.corp).key);   // (the codex record, and CX5's piece)
   setMsg(chipOn('HL1', run) ? '> HARDLINE: they traced it to you.' : '> SAFE MODE: caught. traced.', C.danger);
   st.dying = true; Sound.death();
   await wait(1100);

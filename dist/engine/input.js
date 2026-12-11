@@ -1,6 +1,6 @@
 // NeoN+1 engine/input.js: the keyboard cursor, pointer and keyboard input, and the input router. (The pause menu: engine/menus.js.)
 'use strict';
-NEON_FILES.push(['engine/input.js', 'v16.98']);
+NEON_FILES.push(['engine/input.js', 'v16.99']);
 
 // ---------------- Keyboard cursor ----------------
 // Buttons and list rows: move through them in reading order.
@@ -307,7 +307,9 @@ function gameKey(e) {
     if (st.pause) return togglePause();
     if (st.keyHandler && st.keyHandler(k)) return;
     if (st.coin) return coinCancel();   // COIN FLIP: skip the flip
-    if (st.run && (st.mode === 'map' || st.mode === 'play' || st.mode === 'panel' || st.mode === 'fish')) return togglePause();
+    // The header's NeoN+1 button's rule (engine/scene.js runMenuOk; the G0D fight too: code review I6). Multiplayer has
+    // no menu button ([LEAVE]), but Esc kept its menu there.
+    if (runMenuOk() || (st.mp && st.run && (st.mode === 'map' || st.mode === 'play' || st.mode === 'panel' || st.mode === 'fish'))) return togglePause();
     return;
   }
   if ((st.transitioning || st.wipe) && !(st.tut && st.tut.curtain)) return;   // (the training's opening is a held wipe: its popups still take keys)
