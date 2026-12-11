@@ -5,6 +5,10 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v16.90** (2026-12-10): **Batch 12, first two** (Greg's meat notes). THE FUSE on the deck shows its power in use
+  left of its `)(` as well as what's left on its right, like `6)(2` (engine/deck_screen.js). The neon editor's TESTING
+  tab has **unlock SNEAKERNET** in the deck's row (THE SHELL's `snk.open on`), so its jack opens the SKILL TREE; a
+  SHELL button can pass words now (`data-args`, tools/editor/testing.js).
 - **v16.89** (2026-12-10): **The deck's windows, de-duplicated** (Greg: "all 4 need to happen"). Nothing on the deck's
   screens changes. The chip picker, CREW JACKS and MODBOX / GEARBOX are one window, `deckListPicker`
   (engine/deck_screen.js): each passes its title, status line, rows and info, and the builder does the box, the list,

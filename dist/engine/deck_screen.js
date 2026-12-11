@@ -2,7 +2,7 @@
 // board, the sockets, the cards, the picker, the CPU). Moved out of engine/deck.js (the second audit, 2026-11-23).
 // Loads after engine/deck_shell.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.89']);
+NEON_FILES.push(['engine/deck_screen.js', 'v16.90']);
 
 // ---------- the show (docs/DECK.md "Socketing gets a show", Greg 2026-11-16) ----------
 // A chip goes in with power: a burst of confetti and tech blobs (more the rarer it is), and a wave of light runs out of
@@ -551,7 +551,9 @@ function deckBoard(ctx, y0, sa, under = null) {   // under: the picker's grid (t
   // (its spots are the art's FUSE layer, deck_board_v08: the ")(" at 3,43. Move both together)
   { const p = DECK_PARTS.find(q => q.id === 'fuse'), fx0 = p.x + 3, fy = p.y + 3, fc = d.blown ? C.danger : d.fuse ? C.money : C.dim;
     bput(fx0, fy, d.blown ? (Math.floor(now / 200) % 2 ? '><' : '  ') : ')(', fc, true); bput(fx0, fy - 1, '||', fc); bput(fx0, fy + 1, '||', fc);
-    if (pw.fuse) { bclr(fx0 + 2, fy, 1, 1); bput(fx0 + 2, fy, deckHex(pw.fuse.left), pw.fuse.left ? C.money : C.mid, true); } }   // (the fuse's power left)
+    if (pw.fuse) {   // (the fuse's power in use on its left, what's left on its right: "6)(2", Greg 2026-12-10)
+      bclr(fx0 - 1, fy, 1, 1); bput(fx0 - 1, fy, deckHex(pw.fuse.used), pw.fuse.used ? C.money : C.mid, true);
+      bclr(fx0 + 2, fy, 1, 1); bput(fx0 + 2, fy, deckHex(pw.fuse.left), pw.fuse.left ? C.money : C.mid, true); } }
   if (!deckOpen(3)) bput(21, 33, 'mk III', C.dim);
   if (!deckOpen(4)) bput(25, 42, d.blown ? 'FUSE BLOWN' : 'mk IV', d.blown ? C.danger : C.dim);
   // the parts, then the sockets (on top, so their taps win)

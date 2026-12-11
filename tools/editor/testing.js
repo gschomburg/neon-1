@@ -51,7 +51,7 @@
     if (act === 'qwins') return send('qwins', { n: $('#xQWins').value });
     if (act === 'qscene') return send('qscene', { key: b.dataset.key });
     if (act === 'sector') return send('sector', { n: +b.dataset.n });
-    if (act === 'sh') return send('sh', { cmd: b.dataset.cmd });
+    if (act === 'sh') return send('sh', { cmd: b.dataset.cmd, args: b.dataset.args ? b.dataset.args.split(' ') : [] });   // (data-args: the command's words, space-separated)
     if (act === 'hello') return send('hello', { where: b.dataset.where, stage: +b.dataset.stage || 0 });   // (engine/editor.js TEST.hello)
     // two sector events at once: the first click waits for the second (engine/map.js addSector takes 'a+b')
     if (act === 'event' && $('#xEvPair').checked) {

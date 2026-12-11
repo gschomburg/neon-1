@@ -2,7 +2,7 @@
 // floor viewer), moved out of the demo page (the merge, step 2a). SNK.boot puts them in a <div id="snk"> of its own;
 // every rule is scoped to it (#snk), so none of it reaches the game. Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/dom.js', 'v16.89']);
+NEON_FILES.push(['sneakernet/dom.js', 'v16.90']);
 var SNK = window.SNK = window.SNK || {};
 SNK.CSS = `/* SNEAKERNET, a playable demo (Greg, 2026-11-23): not the game. Lives in dist/lab/ (uploaded with the game, not linked
    from it) so it can load the game's palettes (data/palettes.js, engine/core.js) and effects (engine/fx.js); nothing else. The real screen: the

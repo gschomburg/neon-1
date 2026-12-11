@@ -9,7 +9,7 @@
 // LASER, SOFT GLOW, MELT, SPARKS, LINE).
 // Loads after engine/kiln.js, engine/wall.js, engine/keyboard.js and engine/bench.js.
 'use strict';
-NEON_FILES.push(['engine/kiln_view.js', 'v16.89']);
+NEON_FILES.push(['engine/kiln_view.js', 'v16.90']);
 
 // ---------- the layout ----------
 // rows: msg (the message line), y0 / y1 (the machine), foot (the recipe row), kb (the keyboard's first row); cx: the
