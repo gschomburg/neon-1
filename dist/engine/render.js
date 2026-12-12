@@ -88,7 +88,7 @@ function render(now) {
     else g.fillText(pch, p.x, p.y);
   }
   g.globalAlpha = 1;
-  if (st.bench && !menuCover()) benchKeys(now);
+  if (st.bench) benchKeys(now);   // (it checks the keyboard is out: bench_view.js benchKbOn)
   if (st.kilnDrew) kilnPaint(now);   // THE KILN's keyboard and the letters in flight (engine/kiln_view.js)   // the WORKBENCH keyboard: its own layer, over the bottom of the screen
   if (st.tut) drawTutorial(now);   // the training run's popup (POPS), over everything
   if (st.hint && !menuCover()) drawHint(now);   // a hint in a normal run (b0y's [b]: engine/callouts.js showHint)

@@ -127,6 +127,10 @@ inputLayer({ name: 'away', z: 100, on: () => TABS.away, down: () => tabsTake(), 
 let shellTap = false;   // (the tap that closed it: its lift goes no further either)
 inputLayer({ name: 'shell', z: 90, on: () => st.shell || shellTap, down: () => { shellTap = true; shellClose(); }, move: () => {}, up: () => { shellTap = false; }, cancel: () => { shellTap = false; },
   wheel: e => e.preventDefault(), key: (e, k) => { if (k === 'escape' && st.shell) shellClose(); else if (!st.shell) return 'pass'; } });
+// the PIER and the WORKBENCH keyboard (engine/fishing.js PIER_INPUT, engine/bench_view.js BENCH_INPUT: they load before
+// this file, so they're put in here). Each takes its own presses and passes the rest on to the game's chain.
+inputLayer(PIER_INPUT);
+inputLayer(BENCH_INPUT);
 // the game's own chain, at the bottom
 inputLayer({ name: 'game', z: 0, down: e => gameDown(e), move: e => gameMove(e), up: e => gameUp(e), cancel: e => gameCancel(e), wheel: e => gameWheel(e), key: e => gameKey(e) });
 cv.addEventListener('pointerdown', e => inputRoute('down', e));
@@ -141,9 +145,6 @@ function gameDown(e) {
   if (st.boot && !st.dev) { introTap(hitAt(...ptXY(e))); return; }   // the intro: LOGIN, skip ahead, its buttons (engine/intro.js)
   { const o = overlayTop(); if (o) return o.tap(hitAt(...ptXY(e), overlayHits)); }
   // (above: an ad, a card, a box, a scene: the top one takes the tap; OVERLAYS, engine/scene.js)
-  if (st.mode === 'fish' && !st.dev && !st.pause && g0dxOn()) g0dxPause('paused: you took over.');   // G0D.exe at the pier: your tap takes over (engine/g0dexe.js)
-  if (st.mode === 'fish' && !st.dev && !st.pause && fishPointer('down', e)) return;   // the PIER (engine/fishing.js)
-  if (st.bench && benchPointer('down', e)) return;   // the WORKBENCH keyboard and slots (engine/bench.js)
   if (st.intro) { st.intro.skip = true; return; }   // tap skips a corp intro
   if (st.g0dFake && !st.pause) { g0dFakeSkip(); return; }   // the fake win: the same (and its rewards screen takes no taps)
   if (st.g0dDie && st.mode === 'g0ddie' && !st.pause) { g0dDieSkip(); return; }   // G0D dying: the same
@@ -214,8 +215,6 @@ function gameDown(e) {
 }
 
 function gameMove(e) {
-  if (st.mode === 'fish' && st.fish && st.fish.hold) fishPointer('move', e);   // the PIER: the hook follows your finger up and down
-  if (st.bench) benchPointer('move', e);   // the WORKBENCH: a key riding your finger
   { const [px, py] = ptXY(e); st.ptr = { x: px, y: py }; st.ptrAt = performance.now(); }
   if (st.press && Math.hypot(e.clientX - st.press.x, e.clientY - st.press.y) > 12) st.press.moved = true;
   if (st.gearPress && !st.gearPress.moved && Math.hypot(e.clientX - st.gearPress.x, e.clientY - st.gearPress.y) > 10 && gearDragOk()) { st.gearPress.moved = true; st.selItem = st.gearPress.i; Sound.tick(); }   // a drag: the TRASH
@@ -241,9 +240,7 @@ function gameMove(e) {
   cv.style.cursor = st.trailerHold ? 'none' : h ? 'pointer' : 'default';   // (TRAILER MODE's black hold: engine/screens.js)
 }
 function gameUp(e) {
-  if (st.mode === 'fish' && st.fish) fishPointer('up', e);
   st.drag = null;
-  if (st.bench && benchPointer('up', e)) return;
   if (st.gearPress) { const gp = st.gearPress; st.gearPress = null; return gearRelease(gp); }   // gear: a tap, or a drop (on the TRASH?)
   if (st.coinPress) {   // COIN FLIP: let go: a quick tap picks, on a side flips, anywhere else skips
     const cp = st.coinPress;
@@ -259,7 +256,7 @@ function gameUp(e) {
   const h = hitAt(...ptXY(e));   // a drag: lifting selects (a second tap confirms)
   if (h && h.kind === 'tile' && st.mode === 'play' && !st.busy) { st.sel = h.i; Sound.tick(); }
 }
-function gameCancel(e) { if (st.bench) benchPointer('cancel', e); if (st.fish) st.fish.hold = false; st.press = null; st.gearPress = null; if (st.coinPress) { st.coinPress = null; coinCancel(); } }
+function gameCancel(e) { st.press = null; st.gearPress = null; if (st.coinPress) { st.coinPress = null; coinCancel(); } }
 // COIN FLIP: while held, dragging up opens the coin and picks a side (left / right of the node).
 function coinDrag(e) {
   const p = st.coinPress, t = st.lv && st.lv.tiles[p.i];

@@ -310,3 +310,6 @@ a missing report. Popup cards all draw through popupBox.
   overlay to engine/g0dfight_loop.js. g0dfight.js keeps G0DF, start and stop, b0y, the maze and the fight (822 lines).
 - **F7:** done (2026-12-11): THE BOARD to engine/the_board.js (not board.js: that's the node grid). menus.js keeps
   Settings, REPLAYS, resuming a run and the pause menu (256 lines).
+- **F9:** done (2026-12-11): the PIER and the WORKBENCH keyboard are input layers (fishing.js PIER_INPUT,
+  bench_view.js BENCH_INPUT; input.js puts them in, since they load first). The keyboard's "is it out" check is one,
+  bench_view.js benchKbOn (drawing and taps). tests/input_layers. The st.mode counts and hover tints are left as they are.

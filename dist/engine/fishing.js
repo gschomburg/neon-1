@@ -108,6 +108,20 @@ function fishPointer(kind, e) {
   if (kind === 'up') { f.hold = false; return true; }
   return false;
 }
+// Its input layer (code review F9): engine/input.js puts it in the stack (this file loads before input.js). A press on
+// the stream is its own; anything else (the buttons, the tray) goes on to the game's chain. Under an overlay or the
+// menus it takes no press. Its move, up and cancel see every pointer and pass it on (a hold ends whatever is over it).
+const PIER_INPUT = { name: 'pier', z: 30, on: () => st.mode === 'fish' && !!st.fish,
+  down: e => {
+    if (st.boot || st.dev || st.pause || overlayTop()) return 'pass';
+    if (g0dxOn()) g0dxPause('paused: you took over.');   // G0D.exe at the pier: your tap takes over (engine/g0dexe.js)
+    if (!fishPointer('down', e)) return 'pass';
+    Field.blur();   // (as the game's chain does for any tap)
+  },
+  move: e => { if (st.fish.hold) fishPointer('move', e); return 'pass'; },   // the hook follows your finger up and down
+  up: e => { fishPointer('up', e); return 'pass'; },
+  cancel: () => { st.fish.hold = false; return 'pass'; },
+};
 // A cast into a lane (your tap, fishPointer; G0D.exe, engine/g0dexe.js): it costs credits, and a pier has so many.
 // False: no cast (fished out, or no money), and it says so.
 const fishCanCast = () => fishCasts() < ECON.fish.casts && canSpend(fishCost());

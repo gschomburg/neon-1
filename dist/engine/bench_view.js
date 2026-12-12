@@ -566,10 +566,14 @@ function benchCompsLines(T, X) {
 // The keyboard itself is engine/keyboard.js (kbDraw): the bench gives it its SPECIAL row, DEL, ENTER, its counts and its
 // slide in and out.
 const benchKbGeom = () => kbGeom(true);
+// The keyboard is out: the WORKBENCH's panel, no menu, and nothing over it (a CALL, PH1SH's ad, a quest scene (ROOT's,
+// over BUILD: Greg 2026-11-21), a FEAT box or an ad: the keyboard steps aside). benchKeys draws by it and benchPointer
+// takes taps by it, so what you see is what you can tap (code review F9: it was written three ways).
+const benchKbOn = () => !!st.bench && st.mode === 'panel' && st.panelFn === benchLines && !st.dev && !st.pause
+  && !st.callBox && !st.phish && !st.qScene && !st.featBox && !st.ad;
 function benchKeys(now) {
   const b = st.bench;
-  if (!b || st.mode !== 'panel' || st.panelFn !== benchLines || st.dev || st.pause) return;
-  if (st.callBox || st.phish || st.qScene || st.featBox || st.ad) return;   // (a CALL, PH1SH's ad, a quest scene (ROOT's, over BUILD: Greg 2026-11-21), a FEAT box or an ad is up: the keyboard steps aside)
+  if (!benchKbOn()) return;
   const G = benchKbGeom(), k = clamp((now - b.kb.t0) / BENCH.slideMs, 0, 1);
   const off = b.kb.up ? (1 - ease3(k)) * (G.h + SAFE.b + 8) : ease3(k) * (G.h + SAFE.b + 8);
   if (!b.kb.up && k >= 1) return;
@@ -609,7 +613,7 @@ function drawPiece(c) {
 // Pointer: press a key (or a filled slot); lift in place = a tap, drag onto a slot = put it there.
 function benchPointer(type, e) {
   const b = st.bench;
-  if (!b || st.mode !== 'panel' || st.panelFn !== benchLines || st.dev || st.pause || st.swap || st.callBox || st.phish) return false;
+  if (!benchKbOn() || st.swap) return false;
   const [px, py] = ptXY(e);
   if (type === 'down') {
     if (benchBusy() || b.tab !== 'build' || (st.tut && st.tut.pop && st.tut.pop.ok)) return false;   // (a training popup takes the tap: engine/tutorial.js)
@@ -631,3 +635,14 @@ function benchPointer(type, e) {
   else if (!s) benchUnplace(p.slot);
   return true;
 }
+// Its input layer (code review F9): engine/input.js puts it in the stack (this file loads before input.js). A press on
+// a key or a filled slot is its own; anything else goes on to the game's chain. Move and cancel pass on too.
+const BENCH_INPUT = { name: 'bench', z: 30, on: () => !!st.bench,
+  down: e => {
+    if (st.boot || overlayTop() || !benchPointer('down', e)) return 'pass';
+    Field.blur();   // (as the game's chain does for any tap)
+  },
+  move: e => { benchPointer('move', e); return 'pass'; },   // a key riding your finger
+  up: e => { if (!benchPointer('up', e)) return 'pass'; st.drag = null; },
+  cancel: e => { benchPointer('cancel', e); return 'pass'; },
+};
