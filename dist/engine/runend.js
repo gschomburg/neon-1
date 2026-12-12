@@ -365,7 +365,7 @@ function openUplink() {
     { const ql = questCarryLine(); if (ql) T(ql, C.rep); }   // (the DISC, the DOGTAG: engine/quests.js)
   }, '> uplink: what do you carry?', { full: true });
 }
-// The H3AV3N seed's uplink (docs/QUESTS.md): broken. No fee, no cash out: the only way is on, into heaven.
+// The H3AV3N seed's uplink (docs/quests/system_failure.md): broken. No fee, no cash out: the only way is on, into heaven.
 function openBrokenUplink() {
   const run = st.run, sp = s => String(s).split('').join(' ');
   const go = () => { if (st.transitioning) return; Sound.ui(); pushOn(); setMsg('> b0y: the uplink\'s dead. we go up.', G0DF_BLUE); };

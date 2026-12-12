@@ -222,6 +222,7 @@ neon-1/
 │   ├── REVIEW.md           my review list: things Claude built or decided that I still need to look at
 │   ├── meat_notes.md       my raw notes, for Claude to sort
 │   ├── CORPS.md, QUESTS.md, SHELL.md, ECONOMY.md, MUSIC.md, ARCHITECTURE.md, ...   topic docs
+│   ├── quests/             one design doc per quest (QUESTS.md links them)
 │   ├── archive/            old planning lists, the v11-v13 version log, old backlog and review items
 │   ├── art/                logotype drafts
 │   └── mockups/            HTML mockups (the WORKBENCH)

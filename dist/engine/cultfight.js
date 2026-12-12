@@ -2,7 +2,7 @@
 // the lab page (retired; git history has it), nearly as they were there, with the options Greg picked). Rules only: no drawing, no input, no game state. A stage is a
 // sim, made with a seed and what G0D.exe knows; its update(ms) moves it on; it tells the screen what happened through
 // S.on(kind, arg) (sounds, shakes: engine/cultfight_view.js). Its numbers and words: data/cultfight.js. Design:
-// docs/QUESTS.md "The fight's stages". Stage 2, HIRAM, came in with batch 7b; the lab page is retired.
+// docs/quests/hello_world.md "The fight's stages". Stage 2, HIRAM, came in with batch 7b; the lab page is retired.
 // Loads after data/cultfight.js, before engine/cultfight_view.js.
 'use strict';
 NEON_FILES.push(['engine/cultfight.js', 'v16.99']);
@@ -244,7 +244,7 @@ function cfSim0(seed, known = []) {
 // (right), where they're building G0D: three 3x3 letters, G 0 D, some pieces already in. Each corp carries a 3-letter
 // tag: type it and the corp is trapped. Whatever reaches the mouth gets chewed: a clean corp fills a piece of their G0D,
 // a trapped one blows a piece out. They fill all 27: they win. You empty them: the binding, where you type a few words
-// to bind G0D.exe to yourself while G0D.exe handles the corps behind you. (docs/QUESTS.md "Stage 1, THE REAPING".)
+// to bind G0D.exe to yourself while G0D.exe handles the corps behind you. (docs/quests/hello_world.md "Stage 1, THE REAPING".)
 const CF_MOUTH = 6, CF_FIELD_BOT = 28, CF_SHRED_MS = 900, CF_SHOW_MS = 500;
 // A path's cells, one step apart, and its turns (where a corp rests: Greg, 2026-12-07, "steps").
 function cfBuildPath(def, flip) {
@@ -574,7 +574,7 @@ function cfSim1(seed, known = []) {
 }
 
 // ======================= STAGE 2: HIRAM =======================
-// HIRAM up top, a wall between you (docs/QUESTS.md "Stage 2"; moved in from the lab page with its picks). Two words sit
+// HIRAM up top, a wall between you (docs/quests/hello_world.md "Stage 2"; moved in from the lab page with its picks). Two words sit
 // over the keys: an attack and a defend. A defend word comes up from below, under the wall's lowest part, and pushes
 // the cells above it up; past the max height they pop off. An attack word swirls into a ring, spins (its charge), then
 // zips at him or at one of his attacks (chance), speeding up till it hits. His words form, then fall: a letter blows

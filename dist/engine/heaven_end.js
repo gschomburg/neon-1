@@ -1,11 +1,11 @@
-// NeoN+1 engine/heaven_end.js: H3AV3N's ending, after G0D's fight (docs/QUESTS.md step 11): the fake win (step 4),
+// NeoN+1 engine/heaven_end.js: H3AV3N's ending, after G0D's fight (docs/quests/system_failure.md step 11): the fake win (step 4),
 // the final stand's opening out of the hole, G0D dying, and the collapse (step 5). Moved out of engine/heaven.js
 // (code review F2, 2026-12-11), which keeps the sector, the seed, G0D MAZE, the wake-up and fight, and the music.
 'use strict';
 NEON_FILES.push(['engine/heaven_end.js', 'v16.99']);
 
 // ---------------- Step 4: the fake win ----------------
-// (docs/QUESTS.md "G0D FIGHT: it dies (and doesn't)"; v3, the user 2026-10-31.) The real rewards screen (openChoice: G0D
+// (docs/quests/system_failure.md "G0D FIGHT: it dies (and doesn't)"; v3, the user 2026-10-31.) The real rewards screen (openChoice: G0D
 // BREACHED, the rewards) builds in like after any boss, a few specks of M0LD already on it (on TAKE, a couple of other
 // spots); it sits there a moment (taps and keys take nothing). Then a small hole in the middle: the mold punches through,
 // each cell in the hole falls out, background and all, mold coming in behind; then the mold spreads out of the hole over
@@ -250,7 +250,7 @@ function g0dBarDrop(cells, bgs, e, spec, hard = false) {
 }
 
 // ---------------- G0D dies (the fight won, before the fake win) ----------------
-// (docs/QUESTS.md "G0D FIGHT: it dies (and doesn't)"; v2, the user 2026-10-31.) The last hit: the fight's own mold blows
+// (docs/quests/system_failure.md "G0D FIGHT: it dies (and doesn't)"; v2, the user 2026-10-31.) The last hit: the fight's own mold blows
 // off and falls away; his eye stays where it was; the network is pulled into it, grey lines running in from the edges,
 // the circuit going from the outside in; the eye glitches harder and harder (its colors inverting), bursts into a smaller
 // eye, smaller still, then goes out like a TV (a line, a dot, nothing). Then it all fades: the board, then the header,

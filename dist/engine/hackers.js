@@ -29,7 +29,7 @@ const hkLine = (h, k) => { const d = hkDef(h.id), l = d[k]; return Array.isArray
 // ---------------- Coming in ----------------
 // A rival for a corp with the RIVAL anomaly: one of the cast, fixed by the seed (d0g too, from sector 2: the user, 2026-10-30).
 function hkRivalFor(node) {
-  const d0gGone = hkCrewOn('b0y');   // d0g is b0y now, on your crew: never a rival again (docs/QUESTS.md step 8)
+  const d0gGone = hkCrewOn('b0y');   // d0g is b0y now, on your crew: never a rival again (docs/quests/system_failure.md step 8)
   const dog = d0gGone ? 'w00f' : 'd0g';   // (w00f: the dog without the boy, from then on)
   if (seedDef() && seedDef().rival === 'dog') return (st.run.banned || []).includes(dog) ? null : dog;   // a quest seed's (HAD3S): only ever the dog (thrown out: nobody)
   const pool = HK_RIVALS.filter(k => (k !== 'd0g' && k !== 'w00f' || (k === dog && (node.sector || 0) >= 1)) && !(st.run.banned || []).includes(k));   // (EXORCIST: not one thrown out)
@@ -432,7 +432,7 @@ const HK_AI = {
     },
   },
   mother: {},   // stops a tap on ICE at your last integrity (hkStopTap)
-  b0y: {   // a guide (docs/QUESTS.md): hovers over 3 maybes, then 2, then the real node lights up; he never taps it
+  b0y: {   // a guide (docs/quests/system_failure.md): hovers over 3 maybes, then 2, then the real node lights up; he never taps it
     tick(lv, h, s, now) {
       const c = hkCands(lv), real = c.find(isReal);
       if (!real) return;

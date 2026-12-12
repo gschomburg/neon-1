@@ -314,7 +314,7 @@ async function corpIntro() {
     if (chim) X(chimNameLine(chim)); else X({ text: def.name, col: C.bright, bold: true });
     if (c.stageBoss) T('// SECTOR BOSS //', C.danger);
     T(c.tier ? `TIER ${c.tier}${def.level && !chim ? '   LV ' + def.level : ''}` : '', C.mid);
-    if (chim) { T('a chimera: orphaned code.', C.text); T('each layer plays as another corp.', C.mid); }   // (LIMBO's corps: docs/QUESTS.md)
+    if (chim) { T('a chimera: orphaned code.', C.text); T('each layer plays as another corp.', C.mid); }   // (LIMBO's corps: docs/quests/hello_world.md)
     else wrapText(def.intel || '', 31).forEach(l => T(l, C.text));   // (a long one wraps: G0D MAZE's ran off a phone's screen)
     if (!chim) (wrapText(rules, 31).length ? wrapText(rules, 31) : ['']).forEach(l => T(l, C.mid));   // (MONTY's and SIMON's ran off a phone's screen)
     if (c.mod) wrapText(`+ ${ANOMALIES[c.mod].name}: ${ANOMALIES[c.mod].desc}`, 31).forEach(l => T(l, C.money));   // (BLACK ICE's ran off the edges: Greg's meat notes, 2026-11-30)

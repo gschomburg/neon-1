@@ -1,4 +1,4 @@
-// NeoN+1 engine/had3s.js: HAD3S's own corps (docs/QUESTS.md step 5; the seed itself: engine/quests.js DOG DAYS).
+// NeoN+1 engine/had3s.js: HAD3S's own corps (docs/quests/system_failure.md step 5; the seed itself: engine/quests.js DOG DAYS).
 // They live in HEAVEN (engine/heaven.js) with the other story corps, so the map never picks them at random:
 // HAD3S puts MYCONET on sector 1's boss node and CERBERUS (no mold there: engine/heaven.js) on sector 2's.
 'use strict';
@@ -9,7 +9,7 @@ NEON_FILES.push(['engine/had3s.js', 'v16.99']);
 // Mold grows in over every node. A covered node can't be picked: a tap scrapes it off (it grows back in a few
 // seconds), a second tap picks it. The tell: the mold feeds on ICE, so over the real node it only grows thin and pale.
 // Hit ICE and it spores: the nodes around it are covered again, and for a moment the thin one thickens too.
-// Boss: one ICE grows thin as well. d0g studied it down here (docs/QUESTS.md).
+// Boss: one ICE grows thin as well. d0g studied it down here (docs/quests/system_failure.md).
 const MYCO = { grow: 1500, rate: 2.2, regrow: 3600, spore: 2600, thin: '.,:;\'`', thick: '%&#@*%&' };
 function mycoScrape(t, now) {
   const { tx, ty } = tileOrigin(t), bits = [];

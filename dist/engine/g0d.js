@@ -1,5 +1,5 @@
 // NeoN+1 engine/g0d.js: G0D's looks. Mostly previews for the editor's G0D tab (tools/neon_editor.html: only the editor
-// sets st.g0d): the fight designs as mockups (docs/QUESTS.md, "G0D's fights"), drawn over a real screen so they can be
+// sets st.g0d): the fight designs as mockups (docs/quests/system_failure.md, "G0D's fights"), drawn over a real screen so they can be
 // judged in the game. Used in play too: the health bar (G0D_HP), G0D_COLS, g0dSay, and G0D_LOOKS.moldCh / LOGO by the
 // fight (engine/g0dfight.js, heaven.js). The mold's colors (MOLD, moldCol) and the hash are in engine/fx.js.
 //

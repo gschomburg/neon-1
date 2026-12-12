@@ -1,4 +1,4 @@
-// NeoN+1 engine/npu.js: the NPU, G0D.exe's module (docs/QUESTS.md "HELLO WORLD, the outline"; docs/BACKLOG.md HELLO
+// NeoN+1 engine/npu.js: the NPU, G0D.exe's module (docs/quests/hello_world.md "HELLO WORLD, the outline"; docs/BACKLOG.md HELLO
 // WORLD batch 8). THE KILN fires 27 DIVINE letters into it (engine/wall.js kilnCraft: npuCraft); out of THE KILN it's
 // just the chip. Beating HIRAM binds it (engine/cultfight_view.js cfEnd: npuBind), and then it slots into your deck's G0D
 // socket (engine/deck_screen.js), locked in for good. Its charge is clicks: every click G0D.exe makes spends one

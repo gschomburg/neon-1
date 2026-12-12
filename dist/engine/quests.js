@@ -142,7 +142,7 @@ function questCounterLine(id) {
   const need = (c.needKey && questOf(id)[c.needKey]) || c.need || s.wins || 1;   // (needKey: the quest's own: HELLO WORLD's G0D wins)
   return `${c.label}: ${Math.min(questOf(id)[c.key] || 0, need)} / ${need}`;
 }
-// ---------------- DOG DAYS (docs/QUESTS.md step 5) ----------------
+// ---------------- DOG DAYS (docs/quests/system_failure.md step 5) ----------------
 // The HAD3S seed: two sectors, THE HUNT in both (d0g in some corps and on the bosses), ZERO DAY on the map. A d0g win:
 // finishing a corp he's in before he takes its last node (else he escaped). Wins count anywhere while you're on the step.
 // At ten, the DOGTAG drops (again on the next win if you lose it); cash out with it and the trace starts.

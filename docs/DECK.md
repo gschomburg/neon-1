@@ -288,7 +288,7 @@ what changes what:
   - Its rarity is the lower of the two mods'.
   - Is fusing a WORKBENCH thing or a deck thing? (Greg's answer above: neither, a special node.) **Then (Greg,
     2026-11-21):** the node is **THE CHROME FORGE**, parked for a pass on more map nodes (BACKLOG section 5). **Renamed
-    (Greg, 2026-11-22): THE KILN**, part of the G0D.exe quest (docs/QUESTS.md).
+    (Greg, 2026-11-22): THE KILN**, part of the G0D.exe quest (docs/quests/hello_world.md).
 - **By accident** (Greg): a failed craft now and then fuses its burnt components into a **SLAG** chip: junk with a
   small random effect, and once in a while something good. Some chips might only be found that way.
 - **Drops** (**Decided (Greg, 2026-11-16):** no chip for every corp; that's a lot, and it pollutes the pool).
@@ -756,8 +756,8 @@ dev mode keeps the dev ones: docs/SHELL.md). `mode.free` FT3 (epic, 3), `corp.ju
   - **PHISHER** (when it exists): one ICE node a layer is a fake that pays.
   - **GHOST** (when it exists): on a seed you've played, the node you tapped last time is marked.
 - **Greg (2026-11-16):** these wait on bosses that don't exist yet. One for now: **G0D'S EYE**, so the divine components show up in
-  a run. (It's a chip now, EYE: DIVINE, power 1, from HELLO WORLD; what it does: docs/QUESTS.md "How G0D'S EYE shows it".) You get it by beating G0D about 10 times. **Greg (2026-11-22):** it may be the first step of the G0D.exe quest
-  (docs/QUESTS.md "The G0D.exe quest: the cult"): beat G0D 10 times in the heaven sim (or once more, if you have).
+  a run. (It's a chip now, EYE: DIVINE, power 1, from HELLO WORLD; what it does: docs/quests/hello_world.md "How G0D'S EYE shows it".) You get it by beating G0D about 10 times. **Greg (2026-11-22):** it may be the first step of the G0D.exe quest
+  (docs/quests/hello_world.md "The G0D.exe quest: the cult"): beat G0D 10 times in the heaven sim (or once more, if you have).
 - **GHOST** (Greg, meat notes 2026-11-22): more ideas in BACKLOG section 1 (a ghost of your last run on a seed).
 
 ### HEAT (3, mk IV): harder runs, more REP
@@ -790,7 +790,7 @@ bound NPU waiting to go in makes the empty socket breathe red. Its second tap op
     \   |   /
      '-----'
   ```
-- **What goes in it** (Greg, 2026-12-06; docs/QUESTS.md "The plan"): the G0D.exe chip, crafted at THE KILN from DIVINE
+- **What goes in it** (Greg, 2026-12-06; docs/quests/hello_world.md "The plan"): the G0D.exe chip, crafted at THE KILN from DIVINE
   letters. Its charge is clicks: about 500 a chip, spent by every G0D.exe gear you use, across runs; another chip adds
   about 500. The x3 letters could show only while it has clicks left.
 - **Greg's ideas (2026-12-06), not decided:**

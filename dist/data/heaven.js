@@ -1,4 +1,4 @@
-// NeoN+1 data/heaven.js: H3AV3N's words and lists (docs/QUESTS.md step 11): G0D's lines in his fight and b0y's in the
+// NeoN+1 data/heaven.js: H3AV3N's words and lists (docs/quests/system_failure.md step 11): G0D's lines in his fight and b0y's in the
 // maze (engine/g0dfight.js), the gear that works there, the seed's sector 1 market (engine/heaven.js) and b0y's
 // market lines (engine/heaven_mold.js). Moved out of the engine (code review F2, 2026-12-11).
 'use strict';

@@ -199,7 +199,7 @@ runs (batch 4).
   Each layer plays as one of its 2-3 corps, in that corp's colors, rules and clock; the HUD shows the chimera's name,
   not the layer's corp. Things to judge: the colors jumping every layer (Greg: the tell corp's palette, or maybe any),
   the music changing with each layer's corp, and the intro's two lines ("a chimera: orphaned code. each layer plays as
-  another corp."). Left out for now: CHUCK E CACHE, SAFEHARBOR, HALFLIFE, MONTY (QUESTS.md "The chimeras, how they
+  another corp."). Left out for now: CHUCK E CACHE, SAFEHARBOR, HALFLIFE, MONTY (quests/hello_world.md "The chimeras, how they
   work").
 
 ## New (2026-12-09, HELLO WORLD batch 1: the chimeras' glitch FX)
@@ -216,7 +216,7 @@ runs (batch 4).
   explains each stage on a card before it (and why the chip won't take yet), short asides the first time a thing
   happens (the cursor, a red word, a swarm, a corrupt tag, his third eye, loose keys), the priest's lines (the lock
   opening, the binding, the shredder broken, his health at 2/3 and 1/3, the ends), and b0y's tip on CONNECTION
-  TERMINATED. Drafts: the list is in docs/QUESTS.md "The story beats".
+  TERMINATED. Drafts: the list is in docs/quests/hello_world.md "The story beats".
 
 ## New (2026-12-07, the cult fight's lab page)
 - [ ] **Stage 2 mockups:** `docs/mockups/cultfight_stage2_v1.html` (10 live takes: 5 where DOUG's blasts hit your

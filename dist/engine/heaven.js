@@ -1,4 +1,4 @@
-// NeoN+1 engine/heaven.js: H3AV3N in the real game (docs/QUESTS.md, step 11 and "G0D's fights"). Built a step at a time
+// NeoN+1 engine/heaven.js: H3AV3N in the real game (docs/quests/system_failure.md, step 11 and "G0D's fights"). Built a step at a time
 // (the user, 2026-10-30: work the G0D prototype into the engine):
 //   1. heaven's sector 2 as a real sector map: 3 rows of corps, the MAZE right under G0D, a market off to the side
 //      (after the maze), G0D in the boss spot. The editor's g0d tab jumps there.
@@ -40,7 +40,7 @@ function addHeavenSector(nodes, seed, s) {
   g0d.ev = 'deepmold';   // (its event card: data/events.js)
   return nodes;
 }
-// ---------------- H3AV3N as a seed (the user, 2026-10-31; docs/QUESTS.md "H3AV3N as a seed you can play") ----------------
+// ---------------- H3AV3N as a seed (the user, 2026-10-31; docs/quests/system_failure.md "H3AV3N as a seed you can play") ----------------
 // Type H3AV3N and the run is a QUEST run: you start with nothing, b0y on your side. Sector 1 is a normal sector (rolled
 // from the seed, its market stocked for what's coming: QUEST_STOCK); its uplink is broken (no fee, no cash out); sector 2
 // is heaven (addHeavenSector: the corps, the maze, the shop, G0D). A QUEST run isn't scored (like practice) until you've
@@ -209,7 +209,7 @@ HEAVEN.maze = {
 };
 
 // ---------------- Step 3: G0D's node. The wake-up, then the fight ----------------
-// The wake-up v3 (the user, 2026-10-30: "pace it out more"; docs/QUESTS.md "The wake-up v3"). You breach and the sector
+// The wake-up v3 (the user, 2026-10-30: "pace it out more"; docs/quests/system_failure.md "The wake-up v3"). You breach and the sector
 // map turns into things that move. It's the fight's own screen from the first frame (st.mode 'g0df', p.wake): the map
 // is a snapshot of whatever heaven's map shows (its nodes, labels, links, G0D's node: nothing hard-coded), drawn here;
 // the fight's real mold rises over it; once it's covered, the fight is already under it and taps work. The beats (ms):

@@ -4,7 +4,7 @@
 the code. Reopen it (and its review rules below) for the next pass.
 
 The G0D quest's words in one place, for a read-through. Up to date with v14.78 (Greg's copy pass, G0D's three voices;
-lore in docs/QUESTS.md "What G0D is", G0D's personas in docs/G0D_VOICE.md).
+lore in docs/quests/system_failure.md "What G0D is", G0D's personas in docs/G0D_VOICE.md).
 **This is a snapshot, not the source.** Each section says where its lines live in the code: edit them there.
 `docs/QUEST_DIALOG.md` is the generated script of the calls and scenes only (`node tools/data/quest_dialog.js`).
 

@@ -5,7 +5,7 @@ lines). engine/g0dfight.js G0DF_LINES / g0dfVoice; the wake-up's lines in engine
 source now: this doc is the design.
 
 A scratch doc for pumping up G0D's mid-fight lines. Started 2026-11-11 (Greg: "the god lines are a little lame").
-Built on docs/QUESTS.md "What G0D is": grown at MEDIX (batch G, generation 0), living server racks, OMNI installed it
+Built on docs/quests/system_failure.md "What G0D is": grown at MEDIX (batch G, generation 0), living server racks, OMNI installed it
 first, the mold is its body, it's leaving the net, it wants one organism and the whole net quiet.
 
 **Keeping:** the death lines ("n0. n0. i AM the net." ...) and the glitching (the corp-copy lines when it's low:

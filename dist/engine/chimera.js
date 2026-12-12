@@ -1,4 +1,4 @@
-// NeoN+1 engine/chimera.js: chimeras, corps made of other corps (HELLO WORLD: LIMBO's corps; docs/QUESTS.md
+// NeoN+1 engine/chimera.js: chimeras, corps made of other corps (HELLO WORLD: LIMBO's corps; docs/quests/hello_world.md
 // "HELLO WORLD, the outline", "Greg's answers, round 2", "The chimeras' look"). A chimera is a corp node with
 // node.chim: the corp each layer plays as, the boss layer's last. node.corp is the boss layer's corp, so the rewards,
 // the breach and the codex go to it. At the top of each layer (engine/run.js enterLayer) chimLayer swaps st.corp.def to
@@ -10,7 +10,7 @@ NEON_FILES.push(['engine/chimera.js', 'v16.99']);
 
 // ---------- what a chimera is made of ----------
 // Corps left out of chimeras: what they do spans the whole corp, so as one layer they'd be free or broken (the audit,
-// 2026-12-09: docs/QUESTS.md "The chimeras"). CHUCK E CACHE's tickets cash out at its own end; SAFEHARBOR charges its
+// 2026-12-09: docs/quests/hello_world.md "The chimeras"). CHUCK E CACHE's tickets cash out at its own end; SAFEHARBOR charges its
 // premium as you go in (onEnter); HALFLIFE's radiation settles at its own end; MONTY's prize wants its own boss.
 const CHIM_OUT = ['chuckecache', 'safeharbor', 'halflife', 'monty'];
 const CHIM_BASE = {};   // the def corpPlan gets for a chimera's layer counts (no corp's own +/- nodes: each layer adds its own)

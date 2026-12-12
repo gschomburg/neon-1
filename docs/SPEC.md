@@ -31,7 +31,8 @@ mode. The readme has the longer tour.
 - [EXOTICS.md](EXOTICS.md): the EXOTIC mods (ICE EATER, ZOMBIE, BLOOD MONEY, LEVERAGE...).
 - [DECK.md](DECK.md): THE DECK, its chips, SUDO, the BYTE's codes. [SHELL.md](SHELL.md): THE SHELL, the console.
 - [ECONOMY.md](ECONOMY.md): credits in and out. [PROGRESSION.md](PROGRESSION.md): feats, REP, the crew.
-- [QUESTS.md](QUESTS.md): the quests, SYSTEM FAILURE, G0D, the G0D.exe cult quest. [QUEST_DIALOG.md](QUEST_DIALOG.md):
+- [QUESTS.md](QUESTS.md): how quests work, and a link to each quest: [quests/system_failure.md](quests/system_failure.md)
+  (POPS, d0g, G0D), [quests/hello_world.md](quests/hello_world.md) (b0y, the cult, G0D.exe). [QUEST_DIALOG.md](QUEST_DIALOG.md):
   every quest's lines (generated from `dist/data/quests.js`). [CREW_QUESTS.md](CREW_QUESTS.md): crew quest ideas.
 - [KILN.md](KILN.md): THE KILN, the crafting place outside the WORKBENCH (its screen, mockups, later recipes).
 - [ENDGAME.md](ENDGAME.md): after G0D. [G0D_VOICE.md](G0D_VOICE.md): G0D's three voices.

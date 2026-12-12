@@ -267,7 +267,7 @@ const FX = (() => {
   // A steady number for a string (a codex key): decrypt's seed.
   const seedOf = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100003; return h; };
 
-  // ---------- chimeras (LIMBO's corps and the cult fight: docs/QUESTS.md "HELLO WORLD"; data/fx.js splice, mixname, iconmix) ----------
+  // ---------- chimeras (LIMBO's corps and the cult fight: docs/quests/hello_world.md "HELLO WORLD"; data/fx.js splice, mixname, iconmix) ----------
   // Each is made of 2 or 3 corps (its parts), and draws from the time and its seed alone, so a chimera looks the same
   // wherever it shows. A part's index (k) comes back with each mark, for the caller to color it in that corp's colors;
   // k = -1 is a glitch mark (the effect's col).

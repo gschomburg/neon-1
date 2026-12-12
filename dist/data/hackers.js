@@ -352,7 +352,7 @@ HACKERS.w00f = Object.assign({}, HACKERS.d0g, {
     'guards the gate, reads the tell, and says one word.'],
 });
 Object.assign(HACKERS, {
-  // b0y: d0g, back (the main quest, docs/QUESTS.md: TRACE ROUTE). quest: he joins at the end of the PRODIGAL scene,
+  // b0y: d0g, back (the main quest, docs/quests/system_failure.md: TRACE ROUTE). quest: he joins at the end of the PRODIGAL scene,
   // never by calls or THE BOARD; a plain CALL can't bring him before that.
   b0y: {
     name: 'b0y', side: 'good', hp: 4, quest: true, lvl2Post: true, split: true,   // (lvl2Post: his LVL 2 is a post at 10 calls, like ROOT's. Greg, 2026-11-29: it was missing, so 10/10 led nowhere)

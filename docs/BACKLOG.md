@@ -14,12 +14,6 @@ G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batche
 kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive. Then every item was
 checked against the code (2026-12-04, v16.74): built ones out, half-built ones cut to what's left, stale facts fixed.
 
-## Docs cleanup pass (Greg, 2026-12-11)
-- [ ] Some docs have grown bigger than they need to be. QUESTS.md is 1,547 lines with every quest's design in it. Split
-  it: one doc per quest (docs/quests/<name>.md), and QUESTS.md keeps the links plus how quests work in general (steps,
-  QUEST cards, calls and cutscenes, quest seeds, carried items, rewards: the systems they use). Then look at the other
-  big docs the same way (CREW_QUESTS.md, CORPS.md, DECK.md, SNEAKERNET.md).
-
 ## Batches (Claude, 2026-11-29: Greg asked for the little things in the queue, grouped)
 All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_2026-12-04.md`. What's left from them:
 - [ ] Greg's calls from the copy batch: SYSTEM FAILURE step 2's name on the QUESTS page (it reads THE DISC; or MEDIX
@@ -57,15 +51,15 @@ REMOTE, DUCT RAT anywhere; music shifting per sector; G0D's voice in stage 3; G0
 (The stale items found 2026-11-29 are out, here and in the other docs: the archive has them.)
 
 ## HELLO WORLD batches (Claude, 2026-12-09; Greg: "those all look good")
-Building b0y's quest (docs/QUESTS.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
+Building b0y's quest (docs/quests/hello_world.md "HELLO WORLD, the outline"; its open items are under section 3, G0D.exe). In
 order. Each batch is dev-only (the dev menu, the editor) till batch 9 wires the quest, so nothing half-built reaches a
 real save. Cutscene art is placeholders; Greg draws it in asXii when he likes.
 (Batches 1 to 6, the glitch FX, the chimeras, LIMBO, G0D'S EYE, cutscene choices and TH3 W4LL's plain KILN,
 7a and 7b, the cult fight's three stages and its story in the game, 8, the NPU for real, 8b, G0D spelled at the
-WORKBENCH, and 9, the quest wired, are built: CHANGELOG v16.76 to v16.85. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: QUESTS.md "The
+WORKBENCH, and 9, the quest wired, are built: CHANGELOG v16.76 to v16.85. The look in the cult fight comes with batch 7. Four corps are left out of chimeras for now: quests/hello_world.md "The
 chimeras, how they work". HELLO WORLD's own choices get written with its cutscenes, in batch 9.)
 - [ ] **The cult fight, what's left after 7b** (engine/cultfight*.js, data/cultfight.js): the real intros and outros
-  (design open: the vault door, the altar into the shredder, the shredder breaking into the wall's junk; QUESTS.md
+  (design open: the vault door, the altar into the shredder, the shredder breaking into the wall's junk; quests/hello_world.md
   "Stage 2: next to talk over"), in place of the placeholders and the done boxes between stages; HIRAM's face (THE
   THIRD EYE is a stand-in, his callout face too); a reload mid-fight isn't kept (you're back on the map); the keys'
   size on a phone (Greg: later).
@@ -253,7 +247,7 @@ unlocked by REP, and some quests unlock REP.
 - **Cutscene art:** random traces running up that aren't in the drawings; more color work; more art for the later
   frames maybe. PAPERWORK's scene has ROOT's logo as a placeholder.
 - **HAD3S's rival gear outside HAD3S** (LEASH, BONE, MUZZLE, H0NEY): drops in the regular game and builds at the bench.
-  Today it's HAD3S only (engine/hackers.js gearAllowed, engine/bench.js). (docs/QUESTS.md)
+  Today it's HAD3S only (engine/hackers.js gearAllowed, engine/bench.js). (docs/quests/system_failure.md)
 - **More quests** (the user, meat notes 2026-10-28):
   - **The symbol path:** you find a symbol that is a path through a network (a very simple treasure map). Go through a
     sector that way and you get a bonus, or the final node turns into a special boss. Needs a special sector map, e.g.:
@@ -262,44 +256,44 @@ unlocked by REP, and some quests unlock REP.
   - **Safehouses need something cooler** (meat notes 2026-10-29): they keep some mods from a run you died in (that part: DECK.md's BLACK BOX), or offer
     crew CALL gear. Probably a REP unlock. Or simpler: a boosted safehouse, 2 INT and an item or two.
 - **G0D:**
-  - **G0D as an acronym:** **Decided (Greg, 2026-11-11):** a MEDIX lab label, batch G, generation 0 (QUESTS.md "What
+  - **G0D as an acronym:** **Decided (Greg, 2026-11-11):** a MEDIX lab label, batch G, generation 0 (quests/system_failure.md "What
     G0D is"). Still open: where the game lets that slip (a crash unit's label, a codex line, the ending's art).
   - **THE SPORE TONGUE's voice** (2026-11-11): G0D's lines growl as they type (a deep modem, engine/sound.js g0dVoice). In stage
     3, when it stops speaking English, should it sound wetter and hissier? (docs/G0D_VOICE.md)
   - **The mold turned up as the quest goes on** (today: the M0LD events set it, v14.39).
   - **G0D flashing in on SECTOR CLEARED** now and then (meat notes 2026-10-29).
-  - **The H3AV3N maze a little harder** (docs/QUESTS.md).
+  - **The H3AV3N maze a little harder** (docs/quests/system_failure.md).
   - **G0D.exe** (built from the dev menu, v14.60-v14.62: engine/g0dexe.js; its design and build notes are in the
     archive). Open:
     - **The quest to get it** (Greg, meat notes 2026-11-22; the plan 2026-12-06): LIMBO, a seed of stacked corps on
       a mesh map, where DIVINE letters drop while you stay on each sector's ritual route; THE KILN crafts the G0D.exe
-      chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/QUESTS.md
+      chip from them, for the deck's G0D socket, its charge a count of clicks every G0D.exe gear spends. docs/quests/hello_world.md
       "The G0D.exe quest: the cult", "The plan". Open there: the cult's name, where its fight goes, how the route shows. **Not a cheat (Greg,
       2026-11-21):** once it's the real way in, getting it stops making a run practice (engine/g0dexe.js g0dxSetup).
     - **The cult's fight: Greg tries the lab page** (dist/lab/cultfight.html: stage 0, THE PASSWORD, which Greg
-      likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/QUESTS.md "The fight's stages"). For
+      likes as it is, 2026-12-07; and stage 1, THE REAPING, new; design: docs/quests/hello_world.md "The fight's stages"). For
       stage 1 (now the cult's bench and the binding): the routes (three to try; more are a few lines in `ROUTES`),
       the steps' speed and rest, how fast corps come, the fast and corrupted shares, the swarms (how many, how big), the cult's start, the binding's
       words, G0D.exe's speed and what it knows. Greg's first play (2026-12-07): still easy, too much time to type
       the tags and they're short; corps could come in from other places; the corruption helps. Then: a swarm from
       the hub, fast corps overtaking, the burst knocking trapped tags off, the shredder taking every corp; **Greg
       (2026-12-07): stage 1 feels right now** (chaotic, not too hard, not too easy). **Next: talk over stage 2** (the
-      leader himself; QUESTS.md "Stage 2: next to talk over" has the old ideas), in a fresh session. After that: the
-      leader's animations, or the fight into the game (its "For the merge" list in QUESTS.md: the real keyboard, effects, sounds).
-      **Stage 2, THE WALL, is on the lab page now** (Greg, 2026-12-08: from the live mockup; QUESTS.md "After playing
+      leader himself; quests/hello_world.md "Stage 2: next to talk over" has the old ideas), in a fresh session. After that: the
+      leader's animations, or the fight into the game (its "For the merge" list in quests/hello_world.md: the real keyboard, effects, sounds).
+      **Stage 2, THE WALL, is on the lab page now** (Greg, 2026-12-08: from the live mockup; quests/hello_world.md "After playing
       the live page"). Greg plays it more and tunes: his health, how often he attacks, the wall's max height, how
       many loose keys lose. Still open: his face (THE THIRD EYE is a stand-in), the stage's name, physics or cells
       (cells for now), and the effects (more shakes, the red pulse) once it's in the game. G0D.exe learning every word
-      makes it easier (QUESTS.md "After the lab page"): his health may need to go up. Maybe: an attack that comes
+      makes it easier (quests/hello_world.md "After the lab page"): his health may need to go up. Maybe: an attack that comes
       with time, not damage (a mouth attack), so stalling behind a full wall isn't free (Greg is fine without it).
-    - **The cult fight's intros and outros** (QUESTS.md "Every stage gets an intro and an outro"): placeholders on the
+    - **The cult fight's intros and outros** (quests/hello_world.md "Every stage gets an intro and an outro"): placeholders on the
       lab page now. Greg's vault door from stage 0 into stage 1, the altar parting or becoming the shredder. Maybe
       once the fight is in the game, with its effects and animation.
-    - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (QUESTS.md "The
+    - **The cult fight's story beats** (Greg, 2026-12-09): drafts on the lab page, b0y on the call (quests/hello_world.md "The
       story beats"). Greg reads and plays them; then the words, and which beats wait or pass.
-    - **The cult quest, what's left** (QUESTS.md "HELLO WORLD, the outline"): what G0D'S EYE's power should really
+    - **The cult quest, what's left** (quests/hello_world.md "HELLO WORLD, the outline"): what G0D'S EYE's power should really
       be (1 for now); stage 2's name.
-    - **LIMBO, what's left** (Greg, 2026-12-09; QUESTS.md "Greg's answers, round 2"; LIMBO itself is built,
+    - **LIMBO, what's left** (Greg, 2026-12-09; quests/hello_world.md "Greg's answers, round 2"; LIMBO itself is built,
       engine/limbo.js): sector events there (none yet; only ones that leave the map and THE ROADMAP alone). Chimeras'
       rewards "all over the place, can be anything" (today a chimera's picks are its boss corp's).
     - Maybe later: a DIVINE mod (Greg, 2026-12-09).
@@ -320,7 +314,7 @@ unlocked by REP, and some quests unlock REP.
       plus G0D.exe's style in data/hackers.js. The original G0D fight keeps its own red (G0DF_RED, engine/g0dfight.js):
       fine that it doesn't shift. While there: `C.divine` (G0D.exe's messages, the dev menu) isn't a palette color, so
       those lines show in plain text color; point them at the new red.
-    - **The cult fight's background gets more active** near the end of a stage (QUESTS.md "The background, for
+    - **The cult fight's background gets more active** near the end of a stage (quests/hello_world.md "The background, for
       later").
     - **After Greg watches it:** workbench building barely tried; tuning (the map scores, what it buys and rerolls,
       when it taps $ nodes, the 1s think at 1x). (Keys, the belt and the quest runs: done v16.15.)
@@ -404,7 +398,7 @@ unlocked by REP, and some quests unlock REP.
 - More varied layouts: missing nodes, skip-lane links, sideways links, dead ends, other shapes per sector.
 - Moving backwards / the frontier (pick any node linked to one you've visited), or allow clearing the whole map.
   Greg (2026-12-09): it would make THE ROADMAP more interesting; if it comes, maybe to every sector, not only LIMBO.
-  Solve getting stuck first. LIMBO starts without it (docs/QUESTS.md "LIMBO, the seed").
+  Solve getting stuck first. LIMBO starts without it (docs/quests/hello_world.md "LIMBO, the seed").
 - More final bosses, each its own mechanic. (Today: OMNI, a strong LV4-5 corp in a third of later sectors, MYCONET and
   CERBERUS on HAD3S, G0D in H3AV3N.) (Node counts past 16: dropped, section 7's denser grid.) First one: CERBERUS
   (without the mold) as a boss in the regular game once you've beaten HAD3S (docs/ENDGAME.md).
@@ -414,7 +408,7 @@ unlocked by REP, and some quests unlock REP.
 - **A pass on more store types and other non-corp map nodes** (Greg, 2026-11-21). In it:
   - **THE KILN** (was THE CHROME FORGE, was "the fuse node"; **Decided (Greg, 2026-11-22):** THE KILN, short): bring 2
     exotic mods, fuse them into an exotic chip (docs/DECK.md "Mashing 2 mods together"). It's tied to the G0D.exe quest
-    now: the only place that crafts with DIVINE letters, on seeds of its own (docs/QUESTS.md "The G0D.exe quest").
+    now: the only place that crafts with DIVINE letters, on seeds of its own (docs/quests/hello_world.md "The G0D.exe quest").
 
 ### 6. Anomalies and sector events (design: `docs/SECTOR_EVENTS.md`)
 - **Still open:** a THREAT level later; tying the sector boss to the

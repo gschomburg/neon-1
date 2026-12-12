@@ -30,7 +30,7 @@ const BENCH = {
 const BENCH_MISS = { fg: '#ff4fd8', bg: '#4a1240' };   // a letter you're missing (magenta: red is for the DIVINE letters)
 // SPECIAL WORDS: a quest's own letters, kept apart from the recipes', spelled in 4 slots (the x slot is the 4th): ROOT's
 // today (PAPERWORK: lowercase r / o / t on the quest color, engine/quests.js), the cult's DIVINE letters later
-// (docs/QUESTS.md). They sit in the SPECIAL row, no recipe uses them, and they never burn: a wrong word gives them back.
+// (docs/quests/hello_world.md). They sit in the SPECIAL row, no recipe uses them, and they never burn: a wrong word gives them back.
 // A word: id; word (a * fills one letter); isCh(ch): its letters; col(): their color (and the frame's); label: under the
 // 4th slot; mark: shown when it's right; lines: { hint, ok, bad(w), wild, sign, btn, built }; spend(): you build it
 // (its letters are gone: the quest notes it); sign(): after the build's charge; fine: the fine print it fills the
@@ -62,7 +62,7 @@ const letterChip = ch => DIVINE_FACE[ch] ? BENCH_DIVINE_LOOK : (w => w ? { fg: C
 const BENCH_BLANK = '#', isBlank = ch => ch === BENCH_BLANK, BENCH_BLANK_X = 23;   // (its x on the BUILD screen: benchBuildLines)
 const BENCH_SPECIAL = ['*', BENCH_BLANK];   // the special row over the keyboard (the DIVINE letters after them: benchDivineKeys)
 // The DIVINE letters you hold (LIMBO's: engine/limbo.js), on the SPECIAL row in a dark red: you keep them, but you can't
-// craft with them till HELLO WORLD is done, or at THE KILN (docs/QUESTS.md "The holes, settled"). Once the NPU is in
+// craft with them till HELLO WORLD is done, or at THE KILN (docs/quests/hello_world.md "The holes, settled"). Once the NPU is in
 // your deck (engine/npu.js; HELLO WORLD batch 8), a tap puts one in the slots: spell G0D and build the G0D.exe gear
 // (the 'g0d' word, above; batch 8b).
 const BENCH_DIVINE_LOOK = { bg: '#3a1015', fg: '#c0484f' };

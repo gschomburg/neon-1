@@ -3,7 +3,7 @@
 THE KILN is where you craft special things. It's a fancy WORKBENCH, out on its own node. Today it crafts one thing,
 the NPU, from 9 G, 9 0 and 9 D (the DIVINE letters). Later it may craft more. This doc is the place itself: its
 screen, its game and its recipes. HELLO WORLD's story around it (the NPU, the binding, the fight) is in
-docs/QUESTS.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
+docs/quests/hello_world.md "HELLO WORLD, the outline". Open work is in docs/BACKLOG.md.
 
 ## Where it is
 - **TH3 W4LL** (the cult's seed, HELLO WORLD): THE KILN is the sector's middle node, before ASHLAR's. During the quest

@@ -1,4 +1,4 @@
-// NeoN+1 data/cultfight.js: the cult fight's numbers and words (HELLO WORLD's fight at ASHLAR's node; docs/QUESTS.md
+// NeoN+1 data/cultfight.js: the cult fight's numbers and words (HELLO WORLD's fight at ASHLAR's node; docs/quests/hello_world.md
 // "The fight's stages"). Its rules are engine/cultfight.js, its screen engine/cultfight_view.js. The numbers are the lab
 // page's knob defaults (dist/lab/cultfight.html, where they were tuned, retired with batch 7b: _trash/; Greg, 2026-12-09:
 // "defaults are fine"). A number to tune now: change it here.
@@ -161,7 +161,7 @@ const cultFace = (shut, open, hurt) => [
   open ? '│    ◢▄▄▄▄◣    │' : '│    ◢████◣    │',
   hurt ? '╰─────╳──╳─────╯' : '╰──────────────╯'];
 
-// ---------- the story beats (Greg, 2026-12-09; docs/QUESTS.md "The story beats") ----------
+// ---------- the story beats (Greg, 2026-12-09; docs/quests/hello_world.md "The story beats") ----------
 // Who talks: b0y explains, on the call (he's out fishing with POPS); HIRAM talks in caps, corpo scripture; POPS chimes
 // in once. Each is a game callout (engine/callouts.js) in their colors, with a face (5 x 3, a callout's size).
 const CULT_WHO = {

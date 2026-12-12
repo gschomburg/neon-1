@@ -1,4 +1,4 @@
-// NeoN+1 engine/wall.js: TH3 W4LL, ASHLAR's seed, on the wall between LIMBO and the rest of the net (docs/QUESTS.md
+// NeoN+1 engine/wall.js: TH3 W4LL, ASHLAR's seed, on the wall between LIMBO and the rest of the net (docs/quests/hello_world.md
 // "HELLO WORLD, the outline", 5; docs/BACKLOG.md HELLO WORLD batch 6). One sector, two big art nodes: THE KILN, where
 // your DIVINE letters (9 G, 9 0, 9 D: engine/limbo.js) are fired into the NPU, then ASHLAR's node, the cult fight.
 // THE KILN's screen is THE WHEEL (engine/kiln_view.js, engine/kiln.js, data/kiln.js); no leaving till the NPU's

@@ -23,10 +23,10 @@ const RARITY = {
 function glitchName(alts, seed = 0) { return typeof FX !== 'undefined' ? FX.garble(alts, seed) : alts[0]; }
 
 const ITEMS = {
-  // THE DISC: quest gear (engine/quests.js, docs/QUESTS.md). Never sold, trashed or bought in the normal way; drops by the quest's rules.
+  // THE DISC: quest gear (engine/quests.js, docs/quests/system_failure.md). Never sold, trashed or bought in the normal way; drops by the quest's rules.
   disc: { key: 'disc', name: 'DISC', price: 60, rarity: 'quest', quest: 'pops', bag: true, desc: "an old disc, encrypted. POPS wants it: beat the sector boss, then CASH OUT with it.", tip: 'quest: cash out with it.',
     where: 'anywhere loot drops, once POPS is on your crew.' },
-  // THE DOGTAG: quest gear, the next one (docs/QUESTS.md step 5): it drops when you beat d0g with ten wins for POPS.
+  // THE DOGTAG: quest gear, the next one (docs/quests/system_failure.md step 5): it drops when you beat d0g with ten wins for POPS.
   dogtag: { key: 'dogtag', name: 'DOGTAG', price: 60, rarity: 'quest', quest: 'pops', bag: true, desc: "d0g's old tag. there's a name scratched into it. CASH OUT with it: POPS can trace it.", tip: 'quest: cash out with it.',
     where: 'beating d0g, once you have ten wins for POPS.' },
   patch: { key: 'patch', name: 'PATCH', price: 25, rarity: 'scrap', desc: 'restore 1 integrity.', tip: '+1 integrity.',
@@ -213,7 +213,7 @@ const ITEMS = {
   // for half"). Pays a random amount, now and then the jackpot (ECON.lotto). New gear goes at the end (seeded picks).
   lotto: { key: 'lotto', name: 'LOTTO', price: 15, rarity: 'common', desc: 'use any time: scratch it for a random amount of credits. sometimes the jackpot.', tip: 'random credits.',
     codex: 'a scratch ticket. use it any time, anywhere, for a random handful of credits; now and then it hits the jackpot. quick money for the uplink.' },
-  // Rival gear (the user, 2026-11-04; docs/QUESTS.md step 5, HAD3S): it works on any rival hacker. hunt: only in
+  // Rival gear (the user, 2026-11-04; docs/quests/system_failure.md step 5, HAD3S): it works on any rival hacker. hunt: only in
   // HAD3S for now (its markets and drops; you start it with a LEASH). only: dropped by that corp alone (H0NEY: APIARY).
   // Effects: engine/hackers.js (Rival gear).
   leash:  { key: 'leash',  name: 'LEASH',  price: 25, rarity: 'common', hunt: true, desc: 'in a corp with a rival: they move at half speed for the rest of the corp.', tip: 'rivals: half speed.',

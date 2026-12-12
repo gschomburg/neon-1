@@ -116,7 +116,7 @@ These are cutscene layer options, in engine/scene_floor.js and engine/cutscene.j
 
 ## Chimeras (HELLO WORLD batch 1, 2026-12-09)
 
-LIMBO's corps are chimeras, made of 2 or 3 corps (docs/QUESTS.md "HELLO WORLD, the outline"). Greg asked for new
+LIMBO's corps are chimeras, made of 2 or 3 corps (docs/quests/hello_world.md "HELLO WORLD, the outline"). Greg asked for new
 glitch effects first, shared by LIMBO and the cult fight. Each draws from the time and the chimera's seed alone, and
 hands back which part (k) each mark came from, so the caller colors it in that corp's colors (k = -1: a glitch mark).
 

@@ -1,7 +1,7 @@
 # The end game
 
 What happens once you beat G0D: the ending, the rewards for beating the game, and what it opens up. Kept apart
-from the quests (the user, 2026-10-30). The main quest and G0D's fights, up to the final stand: docs/QUESTS.md.
+from the quests (the user, 2026-10-30). The main quest and G0D's fights, up to the final stand: docs/quests/system_failure.md.
 
 ## The ending (the user, 2026-10-30, a brain dump)
 After G0D FINAL STAND, in order:

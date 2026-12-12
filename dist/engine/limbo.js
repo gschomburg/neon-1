@@ -1,4 +1,4 @@
-// NeoN+1 engine/limbo.js: LIMBO, HELLO WORLD's seed of orphaned code (docs/QUESTS.md "LIMBO, the seed where you find
+// NeoN+1 engine/limbo.js: LIMBO, HELLO WORLD's seed of orphaned code (docs/quests/hello_world.md "LIMBO, the seed where you find
 // the DIVINE letters"; docs/BACKLOG.md HELLO WORLD batch 3). A mesh map: every node links up, straight and diagonal,
 // and sideways, never down (Greg, 2026-12-09). Endless. Every corp is a chimera (engine/chimera.js), and each sector
 // ends in a chimera boss with an UPLINK after. Each sector has THE ROADMAP, the cult's route through it: a step from a

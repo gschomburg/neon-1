@@ -75,7 +75,7 @@ const QUEST_INFO = {
       { key: 'done', name: 'REGISTERED', snk: 'TRAINING', goal: "SYSOP plugged in the credstick. DIALUP's back door is open again: SNEAKERNET (▼) shows up next to corps in your runs, and DIALUP is LVL 2. EPISODE 1 is here to play again." },
     ],
   },
-  // b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; engine/hello.js helloStart...): how you get
+  // b0y's quest, HELLO WORLD (docs/quests/hello_world.md "HELLO WORLD, the outline"; engine/hello.js helloStart...): how you get
   // G0D.exe. It starts once you've beaten G0D and THE BOARD's at SYSOP: b0y calls from the pier. divine: the step shows
   // your DIVINE letters (G n/9  0 n/9  D n/9). The counter's need is the quest's own (q.need: 10 G0D wins, or one more).
   hello: {
@@ -184,7 +184,7 @@ const QUEST_LINES = {
   dialupDone: ["it took. eighteen years, and my door's open again. every copy.", "you'll see a ▼ next to some corps now. that's my door. SNEAK in instead of breaching.",
     "your DECK has a SNEAKERNET jack now. go look. skills, bought with REP, and on in every sneak.",
     "own a few and you can build your own kit when you go in: CUSTOM. no more LITE. go earn some REP.", "and me? i'm faster. connects in 4s. don't tell anyone."],
-  // ---- b0y: HELLO WORLD (engine/hello.js helloStart...; docs/QUESTS.md "HELLO WORLD, the outline") ----
+  // ---- b0y: HELLO WORLD (engine/hello.js helloStart...; docs/quests/hello_world.md "HELLO WORLD, the outline") ----
   // the quest starts: G0D beaten, THE BOARD at SYSOP ([ GO TO THE PIER ]: CUTSCENE 1)
   helloCall: ["it's b0y. you busy?", "i'm out on the pier with POPS. he's teaching me to fish. it's going about how you'd think.", "something's come up. about G0D. come down when you can."],
   // the eye earned (at the end of that H3AV3N run: CUTSCENE 2)
@@ -356,7 +356,7 @@ const QUEST_SCENES = {
       { say: "why didn't you go in after him?", then: [{ who: 'pops', text: "i did. till i couldn't. the net doesn't give back what it takes." }, { who: 'pops', text: '...till now, maybe.' }] },
     ] },
     { who: 'pops', text: "it's encrypted. but there's a trail on it: an old terminal, somewhere deep.", mood: { levels: [1, 2], stages: 'B' } },
-    // d0g's logo glitches: his d flips to a b now and then, flashes in b0y's blue (he's POPS's boy: docs/QUESTS.md)
+    // d0g's logo glitches: his d flips to a b now and then, flashes in b0y's blue (he's POPS's boy: docs/quests/system_failure.md)
     { pic: { logo: 'd0g' }, who: 'pops', text: 'and one name all over the logs. d0g.', mood: { levels: [2, 3], stages: 'B' } },
     { text: 'his jaw sets. the shake is gone.', mood: { levels: [2, 3], stages: 'BC' } },
     { who: 'pops', text: 'if d0g did something to my boy, i want him to feel it.', mood: { levels: [3], stages: 'C' } },
@@ -366,7 +366,7 @@ const QUEST_SCENES = {
     { who: 'pops', text: 'go find him. make him pay for it.' },
     { if: { son: 1 }, who: 'pops', text: "that's useful." },
   ],
-  // PRODIGAL (docs/QUESTS.md steps 6-7; rewritten with the user, 2026-11-06): beating d0g is how POPS finds him. MEDIX's
+  // PRODIGAL (docs/quests/system_failure.md steps 6-7; rewritten with the user, 2026-11-06): beating d0g is how POPS finds him. MEDIX's
   // basement: b0y, empty, wired into the wall. The DISC is his backup: you upload it (the upload frame: a tap starts it,
   // the mold pushes back). d0g for a flash, in G0D's voice, then "doc". What got him (G0D, not by name), and he's b0y.
   // Art: n_cutscene_02_prodig_v2al (Greg, 2026-11-29). The trace runs down three floors, drawn the SNEAKERNET way and
@@ -430,7 +430,7 @@ const QUEST_SCENES = {
     // G0D, set up (the user, 2026-11-06): not by name, what it is and what it wants
     { look: { mmold: { fade: 0.32 } }, who: 'd0g', text: 'i found something under the corps. it was... waking up. at first i thought it was a rogue ai, some program that slipped its sandbox. by the time i saw how big it was, it was too late.' },
     { look: { mmold: { fade: 0.42 }, 'hood+face2': { sub: [['b', 'd', 0.15]] } }, who: 'd0g', text: "it isn't an ai or a corp. i'm not even sure it's digital. it's under all of them. every corp you've ever cracked, it was in there, watching you do it." },
-    // (what G0D is: docs/QUESTS.md "What G0D is". Hinted, not spelled out)
+    // (what G0D is: docs/quests/system_failure.md "What G0D is". Hinted, not spelled out)
     { look: { mmold: { fade: 0.5 } }, who: 'd0g', text: 'MEDIX grew it. right here. living racks for the server rooms. it was never supposed to think.' },
     { look: { mmold: { fade: 0.58 } }, who: 'd0g', text: "and it isn't staying in the net. look at the walls. this mold is what it leaves behind.", mood: { levels: [1, 2], stages: 'B' } },
     { look: { mmold: { fade: 0.65 } }, who: 'd0g', text: "it doesn't want money. it wants the whole net quiet." },
@@ -564,7 +564,7 @@ const QUEST_SCENES = {
     { pic: { art: 'forty', rows: [74, 76], layers: [{ n: 'port', col: 'dim' }, { n: 'stickin', col: 'money' }, { n: 'light', col: 'danger', flicker: true }] }, mood: { levels: [0], stages: 'A' }, text: "behind him, the credstick's still plugged in. its light blinks." },
     { who: 'dialup', text: '...fair.' },
   ],
-  // ---- HELLO WORLD (b0y's quest; docs/QUESTS.md "HELLO WORLD, the outline"). First words and placeholder art
+  // ---- HELLO WORLD (b0y's quest; docs/quests/hello_world.md "HELLO WORLD, the outline"). First words and placeholder art
   // (Claude's, 2026-12-09: plain frames, art: a few lines over the text); Greg draws the real art in asXii when he
   // likes. Who's in them: 1, 2 and 5 b0y and POPS on the pier; 3 b0y on the phone; 4 b0y on the call. ----
   // CUTSCENE 1: the setup. The cult is picking up G0D's pieces with heaven's tech; you go back into heaven for the eye.

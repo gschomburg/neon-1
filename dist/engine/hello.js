@@ -1,10 +1,10 @@
-// NeoN+1 engine/hello.js: b0y's quest, HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"). Moved out of
+// NeoN+1 engine/hello.js: b0y's quest, HELLO WORLD (docs/quests/hello_world.md "HELLO WORLD, the outline"). Moved out of
 // engine/quests.js (code review F1, 2026-12-11): the step machinery (questStep, QUEST_INFO) stays there.
 'use strict';
 NEON_FILES.push(['engine/hello.js', 'v16.99']);
 
 
-// ---------------- b0y: HELLO WORLD (docs/QUESTS.md "HELLO WORLD, the outline"; docs/BACKLOG.md batch 9) ----------------
+// ---------------- b0y: HELLO WORLD (docs/quests/hello_world.md "HELLO WORLD, the outline"; docs/BACKLOG.md batch 9) ----------------
 // How you get G0D.exe. It starts once you've beaten G0D and THE BOARD is at SYSOP: b0y calls from the pier (helloStart),
 // then CUTSCENE 1. Beat G0D in H3AV3N to q.need wins (10, or one more than you had) and the eye is yours (engine/limbo.js
 // g0dEyeEarn: helloEyeGot), and after that run b0y calls: CUTSCENE 2. LIMBO (b0y's briefing: helloRunStart) for 9 of

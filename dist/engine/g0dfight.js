@@ -1,4 +1,4 @@
-// NeoN+1 engine/g0dfight.js: the G0D fight (it began as the G0D prototype, 2026-10-30; docs/QUESTS.md, "G0D's fights").
+// NeoN+1 engine/g0dfight.js: the G0D fight (it began as the G0D prototype, 2026-10-30; docs/quests/system_failure.md, "G0D's fights").
 // Two stages: G0D FIGHT (the M0LD, the eye, HANDS OFF, the mold stealing) and G0D FINAL STAND. b0y (3 cursors that point,
 // never tap) helps. It runs as its own screen (st.mode 'g0df') inside H3AV3N (engine/heaven.js starts it, and takes over
 // when G0D dies). The maze before it is a real corp, HEAVEN.maze (engine/heaven.js), which reads G0DF_SEQ and the maze

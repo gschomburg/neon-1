@@ -207,7 +207,7 @@ function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap
     if (same) corps = [same, same, same];
     else if (!test && !questSeed(seed)) corps = corpFavor(corps, fav, seed, s, ls, targetLevel(s, ls));   // NEMESIS, FRESH, CASINO... (engine/deck.js deckFavor). Not in a quest seed: HAD3S and H3AV3N are curated (Greg, 2026-11-15; H3AV3N has no event, so !qev let it through)
     if (has('gauntlet')) types[1] = ls === 3 ? 'shop' : 'corp';
-    if (qev && s === 0 && ls === 2) { const lane = types.indexOf('corp'); if (lane >= 0) corps[lane] = 'medix'; }   // HAD3S: MEDIX in sector 1 (where b0y ended up: docs/QUESTS.md)
+    if (qev && s === 0 && ls === 2) { const lane = types.indexOf('corp'); if (lane >= 0) corps[lane] = 'medix'; }   // HAD3S: MEDIX in sector 1 (where b0y ended up: docs/quests/system_failure.md)
     if (has('headfirst') && ls === 1) continue;   // HEAD FIRST: row 1 is the boss (below)
     types.forEach((type, lane) => lanes.includes(lane) && add(base + ls, lane, type, type === 'corp' ? { corp: corps[lane], tier: tierAt(s, ls) } : {}));
   }

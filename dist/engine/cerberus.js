@@ -1,10 +1,10 @@
-// NeoN+1 engine/cerberus.js: CERBERUS, the H3AV3N seed's sector 1 boss (docs/QUESTS.md). Registered on HEAVEN
+// NeoN+1 engine/cerberus.js: CERBERUS, the H3AV3N seed's sector 1 boss (docs/quests/system_failure.md). Registered on HEAVEN
 // (engine/heaven.js), not CORPS: corpDef looks there too. Moved out of engine/heaven.js (code review F2, 2026-12-11).
 'use strict';
 NEON_FILES.push(['engine/cerberus.js', 'v16.99']);
 
 
-// ---------------- CERBERUS (the H3AV3N seed's sector 1 boss; docs/QUESTS.md, settled 2026-10-30/31) ----------------
+// ---------------- CERBERUS (the H3AV3N seed's sector 1 boss; docs/quests/system_failure.md, settled 2026-10-30/31) ----------------
 // A corp d0g built. Three heads: three eyes, sitting on the nodes (they aren't nodes). Each goes red, then blue, then
 // hops to another node. Tap a blue eye: it looks at the real node, and the node blinks a second. Tap a red one: it
 // bites (-1 INT). The eyes show through everything. The board is under the M0LD, and here you can break it: a tap on a
@@ -15,7 +15,7 @@ NEON_FILES.push(['engine/cerberus.js', 'v16.99']);
 // fingers from the edges (grow ms; the eyes come once it's in); you can dig anywhere on the board (boardTap: input.js);
 // on the first layer b0y walks you through it, a line as each thing happens; an eye that lands on the real node leaves
 // before it goes blue (it never sits there a whole cycle).
-// (A plain CERBERUS for the regular game, without the mold, is a note in docs/QUESTS.md.)
+// (A plain CERBERUS for the regular game, without the mold, is a note in docs/quests/system_failure.md.)
 // HAD3S's CERBERUS (cb.plain, the user 2026-11-04): no mold at all, the eyes are the whole tell; blue is shorter
 // (CERB.plainBlue / plainBossBlue) so it still bites; b0y isn't with you yet: no teaching.
 const CERB = { eyes: 3, red: 1.9, blue: 1.0, bossRed: 1.35, bossBlue: 0.75, plainBlue: 0.8, plainBossBlue: 0.6, mold: [1.7, 1.6], bossMold: [2.3, 1.6], regrow: 0.14, scrape: 2.1, look: 1100, hold: 900, grow: 2800, cellGrow: 300 };   // (hold: the clear board a beat first)

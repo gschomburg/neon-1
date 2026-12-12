@@ -219,7 +219,7 @@
 <li><b>The fight</b> (both mockup pages): the design takes the board of a corp layer, squeezed to the board's width. Its top row is G0D's boss bar; its bottom row says what's going on.</li>
 <li><b>On other screens:</b> THE NETWORK GOES (the mold eats the sector map, then the bar comes up), NOT DEAD YET (the win screen: the mold creeps back and the bar returns), MOLD GLITCH (bits of the screen flicker to mold), G0D ON THE DEATH SCREEN (its spilling logo). The effects loop.</li>
 </ul>
-<p>The code: dist/engine/g0d.js. The design notes: docs/QUESTS.md, "G0D's fights".</p>` },
+<p>The code: dist/engine/g0d.js. The design notes: docs/quests/system_failure.md, "G0D's fights".</p>` },
 
     fx: { name: 'fx', html: `
 <h1>FX</h1>
