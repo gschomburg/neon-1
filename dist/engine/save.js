@@ -227,7 +227,7 @@ const postNeeds = u => !!(u.needs && !legacyLv(u.needs) && !u.pm);
 // A post that's bought and switched on: your deck's CPU can turn some off for your runs (engine/deck.js DECK_SWITCHES:
 // STARTER POOL, STRAY, NEMESIS). Read the posts that can be switched off with this, not legacyLv.
 const postOn = k => legacyLv(k) > 0 && !(save.deck && save.deck.off && save.deck.off.includes(k));
-// Buy a BOARD post: THE BOARD's REP tab (engine/menus.js) and the deck's CPU upgrades (engine/deck.js deckBuy) both
+// Buy a BOARD post: THE BOARD's REP tab (engine/the_board.js) and the deck's CPU upgrades (engine/deck.js deckBuy) both
 // come here. Returns null when it's bought, or why not (the caller plays the sound and says it).
 function buyPost(u) {
   const lv = postLv(u.key), cost = u.costs[lv];

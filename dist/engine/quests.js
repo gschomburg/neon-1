@@ -341,7 +341,7 @@ const QUEST_MAIN = 'pops';   // the main quest (SYSTEM FAILURE): its name shimme
 const QUEST_LIST_ROWS = 5, QUEST_DONE_SHOWN = 3;   // (the list: 5 quests before it scrolls; the steps done shown under it)
 const questS = { top: 0 };   // the list's scroll
 function questPick(i) { if (i === st.questTab) return; st.questTab = i; Sound.tick(); st.boardStart = performance.now(); }
-// up / down on the list (engine/menus.js THE BOARD's keys): false at either end
+// up / down on the list (engine/the_board.js THE BOARD's keys): false at either end
 function questListStep(d) {
   const ids = questsShown(), k = ids.indexOf(st.questTab);
   if (!ids.length || (d < 0 && k <= 0) || (d > 0 && k >= ids.length - 1)) return false;

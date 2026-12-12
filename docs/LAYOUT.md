@@ -53,7 +53,7 @@ bottom; it doesn't squeeze, so a panel that runs over spills onto the tray. Coun
 - A full-screen panel usually fills to the bottom with blank lines so it sits at the top (bench.js `benchLines` does).
 - **Nothing moves when you switch.** Tabs, sub-tabs and picking another entry must not change where the screen starts:
   the text board centers what it's given, so a page one row shorter sits half a row lower, and the header jumps.
-  - Pad every tab to one height: THE BOARD pads each tab to `BOARD_BODY` rows (menus.js). A taller card means raising
+  - Pad every tab to one height: THE BOARD pads each tab to `BOARD_BODY` rows (the_board.js). A taller card means raising
     `BOARD_BODY`, not just the card.
   - An empty state is as tall as the full one: a locked REP level draws a blank card exactly as tall as a post's
     (name, text, its line, the BUY box). It was a row short, and SYSOP moved the header (fixed 2026-11-23).
@@ -132,7 +132,7 @@ draws a few pixel layers on top.
 | **Training popup** | POPS teaching: a yellow tag with an arrow, or a small "do this" line by his face | about 27 wide, in pixels | `tutKit`'s `say` / `ask` (tutorial.js) |
 | **Hint** | a training-style popup in a normal run | as the training's | `showHint(pop)` |
 | **FEAT band** | a feat earned mid-layer, in the message line | 36 | feats.js |
-| **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker, CREW JACKS, THE NPU and BOXes, THE BOARD's COLORS, the PIER's LANDED card | the screen's width (COLORS: 35; LANDED: 34) | `deckBox` (deck_screen.js), `drawColorPick` (menus.js), `buildFishCard` (fishing.js) |
+| **A box in a screen** | a picker or a part's window over the screen's own area: the deck's CPU, chip picker, CREW JACKS, THE NPU and BOXes, THE BOARD's COLORS, the PIER's LANDED card | the screen's width (COLORS: 35; LANDED: 34) | `deckBox` (deck_screen.js), `drawColorPick` (the_board.js), `buildFishCard` (fishing.js) |
 | **THE KILN's recipe box** | picking a recipe | 32 | `kilnRecipeBox` (kiln_view.js), an overlay |
 | **The cult fight's box** | between stages, a password solved | 26+ | `cfBox` (cultfight_view.js): popupBox's frame in the fight's own grid and palette, its first line the title |
 | **SNEAKERNET's box** | a station, ACTIONS, CAPTCHA, a sign or note, YOUR KIT, the help, your questions | its own | `boxDraw` (sneakernet.js), in pixels, apart from the game on purpose; its frame popupBox's, lent by the host (`GAME.box`, as THE LOADOUT's picker); DIALUP's lines (`kind: 'line'`) are callouts |
@@ -290,7 +290,7 @@ All 182 glyphs, faces, logos and pictures fit their budgets (checked 2026-11-23)
 
 - **Item names: 15 characters at most** (JACK IN THE BOX): longer doesn't fit on the rewards screen and the market.
 - Mod codes 3 characters; gear codes 3 (`ITEM_SHORT`); chip codes 3 (two letters and a digit).
-- A REP post's description: 4 lines at 32 wide (REP_DESC_ROWS, engine/menus.js; THE BOARD's body is BOARD_BODY rows on every tab, so a taller card means raising it).
+- A REP post's description: 4 lines at 32 wide (REP_DESC_ROWS, engine/the_board.js; THE BOARD's body is BOARD_BODY rows on every tab, so a taller card means raising it).
 - Feat names and titles: 16 at most. POPS's "do this" line: about 22. A glyph's lore lines: under 26.
 - Lines in a CALL or FEAT box: 32 wide (they wrap). Your hacker name on the deck's CPU: 13.
 - Card color names: 9 at most (BUBBLEGUM); COLORS' swatches show 7 (longer ones are cut: BUBBLE., BOREAL.). The

@@ -131,7 +131,7 @@ const boardNew = () => Object.keys(save.unseen || {}).length > 0 || repNew() || 
 const repNew = () => Object.keys(save.unseenPosts || {}).length > 0;   // a new post on REP (a level opened, a PRIVATE MESSAGE)
 const postUnseen = key => !!(save.unseenPosts && save.unseenPosts[key]);
 function seePost(key) { if (postUnseen(key)) { delete save.unseenPosts[key]; persist(); } }
-// A level opened (engine/menus.js, after a buy): its posts are new, and the box says so.
+// A level opened (engine/save.js buyPost, after a buy): its posts are new, and the box says so.
 function boardLevelNews(lv) {
   const posts = LEGACY.filter(u => u.tier === lv);
   for (const u of posts) (save.unseenPosts = save.unseenPosts || {})[u.key] = 1;

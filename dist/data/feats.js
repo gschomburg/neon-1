@@ -126,7 +126,7 @@ const FEATS = [
     say: "two of us on the line at once. now it is a party." },
   { id: 'gearhead', name: 'GEARHEAD', group: 'odd', text: 'use 100 gear.', stat: 'gear', n: 100,
     say: "a hundred bits of gear burned through. you're a menace with a toolbox." },
-  // ---- H3AV3N (the user, 2026-10-31: feats for heaven; they show once you've been there: engine/menus.js featShown)
+  // ---- H3AV3N (the user, 2026-10-31: feats for heaven; they show once you've been there: engine/the_board.js featShown)
   // ---- tech: the WORKBENCH, the deck, THE SHELL (Greg, 2026-11-23)
   { id: 'handyman', name: 'HANDYMAN', group: 'tech', text: "build something at a WORKBENCH.", stat: 'built', n: 1,
     say: "you made a thing. with your hands. well, with a workbench." },

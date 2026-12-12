@@ -1,4 +1,4 @@
-// tools/checks/tests/effects.js: THE BOARD's YOU > EFFECTS (engine/menus.js boardEffects; Greg, 2026-12-06): what's on
+// tools/checks/tests/effects.js: THE BOARD's YOU > EFFECTS (engine/the_board.js boardEffects; Greg, 2026-12-06): what's on
 // for your runs, grouped by what it changes, a total first. Its INT and credits totals have to be what a real run starts
 // with (engine/run.js startRun, engine/deck.js deckRunStart / deckRunCarry). And YOU's sub-tabs: CARD, EFFECTS, STATS
 // (STATS moved here from under FEATS), drawn inside the screen. Run by tools/test.js.

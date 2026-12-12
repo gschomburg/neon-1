@@ -1,6 +1,6 @@
 // tools/checks/tests/cardfx.js: card colors that move (Greg's batch 5, 2026-11-30). data/palettes.js styles with fx
 // (BOREALIS, CORRUPT, SIGNAL, BLOOM, KABOOM new; CHROME, PLASMA, MATRIX, VOID given one), drawn by engine/fx.js
-// CARD_FX through engine/multiplayer.js styleFx; THE BOARD > YOU's color picker (engine/menus.js drawColorPick).
+// CARD_FX through engine/multiplayer.js styleFx; THE BOARD > YOU's color picker (engine/the_board.js drawColorPick).
 // Run by tools/test.js.
 module.exports = { name: 'cardfx', body: `
   await settle();

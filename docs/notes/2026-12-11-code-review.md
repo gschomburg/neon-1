@@ -308,3 +308,5 @@ a missing report. Popup cards all draw through popupBox.
     STICK 12): it's a dev preference. Player control options might be nice later; not now.
 - **F5:** done (2026-12-11): the final stand to engine/g0dstand.js, the gear and the loop, board, taps, bar and
   overlay to engine/g0dfight_loop.js. g0dfight.js keeps G0DF, start and stop, b0y, the maze and the fight (822 lines).
+- **F7:** done (2026-12-11): THE BOARD to engine/the_board.js (not board.js: that's the node grid). menus.js keeps
+  Settings, REPLAYS, resuming a run and the pause menu (256 lines).

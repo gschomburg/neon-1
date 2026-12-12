@@ -284,7 +284,7 @@ function openInfo() {
 }
 
 // Your runner persona: a card with your logo, name and record. Used everywhere.
-// The profile is THE BOARD's YOU tab now (engine/menus.js).
+// The profile is THE BOARD's YOU tab now (engine/the_board.js).
 function openProfile() { openBoard('you'); }
 
 async function mpHost() {

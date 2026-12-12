@@ -147,7 +147,7 @@ function deckHeader(ctx, y) {
   if (d.real) deckBtn(ctx, g, 0, y, '[< TITLE]', C.mid, 'back', () => deckLeave('title'));
   else g.put(0, y, 'NeoN+1', C.accent);
   // THE BOARD's tabs, DECK lit (Greg, 2026-11-21: the deck is a BOARD tab; it had its own header and a [LEAVE] that was
-  // really a back). The same two rows as THE BOARD (engine/menus.js openBoard), centered. The dev deck: its own row.
+  // really a back). The same two rows as THE BOARD (engine/the_board.js openBoard), centered. The dev deck: its own row.
   if (d.real) {
     const rows = [['you', 'rep', 'deck'], ['feats', 'crew', 'quests']];
     rows.forEach((ks, ri) => {
@@ -480,7 +480,7 @@ function deckChipList(ctx, y0, sa) {
 
 // ON (Greg, 2026-11-29: "a list of all the deck bonuses"): what your deck is running. The chips running (slotted,
 // powered; the ones with no power after), then your crew plugged in with their boons. Each name in its color (a chip's
-// rarity) with its power on the right (Greg, 2026-12-06). THE BOARD's posts moved to YOU > EFFECTS (engine/menus.js
+// rarity) with its power on the right (Greg, 2026-12-06). THE BOARD's posts moved to YOU > EFFECTS (engine/the_board.js
 // boardEffects), which lists all of it by what it changes. A long line scrolls (FX.ticker). A chip's row picks it.
 // Why a slotted chip has no power: its band is dark (deckPower skips those), or the pool ran out (code review B9).
 // (The words match the socket's card below: deckCard's mk III / mk IV lines.)

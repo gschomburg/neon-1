@@ -406,7 +406,7 @@ function deckRunChips(run) {
   } finally { DECK = was; }
 }
 // Credits a chip starts a run with: TRUST FUND, FRESH INSTALL (and no starter perk: engine/panels.js openStartReward),
-// LIFTED WALLET (RIPPED). THE BOARD's YOU > EFFECTS adds these up too (engine/menus.js boardEffects).
+// LIFTED WALLET (RIPPED). THE BOARD's YOU > EFFECTS adds these up too (engine/the_board.js boardEffects).
 const DECK_START_CR = { TF1: 60, FI2: 100, LW1: 50 };
 // INT a chip costs (or gives) as a run starts
 function deckRunStart(run, opts = {}) {
@@ -916,7 +916,7 @@ function deckDev() {
 // What you start with (the deck comes with its cell, and STITCH, in the SPOILS socket).
 const DECK_START = { chips: { SC1: 1, ST0: 1 }, slots: { PSU: 'SC1', SPL: 'ST0' }, order: ['PSU', 'SPL'] };
 // USER and no deck yet: it's yours, and POPS calls about it. From THE BOARD (a level opens: engine/feats.js
-// boardLevelNews; or a save from before the deck: engine/menus.js openBoard).
+// boardLevelNews; or a save from before the deck: engine/the_board.js openBoard).
 const deckFreshSave = () => Object.assign(JSON.parse(JSON.stringify(DECK_START)), { fav: null, favB: 'loot', crew: [], off: [], overclock: false, blown: false });
 function deckEnsure() {
   if (save.deck || boardLevel() < 2) return deckGift();

@@ -50,7 +50,7 @@ BACKLOG items 1 (REP and THE BOARD), 2 (quests), 4 (hackers) and 7 (achievements
   it up, a row each, its number on the right. Things with no number get their text under their name. MISC is the
   rest ("start with 3 FWALLs", LOYALTY CARD, the crew jacked in). Names in their colors: a chip's rarity, a post's
   REP color. The sources: THE BOARD's posts, the deck's chips a run would get, the crew jacked in. The numbers come
-  from the code that uses them (engine/menus.js boardEffects says where), and tests/effects.js holds the INT and
+  from the code that uses them (engine/the_board.js boardEffects says where), and tests/effects.js holds the INT and
   credits totals to a real run's start. Dropped: the name BONUSES, because Greg isn't a fan. Dropped: a GEAR group
   (Greg doubted it); starting gear is in MISC.
 - **The deck's ON** (Greg, 2026-12-06): only what the deck runs: the chips running and the crew jacked in, each name in
