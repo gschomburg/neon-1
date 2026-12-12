@@ -392,6 +392,7 @@ function deckRunChips(run) {
   deckGift();
   if (!save.deck) return {};   // (an object: destructuring keys from an array gets its keys() method)
   const was = DECK; DECK = deckReal();
+  try {   // (DECK is the real deck only while this runs: a throw in here mustn't leave it swapped: code review)
   const pw = deckPower(), d = DECK;
   let keys = [...pw.on].map(id => d.slots[id]).filter(k => DECK_CHIPS[k]);
   let brown = null;   // BROWNOUT (a cell): one of the others is off this run (the run's seed picks it). Before HARDCORE, so a
@@ -401,8 +402,8 @@ function deckRunChips(run) {
   const crew = {}, fav = deckOpen(3) && d.glyph != null ? d.glyph : null, favB = deckFavBOpen(d.favB) ? d.favB : 'loot';   // (GLYPH)
   for (const id of pw.crewOn) crew[id] = deckCrewLv(id);   // CREW JACKS
   const under = pw.off.length > 0;   // a slotted chip with no power (UNDERPOWERED, a feat)
-  DECK = was;
   return { keys, brown, crew, fav, favB, under };
+  } finally { DECK = was; }
 }
 // Credits a chip starts a run with: TRUST FUND, FRESH INSTALL (and no starter perk: engine/panels.js openStartReward),
 // LIFTED WALLET (RIPPED). THE BOARD's YOU > EFFECTS adds these up too (engine/menus.js boardEffects).
