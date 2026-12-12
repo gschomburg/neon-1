@@ -403,7 +403,6 @@ function openOmniReward(from) {
 }
 async function cashOut() {
   if (st.transitioning || !st.run) return;
-  // LOCKER (THE BOARD): first, put one mod away for your next run
   const run = st.run;
   st.transitioning = true;
   Sound.ui();

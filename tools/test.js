@@ -19,7 +19,7 @@ const node = (file, extra = []) => {
   try { return { ok: true, out: execFileSync(process.execPath, [path.join(__dirname, file), ...extra], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim() }; }
   catch (e) { return { ok: false, out: String((e.stdout || '') + (e.stderr || '')).trim() }; }
 };
-const last = s => s.split('\n').filter(Boolean).pop() || '';
+const last = s => s.split('\n').filter(l => l && !/^\(--check: nothing written\)$/.test(l.trim())).pop() || '';   // (the writers' --check note says less than the line before it: data_file_core.js)
 // How long each stage took (BACKLOG: talk about the test run's speed): printed at the end and saved in the history line.
 const times = [];
 let lap = Date.now();

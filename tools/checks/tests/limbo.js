@@ -1,4 +1,4 @@
-// tools/checks/tests/limbo.js: LIMBO (engine/limbo.js; HELLO WORLD batch 3): a dev-only seed, its mesh of chimeras
+// tools/checks/tests/limbo.js: LIMBO (engine/limbo.js; HELLO WORLD batch 3): a quest seed (open at HELLO WORLD's limbo step), its mesh of chimeras
 // (up and sideways, never down), THE ROADMAP through each sector, the DIVINE letters on it (only with G0D'S EYE; the one
 // you have fewest of; a stop's on arrival, a corp's when it's beaten, now and then a pick too), the red trail, the
 // WORKBENCH's keys, and G0D.exe not knowing a chimera. Run by tools/test.js.

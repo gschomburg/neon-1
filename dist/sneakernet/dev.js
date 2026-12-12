@@ -64,7 +64,7 @@ $('tree-list').addEventListener('change', ev => { const b = ev.target.closest('[
 $('tree-close').addEventListener('click', closeTree);
 $('dev-tree').addEventListener('click', openTree);
 $('dev-treeclear').addEventListener('click', () => { if (!confirm('reset the SKILL TREE? (nothing owned. your REP stays)')) return; K.TREE = { owned: [] }; saveTree(); if (S && !S.training) { const g = S.gear; setLoadout(S.kit); S.gear = g; } say('the SKILL TREE is reset.', C.mid); draw(); });
-$('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?seed=TRAINING, ?seed=BBS)
+$('dev-ep1').addEventListener('click', () => newRun('TRAINING'));   // (the set runs: also ?snk=TRAINING, ?snk=BBS: engine/snk_host.js)
 $('dev-bbs').addEventListener('click', () => newRun('BBS'));
 $('dev-exit').addEventListener('click', () => SNK.stop());   // (back to the game)
 try { if (localStorage.getItem('neon.sneakernet.dev') === '1') $('dev').hidden = false; } catch (e) { /* private mode */ }

@@ -94,7 +94,14 @@ function snkOpen(seed, job = null, onDone = null, opts = {}) {   // (opts: floor
   if (!SNK.booted) SNK.boot(snkHost());
   if (st.snk) snkQuiet();   // (one already up: shut, its job dropped. Its onDone never came before: code review 2026-12-11 S4)
   st.snk = true; snkDone = onDone; snkT0 = Date.now();
-  SNK.start(Object.assign({ seed, job }, opts));
+  // A throw in its start left st.snk up and the game drawing nothing (code review): put the game back and say no,
+  // so the callers' fallbacks run (a corp node plays as a corp: engine/snk_nodes.js, forty.js)
+  try { SNK.start(Object.assign({ seed, job }, opts)); }
+  catch (e) {
+    console.error('NeoN+1: SNEAKERNET would not start', e);
+    try { snkQuiet(); } catch (e2) { snkDone = null; snkT0 = 0; st.snk = false; }
+    return false;
+  }
   return true;
 }
 // Quick testing (Greg, 2026-11-27): index.html?snk=SEED opens the game straight into SNEAKERNET (?snk=TRAINING,

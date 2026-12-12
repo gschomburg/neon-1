@@ -2,8 +2,7 @@
 // "HELLO WORLD, the outline", 5; docs/BACKLOG.md HELLO WORLD batch 6). One sector, two big art nodes: THE KILN, where
 // your DIVINE letters (9 G, 9 0, 9 D: engine/limbo.js) are fired into the NPU, then ASHLAR's node, the cult fight.
 // THE KILN's screen is THE WHEEL (engine/kiln_view.js, engine/kiln.js, data/kiln.js); no leaving till the NPU's
-// crafted. The fight goes in at ASHLAR's node in batch 7; till
-// then it's a placeholder that jacks you out. The NPU itself (bound, slotted, its clicks): engine/npu.js.
+// crafted. ASHLAR's node is the cult fight (engine/cultfight.js, engine/cultfight_view.js). The NPU itself (bound, slotted, its clicks): engine/npu.js.
 // TH3 K1LN (batch 8): the solo KILN seed, just THE KILN, as the sector's top, to charge the NPU (and build G0D.exe gear).
 // The seed's entry: engine/seeds.js SEED_DEFS.wall (typed TH3W4LL: seeds are letters and digits, engine/core.js
 // cleanSeed). engine/map.js addSector calls wallSector; engine/mapview.js draws the art nodes (wallMapNode); engine/

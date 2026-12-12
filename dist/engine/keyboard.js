@@ -1,7 +1,7 @@
 // NeoN+1 engine/keyboard.js: the on-screen keyboard, in pixels, drawn after the grid. One keyboard for three screens:
 // THE KILN's (engine/kiln_view.js: the SPECIAL row's DIVINE keys, the keys it can take ringed), the WORKBENCH's (engine/bench_view.js benchKeys: the SPECIAL row, the number row, your counts) and the cult fight's
 // (engine/cultfight_view.js: no SPECIAL row, no number row, every key lit, its keys flashing as you and G0D.exe type,
-// the fight's own palette; stage 2 knocks keys loose). Both color a letter by its rarity (engine/bench.js letterTier). It draws and adds its hits;
+// the fight's own palette; stage 2 knocks keys loose). All three color a letter by its rarity (engine/bench.js letterTier). It draws and adds its hits;
 // what a key does is the caller's. Loads before engine/bench.js.
 'use strict';
 NEON_FILES.push(['engine/keyboard.js', 'v16.99']);

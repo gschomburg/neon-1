@@ -298,3 +298,11 @@ a missing report. Popup cards all draw through popupBox.
    T7 the editor bridge, the tools' usage rule.
 5. **Structure, one file at a time:** F8 small moves and the D merges first, then F1 quests.js, F2 heaven.js, F6
    sneakernet.js, F3, F4. T5 (the flaky waits) any time; it makes every later step cheaper.
+- **Small things:** done: the dead code, deckRunChips' try/finally, the unreadable save kept (STORE_KEY + '.bad',
+  saveLost, the save_lost stat), snkOpen's start in a try (tests/snk_start_fail.js), the stale comments, test.js's
+  round-trip lines. Tools' usage: written down as this project's rule in CLAUDE.md. Left: keyboard.js:96 (the line
+  moved; nothing stale found there) and the one-letter globals (harmless).
+  - Dropped: npuSpend's save per click and the 1UP copy in every run save, because a heavy save is 20-40KB and writes
+    in about a tenth of a millisecond; batching npuSpend's would let a reload give a spent click back.
+  - Dropped: moving SNEAKERNET's control scheme into the save, because only the dev panel changes it (players all get
+    STICK 12): it's a dev preference. Player control options might be nice later; not now.

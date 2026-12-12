@@ -23,7 +23,7 @@ const ANOMALIES = {
 // Sector events. kind 'anomaly': puts its anomaly on a share of the sector's corps (an exact count) and on the
 // sector boss ('any': a random one each). kind 'sector': changes the whole sector, no tags. share grows by
 // 10% a sector after the 2nd (up to 80%). art: 5 x 3, glyph-sized (placeholders; the user draws the real ones).
-// lines: the card's text, 27 characters a line at most; {pct} = the share, {sale} = FIRE SALE's cut,
+// lines: the card's text, 29 characters a line at most (engine/events.js EV_W - 2); {pct} = the share, {sale} = FIRE SALE's cut,
 // {cr} = TIME IS MONEY's credits a second. How often each one rolls: ECON.eventOdds (data/economy.js), scaled by
 // EVENT_SCALES (below). feel: good / bad / mixed. map: it changes the map's shape (one of those a sector at most).
 const SECTOR_EVENTS = {

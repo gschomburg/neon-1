@@ -1,4 +1,4 @@
-// tools/checks/tests/wall.js: TH3 W4LL (engine/wall.js; HELLO WORLD batch 6): a dev-only seed, one sector of two art
+// tools/checks/tests/wall.js: TH3 W4LL (engine/wall.js; HELLO WORLD batch 6): a quest seed (open at HELLO WORLD's kiln step), one sector of two art
 // nodes (THE KILN, ASHLAR's), THE KILN's wheel (engine/kiln_view.js) filled from your DIVINE letters, no leaving till
 // the NPU's made, and ASHLAR's door sending you back while there's no NPU. Run by tools/test.js.
 module.exports = { name: 'wall', body: `

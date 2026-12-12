@@ -1,5 +1,5 @@
 // NeoN+1 tools/data/data_file_core.js: the parts every data-file writer shares (tools/data/economy_file.js, fx_file.js,
-// tutorial_file.js, art_file.js, palette_file.js). Loads first: in the browser as a plain <script src> (it sets
+// tutorial_file.js, art_file.js, palette_file.js, sound_file.js). Loads first: in the browser as a plain <script src> (it sets
 // window.NEON_DATA_FILE; tools/neon_editor.html puts it before the writers), in node through require.
 //   node tools/data/data_file_core.js --help    (nothing to run on its own: the writers each have a round-trip main)
 //
