@@ -14,15 +14,6 @@ G0D.exe build notes, THE DECK's and SNEAKERNET's first plans and the done batche
 kept, with their decisions. Again 2026-12-04: the done batches (1 to 11) went to the archive. Then every item was
 checked against the code (2026-12-04, v16.74): built ones out, half-built ones cut to what's left, stale facts fixed.
 
-## Code review fixes (2026-12-11, docs/notes/2026-12-11-code-review.md; ids are that note's)
-Greg's order: 1 first, in a fresh session. His calls on the review's questions are in the note's "Decided" section.
-Groups 1 to 5 are done (v16.97, v16.98: CHANGELOG). What's left:
-- [ ] 2's tests still missing: THE BOARD's HELLO WORLD seed buttons; the cult fight won through real play with the
-  story on (tests call cfEnd); abandoning during the cult fight.
-- [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
-  Add it to playtest.js TIMING if it happens again.
-- [ ] Watch tools/checks/out/test-history.txt for flakes left after T5 (the flaky map waits).
-
 ## Docs cleanup pass (Greg, 2026-12-11)
 - [ ] Some docs have grown bigger than they need to be. QUESTS.md is 1,547 lines with every quest's design in it. Split
   it: one doc per quest (docs/quests/<name>.md), and QUESTS.md keeps the links plus how quests work in general (steps,

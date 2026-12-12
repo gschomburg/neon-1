@@ -322,3 +322,11 @@ a missing report. Popup cards all draw through popupBox.
     goes ahead; the card then comes up the next time you're on a settled map.
   - I12 decided (Claude): the cut-off CALL goes back to the front of the queue and comes up after the scene (not
     closed with its onClose run, which could start what the call was holding back).
+- **Group 2's missing tests:** done (2026-12-11). tests/hello_seeds: THE BOARD's HELLO WORLD seed buttons, each
+  starting its seed's own map. tests/cultfight_run: the cult fight won through play in a real run with the story on
+  (a bot through all three stages, ENTER through the cards), and abandoned on CONNECTION TERMINATED (H8: nothing
+  left on the title).
+- **The flake watch:** closed (2026-12-11). Seven full runs since T5, no flakes (the check.js fails in the history
+  were golden changes made on purpose). The playtest's HEADLINE difference hasn't come back; if it does, it goes in
+  playtest.js TIMING.
+- **This review is wrapped up.** Left open on purpose: T7 (Greg's call), the one-letter globals (harmless).

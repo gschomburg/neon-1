@@ -33,6 +33,9 @@ lists them).
     boot and in storeReload).
   - **S8 (dev):** Esc with the DEV panel's SKILL TREE form open closes the form, also over THE DRUM and THE LOADOUT.
   - **T6:** playtest.js's last part plays every corp after its start, however many corps there are.
+  - **New checks for HELLO WORLD:** tests/hello_seeds (THE BOARD's seed buttons) and tests/cultfight_run (the cult
+    fight won through play in a real run with the story on; abandoned on CONNECTION TERMINATED). The code review is
+    wrapped up.
 - **v16.98** (2026-12-11): **The code review's group 5, structure** (docs/notes/2026-12-11-code-review.md). Nothing on
   screen changes.
   - **F8, the small moves:** wrapText / listWindow / scrollArea / scrollFollow from codex.js to textboard.js;
