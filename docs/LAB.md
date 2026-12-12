@@ -2,7 +2,7 @@
 
 A lab page is a live page for trying a thing before it goes into the game: a new screen, a fight, a control. It lives
 in `dist/lab/<name>.html`, gets uploaded with `dist/`, and isn't linked from the game. Today there's
-`stick_mockups.html`. This doc is how to make one. Change it as we learn; the rules here are for every lab page, and a
+`stick_mockups.html` and `hexes.html` (docs/HEXES.md). This doc is how to make one. Change it as we learn; the rules here are for every lab page, and a
 page's own design stays in its topic doc.
 
 A static picture of a screen is a mockup, not a lab page: those go in `docs/mockups/` and aren't uploaded.

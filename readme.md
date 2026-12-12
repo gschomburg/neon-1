@@ -171,7 +171,7 @@ neon-1/
 │   │   ├── viewer.js       the floor viewer, a dev page over it (SNK.makeViewer)
 │   │   ├── tour.js         DIALUP's tour of THE DRUM (SNK.makeTour)
 │   │   └── data/           its tools, passives and kits, trees, feats (SNK.ITEMS, SNK.CHIPS, SNK.TREES, SNK.FEATS)
-│   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html (docs/LAB.md)
+│   └── lab/                pages that aren't the game, uploaded with it (not linked): stick_mockups.html, hexes.html (docs/LAB.md)
 ├── tools/                  dev scripts and editors (not deployed)
 │   ├── bump.js             change the build number everywhere
 │   ├── test.js             every automatic check in one go (exit 1 on a failure)

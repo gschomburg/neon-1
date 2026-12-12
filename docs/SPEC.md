@@ -46,6 +46,7 @@ mode. The readme has the longer tour.
 - [FX_AUDIO.md](FX_AUDIO.md): the effects and audio plan (ideas for Greg to pick from).
 - [LAYOUT.md](LAYOUT.md): screen space, the grid, popups (and their looks), text limits, a new screen's checklist.
 - [LAB.md](LAB.md): lab pages (`dist/lab/`): how to build one, draw it the game's way, and keep it ready for the merge.
+- [HEXES.md](HEXES.md): circuit tiles on a hex grid (its lab page, `dist/lab/hexes.html`): the grid, ports, tiles and layouts.
 
 **The code**
 - [ARCHITECTURE.md](ARCHITECTURE.md): an audit of the code (2026-11-23). The root `CLAUDE.md` and `readme.md`: the

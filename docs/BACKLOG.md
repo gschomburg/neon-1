@@ -539,6 +539,12 @@ corp (its sub-basement).
 - Other games or mini-game modes to try: a **farm sim** (farming mold for chips and loot), **tower defense**, a
   **Candy Crush** style match game, **horde mode** waves, **missile defense**. Ideas only; none picked yet.
 
+### 14. Hexes: circuit tiles on a hex grid (docs/HEXES.md; Greg, 2026-12-12)
+- [~] The lab page `dist/lab/hexes.html`: [ random ], [ organized ], tap to swap, drag to pan. Next: Greg looks at the
+  tiles and the overlap rules, and redraws tiles he wants in asXii.
+- [ ] Making it interactive: route the power, light up what a source reaches, maybe logic gates that work.
+- [ ] Pick where it goes in the game: a mode, a minigame, a SNEAKERNET panel, a backdrop.
+
 ## Low priority
 
 

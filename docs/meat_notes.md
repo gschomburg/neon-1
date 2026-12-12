@@ -1,3 +1,8 @@
+for asxii
+**********
+- some sort of mask or templating system, a way do block/hide or ony have a valid area?
+    - maybe its just done with block on a layer to hide the bounds
+
 god.exe
 **********
 
@@ -27,6 +32,7 @@ misc notes
     - ticket to ride terrain hexes
     - chip/circuit building
     - some other type of network/sectors
+    - alt version of layers?
 
 chips
 **********

@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexes</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* HEXES (Greg, 2026-12-12): a random hex layout of small ASCII circuit tiles. Starts from asxii_art/hexes_v2.asxii.json
+   (its "template" layer is the hex, its "mask" the cells a tile may draw in, its "tile1" the first tile). Tiles are
+   circuit bits: wires, parts, sources, sinks, gates, decor; each has a way in and a way out. [ random ] throws any tile
+   anywhere; [ organized ] lays wires from sources to sinks so the edges join. Drag to pan, tap a hex to swap its tile.
+   Loads only the game's palettes (../data/palettes.js). Not the game. */
+:root { color-scheme: dark; --bg: #06090a; --dim: #2c3a38; --mid: #5f7470; --text: #a9bdb7; --bright: #e6f4ef; --accent: #3cf0ff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 14px/1.4 "JetBrains Mono", Consolas, monospace; }
+#wrap { position: fixed; inset: 0; display: flex; }
+#frame { position: relative; flex: 1; min-width: 0; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#cv.drag { cursor: grabbing; }
+#neon { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); font: 700 15px "JetBrains Mono", Consolas, monospace; color: var(--accent); background: var(--bg); border: 1px solid var(--dim); padding: 8px 10px; cursor: pointer; }
+#knobs { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--dim); padding: 12px 14px 40px; background: var(--bg); }
+#knobs h2 { margin: 14px 0 6px; font-size: 13px; color: var(--bright); font-weight: 700; }
+#knobs p { margin: 0 0 8px; color: var(--mid); font-size: 12px; }
+#knobs label { display: flex; align-items: center; gap: 8px; margin: 5px 0; color: var(--mid); font-size: 13px; }
+#knobs label span { flex: 1; }
+#knobs input[type=number], #knobs input[type=text], #knobs select { width: 110px; font: 14px "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--dim); padding: 4px; }
+#knobs input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+button.k { font: 700 14px "JetBrains Mono", Consolas, monospace; color: var(--accent); background: var(--bg); border: 1px solid var(--dim); padding: 8px 10px; margin: 3px 3px 3px 0; cursor: pointer; }
+button.k:hover { border-color: var(--accent); }
+button.k.on { background: var(--accent); color: var(--bg); }
+#back { display: none; }
+#knobText, #problems { white-space: pre-wrap; word-break: break-all; font-size: 11px; color: var(--mid); border: 1px solid var(--dim); padding: 6px; margin-top: 6px; }
+#problems { color: var(--text); }
+#status { font-size: 12px; color: var(--text); min-height: 1.4em; }
+/* a phone: the knobs slide over the frame, hidden at first */
+@media (max-width: 760px) {
+  #knobs { position: fixed; inset: 0; width: auto; border: 0; z-index: 5; padding-top: calc(12px + env(safe-area-inset-top)); }
+  #back { display: inline-block; }
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="frame">
+    <canvas id="cv"></canvas>
+    <button id="neon" title="show / hide the knobs">NeoN+1</button>
+  </div>
+  <div id="knobs">
+    <p>knobs: NeoN+1 (top left) shows and hides them. drag the board to pan; tap a hex to swap its tile.</p>
+    <button class="k" id="back">[ back to the board ]</button>
+    <div>
+      <button class="k" id="bRandom">[ random ]</button>
+      <button class="k" id="bOrg">[ organized ]</button>
+      <button class="k" id="bCat">[ catalog ]</button>
+    </div>
+    <div id="status"></div>
+    <label><span>seed</span><input type="text" id="seed"></label>
+    <label><span>palette</span><select id="pal"></select></label>
+
+    <h2>THE BOARD</h2>
+    <label><span>hexes across</span><input type="number" id="k_cols" min="2" max="60" step="1"></label>
+    <label><span>hexes down</span><input type="number" id="k_rows" min="2" max="60" step="1"></label>
+    <label><span>cell size (px)</span><input type="number" id="k_cell" min="6" max="40" step="1"></label>
+    <label><span>hex outlines</span><input type="checkbox" id="k_outline"></label>
+    <label><span>overlaps: who wins</span><select id="k_win">
+      <option value="topright">top, then right</option>
+      <option value="botleft">bottom, then left</option>
+      <option value="placed">last placed</option>
+    </select></label>
+    <label><span>use mirrored tiles</span><input type="checkbox" id="k_mirror"></label>
+    <label><span>tap keeps the ports</span><input type="checkbox" id="k_keep"></label>
+
+    <h2>[ random ]</h2>
+    <label><span>filled (0-1)</span><input type="number" id="k_fill" min="0" max="1" step="0.05"></label>
+
+    <h2>[ organized ]</h2>
+    <label><span>circuits</span><input type="number" id="k_circuits" min="1" max="200" step="1"></label>
+    <label><span>wire length, most</span><input type="number" id="k_len" min="2" max="60" step="1"></label>
+    <label><span>part chance (0-1)</span><input type="number" id="k_part" min="0" max="1" step="0.05"></label>
+    <label><span>branch chance (0-1)</span><input type="number" id="k_branch" min="0" max="1" step="0.05"></label>
+    <label><span>decor (0-1)</span><input type="number" id="k_decor" min="0" max="1" step="0.05"></label>
+
+    <button class="k" id="bReset">[ reset knobs ]</button>
+    <h2>THE KNOBS, AS TEXT</h2>
+    <div id="knobText"></div>
+    <h2>THE TILES</h2>
+    <div id="problems"></div>
+  </div>
+</div>
+<script src="../data/palettes.js?v=17.00"></script>
+<script>
+(() => {
+  'use strict';
+
+  // ---------- the hex (asxii_art/hexes_v2.asxii.json, its "template" and "mask" layers) ----------
+  // A flat-topped hex 8 cells wide, 5 rows tall. Neighbors share their edge cells: the next column over is 6 cells
+  // right and 2 rows up or down; the next hex down is 4 rows down. So a column is odd-q: odd columns sit 2 rows lower.
+  const HW = 8, HH = 5, STEP_X = 6, STEP_Y = 4;
+  const TEMPLATE = ['  ____  ', ' /    \\ ', '/      \\', '\\      /', ' \\____/ '];
+  const MASK = [[2, 5], [1, 6], [0, 7], [0, 7], [1, 6]];   // per row: the first and last cell a tile may draw in
+  const inMask = (r, c) => r >= 0 && r < HH && c >= MASK[r][0] && c <= MASK[r][1];
+
+  // ---------- the ports: where a wire crosses an edge into the next hex ----------
+  // A port is a shared edge cell (or two) holding a set char, so both hexes draw the same thing there.
+  // Each pair lines up: N's cells are the hex above's S cells, NE's cell is the NE hex's SW cell, and so on.
+  const DIRS = ['N', 'NE', 'SE', 'S', 'SW', 'NW'];
+  const OPP = { N: 'S', S: 'N', NE: 'SW', SW: 'NE', SE: 'NW', NW: 'SE' };
+  const PORT = {
+    N: [[0, 3, '|'], [0, 4, '|']],
+    S: [[4, 3, '|'], [4, 4, '|']],
+    NE: [[1, 6, '/']],
+    NW: [[1, 1, '\\']],
+    SE: [[3, 7, '\\']],
+    SW: [[3, 0, '/']],
+  };
+  // neighbors in odd-q: [dq, dr] for an even column, then for an odd one
+  const NB = {
+    N: [[0, -1], [0, -1]], S: [[0, 1], [0, 1]],
+    NE: [[1, -1], [1, 0]], SE: [[1, 0], [1, 1]],
+    NW: [[-1, -1], [-1, 0]], SW: [[-1, 0], [-1, 1]],
+  };
+  const MIRROR_DIR = { N: 'N', S: 'S', NE: 'NW', NW: 'NE', SE: 'SW', SW: 'SE' };
+  const MIRROR_CH = { '/': '\\', '\\': '/', '(': ')', ')': '(', '[': ']', ']': '[', '<': '>', '>': '<', '{': '}', '}': '{' };
+
+  // ---------- the tiles ----------
+  // "# name kind", then 5 rows, each after a ">" (the ">" isn't art; a row may be short, the rest is blank).
+  // Blank cells are see-through. Ports are read from the art (PORT above), so draw the port chars exactly.
+  // kinds: wire, part (a wire with a thing on it), source, sink (one port each), gate, hub (3+ ports), decor (none).
+  // The first hub is Greg's tile1 from hexes_v2, as he drew it.
+  const TILE_SRC = String.raw`
+# tile1 hub
+>   ||
+> \+() /
+> .\--/
+>=-=vv=-=
+> / || \
+# bus wire
+>   ||
+>   ||
+>   ||
+>   ||
+>   ||
+# elbow wire
+>   ||
+>   ||_/
+# drop wire
+>   ||
+>   ||
+>   ||__
+>       \
+# kink wire
+>
+>      /
+>      \
+>       \
+# lean wire
+>
+>      /
+>     _/
+>   ||
+>   ||
+# slant wire
+>
+>      /
+> /---/
+>/
+# hook wire
+>
+>
+>    ___
+>   ||  \
+>   ||
+# vee wire
+>
+> \    /
+>  \__/
+# arch wire
+>
+>
+> /----\
+>/      \
+# resistor part
+>   ||
+>  [##]
+>  [##]
+>   ||
+>   ||
+# diode part
+>   ||
+>   ||
+>  _\/_
+>   ||
+>   ||
+# cap part
+>   ||
+> ------
+> ------
+>   ||
+>   ||
+# fuse part
+>   ||
+>   ||
+>  (~~)
+>   ||
+>   ||
+# node part
+>
+> \    /
+>  \oo/
+# coil part
+>
+>
+> /~~~~\
+>/      \
+# bulb part
+>
+>
+> /-()-\
+>/      \
+# rectifier part
+>
+>      /
+> /->|/
+>/
+# switch part
+>   ||
+>  -|>_/
+# relay part
+>   ||
+>  [||]
+>  [||__
+>       \
+# meter part
+>
+>      /
+>   (V/
+>   ||
+>   ||
+# cell source
+>   ||
+>  _||_
+> | +- |
+> |____|
+# dynamo source
+>
+>  .--.
+> ( ~~ )
+>  '||'
+>   ||
+# pack source
+>
+>      /
+> [+-]/
+# sun source
+>
+>  \|/
+>  -o-__
+>  /|\  \
+# lamp sink
+>   ||
+>  .||.
+> ( ** )
+>  '--'
+# motor sink
+>
+>  .--.
+> ( MM )
+>  '||'
+>   ||
+# ground sink
+>   ||
+>   ||
+>  ====
+>   ==
+# aerial sink
+>
+>  \|/
+>   |
+>/--'
+# chip sink
+>
+> [IC]_/
+> ''''
+# and gate
+>
+> \    /
+>  [&&]
+>   ||
+>   ||
+# or gate
+>
+> \    /
+>  [OR]
+>   ||
+>   ||
+# split hub
+>   ||
+>   ||
+> /-''-\
+>/      \
+# tee hub
+>   ||
+>   ||_/
+>   ||
+>   ||
+>   ||
+# vents decor
+>
+>  ::::
+>  ::::
+# screws decor
+>
+>  +  +
+>
+>  +  +
+# pads decor
+>
+>   ..
+>  .  .
+>   ..
+# label decor
+>
+>
+>  0x1F
+# via decor
+>
+>
+>   ()
+# dust decor
+>     .
+>
+> .
+>       ,
+`;
+
+  function parseTiles(src) {
+    const out = [], problems = [];
+    let cur = null;
+    for (const line of src.split('\n')) {
+      if (line.startsWith('#')) { const [name, kind] = line.slice(1).trim().split(/\s+/); cur = { name, kind, rows: [] }; out.push(cur); }
+      else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
+    }
+    for (const t of out) {
+      while (t.rows.length < HH) t.rows.push('');
+      t.rows = t.rows.slice(0, HH).map(r => r.slice(0, HW).padEnd(HW, ' '));
+      for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++)
+        if (t.rows[r][c] !== ' ' && !inMask(r, c)) problems.push(t.name + ': "' + t.rows[r][c] + '" outside the hex at row ' + r + ', col ' + c);
+      t.ports = portsOf(t.rows, t.name, problems);
+      const n = t.ports.length;
+      if ((t.kind === 'source' || t.kind === 'sink') && n !== 1) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
+      if ((t.kind === 'wire' || t.kind === 'part') && n !== 2) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
+      if (t.kind === 'decor' && n) problems.push(t.name + ': decor with ports (' + t.ports.join(' ') + ')');
+    }
+    return { tiles: out, problems };
+  }
+  function portsOf(rows, name, problems) {
+    const ports = [];
+    for (const d of DIRS) {
+      const hits = PORT[d].filter(([r, c, ch]) => rows[r][c] === ch).length;
+      if (hits === PORT[d].length) ports.push(d);
+      else if (hits && problems) problems.push(name + ': half a ' + d + ' port');
+    }
+    return ports;
+  }
+  function mirrorTile(t) {
+    const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join(''));
+    return { name: t.name + "'", kind: t.kind, rows, ports: portsOf(rows), mirror: true };
+  }
+
+  // ---------- the sim: board, layouts, swaps (no DOM, no canvas) ----------
+  function mulberry(seed) {
+    let a = 0; for (const ch of String(seed)) a = (Math.imul(a, 31) + ch.charCodeAt(0)) | 0;
+    return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const portKey = ports => DIRS.filter(d => ports.includes(d)).join(',');
+
+  function makeSim(opts) {
+    const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
+    const base = opts.tiles;
+    const all = opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
+    S.all = all;
+    const byKey = {};
+    for (const t of all) (byKey[portKey(t.ports)] = byKey[portKey(t.ports)] || []).push(t);
+    const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
+    const idx = (q, r) => r * S.cols + q;
+    const inside = (q, r) => q >= 0 && r >= 0 && q < S.cols && r < S.rows;
+    const step = (q, r, d) => { const [dq, dr] = NB[d][q & 1]; return [q + dq, r + dr]; };
+    S.origin = (q, r) => [q * STEP_X, r * STEP_Y + (q & 1) * 2];   // the hex's top-left cell on the board
+    S.boardW = (S.cols - 1) * STEP_X + HW;
+    S.boardH = (S.rows - 1) * STEP_Y + HH + 2;
+    const clear = () => { S.cells = new Array(S.cols * S.rows).fill(null).map(() => ({ tile: null, ports: [], seq: 0 })); };
+    const put = (q, r, tile) => { const c = S.cells[idx(q, r)]; c.tile = tile; c.seq = ++S.seq; };
+
+    S.random = (seed, fill) => {
+      const rnd = mulberry(seed); clear();
+      const order = S.cells.map((_, i) => i).sort(() => rnd() - 0.5);   // placed in a random order (for "last placed")
+      for (const i of order) if (rnd() < fill) { const t = pick(rnd, all); S.cells[i].tile = t; S.cells[i].seq = ++S.seq; S.cells[i].ports = t.ports.slice(); }
+    };
+
+    // [ organized ]: walks from a source; each hex on the walk gets the two ports it needs (in and out), then a tile
+    // with exactly those ports. The walk ends at a sink. A branch is only tried where a gate or hub has those 3 ports.
+    S.organized = (seed, o) => {
+      const rnd = mulberry(seed); clear();
+      const used = new Set();
+      const free = (q, r) => inside(q, r) && !used.has(idx(q, r));
+      const has = ports => !!byKey[portKey(ports)];
+      function walk(q, r, inDir, len) {
+        // (q, r) is ours already; inDir: the port we came in by (null at a source)
+        const me = S.cells[idx(q, r)];
+        if (inDir) me.ports.push(inDir);
+        if (len <= 0) return;
+        const outs = DIRS.filter(d => d !== inDir && free(...step(q, r, d)));
+        if (!outs.length) return;
+        const out = pick(rnd, outs);
+        const [nq, nr] = step(q, r, out);
+        used.add(idx(nq, nr));
+        me.ports.push(out);
+        // a branch: a third port, only if some tile has that set and the hex that way is free
+        if (inDir && rnd() < o.branch) {
+          const brs = DIRS.filter(d => !me.ports.includes(d) && free(...step(q, r, d)) && has(me.ports.concat(d)));
+          if (brs.length) {
+            const b = pick(rnd, brs), [bq, br] = step(q, r, b);
+            used.add(idx(bq, br)); me.ports.push(b);
+            walk(bq, br, OPP[b], 1 + Math.floor(rnd() * o.len / 2));
+          }
+        }
+        walk(nq, nr, OPP[out], len - 1);
+      }
+      const starts = S.cells.map((_, i) => i).sort(() => rnd() - 0.5);
+      let made = 0;
+      for (const i of starts) {
+        if (made >= o.circuits) break;
+        if (used.has(i)) continue;
+        const q = i % S.cols, r = Math.floor(i / S.cols);
+        if (!DIRS.some(d => free(...step(q, r, d)))) continue;
+        used.add(i); made++; S.cells[i].src = true;
+        walk(q, r, null, 2 + Math.floor(rnd() * (o.len - 1)));
+      }
+      // tiles for the ports; the walk's order is the placed order
+      const wanted = { wire: 1 - o.part, part: o.part };
+      for (let i = 0; i < S.cells.length; i++) {
+        const c = S.cells[i];
+        if (!c.ports.length) continue;
+        let opts2 = byKey[portKey(c.ports)] || [];
+        if (c.ports.length === 1) {   // an end: the walk's start is a source; where it (or a branch) stops, a sink
+          const want = opts2.filter(t => t.kind === (c.src ? 'source' : 'sink'));
+          if (want.length) opts2 = want;
+        } else if (c.ports.length === 2) {
+          const parts = opts2.filter(t => t.kind === 'part'), wires = opts2.filter(t => t.kind === 'wire');
+          opts2 = (rnd() < wanted.part && parts.length) ? parts : (wires.length ? wires : opts2);
+        }
+        if (opts2.length) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, opts2));
+      }
+      const decor = all.filter(t => t.kind === 'decor');
+      for (let i = 0; i < S.cells.length; i++) if (!S.cells[i].tile && !S.cells[i].ports.length && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor));
+    };
+
+    // a tap: another tile; with keep, one with the same ports (so a circuit stays joined)
+    S.swap = (q, r, keep, rnd) => {
+      const c = S.cells[idx(q, r)];
+      const ports = c.tile ? c.tile.ports : c.ports;
+      let pool = keep ? (byKey[portKey(ports)] || []) : all;
+      if (keep && !ports.length) pool = pool.concat([null]);   // an empty hex is a choice too
+      const others = pool.filter(t => t !== c.tile);
+      if (!others.length) return false;
+      c.tile = pick(rnd, others); c.seq = ++S.seq;
+      return true;
+    };
+
+    S.hexAt = (x, y) => {   // a board cell (fractional) -> the hex whose middle is nearest (aspect: cells are ~2x tall)
+      let best = null, bd = Infinity;
+      const q0 = Math.floor(x / STEP_X);
+      for (let q = q0 - 1; q <= q0 + 1; q++) for (let r = 0; r < S.rows; r++) {
+        if (!inside(q, r)) continue;
+        const [ox, oy] = S.origin(q, r), dx = x - (ox + HW / 2), dy = (y - (oy + HH / 2)) * 2;
+        const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = [q, r]; }
+      }
+      return bd < 30 ? best : null;
+    };
+
+    // the board as cells: { ch, role } (role: a palette slot); blanks see through
+    S.compose = (o) => {
+      const W = S.boardW, H = S.boardH, grid = new Array(W * H).fill(null);
+      const stamp = (x0, y0, rows, roleOf) => { for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
+        const ch = rows[r][c]; if (ch === ' ') continue;
+        const x = x0 + c, y = y0 + r; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        grid[y * W + x] = { ch, role: roleOf(ch) };
+      } };
+      if (o.outline) for (let q = 0; q < S.cols; q++) for (let r = 0; r < S.rows; r++) { const [x, y] = S.origin(q, r); stamp(x, y, TEMPLATE, () => 'dim'); }
+      const list = [];
+      for (let q = 0; q < S.cols; q++) for (let r = 0; r < S.rows; r++) { const c = S.cells[idx(q, r)]; if (c.tile) list.push({ q, r, c }); }
+      if (o.win === 'placed') list.sort((a, b) => a.c.seq - b.c.seq);
+      else {   // later wins: top, then right (or the other way round)
+        const s = o.win === 'topright' ? 1 : -1;
+        list.sort((a, b) => s * ((S.origin(b.q, b.r)[1] - S.origin(a.q, a.r)[1]) || (S.origin(a.q, a.r)[0] - S.origin(b.q, b.r)[0])));
+      }
+      for (const { q, r, c } of list) { const [x, y] = S.origin(q, r); stamp(x, y, c.tile.rows, ch => roleFor(c.tile.kind, ch)); }
+      return { W, H, grid };
+    };
+    return S;
+  }
+  // wires draw in text; the thing on a tile in its kind's color
+  const WIRE_CH = '|/\\_-=~\'.,';
+  const KIND_ROLE = { wire: 'text', part: 'accent', source: 'money', sink: 'rep', gate: 'bright', hub: 'bright', decor: 'mid' };
+  function roleFor(kind, ch) { if (kind === 'decor') return 'mid'; return WIRE_CH.includes(ch) ? 'text' : KIND_ROLE[kind] || 'text'; }
+
+  // ---------- the catalog: every tile in a row, its name under it ----------
+  function composeCatalog(tiles, outline, perRow) {
+    const CW = 11, CH = 8, rows = Math.ceil(tiles.length / perRow);
+    const W = perRow * CW, H = rows * CH, grid = new Array(W * H).fill(null);
+    const put = (x, y, ch, role) => { if (x >= 0 && y >= 0 && x < W && y < H) grid[y * W + x] = { ch, role }; };
+    tiles.forEach((t, i) => {
+      const x0 = (i % perRow) * CW + 1, y0 = Math.floor(i / perRow) * CH;
+      for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
+        const ch = t.rows[r][c];
+        if (ch !== ' ') put(x0 + c, y0 + r, ch, roleFor(t.kind, ch));
+        else if (outline && TEMPLATE[r][c] !== ' ') put(x0 + c, y0 + r, TEMPLATE[r][c], 'dim');
+      }
+      const label = (i + 1 + ' ' + t.name).slice(0, CW - 1);
+      for (let k = 0; k < label.length; k++) put(x0 + k - 1, y0 + 5, label[k], 'bright');
+      const p = (t.ports.join(' ') || t.kind).slice(0, CW - 1);
+      for (let k = 0; k < p.length; k++) put(x0 + k - 1, y0 + 6, p[k], 'mid');
+    });
+    return { W, H, grid };
+  }
+
+  // ---------- colors: the game's palettes ----------
+  const PALS = (window.NEON_PALETTES && window.NEON_PALETTES.palettes) || {};
+  let C = { bg: '#06090a', dim: '#2c3a38', mid: '#5f7470', text: '#a9bdb7', bright: '#e6f4ef', accent: '#3cf0ff', money: '#ffd166', rep: '#a37ff5', danger: '#ff4a4a' };
+  function setPal(k) {
+    const p = PALS[k]; if (!p) return;
+    C = Object.assign({}, C, p);
+    for (const s of ['bg', 'dim', 'mid', 'text', 'bright', 'accent']) document.documentElement.style.setProperty('--' + s, C[s]);
+    try { localStorage.setItem('neon.hexes.pal', k); } catch (e) { /* private mode */ }
+    dirty = true;
+  }
+
+  // ---------- knobs ----------
+  const $ = id => document.getElementById(id);
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  let K = Object.assign({}, DEFAULTS);
+  try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
+  const NUM = ['cols', 'rows', 'cell', 'fill', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['outline', 'mirror', 'keep'];
+  function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; }
+  function saveKnobs() {
+    try { localStorage.setItem('neon.hexes.knobs', JSON.stringify(K)); } catch (e) { /* private mode */ }
+    $('knobText').textContent = 'HEXES = ' + JSON.stringify(Object.assign({ mode: view.mode, seed: view.seed }, K));
+  }
+
+  // ---------- state ----------
+  const parsed = parseTiles(TILE_SRC);
+  const view = { mode: 'random', seed: '', panX: 0, panY: 0, flash: null };
+  let sim = null, board = null, dirty = true;
+  const tapRnd = mulberry('taps' + Date.now());
+  const newSeed = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+
+  function build() {
+    sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror });
+    if (view.mode === 'random') sim.random(view.seed, K.fill);
+    else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor });
+    dirty = true;
+    for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
+    $('seed').value = view.seed;
+    const placed = sim.cells.filter(c => c.tile).length;
+    $('status').textContent = view.mode === 'catalog' ? parsed.tiles.length + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
+    saveKnobs();
+  }
+  function recompose() {
+    board = view.mode === 'catalog' ? composeCatalog(parsed.tiles, K.outline, 6) : sim.compose({ outline: K.outline, win: K.win });
+    dirty = false;
+  }
+  function centerView() {
+    const { cw, ch } = cellSize(); recompose();
+    view.panX = (cv.clientWidth - board.W * cw) / 2; view.panY = Math.max(56, (cv.clientHeight - board.H * ch) / 2);
+  }
+
+  // ---------- drawing: a char a cell, centered, the game's way (engine/render.js cell loop) ----------
+  const cv = $('cv'), g = cv.getContext('2d');
+  const FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';   // copy of engine/core.js FONT
+  const LINE_H = 1.22;                                                   // copy of engine/core.js LINE_H
+  let ratio = 0.6;
+  function cellSize() { return { cw: K.cell * ratio, ch: K.cell * LINE_H }; }
+  function frame(now) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.font = '400 100px ' + FONT; ratio = (g.measureText('M').width / 100) || 0.6;
+    if (dirty || !board) recompose();
+    const { cw, ch } = cellSize();
+    g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
+    g.font = '400 ' + K.cell + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const x0 = Math.max(0, Math.floor(-view.panX / cw)), x1 = Math.min(board.W, Math.ceil((w - view.panX) / cw));
+    const y0 = Math.max(0, Math.floor(-view.panY / ch)), y1 = Math.min(board.H, Math.ceil((h - view.panY) / ch));
+    // the tapped hex: its outline lights up for a moment
+    let lit = null;
+    if (view.flash && view.mode !== 'catalog') {
+      const t = (now - view.flash.t) / 600;
+      if (t < 1) lit = { q: view.flash.q, r: view.flash.r, a: 1 - t }; else view.flash = null;
+    }
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const cell = board.grid[y * board.W + x]; if (!cell) continue;
+      g.fillStyle = C[cell.role] || C.text;
+      g.fillText(cell.ch, view.panX + x * cw + cw / 2, view.panY + y * ch + ch / 2);
+    }
+    if (lit) {
+      const [ox, oy] = sim.origin(lit.q, lit.r);
+      g.globalAlpha = lit.a; g.fillStyle = C.accent;
+      for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
+        const t = TEMPLATE[r][c]; if (t === ' ') continue;
+        const cell = board.grid[(oy + r) * board.W + ox + c];
+        if (cell && cell.role !== 'dim') continue;   // only where the outline shows
+        g.fillText(t, view.panX + (ox + c) * cw + cw / 2, view.panY + (oy + r) * ch + ch / 2);
+      }
+      g.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- input: drag pans, a tap swaps ----------
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, px: view.panX, py: view.panY, moved: false }; });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; cv.classList.add('drag'); }
+    if (drag.moved) { view.panX = drag.px + dx; view.panY = drag.py + dy; }
+  });
+  const up = e => {
+    if (!drag) return;
+    const wasTap = !drag.moved; drag = null; cv.classList.remove('drag');
+    if (!wasTap || e.type === 'pointercancel' || view.mode === 'catalog') return;
+    const r = cv.getBoundingClientRect(), { cw, ch } = cellSize();
+    const hex = sim.hexAt((e.clientX - r.left - view.panX) / cw, (e.clientY - r.top - view.panY) / ch);
+    if (!hex) return;
+    sim.swap(hex[0], hex[1], K.keep, tapRnd);
+    view.flash = { q: hex[0], r: hex[1], t: performance.now() };
+    dirty = true;
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); view.panX -= e.deltaX; view.panY -= e.deltaY; }, { passive: false });
+
+  // ---------- the knobs' wiring ----------
+  const phone = () => window.matchMedia('(max-width: 760px)').matches;
+  const knobsEl = $('knobs');
+  knobsEl.hidden = phone();
+  $('neon').addEventListener('click', () => { knobsEl.hidden = !knobsEl.hidden; });
+  $('back').addEventListener('click', () => { knobsEl.hidden = true; });
+  const go = mode => { view.mode = mode; if (mode !== 'catalog') view.seed = newSeed(); build(); centerView(); if (phone()) knobsEl.hidden = true; };
+  $('bRandom').addEventListener('click', () => go('random'));
+  $('bOrg').addEventListener('click', () => go('organized'));
+  $('bCat').addEventListener('click', () => go('catalog'));
+  $('seed').addEventListener('change', () => { view.seed = $('seed').value.trim() || newSeed(); if (view.mode === 'catalog') view.mode = 'random'; build(); });
+  for (const k of NUM) $('k_' + k).addEventListener('change', () => { const v = parseFloat($('k_' + k).value); if (!isNaN(v)) K[k] = v; K.cols = Math.round(K.cols); K.rows = Math.round(K.rows); build(); if (k === 'cols' || k === 'rows') centerView(); });
+  for (const k of BOOL) $('k_' + k).addEventListener('change', () => { K[k] = $('k_' + k).checked; build(); });
+  $('k_win').addEventListener('change', () => { K.win = $('k_win').value; build(); });
+  $('bReset').addEventListener('click', () => { K = Object.assign({}, DEFAULTS); knobsToForm(); build(); centerView(); });
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'r') go('random'); else if (e.key === 'o') go('organized'); else if (e.key === 'c') go('catalog');
+  });
+
+  { const sel = $('pal'), keys = Object.keys(PALS).filter(k => !PALS[k].hidden);
+    sel.innerHTML = keys.map(k => '<option value="' + k + '">' + PALS[k].name + '</option>').join('');
+    let k0 = keys[0]; try { const s = localStorage.getItem('neon.hexes.pal'); if (keys.includes(s)) k0 = s; } catch (e) { /* private mode */ }
+    if (k0) { sel.value = k0; setPal(k0); }
+    sel.addEventListener('change', () => setPal(sel.value)); }
+
+  $('problems').textContent = parsed.tiles.length + ' tiles.\n' + (parsed.problems.length ? parsed.problems.join('\n') : 'no problems found (every char inside the hex, every port whole).');
+  knobsToForm();
+  view.seed = newSeed();
+  build();
+  requestAnimationFrame(t => { centerView(); frame(t); });
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; centerView(); });
+})();
+</script>
+</body>
+</html>

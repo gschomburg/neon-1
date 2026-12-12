@@ -1,0 +1,72 @@
+# Hexes
+
+A random hex layout of small ASCII circuit tiles. You route power from sources to sinks, and maybe later build a
+logic machine. It's tried on a lab page, `dist/lab/hexes.html` (docs/LAB.md). It isn't in the game yet, and no
+screen or mode has been picked for it.
+
+## Where it starts
+
+`asxii_art/hexes_v2.asxii.json`, Greg's asXii file (2026-12-12):
+- `template`: the hex, a flat top, 8 cells wide and 5 rows tall.
+- `mask`: the cells a tile may draw in, which are the template's own 30 cells, edges included.
+- `tile1`: the first tile, drawn on the template. The page keeps it as it is, as the hub "tile1".
+- Layers 12-16: other hex tilings Greg tried.
+
+## The grid
+
+- Neighbors share their edge cells. The next column over is 6 cells right and 2 rows up or down; the next hex down
+  is 4 rows down. Odd columns sit 2 rows lower ("odd-q").
+- So a hex owns about 24 cells but draws in 30. The edges overlap.
+- **Decided (Greg, 2026-12-12):** a blank in a tile is see-through and never covers a char. Where two tiles both
+  draw a char, a simple rule picks the winner. The page has three to try: top then right wins, bottom then left
+  wins, or the last one placed wins.
+
+## Ports
+
+A wire crosses an edge at a port: a shared edge cell holding a set char, so both hexes draw the same thing there.
+The page reads the ports from the art.
+
+| port | cells (row, col) | char |
+|------|------------------|------|
+| N    | (0,3) (0,4)      | `\|\|` |
+| S    | (4,3) (4,4)      | `\|\|` |
+| NE   | (1,6)            | `/`  |
+| NW   | (1,1)            | `\`  |
+| SE   | (3,7)            | `\`  |
+| SW   | (3,0)            | `/`  |
+
+- Each pair lines up: N's cells are the cells of the S port of the hex above, and NE's cell is the cell of the SW
+  port of the hex up and to the right.
+- A tile can be mirrored left to right (`/` and `\` swap, and so do brackets). Mirrors are free variety. Turning a
+  hex by 60 degrees doesn't work in ASCII, and flipping it top to bottom doesn't line its ports up.
+- Every pair of the 6 ports (15 in all) has at least one tile, once the tiles are mirrored.
+
+## Tiles
+
+- **Decided (Greg, 2026-12-12):** sparser than tile1. Most tiles have one way in and one way out. They look like
+  circuits: the idea is routing power, or a logic machine.
+- The kinds:
+  - wire: 2 ports.
+  - part: a wire with a thing on it (2 ports).
+  - source and sink: 1 port each.
+  - gate and hub: 3 or more ports.
+  - decor: no ports.
+- Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
+  hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
+- There are 40 tiles, 60 with mirrors. They live in the page's `TILE_SRC` block: `# name kind`, then 5 rows, each
+  after a `>`.
+
+## Layouts
+
+- **[ random ]:** any tile on any hex, at a fill chance.
+- **[ organized ]:** walks start at a source. Each hex on a walk gets the ports it needs (the way in and the way out),
+  then a tile with exactly those ports. A walk ends at a sink. A branch is tried only where some gate or hub has those
+  3 ports. The empty hexes get decor, at a chance.
+- **A tap** swaps a hex's tile. With "tap keeps the ports" on, it picks another tile with the same ports, so a circuit
+  stays joined.
+
+## For the merge
+
+- The page fakes the game's frame: its own canvas, a fixed cell size, drag to pan. The game would use its own input
+  layer (engine/input.js) and cell layout.
+- The tiles would move to a data file (`data/hexes.js`), with an editor tab or an asXii import for drawing them.
