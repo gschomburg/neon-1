@@ -92,6 +92,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <h2>[ random ]</h2>
     <label><span>filled (0-1)</span><input type="number" id="k_fill" min="0" max="1" step="0.05"></label>
     <label><span>decor share (0-1)</span><input type="number" id="k_rdecor" min="0" max="1" step="0.05"></label>
+    <label><span>big pieces share (0-1)</span><input type="number" id="k_rbig" min="0" max="1" step="0.05"></label>
 
     <h2>[ organized ]</h2>
     <label><span>circuits</span><input type="number" id="k_circuits" min="1" max="200" step="1"></label>
@@ -99,6 +100,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <label><span>part chance (0-1)</span><input type="number" id="k_part" min="0" max="1" step="0.05"></label>
     <label><span>branch chance (0-1)</span><input type="number" id="k_branch" min="0" max="1" step="0.05"></label>
     <label><span>decor (0-1)</span><input type="number" id="k_decor" min="0" max="1" step="0.05"></label>
+    <label><span>big pieces</span><input type="number" id="k_bigs" min="0" max="50" step="1"></label>
 
     <button class="k" id="bReset">[ reset knobs ]</button>
     <h2>THE KNOBS, AS TEXT</h2>
@@ -572,21 +574,156 @@ button.k.on { background: var(--accent); color: var(--bg); }
 >#.##..##
 >##.#.#..
 > .##.#
+# rack part tall2
+>   ||
+> .-||-.
+>|[====]|
+>|[o  o]|
+> [====]
+> [o  o]
+>|[====]|
+>|'-||-'|
+>   ||
+# tube source tall2
+>  .--.
+> /    \
+>| (**) |
+>| |/\| |
+> \|\/|/
+>  |__|
+>  _||_
+> [_||_]
+>   ||
+# mast sink tall2
+>   /\
+>  /\/\
+>  |XX|
+>  |XX|
+>  |XX|
+>  |XX|
+>  |XX|
+>/-'/\'
+> /____\
+# mcu hub tri3
+>   ||
+> .-||-.
+>|''''''--.
+>| .----.  :_/
+> | MCU |   :
+> |'----'  :
+>|......--'
+>|.-||-.|
+>   ||
+# tank source tri3
+>  .--.
+> /    \
+>| /\/\ |.--.
+>| \/\/ |[##]
+> |~~~~| [##]_
+> |~~~~| '--' \
+>|~~~~~~|
+>|~~~~~~|
+> '----'
+# adder gate v3
+>   ||          ||
+>  _||_        _||_
+>|[ A  ]'-..-'[  B ]|
+>'------\SUM/------'
+>       \_||_/
+>        .||.
+>         ||
+# screen sink v3
+>  .--.        .--.
+> |()()|      |()()|
+>|.------.||.------.|
+>||   NO SIGNAL    ||
+> '----------------'
+>        |  |
+>       [____]
+# psu hub t4
+>   ||          ||
+>  [||]        [||]
+> .-''-.______.-''-.
+>| +12V   PSU   -5V |
+> '------.  .------'
+>       |~~~~|
+>       |~~~~|
+>       '.||.'
+>         ||
+>         ||
+>         ||
+# robot sink t4
+>  .--.        .--.
+> (<><>)      (<><>)
+>  \\_[ o  o ]_//
+>     [ \__/ ]
+>     '-.--.-'
+>      |[##]|
+>       |..|
+>       /  \
+>      _/  \_
+>         ||
+>         ||
 `;
+
+  // ---------- big pieces: one tile over 2 to 4 hexes (Greg, 2026-12-12: room for more art inside) ----------
+  // A shape is its hexes, each a path of steps from the first (the anchor). On the board a step is always the same
+  // offset in cells (VEC), whichever column it starts in, so a piece's art is one block. Its inner edges are art;
+  // only its outer edges have ports. A big piece's header names its shape: "# rack part tall2".
+  const VEC = { N: [0, -4], S: [0, 4], NE: [6, -2], SE: [6, 2], NW: [-6, -2], SW: [-6, 2] };
+  const SHAPES = { tall2: ['', 'S'], tri3: ['', 'SE', 'S'], v3: ['', 'SE', 'SE NE'], t4: ['', 'NE', 'NW', 'S'] };
+  function shapeOf(name, paths) {
+    const members = paths.map(p => {
+      const path = p.split(' ').filter(Boolean);
+      const [x, y] = path.reduce(([x, y], d) => [x + VEC[d][0], y + VEC[d][1]], [0, 0]);
+      return { path, x, y };
+    });
+    const mx = Math.min(...members.map(m => m.x)), my = Math.min(...members.map(m => m.y));
+    for (const m of members) { m.x -= mx; m.y -= my; }
+    const W = Math.max(...members.map(m => m.x)) + HW, H = Math.max(...members.map(m => m.y)) + HH;
+    const at = new Set(members.map(m => m.x + ',' + m.y));
+    const outer = [];   // { m: member index, d }: an edge with no member past it
+    members.forEach((m, i) => { for (const d of DIRS) if (!at.has((m.x + VEC[d][0]) + ',' + (m.y + VEC[d][1]))) outer.push({ m: i, d }); });
+    // its outline: each hex's outline, less the cells another of its hexes covers (the edges inside the piece)
+    const outline = Array.from({ length: H }, () => Array(W).fill(' '));
+    members.forEach((m, i) => { for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
+      if (TEMPLATE[r][c] === ' ') continue;
+      if (members.some((o, j) => j !== i && inMask(m.y + r - o.y, m.x + c - o.x))) continue;
+      outline[m.y + r][m.x + c] = TEMPLATE[r][c];
+    } });
+    return { name, paths, members, W, H, outer, outline: outline.map(r => r.join('')), inMask: (r, c) => members.some(m => inMask(r - m.y, c - m.x)) };
+  }
+  function bigPorts(rows, shape, name, problems) {
+    const ports = [];
+    for (const { m, d } of shape.outer) {
+      const mm = shape.members[m];
+      const hits = PORT[d].filter(([r, c, ch]) => rows[mm.y + r][mm.x + c] === ch).length;
+      if (hits === PORT[d].length) ports.push({ m, d });
+      else if (hits && problems) problems.push(name + ': half a ' + d + ' port on hex ' + m);
+    }
+    return ports;
+  }
+  const bigPortNames = ports => ports.map(p => p.d + p.m);
 
   function parseTiles(src) {
     const out = [], problems = [];
     let cur = null;
     for (const line of src.split('\n')) {
-      if (line.startsWith('#')) { const [name, kind, tag] = line.slice(1).trim().split(/\s+/); cur = { name, kind, dense: tag === 'dense', rows: [] }; out.push(cur); }
-      else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
+      if (line.startsWith('#')) {
+        const [name, kind, tag] = line.slice(1).trim().split(/\s+/);
+        cur = { name, kind, dense: tag === 'dense', rows: [] };
+        if (SHAPES[tag]) cur.shape = shapeOf(tag, SHAPES[tag]);
+        out.push(cur);
+      } else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
     }
     for (const t of out) {
-      while (t.rows.length < HH) t.rows.push('');
-      t.rows = t.rows.slice(0, HH).map(r => r.slice(0, HW).padEnd(HW, ' '));
-      for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++)
-        if (t.rows[r][c] !== ' ' && !inMask(r, c)) problems.push(t.name + ': "' + t.rows[r][c] + '" outside the hex at row ' + r + ', col ' + c);
-      t.ports = portsOf(t.rows, t.name, problems);
+      const W = t.shape ? t.shape.W : HW, H = t.shape ? t.shape.H : HH, ok = t.shape ? t.shape.inMask : inMask;
+      while (t.rows.length < H) t.rows.push('');
+      t.rows = t.rows.slice(0, H).map(r => r.slice(0, W).padEnd(W, ' '));
+      for (let r = 0; r < H; r++) for (let c = 0; c < W; c++)
+        if (t.rows[r][c] !== ' ' && !ok(r, c)) problems.push(t.name + ': "' + t.rows[r][c] + '" outside the ' + (t.shape ? t.shape.name : 'hex') + ' at row ' + r + ', col ' + c);
+      if (t.shape) { t.bports = bigPorts(t.rows, t.shape, t.name, problems); t.ports = bigPortNames(t.bports); }
+      else t.ports = portsOf(t.rows, t.name, problems);
       const n = t.ports.length;
       if ((t.kind === 'source' || t.kind === 'sink') && n !== 1) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
       if ((t.kind === 'wire' || t.kind === 'part') && n !== 2) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
@@ -604,8 +741,14 @@ button.k.on { background: var(--accent); color: var(--bg); }
     return ports;
   }
   function mirrorTile(t) {
-    const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join(''));
-    return { name: t.name + "'", kind: t.kind, dense: t.dense, rows, ports: portsOf(rows), mirror: true };
+    // flipped, but a run of letters and numbers still reads left to right ("MCU", not "UCM")
+    const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join('').replace(/[A-Za-z0-9]+/g, w => w.split('').reverse().join('')));
+    const m = { name: t.name + "'", kind: t.kind, dense: t.dense, rows, mirror: true };
+    if (t.shape) {   // the shape mirrors too (a tri3 points the other way)
+      m.shape = shapeOf(t.shape.name, t.shape.paths.map(p => p.split(' ').filter(Boolean).map(d => MIRROR_DIR[d]).join(' ')));
+      m.bports = bigPorts(rows, m.shape); m.ports = bigPortNames(m.bports);
+    } else m.ports = portsOf(rows);
+    return m;
   }
 
   // ---------- the sim: board, layouts, swaps (no DOM, no canvas) ----------
@@ -618,11 +761,12 @@ button.k.on { background: var(--accent); color: var(--bg); }
   function makeSim(opts) {
     const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
     const withMirrors = base => opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
-    const every = withMirrors(opts.tiles);
-    const all = every.filter(t => opts.set === 'all' || (opts.set === 'dense') === !!t.dense);
-    S.all = all;
-    // tiles by their ports: the chosen set first; where it has none that fit (the dense set doesn't cover every pair),
-    // the whole set, so an organized circuit never has a gap
+    const every = withMirrors(opts.tiles.filter(t => !t.shape));
+    const all = every.filter(t => opts.set === 'all' || (opts.set === 'dense') === !!t.dense);   // the single tiles in play
+    const bigs = withMirrors(opts.tiles.filter(t => t.shape));   // big pieces are in every set
+    S.all = all; S.bigs = bigs;
+    // tiles by their ports: the chosen set first; where it has none that fit, the whole set, so an organized circuit
+    // never has a gap
     const index = list => { const m = {}; for (const t of list) (m[portKey(t.ports)] = m[portKey(t.ports)] || []).push(t); return m; };
     const byKey = index(all), byKeyEvery = index(every);
     // (strict: the kind must match, as a source or a sink must; else the set's own tiles beat the right kind)
@@ -638,34 +782,59 @@ button.k.on { background: var(--accent); color: var(--bg); }
     S.origin = (q, r) => [q * STEP_X, r * STEP_Y + (q & 1) * 2];   // the hex's top-left cell on the board
     S.boardW = (S.cols - 1) * STEP_X + HW;
     S.boardH = (S.rows - 1) * STEP_Y + HH + 2;
-    const clear = () => { S.cells = new Array(S.cols * S.rows).fill(null).map(() => ({ tile: null, ports: [], seq: 0 })); };
+    // a cell: tile (on a big piece's anchor only), ports (organized), seq (placed order), owner (a big piece's anchor)
+    const clear = () => { S.cells = new Array(S.cols * S.rows).fill(null).map(() => ({ tile: null, ports: [], seq: 0, owner: -1 })); };
     const put = (q, r, tile) => { const c = S.cells[idx(q, r)]; c.tile = tile; c.seq = ++S.seq; };
+    // a big piece's hexes with its anchor at (q, r), or null if one is off the board or taken
+    const bigHexes = (q, r, t, free) => {
+      const out = [];
+      for (const m of t.shape.members) {
+        const [hq, hr] = m.path.reduce(([a, b], d) => step(a, b, d), [q, r]);
+        if (!free(hq, hr)) return null;
+        out.push([hq, hr]);
+      }
+      return out;
+    };
+    const putBig = (q, r, t, hexes) => {
+      const a = idx(q, r);
+      for (const [hq, hr] of hexes) S.cells[idx(hq, hr)].owner = a;
+      put(q, r, t);
+    };
 
-    // decor: the share of the filled hexes that get a decor tile (the rest get a wired one)
-    S.random = (seed, fill, decor) => {
+    // fill: how many hexes get a tile; decor: the share of those that get decor; big: the share that try a big piece
+    S.random = (seed, fill, decor, big) => {
       const rnd = mulberry(seed); clear();
       const deco = all.filter(t => t.kind === 'decor'), wired = all.filter(t => t.kind !== 'decor');
+      const free = (q, r) => inside(q, r) && S.cells[idx(q, r)].owner < 0 && !S.cells[idx(q, r)].tile;
       const order = S.cells.map((_, i) => i).sort(() => rnd() - 0.5);   // placed in a random order (for "last placed")
-      for (const i of order) if (rnd() < fill) {
+      for (const i of order) {
+        const q = i % S.cols, r = Math.floor(i / S.cols);
+        if (!free(q, r) || rnd() >= fill) continue;
+        if (bigs.length && rnd() < big) {
+          const t = pick(rnd, bigs), hexes = bigHexes(q, r, t, free);
+          if (hexes) { putBig(q, r, t, hexes); continue; }
+        }
         const from = (rnd() < decor && deco.length) || !wired.length ? deco : wired;
-        const t = pick(rnd, from); S.cells[i].tile = t; S.cells[i].seq = ++S.seq; S.cells[i].ports = t.ports.slice();
+        const t = pick(rnd, from); put(q, r, t); S.cells[i].ports = t.ports.slice();
       }
     };
 
-    // [ organized ]: walks from a source; each hex on the walk gets the two ports it needs (in and out), then a tile
-    // with exactly those ports. The walk ends at a sink. A branch is only tried where a gate or hub has those 3 ports.
+    // [ organized ]: big pieces first, a walk out of each of their ports; then walks from sources. Each hex on a walk
+    // gets the two ports it needs (in and out), then a tile with exactly those ports. A walk ends at a sink (or, out
+    // of a big piece that's a sink, at a source). A branch is only tried where a gate or hub has those 3 ports.
     S.organized = (seed, o) => {
       const rnd = mulberry(seed); clear();
       const used = new Set();
       const free = (q, r) => inside(q, r) && !used.has(idx(q, r));
       const has = ports => fits(ports).length > 0;
+      // returns the hex where the walk's main line stops
       function walk(q, r, inDir, len) {
         // (q, r) is ours already; inDir: the port we came in by (null at a source)
         const me = S.cells[idx(q, r)];
         if (inDir) me.ports.push(inDir);
-        if (len <= 0) return;
+        if (len <= 0) return idx(q, r);
         const outs = DIRS.filter(d => d !== inDir && free(...step(q, r, d)));
-        if (!outs.length) return;
+        if (!outs.length) return idx(q, r);
         const out = pick(rnd, outs);
         const [nq, nr] = step(q, r, out);
         used.add(idx(nq, nr));
@@ -679,11 +848,29 @@ button.k.on { background: var(--accent); color: var(--bg); }
             walk(bq, br, OPP[b], 1 + Math.floor(rnd() * o.len / 2));
           }
         }
-        walk(nq, nr, OPP[out], len - 1);
+        return walk(nq, nr, OPP[out], len - 1);
       }
-      const starts = S.cells.map((_, i) => i).sort(() => rnd() - 0.5);
+      const cellsShuffled = () => S.cells.map((_, i) => i).sort(() => rnd() - 0.5);
+      // the big pieces: a place where the piece fits and every port has a free hex past it
+      let placed = 0;
+      for (const i of cellsShuffled()) {
+        if (placed >= o.bigs || !bigs.length) break;
+        const q = i % S.cols, r = Math.floor(i / S.cols), t = pick(rnd, bigs);
+        const hexes = bigHexes(q, r, t, free); if (!hexes) continue;
+        const mine = new Set(hexes.map(([a, b]) => idx(a, b)));
+        const outs = t.bports.map(p => { const [hq, hr] = hexes[p.m]; return step(hq, hr, p.d).concat(p.d); });
+        const outIds = outs.map(([a, b]) => idx(a, b));
+        if (outs.some(([a, b]) => !free(a, b) || mine.has(idx(a, b))) || new Set(outIds).size !== outIds.length) continue;
+        for (const h of mine) used.add(h);
+        putBig(q, r, t, hexes); placed++;
+        for (const [a, b] of outs) used.add(idx(a, b));
+        for (const [a, b, d] of outs) {
+          const end = walk(a, b, OPP[d], 1 + Math.floor(rnd() * (o.len - 1)));
+          if (t.kind === 'sink' && S.cells[end].ports.length === 1) S.cells[end].src = true;
+        }
+      }
       let made = 0;
-      for (const i of starts) {
+      for (const i of cellsShuffled()) {
         if (made >= o.circuits) break;
         if (used.has(i)) continue;
         const q = i % S.cols, r = Math.floor(i / S.cols);
@@ -695,7 +882,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       const wanted = { wire: 1 - o.part, part: o.part };
       for (let i = 0; i < S.cells.length; i++) {
         const c = S.cells[i];
-        if (!c.ports.length) continue;
+        if (!c.ports.length || c.owner >= 0) continue;
         let opts2;
         // an end: the walk's start is a source; where it (or a branch) stops, a sink
         if (c.ports.length === 1) opts2 = fits(c.ports, [c.src ? 'source' : 'sink'], true);
@@ -704,12 +891,21 @@ button.k.on { background: var(--accent); color: var(--bg); }
         if (opts2.length) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, opts2));
       }
       const decor = all.filter(t => t.kind === 'decor');
-      for (let i = 0; i < S.cells.length; i++) if (!S.cells[i].tile && !S.cells[i].ports.length && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor));
+      for (let i = 0; i < S.cells.length; i++) { const c = S.cells[i]; if (!c.tile && !c.ports.length && c.owner < 0 && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor)); }
     };
 
-    // a tap: another tile; with keep, one with the same ports (so a circuit stays joined)
+    // a tap: another tile; with keep, one with the same ports (so a circuit stays joined). A big piece swaps for
+    // another of its shape (with keep: with the same ports too).
     S.swap = (q, r, keep, rnd) => {
-      const c = S.cells[idx(q, r)];
+      let c = S.cells[idx(q, r)];
+      if (c.owner >= 0) {
+        c = S.cells[c.owner];
+        const sig = t => t.shape.paths.join('|') + '/' + (keep ? t.ports.join(',') : '');
+        const others = bigs.filter(t => t !== c.tile && sig(t) === sig(c.tile));
+        if (!others.length) return false;
+        c.tile = pick(rnd, others); c.seq = ++S.seq;
+        return true;
+      }
       const ports = c.tile ? c.tile.ports : c.ports;
       let pool = keep ? fits(ports) : all;
       if (keep && !ports.length) pool = pool.concat([null]);   // an empty hex is a choice too
@@ -733,12 +929,17 @@ button.k.on { background: var(--accent); color: var(--bg); }
     // the board as cells: { ch, role } (role: a palette slot); blanks see through
     S.compose = (o) => {
       const W = S.boardW, H = S.boardH, grid = new Array(W * H).fill(null);
-      const stamp = (x0, y0, rows, roleOf) => { for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
+      const stamp = (x0, y0, rows, roleOf) => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
         const ch = rows[r][c]; if (ch === ' ') continue;
         const x = x0 + c, y = y0 + r; if (x < 0 || y < 0 || x >= W || y >= H) continue;
         grid[y * W + x] = { ch, role: roleOf(ch) };
       } };
-      if (o.outline) for (let q = 0; q < S.cols; q++) for (let r = 0; r < S.rows; r++) { const [x, y] = S.origin(q, r); stamp(x, y, TEMPLATE, () => 'dim'); }
+      const artAt = (q, r, t) => { let [x, y] = S.origin(q, r); if (t.shape) { x -= t.shape.members[0].x; y -= t.shape.members[0].y; } return [x, y]; };   // the art's corner, from its anchor
+      if (o.outline) for (let q = 0; q < S.cols; q++) for (let r = 0; r < S.rows; r++) {
+        const c = S.cells[idx(q, r)];
+        if (c.owner < 0) { const [x, y] = S.origin(q, r); stamp(x, y, TEMPLATE, () => 'dim'); }
+        else if (c.owner === idx(q, r)) { const [x, y] = artAt(q, r, c.tile); stamp(x, y, c.tile.shape.outline, () => 'dim'); }
+      }
       const list = [];
       for (let q = 0; q < S.cols; q++) for (let r = 0; r < S.rows; r++) { const c = S.cells[idx(q, r)]; if (c.tile) list.push({ q, r, c }); }
       if (o.win === 'placed') list.sort((a, b) => a.c.seq - b.c.seq);
@@ -746,7 +947,10 @@ button.k.on { background: var(--accent); color: var(--bg); }
         const s = o.win === 'topright' ? 1 : -1;
         list.sort((a, b) => s * ((S.origin(b.q, b.r)[1] - S.origin(a.q, a.r)[1]) || (S.origin(a.q, a.r)[0] - S.origin(b.q, b.r)[0])));
       }
-      for (const { q, r, c } of list) { const [x, y] = S.origin(q, r); stamp(x, y, c.tile.rows, ch => roleFor(c.tile.kind, ch)); }
+      for (const { q, r, c } of list) {
+        const [x, y] = artAt(q, r, c.tile);
+        stamp(x, y, c.tile.rows, ch => roleFor(c.tile.kind, ch));
+      }
       return { W, H, grid };
     };
     return S;
@@ -756,23 +960,32 @@ button.k.on { background: var(--accent); color: var(--bg); }
   const KIND_ROLE = { wire: 'text', part: 'accent', source: 'money', sink: 'rep', gate: 'bright', hub: 'bright', decor: 'mid' };
   function roleFor(kind, ch) { if (kind === 'decor') return 'mid'; return WIRE_CH.includes(ch) ? 'text' : KIND_ROLE[kind] || 'text'; }
 
-  // ---------- the catalog: every tile in a row, its name under it ----------
+  // ---------- the catalog: every tile in a row, its name under it; the big pieces after ----------
   function composeCatalog(tiles, outline, perRow) {
-    const CW = 11, CH = 8, rows = Math.ceil(tiles.length / perRow);
-    const W = perRow * CW, H = rows * CH, grid = new Array(W * H).fill(null);
+    const singles = tiles.filter(t => !t.shape), bigs = tiles.filter(t => t.shape);
+    const CW = 11, CH = 8, rows = Math.ceil(singles.length / perRow);
+    const W = Math.max(perRow * CW, ...bigs.map(t => t.shape.W + 3));
+    // the big pieces flow along rows of their own
+    const spots = []; let bx = 0, by = rows * CH + 1, rowH = 0;
+    for (const t of bigs) {
+      const w = t.shape.W + 3, h = t.shape.H + 3;
+      if (bx && bx + w > W) { bx = 0; by += rowH; rowH = 0; }
+      spots.push([bx + 1, by]); bx += w; rowH = Math.max(rowH, h);
+    }
+    const H = by + rowH, grid = new Array(W * H).fill(null);
     const put = (x, y, ch, role) => { if (x >= 0 && y >= 0 && x < W && y < H) grid[y * W + x] = { ch, role }; };
-    tiles.forEach((t, i) => {
-      const x0 = (i % perRow) * CW + 1, y0 = Math.floor(i / perRow) * CH;
-      for (let r = 0; r < HH; r++) for (let c = 0; c < HW; c++) {
-        const ch = t.rows[r][c];
-        if (ch !== ' ') put(x0 + c, y0 + r, ch, roleFor(t.kind, ch));
-        else if (outline && TEMPLATE[r][c] !== ' ') put(x0 + c, y0 + r, TEMPLATE[r][c], 'dim');
-      }
-      const label = (i + 1 + ' ' + t.name).slice(0, CW - 1);
-      for (let k = 0; k < label.length; k++) put(x0 + k - 1, y0 + 5, label[k], 'bright');
-      const p = (t.ports.join(' ') || t.kind).slice(0, CW - 1);
-      for (let k = 0; k < p.length; k++) put(x0 + k - 1, y0 + 6, p[k], 'mid');
-    });
+    const draw = (t, x0, y0, num, maxW) => {
+      const ol = t.shape ? t.shape.outline : TEMPLATE;
+      if (outline) for (let r = 0; r < ol.length; r++) for (let c = 0; c < ol[r].length; c++) if (ol[r][c] !== ' ') put(x0 + c, y0 + r, ol[r][c], 'dim');
+      for (let r = 0; r < t.rows.length; r++) for (let c = 0; c < t.rows[r].length; c++) { const ch = t.rows[r][c]; if (ch !== ' ') put(x0 + c, y0 + r, ch, roleFor(t.kind, ch)); }
+      const h = t.rows.length;
+      const label = (num + ' ' + t.name).slice(0, maxW);
+      for (let k = 0; k < label.length; k++) put(x0 + k - 1, y0 + h, label[k], 'bright');
+      const p = (t.ports.join(' ') || t.kind).slice(0, maxW);
+      for (let k = 0; k < p.length; k++) put(x0 + k - 1, y0 + h + 1, p[k], 'mid');
+    };
+    singles.forEach((t, i) => draw(t, (i % perRow) * CW + 1, Math.floor(i / perRow) * CH, i + 1, CW - 1));
+    bigs.forEach((t, i) => draw(t, spots[i][0], spots[i][1], singles.length + i + 1, t.shape.W + 2));
     return { W, H, grid };
   }
 
@@ -789,10 +1002,10 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- knobs ----------
   const $ = id => document.getElementById(id);
-  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, rbig: 0.1, bigs: 3, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
   let K = Object.assign({}, DEFAULTS);
   try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
-  const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
+  const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'rbig', 'bigs', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
   function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; syncBar(); }
   function syncBar() {
     $('xGrid').classList.toggle('on', !!K.outline);
@@ -813,8 +1026,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function build() {
     sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set });
-    if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor);
-    else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor });
+    if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor, K.rbig);
+    else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor, bigs: K.bigs });
     dirty = true;
     for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
     $('seed').value = view.seed;
@@ -827,7 +1040,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     board = view.mode === 'catalog' ? composeCatalog(catTiles(), K.outline, Math.max(1, Math.floor(vp().w / cellSize().cw / 11))) : sim.compose({ outline: K.outline, win: K.win });
     dirty = false;
   }
-  const catTiles = () => parsed.tiles.filter(t => K.set === 'all' || (K.set === 'dense') === !!t.dense);
+  const catTiles = () => parsed.tiles.filter(t => t.shape || K.set === 'all' || (K.set === 'dense') === !!t.dense);
   function centerView() {   // the board's middle in the frame's middle; the catalog from its top
     recompose(); const { cw, ch } = cellSize(), v = vp();
     view.panX = (v.w - board.W * cw) / 2;

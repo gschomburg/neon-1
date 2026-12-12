@@ -53,12 +53,33 @@ The page reads the ports from the art.
   - decor: no ports.
 - Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
   hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
-- There are 79 tiles: 40 sparse ones, plus 39 dense ones that fill most of the hex (Greg, 2026-12-12:
+- There are 79 one-hex tiles: 40 sparse ones, plus 39 dense ones that fill most of the hex (Greg, 2026-12-12:
   "a bunch more tiles that are more dense"). They live in the page's `TILE_SRC` block: `# name kind` (and `dense`
   for a busy one), then 5 rows, each after a `>`. Dropped: the "matrix" decor tile (all 1s and 0s), because it was too much (Greg, 2026-12-12).
 - The "tiles" knob (and the bar's `[ all ]` button) picks all, sparse or dense. Mirrored, the dense set has a wire
   or part for every pair of ports. Where a set has no tile that fits (a 3-port branch, say), an organized board
   borrows one from the whole set rather than leave a gap.
+- A mirrored tile keeps its words readable: a run of letters and numbers isn't flipped ("MCU", not "UCM").
+
+## Big pieces
+
+- **Decided (Greg, 2026-12-12):** some circuit tiles cover a few hexes, so there's room for more art inside. Only
+  their outer edges have ports.
+- The shapes (`SHAPES` in the page): each hex is a path of steps from the first one (the anchor).
+  - `tall2`: 2 hexes, one above the other.
+  - `tri3`: 3 hexes in a triangle (it mirrors to point the other way).
+  - `v3`: a V of 3, two on top and one below between them.
+  - `t4`: a T of 4, one in the middle with one up-left, one up-right and one below.
+- On the board, a step is always the same offset in cells, whichever column it starts in. So a piece's art is one
+  block (8 wide and 9 tall for `tall2`, up to 20 by 11 for `t4`), and its header names its shape: `# rack part tall2`.
+- Inside a piece, the edges between its hexes are art, not outline: the grid draws only the piece's outer outline.
+- There are 9 of them: rack, tube, mast (`tall2`); mcu, tank (`tri3`); adder, screen (`v3`); psu, robot (`t4`). They
+  are in every tile set.
+- **[ random ]:** "big pieces share" is how many of the filled hexes try to start a big piece (it needs all its
+  hexes free).
+- **[ organized ]:** "big pieces" are placed first, where every port has a free hex past it. A walk goes out of each
+  port and ends at a sink, or at a source if the piece is a sink.
+- A tap on a big piece swaps it for another of the same shape (with "tap keeps the ports": with the same ports too).
 
 ## Layouts
 
