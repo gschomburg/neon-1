@@ -400,6 +400,9 @@ function listWindow(top, n, rows = CODEX_ROWS, pad = false) {
 const maxTop = (n, rows = CODEX_ROWS, pad = false) => n <= rows - (pad ? 1 : 0) ? 0 : n - (rows - 2);
 const nextTop = (top, d, max) => clamp(top + d, 0, max);
 
+// A "more" row: the inverted button when there's more that way, else a plain blank line, not a 0-wide button the keys
+// could land on (code review I7). Every hand-made scroll area uses it: the CODEX, HOW TO PLAY, the end screen, dev.
+const moreLine = (up, can, id, onTap) => can ? { text: up ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '[ v v v  more  v v v ]', invert: true, id, onTap } : { text: '' };
 // The scroll area every list uses (THE BOARD's tabs; the codex draws the same thing by hand): `rows` lines high,
 // with the "more" rows at the top / bottom when there's more that way, the wheel and swipes scroll it.
 // s: { top } (the caller keeps it). items: X specs, one per line. Always draws exactly `rows` lines.
@@ -409,10 +412,9 @@ function scrollArea(X, T, s, items, rows, idp = 'sa') {
   const by = d => { const t = nextTop(s.top, d, max); if (t !== s.top) { s.top = t; Sound.tick(); } };
   const w = listWindow(s.top, n, rows, true);
   let used = 0;
-  // (a "more" row with nothing more that way is a plain blank line, not a button the keys could land on)
-  if (w.hasUp) { if (w.canUp) X({ text: '[ ^ ^ ^  more  ^ ^ ^ ]', invert: true, id: idp + 'up', onTap: () => by(-1) }); else T(''); used++; }
+  if (w.hasUp) { X(moreLine(true, w.canUp, idp + 'up', () => by(-1))); used++; }
   for (let i = s.top; i < s.top + w.shown; i++) { X(items[i]); used++; }
-  if (w.hasDown) { if (w.canDown) X({ text: '[ v v v  more  v v v ]', invert: true, id: idp + 'dn', onTap: () => by(1) }); else T(''); used++; }
+  if (w.hasDown) { X(moreLine(false, w.canDown, idp + 'dn', () => by(1))); used++; }
   for (; used < rows; used++) T('');
   st.scroll = by;
   return w;

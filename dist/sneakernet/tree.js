@@ -36,8 +36,14 @@ for (const [id, n] of Object.entries(NODES)) { n.id = id; n.aug = n.tier === 2 |
 let STORE = GAME.store.load() || {};
 const storeSave = () => GAME.store.save(STORE);
 let TREE = { owned: [] };
-if (Array.isArray(STORE.owned)) TREE.owned = STORE.owned.filter(k => NODES[k]);
-if (TREE.owned.includes('NP1') && !TREE.owned.includes('NP5')) TREE.owned.push('NP5');   // (a save from before HIDDEN: LOOP was the root, so it had LOOP without the new root)
+// the tree from the save, with old saves' fix-ups (here and storeReload, which runs at every open: code review S3, its
+// fix-up was lost there)
+const treeLoad = () => {
+  const owned = (Array.isArray(STORE.owned) ? STORE.owned : []).filter(k => NODES[k]);
+  if (owned.includes('NP1') && !owned.includes('NP5')) owned.push('NP5');   // (a save from before HIDDEN: LOOP was the root, so it had LOOP without the new root)
+  return owned;
+};
+TREE.owned = treeLoad();
 const saveTree = () => { STORE.owned = TREE.owned.slice(); storeSave(); };
 const owns = id => TREE.owned.includes(id);
 const canBuy = id => !owns(id) && NODES[id].needs.every(owns);
@@ -100,7 +106,7 @@ let custom = { p: ['-', '-'], g: ['flare', 'noise'] };
 // the game's save again (each time it opens: SNK.start, SNK.openDrum), so a wipe or a reload of the save mid-session shows
 function storeReload() {
   STORE = GAME.store.load() || {};
-  TREE.owned = (Array.isArray(STORE.owned) ? STORE.owned : []).filter(k => NODES[k]);
+  TREE.owned = treeLoad();
   const c = STORE.custom; custom = c && Array.isArray(c.p) && Array.isArray(c.g) ? c : { p: ['-', '-'], g: ['flare', 'noise'] };
 }
 { const c = STORE.custom; if (c && Array.isArray(c.p) && Array.isArray(c.g)) custom = c; }

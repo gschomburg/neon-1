@@ -9,6 +9,10 @@ NEON_FILES.push(['engine/cutscene.js', 'v16.99']);
 // Full screen: one line at a time, typed in; a tap (or a key) finishes the line, then moves on. The last tap ends it.
 function playScene(id, onEnd = null) {   // (onEnd: what comes after it: the H3AV3N ending)
   if (!QUEST_SCENES[id]) return;
+  // An open CALL goes back to the front of the queue and comes up again after the scene, onClose and all (code review
+  // I12: it was dropped). Its buttons and callClose clear st.callBox before they run (engine/quests.js), so one still
+  // open here was cut off by something else (b0y's raid call vs the 'gate' scene).
+  if (st.callBox) { const b = st.callBox; delete b.t0; CALL_QUEUE.unshift(b); }
   st.callBox = null;
   st.qScene = { id, i: 0, t0: performance.now(), onEnd, frames: QUEST_SCENES[id].map(sceneFrameIn), picks: {} };
   st.kbFocus = st.hoverBtn = null;

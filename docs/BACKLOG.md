@@ -22,8 +22,6 @@ Groups 1 to 5 are done (v16.97, v16.98: CHANGELOG). What's left:
 - [ ] The playtest's HEADLINE differed once (2026-12-11): its hint is a scrolling headline, caught at another offset.
   Add it to playtest.js TIMING if it happens again.
 - [ ] Watch tools/checks/out/test-history.txt for flakes left after T5 (the flaky map waits).
-- [ ] Later items in the note (B6, S3, S8, I7-I9, I11, I12, T6):
-  pick from the note when a file is next touched.
 
 ## Docs cleanup pass (Greg, 2026-12-11)
 - [ ] Some docs have grown bigger than they need to be. QUESTS.md is 1,547 lines with every quest's design in it. Split

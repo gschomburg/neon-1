@@ -12,6 +12,9 @@ function showEventCard(sector, again = false) {
   if (!ev) return;
   st.evCard = { ev, ev2: ev2 || null, sector, again, t0: null };   // t0: set when it first shows (after the climb)
 }
+// It draws, and takes taps and keys, only once the map's climb has settled (scene.js OVERLAYS 'event'): before that the
+// map under it gets them (code review I8: it took every tap while it wasn't drawn yet).
+const evCardReady = () => { const mv = st.mapView; return st.mode === 'map' && !(mv && mv.row !== mv.target) && !st.wipe && !st.transitioning; };
 function closeEventCard() {
   const c = st.evCard;
   if (!c) return;
@@ -79,8 +82,7 @@ function buildEventCard(ctx, now) {
   const { put, bg, cells, addHit } = ctx, c = st.evCard;
   const eye = c.ev === 'roadmap';   // (LIMBO's ROADMAP card: engine/limbo.js limboCardRows)
   if (!SECTOR_EVENTS[c.ev] && !eye) { st.evCard = null; return; }
-  const mv = st.mapView;
-  if (st.mode !== 'map' || (mv && mv.row !== mv.target) || st.wipe || st.transitioning) return;
+  if (!evCardReady()) return;
   if (c.t0 == null) { c.t0 = now; Sound.shield(); if (!eye) markSeen('ev_' + c.ev); if (c.ev2) markSeen('ev_' + c.ev2); }   // its own alert sound; the codex logs it
   const rows = eventCardRows(c.ev, c.sector, c.ev2, c.almanac);
   const w = EV_W + 2, h = rows.length + 2, x0 = Math.max(0, Math.floor((L.wc - w) / 2)), y0 = Math.max(0, Math.floor((L.hc - h) / 2));

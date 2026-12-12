@@ -242,7 +242,7 @@ function openCodex(want) {
     // shows are built, and building one starts its decode (cx: "the first time the codex shows it"). Code review D4.
     const w = listWindow(top, n, rows, true);
     let used = 0;
-    if (w.hasUp) { X({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: 'moreup', onTap: () => scrollBy(-1) }); used++; }
+    if (w.hasUp) { X(moreLine(true, w.canUp, 'moreup', () => scrollBy(-1))); used++; }
     for (let idx = top; idx < top + w.shown; idx++) {
       const key = list[idx], seenK = seenOf(key);
       const base = { list: true, id: 'cx' + idx, onTap: () => { sel = idx; Sound.tick(); }, sel: idx === sel };
@@ -275,7 +275,7 @@ function openCodex(want) {
       }
       used++;
     }
-    if (w.hasDown) { X({ text: w.canDown ? '[ v v v  more  v v v ]' : '', invert: true, id: 'moredn', onTap: () => scrollBy(1) }); used++; }
+    if (w.hasDown) { X(moreLine(false, w.canDown, 'moredn', () => scrollBy(1))); used++; }
     for (; used < rows; used++) T('');
     lines.push(...lines.splice(d0, d1 - d0));   // (the details, under the list)
   }, '> codex open.', { full: true, top: TO_TITLE });

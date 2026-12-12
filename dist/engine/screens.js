@@ -416,10 +416,10 @@ function overLines() {
   const w = listWindow(om.top, total, view);
   const shown = extras.slice(om.top, om.top + w.shown);
   const mapH = w.shown - shown.length;
-  if (w.hasUp) lines.push({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: 'omup', onTap: () => st.scroll && st.scroll(-1) });
+  if (w.hasUp) lines.push(moreLine(true, w.canUp, 'omup', () => st.scroll && st.scroll(-1)));
   lines.push(...shown);
   if (mapH) lines.push({ mapView: true, h: mapH, top: Math.max(0, om.top - E), r, noArrows: true });
-  if (w.hasDown) lines.push({ text: w.canDown ? '[ v v v  more  v v v ]' : '', invert: true, id: 'omdn', onTap: () => st.scroll && st.scroll(1) });
+  if (w.hasDown) lines.push(moreLine(false, w.canDown, 'omdn', () => st.scroll && st.scroll(1)));
   T('');
   lines.push(...bottom);
   return lines;

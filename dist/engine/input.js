@@ -180,6 +180,10 @@ function gameDown(e) {
   // its own gear, while it plays: one tap pauses it, in two-tap mode too (Greg, 2026-11-29: the first tap only showed its info)
   if (g0dxOn() && !st.pause && !st.dev && h.kind === 'item' && st.run.items[h.i] && st.run.items[h.i].key === 'g0dexe') { g0dxPause('paused. tap it to go on.'); st.selItem = -1; return; }
   const oneTap = save.tapMode === 'one';
+  if (h.kind === 'tile' && st.coin) {   // a coin up from the C key: a tap on a node puts it away, then picks as usual (code review I9)
+    if (st.coin.flipAt) return;   // (mid-flip: the flip decides)
+    coinCancel();
+  }
   if (h.kind === 'tile' && coinOn() && !st.busy && !st.coin) {
     // COIN FLIP: a press waits: a quick tap picks, a hold (or a drag up) brings the coin up
     st.coinPress = { i: h.i, x: e.clientX, y: e.clientY, t0: performance.now() };
@@ -286,7 +290,7 @@ function gameKey(e) {
   const arrow = k.startsWith('arrow');
   if (arrow || k === ' ' || k === 'enter') e.preventDefault();
   // (` and ~ never get here: THE SHELL and the old dev menu take them first, engine/shell.js)
-  if (st.boot) { introKey(e.key.toLowerCase()); return; }   // the intro: Enter / Space start and skip, N / L pick
+  if (st.boot && !st.dev) { introKey(e.key.toLowerCase()); return; }   // the intro: Enter / Space start and skip, N / L pick (not under the dev menu, like its taps: code review I11)
   { const o = overlayTop(); if (o) { e.preventDefault(); return o.key(k); } }   // the top overlay takes the key (OVERLAYS, engine/scene.js)
   if (st.intro) { st.intro.skip = true; return; }   // any key skips a corp intro
   if (st.bossIntro) { st.bossIntro.skip = true; return; }

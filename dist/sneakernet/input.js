@@ -251,6 +251,9 @@ function infoAt(f, x, y) {
 }
 const onKey = ev => {
   if (!SNK.on) return;   // (shown or not: the keys are SNEAKERNET's only while it's on)
+  // the DEV panel's SKILL TREE form, over everything (THE DRUM and THE LOADOUT too, with no run): Esc closes it (code review
+  // S8: under THE LOADOUT, Esc closed its kit pick instead)
+  if (!$('tree-form').hidden || (S && S.form)) { if (ev.key === 'Escape') closeTree(); return; }
   if (K.SCREEN === 'loadout' && S && S.tut && isLine(S.popup)) { ev.preventDefault(); coOn(); return draw(); }   // (the training: his line over THE LOADOUT, any key is on)
   if (K.SCREEN === 'drum' && K.TOUR.lineUp() && ev.key !== 'Escape') { ev.preventDefault(); K.TOUR.on(); return draw(); }   // (THE DRUM's tour: his line, any key is on; Esc still goes BACK)
   if (K.SCREEN) { if (K.SCR && K.SCR.key(ev.key, ev.shiftKey)) ev.preventDefault(); return; }   // (THE DRUM, THE LOADOUT: theirs)
@@ -258,7 +261,6 @@ const onKey = ev => {
   if (!$('viewer').hidden) { if (ev.key === 'Escape') closeViewer(); if (ev.key === 'ArrowRight') viewerStep(1); if (ev.key === 'ArrowLeft') viewerStep(-1); if (ev.key === 'r' || ev.key === 'R') { K.V.seeds[K.V.i] = newSeed(); viewerShow(); } if (ev.key === 'l' || ev.key === 'L') toggleLabels(); return; }   // (the dev panel's controls take their own keys)
   const k = ev.key.toLowerCase();
   if (k === '?' || k === '/') return toggleHelp();
-  if (S.form) { if (k === 'escape') closeTree(); return; }   // (the DEV panel's SKILL TREE form: Esc closes it)
   if (K.helpOpen) { if (k === 'escape' || k === 'enter' || k === ' ') { ev.preventDefault(); toggleHelp(); } return; }
   if (S.popup && isLine(S.popup)) { ev.preventDefault(); if (k === 'escape' || k === 'enter' || k === ' ' || k.length === 1) coOn(); return draw(); }   // (DIALUP's line: on)
   if (S.popup && boxKey(k)) { ev.preventDefault(); return; }

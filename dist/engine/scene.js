@@ -23,7 +23,7 @@ const OVERLAYS = [
   // a screen's own popups, under the rest (an ad or a card comes up over them): THE KILN's recipes, the PIER's LANDED card
   { id: 'kilnbox', on: () => kilnBoxUp(), shown: () => true, build: c => kilnRecipeBox(c), tap: h => kilnBoxTap(h), key: k => kilnBoxKey(k) },   // engine/kiln_view.js
   { id: 'ad', on: () => !!st.ad, shown: () => true, build: (c, now) => buildAd(Object.assign(c, { under: true }), now), tap: h => adTap(h, performance.now()), key: k => adKey(k, performance.now()) },   // engine/ads.js
-  { id: 'event', on: () => !!st.evCard, shown: () => !st.ad, build: (c, now) => buildEventCard(c, now), tap: h => evTap(h), key: k => evKey(k) },   // a SECTOR EVENT card, engine/events.js
+  { id: 'event', on: () => !!st.evCard, shown: () => !st.ad && evCardReady(), build: (c, now) => buildEventCard(c, now), tap: h => evTap(h), key: k => evKey(k) },   // a SECTOR EVENT card, engine/events.js
   { id: 'hacker', on: () => !!st.hkCard, shown: () => !st.ad, tick: now => hkCardTick(now), build: (c, now) => buildHkCard(c, now), tap: () => hkCardTap(), key: k => hkCardKey(k) },   // a rival coming in, crew you called: engine/hackers.js
   { id: 'feat', on: () => !!st.featBox, shown: () => !st.ad && !st.evCard, tick: now => featBoxTick(now), build: (c, now) => buildFeatBox(c, now), tap: h => featTap(h), key: k => featKey(k) },   // engine/feats.js
   // a quest scene, full screen (engine/quests.js): under the CALL box, which only comes up once the scene has gone dark

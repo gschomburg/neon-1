@@ -26,8 +26,8 @@ CHECKPOINT: confirmed for locked mods; quest gear is safe.
 - Suspected: CHECKPOINT empties your belt and mods including quest gear (the other death chips skip quest gear).
 
 ### The WORKBENCH, THE SHELL, quests
-- Suspected: `playScene` drops an open CALL without its onClose (b0y's raid call vs the 'gate' scene); the editor's
-  FX preview of a scene moves POPS's quest on; [ CANCEL ] on a near-word leaves a BLANK in slot 5.
+- Suspected: the editor's FX preview of a scene moves POPS's quest on; [ CANCEL ] on a near-word leaves a BLANK in
+  slot 5. (`playScene` dropping an open CALL: fixed, code review I12.)
 
 ### The run, saving, feats
 - (Both fixed in v16.96: G0D MAZE's place is saved with the run, CORP_SAVE `maze`; `kill -9` and `run.die` call

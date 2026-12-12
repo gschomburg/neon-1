@@ -67,9 +67,10 @@ ${H.pageBase}
 
 async function play(file) {
   const page = H.testPage(file, PLAYER, { key: 'playtest' });
-  const step = Math.ceil(80 / PARTS);   // (the last part takes the rest: the page slices the corp list)
+  // the parts split about 80 corps; the last one takes every corp after its start, however many there are (code review T6)
+  const step = Math.ceil(80 / PARTS);
   const parts = await Promise.all(Array.from({ length: PARTS }, (_, i) =>
-    H.runPage(page, { hash: `${i * step}:${(i + 1) * step + (i === PARTS - 1 ? 50 : 0)}`, ms: 3000000, size: '420,860', timeout: 30 * 60 * 1000 })));
+    H.runPage(page, { hash: `${i * step}:${i === PARTS - 1 ? 9999 : (i + 1) * step}`, ms: 3000000, size: '420,860', timeout: 30 * 60 * 1000 })));
   const all = { corps: {}, errors: [] };
   for (const p of parts) { if (p.error) { all.errors.push(p.error); continue; } Object.assign(all.corps, p.corps); all.errors.push(...p.errors); }
   return all;

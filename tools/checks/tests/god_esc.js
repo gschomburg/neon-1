@@ -37,7 +37,7 @@ module.exports = { name: 'god_esc', body: `
   // ---- I6: Esc in the G0D fight opens the menu (as the header's NeoN+1 does)
   G0DF.skipCine = true;
   heavenSetup(); toMap(); await settle('heaven map');
-  quiet(); st.evCard = null;   // (the sector's event card, waiting for the climb, would take the key first: code review I8)
+  quiet(); st.evCard = null;   // (the sector's event card: put away so it can't come up over the fight. A waiting one no longer takes keys: code review I8)
   { const node = Object.values(st.run.map).find(o => o.heaven === 'g0d');
     g0dfStart('fight', { real: true, node, startInt: st.run.integrity, startCr: st.run.credits }); await sleep(1500);
     check(st.mode === 'g0df' && runMenuOk(), 'I6: the fight can take the menu');

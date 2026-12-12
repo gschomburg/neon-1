@@ -18,6 +18,21 @@ lists them).
   - **I10:** leaving the PIER keeps it drawn under the wipe (st.fish cleared after it, not before).
   - **A6:** OMNI's "it copies one of:" line shows whole corp codes and "+N" for the rest, never half a code.
   - **A7:** NANO CELL's face is 3 wide: `NbB` (niobium, power B = 11, like LI-ION's `Li9`).
+  - **B6:** KLUDGE's "once a WORKBENCH" holds when you leave a bench and come back. The run keeps the benches it was
+    spent at (`run.kludged`, by node id).
+  - **I7:** a scroll list's "more" row with nothing more that way is a plain blank line in the CODEX, HOW TO PLAY, the
+    end screen and the dev menus, not a 0-wide button the arrow keys could land on (textboard.js moreLine, which
+    scrollArea uses too).
+  - **I8:** a SECTOR EVENT card waiting for the map's climb takes no taps or keys until it draws (events.js
+    evCardReady).
+  - **I9:** a COIN FLIP coin opened with C goes away when a tap picks a node (mid-flip, the tap waits).
+  - **I11 (dev):** with the dev menu open during the intro, keys go to the dev menu, as taps already did.
+  - **I12:** a quest scene over an open CALL puts the CALL back at the front of the queue. It comes up again after
+    the scene, and its onClose still runs.
+  - **S3:** an old save's SKILL TREE fix-up (LOOP without HIDDEN) holds after SNEAKERNET opens (tree.js treeLoad, at
+    boot and in storeReload).
+  - **S8 (dev):** Esc with the DEV panel's SKILL TREE form open closes the form, also over THE DRUM and THE LOADOUT.
+  - **T6:** playtest.js's last part plays every corp after its start, however many corps there are.
 - **v16.98** (2026-12-11): **The code review's group 5, structure** (docs/notes/2026-12-11-code-review.md). Nothing on
   screen changes.
   - **F8, the small moves:** wrapText / listWindow / scrollArea / scrollFollow from codex.js to textboard.js;

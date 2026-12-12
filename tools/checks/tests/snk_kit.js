@@ -12,6 +12,13 @@ module.exports = { name: 'snk_kit', query: 'nointro=1', body: `
     for (const [k, it] of Object.entries(SNK.ITEMS)) if (SNK.wrap(it.desc, 34).length > 5) long.push(it.name);
     check(!long.length, 'every text fits THE LOADOUT card: ' + (long.join(', ') || 'yes')); }
   snkOpen('KITSEED'); await sleep(400);
+  // the DEV panel's SKILL TREE form over THE LOADOUT: Esc closes the form, not THE LOADOUT under it (code review S8)
+  { const kd = key => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })), form = document.getElementById('tree-form');
+    check(D().screen === 'loadout', 'THE LOADOUT is up (' + D().screen + ')');
+    D().tree.openTree(); check(!form.hidden, 'the SKILL TREE form opens');
+    kd('Escape'); await sleep(50);
+    check(form.hidden, 'Esc closes the form');
+    check(D().screen === 'loadout', 'and THE LOADOUT stays'); }
   D().pickLoadout(); await sleep(300);
   check(D().S.msg === 'SHINOBI: SHADOW + LOADING.', 'the kit line: its name (SHADOW first: SHINOBI), its augments only (' + D().S.msg + ')');
   // YOUR KIT: a line each, augments, then skills, then tools; tapping one shows its text

@@ -394,7 +394,7 @@ function openHelp(want) {
     const w = listWindow(top, rowsArr.length, CONTENT_ROWS);
     // The up row is always the window's first row, the down row always its last.
     let used = 0;
-    if (w.hasUp) { X({ text: w.canUp ? '[ ^ ^ ^  more  ^ ^ ^ ]' : '', invert: true, id: 'hup', onTap: () => scrollBy(-1) }); used++; }
+    if (w.hasUp) { X(moreLine(true, w.canUp, 'hup', () => scrollBy(-1))); used++; }
     else if (rowsArr.length < CONTENT_ROWS) { T(''); used++; }   // (a page that doesn't scroll starts a row down too, where the up row would be: every page's title on the same row. Meat notes 2026-11-23)
     const drawn = new Set();
     for (let i = top; i < top + w.shown; i++) {
@@ -405,7 +405,7 @@ function openHelp(want) {
       used++;
     }
     for (; used < CONTENT_ROWS - (w.hasDown ? 1 : 0); used++) T('');
-    if (w.hasDown) X({ text: w.canDown ? '[ v v v  more  v v v ]' : '', invert: true, id: 'hdn', onTap: () => scrollBy(1) });
+    if (w.hasDown) X(moreLine(false, w.canDown, 'hdn', () => scrollBy(1)));
     T(SEP, C.dim);
     T('');   // (the way out is top left: [< TITLE]; the training is a button at the top of THE BASICS)
   }, '> manual loaded.', { full: true, top: TO_TITLE });

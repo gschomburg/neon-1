@@ -316,3 +316,9 @@ a missing report. Popup cards all draw through popupBox.
 - **F10:** done (2026-12-11): HELLO WORLD's TH3 W4LL step is 'wall' and the TH3 K1LN seed is 'k1ln'. 'kiln' is
   THE KILN itself now: its node type, mode, music and the editor's jump. save.js moves old saves over (saveFixHello,
   savedRun); tests/npu checks both. 'kilncall' (TWENTY-SEVEN, b0y's plan for the letters) keeps its name.
+- **The later items B6, S3, S8, I7-I9, I11, I12, T6:** done (2026-12-11; CHANGELOG v16.99 has each). New checks:
+  tests/kludge_bench, coin_tap, more_rows, snk_oldtree; overlays (I8, I12) and snk_kit (S8) got more.
+  - I8 decided (Claude): the waiting card lets the map have its input until it can draw. A node tapped mid-climb
+    goes ahead; the card then comes up the next time you're on a settled map.
+  - I12 decided (Claude): the cut-off CALL goes back to the front of the queue and comes up after the scene (not
+    closed with its onClose run, which could start what the call was holding back).

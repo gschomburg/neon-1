@@ -424,7 +424,11 @@ function benchBuild(code = null, force = false) {
   const view = rc ? (rc.kind === 'mod' ? modView(rc.key, 0) : itemView(rc.key, 0)) : null;
   const spent = b.slots.slice(0, 3).concat(rc && rc.kind === 'mod' ? [] : [mult], [b.slots[4]]).filter(Boolean);   // (slot 4: the BLANK, spent on a chip)
   const free = !!(rc && st.run && st.run.freeBuild) && !benchTutOn(); if (free) st.run.freeBuild = false;   // FREE PRESS (a chip: engine/deck.js): the first build uses no letters (one that makes something: a fizzle burns its letters, and FREE PRESS waits. Code review B5)
-  const kludge = !rc && !free && !benchTutOn() && jackLv('kludge') > 0 && !b.kludged; if (kludge) b.kludged = true;   // KLUDGE (a CREW JACK: engine/deck.js): a failed build gives its letters back, once a WORKBENCH
+  // KLUDGE (a CREW JACK: engine/deck.js): a failed build gives its letters back, once a WORKBENCH. Kept on the run by
+  // the bench's node id, so leaving and coming back doesn't give it again (code review B6); the run saves it whole.
+  const kl = st.run ? (st.run.kludged = st.run.kludged || []) : [], kid = b.node && b.node.id;
+  const kludge = !rc && !free && !benchTutOn() && jackLv('kludge') > 0 && !b.kludged && !kl.includes(kid);
+  if (kludge) { b.kludged = true; if (kid != null) kl.push(kid); }
   if (!free && !kludge) for (const ch of spent) { letters[ch]--; if (letters[ch] <= 0) delete letters[ch]; }
   b.anim = { t0: performance.now(), word, slots: b.slots.slice(0, 3), x: b.slotX.slice(), y: b.slotY, rc, view, n, where, lucky: code === '?', mult, kludge };
   b.slots = [null, null, null, null, null];
