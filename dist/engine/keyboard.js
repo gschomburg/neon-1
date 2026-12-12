@@ -96,7 +96,7 @@ function kbDraw(o) {
   };
   g.textAlign = 'center'; g.textBaseline = 'middle';
   let y = top + G.pad;
-  if (o.special) {   // the SPECIAL row: wildcards, BLANKs (later the DIVINE letters)
+  if (o.special) {   // the SPECIAL row: wildcards, BLANKs and the DIVINE letters (keys of their own, below)
     g.fillStyle = P.mid; g.font = font(DRAW_FONT.weight, Math.round(G.kh * 0.24)); g.textAlign = 'left';
     g.fillText('SPECIAL', G.x0, y + G.kh / 2); g.textAlign = 'center';
     inSpecial = true;
