@@ -62,7 +62,7 @@ The page reads the ports from the art.
 
 ## Layouts
 
-- **[ random ]:** any tile on any hex, at a fill chance.
+- **[ random ]:** any tile on any hex, at a fill chance. "decor share" is how many of the filled hexes get decor (the rest get a wired tile).
 - **[ organized ]:** walks start at a source. Each hex on a walk gets the ports it needs (the way in and the way out),
   then a tile with exactly those ports. A walk ends at a sink. A branch is tried only where some gate or hub has those
   3 ports. The empty hexes get decor, at a chance.

@@ -91,6 +91,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
     <h2>[ random ]</h2>
     <label><span>filled (0-1)</span><input type="number" id="k_fill" min="0" max="1" step="0.05"></label>
+    <label><span>decor share (0-1)</span><input type="number" id="k_rdecor" min="0" max="1" step="0.05"></label>
 
     <h2>[ organized ]</h2>
     <label><span>circuits</span><input type="number" id="k_circuits" min="1" max="200" step="1"></label>
@@ -646,10 +647,15 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const clear = () => { S.cells = new Array(S.cols * S.rows).fill(null).map(() => ({ tile: null, ports: [], seq: 0 })); };
     const put = (q, r, tile) => { const c = S.cells[idx(q, r)]; c.tile = tile; c.seq = ++S.seq; };
 
-    S.random = (seed, fill) => {
+    // decor: the share of the filled hexes that get a decor tile (the rest get a wired one)
+    S.random = (seed, fill, decor) => {
       const rnd = mulberry(seed); clear();
+      const deco = all.filter(t => t.kind === 'decor'), wired = all.filter(t => t.kind !== 'decor');
       const order = S.cells.map((_, i) => i).sort(() => rnd() - 0.5);   // placed in a random order (for "last placed")
-      for (const i of order) if (rnd() < fill) { const t = pick(rnd, all); S.cells[i].tile = t; S.cells[i].seq = ++S.seq; S.cells[i].ports = t.ports.slice(); }
+      for (const i of order) if (rnd() < fill) {
+        const from = (rnd() < decor && deco.length) || !wired.length ? deco : wired;
+        const t = pick(rnd, from); S.cells[i].tile = t; S.cells[i].seq = ++S.seq; S.cells[i].ports = t.ports.slice();
+      }
     };
 
     // [ organized ]: walks from a source; each hex on the walk gets the two ports it needs (in and out), then a tile
@@ -789,10 +795,10 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- knobs ----------
   const $ = id => document.getElementById(id);
-  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
   let K = Object.assign({}, DEFAULTS);
   try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
-  const NUM = ['cols', 'rows', 'cell', 'fill', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
+  const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
   function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; syncBar(); }
   function syncBar() {
     $('xGrid').classList.toggle('on', !!K.outline);
@@ -813,7 +819,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function build() {
     sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set });
-    if (view.mode === 'random') sim.random(view.seed, K.fill);
+    if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor);
     else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor });
     dirty = true;
     for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
