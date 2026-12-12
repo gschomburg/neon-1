@@ -5,7 +5,7 @@
 // numbers here. The numbers are all in G0DF; the neon editor's g0d tab can change them.
 // The final stand is engine/g0dstand.js; the gear and the loop, board, taps and bar are engine/g0dfight_loop.js.
 'use strict';
-NEON_FILES.push(['engine/g0dfight.js', 'v16.99']);
+NEON_FILES.push(['engine/g0dfight.js', 'v17.00']);
 
 const G0DF = {
   boy: true,                 // b0y helps (his cursors and his lines)

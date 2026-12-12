@@ -7,7 +7,7 @@
 // setRun(s), and sneakernet.js newRun (the one place S is assigned) calls PARTS.setRun, which tells them all.
 // Loads before the parts and sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/parts.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/parts.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeParts = (K) => {

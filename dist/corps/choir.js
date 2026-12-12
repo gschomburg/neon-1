@@ -1,6 +1,6 @@
 // NeoN+1 corps/choir.js
 'use strict';
-NEON_FILES.push(['corps/choir.js', 'v16.99']);
+NEON_FILES.push(['corps/choir.js', 'v17.00']);
 // Its boss reward: TITHE gear x2 (tithe), defined with the gear in data/mods.js (ITEMS),
 // its effect in engine/active.js.
 

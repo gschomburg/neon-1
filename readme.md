@@ -83,7 +83,7 @@ The game is at **v15.00**. The build number is `VERSION` in `dist/engine/core.js
   every game file, the `?v=` on every script link in `index.html`, `dist/version.json`, and the corp lists in
   the tool pages.
 - The hosted game reads `version.json` and offers an update on the title screen when the server has a newer build.
-- A new major needs a new save slot (`STORE_KEY` in `engine/core.js`, `beta_runner.v16.save` now). The first time a
+- A new major needs a new save slot (`STORE_KEY` in `engine/core.js`, `beta_runner.v17.save` now). The first time a
   new major loads, it copies the newest older save over, so nobody starts over. `bump.js` reminds you.
 - A save that's there but won't load (bad JSON, or a `format` other than `SAVE_FORMAT`) isn't written over: its text
   is kept at `STORE_KEY + '.bad'` (the first one), the fresh save logs it in `saveLost`, and a `save_lost` stat goes

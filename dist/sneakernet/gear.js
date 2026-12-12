@@ -8,7 +8,7 @@
 // throwNoise, blast, layMine, climbRope, pickUpBox, mineCheck, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/gear.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/gear.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeGear = (K) => {

@@ -23,6 +23,10 @@ misc notes
     - make a circuit board
 
 - hex based game, like chess or checkers
+    - or a tactics type game or style
+    - ticket to ride terrain hexes
+    - chip/circuit building
+    - some other type of network/sectors
 
 chips
 **********

@@ -3,7 +3,7 @@
 // Moved out of engine/g0dfight.js (code review F5, 2026-12-11), which keeps G0DF, the start and stop, b0y, the maze and
 // the fight. Loads after it.
 'use strict';
-NEON_FILES.push(['engine/g0dfight_loop.js', 'v16.99']);
+NEON_FILES.push(['engine/g0dfight_loop.js', 'v17.00']);
 // ---------------- Gear in the G0D fight and the final stand (the user, 2026-10-30: "stim should work") ----------------
 // engine/active.js asks here when you're on this screen (canUse / whyNotItem / gearFx). What works: PATCH (as anywhere),
 // LOTTO, ENCORE; FWALL (it takes the next INT loss: g0dfHurt); STIM; SHOE (it hits the open eye; in the final stand it

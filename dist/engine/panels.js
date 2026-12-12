@@ -1,6 +1,6 @@
 // NeoN+1 engine/panels.js: Panels: rewards, markets, caches, the swap screen...
 'use strict';
-NEON_FILES.push(['engine/panels.js', 'v16.99']);
+NEON_FILES.push(['engine/panels.js', 'v17.00']);
 
 // ---------------- Panels ----------------
 // The title and the menu screens use the whole screen: no header, HUD or tray.

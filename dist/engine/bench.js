@@ -10,7 +10,7 @@
 // This file is the rules (recipes, letters, judge, build, shred, give, the locker, keys); the screen is engine/bench_view.js
 // (code review F4).
 'use strict';
-NEON_FILES.push(['engine/bench.js', 'v16.99']);
+NEON_FILES.push(['engine/bench.js', 'v17.00']);
 
 const BENCH = {
   bonus: 0.25,   // a shred: the chance of one random bonus letter (weighted by how often recipes use it)

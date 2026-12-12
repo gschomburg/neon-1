@@ -10,7 +10,7 @@
 // customTools, openKit, setRun } and the lets.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/tree.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/tree.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeTree = (K) => {

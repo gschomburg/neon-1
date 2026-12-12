@@ -8,7 +8,7 @@
 // G0D dying and the collapse: engine/heaven_end.js.
 // The heaven corps aren't in CORPS (so they never come up in a normal run): corpDef looks here too (engine/corps.js).
 'use strict';
-NEON_FILES.push(['engine/heaven.js', 'v16.99']);
+NEON_FILES.push(['engine/heaven.js', 'v17.00']);
 
 const HEAVEN = {};
 

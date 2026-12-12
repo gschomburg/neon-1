@@ -2,7 +2,7 @@
 // the final stand's opening out of the hole, G0D dying, and the collapse (step 5). Moved out of engine/heaven.js
 // (code review F2, 2026-12-11), which keeps the sector, the seed, G0D MAZE, the wake-up and fight, and the music.
 'use strict';
-NEON_FILES.push(['engine/heaven_end.js', 'v16.99']);
+NEON_FILES.push(['engine/heaven_end.js', 'v17.00']);
 
 // ---------------- Step 4: the fake win ----------------
 // (docs/quests/system_failure.md "G0D FIGHT: it dies (and doesn't)"; v3, the user 2026-10-31.) The real rewards screen (openChoice: G0D

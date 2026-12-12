@@ -2,7 +2,7 @@
 // maze (engine/g0dfight.js), the gear that works there, the seed's sector 1 market (engine/heaven.js) and b0y's
 // market lines (engine/heaven_mold.js). Moved out of the engine (code review F2, 2026-12-11).
 'use strict';
-NEON_FILES.push(['data/heaven.js', 'v16.99']);
+NEON_FILES.push(['data/heaven.js', 'v17.00']);
 
 // ---------------- Lines ----------------
 // (the terminal fits about 37 characters after "> b0y: ": keep them short)

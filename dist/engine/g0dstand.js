@@ -2,7 +2,7 @@
 // Moved out of engine/g0dfight.js (code review F5, 2026-12-11), which keeps G0DF, the start and stop, b0y, the maze and
 // the fight. Loads after it.
 'use strict';
-NEON_FILES.push(['engine/g0dstand.js', 'v16.99']);
+NEON_FILES.push(['engine/g0dstand.js', 'v17.00']);
 // ---------------- G0D FINAL STAND ----------------
 // All his eyes, in order. Each cycles red, then blue: tap it while it's blue. Red taps cost 2s. A clock: he's getting
 // away. Not all his eyes in time = it starts over.

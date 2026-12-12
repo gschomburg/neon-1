@@ -10,7 +10,7 @@
 // Gives { ui, G, UIS, nextUI, cellAt, dirOf, stickDead, STICK_LOOKS, infoAt, mapTap, snapTap, tapWorth, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/input.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/input.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeInput = (K) => {

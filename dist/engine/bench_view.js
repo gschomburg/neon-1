@@ -3,7 +3,7 @@
 // pointer. The bench's rules (recipes, letters, judge, build, shred, give, the locker, its keys) are engine/bench.js.
 // Moved out of bench.js (code review F4, 2026-12-11).
 'use strict';
-NEON_FILES.push(['engine/bench_view.js', 'v16.99']);
+NEON_FILES.push(['engine/bench_view.js', 'v17.00']);
 
 
 // ---------------- the screen (panel lines; the grid) ----------------

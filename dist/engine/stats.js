@@ -18,7 +18,7 @@
 //   save_lost  the save was there but couldn't be read (engine/save.js SAVE_LOST): why (parse / format), format, kept
 //              (its text copied to STORE_KEY + '.bad'). No rid. Shouldn't ever happen: one in the stats is a bug.
 'use strict';
-NEON_FILES.push(['engine/stats.js', 'v16.99']);
+NEON_FILES.push(['engine/stats.js', 'v17.00']);
 
 // Off for multiplayer, the editor and automated test runs (the playtest tools).
 function statOn() {   // (run kinds: engine/save.js)

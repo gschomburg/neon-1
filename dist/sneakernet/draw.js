@@ -9,7 +9,7 @@
 // Gives { put, putR, putSmall, btn, draw, floorWipe, burstAt, hits, PULSE, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/draw.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/draw.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeDraw = (K) => {

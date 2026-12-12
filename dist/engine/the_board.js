@@ -2,7 +2,7 @@
 // QUESTS). Moved out of engine/menus.js (code review F7, 2026-12-11), which keeps Settings, REPLAYS, resuming a run and
 // the pause menu. Loads after it. Not engine/board.js: that's the node grid.
 'use strict';
-NEON_FILES.push(['engine/the_board.js', 'v16.99']);
+NEON_FILES.push(['engine/the_board.js', 'v17.00']);
 
 // The hub for everything that lasts between runs (docs/PROGRESSION.md): YOU (your card: logo, title, color), REP
 // (the posts you buy with REP), FEATS, STATS. The BBS header sits over the tabs on every tab, the body is always

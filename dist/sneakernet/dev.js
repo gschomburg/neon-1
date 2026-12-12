@@ -8,7 +8,7 @@
 // Gives { goFloor, goRoof, devSync, devPlace, devColors, devSwitches, devCheat, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/dev.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/dev.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeDev = (K) => {

@@ -8,7 +8,7 @@
 // From K: GAME (its callouts, GAME.callout, read at each draw), DIALUP_CALLOUT (box.js), and SCR (THE DRUM's screen).
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/tour.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/tour.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeTour = (K) => {

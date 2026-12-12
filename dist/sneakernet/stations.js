@@ -9,7 +9,7 @@
 // openStation, chooseStation, setRun }.
 // Loads before sneakernet.js.
 'use strict';
-NEON_FILES.push(['sneakernet/stations.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/stations.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};
 
 SNK.makeStations = (K) => {

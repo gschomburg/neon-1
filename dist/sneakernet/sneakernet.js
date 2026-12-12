@@ -9,7 +9,7 @@
 // LOADOUT), then K and the parts (sneakernet/parts.js: the rules, FLOOR SECURITY, the tree, the tools, the stations, the drawing,
 // input, the box, the dev panel, the viewer, the tour, the training), and SNK.start / stop / result / mood / dev.
 'use strict';
-NEON_FILES.push(['sneakernet/sneakernet.js', 'v16.99']);
+NEON_FILES.push(['sneakernet/sneakernet.js', 'v17.00']);
 var SNK = window.SNK = window.SNK || {};   // (var: every SNEAKERNET file says this line; works with the checks' window too)
 SNK.boot = function (GAME) {
 // the floor generator (sneakernet/gen.js), the names this file uses (the parts take theirs from K.GEN)

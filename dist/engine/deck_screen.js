@@ -3,7 +3,7 @@
 // Loads after engine/deck_shell.js. Split (code review F3): the show is engine/deck_fx.js, the popups (the picker, CREW
 // JACKS, MODBOX / GEARBOX, the CPU, the NPU) engine/deck_popups.js, THE BYTE's codes engine/deck_byte.js.
 'use strict';
-NEON_FILES.push(['engine/deck_screen.js', 'v16.99']);
+NEON_FILES.push(['engine/deck_screen.js', 'v17.00']);
 
 // a smooth scroll of the board (Greg: the NO POWER bar jumped; about half a second)
 const DECK_SCROLL_MS = 450;

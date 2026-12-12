@@ -1,7 +1,7 @@
 // NeoN+1 engine/cerberus.js: CERBERUS, the H3AV3N seed's sector 1 boss (docs/quests/system_failure.md). Registered on HEAVEN
 // (engine/heaven.js), not CORPS: corpDef looks there too. Moved out of engine/heaven.js (code review F2, 2026-12-11).
 'use strict';
-NEON_FILES.push(['engine/cerberus.js', 'v16.99']);
+NEON_FILES.push(['engine/cerberus.js', 'v17.00']);
 
 
 // ---------------- CERBERUS (the H3AV3N seed's sector 1 boss; docs/quests/system_failure.md, settled 2026-10-30/31) ----------------

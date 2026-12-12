@@ -5,6 +5,7 @@ whole, is [archive/SPEC_2026-12-04.md](archive/SPEC_2026-12-04.md)). Every build
 This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now is in the topic docs ([SPEC.md](SPEC.md)
 lists them).
 
+- **v17.00** (2026-12-12): **A new major** (Greg). The same game as v16.99 as its entry reads now: the code review's fixes since the v16.99 bump (its later items, the structure splits F5, F7, F9, F10, the dead code, a save that won't load kept at .bad) all go live with this one. The save slot is beta_runner.v17.save: the first time v17 loads it copies the newest older save (v16, else v15...) and a run in progress, so nobody starts over (engine/core.js). No progress wipe (PROGRESS_EPOCH unchanged).
 - **v16.99** (2026-12-11): **The code review's small player bugs** (docs/notes/2026-12-11-code-review.md).
   - **I6:** Esc opens the menu in the G0D fight, as the header's NeoN+1 button does. Both ask engine/scene.js
     runMenuOk. (Multiplayer keeps its Esc menu.)

@@ -1,6 +1,6 @@
 // NeoN+1 engine/menus.js: Settings, REPLAYS, resuming a run, the pause menu. THE BOARD is engine/the_board.js.
 'use strict';
-NEON_FILES.push(['engine/menus.js', 'v16.99']);
+NEON_FILES.push(['engine/menus.js', 'v17.00']);
 
 // ---------------- Settings ----------------
 // One look for every setting (Greg, 2026-12-10: batch 12d): a choice is `name  [ < ] VALUE [ > ]` (THE BOARD > YOU's
