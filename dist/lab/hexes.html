@@ -35,7 +35,7 @@ button.k { font: 700 14px "JetBrains Mono", Consolas, monospace; color: var(--ac
 button.k:hover { border-color: var(--accent); }
 button.k.on { background: var(--accent); color: var(--bg); }
 #back { display: none; }
-#knobText, #problems { white-space: pre-wrap; word-break: break-all; font-size: 11px; color: var(--mid); border: 1px solid var(--dim); padding: 6px; margin-top: 6px; }
+#knobText, #problems, #mineText { white-space: pre-wrap; word-break: break-all; font-size: 11px; color: var(--mid); border: 1px solid var(--dim); padding: 6px; margin-top: 6px; }
 #problems { color: var(--text); }
 #status { font-size: 12px; color: var(--text); min-height: 1.4em; }
 /* a phone: the knobs slide over the frame, hidden at first */
@@ -56,6 +56,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
       <button class="k" id="xOrg" title="o">[ organized ]</button>
       <button class="k" id="xGrid" title="g">[ grid ]</button>
       <button class="k" id="xSet" title="s">[ all ]</button>
+      <button class="k" id="xClear" title="x">[ clear ]</button>
+      <button class="k" id="xErase" title="e: taps empty a hex">[ erase ]</button>
     </div>
   </div>
   <div id="knobs">
@@ -105,6 +107,15 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <button class="k" id="bReset">[ reset knobs ]</button>
     <h2>THE KNOBS, AS TEXT</h2>
     <div id="knobText"></div>
+    <h2>YOUR TILES</h2>
+    <p>draw them in asXii: a layer named <b>template</b> (the hex), and a layer for each tile named <b>tile</b>-something,
+      with words after it: its kind (wire part source sink gate hub decor; leave it out and its ports decide), a big
+      piece's shape (tall2 tri3 v3 t4), dense. e.g. "tile_lamp sink", "tile_bank part tall2". where a layer sits against
+      the template is where it sits in the hex (a big piece: the template on its top-left hex). blanks see through.</p>
+    <button class="k" id="bMine">[ load asXii file ]</button>
+    <button class="k" id="bForget">[ forget them ]</button>
+    <input type="file" id="mineFile" accept=".json,application/json" hidden>
+    <div id="mineText"></div>
     <h2>THE TILES</h2>
     <div id="problems"></div>
   </div>
@@ -762,7 +773,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
     const withMirrors = base => opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
     const every = withMirrors(opts.tiles.filter(t => !t.shape));
-    const all = every.filter(t => opts.set === 'all' || (opts.set === 'dense') === !!t.dense);   // the single tiles in play
+    const all = every.filter(t => opts.set === 'all' || t.mine || (opts.set === 'dense') === !!t.dense);   // the single tiles in play
     const bigs = withMirrors(opts.tiles.filter(t => t.shape));   // big pieces are in every set
     S.all = all; S.bigs = bigs;
     // tiles by their ports: the chosen set first; where it has none that fit, the whole set, so an organized circuit
@@ -894,10 +905,29 @@ button.k.on { background: var(--accent); color: var(--bg); }
       for (let i = 0; i < S.cells.length; i++) { const c = S.cells[i]; if (!c.tile && !c.ports.length && c.owner < 0 && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor)); }
     };
 
+    // [ clear ]: an empty board, to fill by hand
+    S.empty = () => clear();
+    // an empty hex gets a random tile; a big piece (at the big share) if one fits with its first hex here
+    S.fill = (q, r, rnd, big) => {
+      const free = (a, b) => inside(a, b) && S.cells[idx(a, b)].owner < 0 && !S.cells[idx(a, b)].tile;
+      if (bigs.length && rnd() < big) {
+        for (const t of bigs.slice().sort(() => rnd() - 0.5)) { const hexes = bigHexes(q, r, t, free); if (hexes) { putBig(q, r, t, hexes); return true; } }
+      }
+      if (!all.length) return false;
+      const t = pick(rnd, all); put(q, r, t); S.cells[idx(q, r)].ports = t.ports.slice();
+      return true;
+    };
+    // [ erase ]: a hex back to empty (a big piece: all its hexes)
+    S.erase = (q, r) => {
+      const c = S.cells[idx(q, r)];
+      if (c.owner >= 0) { const a = c.owner; for (const o of S.cells) if (o.owner === a) { o.owner = -1; o.ports = []; } S.cells[a].tile = null; }
+      else { c.tile = null; c.ports = []; }
+    };
     // a tap: another tile; with keep, one with the same ports (so a circuit stays joined). A big piece swaps for
-    // another of its shape (with keep: with the same ports too).
-    S.swap = (q, r, keep, rnd) => {
+    // another of its shape (with keep: with the same ports too). An empty hex gets a random tile.
+    S.swap = (q, r, keep, rnd, big) => {
       let c = S.cells[idx(q, r)];
+      if (!c.tile && c.owner < 0 && !c.ports.length) return S.fill(q, r, rnd, big || 0);
       if (c.owner >= 0) {
         c = S.cells[c.owner];
         const sig = t => t.shape.paths.join('|') + '/' + (keep ? t.ports.join(',') : '');
@@ -1010,37 +1040,78 @@ button.k.on { background: var(--accent); color: var(--bg); }
   function syncBar() {
     $('xGrid').classList.toggle('on', !!K.outline);
     $('xSet').textContent = '[ ' + K.set + ' ]';
-    for (const [id, m] of [['xRandom', 'random'], ['xOrg', 'organized']]) $(id).classList.toggle('on', view.mode === m);
+    for (const [id, m] of [['xRandom', 'random'], ['xOrg', 'organized'], ['xClear', 'clear']]) $(id).classList.toggle('on', view.mode === m);
+    $('xErase').classList.toggle('on', view.erase);
   }
   function saveKnobs() {
     try { localStorage.setItem('neon.hexes.knobs', JSON.stringify(K)); } catch (e) { /* private mode */ }
     $('knobText').textContent = 'HEXES = ' + JSON.stringify(Object.assign({ mode: view.mode, seed: view.seed }, K));
   }
 
+  // ---------- your tiles: an asXii file's tile layers (Greg's hexes_v2 is laid out this way) ----------
+  // Each layer named tile... becomes a tile, its rows placed against the "template" layer. Turned into TILE_SRC's
+  // format and read by parseTiles, so the same checks run on it.
+  const KINDS = ['wire', 'part', 'source', 'sink', 'gate', 'hub', 'decor'];
+  function asxiiTiles(doc) {
+    const layers = (doc && doc.layers) || [];
+    const tpl = layers.find(l => String(l.name).trim().toLowerCase() === 'template');
+    if (!tpl) return { src: '', note: 'no layer named "template" in it: it marks where the hex is.' };
+    let src = '', n = 0;
+    for (const l of layers) {
+      const words = String(l.name).trim().split(/[\s_]+/);
+      if (!/^tile/i.test(words[0])) continue;
+      const shape = words.find(w => SHAPES[w]), kind = words.find(w => KINDS.includes(w)) || 'auto';
+      const name = (words.filter(w => !SHAPES[w] && !KINDS.includes(w) && w !== 'dense' && !/^tiles?$/i.test(w)).join('-') || words[0]).replace(/\s/g, '');
+      const sh = shape ? shapeOf(shape, SHAPES[shape]) : null, W = sh ? sh.W : HW, H = sh ? sh.H : HH;
+      const grid = Array.from({ length: H }, () => Array(W).fill(' '));
+      (l.rows || []).forEach((row, i) => { [...row].forEach((ch, j) => {
+        const y = l.y - tpl.y + i, x = l.x - tpl.x + j;
+        if (ch !== ' ' && y >= 0 && y < H && x >= 0 && x < W) grid[y][x] = ch;
+      }); });
+      src += '# ' + name + ' ' + kind + (shape ? ' ' + shape : '') + (words.includes('dense') ? ' dense' : '') + '\n' + grid.map(r => '>' + r.join('')).join('\n') + '\n';
+      n++;
+    }
+    return { src, note: n ? '' : 'no layers named tile... in it.' };
+  }
+  function loadMine(file, src, note) {
+    const p = parseTiles(src);
+    for (const t of p.tiles) {
+      t.mine = true;
+      if (t.kind === 'auto') t.kind = ['decor', 'sink', 'part'][t.ports.length] || 'hub';   // the ports decide
+    }
+    mine = { file, src, tiles: p.tiles, problems: p.problems, note };
+    $('mineText').textContent = !file ? 'none loaded.' : file + ': ' + (note || p.tiles.length + ' tiles: ' + p.tiles.map(t => t.name + ' (' + t.kind + (t.shape ? ' ' + t.shape.name : '') + ', ' + (t.ports.join(' ') || 'no ports') + ')').join(', ')) + (p.problems.length ? '\n' + p.problems.join('\n') : '');
+    try { localStorage.setItem('neon.hexes.mine', JSON.stringify({ file, src, note })); } catch (e) { /* private mode */ }
+  }
+
   // ---------- state ----------
-  const parsed = parseTiles(TILE_SRC);
-  const view = { mode: 'random', seed: '', panX: 0, panY: 0, flash: null };
+  const base = parseTiles(TILE_SRC);
+  let mine = { file: '', src: '', tiles: [], problems: [] };   // your tiles, from an asXii file
+  const parsed = { get tiles() { return base.tiles.concat(mine.tiles); } };
+  const view = { mode: 'random', seed: '', panX: 0, panY: 0, flash: null, erase: false };
   let sim = null, board = null, dirty = true;
   const tapRnd = mulberry('taps' + Date.now());
   const newSeed = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
-  function build() {
+  function build(fresh) {
+    const carry = !fresh && view.mode === 'clear' && sim && sim.cols === K.cols && sim.rows === K.rows ? sim.cells : null;
     sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set });
-    if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor, K.rbig);
+    if (view.mode === 'clear') { if (carry) sim.cells = carry; else sim.empty(); }
+    else if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor, K.rbig);
     else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor, bigs: K.bigs });
     dirty = true;
     for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
     $('seed').value = view.seed;
     const placed = sim.cells.filter(c => c.tile).length;
     syncBar();
-    $('status').textContent = view.mode === 'catalog' ? catTiles().length + ' ' + K.set + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
+    $('status').textContent = view.mode === 'catalog' ? catTiles().length + ' ' + K.set + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode === 'clear' ? 'clear: tap a hex to fill it, tap again to swap' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
     saveKnobs();
   }
   function recompose() {
     board = view.mode === 'catalog' ? composeCatalog(catTiles(), K.outline, Math.max(1, Math.floor(vp().w / cellSize().cw / 11))) : sim.compose({ outline: K.outline, win: K.win });
     dirty = false;
   }
-  const catTiles = () => parsed.tiles.filter(t => t.shape || K.set === 'all' || (K.set === 'dense') === !!t.dense);
+  const catTiles = () => parsed.tiles.filter(t => t.shape || t.mine || K.set === 'all' || (K.set === 'dense') === !!t.dense);
   function centerView() {   // the board's middle in the frame's middle; the catalog from its top
     recompose(); const { cw, ch } = cellSize(), v = vp();
     view.panX = (v.w - board.W * cw) / 2;
@@ -1117,7 +1188,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const r = cv.getBoundingClientRect(), { cw, ch } = cellSize(), v = vp();
     const hex = sim.hexAt((e.clientX - r.left - v.x - view.panX) / cw, (e.clientY - r.top - v.y - view.panY) / ch);
     if (!hex) return;
-    sim.swap(hex[0], hex[1], K.keep, tapRnd);
+    if (view.erase) sim.erase(hex[0], hex[1]); else sim.swap(hex[0], hex[1], K.keep, tapRnd, K.rbig);
     view.flash = { q: hex[0], r: hex[1], t: performance.now() };
     dirty = true;
   };
@@ -1130,29 +1201,47 @@ button.k.on { background: var(--accent); color: var(--bg); }
   knobsEl.hidden = phone();
   $('neon').addEventListener('click', () => { knobsEl.hidden = !knobsEl.hidden; });
   $('back').addEventListener('click', () => { knobsEl.hidden = true; });
-  const go = mode => { view.mode = mode; if (mode !== 'catalog') view.seed = newSeed(); build(); centerView(); if (phone()) knobsEl.hidden = true; };
+  const go = mode => { view.mode = mode; if (mode === 'random' || mode === 'organized') view.seed = newSeed(); build(true); centerView(); if (phone()) knobsEl.hidden = true; };
   $('bRandom').addEventListener('click', () => go('random'));
   $('bOrg').addEventListener('click', () => go('organized'));
   $('bCat').addEventListener('click', () => go('catalog'));
-  $('seed').addEventListener('change', () => { view.seed = $('seed').value.trim() || newSeed(); if (view.mode === 'catalog') view.mode = 'random'; build(); });
+  $('seed').addEventListener('change', () => { view.seed = $('seed').value.trim() || newSeed(); if (view.mode === 'catalog' || view.mode === 'clear') view.mode = 'random'; build(true); });
   for (const k of NUM) $('k_' + k).addEventListener('change', () => { const v = parseFloat($('k_' + k).value); if (!isNaN(v)) K[k] = v; K.cols = Math.round(K.cols); K.rows = Math.round(K.rows); build(); if (k === 'cols' || k === 'rows') centerView(); });
-  for (const k of BOOL) $('k_' + k).addEventListener('change', () => { K[k] = $('k_' + k).checked; build(); });
-  $('k_win').addEventListener('change', () => { K.win = $('k_win').value; build(); });
+  const LOOK_ONLY = ['outline', 'keep', 'phone'];
+  for (const k of BOOL) $('k_' + k).addEventListener('change', () => { K[k] = $('k_' + k).checked; if (LOOK_ONLY.includes(k)) { dirty = true; syncBar(); saveKnobs(); } else build(); });
+  $('k_win').addEventListener('change', () => { K.win = $('k_win').value; dirty = true; saveKnobs(); });
   const SETS = ['all', 'sparse', 'dense'];
-  const setSet = k => { K.set = k; $('k_set').value = k; if (view.mode === 'catalog') build(); else go(view.mode); };
+  const setSet = k => { K.set = k; $('k_set').value = k; if (view.mode === 'catalog' || view.mode === 'clear') build(); else go(view.mode); };
   $('k_set').addEventListener('change', () => setSet($('k_set').value));
-  const toggleGrid = () => { K.outline = !K.outline; $('k_outline').checked = K.outline; build(); };
+  const toggleGrid = () => { K.outline = !K.outline; $('k_outline').checked = K.outline; dirty = true; syncBar(); saveKnobs(); };
+  const toggleErase = () => { view.erase = !view.erase; syncBar(); };
+  $('xClear').addEventListener('click', () => { view.erase = false; go('clear'); });
+  $('xErase').addEventListener('click', toggleErase);
   $('xRandom').addEventListener('click', () => go('random'));
   $('xOrg').addEventListener('click', () => go('organized'));
   $('xGrid').addEventListener('click', toggleGrid);
   $('xSet').addEventListener('click', () => setSet(SETS[(SETS.indexOf(K.set) + 1) % SETS.length]));
   $('k_phone').addEventListener('change', () => centerView());
+  $('bMine').addEventListener('click', () => $('mineFile').click());
+  $('mineFile').addEventListener('change', () => {
+    const file = $('mineFile').files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      let doc = null; try { doc = JSON.parse(rd.result); } catch (e) { $('mineText').textContent = file.name + ": isn't a JSON file."; return; }
+      const { src, note } = asxiiTiles(doc);
+      loadMine(file.name, src, note); build();
+      $('mineFile').value = '';   // so picking the same file again (after a save in asXii) reads it again
+    };
+    rd.readAsText(file);
+  });
+  $('bForget').addEventListener('click', () => { loadMine('', '', ''); build(); });
   window.addEventListener('resize', () => { dirty = true; });
   $('bReset').addEventListener('click', () => { K = Object.assign({}, DEFAULTS); knobsToForm(); build(); centerView(); });
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (e.key === 'r') go('random'); else if (e.key === 'o') go('organized'); else if (e.key === 'c') go('catalog');
     else if (e.key === 'g') toggleGrid(); else if (e.key === 's') $('xSet').click();
+    else if (e.key === 'x') $('xClear').click(); else if (e.key === 'e') toggleErase();
   });
 
   { const sel = $('pal'), keys = Object.keys(PALS).filter(k => !PALS[k].hidden);
@@ -1161,7 +1250,9 @@ button.k.on { background: var(--accent); color: var(--bg); }
     if (k0) { sel.value = k0; setPal(k0); }
     sel.addEventListener('change', () => setPal(sel.value)); }
 
-  $('problems').textContent = parsed.tiles.length + ' tiles.\n' + (parsed.problems.length ? parsed.problems.join('\n') : 'no problems found (every char inside the hex, every port whole).');
+  $('problems').textContent = base.tiles.length + ' tiles.\n' + (base.problems.length ? base.problems.join('\n') : 'no problems found (every char inside the hex, every port whole).');
+  { let m = null; try { m = JSON.parse(localStorage.getItem('neon.hexes.mine') || 'null'); } catch (e) { /* private mode */ }
+    if (m && m.file) loadMine(m.file, m.src, m.note); else $('mineText').textContent = 'none loaded.'; }
   knobsToForm();
   view.seed = newSeed();
   build();

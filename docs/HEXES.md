@@ -95,8 +95,25 @@ The page reads the ports from the art.
 - **Decided (Greg, 2026-12-12):** see it on a phone, panned by dragging. The "phone frame" knob (on at first) makes the
   board 36 cells across, as the game is on a phone. On a narrow screen the frame is the whole screen. On a wide one
   it's a phone-shaped box (390 x 844).
-- A bar under the board: `[ random ]`, `[ organized ]`, `[ grid ]` (the hex outlines, on or off) and the tile set.
-  Keys: r, o, g, s, and c for the catalog.
+- A bar under the board: `[ random ]`, `[ organized ]`, `[ grid ]` (the hex outlines, on or off), the tile set,
+  `[ clear ]` and `[ erase ]`. Keys: r, o, g, s, x (clear), e (erase), and c for the catalog.
+- **[ clear ]** (Greg, 2026-12-12): an empty board. A tap on an empty hex gives it a random tile (or a big piece, at
+  the big pieces share, if one fits there); a tap on a tile swaps it. With **[ erase ]** on, a tap empties a hex (a big
+  piece: all of it). Changing the grid, the tile set or "tap keeps the ports" doesn't wipe a board built this way.
+
+## Your tiles
+
+- **Decided (Greg, 2026-12-12):** draw tiles in asXii and load them, rather than edit the page.
+- `[ load asXii file ]` reads an `.asxii.json` file. It needs a layer named `template` (the hex). Each layer named
+  `tile`-something becomes a tile, placed against the template the way it sits in the file. For a big piece, put the
+  template on its top-left hex.
+- The words after `tile` in the layer's name: its kind (wire, part, source, sink, gate, hub, decor), a big piece's shape
+  (tall2, tri3, v3, t4), and `dense`. Words can be split by spaces or underscores: `tile_lamp sink`,
+  `tile_bank part tall2`. With no kind, the ports decide: none is decor, 1 a sink, 2 a part, more a hub.
+- They run through the same checks as the page's tiles (the knobs list them and any problems). They're in every tile
+  set, and they're kept in the browser (`neon.hexes.mine`) till `[ forget them ]`. After a save in asXii, load the
+  file again.
+- `asxii_art/hexes_v2.asxii.json` loads as it is: its `tile1` layer becomes a hub.
 
 ## For the merge
 
