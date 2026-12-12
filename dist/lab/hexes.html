@@ -17,8 +17,11 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 14px/1.4 "JetBrains Mono", Consolas, monospace; }
 #wrap { position: fixed; inset: 0; display: flex; }
-#frame { position: relative; flex: 1; min-width: 0; }
+#frame { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#cvWrap { position: relative; flex: 1; min-height: 0; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#bar { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--dim); }
+#bar button.k { margin: 0; padding: 10px 8px; }
 #cv.drag { cursor: grabbing; }
 #neon { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(8px + env(safe-area-inset-top)); font: 700 15px "JetBrains Mono", Consolas, monospace; color: var(--accent); background: var(--bg); border: 1px solid var(--dim); padding: 8px 10px; cursor: pointer; }
 #knobs { width: 320px; flex: none; overflow-y: auto; border-left: 1px solid var(--dim); padding: 12px 14px 40px; background: var(--bg); }
@@ -39,14 +42,21 @@ button.k.on { background: var(--accent); color: var(--bg); }
 @media (max-width: 760px) {
   #knobs { position: fixed; inset: 0; width: auto; border: 0; z-index: 5; padding-top: calc(12px + env(safe-area-inset-top)); }
   #back { display: inline-block; }
+  #bar button.k { font-size: 12px; padding: 10px 5px; }   /* one row on a 390px phone */
 }
 </style>
 </head>
 <body>
 <div id="wrap">
   <div id="frame">
-    <canvas id="cv"></canvas>
-    <button id="neon" title="show / hide the knobs">NeoN+1</button>
+    <div id="cvWrap"><canvas id="cv"></canvas>
+    <button id="neon" title="show / hide the knobs">NeoN+1</button></div>
+    <div id="bar">
+      <button class="k" id="xRandom" title="r">[ random ]</button>
+      <button class="k" id="xOrg" title="o">[ organized ]</button>
+      <button class="k" id="xGrid" title="g">[ grid ]</button>
+      <button class="k" id="xSet" title="s">[ all ]</button>
+    </div>
   </div>
   <div id="knobs">
     <p>knobs: NeoN+1 (top left) shows and hides them. drag the board to pan; tap a hex to swap its tile.</p>
@@ -63,7 +73,13 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <h2>THE BOARD</h2>
     <label><span>hexes across</span><input type="number" id="k_cols" min="2" max="60" step="1"></label>
     <label><span>hexes down</span><input type="number" id="k_rows" min="2" max="60" step="1"></label>
-    <label><span>cell size (px)</span><input type="number" id="k_cell" min="6" max="40" step="1"></label>
+    <label><span>phone frame (36 wide)</span><input type="checkbox" id="k_phone"></label>
+    <label><span>tiles</span><select id="k_set">
+      <option value="all">all</option>
+      <option value="sparse">sparse</option>
+      <option value="dense">dense</option>
+    </select></label>
+    <label><span>cell size (px, no frame)</span><input type="number" id="k_cell" min="6" max="40" step="1"></label>
     <label><span>hex outlines</span><input type="checkbox" id="k_outline"></label>
     <label><span>overlaps: who wins</span><select id="k_win">
       <option value="topright">top, then right</option>
@@ -129,7 +145,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
   // "# name kind", then 5 rows, each after a ">" (the ">" isn't art; a row may be short, the rest is blank).
   // Blank cells are see-through. Ports are read from the art (PORT above), so draw the port chars exactly.
   // kinds: wire, part (a wire with a thing on it), source, sink (one port each), gate, hub (3+ ports), decor (none).
-  // The first hub is Greg's tile1 from hexes_v2, as he drew it.
+  // The first hub is Greg's tile1 from hexes_v2, as he drew it. A third word, "dense", marks the busy ones (Greg,
+  // 2026-12-12: more tiles, denser); the rest are the sparse set.
   const TILE_SRC = String.raw`
 # tile1 hub
 >   ||
@@ -334,13 +351,197 @@ button.k.on { background: var(--accent); color: var(--bg); }
 >
 > .
 >       ,
+# cpu part dense
+>   ||
+> [####]
+>=|CPU |=
+>=|____|=
+>   ||
+# ram part dense
+>  ''''
+> .:::./
+>[RAM]/
+>/'''''
+# not part dense
+>   ||
+> _\||/_
+> \ \/ /
+>  \()/
+>   ||
+# stack part dense
+>   ||
+> ((||))
+> ((||))
+> ((||))
+>   ||
+# pump part dense
+>   ||
+> .-||-.
+>( <==> )
+> '-||-'
+>   ||
+# xformer part dense
+>
+> ))||((
+> ))||((
+>/))||((\
+> '-''-'
+# capbank part dense
+>  ____
+> \|==|/
+> ||==||
+> ||==||
+> '----'
+# opamp part dense
+>
+> \|\
+>  |-\__
+>  |+/  \
+>  |/
+# zigzag part dense
+>
+> .----/
+> /\/\/
+>/'----'
+# relay2 part dense
+>
+>  .--_/
+> [|##|]
+> '-||-'
+>   ||
+# ribbon wire dense
+>   ||
+> :.||.:
+>=:-||-:=
+> :'||':
+>   ||
+# reactor source dense
+>  .--.
+> /(**)\
+>|<{##}>|
+> \_||_/
+>   ||
+# array source dense
+>   ||
+> _/||\_
+>[##][##]
+>[##][##]
+> ''  ''
+# clock source dense
+>  .--.
+> /'12'/
+>|9 -' 3|
+> \ 6  /
+>  '--'
+# battery source dense
+>
+> .----.
+>|+||||-|
+>'------\
+# server sink dense
+>   ||
+> .-||-.
+>|[o  o]|
+>|[o  o]|
+> '----'
+# speaker sink dense
+>
+> .--._/
+>(|@@|))
+> '--' ))
+# nixie sink dense
+>  .--.
+> |/88\|
+> ||88||
+> '-||-'
+>   ||
+# radio sink dense
+>   Y
+> \_|_
+> |RADIO|
+> '-----'
+# mux gate dense
+>  ____
+> \|MX|/
+>=|SEL |=
+> \_||_/
+>   ||
+# xor gate dense
+>
+> \.--./
+> ))XOR)
+>  '||'
+>   ||
+# alu gate dense
+>  ____
+> \\  //
+>  \ALU/
+>  '||'
+>   ||
+# flipflop hub dense
+>   ||
+> .-||-.
+> |S  R|
+>/|_FF_|\
+> '----'
+# bridge hub dense
+>   ||
+> .-><-.
+> |>||<|
+>/'-''-'\
+# tap hub dense
+>   ||
+> .-||-.
+> |o||o|
+> '-||-'\
+>   ||
+# junction hub dense
+>
+> \.--./
+> :|><|:
+>/'----'\
+# core hub dense
+>   ||
+> \[||]/
+>=[CORE]=
+>/[||||]\
+>   ||
+# matrix decor dense
+>  1010
+> 011010
+>10010110
+>01101001
+> 101101
+# heatsink decor dense
+>  ____
+> ||||||
+> ||||||
+> [====]
+# keypad decor dense
+>
+> [123]
+> [456]
+> [789]
+> [*0#]
+# fan decor dense
+>  .--.
+> / \/ \
+>|--()--|
+> \ /\ /
+>  '--'
+# qr decor dense
+>  ##.#
+> #..#.#
+>#.##..##
+>##.#.#..
+> .##.#
 `;
 
   function parseTiles(src) {
     const out = [], problems = [];
     let cur = null;
     for (const line of src.split('\n')) {
-      if (line.startsWith('#')) { const [name, kind] = line.slice(1).trim().split(/\s+/); cur = { name, kind, rows: [] }; out.push(cur); }
+      if (line.startsWith('#')) { const [name, kind, tag] = line.slice(1).trim().split(/\s+/); cur = { name, kind, dense: tag === 'dense', rows: [] }; out.push(cur); }
       else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
     }
     for (const t of out) {
@@ -367,7 +568,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   }
   function mirrorTile(t) {
     const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join(''));
-    return { name: t.name + "'", kind: t.kind, rows, ports: portsOf(rows), mirror: true };
+    return { name: t.name + "'", kind: t.kind, dense: t.dense, rows, ports: portsOf(rows), mirror: true };
   }
 
   // ---------- the sim: board, layouts, swaps (no DOM, no canvas) ----------
@@ -379,11 +580,20 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function makeSim(opts) {
     const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
-    const base = opts.tiles;
-    const all = opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
+    const withMirrors = base => opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
+    const every = withMirrors(opts.tiles);
+    const all = every.filter(t => opts.set === 'all' || (opts.set === 'dense') === !!t.dense);
     S.all = all;
-    const byKey = {};
-    for (const t of all) (byKey[portKey(t.ports)] = byKey[portKey(t.ports)] || []).push(t);
+    // tiles by their ports: the chosen set first; where it has none that fit (the dense set doesn't cover every pair),
+    // the whole set, so an organized circuit never has a gap
+    const index = list => { const m = {}; for (const t of list) (m[portKey(t.ports)] = m[portKey(t.ports)] || []).push(t); return m; };
+    const byKey = index(all), byKeyEvery = index(every);
+    // (strict: the kind must match, as a source or a sink must; else the set's own tiles beat the right kind)
+    const fits = (ports, kinds, strict) => {
+      const k = portKey(ports), of = list => (list || []).filter(t => !kinds || kinds.includes(t.kind));
+      const tries = strict ? [of(byKey[k]), of(byKeyEvery[k])] : [of(byKey[k]), byKey[k] || [], of(byKeyEvery[k]), byKeyEvery[k] || []];
+      return tries.find(l => l.length) || [];
+    };
     const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
     const idx = (q, r) => r * S.cols + q;
     const inside = (q, r) => q >= 0 && r >= 0 && q < S.cols && r < S.rows;
@@ -406,7 +616,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       const rnd = mulberry(seed); clear();
       const used = new Set();
       const free = (q, r) => inside(q, r) && !used.has(idx(q, r));
-      const has = ports => !!byKey[portKey(ports)];
+      const has = ports => fits(ports).length > 0;
       function walk(q, r, inDir, len) {
         // (q, r) is ours already; inDir: the port we came in by (null at a source)
         const me = S.cells[idx(q, r)];
@@ -444,14 +654,11 @@ button.k.on { background: var(--accent); color: var(--bg); }
       for (let i = 0; i < S.cells.length; i++) {
         const c = S.cells[i];
         if (!c.ports.length) continue;
-        let opts2 = byKey[portKey(c.ports)] || [];
-        if (c.ports.length === 1) {   // an end: the walk's start is a source; where it (or a branch) stops, a sink
-          const want = opts2.filter(t => t.kind === (c.src ? 'source' : 'sink'));
-          if (want.length) opts2 = want;
-        } else if (c.ports.length === 2) {
-          const parts = opts2.filter(t => t.kind === 'part'), wires = opts2.filter(t => t.kind === 'wire');
-          opts2 = (rnd() < wanted.part && parts.length) ? parts : (wires.length ? wires : opts2);
-        }
+        let opts2;
+        // an end: the walk's start is a source; where it (or a branch) stops, a sink
+        if (c.ports.length === 1) opts2 = fits(c.ports, [c.src ? 'source' : 'sink'], true);
+        else if (c.ports.length === 2) opts2 = fits(c.ports, [rnd() < wanted.part ? 'part' : 'wire']);
+        else opts2 = fits(c.ports);
         if (opts2.length) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, opts2));
       }
       const decor = all.filter(t => t.kind === 'decor');
@@ -462,7 +669,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     S.swap = (q, r, keep, rnd) => {
       const c = S.cells[idx(q, r)];
       const ports = c.tile ? c.tile.ports : c.ports;
-      let pool = keep ? (byKey[portKey(ports)] || []) : all;
+      let pool = keep ? fits(ports) : all;
       if (keep && !ports.length) pool = pool.concat([null]);   // an empty hex is a choice too
       const others = pool.filter(t => t !== c.tile);
       if (!others.length) return false;
@@ -540,11 +747,16 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- knobs ----------
   const $ = id => document.getElementById(id);
-  const DEFAULTS = { cols: 12, rows: 14, cell: 15, outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
   let K = Object.assign({}, DEFAULTS);
   try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
-  const NUM = ['cols', 'rows', 'cell', 'fill', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['outline', 'mirror', 'keep'];
-  function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; }
+  const NUM = ['cols', 'rows', 'cell', 'fill', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
+  function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; syncBar(); }
+  function syncBar() {
+    $('xGrid').classList.toggle('on', !!K.outline);
+    $('xSet').textContent = '[ ' + K.set + ' ]';
+    for (const [id, m] of [['xRandom', 'random'], ['xOrg', 'organized']]) $(id).classList.toggle('on', view.mode === m);
+  }
   function saveKnobs() {
     try { localStorage.setItem('neon.hexes.knobs', JSON.stringify(K)); } catch (e) { /* private mode */ }
     $('knobText').textContent = 'HEXES = ' + JSON.stringify(Object.assign({ mode: view.mode, seed: view.seed }, K));
@@ -558,23 +770,26 @@ button.k.on { background: var(--accent); color: var(--bg); }
   const newSeed = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 
   function build() {
-    sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror });
+    sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set });
     if (view.mode === 'random') sim.random(view.seed, K.fill);
     else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor });
     dirty = true;
     for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
     $('seed').value = view.seed;
     const placed = sim.cells.filter(c => c.tile).length;
-    $('status').textContent = view.mode === 'catalog' ? parsed.tiles.length + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
+    syncBar();
+    $('status').textContent = view.mode === 'catalog' ? catTiles().length + ' ' + K.set + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
     saveKnobs();
   }
   function recompose() {
-    board = view.mode === 'catalog' ? composeCatalog(parsed.tiles, K.outline, 6) : sim.compose({ outline: K.outline, win: K.win });
+    board = view.mode === 'catalog' ? composeCatalog(catTiles(), K.outline, Math.max(1, Math.floor(vp().w / cellSize().cw / 11))) : sim.compose({ outline: K.outline, win: K.win });
     dirty = false;
   }
-  function centerView() {
-    const { cw, ch } = cellSize(); recompose();
-    view.panX = (cv.clientWidth - board.W * cw) / 2; view.panY = Math.max(56, (cv.clientHeight - board.H * ch) / 2);
+  const catTiles = () => parsed.tiles.filter(t => K.set === 'all' || (K.set === 'dense') === !!t.dense);
+  function centerView() {   // the board's middle in the frame's middle; the catalog from its top
+    recompose(); const { cw, ch } = cellSize(), v = vp();
+    view.panX = (v.w - board.W * cw) / 2;
+    view.panY = view.mode === 'catalog' ? Math.max(ch * 2, (v.h - board.H * ch) / 2) : (v.h - board.H * ch) / 2;
   }
 
   // ---------- drawing: a char a cell, centered, the game's way (engine/render.js cell loop) ----------
@@ -582,18 +797,29 @@ button.k.on { background: var(--accent); color: var(--bg); }
   const FONT = '"JetBrains Mono", Consolas, "Courier New", monospace';   // copy of engine/core.js FONT
   const LINE_H = 1.22;                                                   // copy of engine/core.js LINE_H
   let ratio = 0.6;
-  function cellSize() { return { cw: K.cell * ratio, ch: K.cell * LINE_H }; }
+  // The view: the whole canvas at a set cell size, or a phone frame, 36 cells across like the game on a phone
+  // (docs/LAYOUT.md). On a narrow screen the frame is the screen; on a wide one, a phone-shaped box (390 x 844).
+  function vp() {
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!K.phone) return { x: 0, y: 0, w, h, fs: K.cell, box: false };
+    if (w <= 500) return { x: 0, y: 0, w, h, fs: w / 36 / ratio, box: false };
+    const pad = 16, bh = h - pad * 2, bw = Math.min(w - pad * 2, bh * 390 / 844);
+    return { x: Math.round((w - bw) / 2), y: pad, w: bw, h: bh, fs: bw / 36 / ratio, box: true };
+  }
+  function cellSize() { const fs = vp().fs; return { fs, cw: fs * ratio, ch: fs * LINE_H }; }
   function frame(now) {
     const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.font = '400 100px ' + FONT; ratio = (g.measureText('M').width / 100) || 0.6;
     if (dirty || !board) recompose();
-    const { cw, ch } = cellSize();
+    const { fs, cw, ch } = cellSize(), v = vp();
     g.fillStyle = C.bg; g.fillRect(0, 0, w, h);
-    g.font = '400 ' + K.cell + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const x0 = Math.max(0, Math.floor(-view.panX / cw)), x1 = Math.min(board.W, Math.ceil((w - view.panX) / cw));
-    const y0 = Math.max(0, Math.floor(-view.panY / ch)), y1 = Math.min(board.H, Math.ceil((h - view.panY) / ch));
+    if (v.box) { g.strokeStyle = C.dim; g.lineWidth = 1; g.strokeRect(v.x - 0.5, v.y - 0.5, v.w + 1, v.h + 1); }   // the phone's edge (a lab frame, not art)
+    g.save(); g.beginPath(); g.rect(v.x, v.y, v.w, v.h); g.clip(); g.translate(v.x, v.y);
+    g.font = '400 ' + fs + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const x0 = Math.max(0, Math.floor(-view.panX / cw)), x1 = Math.min(board.W, Math.ceil((v.w - view.panX) / cw));
+    const y0 = Math.max(0, Math.floor(-view.panY / ch)), y1 = Math.min(board.H, Math.ceil((v.h - view.panY) / ch));
     // the tapped hex: its outline lights up for a moment
     let lit = null;
     if (view.flash && view.mode !== 'catalog') {
@@ -616,6 +842,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       }
       g.globalAlpha = 1;
     }
+    g.restore();
     requestAnimationFrame(frame);
   }
 
@@ -632,8 +859,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
     if (!drag) return;
     const wasTap = !drag.moved; drag = null; cv.classList.remove('drag');
     if (!wasTap || e.type === 'pointercancel' || view.mode === 'catalog') return;
-    const r = cv.getBoundingClientRect(), { cw, ch } = cellSize();
-    const hex = sim.hexAt((e.clientX - r.left - view.panX) / cw, (e.clientY - r.top - view.panY) / ch);
+    const r = cv.getBoundingClientRect(), { cw, ch } = cellSize(), v = vp();
+    const hex = sim.hexAt((e.clientX - r.left - v.x - view.panX) / cw, (e.clientY - r.top - v.y - view.panY) / ch);
     if (!hex) return;
     sim.swap(hex[0], hex[1], K.keep, tapRnd);
     view.flash = { q: hex[0], r: hex[1], t: performance.now() };
@@ -656,10 +883,21 @@ button.k.on { background: var(--accent); color: var(--bg); }
   for (const k of NUM) $('k_' + k).addEventListener('change', () => { const v = parseFloat($('k_' + k).value); if (!isNaN(v)) K[k] = v; K.cols = Math.round(K.cols); K.rows = Math.round(K.rows); build(); if (k === 'cols' || k === 'rows') centerView(); });
   for (const k of BOOL) $('k_' + k).addEventListener('change', () => { K[k] = $('k_' + k).checked; build(); });
   $('k_win').addEventListener('change', () => { K.win = $('k_win').value; build(); });
+  const SETS = ['all', 'sparse', 'dense'];
+  const setSet = k => { K.set = k; $('k_set').value = k; if (view.mode === 'catalog') build(); else go(view.mode); };
+  $('k_set').addEventListener('change', () => setSet($('k_set').value));
+  const toggleGrid = () => { K.outline = !K.outline; $('k_outline').checked = K.outline; build(); };
+  $('xRandom').addEventListener('click', () => go('random'));
+  $('xOrg').addEventListener('click', () => go('organized'));
+  $('xGrid').addEventListener('click', toggleGrid);
+  $('xSet').addEventListener('click', () => setSet(SETS[(SETS.indexOf(K.set) + 1) % SETS.length]));
+  $('k_phone').addEventListener('change', () => centerView());
+  window.addEventListener('resize', () => { dirty = true; });
   $('bReset').addEventListener('click', () => { K = Object.assign({}, DEFAULTS); knobsToForm(); build(); centerView(); });
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (e.key === 'r') go('random'); else if (e.key === 'o') go('organized'); else if (e.key === 'c') go('catalog');
+    else if (e.key === 'g') toggleGrid(); else if (e.key === 's') $('xSet').click();
   });
 
   { const sel = $('pal'), keys = Object.keys(PALS).filter(k => !PALS[k].hidden);

@@ -53,8 +53,12 @@ The page reads the ports from the art.
   - decor: no ports.
 - Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
   hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
-- There are 40 tiles, 60 with mirrors. They live in the page's `TILE_SRC` block: `# name kind`, then 5 rows, each
-  after a `>`.
+- There are 72 tiles, 110 with mirrors: 40 sparse ones, plus 32 dense ones that fill most of the hex (Greg, 2026-12-12:
+  "a bunch more tiles that are more dense"). They live in the page's `TILE_SRC` block: `# name kind` (and `dense`
+  for a busy one), then 5 rows, each after a `>`.
+- The "tiles" knob (and the bar's `[ all ]` button) picks all, sparse or dense. The dense set doesn't cover every
+  pair of ports, so where it has no tile that fits, an organized board borrows one from the whole set rather than
+  leaving a gap.
 
 ## Layouts
 
@@ -64,6 +68,14 @@ The page reads the ports from the art.
   3 ports. The empty hexes get decor, at a chance.
 - **A tap** swaps a hex's tile. With "tap keeps the ports" on, it picks another tile with the same ports, so a circuit
   stays joined.
+
+## The frame
+
+- **Decided (Greg, 2026-12-12):** see it on a phone, panned by dragging. The "phone frame" knob (on at first) makes the
+  board 36 cells across, as the game is on a phone. On a narrow screen the frame is the whole screen. On a wide one
+  it's a phone-shaped box (390 x 844).
+- A bar under the board: `[ random ]`, `[ organized ]`, `[ grid ]` (the hex outlines, on or off) and the tile set.
+  Keys: r, o, g, s, and c for the catalog.
 
 ## For the merge
 
