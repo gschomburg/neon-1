@@ -306,3 +306,5 @@ a missing report. Popup cards all draw through popupBox.
     in about a tenth of a millisecond; batching npuSpend's would let a reload give a spent click back.
   - Dropped: moving SNEAKERNET's control scheme into the save, because only the dev panel changes it (players all get
     STICK 12): it's a dev preference. Player control options might be nice later; not now.
+- **F5:** done (2026-12-11): the final stand to engine/g0dstand.js, the gear and the loop, board, taps, bar and
+  overlay to engine/g0dfight_loop.js. g0dfight.js keeps G0DF, start and stop, b0y, the maze and the fight (822 lines).

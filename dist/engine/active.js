@@ -679,7 +679,7 @@ const ITEM_OFF = { allin: def => !!def.tap };
 const itemOffHere = key => !!(st.mode === 'play' && st.corp && st.corp.hasBoss && ITEM_OFF[key] && ITEM_OFF[key](st.corp.def));
 // Why an item can't be used right now (shown when you try): a short line for the info row.
 function whyNotItem(stack) {
-  if (st.mode === 'g0df' && st.g0df) return g0dfGearWhy(stack);   // the G0D fight (engine/g0dfight.js)
+  if (st.mode === 'g0df' && st.g0df) return g0dfGearWhy(stack);   // the G0D fight (engine/g0dfight_loop.js)
   const key = stack.key, inCorp = st.mode === 'play' && st.corp && st.corp.hasBoss;
   if (key === 'g0dexe') return g0dxWhy();
   if (ITEMS[key].quest) return 'POPS wants it: CASH OUT with it.';
@@ -857,7 +857,7 @@ function canUse(stack) {
   const key = stack.key, tier = stack.tier || 0;
   if (key === 'g0dexe') return g0dxCanToggle();   // G0D.exe: a switch (engine/g0dexe.js)
   if (isLoot(key)) return false;   // loot (and quest gear) lives in the LOOT bag: it's carried and sold, not used
-  if (key !== 'patch' && key !== 'lotto' && st.mode === 'g0df' && st.g0df && G0DF_GEAR.includes(key)) return g0dfGearOk(stack);   // the G0D fight (engine/g0dfight.js)
+  if (key !== 'patch' && key !== 'lotto' && st.mode === 'g0df' && st.g0df && G0DF_GEAR.includes(key)) return g0dfGearOk(stack);   // the G0D fight (engine/g0dfight_loop.js)
   if (GEAR[key]) return GEAR[key].ok(gearCtx(tier));
   if (BOSS_GEAR[key]) { const c = gearCtx(tier); return c.layerGear && BOSS_GEAR[key].ok(st.lv); }
   return false;

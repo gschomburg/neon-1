@@ -167,7 +167,7 @@ function g0dFakeOverlay(cells, now, bgs) {
   return f.holeAt != null ? g0dBarDrop(out, bgs, h, G0D_FAKE_BAR, true) : out;   // his bar, over the mold
 }
 
-// ---------------- The final stand's opening, out of the hole (engine/g0dfight.js g0dfStandStart opts.hole) ----------------
+// ---------------- The final stand's opening, out of the hole (engine/g0dstand.js g0dfStandStart opts.hole) ----------------
 // The mold covers the screen (the fake win left it so). Wires come out of the hole in the middle and replace the mold, out
 // to the edges (the network, drawn in white as it comes); the eyes come out of the hole, (o) first, full size once
 // they're out, to their spots; G0D's bar drops back in (like the wake-up's, harder). Then the clock starts.

@@ -1241,7 +1241,7 @@ from before (all ideas, none picked):
     want more interesting graphics.
   - The start had too much junk. **At the start he uses shorter words**, so his attacks are weaker; as his health
     drops he attacks more, and quicker.
-  - **Decided:** his health bar comes down a row and looks like G0D's (engine/g0dfight.js `g0dfBar`: one row all the
+  - **Decided:** his health bar comes down a row and looks like G0D's (engine/g0dfight_loop.js `g0dfBar`: one row all the
     way across, the name in the middle). No tally for the keyboard's health, and no "G0D.exe watching" line: you can
     see how messed up the keyboard is. Maybe the keyboard turns red the closer you are to losing.
   - **A disabled letter in your words gets a mark**, so you know that letter needs pressing twice (or whatever fixes

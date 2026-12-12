@@ -38,7 +38,7 @@ const G0DF_CLUE = ['b0y: prompt. diamond. cross.', '     st#%age. upl@#k. wa%#..
 // where each answer's word sits in the clue: [line, column, length] (path step 0-5)
 const G0DF_CLUE_AT = [[0, 5, 6], [0, 13, 7], [0, 22, 5], [1, 5, 7], [1, 14, 6], [1, 22, 4]];
 
-// The gear that works in the G0D fight and the final stand (why each: engine/g0dfight.js, "Gear in the G0D fight")
+// The gear that works in the G0D fight and the final stand (why each: engine/g0dfight_loop.js, "Gear in the G0D fight")
 const G0DF_GEAR = ['shoe', 'stim', 'frag', 'purge', 'rewind', 'split', 'zeroday', 'magnet'];
 
 // Sector 1's market on the H3AV3N seed (the user's list): PATCH always (a few), BUFFER always, two of the rest

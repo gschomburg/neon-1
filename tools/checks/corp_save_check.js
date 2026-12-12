@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const DIST = path.join(__dirname, '..', '..', 'dist');
 // Files where a `c` is something else (a cell, a cursor, a callout, the cult fight's state...): only their st.corp
 // writes count. A new file that uses `c` for the corp needs nothing; one that uses it for something else goes here.
-const NOT_CORP_C = ['fx', 'effects', 'g0dfight', 'cultfight', 'cultfight_view', 'multiplayer', 'render', 'scene', 'callouts',
+const NOT_CORP_C = ['fx', 'effects', 'g0dfight', 'g0dstand', 'g0dfight_loop', 'cultfight', 'cultfight_view', 'multiplayer', 'render', 'scene', 'callouts',
   'fishing', 'shell', 'quests', 'g0dexe', 'hackers', 'board', 'events'].map(f => `engine/${f}.js`);
 const list = name => {
   const src = fs.readFileSync(path.join(DIST, 'engine', 'save.js'), 'utf8');

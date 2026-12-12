@@ -315,7 +315,7 @@ function buildScene(now, collectHits, raw = false) {
       else { if (st.mp) mpTurnFrame(ctx); buildBoard(ctx); if (st.mp) { mpDrawCursors(ctx); mpTurnBanner(ctx); } }
     }
     else if (st.mode === 'map') buildMap(ctx);
-    else if (st.mode === 'g0df') buildG0df(ctx);   // the G0D prototype (engine/g0dfight.js)
+    else if (st.mode === 'g0df') buildG0df(ctx);   // the G0D prototype (engine/g0dfight_loop.js)
     else if (st.mode === 'g0dfake') buildG0dFake(ctx);   // H3AV3N: the fake win (engine/heaven.js)
     else if (st.mode === 'g0dend') buildG0dEnd(ctx);   // H3AV3N: the collapse
     else if (st.mode === 'g0ddie') buildG0dDie(ctx);   // H3AV3N: G0D dies (before the fake win)

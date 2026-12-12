@@ -19,7 +19,7 @@ function frameBody(now) {
   g0dxDrive(now);   // G0D.exe off the board: the map, markets, rewards, popups (engine/g0dexe.js)
   eaterWatch();   // ICE EATER: a layer with no ICE left clears
   coinTick(now);  // COIN FLIP: a held press brings the coin up
-  g0dfTick(now, dt);   // the G0D prototype (engine/g0dfight.js; the editor's g0d tab)
+  g0dfTick(now, dt);   // the G0D prototype (engine/g0dfight_loop.js; the editor's g0d tab)
   cfTick(now, dt);   // the cult fight (engine/cultfight_view.js)
   kilnTick(now, dt);   // THE KILN (engine/kiln_view.js)
   g0dFakeTick(now);   // H3AV3N: the fake win

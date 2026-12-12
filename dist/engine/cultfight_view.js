@@ -690,7 +690,7 @@ function cfDraw2(S, G, O) {
   else if (S.g0dMsg) cfTxt(O, Math.floor((CF_W - S.g0dMsg.length) / 2), S2_PROMPT, S.g0dMsg, 'b');
   cfDrawGrid(G);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  // his bar (as G0D's: engine/g0dfight.js g0dfBar): a row all the way across, his title in the middle
+  // his bar (as G0D's: engine/g0dfight_loop.js g0dfBar): a row all the way across, his title in the middle
   const n = Math.round(S.hp / S.hpMax * CF_W), label = ' GRAND WARDEN OF THE ROADMAP ', at = Math.floor((CF_W - label.length) / 2), dDim = P.dangerDim || FX.rgba(P.danger, 0.35);
   for (let i = 0; i < CF_W; i++) {
     const tch = i >= at && i < at + label.length && label[i - at] !== ' ' ? label[i - at] : null;
