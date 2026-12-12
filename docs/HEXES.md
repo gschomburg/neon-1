@@ -53,12 +53,12 @@ The page reads the ports from the art.
   - decor: no ports.
 - Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
   hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
-- There are 72 tiles, 110 with mirrors: 40 sparse ones, plus 32 dense ones that fill most of the hex (Greg, 2026-12-12:
+- There are 80 tiles: 40 sparse ones, plus 40 dense ones that fill most of the hex (Greg, 2026-12-12:
   "a bunch more tiles that are more dense"). They live in the page's `TILE_SRC` block: `# name kind` (and `dense`
   for a busy one), then 5 rows, each after a `>`.
-- The "tiles" knob (and the bar's `[ all ]` button) picks all, sparse or dense. The dense set doesn't cover every
-  pair of ports, so where it has no tile that fits, an organized board borrows one from the whole set rather than
-  leaving a gap.
+- The "tiles" knob (and the bar's `[ all ]` button) picks all, sparse or dense. Mirrored, the dense set has a wire
+  or part for every pair of ports. Where a set has no tile that fits (a 3-port branch, say), an organized board
+  borrows one from the whole set rather than leave a gap.
 
 ## Layouts
 
