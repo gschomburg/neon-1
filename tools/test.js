@@ -57,7 +57,7 @@ const timed = name => { const now = Date.now(); times.push(`${name} ${Math.round
   const POOL = 6, results = [], pageMs = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(POOL, tests.length) }, async () => {
-    while (next < tests.length) { const i = next++, t = tests[i], t0 = Date.now(); results[i] = await H.runPage(H.testPage(H.GAME, H.wrapTest(t.body), { key: 'test-' + t.name }), { ms: 240000, query: t.query }); pageMs[i] = Date.now() - t0; }
+    while (next < tests.length) { const i = next++, t = tests[i], t0 = Date.now(); results[i] = await H.runPage(H.testPage(H.GAME, H.wrapTest(t.body), { key: 'test-' + t.name, head: t.before }), { ms: 240000, query: t.query }); pageMs[i] = Date.now() - t0; }
   }));
   timed(`pages(${tests.length})`);
   tests.forEach((t, i) => {

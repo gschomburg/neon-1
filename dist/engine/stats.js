@@ -15,6 +15,8 @@
 //              banned, traced, fell, left: closed partway), exit, seen, turns, secs, floors, kit, cr, layers (no rid
 //              outside a run: THE BOARD's training)
 //   snk_buy    a skill bought on THE DRUM: node, cost, owned (how many now)
+//   save_lost  the save was there but couldn't be read (engine/save.js SAVE_LOST): why (parse / format), format, kept
+//              (its text copied to STORE_KEY + '.bad'). No rid. Shouldn't ever happen: one in the stats is a bug.
 'use strict';
 NEON_FILES.push(['engine/stats.js', 'v16.99']);
 
@@ -107,6 +109,8 @@ function snkStat(name, data) {
     lbClient().track(name, Object.assign(run && run.rid ? { rid: run.rid } : {}, data));
   } catch (e) { /* stats never get in the way of the game */ }
 }
+// the save couldn't be read at load (engine/save.js SAVE_LOST): once, from boot.js, on snkStat's rules (no run needed)
+function statSaveLost() { if (SAVE_LOST) snkStat('save_lost', SAVE_LOST); }
 function statSnkEnd(r, job, secs) {
   if (!r || !job || r.cheat) return;   // (cheat: THE SHELL's SNEAKERNET commands)
   const result = !r.over ? 'left' : r.win ? 'win' : r.banned ? 'banned' : r.out ? 'out' : (r.head || 'lost').replace(/ /g, '').toLowerCase();

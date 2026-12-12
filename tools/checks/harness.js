@@ -3,8 +3,10 @@
 //   loadGame(file, { hook })   the game's scripts in a Node vm sandbox (no drawing, a fixed clock). hook: code put just
 //                              before `window.__br = {` (it can see every global), e.g. 'window.__check = {...};'.
 //                              Returns { window, errors, files }.
-//   testPage(file, script, { key })  one self-contained HTML page: every local script inlined in order, animation frames
-//                              on a timer (headless Chrome doesn't run them), a save slot of its own, then `script`.
+//   testPage(file, script, { key, head })  one self-contained HTML page: every local script inlined in order, animation
+//                              frames on a timer (headless Chrome doesn't run them), a save slot of its own, then `script`.
+//                              head: a script run before the game's (a test's `before`: put a save in place, say; its
+//                              slot is 'beta_runner.test-<name>.save').
 //   runPage(html, { hash, ms, size })  runs a page in headless Chrome and returns what it put in <pre id="out">
 //                              (JSON), or { error }. The page must write that pre when it's done.
 //   pageKit                    page-side helpers for a test script: sleep, settle, goMap, startMap, quiet, waitLayer, say,
@@ -77,6 +79,7 @@ function testPage(file = GAME, script = '', opts = {}) {
     '<script>' + fs.readFileSync(path.join(base, src.split('?')[0]), 'utf8').replace(/<\/script>/g, '<\\/script>') + '</script>');
   html = html.replace(/<head>/, '<head><script>window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), ' + (opts.raf || 16) + '); window.__errs = [];' +
     ' window.addEventListener("error", e => window.__errs.push(e.message)); window.addEventListener("unhandledrejection", e => window.__errs.push("rejection: " + ((e.reason && e.reason.message) || e.reason)));</script>');
+  if (opts.head) html = html.replace(/<head><script>[\s\S]*?<\/script>/, m => m + '<script>' + opts.head.replace(/<\/script>/g, '<\\/script>') + '</script>');   // (a test's before: runs ahead of the game's scripts)
   html = html.replace(/beta_runner\.v\d+\.save/g, 'beta_runner.' + (opts.key || 'test') + '.save');
   return html.replace('</body>', '<script>' + script.replace(/<\/script>/g, '<\\/script>') + '</script></body>');
 }

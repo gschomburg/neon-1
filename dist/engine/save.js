@@ -21,13 +21,29 @@ function saveFixDeck(dk) {
   }
   delete dk.spoils;
 }
+// A save that's there but won't load (bad JSON, another format) used to be dropped, and the first persist wrote the
+// fresh one over it. Now (code review, Greg 2026-12-11) its text is kept at STORE_KEY + '.bad' first (the first one
+// only: a later bad load doesn't replace it), the fresh save logs it in saveLost, and boot.js sends a save_lost stat
+// (engine/stats.js statSaveLost). SAVE_LOST: this load's { why, format, kept }, or null.
+let SAVE_LOST = null;
 const save = (() => {
   const d = freshSave();
-  let old = false;
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (raw && raw.format === SAVE_FORMAT) { old = !raw.styles1210; Object.assign(d, raw); }
-  } catch (e) { /* storage unavailable */ }
+  let old = false, text = null;
+  try { text = localStorage.getItem(STORE_KEY); } catch (e) { /* storage unavailable */ }
+  if (text) {
+    let raw = null, why = null;
+    try { raw = JSON.parse(text); } catch (e) { why = 'parse'; }
+    if (!why && !(raw && typeof raw === 'object')) why = 'parse';
+    if (!why && raw.format !== SAVE_FORMAT) why = 'format';
+    if (!why) { old = !raw.styles1210; Object.assign(d, raw); }
+    else {
+      let kept = false;
+      try { if (!localStorage.getItem(STORE_KEY + '.bad')) localStorage.setItem(STORE_KEY + '.bad', text); kept = true; } catch (e) { /* quota */ }
+      SAVE_LOST = { why, format: raw && typeof raw === 'object' ? raw.format == null ? null : raw.format : null, kept };
+      d.saveLost = [{ at: new Date().toISOString(), version: VERSION, why, format: SAVE_LOST.format, kept }];
+      console.warn(`NeoN+1: the save couldn't be read (${why}); it's kept at ${STORE_KEY}.bad. Starting fresh.`);
+    }
+  }
   saveFixDeck(d.deck);
   // ROUGELIKE and BLOOD traded places in data/palettes.js styles (Greg, 2026-12-10): ROUGELIKE 3rd and free, BLOOD
   // with the moving ones and locked. Profiles keep a color by its place, so yours follows it, once. (The places, 2 and

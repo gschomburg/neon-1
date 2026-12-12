@@ -110,6 +110,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => checkVersion(true), 600000);
 showTitle();
 tabsStart();   // one tab at a time (engine/save.js TABS)
+statSaveLost();   // a save that couldn't be read (engine/save.js SAVE_LOST): tell the stats
 if (!EDITOR && !params.get('room') && !params.get('nointro')) startIntro();   // the boot / login intro over the title
 // A shared seed link (?seed=XYZ, engine/screen.js urlSeed): the same as picking that seed in game, so it's ranked on
 // the seed boards (a quest seed is a quest). Then the seed comes out of the address bar, so a refresh doesn't
