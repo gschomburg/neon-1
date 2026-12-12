@@ -42,6 +42,11 @@ All 11 are done (v16.12 to v16.72); their notes are in `docs/archive/BACKLOG_202
   list" popup in the game's popup system (engine/popup.js), that any setPick row hands its options to. The palette's
   list moves onto it; NEMESIS, logo and title get one. The COLORS grid stays its own (a grid, not a list). Also bring
   the deck's two steppers (the CPU's NEMESIS, the glyph bonus: engine/deck_screen.js) onto the same row look.
+  - **The palette list's rows** (merged in: Greg's meat note 2026-11-30, "a popup for SETTINGS' palettes, maybe a
+    list, each with a chip of its background color"; the in-panel list came in v16.92). Greg (2026-12-12), a maybe:
+    each palette's name sits on a chip in that palette's own background color, in its own main text color, so the
+    row previews it. (Today the name is in the current palette's text, with a small ` Aa # ! $ ` swatch on the
+    right: menus.js `palRow`.)
 
 **Greg's calls first** (each one blocks its item): CORP TRAINING's name (NEWB?); THE BOARD's name; LEVERAGE's fix;
 POPS's popup flicker, still there?; THE FENCE 10% off with BUYBACK
@@ -140,8 +145,6 @@ chips at the workbench and SELF DESTRUCT are built.)
 - Dropped: unlocking SNEAKERNET's DECK slot sooner, because it wasn't needed for SYSOP's job (Greg, 2026-12-02).
 
 ### UI
-- **A color picker popup for SETTINGS' palettes** (meat notes, Greg 2026-11-30), like the card colors'. There may be
-  many more palettes and their names are longer: maybe a list, each with a chip of its background color.
 - **THE BOARD's name:** "BBS board"? Or a better name for the whole section (it was up for a rename once). BBS = bulletin
   board system. More names (Greg, meat notes 2026-11-24): LEGACY, CLOUT.
 
