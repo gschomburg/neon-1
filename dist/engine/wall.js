@@ -16,7 +16,7 @@ const WALL = {
   look: { bg: '#3a1015', fg: '#e0505a', hot: '#ff8a5a', empty: '#14070a' },   // (DIVINE red: engine/bench.js BENCH_DIVINE_LOOK, a step brighter)
 };
 const wallRun = (run = st.run) => !!(run && run.quest === 'wall');
-const kilnRun = (run = st.run) => !!(run && run.quest === 'kiln');   // TH3 K1LN, the solo KILN seed
+const kilnRun = (run = st.run) => !!(run && run.quest === 'k1ln');   // TH3 K1LN, the solo KILN seed
 
 // ---------- the map ----------
 // Sector 1 only: the public net, THE KILN, ASHLAR's node, in a line up the middle.

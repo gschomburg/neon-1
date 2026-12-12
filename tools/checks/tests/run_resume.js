@@ -46,7 +46,7 @@ module.exports = { name: 'run_resume', body: `
   check(!npuMade() && !st.kiln && st.mode === 'title', 'E1: abandoned mid-FIRE: no NPU, no KILN left: ' + st.mode);
 
   // ---- H6: LEAVE waits for CUTSCENE 4
-  save.quests = { hello: { step: 'kiln' } };
+  save.quests = { hello: { step: 'wall' } };
   B.startRun('TH3W4LL', false); await settle('wall2'); await B.pick(st.lv.safe); await settle('public2'); if (st.mode !== 'map') { B.toMap(); await settle('map2'); }
   map = st.run.map;
   await enterNode(map['2:1']); await settle('kiln2'); quiet();

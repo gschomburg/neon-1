@@ -31,11 +31,12 @@ const SEED_DEFS = {
   // Its map is made in engine/map.js addSector (limboSector). open: once the quest sends you there (engine/quests.js).
   limbo: { seed: 'LIMBO', practice: true, open: () => helloAt('limbo'), mapSong: 'limbo' },   // (MUSIC_FOR.limbo)
   // HELLO WORLD batch 6 (engine/wall.js): TH3 W4LL, ASHLAR's seed. One sector: THE KILN, then their node (the fight:
-  // batch 7). Typed TH3W4LL (a seed is letters and digits). open: from HELLO WORLD's KILN step.
-  wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('kiln'), sectors: 1, mapSong: 'cultcalm', mapLevel: 0 },   // (the fight's stage 0 track, low)
+  // batch 7). Typed TH3W4LL (a seed is letters and digits). open: from HELLO WORLD's TH3 W4LL step ('wall').
+  wall: { seed: 'TH3W4LL', practice: true, open: () => helloAt('wall'), sectors: 1, mapSong: 'cultcalm', mapLevel: 0 },   // (the fight's stage 0 track, low)
   // HELLO WORLD batch 8 (engine/wall.js kilnSector): TH3 K1LN, the solo KILN seed CUTSCENE 5 gives you. Just THE KILN:
-  // charge the NPU, build G0D.exe gear. open: once HELLO WORLD's done.
-  kiln: { seed: 'TH3K1LN', practice: true, open: () => helloAt('done'), sectors: 1 },
+  // charge the NPU, build G0D.exe gear. open: once HELLO WORLD's done. ('k1ln', not 'kiln': that's THE KILN itself, its
+  // node type, mode and music. Code review F10; engine/save.js moves an old saved run over.)
+  k1ln: { seed: 'TH3K1LN', practice: true, open: () => helloAt('done'), sectors: 1 },
 };
 // A seed that isn't open yet is a plain seed: dev (only with ?dev=1), or open() false (HELLO WORLD's seeds till the
 // quest gets there; ?dev=1 opens them all).

@@ -88,7 +88,7 @@ const QUEST_INFO = {
       { key: 'limbo', name: 'LIMBO', seed: 'LIMBO', divine: true,
         goal: "slot G0D'S EYE in your deck's BOSS socket and start a run with the seed LIMBO. follow THE ROADMAP: every step on it gives a DIVINE letter. 9 G, 9 0 and 9 D." },
       { key: 'kilncall', name: 'TWENTY-SEVEN', scene: 'hello3', goTo: 'TALK TO b0y', goal: "you have 27 DIVINE letters. b0y has a plan for them." },
-      { key: 'kiln', name: 'TH3 W4LL', seed: 'TH3W4LL', divine: true, goal: "start a run with the seed TH3W4LL. ASHLAR has a KILN on the wall. fire your 27 letters into a chip." },
+      { key: 'wall', name: 'TH3 W4LL', seed: 'TH3W4LL', divine: true, goal: "start a run with the seed TH3W4LL. ASHLAR has a KILN on the wall. fire your 27 letters into a chip." },
       { key: 'npu', name: 'THE NPU', scene: 'hello4', goTo: 'HEAR b0y OUT', goal: "the NPU is out of THE KILN, but it won't bind. b0y has an idea why." },
       { key: 'hiram', name: 'ASHLAR', seed: 'TH3W4LL', goal: "start TH3W4LL again if you're out. ASHLAR's node is past THE KILN: break their door, stop the reaping, beat HIRAM. the fights don't spend your letters." },
       { key: 'end', name: 'BOUND', scene: 'hello5', goTo: 'GO TO THE PIER', goal: "HIRAM's down and the NPU is bound. b0y and POPS are at the pier." },

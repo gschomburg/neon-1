@@ -166,7 +166,7 @@ function pierSwap(types, seed, s, ls) {
 function addSector(nodes, seed, s, force = null, fav = null) {   // (fav: genMap)
   if (questSeed(seed) === 'limbo') return limboSector(nodes, seed, s);   // LIMBO: a mesh of chimeras, no events (engine/limbo.js)
   if (questSeed(seed) === 'wall') return wallSector(nodes, seed, s);   // TH3 W4LL: THE KILN and ASHLAR's node (engine/wall.js)
-  if (questSeed(seed) === 'kiln') return kilnSector(nodes, seed, s);   // TH3 K1LN: just THE KILN (engine/wall.js)
+  if (questSeed(seed) === 'k1ln') return kilnSector(nodes, seed, s);   // TH3 K1LN: just THE KILN (engine/wall.js)
   const r = s === 0 ? rngFor(seed, 'map') : rngFor(seed, 'map', s);
   const side = rngFor(seed, 'side', s);
   const base = SECTOR_STEPS * s;

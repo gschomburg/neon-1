@@ -56,7 +56,7 @@ function helloLetters() {
 }
 // THE KILN made the NPU (engine/wall.js kilnCraft): CUTSCENE 4, right there.
 function helloKiln(made) {
-  if (made !== 'new' || helloStep() !== 'kiln') return;
+  if (made !== 'new' || helloStep() !== 'wall') return;
   questStep('hello', 'npu');
   const k = st.kiln; if (k) k.scene = true;   // (LEAVE waits for it: engine/wall.js kilnCanLeave)
   setTimeout(() => { if (k) k.scene = false; if (st.kiln && !st.qScene) playScene('hello4'); }, 1400);

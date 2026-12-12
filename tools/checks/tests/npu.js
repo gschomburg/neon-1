@@ -58,13 +58,19 @@ module.exports = { name: 'npu', body: `
   endRun(); await settle('ended2');
 
   // TH3 K1LN: just THE KILN; a firing charges the NPU
-  check(questSeed('TH3K1LN') === 'kiln', 'TH3 K1LN is a quest seed (dev)');
+  check(questSeed('TH3K1LN') === 'k1ln', 'TH3 K1LN is a quest seed (dev)');
   save.divine = { G: 9, '0': 9, D: 9 };
   await startMap('TH3K1LN', 'kstart');
   const map = st.run.map;
   check(Object.keys(map).sort().join(' ') === '0:1 5:1' && map['5:1'].type === 'kiln' && JSON.stringify(availableNodes()) === '["5:1"]', 'two nodes: the public net, THE KILN at the top');
   await enterNode(map['5:1']); await settle('kiln');
   check(st.kiln && kilnCanLeave(), 'THE KILN; in TH3 K1LN you can always leave');
+  // F10 (code review): the seed's id was 'kiln', the TH3 W4LL step's too. Old saves move over (engine/save.js)
+  { saveRun(); const raw = JSON.parse(localStorage.getItem(RUN_KEY)); raw.run.quest = 'kiln'; localStorage.setItem(RUN_KEY, JSON.stringify(raw));
+    check(savedRun().run.quest === 'k1ln', "F10: an old saved TH3 K1LN run comes back as 'k1ln'");
+    saveRun();
+    const d = { quests: { hello: { step: 'kiln' } } }; saveFixHello(d);
+    check(d.quests.hello.step === 'wall', "F10: an old save's 'kiln' step is 'wall'"); }
   check(/a charge/.test(st.msg), 'it says: a charge');
   kilnFillAll(); kilnFire(); await sleep(kilnFireMs() + 300);
   check(st.kiln.done && st.kiln.made === 'charged' && save.npu.left === NPU.clicks && npuFrac() === 1, 'fired: +' + NPU.clicks + ' clicks, full again');

@@ -21,6 +21,9 @@ function saveFixDeck(dk) {
   }
   delete dk.spoils;
 }
+// HELLO WORLD's TH3 W4LL step was 'kiln' (code review F10, 2026-12-11: 'kiln' is THE KILN itself). No step is called
+// 'kiln' now, so this is safe on every load. (A saved run's TH3 K1LN seed: savedRun. tools/checks/tests/npu.js checks both)
+function saveFixHello(d) { const h = d.quests && d.quests.hello; if (h && h.step === 'kiln') h.step = 'wall'; }
 // A save that's there but won't load (bad JSON, another format) used to be dropped, and the first persist wrote the
 // fresh one over it. Now (code review, Greg 2026-12-11) its text is kept at STORE_KEY + '.bad' first (the first one
 // only: a later bad load doesn't replace it), the fresh save logs it in saveLost, and boot.js sends a save_lost stat
@@ -49,6 +52,7 @@ const save = (() => {
   // with the moving ones and locked. Profiles keep a color by its place, so yours follows it, once. (The places, 2 and
   // 17, are those two lines' in palettes.js: move them and this goes stale.)
   if (old) { const p = d.profile; if (p && (p.style === 2 || p.style === 17)) p.style = 19 - p.style; d.styles1210 = 1; }
+  saveFixHello(d);
   d.palette = OLD_PALETTES[d.palette] || d.palette;
   if (!PALETTES[d.palette]) d.palette = DEFAULT_PALETTE;   // a palette that's gone (or palettes.js didn't load)
   return d;
@@ -326,6 +330,7 @@ function savedRun() {
       for (const [from, to] of Object.entries(MOD_RENAMED)) if (from in tiers) { tiers[to] = tiers[from]; delete tiers[from]; }
     }
     if (d && d.run && d.run.items) lootMigrate(d.run);   // saves from before the LOOT bag held loot on the belt
+    if (d && d.run && d.run.quest === 'kiln') d.run.quest = 'k1ln';   // TH3 K1LN's seed id was 'kiln' (code review F10; engine/seeds.js)
     return d && d.run && d.run.map && d.run.integrity > 0 ? d : null;
   } catch (e) { return null; }
 }

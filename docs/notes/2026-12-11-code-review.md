@@ -313,3 +313,6 @@ a missing report. Popup cards all draw through popupBox.
 - **F9:** done (2026-12-11): the PIER and the WORKBENCH keyboard are input layers (fishing.js PIER_INPUT,
   bench_view.js BENCH_INPUT; input.js puts them in, since they load first). The keyboard's "is it out" check is one,
   bench_view.js benchKbOn (drawing and taps). tests/input_layers. The st.mode counts and hover tints are left as they are.
+- **F10:** done (2026-12-11): HELLO WORLD's TH3 W4LL step is 'wall' and the TH3 K1LN seed is 'k1ln'. 'kiln' is
+  THE KILN itself now: its node type, mode, music and the editor's jump. save.js moves old saves over (saveFixHello,
+  savedRun); tests/npu checks both. 'kilncall' (TWENTY-SEVEN, b0y's plan for the letters) keeps its name.

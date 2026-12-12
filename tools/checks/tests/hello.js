@@ -59,7 +59,7 @@ module.exports = { name: 'hello', body: `
   check(helloStep() === 'kilncall' && c3 && /TALK/.test(c3.btn.text), "9 of each: b0y calls ([ TALK ])");
   quiet(); st.run.devEye = false; endRun(); await settle('limbo out');
   c3.btn.onTap(); check(await watch('hello3'), 'CUTSCENE 3');
-  check(helloStep() === 'kiln' && questSeed('TH3W4LL') === 'wall' && questSeed('TH3K1LN') === null, 'TH3 W4LL opens');
+  check(helloStep() === 'wall' && questSeed('TH3W4LL') === 'wall' && questSeed('TH3K1LN') === null, 'TH3 W4LL opens');
   check(helloLetterLine() === 'G 9/9   0 9/9   D 9/9', 'THE BOARD shows the letters: ' + helloLetterLine());
 
   // ---- TH3 W4LL: THE KILN makes the NPU, CUTSCENE 4 right there
@@ -81,7 +81,7 @@ module.exports = { name: 'hello', body: `
   check(helloStep() === 'done' && helloAt('done'), 'HELLO WORLD: done');
   check(benchSave().locker.filter(x => x && x.key === 'g0dexe').reduce((a, x) => a + x.n, 0) === gearsBefore + 1, 'a G0D.exe gear in your LOCKER');
   check(featDone('helloworld'), 'the feat');
-  check(questSeed('TH3K1LN') === 'kiln', 'TH3 K1LN opens');
+  check(questSeed('TH3K1LN') === 'k1ln', 'TH3 K1LN opens');
   quiet(); if (st.run) { endRun(); await settle('wall out'); }
 
   // ---- the story beats: a card once ever, a flash every fight
