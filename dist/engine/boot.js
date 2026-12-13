@@ -123,7 +123,9 @@ if (urlSeed) {
 { const rc = !EDITOR && cleanRoomCode(params.get('room'));
   if (rc) { st.joinCode = rc; setTimeout(() => { openMultiplayer(); setTimeout(() => mpJoin(rc), 400); }, 50); } }
 requestAnimationFrame(t => { last = t; frame(t); });
+// The font is ours (fonts/jetbrains-mono.css: 400, 700, 800). A canvas doesn't wait for a web font, so ask for each.
 if (document.fonts && document.fonts.load) {
   document.fonts.load(`16px "JetBrains Mono"`).then(() => computeLayout()).catch(() => {});
+  document.fonts.load(`700 16px "JetBrains Mono"`).catch(() => {});
   document.fonts.load(`800 16px "JetBrains Mono"`).catch(() => {});   // OMNI's heavy weight
 }

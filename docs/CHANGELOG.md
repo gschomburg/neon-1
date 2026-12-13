@@ -6,6 +6,9 @@ This is history: what's open is in [BACKLOG.md](BACKLOG.md), how things work now
 lists them).
 
 - **v17.00** (2026-12-12): **A new major** (Greg). The same game as v16.99 as its entry reads now: the code review's fixes since the v16.99 bump (its later items, the structure splits F5, F7, F9, F10, the dead code, a save that won't load kept at .bad) all go live with this one. The save slot is beta_runner.v17.save: the first time v17 loads it copies the newest older save (v16, else v15...) and a run in progress, so nobody starts over (engine/core.js). No progress wipe (PROGRESS_EPOCH unchanged).
+  - **The full JetBrains Mono, hosted by the game** (2026-12-13, Greg): `dist/fonts/` (400, 700, 800 woff2 and the
+    license), linked through `fonts/jetbrains-mono.css` instead of Google Fonts' cut-down copy. Box lines and blocks
+    now come from the font itself, the same on every device, offline too. About 280 KB, once (cached).
 - **v16.99** (2026-12-11): **The code review's small player bugs** (docs/notes/2026-12-11-code-review.md).
   - **I6:** Esc opens the menu in the G0D fight, as the header's NeoN+1 button does. Both ask engine/scene.js
     runMenuOk. (Multiplayer keeps its Esc menu.)

@@ -682,16 +682,11 @@ corp (its sub-basement).
   there: `Music.beat`; the pet dances to it and SIMON plays on it.)
 
 ## Medium and small
-- **Host the full JetBrains Mono** (Greg, 2026-12-06), in the game and in asXii (its own repo). Google Fonts serves a
-  cut-down copy with no box lines or blocks (`╭ ═ ╲ ░ ▓ █`...), so those fall back to Consolas or another font. The game
-  and asXii draw each character centered in its own cell, so nothing shifts, but lines can look faintly dashed and the
-  two can differ from what a font with the characters would show. The full font is free (SIL OFL): the release zip on
-  github.com/JetBrains/JetBrainsMono has `fonts/webfonts/*.woff2`. Steps: first check its character list against every
-  character in `asxii_art/` and the game's data; put the 400, 700 and 800 woff2 files and `OFL.txt` in `dist/fonts/`
-  (asXii: `public/fonts/`); add `@font-face` rules and drop the Google Fonts link; credit it in the README; bump. It also
-  works offline and from file://. Checked 2026-12-13 against the real v2.304 font (Greg has the zip on his desktop):
-  it has all the box lines and blocks. 26 characters the repo uses aren't in it (docs/LAYOUT.md, "Characters the font
-  doesn't have"). After the switch, cut that list down: swap each for one the font has where it looks as good.
+- **[~] The full JetBrains Mono** (Greg, 2026-12-06). The game hosts it now (`dist/fonts/`). Left:
+  - asXii (its own repo) still uses Google Fonts' cut-down copy: put the same 3 woff2 files, `OFL.txt` and
+    `jetbrains-mono.css` in its `public/fonts/`, link that instead, credit it in its README.
+  - Cut down the 26 characters the font doesn't have (docs/LAYOUT.md, "Characters the font doesn't have"): swap each
+    for one the font has where it looks as good.
   - Maybe: a check in tools/checks that fails on a character the font lacks and the list doesn't name.
   - Maybe: one backup font we host for all devices (Noto Sans Symbols 2 is free, SIL OFL); check its coverage first.
   - Maybe: a lab page that draws the 26 on the canvas, to see on a phone which turn into color emoji.

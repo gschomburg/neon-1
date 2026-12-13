@@ -19,7 +19,7 @@ A static picture of a screen is a mockup, not a lab page: those go in `docs/mock
 ## The page
 
 - `<head>`: charset, viewport (`viewport-fit=cover`), title, `<meta name="robots" content="noindex">`, and the
-  JetBrains Mono link (till the game hosts its own font: BACKLOG "Host the full JetBrains Mono").
+  game's font: `<link rel="stylesheet" href="../fonts/jetbrains-mono.css">` (the full JetBrains Mono, hosted by us).
 - A comment at the top of the `<style>` or the script says what it tries, who asked and when, the mockup it starts
   from, what it loads, and "Not the game."
 - One script, `(() => { 'use strict'; ... })();`. Classic `<script src>` only, so it runs from file://.
@@ -33,7 +33,8 @@ A static picture of a screen is a mockup, not a lab page: those go in `docs/mock
 The frame is drawn on a canvas the way the game draws, so what you see is what the game will show:
 - A grid of cells, the game's size (36 wide on a phone; count rows as docs/LAYOUT.md does).
 - Each character drawn with `fillText`, centered in its own cell (engine/render.js, the cell loop; engine/screen.js
-  `pxX` / `pxY`). Not HTML text: the web font lacks the box and block glyphs, and the fallback font shifts them.
+  `pxX` / `pxY`). Not HTML text: a character the font lacks comes from a fallback font, which shifts it (docs/LAYOUT.md,
+  "Characters the font doesn't have").
 - Painted cells with `fillRect`. Big letters like engine/bench.js `drawPiece` (a piece a cell, clipped).
 - What moves can break the grid: draw it at a fraction of a cell, with easing (Greg, 2026-12-07, the cult fight's
   words). What stands still stays on the grid.

@@ -19,6 +19,10 @@ Options -Indexes
   <FilesMatch "\.(png|svg|jpg)$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
+  # The font (fonts/): it never changes, and has no ?v=. A new copy of the font would need new file names.
+  <FilesMatch "\.(woff2|css)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>
@@ -27,4 +31,5 @@ Options -Indexes
 
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
+  AddType font/woff2 .woff2
 </IfModule>

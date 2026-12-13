@@ -143,6 +143,7 @@ neon-1/
 ├── dist/                   the game: the hand-edited source and the folder you upload
 │   ├── index.html          the page; loads every script below in order
 │   ├── .htaccess           Apache caching and compression for the hosted copy
+│   ├── fonts/              JetBrains Mono, the full font (400, 700, 800), its @font-face rules and its license
 │   ├── tools/              the editor's copy for the site (made by tools/deploy_editor.js; gitignored)
 │   ├── version.json        the current build, for the update check (written by tools/bump.js)
 │   ├── manifest.webmanifest, icon*.png, icon.svg, preview.png   home-screen app and link preview
@@ -252,6 +253,11 @@ NeoN+1 was built in conversation with Claude, Anthropic's AI model, running in C
 - **The history:** up to v11, each round of work started as a fresh copy of the last version (now in
   `prototypes/`). Since v11 the game lives in `dist/` and git keeps the history; every update
   ticks the build number (v11.00, v11.01...).
+
+### The font
+
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 2.304 by JetBrains, under the SIL Open Font License 1.1.
+The game hosts its own copy in `dist/fonts/` (the license is `dist/fonts/OFL.txt`).
 
 ### Related games
 

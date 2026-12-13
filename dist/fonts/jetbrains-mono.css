@@ -1,0 +1,7 @@
+/* JetBrains Mono 2.304, the full font (box lines and blocks included; Google Fonts' copy is cut down).
+   Free under the SIL Open Font License: OFL.txt, beside this file. From github.com/JetBrains/JetBrainsMono, fonts/webfonts/.
+   The game, the lab pages and tools/endcard link this file. The game's canvas waits for the font: engine/boot.js
+   document.fonts.load. The characters it lacks: docs/LAYOUT.md, "Characters the font doesn't have". */
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('JetBrainsMono-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('JetBrainsMono-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 800; font-display: swap; src: url('JetBrainsMono-ExtraBold.woff2') format('woff2'); }
