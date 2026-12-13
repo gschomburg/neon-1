@@ -689,10 +689,12 @@ corp (its sub-basement).
   github.com/JetBrains/JetBrainsMono has `fonts/webfonts/*.woff2`. Steps: first check its character list against every
   character in `asxii_art/` and the game's data; put the 400, 700 and 800 woff2 files and `OFL.txt` in `dist/fonts/`
   (asXii: `public/fonts/`); add `@font-face` rules and drop the Google Fonts link; credit it in the README; bump. It also
-  works offline and from file://. Checked 2026-12-13 against its wiki's symbol list (github.com/JetBrains/JetBrainsMono/wiki/List-of-supported-symbols,
-  v2.304): it has the box lines (╭ ═ ║ ┃ ╱ ╲...), the blocks (░ ▒ ▓ █ ▀ ▄ ▌ ▐ and the quarters), arrows, `·`, and
-  ■ □ ▲ ▼ ● ○ ◆. It does not have the corner triangles ◢ ◣ ◤ ◥, which the hex lab, the cult fight and corpkit.js use:
-  those stay on the fallback font, or get swapped. Confirm the list against the real file before swapping anything.
+  works offline and from file://. Checked 2026-12-13 against the real v2.304 font (Greg has the zip on his desktop):
+  it has all the box lines and blocks. Of the 163 other characters the repo uses, 26 aren't in it, and those would stay
+  on the fallback font: ◢ ◣ ◤ ◥ (cult fight, corpkit.js, hex lab), ◐ ◑ ◒ ◓ ✚ ☆ (corpkit.js), ★ (logos, corpkit, music
+  editor), ♥ (mods, board, damage), ♦ ✝ (cult fight), ☺ ⇄ ▭ (SNEAKERNET), ▬ ◘ (SNEAKERNET, skill tree art, hex lab),
+  ◙ ♠ ♣ (hex lab), ▤ ↯ (skill tree icons), ✱ (data/fx.js), ⟲ (music_view.html). Decide per character: keep the
+  fallback, or swap it for one the font has.
 - **The neon editor: an update pass** (Greg, meat notes 2026-11-22): cover the new stuff (the deck's chips and crew
   jacks, the posts, the map chips...).
 - **Talk about the test run's speed** (Greg, 2026-11-22: "no need to change it yet, talk about it later"). How
