@@ -286,6 +286,31 @@ All in the text board (`buildTextBoard`, textboard.js) unless it says otherwise.
 
 All 182 glyphs, faces, logos and pictures fit their budgets (checked 2026-11-23).
 
+### Characters the font doesn't have
+
+**Decided (Greg, 2026-12-13):** art and UI stick to characters JetBrains Mono has, so they look the same on every
+device. Avoid the rest, and keep the ones still in use on this list, as few as possible. One backup font for all
+devices would be best, but phones and PCs each bring their own.
+
+The full JetBrains Mono (v2.304) has all the box lines (`─ │ ╭ ═ ║ ┃ ╱ ╲`...), all the blocks (`░ ▒ ▓ █ ▀ ▄ ▌ ▐` and the
+quarters), the arrows `← ↑ → ↓ ↔`, `·`, and `■ □ ▲ ▼ ● ○ ◆`. These 26, in use on 2026-12-13, aren't in it:
+
+| Characters | Where | Kind |
+|---|---|---|
+| `◢ ◣ ◤ ◥` | cult fight, engine/corpkit.js, hex lab | corner triangles |
+| `◐ ◑ ◒ ◓` | corpkit.js | half circles |
+| `▬ ▭ ◘ ◙ ▤` | SNEAKERNET, skill tree art, hex lab | shapes |
+| `⇄ ↯ ⟲` | SNEAKERNET, skill tree icons, music_view.html | arrows |
+| `✚ ✱ ✝ ★ ☆` | corpkit.js, data/fx.js, cult fight, logos, music editor | dingbats |
+| `♥ ♦ ♠ ♣ ☺` | mods, board, damage (♥); cult fight (♦); hex lab (♠ ♣); SNEAKERNET (☺) | suits and the smiley |
+
+- Where they come from instead: on Windows, Consolas has `♥ ♦ ♠ ♣ ☺ ▬ ◘ ◙`, and Segoe UI Symbol has the rest (it has
+  every character the repo uses but `Ж`; it's Microsoft's, so we can't host it). Phones use their own (Noto on
+  Android, Apple Symbols on iPhone).
+- The worst are the suits and the smiley: phones may draw them as color emoji, which ignore the game's colors.
+  A U+FE0E after one asks for the plain version, and phones mostly honor it.
+- To check a new character: open the font's .ttf in fontTools and look in its cmap (that's how this list was made).
+
 ## 11. Text limits
 
 - **Item names: 15 characters at most** (JACK IN THE BOX): longer doesn't fit on the rewards screen and the market.
