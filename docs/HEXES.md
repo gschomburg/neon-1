@@ -1,7 +1,7 @@
 # Hexes
 
-A random hex layout of small ASCII circuit tiles. You route power from sources to sinks, and maybe later build a
-logic machine. It's tried on a lab page, `dist/lab/hexes.html` (docs/LAB.md). It isn't in the game yet, and no
+A random hex layout of small ASCII tiles. It started as circuits: you route power from sources to sinks, and maybe
+later build a logic machine. Now there are other styles too: pipes, city streets, an underground bunker, patterns. It's tried on a lab page, `dist/lab/hexes.html` (docs/LAB.md). It isn't in the game yet, and no
 screen or mode has been picked for it.
 
 ## Where it starts
@@ -35,11 +35,15 @@ The page reads the ports from the art.
 | SE   | (3,7)            | `\`  |
 | SW   | (3,0)            | `/`  |
 
+- A port char can be drawn a few ways (Greg, 2026-12-12: more than `/\|`): N and S take `|`, `║`, `│` or
+  `┃`; NE and SW take `/` or `╱`; NW and SE take `\` or `╲`. So a pipe's `║║` joins a wire's `||`.
 - Each pair lines up: N's cells are the cells of the S port of the hex above, and NE's cell is the cell of the SW
   port of the hex up and to the right.
-- A tile can be mirrored left to right (`/` and `\` swap, and so do brackets). Mirrors are free variety. Turning a
+- A tile can be mirrored left to right (`/` and `\` swap, and so do brackets, box corners like `╭` and `╮`, and half
+  blocks like `▌` and `▐`). Mirrors are free variety. Turning a
   hex by 60 degrees doesn't work in ASCII, and flipping it top to bottom doesn't line its ports up.
-- Every pair of the 6 ports (15 in all) has at least one tile, once the tiles are mirrored.
+- Every pair of the 6 ports (15 in all) has at least one tile in every style, once the tiles are mirrored. So does
+  a source and a sink on every port.
 
 ## Tiles
 
@@ -53,13 +57,30 @@ The page reads the ports from the art.
   - decor: no ports.
 - Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
   hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
-- There are 79 one-hex tiles: 40 sparse ones, plus 39 dense ones that fill most of the hex (Greg, 2026-12-12:
-  "a bunch more tiles that are more dense"). They live in the page's `TILE_SRC` block: `# name kind` (and `dense`
+- The circuit style has 79 one-hex tiles in `/\|` (40 sparse ones, plus 39 dense ones that fill most of the hex (Greg, 2026-12-12:
+  "a bunch more tiles that are more dense")), and 8 in box lines. They live in the page's `TILE_SRC` block: `# name kind` (and `dense`
   for a busy one), then 5 rows, each after a `>`. Dropped: the "matrix" decor tile (all 1s and 0s), because it was too much (Greg, 2026-12-12).
 - The "tiles" knob (and the bar's `[ all ]` button) picks all, sparse or dense. Mirrored, the dense set has a wire
   or part for every pair of ports. Where a set has no tile that fits (a 3-port branch, say), an organized board
   borrows one from the whole set rather than leave a gap.
 - A mirrored tile keeps its words readable: a run of letters and numbers isn't flipped ("MCU", not "UCM").
+
+## Styles
+
+- **Decided (Greg, 2026-12-12):** more than circuits, and more than `/\|` for the lines: box lines (round `╭─╮`,
+  square `┌─┐`, double `╔═╗`) and blocks (`░▒▓█▀▄▌▐`). The styles mix on one board for now.
+- The styles, each a `## name` line in `TILE_SRC` above its tiles:
+  - circuit: the first 88 tiles, plus 8 with box lines (an IC, a bus, an AND box...).
+  - pipes: double-line pipes `║ ═ ╔╗`, valves, gauges, a boiler, a water tower, vats.
+  - city: streets seen from above, `││` roads with round corners, blocks for buildings, `♣` trees, parking and a
+    ferry for sources, a cul-de-sac and a stadium for sinks.
+  - bunker: underground, seen side on. Shafts are ladders (`║║` and `╟╢` rungs), tunnels slope on the diagonals,
+    rooms are boxes, the dirt is `░ ·`. A missile silo is its big piece.
+  - pattern: braids, chevrons, scallops, a meander, spirals, rosettes, a checker and a lattice.
+- Each new style has 23 tiles (a big piece among them) and can close an organized circuit by itself.
+- The "styles" knob is a dropdown of checkboxes: tick the styles in play ("all" ticks or clears them all). It works
+  with the dense / sparse knob. Where the ticked styles have no tile for a hex's ports, an organized board borrows one
+  from the other styles rather than leave a gap; a branch is tried only where the ticked styles have a hub for it.
 
 ## Big pieces
 
@@ -73,8 +94,9 @@ The page reads the ports from the art.
 - On the board, a step is always the same offset in cells, whichever column it starts in. So a piece's art is one
   block (8 wide and 9 tall for `tall2`, up to 20 by 11 for `t4`), and its header names its shape: `# rack part tall2`.
 - Inside a piece, the edges between its hexes are art, not outline: the grid draws only the piece's outer outline.
-- There are 9 of them: rack, tube, mast (`tall2`); mcu, tank (`tri3`); adder, screen (`v3`); psu, robot (`t4`). They
-  are in every tile set.
+- The circuit style has 9 of them: rack, tube, mast (`tall2`); mcu, tank (`tri3`); adder, screen (`v3`); psu, robot
+  (`t4`). Each other style has a `tall2`: column (pipes), megablock (city), silo (bunker), totem (pattern). They're
+  in every density, and in play when their style is.
 - **[ random ]:** "big pieces share" is how many of the filled hexes try to start a big piece (it needs all its
   hexes free).
 - **[ organized ]:** "big pieces" are placed first, where every port has a free hex past it. A walk goes out of each
@@ -111,7 +133,7 @@ The page reads the ports from the art.
   (tall2, tri3, v3, t4), and `dense`. Words can be split by spaces or underscores: `tile_lamp sink`,
   `tile_bank part tall2`. With no kind, the ports decide: none is decor, 1 a sink, 2 a part, more a hub.
 - They run through the same checks as the page's tiles (the knobs list them and any problems). They're in every tile
-  set, and they're kept in the browser (`neon.hexes.mine`) till `[ forget them ]`. After a save in asXii, load the
+  set and every style, and they're kept in the browser (`neon.hexes.mine`) till `[ forget them ]`. After a save in asXii, load the
   file again.
 - `asxii_art/hexes_v2.asxii.json` loads as it is: its `tile1` layer becomes a hub.
 

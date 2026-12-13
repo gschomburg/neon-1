@@ -29,6 +29,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 #knobs p { margin: 0 0 8px; color: var(--mid); font-size: 12px; }
 #knobs label { display: flex; align-items: center; gap: 8px; margin: 5px 0; color: var(--mid); font-size: 13px; }
 #knobs label span { flex: 1; }
+#knobs .row { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; color: var(--mid); font-size: 13px; }
+#knobs .row > span { flex: 1; padding-top: 5px; }
+#k_styles { width: 110px; position: relative; }
+#k_styles summary { font: 14px "JetBrains Mono", Consolas, monospace; color: var(--text); border: 1px solid var(--dim); padding: 4px; cursor: pointer; list-style: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#k_styles summary::after { content: ' v'; color: var(--mid); }
+#k_styles[open] summary { border-color: var(--accent); }
+#stylesBox { position: absolute; right: 0; top: 100%; z-index: 3; min-width: 170px; background: var(--bg); border: 1px solid var(--accent); padding: 4px 8px; }
+#stylesBox label { margin: 4px 0; }
+#stylesBox label i { font-style: normal; color: var(--dim); }
 #knobs input[type=number], #knobs input[type=text], #knobs select { width: 110px; font: 14px "JetBrains Mono", Consolas, monospace; background: var(--bg); color: var(--text); border: 1px solid var(--dim); padding: 4px; }
 #knobs input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
 button.k { font: 700 14px "JetBrains Mono", Consolas, monospace; color: var(--accent); background: var(--bg); border: 1px solid var(--dim); padding: 8px 10px; margin: 3px 3px 3px 0; cursor: pointer; }
@@ -81,6 +90,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       <option value="sparse">sparse</option>
       <option value="dense">dense</option>
     </select></label>
+    <div class="row"><span>styles</span><details id="k_styles"><summary id="stylesSum">all</summary><div id="stylesBox"></div></details></div>
     <label><span>cell size (px, no frame)</span><input type="number" id="k_cell" min="6" max="40" step="1"></label>
     <label><span>hex outlines</span><input type="checkbox" id="k_outline"></label>
     <label><span>overlaps: who wins</span><select id="k_win">
@@ -146,6 +156,9 @@ button.k.on { background: var(--accent); color: var(--bg); }
     SE: [[3, 7, '\\']],
     SW: [[3, 0, '/']],
   };
+  // a port char may be drawn a few ways: || or a pipe's ║║ or │ ┃, / or ╱, \ or ╲ (Greg, 2026-12-12: more than /\|)
+  const PORT_ALT = { '|': '|║│┃', '/': '/╱', '\\': '\\╲' };
+  const portIs = (want, got) => (PORT_ALT[want] || want).includes(got);
   // neighbors in odd-q: [dq, dr] for an even column, then for an odd one
   const NB = {
     N: [[0, -1], [0, -1]], S: [[0, 1], [0, 1]],
@@ -153,7 +166,11 @@ button.k.on { background: var(--accent); color: var(--bg); }
     NW: [[-1, -1], [-1, 0]], SW: [[-1, 0], [-1, 1]],
   };
   const MIRROR_DIR = { N: 'N', S: 'S', NE: 'NW', NW: 'NE', SE: 'SW', SW: 'SE' };
-  const MIRROR_CH = { '/': '\\', '\\': '/', '(': ')', ')': '(', '[': ']', ']': '[', '<': '>', '>': '<', '{': '}', '}': '{' };
+  const MIRROR_CH = { '/': '\\', '\\': '/', '(': ')', ')': '(', '[': ']', ']': '[', '<': '>', '>': '<', '{': '}', '}': '{',
+    '╭': '╮', '╮': '╭', '╰': '╯', '╯': '╰', '┌': '┐', '┐': '┌', '└': '┘', '┘': '└', '╔': '╗', '╗': '╔', '╚': '╝', '╝': '╚',
+    '├': '┤', '┤': '├', '╠': '╣', '╣': '╠', '╟': '╢', '╢': '╟', '┏': '┓', '┓': '┏', '┗': '┛', '┛': '┗', '▌': '▐', '▐': '▌',
+    '◄': '►', '►': '◄', '◀': '▶', '▶': '◀', '╱': '╲', '╲': '╱', '◢': '◣', '◣': '◢', '◥': '◤', '◤': '◥', '╒': '╕', '╕': '╒',
+    '╘': '╛', '╛': '╘', '╓': '╖', '╖': '╓', '╙': '╜', '╜': '╙', '▖': '▗', '▗': '▖', '▘': '▝', '▝': '▘' };
 
   // ---------- the tiles ----------
   // "# name kind", then 5 rows, each after a ">" (the ">" isn't art; a row may be short, the rest is blank).
@@ -675,6 +692,574 @@ button.k.on { background: var(--accent); color: var(--bg); }
 >      _/  \_
 >         ||
 >         ||
+# chipbox part dense
+>   ││
+> ┌─┴┴─┐
+> ┤ IC ├
+> └─┬┬─┘
+>   ││
+# trace wire
+>
+>    ╭─╱
+>    │
+>╱───╯
+# crossbus wire dense
+>   ║║
+> ══╬╬══
+>   ║║
+> ══╬╬══
+>   ║║
+# ledbar part
+>
+> ╲┌──┐╱
+>  │▓▓│
+>  └──┘
+# andbox gate dense
+>   ││
+> ╭─┴┴─╮
+> │AND │
+>╱┴────┴╲
+# bulb2 sink
+>   ││
+>  ╭┴┴╮
+>  │░░│
+>  ╰▀▀╯
+# cell2 source
+>
+> ╔═══╗
+> ║+▓▓║═╗
+> ╚═══╝ ╲
+# chip555 decor dense
+>
+> ┌┴┴┴┴┐
+> │ 555│
+> └┬┬┬┬┘
+## pipes
+# pipe wire
+>   ║║
+>   ║║
+>   ╟╢
+>   ║║
+>   ║║
+# valve part
+>   ║║
+>  ─┼┼─
+>  ╔╧╧╗
+>  ╚╤╤╝
+>   ║║
+# ubend wire
+>
+> ╲╗  ╔╱
+>  ║  ║
+>  ╚══╝
+# trap wire
+>
+>
+>  ╔══╗
+>╱═╝  ╚═╲
+# elbowp wire
+>   ║║
+>   ╚╩═╱
+# gauge part
+>   ║║
+>   ║║ ●
+>   ╚╩═╗
+>      ╚╲
+# riser wire
+>
+>   ╔╦═╱
+>   ║║
+>   ║║
+>   ║║
+# drain2 wire
+>
+>
+>   ╔╦═╗
+>   ║║ ╚╲
+>   ║║
+# filterp part
+>
+>    ╔═╱
+>    ╠▒▒
+>    ╚══╲
+# longrun wire
+>
+>     ╔╱
+>     ║
+>╱═╪══╝
+# boiler source dense
+>   ║║
+> ╔═╩╩═╗
+> ║▓▓▓▓║
+> ║^^^^║
+> ╚════╝
+# watertower source
+>  ▄▄▄▄
+> █▓▓▓▓█
+>  ▀╦╦▀
+>   ║║
+>   ║║
+# pumpp source
+>
+>   ╔══╱
+>  ┌╨┐
+>  │●│
+>  └─┘
+# cistern source dense
+>  ▄▄▄▄
+> █░░░░█
+> █▓▓▓▓█
+> ▀▀▀▀▀═╲
+# grate sink
+>   ║║
+>  ╔╝╚╗
+>  ║░░║
+>  ╚══╝
+# fountain sink
+>  .:.:
+> ▄████▄
+>  ▀╦╦▀
+>   ║║
+>   ║║
+# valvebox sink
+>
+>   ╔══╱
+>  ┌╨┐
+>  │◘│
+>  └─┘
+# vat sink dense
+>
+> │≈≈≈≈│
+> │≈≈≈≈╞╗
+> └────┘╲
+# manifold hub
+>   ║║
+>   ║╠═╱
+>   ║║
+>   ║║
+>   ║║
+# crossp hub dense
+>   ║║
+>   ║║
+>  ╔╩╩╗
+>╱═╝◙◙╚═╲
+>   ║║
+# steam decor
+>  ░ ▒
+> ▒ ░ ░
+>  ░▒
+# gauges decor
+>
+> (o)(o)
+>
+> ▒▒  ▒▒
+# column part tall2
+>   ║║
+>  ╔╩╩╗
+>  ║░░║
+>  ╟──╢
+>  ║░░║
+>  ╟──╢
+>  ║▓▓║
+>  ╚╦╦╝
+>   ║║
+## city
+# street wire
+>   ││
+>   ││ ♣
+> ♣ ││
+>   ││ ▄
+>   ││
+# avenue part dense
+>   ││
+> ▄▌││▐▄
+>█▓▌││▐▓█
+>▀▀▌││▐▀▀
+>   ││
+# crescent part
+>   ▄▄
+> ╲ ██ ╱
+>  ╰──╯
+# loop wire
+>
+>  ♣  ♣
+>  ╭──╮
+>╱─╯  ╰─╲
+# turn wire
+>   ││
+>   ╰┴─╱
+>  ♣
+# corner part dense
+>   ││
+> ██││▄▄
+>   ╰┴─╮
+>▓▓▓   ╰╲
+> ▀▀▀
+# ramp wire
+>
+>   ╭┬─╱
+>   ││
+>   ││ ▄▄
+>   ││
+# block part dense
+>  ▄▄▄▄
+> ▐████▌
+>   ╭┬─╮
+>   ││ ╰╲
+>   ││
+# bypass wire
+>
+>    ╭─╱
+> ♣♣ │
+> ♣♣ ╰──╲
+# diag part
+>
+> ▄▄▄  ╱
+> ███ ╱
+>╱───╯  ▄
+# parking source
+>   ││
+> ╭─┴┴─╮
+> │▪▪ ▪│
+> │▪ ▪▪│
+> ╰────╯
+# depot source
+>  ▄▄▄▄
+> ▐▪▪▪▪▌
+> ▐▪▪▪▪▌
+>  ▀┬┬▀
+>   ││
+# ferry source
+>  ≈≈≈≈
+> ≈≈≈≈═╱
+>≈≈≈≈≈≈
+> ≈≈≈≈
+# factory source dense
+>  ▐▌▐▌
+> ▄████▄
+> ██▓▓██╮
+> ▀▀▀▀▀▀╲
+# culdesac sink
+>   ││
+>  ╭╯╰╮
+>  ╰──╯
+> ▄▄  ▄▄
+> ▀▀  ▀▀
+# tower sink dense
+>  ▄▄▄▄
+> ▐████▌
+> ▐█▓▓█▌
+>  ▀┬┬▀
+>   ││
+# mall sink
+>
+>     ╭╱
+>▐████│
+>▐████┘
+> ▀▀▀▀
+# stadium sink dense
+>  ▄▄▄▄
+> █░░░░█
+> █░░░░█╮
+> ▀▀▀▀▀▀╲
+# tee2 hub
+>   ││
+>   ││ ♣
+>   │├─╮
+>   ││ ╰╲
+>   ││
+# roundabout hub
+>   ││
+> ╲╭┴┴╮╱
+>  │♣♣│
+>  ╰┬┬╯
+>   ││
+# park decor
+>  ♣  ♣
+> ♣ ♣  ♣
+>  ♣ ♣ ♣
+> ♣  ♣
+# houses decor
+>
+> ▄▄ ▄▄
+> ▀▀ ▀▀
+> ▄▄ ▄▄
+> ▀▀ ▀▀
+# megablock sink tall2
+>  ▄▄▄▄
+> ▐▓▓▓▓▌
+> ▐▓╭╮▓▌
+> ▐▓╰╯▓▌
+> ▐▓▓▓▓▌
+> ▐▓░░▓▌
+> ▐▓▓▓▓▌
+>  ▀┬┬▀
+>   ││
+## bunker
+# shaft wire
+>   ║║
+> · ╟╢ ░
+>   ╟╢  ·
+>░  ╟╢
+>   ║║
+# lift part
+>   ║║
+>  ▐▀▀▌
+>  ▐▄▄▌
+>   ║║
+>   ║║
+# dip wire
+>
+> ╲    ╱
+>  ╲▄▄╱
+>   ░░
+# arch2 wire
+>
+>   ·
+> ╱▀▀▀▀╲
+>╱ ▒▒▒▒ ╲
+# landing wire
+>   ║║
+> ░ ╚╩═╱
+>  ░▀▀▀░
+>    ·  ░
+# stairs wire
+>   ║║
+>   ╟╢ ░
+>   ▀▄
+>░    ▀▄╲
+# ramp2 wire
+>
+> ░  ▄▄╱
+>   ╔╝  ░
+>   ║║
+>   ║║
+# storeroom part dense
+>  ▄▄▄▄
+> █▒▓▒▓█
+> █▄╥╥▄▄╗
+>   ║║  ╲
+>   ║║
+# cache part
+>
+>     ╔╱
+>  ▐▓▓║
+>  ▀▀▀╚═╲
+# tunnel wire
+>
+> ░    ╱
+>  ·  ╱ ░
+>╱═══╱
+# generator source dense
+>   ║║
+> ┌─╨╨─┐
+> │◘▓▓◘│
+> │ ▀▀ │
+> └────┘
+# hatch source
+>   ▄▄
+> ▀▀██▀▀
+>  ░╟╢░
+>   ╟╢ ·
+>   ║║
+# fan2 source
+>
+>   ╔══╱
+> ┌─╨─┐
+> │╳╳╳│
+> └───┘
+# core2 source dense
+>  ▄▄▄▄
+> █▒▓▓▒█
+> █▓◙◙▓█╗
+>  ▀▀▀▀ ╲
+# bunks sink
+>   ║║
+> ┌─╨╨─┐
+> │▬▬ z│
+> │▬▬  │
+> └────┘
+# periscope sink
+>  ▄▀▀
+> ▀▀██▀▀
+>  ░╟╢ ░
+>   ╟╢
+>   ║║
+# vault sink
+>
+> ┌──┐═╱
+> │$$│
+> │$$│
+> └──┘
+# flooded sink
+>
+>  ░  ·
+> ▐≈≈≈≈▌╗
+>  ▀▀▀▀ ╲
+# crossshaft hub
+>   ║║
+> ╲═╣╠═╱
+> ░ ╟╢ ░
+>   ╟╢  ·
+>   ║║
+# command hub dense
+>   ║║
+> ┌─╨╨─┐
+>╔┤▓▓▓▓├╗
+>╱└────┘╲
+# dirt decor
+>  ·  ░
+> ░  ·
+>·  ░░  ·
+>  ░    ░
+> ·   ░
+# rocks decor
+>
+>  ▄▄  ·
+> ░▀▀▒░
+>   ·  ▄
+>     ▀▀
+# silo sink tall2
+>   ║║
+> ▀▀╨╨▀▀
+>░ ▐▄▄▌ ░
+>  ▐╱╲▌
+> ░▐██▌
+> ·▐██▌░
+>░ ▐██▌ ░
+>  ▐╱╲▌
+> ▀▀▀▀▀▀
+## pattern
+# braid wire
+>   ││
+>   ╲╱
+>   ╱╲
+>   ╲╱
+>   ││
+# chevron part dense
+>   ││
+>  ◢◤◥◣
+>  ◥◣◢◤
+>  ◢◤◥◣
+>   ││
+# sawtooth wire
+>
+> ╲╱╲╱╲╱
+>  ╲╱╲╱
+# scallop wire
+>
+>
+> ╭╮╭╮╭╮
+>╱╯╰╯╰╯╰╲
+# meander wire
+>   ││
+> ┌─┘└─╱
+> │┌┐
+> └┘
+# steps wire
+>   ││
+>   │└┐
+>   └┐└┐
+>    └─└╲
+# curl wire
+>
+>   ╭──╱
+>   │╭╮
+>   │╰╯
+>   ││
+# swirl wire
+>
+>
+>   ╭──╮
+>   │╭╮╰╲
+>   ││
+# twist wire
+>
+>     ╲╱
+>     ╱╲
+>     ╱ ╲
+# stripes wire
+>
+>     ╱╱
+>  ╱╱╱
+>╱╱╱
+# crown source
+>   ││
+>  ╭┘└╮
+> ◢◤  ◥◣
+>  ◥◣◢◤
+# rosette sink
+>   ││
+>  ╭┴┴╮
+> ─┤◆◆├─
+>  ╰──╯
+# bloom sink
+>  ╭╮╭╮
+> ╭╯╰╯╰╮
+> ╰╮◆◆╭╯
+>  ╰┬┬╯
+>   ││
+# drop sink
+>
+>  ╭──┬╱
+> ╭╯●●╰╮
+> ╰─╮╭─╯
+>   ╰╯
+# target sink
+>  ╭──╮
+> ╭╯╭╮╰╮
+> │ ╰╯ ├╮
+> ╰────╯╲
+# sunburst source
+>   ··
+>  ╲◆◆╱
+> ─◆██◆─
+>  ╱◆◆╲
+>   ││
+# spiral source
+>
+>  ╭───╱
+>  │╭─╮
+>  │╰●│
+>  ╰──╯
+# comb source
+>
+> ╥╥╥╥╥╥
+>═╩╩╩╩╩╩╗
+>       ╲
+# star hub
+>   ││
+> ╲ ││ ╱
+>  ╲◢◣╱
+>╱──◥◤──╲
+>   ││
+# trident hub
+>   ││
+>   ││
+>  ╭┴┴╮
+>╱─╯◆◆╰─╲
+# checker decor dense
+>  ░▓░▓
+> ▓░▓░▓░
+>░▓░▓░▓░▓
+>▓░▓░▓░▓░
+> ░▓░▓░▓
+# lattice decor
+>  ╳ ╳
+> ╳ ╳ ╳
+>╳ ╳ ╳ ╳
+> ╳ ╳ ╳
+>  ╳ ╳
+# totem part tall2
+>   ││
+>  ╭┴┴╮
+> ╭╯◆◆╰╮
+> ╰╮◆◆╭╯
+>  ╰┬┬╯
+>  ╭┴┴╮
+> ◢◤◆◆◥◣
+> ◥◣◆◆◢◤
+>   ││
 `;
 
   // ---------- big pieces: one tile over 2 to 4 hexes (Greg, 2026-12-12: room for more art inside) ----------
@@ -708,7 +1293,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const ports = [];
     for (const { m, d } of shape.outer) {
       const mm = shape.members[m];
-      const hits = PORT[d].filter(([r, c, ch]) => rows[mm.y + r][mm.x + c] === ch).length;
+      const hits = PORT[d].filter(([r, c, ch]) => portIs(ch, rows[mm.y + r][mm.x + c])).length;
       if (hits === PORT[d].length) ports.push({ m, d });
       else if (hits && problems) problems.push(name + ': half a ' + d + ' port on hex ' + m);
     }
@@ -718,12 +1303,13 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function parseTiles(src) {
     const out = [], problems = [];
-    let cur = null;
+    let cur = null, style = 'circuit';
     for (const line of src.split('\n')) {
-      if (line.startsWith('#')) {
-        const [name, kind, tag] = line.slice(1).trim().split(/\s+/);
-        cur = { name, kind, dense: tag === 'dense', rows: [] };
-        if (SHAPES[tag]) cur.shape = shapeOf(tag, SHAPES[tag]);
+      if (line.startsWith('## ')) style = line.slice(3).trim();
+      else if (line.startsWith('#')) {
+        const [name, kind, ...tags] = line.slice(1).trim().split(/\s+/);
+        cur = { name, kind, style, dense: tags.includes('dense'), rows: [] };
+        const sh = tags.find(t => SHAPES[t]); if (sh) cur.shape = shapeOf(sh, SHAPES[sh]);
         out.push(cur);
       } else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
     }
@@ -745,7 +1331,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   function portsOf(rows, name, problems) {
     const ports = [];
     for (const d of DIRS) {
-      const hits = PORT[d].filter(([r, c, ch]) => rows[r][c] === ch).length;
+      const hits = PORT[d].filter(([r, c, ch]) => portIs(ch, rows[r][c])).length;
       if (hits === PORT[d].length) ports.push(d);
       else if (hits && problems) problems.push(name + ': half a ' + d + ' port');
     }
@@ -754,7 +1340,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   function mirrorTile(t) {
     // flipped, but a run of letters and numbers still reads left to right ("MCU", not "UCM")
     const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join('').replace(/[A-Za-z0-9]+/g, w => w.split('').reverse().join('')));
-    const m = { name: t.name + "'", kind: t.kind, dense: t.dense, rows, mirror: true };
+    const m = { name: t.name + "'", kind: t.kind, style: t.style, dense: t.dense, rows, mirror: true, mine: t.mine };
     if (t.shape) {   // the shape mirrors too (a tri3 points the other way)
       m.shape = shapeOf(t.shape.name, t.shape.paths.map(p => p.split(' ').filter(Boolean).map(d => MIRROR_DIR[d]).join(' ')));
       m.bports = bigPorts(rows, m.shape); m.ports = bigPortNames(m.bports);
@@ -773,17 +1359,20 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
     const withMirrors = base => opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
     const every = withMirrors(opts.tiles.filter(t => !t.shape));
-    const all = every.filter(t => opts.set === 'all' || t.mine || (opts.set === 'dense') === !!t.dense);   // the single tiles in play
-    const bigs = withMirrors(opts.tiles.filter(t => t.shape));   // big pieces are in every set
+    // the single tiles in play: the styles ticked, at the set's density (your own tiles always)
+    const styled = every.filter(t => t.mine || opts.styles.includes(t.style));
+    const all = styled.filter(t => opts.set === 'all' || t.mine || (opts.set === 'dense') === !!t.dense);
+    const bigs = withMirrors(opts.tiles.filter(t => t.shape)).filter(t => t.mine || opts.styles.includes(t.style));   // big pieces are in every density
     S.all = all; S.bigs = bigs;
-    // tiles by their ports: the chosen set first; where it has none that fit, the whole set, so an organized circuit
-    // never has a gap
+    // tiles by their ports: the chosen set first; where it has none that fit, the styles' other tiles, then any
+    // style's, so an organized circuit never has a gap
     const index = list => { const m = {}; for (const t of list) (m[portKey(t.ports)] = m[portKey(t.ports)] || []).push(t); return m; };
-    const byKey = index(all), byKeyEvery = index(every);
+    const byKey = index(all), byKeyStyled = index(styled), byKeyEvery = index(every);
     // (strict: the kind must match, as a source or a sink must; else the set's own tiles beat the right kind)
     const fits = (ports, kinds, strict) => {
       const k = portKey(ports), of = list => (list || []).filter(t => !kinds || kinds.includes(t.kind));
-      const tries = strict ? [of(byKey[k]), of(byKeyEvery[k])] : [of(byKey[k]), byKey[k] || [], of(byKeyEvery[k]), byKeyEvery[k] || []];
+      const tries = strict ? [of(byKey[k]), of(byKeyStyled[k]), of(byKeyEvery[k])]
+        : [of(byKey[k]), byKey[k] || [], of(byKeyStyled[k]), byKeyStyled[k] || [], of(byKeyEvery[k]), byKeyEvery[k] || []];
       return tries.find(l => l.length) || [];
     };
     const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
@@ -837,7 +1426,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       const rnd = mulberry(seed); clear();
       const used = new Set();
       const free = (q, r) => inside(q, r) && !used.has(idx(q, r));
-      const has = ports => fits(ports).length > 0;
+      const has = ports => (byKeyStyled[portKey(ports)] || []).length > 0;   // a branch only where the styles have a tile for it
       // returns the hex where the walk's main line stops
       function walk(q, r, inDir, len) {
         // (q, r) is ours already; inDir: the port we came in by (null at a source)
@@ -902,7 +1491,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
         if (opts2.length) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, opts2));
       }
       const decor = all.filter(t => t.kind === 'decor');
-      for (let i = 0; i < S.cells.length; i++) { const c = S.cells[i]; if (!c.tile && !c.ports.length && c.owner < 0 && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor)); }
+      for (let i = 0; i < S.cells.length; i++) { const c = S.cells[i]; if (decor.length && !c.tile && !c.ports.length && c.owner < 0 && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor)); }
     };
 
     // [ clear ]: an empty board, to fill by hand
@@ -986,7 +1575,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     return S;
   }
   // wires draw in text; the thing on a tile in its kind's color
-  const WIRE_CH = '|/\\_-=~\'.,';
+  const WIRE_CH = '|/\\_-=~\'.,─│═║╭╮╰╯┌┐└┘╔╗╚╝╱╲┃━';
   const KIND_ROLE = { wire: 'text', part: 'accent', source: 'money', sink: 'rep', gate: 'bright', hub: 'bright', decor: 'mid' };
   function roleFor(kind, ch) { if (kind === 'decor') return 'mid'; return WIRE_CH.includes(ch) ? 'text' : KIND_ROLE[kind] || 'text'; }
 
@@ -1032,11 +1621,11 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- knobs ----------
   const $ = id => document.getElementById(id);
-  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, rbig: 0.1, bigs: 3, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', styles: null, outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, rbig: 0.1, bigs: 3, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
   let K = Object.assign({}, DEFAULTS);
   try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
   const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'rbig', 'bigs', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
-  function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; syncBar(); }
+  function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; stylesToForm(); syncBar(); }
   function syncBar() {
     $('xGrid').classList.toggle('on', !!K.outline);
     $('xSet').textContent = '[ ' + K.set + ' ]';
@@ -1086,6 +1675,14 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- state ----------
   const base = parseTiles(TILE_SRC);
+  // the styles: TILE_SRC's "## " lines, in order. K.styles null means all of them (so a new style starts ticked)
+  const STYLES = [...new Set(base.tiles.map(t => t.style))];
+  const styles = () => K.styles ? K.styles.filter(x => STYLES.includes(x)) : STYLES.slice();
+  function stylesToForm() {
+    const on = styles();
+    for (const box of document.querySelectorAll('#stylesBox input')) box.checked = box.value === '*' ? on.length === STYLES.length : on.includes(box.value);
+    $('stylesSum').textContent = on.length === STYLES.length ? 'all' : on.length ? on.join(' ') : 'none';
+  }
   let mine = { file: '', src: '', tiles: [], problems: [] };   // your tiles, from an asXii file
   const parsed = { get tiles() { return base.tiles.concat(mine.tiles); } };
   const view = { mode: 'random', seed: '', panX: 0, panY: 0, flash: null, erase: false };
@@ -1095,7 +1692,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function build(fresh) {
     const carry = !fresh && view.mode === 'clear' && sim && sim.cols === K.cols && sim.rows === K.rows ? sim.cells : null;
-    sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set });
+    sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set, styles: styles() });
     if (view.mode === 'clear') { if (carry) sim.cells = carry; else sim.empty(); }
     else if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor, K.rbig);
     else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor, bigs: K.bigs });
@@ -1104,14 +1701,14 @@ button.k.on { background: var(--accent); color: var(--bg); }
     $('seed').value = view.seed;
     const placed = sim.cells.filter(c => c.tile).length;
     syncBar();
-    $('status').textContent = view.mode === 'catalog' ? catTiles().length + ' ' + K.set + ' tiles (' + sim.all.length + ' with their mirrors)' : view.mode === 'clear' ? 'clear: tap a hex to fill it, tap again to swap' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
+    $('status').textContent = view.mode === 'catalog' ? catTiles().length + ' ' + K.set + ' tiles, ' + $('stylesSum').textContent + ' (' + sim.all.length + ' with their mirrors)' : view.mode === 'clear' ? 'clear: tap a hex to fill it, tap again to swap' : view.mode + ', seed ' + view.seed + ': ' + placed + ' of ' + sim.cells.length + ' hexes filled';
     saveKnobs();
   }
   function recompose() {
     board = view.mode === 'catalog' ? composeCatalog(catTiles(), K.outline, Math.max(1, Math.floor(vp().w / cellSize().cw / 11))) : sim.compose({ outline: K.outline, win: K.win });
     dirty = false;
   }
-  const catTiles = () => parsed.tiles.filter(t => t.shape || t.mine || K.set === 'all' || (K.set === 'dense') === !!t.dense);
+  const catTiles = () => parsed.tiles.filter(t => t.mine || (styles().includes(t.style) && (t.shape || K.set === 'all' || (K.set === 'dense') === !!t.dense)));
   function centerView() {   // the board's middle in the frame's middle; the catalog from its top
     recompose(); const { cw, ch } = cellSize(), v = vp();
     view.panX = (v.w - board.W * cw) / 2;
@@ -1201,7 +1798,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   knobsEl.hidden = phone();
   $('neon').addEventListener('click', () => { knobsEl.hidden = !knobsEl.hidden; });
   $('back').addEventListener('click', () => { knobsEl.hidden = true; });
-  const go = mode => { view.mode = mode; if (mode === 'random' || mode === 'organized') view.seed = newSeed(); build(true); centerView(); if (phone()) knobsEl.hidden = true; };
+  const go = (mode, stay) => { view.mode = mode; if (mode === 'random' || mode === 'organized') view.seed = newSeed(); build(true); centerView(); if (phone() && !stay) knobsEl.hidden = true; };
   $('bRandom').addEventListener('click', () => go('random'));
   $('bOrg').addEventListener('click', () => go('organized'));
   $('bCat').addEventListener('click', () => go('catalog'));
@@ -1213,6 +1810,19 @@ button.k.on { background: var(--accent); color: var(--bg); }
   const SETS = ['all', 'sparse', 'dense'];
   const setSet = k => { K.set = k; $('k_set').value = k; if (view.mode === 'catalog' || view.mode === 'clear') build(); else go(view.mode); };
   $('k_set').addEventListener('change', () => setSet($('k_set').value));
+  { // the styles dropdown: "all", then a box a style (with its tile count)
+    const n = st => base.tiles.filter(t => t.style === st).length;
+    $('stylesBox').innerHTML = '<label><input type="checkbox" value="*"><span>all</span></label>' + STYLES.map(st => '<label><input type="checkbox" value="' + st + '"><span>' + st + ' <i>' + n(st) + '</i></span></label>').join('');
+    $('stylesBox').addEventListener('change', e => {
+      const v = e.target.value, on = styles();
+      let next = v === '*' ? (e.target.checked ? STYLES.slice() : []) : e.target.checked ? on.concat(v) : on.filter(x => x !== v);
+      next = STYLES.filter(x => next.includes(x));
+      K.styles = next.length === STYLES.length ? null : next;
+      stylesToForm();
+      if (view.mode === 'catalog' || view.mode === 'clear') build(); else go(view.mode, true);
+    });
+    document.addEventListener('pointerdown', e => { if (!$('k_styles').contains(e.target)) $('k_styles').open = false; });
+  }
   const toggleGrid = () => { K.outline = !K.outline; $('k_outline').checked = K.outline; dirty = true; syncBar(); saveKnobs(); };
   const toggleErase = () => { view.erase = !view.erase; syncBar(); };
   $('xClear').addEventListener('click', () => { view.erase = false; go('clear'); });
