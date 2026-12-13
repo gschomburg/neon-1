@@ -1,7 +1,8 @@
 # Hexes
 
 A random hex layout of small ASCII tiles. It started as circuits: you route power from sources to sinks, and maybe
-later build a logic machine. Now there are other styles too: pipes, city streets, an underground bunker, patterns. It's tried on a lab page, `dist/lab/hexes.html` (docs/LAB.md). It isn't in the game yet, and no
+later build a logic machine. Now there are other styles too: pipes, city streets, an underground bunker, patterns. And sets with no connections at
+all: terrain, numerals, and things from the game. It's tried on a lab page, `dist/lab/hexes.html` (docs/LAB.md). It isn't in the game yet, and no
 screen or mode has been picked for it.
 
 ## Where it starts
@@ -55,6 +56,7 @@ The page reads the ports from the art.
   - source and sink: 1 port each.
   - gate and hub: 3 or more ports.
   - decor: no ports.
+  - icon: no ports, and one of a group (forest, water, a chip...). An icon draws all in its group's color.
 - Colors by palette slot: wires in `text`, a part's thing in `accent`, sources in `money`, sinks in `rep`, gates and
   hubs in `bright`, decor in `mid`, the hex outlines in `dim`.
 - The circuit style has 79 one-hex tiles in `/\|` (40 sparse ones, plus 39 dense ones that fill most of the hex (Greg, 2026-12-12:
@@ -78,6 +80,17 @@ The page reads the ports from the art.
     rooms are boxes, the dirt is `░ ·`. A missile silo is its big piece.
   - pattern: braids, chevrons, scallops, a meander, spirals, rosettes, a checker and a lattice.
 - Each new style has 23 tiles (a big piece among them) and can close an organized circuit by itself.
+- **Decided (Greg, 2026-12-13):** sets that don't need connections. They're icons, in groups:
+  - terrain: forest (pines, oaks, a clearing, a grove), mountain (a peak, a range, hills, a volcano), water (the sea,
+    ripples, a lake, an island, a sailboat), village (a cottage, a hamlet, a church, fields, a windmill).
+  - numerals: roman, I to XII on plaques; and letters, the numerals I V X L C D M in big block letters.
+  - neon (things from the game): chips (with real chip faces: 1UP, 777, DED MAN...), mods (WARP, MESH, FRAG...), corps
+    (a tower or a pyramid with the corp's code: GC, MM, HY...), bosses (a skull, G0D's eye, a crown, ASHLAR),
+    sneakernet (a sneaker, a floppy, a keycard, a camera), the deck (cards, THE SHELL's prompt, a card back).
+  - Group colors (`GROUP_ROLE`): forest `text`, mountain `bright`, water `accent`, village `money`, roman `bright`,
+    letters `rep`, chip `accent`, mod `bright`, corp `money`, boss `danger`, sneakernet `rep`, deck `text`.
+  - A tile header's tags name its group, and `fixed` for one that's never mirrored (it has words or a face):
+    `# chip1up icon chip fixed`.
 - The "styles" knob is a dropdown of checkboxes: tick the styles in play ("all" ticks or clears them all). It works
   with the dense / sparse knob. Where the ticked styles have no tile for a hex's ports, an organized board borrows one
   from the other styles rather than leave a gap; a branch is tried only where the ticked styles have a hub for it.
@@ -109,8 +122,12 @@ The page reads the ports from the art.
 - **[ organized ]:** walks start at a source. Each hex on a walk gets the ports it needs (the way in and the way out),
   then a tile with exactly those ports. A walk ends at a sink. A branch is tried only where some gate or hub has those
   3 ports. The empty hexes get decor, at a chance.
+- With icons in play, **[ organized ]** grows the hexes left over into clusters, a group each, so forest sits by forest
+  and the sea is one blob. "icons: cluster size" is about how many hexes a cluster gets; "icons: filled" is how many of
+  them get a tile. A cluster of numerals counts up in reading order. When the ticked styles have no tiles with ports,
+  there are no circuits at all, only clusters.
 - **A tap** swaps a hex's tile. With "tap keeps the ports" on, it picks another tile with the same ports, so a circuit
-  stays joined.
+  stays joined; an icon swaps for another of its group.
 
 ## The frame
 
@@ -131,7 +148,8 @@ The page reads the ports from the art.
   template on its top-left hex.
 - The words after `tile` in the layer's name: its kind (wire, part, source, sink, gate, hub, decor), a big piece's shape
   (tall2, tri3, v3, t4), and `dense`. Words can be split by spaces or underscores: `tile_lamp sink`,
-  `tile_bank part tall2`. With no kind, the ports decide: none is decor, 1 a sink, 2 a part, more a hub.
+  `tile_bank part tall2`. With no kind, the ports decide: none is decor, 1 a sink, 2 a part, more a hub. An icon's group
+  (forest, water, chip...) makes it an icon: `tile_oak forest`.
 - They run through the same checks as the page's tiles (the knobs list them and any problems). They're in every tile
   set and every style, and they're kept in the browser (`neon.hexes.mine`) till `[ forget them ]`. After a save in asXii, load the
   file again.

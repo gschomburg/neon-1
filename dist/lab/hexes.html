@@ -112,6 +112,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <label><span>part chance (0-1)</span><input type="number" id="k_part" min="0" max="1" step="0.05"></label>
     <label><span>branch chance (0-1)</span><input type="number" id="k_branch" min="0" max="1" step="0.05"></label>
     <label><span>decor (0-1)</span><input type="number" id="k_decor" min="0" max="1" step="0.05"></label>
+    <label><span>icons: cluster size</span><input type="number" id="k_cluster" min="1" max="100" step="1"></label>
+    <label><span>icons: filled (0-1)</span><input type="number" id="k_land" min="0" max="1" step="0.05"></label>
     <label><span>big pieces</span><input type="number" id="k_bigs" min="0" max="50" step="1"></label>
 
     <button class="k" id="bReset">[ reset knobs ]</button>
@@ -119,7 +121,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     <div id="knobText"></div>
     <h2>YOUR TILES</h2>
     <p>draw them in asXii: a layer named <b>template</b> (the hex), and a layer for each tile named <b>tile</b>-something,
-      with words after it: its kind (wire part source sink gate hub decor; leave it out and its ports decide), a big
+      with words after it: its kind (wire part source sink gate hub decor; leave it out and its ports decide), an icon's group (forest, chip...), a big
       piece's shape (tall2 tri3 v3 t4), dense. e.g. "tile_lamp sink", "tile_bank part tall2". where a layer sits against
       the template is where it sits in the hex (a big piece: the template on its top-left hex). blanks see through.</p>
     <button class="k" id="bMine">[ load asXii file ]</button>
@@ -1260,6 +1262,373 @@ button.k.on { background: var(--accent); color: var(--bg); }
 > ◢◤◆◆◥◣
 > ◥◣◆◆◢◤
 >   ││
+## terrain
+# pines icon forest
+>   ▲
+>  ▲▲▲ ▲
+>   │ ▲▲▲
+>  ▲   │
+> ▲▲▲
+# oaks icon forest dense
+>  ♣  ♣
+> ♣♣ ♣♣♣
+>♣♣♣♣ ♣♣
+> ♣♣♣ ♣♣
+>  ♣♣ ♣
+# clearing icon forest
+>  ♠ ♠
+> ♠    ♠
+>♠  ,,  ♠
+> ♠ ,  ♠
+>  ♠ ♠
+# grove icon forest
+>
+>  ♠  ·
+> · ♠♠  ♠
+>  ♠  · ♠
+>   ·
+# peak icon mountain dense
+>   ◢◣
+>  ◢▓▓◣
+> ◢▓▒▒▓◣
+>◢▓▒░░▒▓◣
+# range icon mountain
+>
+>  ◢◣
+> ◢▓▓◣◢◣
+>◢▓▒▒▓▓▓◣
+# hills icon mountain
+>
+>  ╭─╮
+> ╭╯ ╰─╮
+>─╯ ·   ╰
+# volcano icon mountain dense
+>  ░ ▒
+>  ◢▄▄◣
+> ◢▓▓▓▓◣
+>◢▓▓▓▓▓▓◣
+# sea icon water dense
+>  ≈≈≈≈
+> ≈≈≈≈≈≈
+>≈≈≈≈≈≈≈≈
+>≈≈≈≈≈≈≈≈
+> ≈≈≈≈≈≈
+# ripples icon water
+>  ~
+>    ~ ~
+> ~
+>    ~
+>  ~   ~
+# lake icon water
+>  ░░░
+> ░≈≈≈░
+>░≈≈≈≈≈░
+> ░≈≈≈░
+>  ░░░
+# island icon water
+>  ≈ ≈≈
+> ≈ ▄▄ ≈
+>≈ ▐♣♣▌ ≈
+> ≈ ▀▀ ≈
+>  ≈≈ ≈
+# sailboat icon water
+>     │
+>    ◢│◣
+>   ◢▓│▓◣
+> ▀█████▀
+> ≈≈≈≈≈≈
+# cottage icon village
+>   ◢◣
+>  ◢▓▓◣
+>  █▐▌█ ♣
+>♣ ▀▀▀▀
+# hamlet icon village
+>  ◢◣
+>  ██ ◢◣
+>◢◣   ██
+>██ ◢◣
+>   ██
+# church icon village
+>   ┼
+>   ◢◣
+>  ◢██◣
+>  █▐▌█
+>  ▀▀▀▀
+# fields icon village
+>
+> ┌────┐
+> │≡≡≡≡│
+> │≡≡≡≡│ ♣
+> └────┘
+# windmill icon village
+>  ╲ ╱
+>   ●
+>  ╱█╲
+>  ▐█▌
+>  ▀▀▀
+## numerals
+# I icon roman fixed
+>
+> ┌────┐
+>┌┘ I  └┐
+>└──────┘
+# II icon roman fixed
+>
+> ┌────┐
+>┌┘ II └┐
+>└──────┘
+# III icon roman fixed
+>
+> ┌────┐
+>┌┘III └┐
+>└──────┘
+# IV icon roman fixed
+>
+> ┌────┐
+>┌┘ IV └┐
+>└──────┘
+# V icon roman fixed
+>
+> ┌────┐
+>┌┘ V  └┐
+>└──────┘
+# VI icon roman fixed
+>
+> ┌────┐
+>┌┘ VI └┐
+>└──────┘
+# VII icon roman fixed
+>
+> ┌────┐
+>┌┘VII └┐
+>└──────┘
+# VIII icon roman fixed
+>
+> ┌────┐
+>┌┘VIII└┐
+>└──────┘
+# IX icon roman fixed
+>
+> ┌────┐
+>┌┘ IX └┐
+>└──────┘
+# X icon roman fixed
+>
+> ┌────┐
+>┌┘ X  └┐
+>└──────┘
+# XI icon roman fixed
+>
+> ┌────┐
+>┌┘ XI └┐
+>└──────┘
+# XII icon roman fixed
+>
+> ┌────┐
+>┌┘XII └┐
+>└──────┘
+# bigI icon letters fixed
+>
+>  ▀█▀
+>   █
+>  ▄█▄
+# bigV icon letters fixed
+>
+>  █ █
+>  ▐ ▌
+>   █
+# bigX icon letters fixed
+>
+>  █ █
+>   █
+>  █ █
+# bigL icon letters fixed
+>
+>  █
+>  █
+>  █▄▄
+# bigC icon letters fixed
+>
+>  ▄▀▀
+>  █
+>  ▀▄▄
+# bigD icon letters fixed
+>
+>  █▀▄
+>  █ █
+>  █▄▀
+# bigM icon letters fixed
+>
+> █▄ ▄█
+> █ ▀ █
+> █   █
+## neon
+# chip1up icon chip fixed
+>
+>  ┌───┐
+>  │1UP│
+>  │b0y│
+>  └───┘
+# chip777 icon chip fixed
+>
+>  ┌───┐
+>  │777│
+>  │LCK│
+>  └───┘
+# chipded icon chip fixed
+>
+>  ┌───┐
+>  │DED│
+>  │MAN│
+>  └───┘
+# chipgod icon chip fixed
+>
+>  ┌───┐
+>  │GOD│
+>  │(+)│
+>  └───┘
+# chipbms icon chip fixed
+>
+>  ┌───┐
+>  │@@@│
+>  │BMS│
+>  └───┘
+# chipcat icon chip fixed
+>
+>  ┌───┐
+>  │cat│
+>  │=^.│
+>  └───┘
+# modwarp icon mod fixed
+>
+> ╔════╗
+> ║WARP║
+> ╚╤══╤╝
+>  ┴  ┴
+# modmesh icon mod fixed
+>
+> ╔════╗
+> ║MESH║
+> ╚╤══╤╝
+>  ┴  ┴
+# modfrag icon mod fixed
+>
+> ╔════╗
+> ║FRAG║
+> ╚╤══╤╝
+>  ┴  ┴
+# moddisc icon mod fixed
+>
+> ╔════╗
+> ║DISC║
+> ╚╤══╤╝
+>  ┴  ┴
+# modtilt icon mod fixed
+>
+> ╔════╗
+> ║TILT║
+> ╚╤══╤╝
+>  ┴  ┴
+# modshoe icon mod fixed
+>
+> ╔════╗
+> ║SHOE║
+> ╚╤══╤╝
+>  ┴  ┴
+# corpgc icon corp fixed dense
+>  ▄▄▄▄
+> ▐▓GC▓▌
+> ▐▓▓▓▓▌
+>▄▐▓▓▓▓▌▄
+> ▀▀▀▀▀▀
+# corpmm icon corp fixed dense
+>   ◢◣
+>  ◢MM◣
+> ◢▓▓▓▓◣
+>◢▓▓▓▓▓▓◣
+# corphy icon corp fixed dense
+>  ▄▄▄▄
+> ▐▓HY▓▌
+> ▐▓▓▓▓▌
+>▄▐▓▓▓▓▌▄
+> ▀▀▀▀▀▀
+# corpbg icon corp fixed dense
+>   ◢◣
+>  ◢BG◣
+> ◢▓▓▓▓◣
+>◢▓▓▓▓▓▓◣
+# corplk icon corp fixed dense
+>  ▄▄▄▄
+> ▐▓LK▓▌
+> ▐▓▓▓▓▌
+>▄▐▓▓▓▓▌▄
+> ▀▀▀▀▀▀
+# corpch icon corp fixed dense
+>   ◢◣
+>  ◢CH◣
+> ◢▓▓▓▓◣
+>◢▓▓▓▓▓▓◣
+# skull icon boss fixed dense
+>  ▄▄▄▄
+> █ ██ █
+> ██▀▀██
+>  ▐╨╨▌
+# godeye icon boss fixed
+>
+> ╭────╮
+>< (G0D)>
+> ╰────╯
+# bosscrown icon boss fixed dense
+>  ▲▲▲▲
+> ▐█◆◆█▌
+> ▐████▌
+>  BOSS
+# ashlar icon boss fixed dense
+>
+> ▓▒▓▒▓▒
+> ASHLAR
+> ▒▓▒▓▒▓
+# sneaker icon sneakernet fixed
+>
+>   ▄▄
+>  ▐█▀▀▄
+> ▄█████▄
+> ▀▀▀▀▀▀
+# floppy icon sneakernet fixed
+>
+> ┌─┬─┬┐
+> │ └─┘│
+> │▐▀▀▌│
+> └────┘
+# keycard icon sneakernet fixed
+>
+> ╭────╮
+> │▓▓ ●│
+> │════│
+> ╰────╯
+# camera icon sneakernet fixed
+>
+>  ▄▄▄▄
+> ◢████●
+>    ▐▌
+>   ▀▀▀
+# deck icon deck fixed
+>  ┌──┐
+>  │A ├┐
+>  │ ♠├┤
+>  └──┘│
+>   └──┘
+# shell icon deck fixed
+>
+> ┌────┐
+> │>_  │
+> └────┘
+# cardback icon deck fixed
+>  ┌──┐
+> ┌┤▒▒├┐
+> │▒▒▒▒│
+> └┤▒▒├┘
+>  └──┘
 `;
 
   // ---------- big pieces: one tile over 2 to 4 hexes (Greg, 2026-12-12: room for more art inside) ----------
@@ -1308,7 +1677,9 @@ button.k.on { background: var(--accent); color: var(--bg); }
       if (line.startsWith('## ')) style = line.slice(3).trim();
       else if (line.startsWith('#')) {
         const [name, kind, ...tags] = line.slice(1).trim().split(/\s+/);
-        cur = { name, kind, style, dense: tags.includes('dense'), rows: [] };
+        // an icon's group: its tag that isn't dense, fixed or a shape. fixed: never mirrored (it has words or a face)
+        cur = { name, kind, style, dense: tags.includes('dense'), fixed: tags.includes('fixed'), rows: [], order: out.length,
+          group: tags.find(x => x !== 'dense' && x !== 'fixed' && !SHAPES[x]) };
         const sh = tags.find(t => SHAPES[t]); if (sh) cur.shape = shapeOf(sh, SHAPES[sh]);
         out.push(cur);
       } else if (line.startsWith('>') && cur) cur.rows.push(line.slice(1));
@@ -1324,7 +1695,8 @@ button.k.on { background: var(--accent); color: var(--bg); }
       const n = t.ports.length;
       if ((t.kind === 'source' || t.kind === 'sink') && n !== 1) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
       if ((t.kind === 'wire' || t.kind === 'part') && n !== 2) problems.push(t.name + ': a ' + t.kind + ' with ' + n + ' ports');
-      if (t.kind === 'decor' && n) problems.push(t.name + ': decor with ports (' + t.ports.join(' ') + ')');
+      if ((t.kind === 'decor' || t.kind === 'icon') && n) problems.push(t.name + ': ' + t.kind + ' with ports (' + t.ports.join(' ') + ')');
+      if (t.kind === 'icon' && !GROUP_ROLE[t.group]) problems.push(t.name + ': an icon with no known group (' + t.group + ')');
     }
     return { tiles: out, problems };
   }
@@ -1340,7 +1712,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   function mirrorTile(t) {
     // flipped, but a run of letters and numbers still reads left to right ("MCU", not "UCM")
     const rows = t.rows.map(r => r.split('').reverse().map(ch => MIRROR_CH[ch] || ch).join('').replace(/[A-Za-z0-9]+/g, w => w.split('').reverse().join('')));
-    const m = { name: t.name + "'", kind: t.kind, style: t.style, dense: t.dense, rows, mirror: true, mine: t.mine };
+    const m = { name: t.name + "'", kind: t.kind, style: t.style, dense: t.dense, rows, mirror: true, mine: t.mine, group: t.group, order: t.order };
     if (t.shape) {   // the shape mirrors too (a tri3 points the other way)
       m.shape = shapeOf(t.shape.name, t.shape.paths.map(p => p.split(' ').filter(Boolean).map(d => MIRROR_DIR[d]).join(' ')));
       m.bports = bigPorts(rows, m.shape); m.ports = bigPortNames(m.bports);
@@ -1357,7 +1729,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   function makeSim(opts) {
     const S = { cols: opts.cols, rows: opts.rows, cells: [], seq: 0 };
-    const withMirrors = base => opts.mirror ? base.concat(base.map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
+    const withMirrors = base => opts.mirror ? base.concat(base.filter(t => !t.fixed).map(mirrorTile).filter(m => m.rows.join() !== base.find(b => b.name + "'" === m.name).rows.join())) : base.slice();
     const every = withMirrors(opts.tiles.filter(t => !t.shape));
     // the single tiles in play: the styles ticked, at the set's density (your own tiles always)
     const styled = every.filter(t => t.mine || opts.styles.includes(t.style));
@@ -1450,11 +1822,13 @@ button.k.on { background: var(--accent); color: var(--bg); }
         }
         return walk(nq, nr, OPP[out], len - 1);
       }
+      // the styles ticked may have no tiles with ports (terrain, numerals...): then no circuits at all
+      const wiredIn = all.some(t => t.ports.length && !t.mine);   // (your own tiles alone don't start circuits)
       const cellsShuffled = () => S.cells.map((_, i) => i).sort(() => rnd() - 0.5);
       // the big pieces: a place where the piece fits and every port has a free hex past it
       let placed = 0;
       for (const i of cellsShuffled()) {
-        if (placed >= o.bigs || !bigs.length) break;
+        if (placed >= o.bigs || !bigs.length || !wiredIn) break;
         const q = i % S.cols, r = Math.floor(i / S.cols), t = pick(rnd, bigs);
         const hexes = bigHexes(q, r, t, free); if (!hexes) continue;
         const mine = new Set(hexes.map(([a, b]) => idx(a, b)));
@@ -1471,7 +1845,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       }
       let made = 0;
       for (const i of cellsShuffled()) {
-        if (made >= o.circuits) break;
+        if (made >= o.circuits || !wiredIn) break;
         if (used.has(i)) continue;
         const q = i % S.cols, r = Math.floor(i / S.cols);
         if (!DIRS.some(d => free(...step(q, r, d)))) continue;
@@ -1489,6 +1863,31 @@ button.k.on { background: var(--accent); color: var(--bg); }
         else if (c.ports.length === 2) opts2 = fits(c.ports, [rnd() < wanted.part ? 'part' : 'wire']);
         else opts2 = fits(c.ports);
         if (opts2.length) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, opts2));
+      }
+      // icons (no ports): the hexes left grow into clusters, a group each, so forest sits by forest. A cluster of an
+      // ordered group (numerals) counts up in reading order.
+      const icons = all.filter(t => t.kind === 'icon');
+      if (icons.length) {
+        const groups = [...new Set(icons.map(t => t.group))];
+        const open = S.cells.map((c, i) => i).filter(i => !S.cells[i].tile && !S.cells[i].ports.length && S.cells[i].owner < 0 && !used.has(i));
+        const region = new Map(), front = [];
+        for (const i of open.slice().sort(() => rnd() - 0.5).slice(0, Math.max(1, Math.round(open.length / o.cluster)))) { region.set(i, { g: pick(rnd, groups), cells: [] }); front.push(i); }
+        while (front.length) {   // grow from a random edge cell, so the clusters come out blobby
+          const i = front.splice(Math.floor(rnd() * front.length), 1)[0], reg = region.get(i);
+          reg.cells.push(i);
+          const q = i % S.cols, r = Math.floor(i / S.cols);
+          for (const d of DIRS) {
+            const [a, b] = step(q, r, d); if (!inside(a, b)) continue;
+            const j = idx(a, b); if (region.has(j) || !open.includes(j)) continue;
+            region.set(j, reg); front.push(j);
+          }
+        }
+        for (const reg of new Set(region.values())) {
+          const list = icons.filter(t => t.group === reg.g).sort((a, b) => a.order - b.order);
+          const cells = ORDERED.includes(reg.g) ? reg.cells.slice().sort((a, b) => { const [ax, ay] = S.origin(a % S.cols, Math.floor(a / S.cols)), [bx, by] = S.origin(b % S.cols, Math.floor(b / S.cols)); return ay - by || ax - bx; }) : reg.cells;
+          let n = 0;
+          for (const i of cells) if (rnd() < o.land) put(i % S.cols, Math.floor(i / S.cols), ORDERED.includes(reg.g) ? list[n++ % list.length] : pick(rnd, list));
+        }
       }
       const decor = all.filter(t => t.kind === 'decor');
       for (let i = 0; i < S.cells.length; i++) { const c = S.cells[i]; if (decor.length && !c.tile && !c.ports.length && c.owner < 0 && rnd() < o.decor) put(i % S.cols, Math.floor(i / S.cols), pick(rnd, decor)); }
@@ -1526,7 +1925,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
         return true;
       }
       const ports = c.tile ? c.tile.ports : c.ports;
-      let pool = keep ? fits(ports) : all;
+      let pool = keep ? (c.tile && c.tile.kind === 'icon' ? all.filter(t => t.group === c.tile.group) : fits(ports)) : all;
       if (keep && !ports.length) pool = pool.concat([null]);   // an empty hex is a choice too
       const others = pool.filter(t => t !== c.tile);
       if (!others.length) return false;
@@ -1568,7 +1967,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
       }
       for (const { q, r, c } of list) {
         const [x, y] = artAt(q, r, c.tile);
-        stamp(x, y, c.tile.rows, ch => roleFor(c.tile.kind, ch));
+        stamp(x, y, c.tile.rows, ch => roleFor(c.tile, ch));
       }
       return { W, H, grid };
     };
@@ -1577,7 +1976,15 @@ button.k.on { background: var(--accent); color: var(--bg); }
   // wires draw in text; the thing on a tile in its kind's color
   const WIRE_CH = '|/\\_-=~\'.,─│═║╭╮╰╯┌┐└┘╔╗╚╝╱╲┃━';
   const KIND_ROLE = { wire: 'text', part: 'accent', source: 'money', sink: 'rep', gate: 'bright', hub: 'bright', decor: 'mid' };
-  function roleFor(kind, ch) { if (kind === 'decor') return 'mid'; return WIRE_CH.includes(ch) ? 'text' : KIND_ROLE[kind] || 'text'; }
+  // an icon is all one color, its group's
+  const GROUP_ROLE = { forest: 'text', mountain: 'bright', water: 'accent', village: 'money', roman: 'bright', letters: 'rep',
+    chip: 'accent', mod: 'bright', corp: 'money', boss: 'danger', sneakernet: 'rep', deck: 'text' };
+  const ORDERED = ['roman', 'letters'];   // their clusters count up, in TILE_SRC's order
+  function roleFor(t, ch) {
+    if (t.kind === 'icon') return GROUP_ROLE[t.group] || 'text';
+    if (t.kind === 'decor') return 'mid';
+    return WIRE_CH.includes(ch) ? 'text' : KIND_ROLE[t.kind] || 'text';
+  }
 
   // ---------- the catalog: every tile in a row, its name under it; the big pieces after ----------
   function composeCatalog(tiles, outline, perRow) {
@@ -1596,11 +2003,11 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const draw = (t, x0, y0, num, maxW) => {
       const ol = t.shape ? t.shape.outline : TEMPLATE;
       if (outline) for (let r = 0; r < ol.length; r++) for (let c = 0; c < ol[r].length; c++) if (ol[r][c] !== ' ') put(x0 + c, y0 + r, ol[r][c], 'dim');
-      for (let r = 0; r < t.rows.length; r++) for (let c = 0; c < t.rows[r].length; c++) { const ch = t.rows[r][c]; if (ch !== ' ') put(x0 + c, y0 + r, ch, roleFor(t.kind, ch)); }
+      for (let r = 0; r < t.rows.length; r++) for (let c = 0; c < t.rows[r].length; c++) { const ch = t.rows[r][c]; if (ch !== ' ') put(x0 + c, y0 + r, ch, roleFor(t, ch)); }
       const h = t.rows.length;
       const label = (num + ' ' + t.name).slice(0, maxW);
       for (let k = 0; k < label.length; k++) put(x0 + k - 1, y0 + h, label[k], 'bright');
-      const p = (t.ports.join(' ') || t.kind).slice(0, maxW);
+      const p = (t.ports.join(' ') || (t.kind === 'icon' ? t.group : t.kind)).slice(0, maxW);
       for (let k = 0; k < p.length; k++) put(x0 + k - 1, y0 + h + 1, p[k], 'mid');
     };
     singles.forEach((t, i) => draw(t, (i % perRow) * CW + 1, Math.floor(i / perRow) * CH, i + 1, CW - 1));
@@ -1621,10 +2028,10 @@ button.k.on { background: var(--accent); color: var(--bg); }
 
   // ---------- knobs ----------
   const $ = id => document.getElementById(id);
-  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', styles: null, outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, rbig: 0.1, bigs: 3, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15 };
+  const DEFAULTS = { cols: 12, rows: 14, cell: 15, phone: true, set: 'all', styles: null, outline: true, win: 'topright', mirror: true, keep: true, fill: 0.6, rdecor: 0.15, rbig: 0.1, bigs: 3, circuits: 10, len: 10, part: 0.35, branch: 0.15, decor: 0.15, cluster: 6, land: 0.85 };
   let K = Object.assign({}, DEFAULTS);
   try { Object.assign(K, JSON.parse(localStorage.getItem('neon.hexes.knobs') || '{}')); } catch (e) { /* private mode */ }
-  const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'rbig', 'bigs', 'circuits', 'len', 'part', 'branch', 'decor'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
+  const NUM = ['cols', 'rows', 'cell', 'fill', 'rdecor', 'rbig', 'bigs', 'circuits', 'len', 'part', 'branch', 'decor', 'cluster', 'land'], BOOL = ['phone', 'outline', 'mirror', 'keep'];
   function knobsToForm() { for (const k of NUM) $('k_' + k).value = K[k]; for (const k of BOOL) $('k_' + k).checked = K[k]; $('k_win').value = K.win; $('k_set').value = K.set; stylesToForm(); syncBar(); }
   function syncBar() {
     $('xGrid').classList.toggle('on', !!K.outline);
@@ -1640,7 +2047,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
   // ---------- your tiles: an asXii file's tile layers (Greg's hexes_v2 is laid out this way) ----------
   // Each layer named tile... becomes a tile, its rows placed against the "template" layer. Turned into TILE_SRC's
   // format and read by parseTiles, so the same checks run on it.
-  const KINDS = ['wire', 'part', 'source', 'sink', 'gate', 'hub', 'decor'];
+  const KINDS = ['wire', 'part', 'source', 'sink', 'gate', 'hub', 'decor', 'icon'];
   function asxiiTiles(doc) {
     const layers = (doc && doc.layers) || [];
     const tpl = layers.find(l => String(l.name).trim().toLowerCase() === 'template');
@@ -1650,14 +2057,14 @@ button.k.on { background: var(--accent); color: var(--bg); }
       const words = String(l.name).trim().split(/[\s_]+/);
       if (!/^tile/i.test(words[0])) continue;
       const shape = words.find(w => SHAPES[w]), kind = words.find(w => KINDS.includes(w)) || 'auto';
-      const name = (words.filter(w => !SHAPES[w] && !KINDS.includes(w) && w !== 'dense' && !/^tiles?$/i.test(w)).join('-') || words[0]).replace(/\s/g, '');
+      const name = (words.filter(w => !SHAPES[w] && !KINDS.includes(w) && w !== 'dense' && !GROUP_ROLE[w] && !/^tiles?$/i.test(w)).join('-') || words[0]).replace(/\s/g, '');
       const sh = shape ? shapeOf(shape, SHAPES[shape]) : null, W = sh ? sh.W : HW, H = sh ? sh.H : HH;
       const grid = Array.from({ length: H }, () => Array(W).fill(' '));
       (l.rows || []).forEach((row, i) => { [...row].forEach((ch, j) => {
         const y = l.y - tpl.y + i, x = l.x - tpl.x + j;
         if (ch !== ' ' && y >= 0 && y < H && x >= 0 && x < W) grid[y][x] = ch;
       }); });
-      src += '# ' + name + ' ' + kind + (shape ? ' ' + shape : '') + (words.includes('dense') ? ' dense' : '') + '\n' + grid.map(r => '>' + r.join('')).join('\n') + '\n';
+      src += '# ' + name + ' ' + kind + (shape ? ' ' + shape : '') + (words.includes('dense') ? ' dense' : '') + (words.find(w => GROUP_ROLE[w]) ? ' ' + words.find(w => GROUP_ROLE[w]) : '') + '\n' + grid.map(r => '>' + r.join('')).join('\n') + '\n';
       n++;
     }
     return { src, note: n ? '' : 'no layers named tile... in it.' };
@@ -1666,7 +2073,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     const p = parseTiles(src);
     for (const t of p.tiles) {
       t.mine = true;
-      if (t.kind === 'auto') t.kind = ['decor', 'sink', 'part'][t.ports.length] || 'hub';   // the ports decide
+      if (t.kind === 'auto') t.kind = !t.ports.length && GROUP_ROLE[t.group] ? 'icon' : ['decor', 'sink', 'part'][t.ports.length] || 'hub';   // the ports decide (a group word: an icon)
     }
     mine = { file, src, tiles: p.tiles, problems: p.problems, note };
     $('mineText').textContent = !file ? 'none loaded.' : file + ': ' + (note || p.tiles.length + ' tiles: ' + p.tiles.map(t => t.name + ' (' + t.kind + (t.shape ? ' ' + t.shape.name : '') + ', ' + (t.ports.join(' ') || 'no ports') + ')').join(', ')) + (p.problems.length ? '\n' + p.problems.join('\n') : '');
@@ -1695,7 +2102,7 @@ button.k.on { background: var(--accent); color: var(--bg); }
     sim = makeSim({ cols: K.cols, rows: K.rows, tiles: parsed.tiles, mirror: K.mirror, set: K.set, styles: styles() });
     if (view.mode === 'clear') { if (carry) sim.cells = carry; else sim.empty(); }
     else if (view.mode === 'random') sim.random(view.seed, K.fill, K.rdecor, K.rbig);
-    else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor, bigs: K.bigs });
+    else if (view.mode === 'organized') sim.organized(view.seed, { circuits: K.circuits, len: K.len, part: K.part, branch: K.branch, decor: K.decor, bigs: K.bigs, cluster: K.cluster, land: K.land });
     dirty = true;
     for (const [id, m] of [['bRandom', 'random'], ['bOrg', 'organized'], ['bCat', 'catalog']]) $(id).classList.toggle('on', view.mode === m);
     $('seed').value = view.seed;
